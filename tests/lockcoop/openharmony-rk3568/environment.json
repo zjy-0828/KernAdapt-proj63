@@ -1,0 +1,21 @@
+{
+  "source_workbook": "LockCoop-OpenHarmony-逐轮性能.xlsx",
+  "source_sheet": "硬件与口径",
+  "recorded_configuration": {
+    "板卡": "润和 HiHope HH-SCDAYU200（Rockchip RK3568）",
+    "CPU": "ARM64，4× Cortex-A55，最高 2.0 GHz",
+    "内存与存储": "2 GB LPDDR4，32 GB eMMC",
+    "系统": "OpenHarmony 6.0.0.1 Release 标准系统",
+    "Benchmark": "MariaDB / Sysbench oltp_read_write",
+    "数据库配置": "16 张表，每表 1,000,000 行，InnoDB buffer pool 128 MiB，事务提交刷盘设置为 1。",
+    "OpenHarmony 次数与时长": "4、8、16 客户端 × 8 种调度器 × 10 轮。每次预热 10 s、测量窗口 60 s。"
+  },
+  "kernel_version": "Linux 6.17",
+  "sched_ext_integration": "使用适配 Linux 6.17 内核内置的 sched_ext 接口",
+  "measurement_date": null,
+  "raw_logs": null,
+  "ignored_error_types": null,
+  "adaptation_manual": "../../../docs/openharmony-dayu200.md",
+  "kernel_information_source": "项目提供的 DAYU200 适配说明",
+  "kernel_commit": null
+}

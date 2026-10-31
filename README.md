@@ -20,7 +20,7 @@ KernAdapt 将应用依赖、服务目标和资源配置联系起来：控制面�
 
 | 材料 | 内容 | 阅读与下载 |
 | --- | --- | --- |
-| 项目演示 | 57 页 PPT，含逐页讲稿及对应视频 | [PPTX](presentation/答辩演示.pptx) · [PDF](presentation/答辩演示.pdf) · [视频](https://github.com/Lss-lmj/kernadapt-industry-2026/releases/download/oa2026-submission/KernAdapt-industry-demo.mp4) |
+| 项目演示 | 57 页 PPT，含逐页讲稿与项目演示视频 | [PPTX](presentation/答辩演示.pptx) · [PDF](presentation/答辩演示.pdf) · [视频](https://github.com/Lss-lmj/kernadapt-industry-2026/releases/download/oa2026-submission/KernAdapt-industry-demo.mp4) |
 | 作品说明书 | 90 页，应用场景、八章技术内容和实验分析 | [PDF](docs/作品说明书.pdf) |
 | 开发设计文档 | 14 页，总体设计、模块、流程、接口和系统接入 | [PDF](docs/开发设计文档.pdf) |
 
@@ -73,18 +73,21 @@ flowchart LR
 
 ## 实验结果
 
-以下为技术报告中的结果，每项都保留对应平台、基线和数据来源。
+以下为技术报告和平台记录中的结果，每项都保留对应平台、基线和数据来源。
 
 | 机制与场景 | 比较对象 | 结果 | 数据 |
 | --- | --- | --- | --- |
 | LockCoop，ARM64 节点 0，MariaDB 256 线程 | `scx_simple` | 吞吐 **5.30×**，p95 延迟降低 **84.8%** | [平台与批次](docs/benchmarks.md#lockcoop) |
 | LockCoop，x86 全机，MariaDB 256 线程 | `scx_simple` | 吞吐 **4.14×**，p95 延迟降低 **82.2%** | [平台与批次](docs/benchmarks.md#lockcoop) |
 | LockCoop，RISC-V 全机，MariaDB 256 线程 | `scx_simple` | 吞吐 **2.15×**，p95 延迟降低 **56.6%** | [平台与批次](docs/benchmarks.md#lockcoop) |
+| LockCoop，OpenHarmony / RK3568，MariaDB 4–16 客户端 | `scx_simple` | 吞吐 **1.59–2.43×**，平均逐轮 P95 降低 **45.1%–64.0%** | [240 条记录、环境与统计](tests/lockcoop/openharmony-rk3568/) |
 | KernAdapt，560 组组合配置预测 | 因子化 GBDT | 平均 regret **0.04357**，降低 **30.95%** | [配置选择](docs/benchmarks.md#kernadapt) |
 | KernAdapt，600 次独立决策 | 保持 Linux 原配置 | 执行 **147** 次调整，**114** 次正收益 | [决策与执行](docs/benchmarks.md#kernadapt) |
 | FlowCausal，4 CPU、8 个工作流、3 轮 | 原生 Linux | 平均完成时间降低 **7.32%**，全部完成时间增加 **2.65%** | [工作流结果](docs/benchmarks.md#flowcausal) |
 
 吞吐倍数、配置选择的 regret 和工作流完成时间衡量不同问题。论文汇总中的 ARM64、x86 数字含后续机制复测；[结果说明](docs/benchmarks.md)列出具体文件和批次，便于复算和选择对照。
+
+OpenHarmony / DAYU200 使用适配的 **Linux 6.17** 内核，通过内置 **sched_ext** 接入 LockCoop；构建、同步事件采集和运行流程见[DAYU200 适配手册](docs/openharmony-dayu200.md)。性能来自独立工作簿，每点 10 轮；逐轮错误计数和统计方法见[数据说明](tests/lockcoop/openharmony-rk3568/README.md)。
 
 ## 按目标阅读
 

@@ -49,6 +49,20 @@ The original ARM64 protocol records openEuler 24.03-LTS, Linux 6.17, CPUs 0–12
 
 Use the source report and the [database runner](../src/lockcoop/scripts/mariadb_oltp/formal_mariadb_oltp.py) for the selected experiment. Keep the actual scheduler identity, CPU/NUMA placement, frequency policy, data preparation, warmup, baseline, and per-run measurements with new results. Preserve the report's distinction between pure OLTP, CPU interference, and cross-layer comparisons.
 
+### OpenHarmony / RK3568 workbook
+
+The separate [OpenHarmony dataset](../tests/lockcoop/openharmony-rk3568/) contains **240 rows**: 4, 8, and 16 clients × 8 schedulers × 10 runs. The workbook reports an HH-SCDAYU200 / RK3568 board, four Cortex-A55 cores, 2 GB RAM, and OpenHarmony 6.0.0.1 Release. The workload is MariaDB / Sysbench `oltp_read_write`, with 10 seconds of warmup and a 60-second measurement window.
+
+| Clients | Simple mean TPS | LockCoop mean TPS | TPS ratio | Reduction in mean per-run P95 |
+| --- | ---: | ---: | ---: | ---: |
+| 4 | 60.054 | 95.320 | 1.5872× | 45.10% |
+| 8 | 32.822 | 79.679 | 2.4276× | 64.02% |
+| 16 | 25.885 | 60.491 | 2.3369× | 61.04% |
+
+P95 summaries average the ten per-run P95 values; they are not percentiles of pooled transactions. Error bars show sample standard deviation. The original workbook, exported rows, all 24 configuration summaries, and comparisons with native scheduling are available in the dataset directory.
+
+The accompanying [DAYU200 manual](openharmony-dayu200.md) specifies an adapted Linux 6.17 kernel and its built-in sched_ext interface. Exact kernel commits, build identities, complete workload commands, and original logs have not been supplied with these records. Every row has exit code zero, while ignored-error counts range from 3 to 26 per run; error types and retry semantics are unspecified. This dataset is independent of the server experiments above and does not establish end-to-end Agent performance.
+
 ## KernAdapt
 
 The [public experiment summary](../tests/kernadapt/current_e1_public.v4.json) contains two distinct evaluations.

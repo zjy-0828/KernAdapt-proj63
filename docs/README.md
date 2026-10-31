@@ -22,6 +22,8 @@
 
 - [结果、数据与统计方法（English）](benchmarks.md)：首页数字的来源与计算口径。
 - [实验结果来源](实验结果来源.md)：各专题报告和数据目录。
+- [OpenHarmony / RK3568 性能数据](../tests/lockcoop/openharmony-rk3568/)：240 条数据库记录、全部基线、环境说明与统计图。
+- [DAYU200 适配与运行手册](openharmony-dayu200.md)：OpenHarmony 6.0.0.1、Linux 6.17、板级支持、ABI 与锁事件采集。
 - [测试与实验说明](../tests/README.md)：检查入口、逐轮结果和实验协议。
 - [技术报告索引](../papers/README.md)：KernAdapt、LockCoop、FlowCausal 专题资料。
 - [作品说明书](项目文档.md)：90 页 PDF 的章节导航。

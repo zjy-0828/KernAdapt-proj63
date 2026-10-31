@@ -19,6 +19,7 @@ make demo
 | FlowCausal 调度逻辑 | `../src/flowcausal/src/controller/test_flowctl.py` | `make test-all` |
 | openEuler 适配与节点 0 主复测 | `lockcoop/records/arm_openeulerpaper53_node0all_no_nest_runs5_results_20260801.md` | 核查环境、启动参数、逐轮表 |
 | 140 个逐轮结果与汇总 | `lockcoop/openeuler_node0_runs.csv`、`openeuler_node0_summary.json` | `python3 tests/verify_results.py` |
+| OpenHarmony / RK3568 数据库性能 | [240 条记录及全部调度器汇总](lockcoop/openharmony-rk3568/) | 工作簿、CSV、环境及统计说明；不属于既有 openEuler 汇总命令的范围 |
 | 非绑定环境 | `lockcoop/records/arm_openeuler_paper53_unbound_no_nest_runs5_results_20260802.md` | 非绑定环境的独立结果 |
 | NUMA/存储双稳态与故障 | `lockcoop/records/*diagnosis*.md` | 查看失败案例与排障过程 |
 | owner、锚点、grant 与 scope | `lockcoop/records/eurosys_*.md` | 对照机制改动、计数及消融 |

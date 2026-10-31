@@ -78,11 +78,14 @@ Configuration decisions and kernel scheduling operate at different time scales. 
 | LockCoop, ARM64 node 0, MariaDB with 256 threads | `scx_simple` | **5.30×** throughput; **84.8%** lower p95 latency | [Platform and batches](docs/benchmarks.md#lockcoop) |
 | LockCoop, unbound x86, MariaDB with 256 threads | `scx_simple` | **4.14×** throughput; **82.2%** lower p95 latency | [Platform and batches](docs/benchmarks.md#lockcoop) |
 | LockCoop, unbound RISC-V, MariaDB with 256 threads | `scx_simple` | **2.15×** throughput; **56.6%** lower p95 latency | [Platform and batches](docs/benchmarks.md#lockcoop) |
+| LockCoop, OpenHarmony / RK3568, MariaDB with 4–16 clients | `scx_simple` | **1.59–2.43×** throughput; **45.1%–64.0%** lower mean per-run P95 | [240 records and environment](tests/lockcoop/openharmony-rk3568/) |
 | KernAdapt, 560 configuration-selection groups | Factorized GBDT | Mean regret **0.04357**, reduced by **30.95%** | [Configuration selection](docs/benchmarks.md#kernadapt) |
 | KernAdapt, 600 independent decisions | Retain the Linux configuration | **147** adjustments, **114** with positive utility | [Decision execution](docs/benchmarks.md#kernadapt) |
 | FlowCausal, 4 CPUs, 8 workflows, 3 rounds | Native Linux | Mean completion time **−7.32%**; makespan **+2.65%** | [Workflow results](docs/benchmarks.md#flowcausal) |
 
 Throughput ratios, selection regret, and workflow completion time answer different questions. The ARM64 and x86 report summaries include later mechanism measurements. The [results guide](docs/benchmarks.md) identifies the source files, configurations, and batches, including comparisons that can be reconstructed within one batch.
+
+The DAYU200 adaptation uses **Linux 6.17** and its built-in **sched_ext** interface, as described in the [adaptation manual](docs/openharmony-dayu200.md). The figures summarize a separate workbook with ten runs per configuration. The dataset retains ignored-error counts, statistical definitions, and the scope of the supplied records.
 
 ## Explore the project
 
