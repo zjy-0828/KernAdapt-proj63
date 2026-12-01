@@ -286,7 +286,7 @@ def main() -> int:
         "单工作流结果用于检查命令正确性、识别覆盖和额外开销。只有命令、缓存、处理器范围、内核和运行方式一致时才计算时间变化。由于没有工作流之间的处理器竞争，不把单次完成时间变化解释为主要调度收益。",
         "",
         f"- 可比较工作流：{len(comparable)}/{len(names)}；",
-        f"- 性能比较是否有效：{'\u662f' if result['performance_comparison_valid'] else '\u5426'}；",
+        f"- 性能比较是否有效：{'是' if result['performance_comparison_valid'] else '否'}；",
         f"- 完成时间变化中位数：{fmt(result['elapsed_median_improvement_percent'])}%；",
         f"- 变化在正负 2% 内：{result['elapsed_within_two_percent_count']} 个；",
         f"- 观察到阻塞等待关系：{result['relation_observed_count']} 个；",
