@@ -23,6 +23,7 @@ def write(path, data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "results/demo")
+    parser.add_argument("--control-only", action="store_true", help="run without the historical experiment archive")
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -68,11 +69,12 @@ def main():
     assert (out / "runtime/durable_runtime.db").exists()
     assert (out / "runtime/artifact_store.json").exists()
     event("持久化", "已产生 SQLite 状态库、事件轨迹与产物索引")
-    subprocess.run([sys.executable, "tests/verify_results.py"], cwd=ROOT, check=True)
-    history = json.loads((ROOT / "tests/lockcoop/openeuler_node0_summary.json").read_text())
-    event("历史实验核算", f"140 个记录样本；256 线程 vs default = {history['comparison_256_threads']['default']['throughput_ratio']:.2f}x")
-    event("验证边界", "以上倍数来自归档 openEuler 实验，本次演示未重新执行内核性能实验")
-    write(out / "summary.json", {"mode": "offline_control_plane", "real_kernel_load": False, "model_api_called": False, "verdicts": verdicts, "capability_rejection": True, "durable_artifacts": True, "historical_results_verified": True, "events": events})
+    if not args.control_only:
+        subprocess.run([sys.executable, "tests/verify_results.py"], cwd=ROOT, check=True)
+        history = json.loads((ROOT / "tests/lockcoop/openeuler_node0_summary.json").read_text())
+        event("历史实验核算", f"140 个记录样本；256 线程 vs default = {history['comparison_256_threads']['default']['throughput_ratio']:.2f}x")
+        event("验证边界", "以上倍数来自归档 openEuler 实验，本次演示未重新执行内核性能实验")
+    write(out / "summary.json", {"mode": "offline_control_plane", "real_kernel_load": False, "model_api_called": False, "verdicts": verdicts, "capability_rejection": True, "durable_artifacts": True, "historical_results_verified": not args.control_only, "events": events})
     print("DEMO PASS", flush=True)
 
 

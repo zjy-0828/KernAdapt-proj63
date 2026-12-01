@@ -87,6 +87,17 @@ static uint64_t nsec_now(void)
 	return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
 }
 
+static inline void cpu_relax(void)
+{
+#if defined(__x86_64__) || defined(__i386__)
+	__asm__ __volatile__("pause" ::: "memory");
+#elif defined(__aarch64__)
+	__asm__ __volatile__("yield" ::: "memory");
+#else
+	atomic_signal_fence(memory_order_seq_cst);
+#endif
+}
+
 static void busy_wait_us(int us)
 {
 	uint64_t end;
@@ -95,7 +106,7 @@ static void busy_wait_us(int us)
 		return;
 	end = nsec_now() + (uint64_t)us * 1000ULL;
 	while (nsec_now() < end)
-		__asm__ __volatile__("pause" ::: "memory");
+		cpu_relax();
 }
 
 static int hist_bucket_us(uint64_t us)
@@ -145,23 +156,30 @@ static uint64_t hist_percentile_us(const uint64_t hist[HIST_BUCKETS], uint64_t t
 	return bucket_upper_us(HIST_BUCKETS - 1);
 }
 
-static int pin_current_thread(int worker_id, int pin_cpus)
+static void pin_current_thread(int worker_id, int pin_cpus)
 {
-	long online;
-	cpu_set_t set;
-	int cpu;
+	cpu_set_t allowed, selected;
+	int index, count;
 
 	if (pin_cpus <= 0)
-		return 0;
-	online = sysconf(_SC_NPROCESSORS_ONLN);
-	if (online <= 0)
-		return -1;
-	if (pin_cpus > online)
-		pin_cpus = (int)online;
-	cpu = worker_id % pin_cpus;
-	CPU_ZERO(&set);
-	CPU_SET(cpu, &set);
-	return pthread_setaffinity_np(pthread_self(), sizeof(set), &set);
+		return;
+	if (sched_getaffinity(0, sizeof(allowed), &allowed) < 0) {
+		perror("sched_getaffinity");
+		exit(1);
+	}
+	count = CPU_COUNT(&allowed);
+	index = worker_id % (count < pin_cpus ? count : pin_cpus);
+	for (int cpu = 0; cpu < CPU_SETSIZE; cpu++) {
+		if (!CPU_ISSET(cpu, &allowed) || index-- != 0)
+			continue;
+		CPU_ZERO(&selected);
+		CPU_SET(cpu, &selected);
+		if (sched_setaffinity(0, sizeof(selected), &selected) < 0) {
+			perror("sched_setaffinity");
+			exit(1);
+		}
+		return;
+	}
 }
 
 static void *convoy_worker_main(void *data)
@@ -171,12 +189,10 @@ static void *convoy_worker_main(void *data)
 	struct worker_stat *stat = arg->stat;
 	uint64_t op = 0;
 
-	if (pin_current_thread(arg->id, cfg->pin_cpus) != 0) {
-		fprintf(stderr, "warning: failed to pin worker %d: %s\n", arg->id, strerror(errno));
-	}
+	pin_current_thread(arg->id, cfg->pin_cpus);
 
 	while (!atomic_load_explicit(&start_flag, memory_order_acquire))
-		__asm__ __volatile__("pause" ::: "memory");
+		cpu_relax();
 
 	while (!atomic_load_explicit(&stop_flag, memory_order_relaxed)) {
 		int lock_id = cfg->locks == 1 ? 0 : (int)((op + (uint64_t)arg->id) % (uint64_t)cfg->locks);
@@ -209,14 +225,13 @@ static void *phased_owner_main(void *data)
 	int waiters = cfg->threads / cfg->groups - 1;
 	int phase = 0;
 
-	if (pin_current_thread(arg->id, cfg->pin_cpus) != 0)
-		fprintf(stderr, "warning: failed to pin owner %d: %s\n", arg->id, strerror(errno));
+	pin_current_thread(arg->id, cfg->pin_cpus);
 
 	while (!atomic_load_explicit(&start_flag, memory_order_acquire))
-		__asm__ __volatile__("pause" ::: "memory");
+		cpu_relax();
 	while (atomic_load_explicit(&ready_waiters[group], memory_order_acquire) < waiters &&
 	       !atomic_load_explicit(&stop_flag, memory_order_relaxed))
-		__asm__ __volatile__("pause" ::: "memory");
+		cpu_relax();
 
 	while (!atomic_load_explicit(&stop_flag, memory_order_relaxed)) {
 		pthread_mutex_lock(&arg->locks[group]);
@@ -231,7 +246,7 @@ static void *phased_owner_main(void *data)
 
 		while (atomic_load_explicit(&completed_waiters[group], memory_order_acquire) < waiters &&
 		       !atomic_load_explicit(&stop_flag, memory_order_relaxed))
-			__asm__ __volatile__("pause" ::: "memory");
+			cpu_relax();
 
 		busy_wait_us(cfg->outside_us);
 		stat->ops++;
@@ -247,11 +262,10 @@ static void *phased_waiter_main(void *data)
 	int group = arg->group_id;
 	int local_phase = 0;
 
-	if (pin_current_thread(arg->id, cfg->pin_cpus) != 0)
-		fprintf(stderr, "warning: failed to pin waiter %d: %s\n", arg->id, strerror(errno));
+	pin_current_thread(arg->id, cfg->pin_cpus);
 
 	while (!atomic_load_explicit(&start_flag, memory_order_acquire))
-		__asm__ __volatile__("pause" ::: "memory");
+		cpu_relax();
 	atomic_fetch_add_explicit(&ready_waiters[group], 1, memory_order_acq_rel);
 
 	while (!atomic_load_explicit(&stop_flag, memory_order_relaxed)) {
@@ -263,7 +277,7 @@ static void *phased_waiter_main(void *data)
 			phase = atomic_load_explicit(&phase_no[group], memory_order_acquire);
 			if (atomic_load_explicit(&stop_flag, memory_order_relaxed))
 				return NULL;
-			__asm__ __volatile__("pause" ::: "memory");
+			cpu_relax();
 		} while (phase <= local_phase);
 		local_phase = phase;
 
@@ -291,14 +305,13 @@ static void *owner_preempt_owner_main(void *data)
 	int waiters = cfg->threads / cfg->groups - 1;
 	int phase = 0;
 
-	if (pin_current_thread(arg->id, cfg->pin_cpus) != 0)
-		fprintf(stderr, "warning: failed to pin owner %d: %s\n", arg->id, strerror(errno));
+	pin_current_thread(arg->id, cfg->pin_cpus);
 
 	while (!atomic_load_explicit(&start_flag, memory_order_acquire))
-		__asm__ __volatile__("pause" ::: "memory");
+		cpu_relax();
 	while (atomic_load_explicit(&ready_waiters[group], memory_order_acquire) < waiters &&
 	       !atomic_load_explicit(&stop_flag, memory_order_relaxed))
-		__asm__ __volatile__("pause" ::: "memory");
+		cpu_relax();
 
 	while (!atomic_load_explicit(&stop_flag, memory_order_relaxed)) {
 		pthread_mutex_lock(&arg->locks[group]);
@@ -313,7 +326,7 @@ static void *owner_preempt_owner_main(void *data)
 
 		while (atomic_load_explicit(&completed_waiters[group], memory_order_acquire) < waiters &&
 		       !atomic_load_explicit(&stop_flag, memory_order_relaxed))
-			__asm__ __volatile__("pause" ::: "memory");
+			cpu_relax();
 
 		busy_wait_us(cfg->outside_us);
 		stat->ops++;
@@ -329,11 +342,10 @@ static void *owner_preempt_waiter_main(void *data)
 	int group = arg->group_id;
 	int local_phase = 0;
 
-	if (pin_current_thread(arg->id, cfg->pin_cpus) != 0)
-		fprintf(stderr, "warning: failed to pin waiter %d: %s\n", arg->id, strerror(errno));
+	pin_current_thread(arg->id, cfg->pin_cpus);
 
 	while (!atomic_load_explicit(&start_flag, memory_order_acquire))
-		__asm__ __volatile__("pause" ::: "memory");
+		cpu_relax();
 	atomic_fetch_add_explicit(&ready_waiters[group], 1, memory_order_acq_rel);
 
 	while (!atomic_load_explicit(&stop_flag, memory_order_relaxed)) {
@@ -345,7 +357,7 @@ static void *owner_preempt_waiter_main(void *data)
 			phase = atomic_load_explicit(&phase_no[group], memory_order_acquire);
 			if (atomic_load_explicit(&stop_flag, memory_order_relaxed))
 				return NULL;
-			__asm__ __volatile__("pause" ::: "memory");
+			cpu_relax();
 		} while (phase <= local_phase);
 		local_phase = phase;
 
@@ -369,15 +381,14 @@ static void *hog_worker_main(void *data)
 	const struct config *cfg = arg->cfg;
 	uint64_t spins = 0;
 
-	if (pin_current_thread(arg->id, cfg->pin_cpus) != 0)
-		fprintf(stderr, "warning: failed to pin hog %d: %s\n", arg->id, strerror(errno));
+	pin_current_thread(arg->id, cfg->pin_cpus);
 
 	while (!atomic_load_explicit(&start_flag, memory_order_acquire))
-		__asm__ __volatile__("pause" ::: "memory");
+		cpu_relax();
 
 	while (!atomic_load_explicit(&stop_flag, memory_order_relaxed)) {
 		for (int i = 0; i < 1000; i++)
-			__asm__ __volatile__("pause" ::: "memory");
+			cpu_relax();
 		spins++;
 	}
 	arg->stat->ops = spins;
@@ -399,7 +410,7 @@ static void usage(const char *prog)
 		"  --critical-us US     Busy time while holding the mutex (default: 100)\n"
 		"  --outside-us US      Busy time outside the mutex (default: 0)\n"
 		"  --owner-yields N     sched_yield calls by phased owner while holding the mutex (default: 0)\n"
-		"  --pin-cpus N         Pin workers to first N CPUs; 0 disables pinning (default: 0)\n"
+		"  --pin-cpus N         Pin workers to first N allowed CPUs; 0 disables pinning (default: 0)\n"
 		"  --start-delay-ms MS  Delay before workers start, for attaching monitors (default: 1000)\n",
 		prog);
 }
@@ -411,7 +422,7 @@ static int parse_int_arg(const char *value, const char *name, int min_value)
 
 	errno = 0;
 	v = strtol(value, &end, 10);
-	if (errno || !end || *end || v < min_value || v > INT32_MAX) {
+	if (errno || end == value || *end || v < min_value || v > INT32_MAX) {
 		fprintf(stderr, "invalid %s: %s\n", name, value);
 		exit(2);
 	}
@@ -536,12 +547,12 @@ int main(int argc, char **argv)
 		}
 		cfg.locks = cfg.groups;
 	}
-	total_threads = cfg.threads + cfg.hog_threads;
-	if (total_threads <= 0) {
-		fprintf(stderr, "threads + hog-threads must be positive\n");
+	if (cfg.hog_threads > INT32_MAX - cfg.threads) {
+		fprintf(stderr, "threads + hog-threads exceeds INT32_MAX\n");
 		return 2;
 	}
 
+	total_threads = cfg.threads + cfg.hog_threads;
 	locks = calloc((size_t)cfg.locks, sizeof(*locks));
 	threads = calloc((size_t)total_threads, sizeof(*threads));
 	stats = calloc((size_t)total_threads, sizeof(*stats));

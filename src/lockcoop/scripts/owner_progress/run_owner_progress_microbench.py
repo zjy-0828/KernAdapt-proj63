@@ -19,11 +19,11 @@ from typing import Any
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-TEST_DIR = SCRIPT_DIR.parent
-REPO_ROOT = TEST_DIR.parent
-BENCH = TEST_DIR / "owner_progress_bench"
-OWNER_MONITOR = REPO_ROOT / "tools" / "owner-progress-monitor" / "owner_progress_monitor"
-SCX_BIN_DIR = REPO_ROOT / "lock-sched" / "tools" / "sched_ext" / "build" / "bin"
+LOCKCOOP_DIR = SCRIPT_DIR.parents[1]
+REPO_ROOT = LOCKCOOP_DIR.parents[1]
+BENCH = REPO_ROOT / "build/bin/owner_progress_bench"
+OWNER_MONITOR = LOCKCOOP_DIR / "tools" / "owner-progress-monitor" / "owner_progress_monitor"
+SCX_BIN_DIR = Path(os.environ.get("KERNADAPT_SCX_BIN_DIR", REPO_ROOT / "lock-sched/tools/sched_ext/build/bin")).resolve()
 
 DEFAULT_SCHEDS = [
     "default",
@@ -210,13 +210,14 @@ def start_scheduler(scheduler: str, raw_dir: Path, scx_args: list[str]) -> tuple
     time.sleep(1.0)
     if proc.poll() is not None:
         f.close()
-        return None, f"scheduler exited early with returncode {proc.returncode}"
+        return None, f"scheduler exited early with returncode {proc.returncode}; see {log_path}"
 
     deadline = time.time() + 5.0
     state = scx_state()
     while time.time() < deadline:
         state = scx_state()
-        if state != "disabled":
+        if state == "enabled" and proc.poll() is None:
+            f.close()
             return proc, None
         time.sleep(0.1)
 
@@ -240,7 +241,7 @@ def scheduler_log_failure(raw: Path) -> str:
 
 
 def ensure_built() -> None:
-    cp = run_cmd(["make", "-C", str(TEST_DIR)], timeout=120)
+    cp = run_cmd(["make", "-C", str(REPO_ROOT), "build"], timeout=120)
     if cp.returncode != 0:
         raise RuntimeError(cp.stderr.strip() or cp.stdout.strip() or "failed to build owner_progress_bench")
     cp = run_cmd(["make", "-C", str(OWNER_MONITOR.parent)], timeout=120)
@@ -703,7 +704,7 @@ def write_config(root: Path, args: argparse.Namespace) -> None:
         "pthread_owner_offset": args.pthread_owner_offset,
         "monitor": str(OWNER_MONITOR),
         "scheduler_bin_dir": str(SCX_BIN_DIR),
-        "cpu_pinning": "first N CPUs" if args.pin_cpus else "disabled",
+        "cpu_pinning": "first N allowed CPUs" if args.pin_cpus else "disabled",
         "scx_nest_included": False,
     })
 
@@ -754,7 +755,7 @@ def call_plot(root: Path) -> None:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Owner-progress microbenchmark runner.")
-    ap.add_argument("--root", default="", help="Result root. Default: test15 result/owner_progress_microbench_<timestamp>")
+    ap.add_argument("--root", default="", help="Result root. Default: results/owner_progress_microbench_<timestamp>")
     ap.add_argument("--phase", choices=["run", "summarize", "plot", "smoke"], default="run")
     ap.add_argument("--schedulers", type=parse_list_str, default=DEFAULT_SCHEDS)
     ap.add_argument("--threads", type=parse_list_int, default=[64, 128, 256])
@@ -794,7 +795,18 @@ def main() -> int:
         args.hog_threads = max(args.hog_threads, 32)
         args.pin_cpus = args.pin_cpus or 8
 
-    root = Path(args.root).resolve() if args.root else TEST_DIR / "result" / f"owner_progress_microbench_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    root = Path(args.root).resolve() if args.root else REPO_ROOT / "results" / f"owner_progress_microbench_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    if args.phase in ("summarize", "plot"):
+        if not args.root or not root.is_dir():
+            raise SystemExit("offline phases require --root pointing to an existing results directory")
+        if args.phase == "summarize":
+            summarize(root, args)
+        else:
+            call_plot(root)
+        return 0
+
+    if scx_state() != "disabled":
+        raise SystemExit("run requires an idle sched_ext kernel; run scripts/check-lockcoop-env.sh")
     ensure_built()
     write_config(root, args)
 
@@ -807,14 +819,9 @@ def main() -> int:
 
     log(f"root: {root}")
     log(f"phase: {args.phase}")
-    if args.phase in ("run", "smoke"):
-        run_matrix(args, root)
-        summarize(root, args)
-        call_plot(root)
-    elif args.phase == "summarize":
-        summarize(root, args)
-    elif args.phase == "plot":
-        call_plot(root)
+    run_matrix(args, root)
+    summarize(root, args)
+    call_plot(root)
 
     state, rollback = cleanup_scx()
     log(f"final sched_ext state: {state} rollback_failure={int(rollback)}")
