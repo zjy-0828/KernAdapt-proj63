@@ -25,7 +25,13 @@ replay)
  python3 "$here/ablate.py" replay --out "$out/ablation"
  cmp "$out/ablation/parsed/paired.csv" "$ev/report/ablation-paired.csv"
  cmp "$out/ablation/parsed/solo.csv" "$ev/report/ablation-solo.csv"
- python3 "$here/show.py" "$out/formal/parsed"
+ cp "$out/ablation/parsed/paired.csv" "$out/formal/parsed/ablation-paired.csv"
+ cp "$out/clean-pairs/contrasts.csv" "$out/formal/parsed/clean-contrasts.csv"
+ python3 "$here/report.py" "$out/formal/parsed" "$out/ablation/parsed" > "$out/recomputed-report.md"
+ cmp "$out/recomputed-report.md" "$ev/REPORT.md"
+ python3 "$here/show.py" "$out/formal/parsed" > "$out/recomputed-terminal.txt"
+ cmp "$out/recomputed-terminal.txt" "$ev/terminal.txt"
+ cat "$out/recomputed-terminal.txt"
  ;;
 *) echo "usage: $0 show | replay [fresh directory]" >&2; exit 2;;
 esac
