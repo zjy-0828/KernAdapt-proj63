@@ -1,0 +1,39 @@
+"""Turn boot-level estimates and raw adapter tallies into a compact report."""
+import csv,statistics as st,sys
+from pathlib import Path
+p=Path(sys.argv[1])
+def rows(name):return list(csv.DictReader((p/name).open()))
+A={(r['case'],r['scope'],r['metric'],r['arm']):float(r['median']) for r in rows('by-arm.csv')}
+C={(r['case'],r['scope'],r['metric'],r['from_arm'],r['to_arm']):r for r in rows('contrasts.csv')}
+arms=['native','off','on']
+def val(c,s,k,a,unit):return A[c,s,k,a]/unit
+def metric(c,s,k,txt,unit=1):
+    r=C[c,s,k,'native','on'];delta=r['paired_pct_median'];n=int(r['ratio_n'])
+    ds=f"{float(delta):+.2f}%（{n} 对）" if delta else '基线为零或无有效分母'
+    print('| '+txt+' | '+' | '.join(f'{val(c,s,k,a,unit):,.3f}' for a in arms)+f" | {ds} |")
+def table():print('| 指标 | 直接原生 | 显式宏关 | 显式宏开 | 宏开相对直接原生的区组内变化中位 |\n| --- | ---: | ---: | ---: | ---: |')
+print('# 显式线程态读写锁的时延与公平性\n')
+print('## 试验和统计单位\n')
+print('在 WSL 的 QEMU x86-64 TCG 中，三臂各冷启动六次。一个区组依次运行三个后端，六组覆盖全部可能顺序。六个 vCPU 的进程限制于 WSL CPU 12、14、16、18、20、22。每靴复核 HPET、RT 配额关闭、LockCoop 持续在线、无中途故障、随后主动卸载。阶段四适配器使用统计模式。每臂中位数与区组内百分比变化分别计算，所以后者通常不等于前两列中位数相除。输入配置、工作量、全部串口与逐窗口数据可供离线重算。\n')
+print('## 定额工作\n')
+table()
+for k in ('read','write'):metric('solo',k,'operations_per_second',k+' 无竞争锁对/秒')
+for k in ('p50','p95','p99','max'):metric('latency','writer',k+'_wait_ns','两读者持锁时 H 写等待 '+k+'（µs）',1000)
+for k in ('live_2','mid_before_r0_pre','mid_during_r0_unlock_call','mid_after_r0_unlock_return','r0_preunlock_boost','r1_preunlock_boost'):
+    metric('latency','writer',k,dict(live_2='写前快照仍有两个活跃读者的轮数',mid_before_r0_pre='M 在 R0 解锁前采时以前开始',mid_during_r0_unlock_call='M 在 R0 解锁前采时至返回之间开始',mid_after_r0_unlock_return='M 在 R0 解锁返回采时后开始',r0_preunlock_boost='R0 解锁前实际优先级提高轮数',r1_preunlock_boost='R1 解锁前实际优先级提高轮数')[k])
+print('\n单线程各测 32,768 对读、写操作。每靴固定样本包含 1,024 次写者从请求到返回的时间。两名读者在共同起点前均已获准，R0 与 FIFO 45 的 M 共用一个 CPU。H 为 FIFO 80。两种后端对活动读者均没有单独 PI 记录。原生读者持自旋锁时禁止正常抢占，可睡眠后端的读者可能更早被 M 抢占。三个 M 起点位置是从原始调度角色的时间戳所作的观察，无法单独识别每次内核阻塞或实际睡眠。\n')
+print('## 公共时间窗\n')
+for c in ('equal','mixed','equal_paced','mixed_paced'):
+    print('### '+c+'\n');table()
+    for k,label,u in [('operations_per_second','三个写者完成总量/秒',1),('jain_writer_admissions','三个写者获准次数的 Jain 指数',1),('zero_service_writers','窗内零次获准的写者数',1),('max_writer_gap_ns','任一写者最长窗内无完成间隔（ms）',1e6),('writers_waiting_at_cut','截止时仍待准入的写者数',1)]:
+        metric(c,'all_writers',k,label,u)
+    for j in (0,1):
+        for k,label in [('requests','读请求数'),('acquisitions_by_cut','窗内读准入数'),('waiting_at_cut','截止未获准读者数')]:metric(c,f'R{j}',k,f'R{j} '+label)
+    print()
+print('各公平窗为 250 ms。读者的准备持锁在起点前完成，窗内准入单独计算。预先创建好每窗全部线程，然后在相同起点比较三臂。三个写者的后续工作采取闭环，试验控制的是窗口、角色和每次临界区计算，未固定各臂最终得到的服务总量。paced 窗口每个写者解锁后至少间隔 200 µs。截止前提出、排空时才获准或返回的申请保留，不计入窗内成功。不同优先级服务差异和本机一个短窗下的零进展均不能直接证明一般性饥饿。\n')
+print('## 适配器观察与推论限制\n')
+print('| 三臂 | 实测公共等待 | 原生自旋慢路 | 提升 | 恢复 | 替换 | 切片动作 | 丢失 | 失败 |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |')
+for a in arms:
+    z=[r for r in rows('adapter_counts.csv') if r['arm']==a]
+    print('| '+a+' | '+' | '.join(str(sum(int(r[k]) for r in z)) for k in ('waits','spin','donated','restored','replaced','slices','lost','failed'))+' |')
+print('\n统计覆盖相应冷启动的整段测量，不能直接定位某一条时延样本。原生直接调用没有进入显式 API 观察入口。显式宏关与直接原生共用同一内核，差异可含显式包装、公共符号及其挂探成本。宏开还改变实际等待、持锁抢占与执行路径。独立功能试验另验写持有者 PI、可执行的动作和原生 IRQ/BH 兼容性。此处没有在中断上下文使用可睡眠锁。全部数值仅限此 QEMU TCG 环境，未在目标硬件、生产工作负载或任意优先级分布上证明性能和公平性。')
