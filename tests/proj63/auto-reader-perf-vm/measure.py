@@ -103,7 +103,11 @@ def freeze(a):
             release=(b/"include/config/kernel.release").read_text().strip(),fixture_sha=sha(fx[0]),fixture_name=fx[0].name,
             sources={n:sha(src/n) for n in ("kernel/locking/rwsem.c","kernel/locking/rwbase_rt.c","include/linux/rwsem.h","kernel/sys.c","kernel/locking/Makefile","kernel/Kconfig.locks")})
     repo=HERE.parents[2]
-    m=dict(git_head=subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip(),
+    # An exported source tree still identifies all measured inputs by content hash.
+    git_head = None
+    if (repo / ".git").exists():
+        git_head = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    m=dict(git_head=git_head,
            build_inputs_sha=sha(out/"inputs.sha256"),compiler_sha=sha(out/"compiler.txt"),
            qemu_sha=sha(Path(q[0])),bios_sha=sha(Path(q[q.index("-bios")+1])) if "-bios" in q else None,version=1,purpose=a.purpose,run_id=uuid.uuid4().hex,blocks=a.blocks,protocol=PROTOCOL,
            host_cpus_allowed=sorted(os.sched_getaffinity(0)),cpus=list(CPUS),host_topology=topology(CPUS),
