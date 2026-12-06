@@ -56,6 +56,7 @@ def validate_protocol(out,m,expected_blocks=None,expected_purpose=None):
     top=m["host_topology"]
     check(len({(top[str(n)]["physical_package_id"],top[str(n)]["core_id"]) for n in CPUS})==6,"six distinct host cores")
     imgs=m["images"];cfg={}
+    if "stack" in m: check(m["stack"]==patch_stack(out),"frozen patch stack")
     if "host_lscpu_sha" in m: check(sha(out/"host-lscpu.txt")==m["host_lscpu_sha"],"host CPU record")
     check(sha(out/"inputs.sha256")==m["build_inputs_sha"] and sha(out/"compiler.txt")==m["compiler_sha"],"build inputs/compiler")
     q=m["qemu_args"]
@@ -80,6 +81,22 @@ def validate_protocol(out,m,expected_blocks=None,expected_purpose=None):
     check(native_effective==off_effective, "extra unified config diff: "+str(set(native_effective.items())^set(off_effective.items())))
     check(imgs["on"]["sources"]==imgs["off"]["sources"],"identical patched sources")
     check(len({im["fixture_sha"] for im in imgs.values()})==1 and len({im["initrd_sha"] for im in imgs.values()})==1 and all(im["fixture_sha"]==m["measurement_sources"]["fixture.c"] for im in imgs.values()) and len({im["kernel_sha"] for im in imgs.values()})==3,"image, initramfs, fixture identities")
+
+def patch_stack(out):
+    patches={}
+    for line in (out/"inputs.sha256").read_text().splitlines():
+        digest,name=line.split(None,1)
+        name=Path(name.lstrip("* ")).name
+        if name.endswith(".patch"):
+            check(name not in patches and re.fullmatch(r"[a-f0-9]{64}",digest),"unique patch identity")
+            patches[name]=digest
+    base={"ordinary-rwsem-pi.patch","rwsem-reader-pi.patch"}
+    variants={"original":set(),"reader-only":{"rwsem-reader-fast.patch"},
+              "writer-only":{"rwsem-writer-progress.patch"},
+              "optimized":{"rwsem-reader-fast.patch","rwsem-writer-progress.patch"}}
+    modes=[name for name,more in variants.items() if set(patches)==base|more]
+    check(len(modes)==1,"unknown patch stack "+str(sorted(patches)))
+    return dict(name=modes[0],patches=patches)
 
 def freeze(a):
     out=a.out;out.mkdir(parents=True,exist_ok=False);lab=a.lab.resolve()
@@ -107,7 +124,9 @@ def freeze(a):
     git_head = None
     if (repo / ".git").exists():
         git_head = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
-    m=dict(git_head=git_head,
+    stack=patch_stack(out)
+    check(a.stack is None or a.stack==stack["name"],"expected patch stack")
+    m=dict(stack=stack,git_head=git_head,
            build_inputs_sha=sha(out/"inputs.sha256"),compiler_sha=sha(out/"compiler.txt"),
            qemu_sha=sha(Path(q[0])),bios_sha=sha(Path(q[q.index("-bios")+1])) if "-bios" in q else None,version=1,purpose=a.purpose,run_id=uuid.uuid4().hex,blocks=a.blocks,protocol=PROTOCOL,
            host_cpus_allowed=sorted(os.sched_getaffinity(0)),cpus=list(CPUS),host_topology=topology(CPUS),
@@ -184,6 +203,7 @@ if __name__=="__main__":
     action=p.add_mutually_exclusive_group(required=True)
     action.add_argument("--freeze",action="store_true");action.add_argument("--run",action="store_true");action.add_argument("--replay",action="store_true")
     p.add_argument("--out",type=Path,required=True);p.add_argument("--lab",type=Path);p.add_argument("--qemu-lab",type=Path)
+    p.add_argument("--stack",choices=["original","writer-only","reader-only","optimized"],help="require this build profile at freeze")
     p.add_argument("--purpose",choices=["pilot","formal","independent"]);p.add_argument("--blocks",type=int)
     p.add_argument("--timeout",type=int,default=90)
     a=p.parse_args()

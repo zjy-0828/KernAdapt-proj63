@@ -1,0 +1,445 @@
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -148,6 +148,25 @@
+ 
+ #include <linux/rwbase_rt.h>
+ 
++#ifdef CONFIG_PROJ63_RWSEM_PI
++#define PROJ63_RWSEM_GRANT_BATCH 4
++#define PROJ63_RWSEM_GRANT_NS 2000000ULL
++struct proj63_queued_reader {
++	struct list_head entry;
++	struct task_struct *task;
++	ktime_t expires;
++	bool granted;
++};
++struct proj63_rwsem_progress {
++	struct list_head reader_waiters;
++	struct list_head reader_grants;
++};
++#define __PROJ63_RWSEM_FIFO_INIT(progress) .read_progress = (progress),
++#define __PROJ63_RWSEM_STATIC_PROGRESS (&(struct proj63_rwsem_progress) { })
++#else
++#define __PROJ63_RWSEM_FIFO_INIT(progress)
++#endif
++
+ #ifdef CONFIG_PROJ63_RWSEM_READER_PI
+ struct proj63_rwsem_reader {
+ 	struct rt_mutex_base guard;
+@@ -156,6 +175,7 @@
+ };
+ #define PROJ63_RWSEM_READER_SLOTS 2
+ struct proj63_rwsem_reader_bank {
++	struct proj63_rwsem_progress progress;
+ 	struct proj63_rwsem_reader slots[PROJ63_RWSEM_READER_SLOTS];
+ };
+ #define __PROJ63_RWSEM_READERS_INIT(side) .reader_pi = (side),
+@@ -170,6 +190,9 @@
+ 
+ struct rw_semaphore {
+ 	struct rwbase_rt	rwbase;
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	struct proj63_rwsem_progress *read_progress;
++#endif
+ #ifdef CONFIG_PROJ63_RWSEM_READER_PI
+ 	struct proj63_rwsem_reader *reader_pi;
+ #endif
+@@ -182,14 +205,15 @@
+ #endif
+ };
+ 
+-#define __RWSEM_PI_INITIALIZER(name, side)				\
++#define __RWSEM_PI_INITIALIZER(name, side, progress)				\
+ 	{							\
+ 		.rwbase = __RWBASE_INITIALIZER(name),		\
++		__PROJ63_RWSEM_FIFO_INIT(progress)			\
+ 		__PROJ63_RWSEM_READERS_INIT(side)			\
+ 		__RWSEM_DEP_MAP_INIT(name)			\
+ 	}
+ 
+-#define __RWSEM_INITIALIZER(name) __RWSEM_PI_INITIALIZER(name, NULL)
++#define __RWSEM_INITIALIZER(name) __RWSEM_PI_INITIALIZER(name, NULL, NULL)
+ 
+ #define DECLARE_RWSEM(lockname) \
+ 	struct rw_semaphore lockname = __RWSEM_INITIALIZER(lockname)
+@@ -358,6 +382,16 @@
+ #endif
+ #endif
+ 
++#ifdef CONFIG_PROJ63_RWSEM_PI
++static inline void __proj63_select_rwsem_progress(struct rw_semaphore *sem,
++						  struct proj63_rwsem_progress *p)
++{
++	INIT_LIST_HEAD(&p->reader_waiters);
++	INIT_LIST_HEAD(&p->reader_grants);
++	sem->read_progress = p;
++}
++#endif
++
+ /* Select only instances whose blocking read holders release in the same
+  * task. The static constructor is for file scope. Dynamic side storage
+  * belongs to this instance alone and must outlive it and all its holders.
+@@ -365,13 +399,24 @@
+ #ifdef CONFIG_PROJ63_RWSEM_READER_PI
+ #define DECLARE_RWSEM_READER_PI(name)					\
+ 	struct rw_semaphore name = __RWSEM_PI_INITIALIZER(name,		\
+-					__PROJ63_RWSEM_STATIC_SIDE(name))
++					__PROJ63_RWSEM_STATIC_SIDE(name), __PROJ63_RWSEM_STATIC_PROGRESS)
+ void __proj63_init_rwsem_reader_bank(struct rw_semaphore *sem,
+ 				     struct proj63_rwsem_reader_bank *bank);
+ #define init_rwsem_reader_pi(sem, bank) do {				\
+ 	struct rw_semaphore *__reader_sem = (sem);			\
+-	init_rwsem(__reader_sem);					\
+-	__proj63_init_rwsem_reader_bank(__reader_sem, (bank));		\
++	struct proj63_rwsem_reader_bank *__b = (bank);			\
++	init_rwsem(__reader_sem);			\
++	__proj63_init_rwsem_reader_bank(__reader_sem, __b);		\
++	__proj63_select_rwsem_progress(__reader_sem, &__b->progress);		\
++} while (0)
++#elif defined(CONFIG_PROJ63_RWSEM_PI)
++struct proj63_rwsem_reader_bank { struct proj63_rwsem_progress progress; };
++#define DECLARE_RWSEM_READER_PI(name) \
++	struct rw_semaphore name = __RWSEM_PI_INITIALIZER(name, NULL, __PROJ63_RWSEM_STATIC_PROGRESS)
++#define init_rwsem_reader_pi(sem, bank) do { \
++	struct rw_semaphore *__s = (sem); \
++	init_rwsem(__s); \
++	__proj63_select_rwsem_progress(__s, &(bank)->progress); \
+ } while (0)
+ #else
+ struct proj63_rwsem_reader_bank { };
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -161,6 +161,16 @@
+ 	 * clean up rwb->readers it needs to acquire rtm->wait_lock. The
+ 	 * worst case which can happen is a spurious wakeup.
+ 	 */
++#ifdef rwbase_take_empty
++	/* A delayed last reader can reach this lock after a new empty writer
++	 * acquired and released the gate without wait_lock. Only a writer
++	 * still draining at zero has to hold wait_lock to finish or unwind.
++	 */
++	if (atomic_read(&rwb->readers) != 0) {
++		raw_spin_unlock_irq(&rtm->wait_lock);
++		return;
++	}
++#endif
+ 	owner = rt_mutex_owner(rtm);
+ 	if (owner)
+ 		rt_mutex_wake_q_add_task(&wqh, owner, state);
+@@ -193,9 +203,17 @@
+ 	 * _release() is needed in case that reader is in fast path, pairing
+ 	 * with atomic_try_cmpxchg_acquire() in rwbase_read_trylock().
+ 	 */
++#ifdef rwbase_grant_readers
++	DEFINE_WAKE_Q(read_wake);
++
++	bias -= rwbase_grant_readers(rwb, &read_wake);
++#endif
+ 	(void)atomic_add_return_release(READER_BIAS - bias, &rwb->readers);
+ 	raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+ 	rwbase_rtmutex_unlock(rtm);
++#ifdef rwbase_grant_readers
++	wake_up_q(&read_wake);
++#endif
+ }
+ 
+ static inline void rwbase_write_unlock(struct rwbase_rt *rwb)
+@@ -244,6 +262,11 @@
+ 	if (rwbase_rtmutex_lock_state(rtm, state))
+ 		return -EINTR;
+ 
++#ifdef rwbase_take_empty
++	/* Acquire pairs with the last reader or the preceding writer. */
++	if (rwbase_take_empty(rwb))
++		return 0;
++#endif
+ 	/* Force readers into slow path */
+ 	atomic_sub(READER_BIAS, &rwb->readers);
+ 
+@@ -264,6 +287,10 @@
+ 	rwbase_set_and_save_current_state(state);
+ 	trace_contention_begin(rwb, LCB_F_RT | LCB_F_WRITE);
+ 	for (;;) {
++#ifdef rwbase_grant_deadline
++		ktime_t deadline;
++		bool timed = rwbase_grant_deadline(rwb, &deadline);
++#endif
+ 		/* Optimized out for rwlocks */
+ 		if (rwbase_signal_pending_state(state, current)) {
+ 			rwbase_restore_current_state();
+@@ -277,7 +304,12 @@
+ 			break;
+ 
+ 		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+-		rwbase_schedule();
++#ifdef rwbase_grant_deadline
++		if (timed)
++			proj63_sleep_until(deadline);
++		else
++#endif
++			rwbase_schedule();
+ 		raw_spin_lock_irqsave(&rtm->wait_lock, flags);
+ 
+ 		set_current_state(state);
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1560,7 +1560,193 @@
+ #define rwbase_post_schedule()				\
+ 	rt_mutex_post_schedule()
+ 
++#ifdef CONFIG_PROJ63_RWSEM_PI
++static struct proj63_rwsem_progress *proj63_progress(struct rwbase_rt *rwb)
++{
++	return container_of(rwb, struct rw_semaphore, rwbase)->read_progress;
++}
++
++static int proj63_grant_readers(struct rwbase_rt *rwb, struct wake_q_head *wake_q)
++{
++	struct proj63_rwsem_progress *p = proj63_progress(rwb);
++	struct proj63_queued_reader *r;
++	ktime_t expiry;
++	int n = 0, outstanding = 0;
++
++	lockdep_assert_held(&rwb->rtmutex.wait_lock);
++	if (!p || !p->reader_waiters.next || list_empty(&p->reader_waiters))
++		return 0;
++	list_for_each_entry(r, &p->reader_grants, entry)
++		outstanding++;
++	expiry = ktime_add_ns(ktime_get(), PROJ63_RWSEM_GRANT_NS);
++	while (n + outstanding < PROJ63_RWSEM_GRANT_BATCH && !list_empty(&p->reader_waiters)) {
++		r = list_first_entry(&p->reader_waiters, struct proj63_queued_reader, entry);
++		list_move_tail(&r->entry, &p->reader_grants);
++		r->granted = true;
++		r->expires = expiry;
++		wake_q_add(wake_q, r->task);
++		n++;
++	}
++	return n;
++}
++
++/* A grantee that has not run must not indefinitely block a writer on its
++ * CPU. Withdraw only unconsumed credits under the same lock used by readers
++ * to claim them. The underlying PI waiter and FIFO eligibility survive.
++ */
++static bool proj63_grant_deadline(struct rwbase_rt *rwb, ktime_t *deadline)
++{
++	struct proj63_rwsem_progress *p = proj63_progress(rwb);
++	struct proj63_queued_reader *r, *next;
++	LIST_HEAD(retry);
++	int expired = 0;
++	ktime_t now;
++
++	lockdep_assert_held(&rwb->rtmutex.wait_lock);
++	if (!p || !p->reader_grants.next || list_empty(&p->reader_grants))
++		return false;
++	now = ktime_get();
++	list_for_each_entry_safe(r, next, &p->reader_grants, entry) {
++		if (ktime_before(now, r->expires))
++			break;
++		r->granted = false;
++		list_move_tail(&r->entry, &retry);
++		expired++;
++	}
++	if (expired) {
++		/* Give other queued readers the next opportunity. */
++		list_splice_tail_init(&retry, &p->reader_waiters);
++		atomic_sub(expired, &rwb->readers);
++	}
++	if (list_empty(&p->reader_grants))
++		return false;
++	r = list_first_entry(&p->reader_grants, struct proj63_queued_reader, entry);
++	*deadline = r->expires;
++	return true;
++}
++
++static void proj63_sleep_until(ktime_t deadline)
++{
++	struct hrtimer_sleeper timer;
++
++	hrtimer_setup_sleeper_on_stack(&timer, CLOCK_MONOTONIC, HRTIMER_MODE_ABS);
++	hrtimer_set_expires(&timer.timer, deadline);
++	hrtimer_sleeper_start_expires(&timer, HRTIMER_MODE_ABS);
++	if (READ_ONCE(timer.task))
++		rt_mutex_schedule();
++	hrtimer_cancel(&timer.timer);
++	destroy_hrtimer_on_stack(&timer.timer);
++}
++#define rwbase_grant_deadline(rwb, deadline) proj63_grant_deadline(rwb, deadline)
++#define rwbase_grant_readers(rwb, wq) proj63_grant_readers(rwb, wq)
++#define rwbase_take_empty(rwb) \
++	(atomic_cmpxchg_acquire(&(rwb)->readers, READER_BIAS, WRITER_BIAS) == READER_BIAS)
++#endif
++
+ #include "rwbase_rt.c"
++
++#ifdef CONFIG_PROJ63_RWSEM_PI
++/* The rtmutex wait tree carries priority inheritance. The FIFO below selects
++ * a bounded group of readers at a writer release independently of priority.
++ * A named reader owns its counted read reference before the next writer can
++ * close admission. It can leave the PI tree without acquiring the rtmutex.
++ */
++static int __sched proj63_read_slow(struct rw_semaphore *sem, unsigned int state)
++{
++	struct rt_mutex_base *rtm = &sem->rwbase.rtmutex;
++	struct proj63_queued_reader reader = { .task = current };
++	struct rt_mutex_waiter waiter;
++	DEFINE_WAKE_Q(wake_q);
++	bool owns_gate = false;
++	int ret = 0;
++
++	rt_mutex_pre_schedule();
++	rt_mutex_init_waiter(&waiter);
++	waiter.ww_ctx = NULL;
++	raw_spin_lock_irq(&rtm->wait_lock);
++	/* A departing writer may have reopened admission before we got here. */
++	if (rwbase_read_trylock(&sem->rwbase))
++		goto out;
++	if (try_to_take_rt_mutex(rtm, current, NULL)) {
++		owns_gate = true;
++		atomic_inc(&sem->rwbase.readers);
++		goto fixup;
++	}
++
++	/* A static sidecar starts zeroed. All list access is under wait_lock. */
++	if (!sem->read_progress->reader_waiters.next) {
++		INIT_LIST_HEAD(&sem->read_progress->reader_waiters);
++		INIT_LIST_HEAD(&sem->read_progress->reader_grants);
++	}
++	list_add_tail(&reader.entry, &sem->read_progress->reader_waiters);
++	set_current_state(state);
++	trace_contention_begin(sem, LCB_F_RT | LCB_F_READ);
++	ret = task_blocks_on_rt_mutex(rtm, &waiter, current, NULL,
++				      RT_MUTEX_MIN_CHAINWALK, &wake_q);
++	while (!ret) {
++		/* If the gate is free and we are top, take it normally. This also
++		 * preserves the wakeup of the next PI waiter on gate release.
++		 */
++		if (try_to_take_rt_mutex(rtm, current, &waiter)) {
++			owns_gate = true;
++			break;
++		}
++		if (reader.granted)
++			break;
++		if (signal_pending_state(state, current)) {
++			ret = -EINTR;
++			break;
++		}
++		raw_spin_unlock_irq_wake(&rtm->wait_lock, &wake_q);
++		rt_mutex_schedule();
++		raw_spin_lock_irq(&rtm->wait_lock);
++		set_current_state(state);
++	}
++	__set_current_state(TASK_RUNNING);
++	/* Removing a credit from reader_grants commits it to this task. */
++	list_del_init(&reader.entry);
++	if (!owns_gate) {
++		/* No longer eligible for a new grant before PI cleanup drops
++		 * wait_lock for a chain walk. A published grant wins a signal.
++		 */
++		remove_waiter(rtm, &waiter);
++		if (reader.granted)
++			ret = 0;
++		rt_mutex_handle_deadlock(ret, RT_MUTEX_MIN_CHAINWALK, rtm, &waiter);
++	}
++	if (!ret && !reader.granted)
++		atomic_inc(&sem->rwbase.readers);
++	trace_contention_end(sem, ret);
++fixup:
++	fixup_rt_mutex_waiters(rtm, true);
++out:
++	raw_spin_unlock_irq_wake(&rtm->wait_lock, &wake_q);
++	if (owns_gate)
++		__rt_mutex_unlock(rtm);
++	debug_rt_mutex_free_waiter(&waiter);
++	rt_mutex_post_schedule();
++	return ret;
++}
++
++static inline void proj63_end_write(struct rw_semaphore *sem, int downgrade)
++{
++	struct rwbase_rt *rwb = &sem->rwbase;
++	unsigned long flags;
++
++	/* The failed rtmutex take marks HAS_WAITERS before the reader can
++	 * publish a FIFO node under wait_lock. A concurrent new arrival that
++	 * missed this release either takes the gate or joins a later batch.
++	 * Only the exclusive writer can change readers from WRITER_BIAS.
++	 */
++	if (likely(READ_ONCE(rwb->rtmutex.owner) == current)) {
++		atomic_set_release(&rwb->readers, READER_BIAS + downgrade);
++		__rt_mutex_unlock(&rwb->rtmutex);
++		return;
++	}
++	raw_spin_lock_irqsave(&rwb->rtmutex.wait_lock, flags);
++	__rwbase_write_unlock(rwb, WRITER_BIAS - downgrade, flags);
++}
++#endif
+ 
+ #if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
+ static inline void rwsem_note_writer(struct rw_semaphore *sem, struct task_struct *task)
+@@ -1604,6 +1790,9 @@
+ #ifdef CONFIG_PROJ63_RWSEM_READER_PI
+ 	sem->reader_pi = NULL;
+ #endif
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	sem->read_progress = NULL;
++#endif
+ 	init_rwbase_rt(&(sem)->rwbase);
+ 	rwsem_note_writer(sem, NULL);
+ 
+@@ -1623,7 +1812,14 @@
+ 			return 0;
+ 		hung_task_set_blocker(sem, BLOCKER_TYPE_RWSEM_READER);
+ 	}
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	if (sem->read_progress)
++		ret = rwbase_read_trylock(&sem->rwbase) ? 0 : proj63_read_slow(sem, state);
++	else
++		ret = rwbase_read_lock(&sem->rwbase, state);
++#else
+ 	ret = rwbase_read_lock(&sem->rwbase, state);
++#endif
+ 	if (state == TASK_UNINTERRUPTIBLE)
+ 		hung_task_clear_blocker();
+ 	return ret;
+@@ -1681,8 +1877,17 @@
+ 
+ static inline int __down_write_trylock(struct rw_semaphore *sem)
+ {
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	if (!__rt_mutex_trylock(&sem->rwbase.rtmutex))
++		return 0;
++	if (!rwbase_take_empty(&sem->rwbase)) {
++		__rt_mutex_unlock(&sem->rwbase.rtmutex);
++		return 0;
++	}
++#else
+ 	if (!rwbase_write_trylock(&sem->rwbase))
+ 		return 0;
++#endif
+ 	rwsem_note_writer(sem, current);
+ 	return 1;
+ }
+@@ -1691,14 +1896,22 @@
+ {
+ 	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
+ 	rwsem_note_writer(sem, NULL);
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	proj63_end_write(sem, 0);
++#else
+ 	rwbase_write_unlock(&sem->rwbase);
++#endif
+ }
+ 
+ static inline void __downgrade_write(struct rw_semaphore *sem)
+ {
+ 	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
+ 	rwsem_note_writer(sem, NULL);
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	proj63_end_write(sem, 1);
++#else
+ 	rwbase_write_downgrade(&sem->rwbase);
++#endif
+ }
+ 
+ /* No individual reader task is recorded by rwbase. */

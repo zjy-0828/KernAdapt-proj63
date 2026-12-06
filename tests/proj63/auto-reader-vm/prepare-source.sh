@@ -3,15 +3,17 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd -P)
 repo=$(cd "$here/../../.." && pwd -P)
-archive=$(realpath "${1:?usage: ARCHIVE DESTINATION native|patched}")
+archive=$(realpath "${1:?usage: ARCHIVE DESTINATION native|patched|optimized}")
 dest=$(realpath -m "${2:?new destination}")
 variant=${3:?native or patched}
-[[ $# = 3 && ! -e $dest && ( $variant == native || $variant == patched ) ]]
+[[ $# = 3 && ! -e $dest && ( $variant == native || $variant == patched || $variant == optimized ) ]]
 echo "9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b  $archive" | sha256sum -c
 mkdir -p "$dest"
 tar -xf "$archive" -C "$dest" --strip-components=1
-if [[ $variant == patched ]]; then
-  for patchname in ordinary-rwsem-pi rwsem-reader-pi; do
+if [[ $variant != native ]]; then
+  patches=(ordinary-rwsem-pi rwsem-reader-pi)
+  if [[ $variant == optimized ]]; then patches+=(rwsem-reader-fast rwsem-writer-progress); fi
+  for patchname in "${patches[@]}"; do
     patch -d "$dest" --fuzz=0 --batch -p1 < "$repo/patches/proj63/$patchname.patch"
   done
 fi

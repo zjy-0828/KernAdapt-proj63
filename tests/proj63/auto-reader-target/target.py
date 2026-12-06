@@ -73,6 +73,8 @@ def build(args):
     inputs = lab/"inputs"
     files = [SUITE/"prepare-source.sh", SUITE/"fixture.c", HERE/"edge.c",
              repo/"patches/proj63/ordinary-rwsem-pi.patch", repo/"patches/proj63/rwsem-reader-pi.patch"]
+    if args.optimized:
+        files.extend(repo/"patches/proj63"/name for name in ("rwsem-reader-fast.patch", "rwsem-writer-progress.patch"))
     with (lab/"inputs.sha256").open("x") as inventory:
         for source in files:
             dest = inputs/source.relative_to(repo)
@@ -83,7 +85,7 @@ def build(args):
     manifest = []
     check(args.jobs > 0, "jobs must be positive")
     for arm in ARMS:
-        mode = "native" if arm=="native" else "patched"
+        mode = "native" if arm=="native" else ("optimized" if args.optimized else "patched")
         tree = lab/("linux-"+mode)
         if not tree.exists():
             subprocess.run(["bash",frozen_suite/"prepare-source.sh",archive,tree,mode],check=True)
@@ -196,6 +198,7 @@ if __name__=="__main__":
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="command",required=True)
     b = sub.add_parser("build")
+    b.add_argument("--optimized",action="store_true",help="apply the reader fast path and reader admission progress patches")
     b.add_argument("--archive",required=True,type=Path)
     b.add_argument("--base-config",required=True,type=Path)
     b.add_argument("--out",required=True,type=Path)
