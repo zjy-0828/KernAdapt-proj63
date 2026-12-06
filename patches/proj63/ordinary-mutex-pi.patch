@@ -1,0 +1,265 @@
+--- a/init/Kconfig
++++ b/init/Kconfig
+@@ -2142,6 +2142,15 @@
+ 
+ source "arch/Kconfig"
+ 
++config PROJ63_MUTEX_PI
++	bool "Use priority inheritance for ordinary mutexes (experimental)"
++	depends on !PREEMPT_RT && !SCHED_PROXY_EXEC
++	select RT_MUTEXES
++	help
++	  Route ordinary sleeping mutexes and wound/wait mutexes through
++	  the rtmutex backend. Spinlocks and rwsems retain their native
++	  implementation. Leave disabled to use the native mutex backend.
++
+ config RT_MUTEXES
+ 	bool
+ 	default y if PREEMPT_RT
+--- a/include/linux/mutex.h
++++ b/include/linux/mutex.h
+@@ -75,7 +75,7 @@
+  */
+ #define mutex_init_with_key(mutex, key) __mutex_init((mutex), #mutex, (key))
+ 
+-#ifndef CONFIG_PREEMPT_RT
++#if !defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_PROJ63_MUTEX_PI)
+ #define __MUTEX_INITIALIZER(lockname) \
+ 		{ .owner = ATOMIC_LONG_INIT(0) \
+ 		, .wait_lock = __RAW_SPIN_LOCK_UNLOCKED(lockname.wait_lock) \
+@@ -105,6 +105,7 @@
+ #define __MUTEX_INITIALIZER(mutexname)					\
+ {									\
+ 	.rtmutex = __RT_MUTEX_BASE_INITIALIZER(mutexname.rtmutex)	\
++	__DEBUG_MUTEX_INITIALIZER(mutexname) \
+ 	__DEP_MAP_MUTEX_INITIALIZER(mutexname)				\
+ }
+ 
+--- a/include/linux/mutex_types.h
++++ b/include/linux/mutex_types.h
+@@ -8,7 +8,7 @@
+ #include <linux/spinlock_types.h>
+ #include <linux/types.h>
+ 
+-#ifndef CONFIG_PREEMPT_RT
++#if !defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_PROJ63_MUTEX_PI)
+ 
+ /*
+  * Simple, straightforward mutexes with strict semantics:
+@@ -61,6 +61,9 @@
+ 
+ struct mutex {
+ 	struct rt_mutex_base	rtmutex;
++#ifdef CONFIG_DEBUG_MUTEXES
++	void *magic;
++#endif
+ #ifdef CONFIG_DEBUG_LOCK_ALLOC
+ 	struct lockdep_map	dep_map;
+ #endif
+--- a/include/linux/ww_mutex.h
++++ b/include/linux/ww_mutex.h
+@@ -25,7 +25,7 @@
+ #define DEBUG_WW_MUTEXES
+ #endif
+ 
+-#ifndef CONFIG_PREEMPT_RT
++#if !defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_PROJ63_MUTEX_PI)
+ #define WW_MUTEX_BASE			mutex
+ #define ww_mutex_base_init(l,n,k)	__mutex_init(l,n,k)
+ #define ww_mutex_base_is_locked(b)	mutex_is_locked((b))
+@@ -364,7 +364,7 @@
+  */
+ static inline void ww_mutex_destroy(struct ww_mutex *lock)
+ {
+-#ifndef CONFIG_PREEMPT_RT
++#if !defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_PROJ63_MUTEX_PI)
+ 	mutex_destroy(&lock->base);
+ #endif
+ }
+--- a/kernel/locking/mutex.c
++++ b/kernel/locking/mutex.c
+@@ -34,7 +34,7 @@
+ #define CREATE_TRACE_POINTS
+ #include <trace/events/lock.h>
+ 
+-#ifndef CONFIG_PREEMPT_RT
++#if !defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_PROJ63_MUTEX_PI)
+ #include "mutex.h"
+ 
+ #ifdef CONFIG_DEBUG_MUTEXES
+--- a/kernel/locking/Makefile
++++ b/kernel/locking/Makefile
+@@ -27,6 +27,7 @@
+ obj-$(CONFIG_QUEUED_SPINLOCKS) += qspinlock.o
+ obj-$(CONFIG_RT_MUTEXES) += rtmutex_api.o
+ obj-$(CONFIG_PREEMPT_RT) += spinlock_rt.o ww_rt_mutex.o
++obj-$(CONFIG_PROJ63_MUTEX_PI) += ww_rt_mutex.o
+ obj-$(CONFIG_DEBUG_SPINLOCK) += spinlock.o
+ obj-$(CONFIG_DEBUG_SPINLOCK) += spinlock_debug.o
+ obj-$(CONFIG_QUEUED_RWLOCKS) += qrwlock.o
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -789,7 +789,8 @@
+ 	 * NOTE: if someone were to create a deadlock between 2 ww_classes we'd
+ 	 * utterly fail to report it; lockdep should.
+ 	 */
+-	if (IS_ENABLED(CONFIG_PREEMPT_RT) && waiter->ww_ctx && detect_deadlock)
++	if ((IS_ENABLED(CONFIG_PREEMPT_RT) || IS_ENABLED(CONFIG_PROJ63_MUTEX_PI)) &&
++	    waiter->ww_ctx && detect_deadlock)
+ 		detect_deadlock = false;
+ 
+ 	/*
+@@ -869,7 +870,8 @@
+ 		 * other configuration and we fail to report; also, see
+ 		 * lockdep.
+ 		 */
+-		if (IS_ENABLED(CONFIG_PREEMPT_RT) && orig_waiter && orig_waiter->ww_ctx)
++		if ((IS_ENABLED(CONFIG_PREEMPT_RT) || IS_ENABLED(CONFIG_PROJ63_MUTEX_PI)) &&
++	    orig_waiter && orig_waiter->ww_ctx)
+ 			ret = 0;
+ 
+ 		raw_spin_unlock(&lock->wait_lock);
+--- a/kernel/locking/mutex-debug.c
++++ b/kernel/locking/mutex-debug.c
+@@ -21,6 +21,7 @@
+ #include <linux/interrupt.h>
+ #include <linux/debug_locks.h>
+ 
++#ifndef CONFIG_PROJ63_MUTEX_PI
+ #include "mutex.h"
+ 
+ /*
+@@ -91,6 +92,8 @@
+ 	lock->magic = lock;
+ }
+ 
++#endif /* native mutex waiter debugging */
++
+ static void devm_mutex_release(void *res)
+ {
+ 	mutex_destroy(res);
+--- a/kernel/locking/rtmutex_api.c
++++ b/kernel/locking/rtmutex_api.c
+@@ -4,6 +4,7 @@
+  */
+ #include <linux/spinlock.h>
+ #include <linux/export.h>
++#include <linux/hung_task.h>
+ 
+ #define RT_MUTEX_BUILD_MUTEX
+ #include "rtmutex.c"
+@@ -513,12 +514,29 @@
+ }
+ #endif
+ 
+-#ifdef CONFIG_PREEMPT_RT
++#if defined(CONFIG_PREEMPT_RT) || defined(CONFIG_PROJ63_MUTEX_PI)
+ /* Mutexes */
++#ifdef CONFIG_PROJ63_MUTEX_PI
++unsigned long mutex_get_owner(struct mutex *lock)
++{
++	return (unsigned long)rt_mutex_owner(&lock->rtmutex);
++}
++#endif
++
++static inline void mutex_check_live(struct mutex *lock)
++{
++#ifdef CONFIG_DEBUG_MUTEXES
++	DEBUG_LOCKS_WARN_ON(lock->magic != lock);
++#endif
++}
++
+ void __mutex_rt_init(struct mutex *mutex, const char *name,
+ 		     struct lock_class_key *key)
+ {
+ 	debug_check_no_locks_freed((void *)mutex, sizeof(*mutex));
++#ifdef CONFIG_DEBUG_MUTEXES
++	mutex->magic = mutex;
++#endif
+ 	lockdep_init_map_wait(&mutex->dep_map, name, key, 0, LD_WAIT_SLEEP);
+ }
+ EXPORT_SYMBOL(__mutex_rt_init);
+@@ -531,9 +549,22 @@
+ {
+ 	int ret;
+ 
++	mutex_check_live(lock);
+ 	might_sleep();
+ 	mutex_acquire_nest(&lock->dep_map, subclass, 0, nest_lock, ip);
++#if defined(CONFIG_PROJ63_MUTEX_PI) && defined(CONFIG_DETECT_HUNG_TASK_BLOCKER)
++	/* Only an ordinary mutex has the layout expected by the hung-task decoder. */
++	lockdep_assert(!current->pi_blocked_on);
++	if (likely(rt_mutex_try_acquire(&lock->rtmutex))) {
++		ret = 0;
++	} else {
++		hung_task_set_blocker(lock, BLOCKER_TYPE_MUTEX);
++		ret = rt_mutex_slowlock(&lock->rtmutex, NULL, state);
++		hung_task_clear_blocker();
++	}
++#else
+ 	ret = __rt_mutex_lock(&lock->rtmutex, state);
++#endif
+ 	if (ret)
+ 		mutex_release(&lock->dep_map, ip);
+ 	else
+@@ -586,6 +617,7 @@
+ {
+ 	int ret;
+ 
++	mutex_check_live(lock);
+ 	if (IS_ENABLED(CONFIG_DEBUG_RT_MUTEXES) && WARN_ON_ONCE(!in_task()))
+ 		return 0;
+ 
+@@ -627,6 +659,7 @@
+ 
+ int __sched mutex_trylock(struct mutex *lock)
+ {
++	mutex_check_live(lock);
+ 	if (IS_ENABLED(CONFIG_DEBUG_RT_MUTEXES) && WARN_ON_ONCE(!in_task()))
+ 		return 0;
+ 
+@@ -637,6 +670,10 @@
+ 
+ void __sched mutex_unlock(struct mutex *lock)
+ {
++	mutex_check_live(lock);
++#ifdef CONFIG_DEBUG_MUTEXES
++	DEBUG_LOCKS_WARN_ON(rt_mutex_owner(&lock->rtmutex) != current);
++#endif
+ 	mutex_release(&lock->dep_map, _RET_IP_);
+ 	__rt_mutex_unlock(&lock->rtmutex);
+ }
+--- a/include/linux/sched.h
++++ b/include/linux/sched.h
+@@ -2146,7 +2146,7 @@
+ 	__cond_resched_rwlock_write(lock);					\
+ })
+ 
+-#ifndef CONFIG_PREEMPT_RT
++#if !defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_PROJ63_MUTEX_PI)
+ static inline struct mutex *__get_task_blocked_on(struct task_struct *p)
+ {
+ 	struct mutex *m = p->blocked_on;
+--- a/kernel/locking/mutex.h
++++ b/kernel/locking/mutex.h
+@@ -6,7 +6,7 @@
+  *
+  *  Copyright (C) 2004, 2005, 2006 Red Hat, Inc., Ingo Molnar <mingo@redhat.com>
+  */
+-#ifndef CONFIG_PREEMPT_RT
++#if !defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_PROJ63_MUTEX_PI)
+ /*
+  * This is the control structure for tasks blocked on mutex, which resides
+  * on the blocked task's kernel stack:
+--- a/kernel/locking/rtmutex_common.h
++++ b/kernel/locking/rtmutex_common.h
+@@ -205,6 +205,9 @@
+ 	debug_rt_mutex_init_waiter(waiter);
+ 	RB_CLEAR_NODE(&waiter->pi_tree.entry);
+ 	RB_CLEAR_NODE(&waiter->tree.entry);
++	/* Proxy futex waiters have no wound/wait context. */
++	if (IS_ENABLED(CONFIG_PROJ63_MUTEX_PI))
++		waiter->ww_ctx = NULL;
+ 	waiter->wake_state = TASK_NORMAL;
+ 	waiter->task = NULL;
+ }

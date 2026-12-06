@@ -1,0 +1,36 @@
+{
+  "groups": [
+    [
+      "off",
+      "native"
+    ],
+    [
+      "on",
+      "native"
+    ]
+  ],
+  "images": {
+    "off": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.verified.n3Kwnq/build-off/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.verified.n3Kwnq/build-off/initramfs.cpio",
+      "kernel_sha256": "b66db9b7a02853d2f3f42d0f109025808bf20973418d2ff07750430eb631cf38",
+      "initrd_sha256": "7f396454bb7a6ec25efd0be02ad425b51e7f127d64f82c0298af51e790a665c6",
+      "config_sha256": "419dc211e7059d8dd8a6a726328f924a4dc45ddae69f37396eac520bea1d6463",
+      "source_id": "fd081f7ae707d4c5059a"
+    },
+    "on": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.verified.n3Kwnq/build-on/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.verified.n3Kwnq/build-on/initramfs.cpio",
+      "kernel_sha256": "1115fc73d6650d974cc70fd2ae8609a8b2e3f068bdd9370887b1b79831f70bdf",
+      "initrd_sha256": "7f396454bb7a6ec25efd0be02ad425b51e7f127d64f82c0298af51e790a665c6",
+      "config_sha256": "6c7b77a5adb1a5a71d2f7d22c8a38964670db83c7fda46c4d23de7fbd8041455",
+      "source_id": "fd081f7ae707d4c5059a"
+    }
+  },
+  "pairs": 20,
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "accel": "tcg",
+  "pair_order": "alternating",
+  "watchdog_seconds": 60,
+  "utc_start": "2026-12-06T11:23:49.678209+00:00"
+}

@@ -61,7 +61,8 @@ def main():
     p.add_argument("--pairs", type=int, default=5)
     p.add_argument("--timeout", type=int, default=60, help="host watchdog seconds per boot")
     p.add_argument("--accel", choices=["tcg", "kvm"], default="tcg")
-    p.add_argument("--team", action="store_true", help="ordinary mutex off/on; requires both patched builds")
+    p.add_argument("--team", action="store_true",
+                   help="compare patched ordinary mutex builds, reversing the order in even pairs")
     args = p.parse_args()
     if min(args.pairs, args.timeout) < 1:
         p.error("pairs and timeout must be positive")
@@ -81,10 +82,12 @@ def main():
             images["off"]["initrd_sha256"] != images["on"]["initrd_sha256"]):
             raise SystemExit("off/on must use the same sources, initrd and config except CONFIG_PROJ63_MUTEX_PI")
     manifest = dict(groups=groups, images=images, pairs=args.pairs, qemu=version, accel=args.accel,
+                    pair_order="alternating" if args.team else "fixed",
                     watchdog_seconds=args.timeout, utc_start=datetime.now(timezone.utc).isoformat())
     write_json(out / "run.json", manifest)
     for pair in range(1, args.pairs + 1):
-        for variant, mode in groups:
+        pair_groups = reversed(groups) if args.team and pair % 2 == 0 else groups
+        for variant, mode in pair_groups:
             group = mode if variant == "baseline" else variant
             stem = f"{pair:02d}-{group}"
             paths = images[variant]
