@@ -1,0 +1,84 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+#ifndef _LINUX_PROJ63_THREAD_RWLOCK_H
+#define _LINUX_PROJ63_THREAD_RWLOCK_H
+
+#include <linux/kernel.h>
+#include <linux/rwsem.h>
+#include <linux/spinlock.h>
+
+#ifndef CONFIG_PREEMPT_RT
+/*
+ * Opt in by declaring this distinct type and migrating every user of that
+ * instance. Acquisition requires sleepable task context in both builds.
+ * For source compatibility with the native spin arm, the critical section
+ * must be bounded and non-sleeping. No recursive or nested acquisitions,
+ * IRQ/BH APIs, use of the backend by callers, or mixed backend access.
+ */
+struct proj63_thread_rwlock {
+#ifdef CONFIG_PROJ63_RWLOCK_PI
+	struct rw_semaphore backend;
+#else
+	rwlock_t backend;
+#endif
+};
+
+/* Keep the backend's per-call-site lockdep class. */
+#ifdef CONFIG_PROJ63_RWLOCK_PI
+void proj63_thread_down_write(struct proj63_thread_rwlock *lock);
+void proj63_thread_up_read(struct proj63_thread_rwlock *lock);
+void proj63_thread_up_write(struct proj63_thread_rwlock *lock);
+#define proj63_thread_rwlock_init(lock) init_rwsem(&(lock)->backend)
+#else
+#define proj63_thread_rwlock_init(lock) rwlock_init(&(lock)->backend)
+#endif
+
+static inline void __proj63_thread_read_lock(struct proj63_thread_rwlock *lock)
+{
+	might_sleep();
+#ifdef CONFIG_PROJ63_RWLOCK_PI
+	down_read(&lock->backend);
+#else
+	read_lock(&lock->backend);
+#endif
+}
+
+static inline void __proj63_thread_read_unlock(struct proj63_thread_rwlock *lock)
+{
+#ifdef CONFIG_PROJ63_RWLOCK_PI
+	proj63_thread_up_read(lock);
+#else
+	read_unlock(&lock->backend);
+#endif
+}
+
+static inline void __proj63_thread_write_lock(struct proj63_thread_rwlock *lock)
+{
+	might_sleep();
+#ifdef CONFIG_PROJ63_RWLOCK_PI
+	proj63_thread_down_write(lock);
+#else
+	write_lock(&lock->backend);
+#endif
+}
+
+static inline void __proj63_thread_write_unlock(struct proj63_thread_rwlock *lock)
+{
+#ifdef CONFIG_PROJ63_RWLOCK_PI
+	proj63_thread_up_write(lock);
+#else
+	write_unlock(&lock->backend);
+#endif
+}
+#ifdef CONFIG_PROJ63_THREAD_RWLOCK_OBSERVE
+void proj63_thread_read_lock(struct proj63_thread_rwlock *lock);
+void proj63_thread_read_unlock(struct proj63_thread_rwlock *lock);
+void proj63_thread_write_lock(struct proj63_thread_rwlock *lock);
+void proj63_thread_write_unlock(struct proj63_thread_rwlock *lock);
+#else
+#define proj63_thread_read_lock __proj63_thread_read_lock
+#define proj63_thread_read_unlock __proj63_thread_read_unlock
+#define proj63_thread_write_lock __proj63_thread_write_lock
+#define proj63_thread_write_unlock __proj63_thread_write_unlock
+#endif
+#endif /* !CONFIG_PREEMPT_RT */
+#endif /* _LINUX_PROJ63_THREAD_RWLOCK_H */

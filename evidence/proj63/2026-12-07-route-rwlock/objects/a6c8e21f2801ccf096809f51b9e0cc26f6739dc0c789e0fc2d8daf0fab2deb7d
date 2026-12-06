@@ -1,0 +1,1234 @@
+ELF SHA256 10ff2e30dad0c18d02562921abaa666ddcbcf219cfd763e7df990bc2b478a5ce
+
+proj63_rwlock_typed_perf.o:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000000000 <run_solo>:
+   0:	e8 00 00 00 00       	call   5 <run_solo+0x5>
+			1: R_X86_64_PLT32	__fentry__-0x4
+   5:	41 57                	push   %r15
+   7:	40 0f b6 c7          	movzbl %dil,%eax
+   b:	41 56                	push   %r14
+   d:	4c 8d 3c 40          	lea    (%rax,%rax,2),%r15
+  11:	41 55                	push   %r13
+  13:	49 c1 e7 07          	shl    $0x7,%r15
+  17:	41 54                	push   %r12
+  19:	4d 8d b7 00 00 00 00 	lea    0x0(%r15),%r14
+			1c: R_X86_64_32S	.bss+0xc252a0
+  20:	41 89 fc             	mov    %edi,%r12d
+  23:	49 81 c7 00 00 00 00 	add    $0x0,%r15
+			26: R_X86_64_32S	.bss+0xc25420
+  2a:	55                   	push   %rbp
+  2b:	53                   	push   %rbx
+  2c:	48 83 ec 20          	sub    $0x20,%rsp
+  30:	48 c7 44 24 08 00 00 	movq   $0x0,0x8(%rsp)
+  37:	00 00 
+  39:	4c 8d 6c 24 08       	lea    0x8(%rsp),%r13
+  3e:	48 c7 44 24 10 00 00 	movq   $0x0,0x10(%rsp)
+  45:	00 00 
+  47:	48 c7 44 24 18 00 00 	movq   $0x0,0x18(%rsp)
+  4e:	00 00 
+  50:	e8 00 00 00 00       	call   55 <run_solo+0x55>
+			51: R_X86_64_PLT32	ktime_get-0x4
+  55:	31 ed                	xor    %ebp,%ebp
+  57:	31 db                	xor    %ebx,%ebx
+  59:	49 89 45 00          	mov    %rax,0x0(%r13)
+  5d:	89 5c 24 04          	mov    %ebx,0x4(%rsp)
+  61:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			64: R_X86_64_32S	.bss+0xc255a0
+  68:	45 84 e4             	test   %r12b,%r12b
+  6b:	74 52                	je     bf <run_solo+0xbf>
+  6d:	e8 00 00 00 00       	call   72 <run_solo+0x72>
+			6e: R_X86_64_PLT32	proj63_thread_write_lock-0x4
+  72:	8b 44 24 04          	mov    0x4(%rsp),%eax
+  76:	ba 10 00 00 00       	mov    $0x10,%edx
+  7b:	69 c0 0d 66 19 00    	imul   $0x19660d,%eax,%eax
+  81:	05 5f f3 6e 3c       	add    $0x3c6ef35f,%eax
+  86:	83 ea 01             	sub    $0x1,%edx
+  89:	75 f0                	jne    7b <run_solo+0x7b>
+  8b:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			8e: R_X86_64_32S	.bss+0xc255a0
+  92:	01 c5                	add    %eax,%ebp
+  94:	e8 00 00 00 00       	call   99 <run_solo+0x99>
+			95: R_X86_64_PLT32	proj63_thread_write_unlock-0x4
+  99:	83 c3 01             	add    $0x1,%ebx
+  9c:	81 fb 00 08 00 00    	cmp    $0x800,%ebx
+  a2:	75 b9                	jne    5d <run_solo+0x5d>
+  a4:	e8 00 00 00 00       	call   a9 <run_solo+0xa9>
+			a5: R_X86_64_PLT32	ktime_get-0x4
+  a9:	41 89 6d 10          	mov    %ebp,0x10(%r13)
+  ad:	49 89 45 08          	mov    %rax,0x8(%r13)
+  b1:	4d 39 fe             	cmp    %r15,%r14
+  b4:	74 37                	je     ed <run_solo+0xed>
+  b6:	4d 89 f5             	mov    %r14,%r13
+  b9:	49 83 c6 18          	add    $0x18,%r14
+  bd:	eb 91                	jmp    50 <run_solo+0x50>
+  bf:	e8 00 00 00 00       	call   c4 <run_solo+0xc4>
+			c0: R_X86_64_PLT32	proj63_thread_read_lock-0x4
+  c4:	8b 44 24 04          	mov    0x4(%rsp),%eax
+  c8:	ba 10 00 00 00       	mov    $0x10,%edx
+  cd:	69 c0 0d 66 19 00    	imul   $0x19660d,%eax,%eax
+  d3:	05 5f f3 6e 3c       	add    $0x3c6ef35f,%eax
+  d8:	83 ea 01             	sub    $0x1,%edx
+  db:	75 f0                	jne    cd <run_solo+0xcd>
+  dd:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			e0: R_X86_64_32S	.bss+0xc255a0
+  e4:	01 c5                	add    %eax,%ebp
+  e6:	e8 00 00 00 00       	call   eb <run_solo+0xeb>
+			e7: R_X86_64_PLT32	proj63_thread_read_unlock-0x4
+  eb:	eb ac                	jmp    99 <run_solo+0x99>
+  ed:	48 83 c4 20          	add    $0x20,%rsp
+  f1:	5b                   	pop    %rbx
+  f2:	5d                   	pop    %rbp
+  f3:	41 5c                	pop    %r12
+  f5:	41 5d                	pop    %r13
+  f7:	41 5e                	pop    %r14
+  f9:	41 5f                	pop    %r15
+  fb:	c3                   	ret    
+  fc:	0f 1f 40 00          	nopl   0x0(%rax)
+
+0000000000000100 <check_role>:
+ 100:	e8 00 00 00 00       	call   105 <check_role+0x5>
+			101: R_X86_64_PLT32	__fentry__-0x4
+ 105:	65 8b 05 00 00 00 00 	mov    %gs:0x0(%rip),%eax        # 10c <check_role+0xc>
+			108: R_X86_64_PC32	cpu_number-0x4
+ 10c:	39 47 04             	cmp    %eax,0x4(%rdi)
+ 10f:	75 31                	jne    142 <check_role+0x42>
+ 111:	65 48 8b 05 00 00 00 	mov    %gs:0x0(%rip),%rax        # 119 <check_role+0x19>
+ 118:	00 
+			115: R_X86_64_PC32	const_current_task-0x4
+ 119:	83 b8 80 04 00 00 01 	cmpl   $0x1,0x480(%rax)
+ 120:	75 20                	jne    142 <check_role+0x42>
+ 122:	8b 57 08             	mov    0x8(%rdi),%edx
+ 125:	39 50 78             	cmp    %edx,0x78(%rax)
+ 128:	75 18                	jne    142 <check_role+0x42>
+ 12a:	48 8b 80 98 04 00 00 	mov    0x498(%rax),%rax
+ 131:	48 8b 38             	mov    (%rax),%rdi
+ 134:	83 e7 3f             	and    $0x3f,%edi
+ 137:	e8 00 00 00 00       	call   13c <check_role+0x3c>
+			138: R_X86_64_PLT32	__sw_hweight64-0x4
+ 13c:	83 f8 01             	cmp    $0x1,%eax
+ 13f:	75 01                	jne    142 <check_role+0x42>
+ 141:	c3                   	ret    
+ 142:	0f 0b                	ud2    
+ 144:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+ 14b:	00 00 00 00 
+ 14f:	90                   	nop
+
+0000000000000150 <fixed_writer>:
+ 150:	e8 00 00 00 00       	call   155 <fixed_writer+0x5>
+			151: R_X86_64_PLT32	__fentry__-0x4
+ 155:	41 55                	push   %r13
+ 157:	45 31 ed             	xor    %r13d,%r13d
+ 15a:	41 54                	push   %r12
+ 15c:	49 89 fc             	mov    %rdi,%r12
+ 15f:	55                   	push   %rbp
+ 160:	53                   	push   %rbx
+ 161:	48 c7 c3 00 00 00 00 	mov    $0x0,%rbx
+			164: R_X86_64_32S	.bss+0xc00e20
+ 168:	e8 93 ff ff ff       	call   100 <check_role>
+ 16d:	31 ff                	xor    %edi,%edi
+ 16f:	e8 8c fe ff ff       	call   0 <run_solo>
+ 174:	bf 01 00 00 00       	mov    $0x1,%edi
+ 179:	e8 82 fe ff ff       	call   0 <run_solo>
+ 17e:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			181: R_X86_64_32S	.bss+0x80
+ 185:	e8 00 00 00 00       	call   18a <fixed_writer+0x3a>
+			186: R_X86_64_PLT32	complete-0x4
+ 18a:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			18d: R_X86_64_32S	.bss+0x330
+ 191:	e8 00 00 00 00       	call   196 <fixed_writer+0x46>
+			192: R_X86_64_PLT32	wait_for_completion-0x4
+ 196:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			199: R_X86_64_32S	.bss+0xa0
+ 19d:	e8 00 00 00 00       	call   1a2 <fixed_writer+0x52>
+			19e: R_X86_64_PLT32	complete-0x4
+ 1a2:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			1a5: R_X86_64_32S	.bss+0x380
+ 1a9:	e8 00 00 00 00       	call   1ae <fixed_writer+0x5e>
+			1aa: R_X86_64_PLT32	wait_for_completion-0x4
+ 1ae:	8b 05 00 00 00 00    	mov    0x0(%rip),%eax        # 1b4 <fixed_writer+0x64>
+			1b0: R_X86_64_PC32	.bss+0x58
+ 1b4:	83 f8 02             	cmp    $0x2,%eax
+ 1b7:	0f 85 bb 00 00 00    	jne    278 <fixed_writer+0x128>
+ 1bd:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			1c0: R_X86_64_32S	.bss+0x60
+ 1c4:	e8 00 00 00 00       	call   1c9 <fixed_writer+0x79>
+			1c5: R_X86_64_PLT32	complete-0x4
+ 1c9:	e8 00 00 00 00       	call   1ce <fixed_writer+0x7e>
+			1ca: R_X86_64_PLT32	ktime_get-0x4
+ 1ce:	48 89 43 70          	mov    %rax,0x70(%rbx)
+ 1d2:	41 8d 6d 01          	lea    0x1(%r13),%ebp
+ 1d6:	89 2d 00 00 00 00    	mov    %ebp,0x0(%rip)        # 1dc <fixed_writer+0x8c>
+			1d8: R_X86_64_PC32	.bss+0x54
+ 1dc:	8b 05 00 00 00 00    	mov    0x0(%rip),%eax        # 1e2 <fixed_writer+0x92>
+			1de: R_X86_64_PC32	.bss+0x58
+ 1e2:	89 43 18             	mov    %eax,0x18(%rbx)
+ 1e5:	e8 00 00 00 00       	call   1ea <fixed_writer+0x9a>
+			1e6: R_X86_64_PLT32	ktime_get-0x4
+ 1ea:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			1ed: R_X86_64_32S	.bss+0xc255a0
+ 1f1:	48 89 03             	mov    %rax,(%rbx)
+ 1f4:	e8 00 00 00 00       	call   1f9 <fixed_writer+0xa9>
+			1f5: R_X86_64_PLT32	proj63_thread_write_lock-0x4
+ 1f9:	e8 00 00 00 00       	call   1fe <fixed_writer+0xae>
+			1fa: R_X86_64_PLT32	ktime_get-0x4
+ 1fe:	48 89 43 08          	mov    %rax,0x8(%rbx)
+ 202:	8b 05 00 00 00 00    	mov    0x0(%rip),%eax        # 208 <fixed_writer+0xb8>
+			204: R_X86_64_PC32	.bss+0x58
+ 208:	85 c0                	test   %eax,%eax
+ 20a:	75 6e                	jne    27a <fixed_writer+0x12a>
+ 20c:	41 8d 45 f8          	lea    -0x8(%r13),%eax
+ 210:	ba 40 00 00 00       	mov    $0x40,%edx
+ 215:	69 c0 0d 66 19 00    	imul   $0x19660d,%eax,%eax
+ 21b:	05 5f f3 6e 3c       	add    $0x3c6ef35f,%eax
+ 220:	83 ea 01             	sub    $0x1,%edx
+ 223:	75 f0                	jne    215 <fixed_writer+0xc5>
+ 225:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			228: R_X86_64_32S	.bss+0xc255a0
+ 22c:	89 43 1c             	mov    %eax,0x1c(%rbx)
+ 22f:	48 81 c3 90 00 00 00 	add    $0x90,%rbx
+ 236:	e8 00 00 00 00       	call   23b <fixed_writer+0xeb>
+			237: R_X86_64_PLT32	proj63_thread_write_unlock-0x4
+ 23b:	e8 00 00 00 00       	call   240 <fixed_writer+0xf0>
+			23c: R_X86_64_PLT32	ktime_get-0x4
+ 240:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			243: R_X86_64_32S	.bss+0x350
+ 247:	48 89 43 80          	mov    %rax,-0x80(%rbx)
+ 24b:	e8 00 00 00 00       	call   250 <fixed_writer+0x100>
+			24c: R_X86_64_PLT32	wait_for_completion-0x4
+ 250:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			253: R_X86_64_32S	.bss+0x3a0
+ 257:	e8 00 00 00 00       	call   25c <fixed_writer+0x10c>
+			258: R_X86_64_PLT32	wait_for_completion-0x4
+ 25c:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			25f: R_X86_64_32S	.bss+0x2f0
+ 263:	e8 00 00 00 00       	call   268 <fixed_writer+0x118>
+			264: R_X86_64_PLT32	wait_for_completion-0x4
+ 268:	81 fd 08 04 00 00    	cmp    $0x408,%ebp
+ 26e:	74 0c                	je     27c <fixed_writer+0x12c>
+ 270:	41 89 ed             	mov    %ebp,%r13d
+ 273:	e9 06 ff ff ff       	jmp    17e <fixed_writer+0x2e>
+ 278:	0f 0b                	ud2    
+ 27a:	0f 0b                	ud2    
+ 27c:	49 8d 7c 24 30       	lea    0x30(%r12),%rdi
+ 281:	e8 00 00 00 00       	call   286 <fixed_writer+0x136>
+			282: R_X86_64_PLT32	complete-0x4
+ 286:	31 c0                	xor    %eax,%eax
+ 288:	5b                   	pop    %rbx
+ 289:	5d                   	pop    %rbp
+ 28a:	41 5c                	pop    %r12
+ 28c:	41 5d                	pop    %r13
+ 28e:	c3                   	ret    
+ 28f:	90                   	nop
+
+0000000000000290 <medium_thread>:
+ 290:	e8 00 00 00 00       	call   295 <medium_thread+0x5>
+			291: R_X86_64_PLT32	__fentry__-0x4
+ 295:	41 55                	push   %r13
+ 297:	45 31 ed             	xor    %r13d,%r13d
+ 29a:	41 54                	push   %r12
+ 29c:	49 89 fc             	mov    %rdi,%r12
+ 29f:	55                   	push   %rbp
+ 2a0:	49 83 c4 30          	add    $0x30,%r12
+ 2a4:	48 c7 c5 00 00 00 00 	mov    $0x0,%rbp
+			2a7: R_X86_64_32S	.bss+0xc00e98
+ 2ab:	53                   	push   %rbx
+ 2ac:	e8 4f fe ff ff       	call   100 <check_role>
+ 2b1:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			2b4: R_X86_64_32S	.bss+0x60
+ 2b8:	e8 00 00 00 00       	call   2bd <medium_thread+0x2d>
+			2b9: R_X86_64_PLT32	wait_for_completion-0x4
+ 2bd:	8b 05 00 00 00 00    	mov    0x0(%rip),%eax        # 2c3 <medium_thread+0x33>
+			2bf: R_X86_64_PC32	.bss+0x54
+ 2c3:	44 89 eb             	mov    %r13d,%ebx
+ 2c6:	41 83 c5 01          	add    $0x1,%r13d
+ 2ca:	41 39 c5             	cmp    %eax,%r13d
+ 2cd:	74 0d                	je     2dc <medium_thread+0x4c>
+ 2cf:	f3 90                	pause  
+ 2d1:	8b 05 00 00 00 00    	mov    0x0(%rip),%eax        # 2d7 <medium_thread+0x47>
+			2d3: R_X86_64_PC32	.bss+0x54
+ 2d7:	44 39 e8             	cmp    %r13d,%eax
+ 2da:	75 f3                	jne    2cf <medium_thread+0x3f>
+ 2dc:	e8 00 00 00 00       	call   2e1 <medium_thread+0x51>
+			2dd: R_X86_64_PLT32	ktime_get-0x4
+ 2e1:	ba 80 bb 00 00       	mov    $0xbb80,%edx
+ 2e6:	48 89 45 00          	mov    %rax,0x0(%rbp)
+ 2ea:	8d 43 f8             	lea    -0x8(%rbx),%eax
+ 2ed:	69 c0 0d 66 19 00    	imul   $0x19660d,%eax,%eax
+ 2f3:	05 5f f3 6e 3c       	add    $0x3c6ef35f,%eax
+ 2f8:	83 ea 01             	sub    $0x1,%edx
+ 2fb:	75 f0                	jne    2ed <medium_thread+0x5d>
+ 2fd:	89 45 10             	mov    %eax,0x10(%rbp)
+ 300:	48 81 c5 90 00 00 00 	add    $0x90,%rbp
+ 307:	e8 00 00 00 00       	call   30c <medium_thread+0x7c>
+			308: R_X86_64_PLT32	ktime_get-0x4
+ 30c:	4c 89 e7             	mov    %r12,%rdi
+ 30f:	48 89 85 78 ff ff ff 	mov    %rax,-0x88(%rbp)
+ 316:	e8 00 00 00 00       	call   31b <medium_thread+0x8b>
+			317: R_X86_64_PLT32	complete-0x4
+ 31b:	41 81 fd 08 04 00 00 	cmp    $0x408,%r13d
+ 322:	75 8d                	jne    2b1 <medium_thread+0x21>
+ 324:	5b                   	pop    %rbx
+ 325:	31 c0                	xor    %eax,%eax
+ 327:	5d                   	pop    %rbp
+ 328:	41 5c                	pop    %r12
+ 32a:	41 5d                	pop    %r13
+ 32c:	c3                   	ret    
+ 32d:	0f 1f 00             	nopl   (%rax)
+
+0000000000000330 <fixed_reader>:
+ 330:	e8 00 00 00 00       	call   335 <fixed_reader+0x5>
+			331: R_X86_64_PLT32	__fentry__-0x4
+ 335:	41 57                	push   %r15
+ 337:	45 31 ff             	xor    %r15d,%r15d
+ 33a:	41 56                	push   %r14
+ 33c:	41 55                	push   %r13
+ 33e:	41 54                	push   %r12
+ 340:	55                   	push   %rbp
+ 341:	53                   	push   %rbx
+ 342:	48 89 fb             	mov    %rdi,%rbx
+ 345:	4c 8d 6b 10          	lea    0x10(%rbx),%r13
+ 349:	4c 8d 63 30          	lea    0x30(%rbx),%r12
+ 34d:	e8 ae fd ff ff       	call   100 <check_role>
+ 352:	48 63 2b             	movslq (%rbx),%rbp
+ 355:	48 89 ef             	mov    %rbp,%rdi
+ 358:	48 c1 e7 05          	shl    $0x5,%rdi
+ 35c:	48 81 c7 00 00 00 00 	add    $0x0,%rdi
+			35f: R_X86_64_32S	.bss+0x80
+ 363:	e8 00 00 00 00       	call   368 <fixed_reader+0x38>
+			364: R_X86_64_PLT32	wait_for_completion-0x4
+ 368:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			36b: R_X86_64_32S	.bss+0xc255a0
+ 36f:	e8 00 00 00 00       	call   374 <fixed_reader+0x44>
+			370: R_X86_64_PLT32	proj63_thread_read_lock-0x4
+ 374:	e8 00 00 00 00       	call   379 <fixed_reader+0x49>
+			375: R_X86_64_PLT32	ktime_get-0x4
+ 379:	48 8d 54 ad 00       	lea    0x0(%rbp,%rbp,4),%rdx
+ 37e:	49 89 c0             	mov    %rax,%r8
+ 381:	49 63 c7             	movslq %r15d,%rax
+ 384:	48 8d 04 c0          	lea    (%rax,%rax,8),%rax
+ 388:	48 c1 e0 04          	shl    $0x4,%rax
+ 38c:	4c 89 84 d0 00 00 00 	mov    %r8,0x0(%rax,%rdx,8)
+ 393:	00 
+			390: R_X86_64_32S	.bss+0xc00e40
+ 394:	f0 ff 05 00 00 00 00 	lock incl 0x0(%rip)        # 39b <fixed_reader+0x6b>
+			397: R_X86_64_PC32	.bss+0x58
+ 39b:	4c 89 ef             	mov    %r13,%rdi
+ 39e:	e8 00 00 00 00       	call   3a3 <fixed_reader+0x73>
+			39f: R_X86_64_PLT32	complete-0x4
+ 3a3:	8b 05 00 00 00 00    	mov    0x0(%rip),%eax        # 3a9 <fixed_reader+0x79>
+			3a5: R_X86_64_PC32	.bss+0x54
+ 3a9:	4d 63 f7             	movslq %r15d,%r14
+ 3ac:	41 83 c7 01          	add    $0x1,%r15d
+ 3b0:	41 39 c7             	cmp    %eax,%r15d
+ 3b3:	74 0d                	je     3c2 <fixed_reader+0x92>
+ 3b5:	f3 90                	pause  
+ 3b7:	8b 05 00 00 00 00    	mov    0x0(%rip),%eax        # 3bd <fixed_reader+0x8d>
+			3b9: R_X86_64_PC32	.bss+0x54
+ 3bd:	44 39 f8             	cmp    %r15d,%eax
+ 3c0:	75 f3                	jne    3b5 <fixed_reader+0x85>
+ 3c2:	e8 00 00 00 00       	call   3c7 <fixed_reader+0x97>
+			3c3: R_X86_64_PLT32	ktime_get-0x4
+ 3c7:	48 8d 54 ad 00       	lea    0x0(%rbp,%rbp,4),%rdx
+ 3cc:	49 89 c0             	mov    %rax,%r8
+ 3cf:	4b 8d 04 f6          	lea    (%r14,%r14,8),%rax
+ 3d3:	48 c1 e0 04          	shl    $0x4,%rax
+ 3d7:	4c 89 84 d0 00 00 00 	mov    %r8,0x0(%rax,%rdx,8)
+ 3de:	00 
+			3db: R_X86_64_32S	.bss+0xc00e48
+ 3df:	8b 03                	mov    (%rbx),%eax
+ 3e1:	ba 00 20 00 00       	mov    $0x2000,%edx
+ 3e6:	42 8d 44 78 ee       	lea    -0x12(%rax,%r15,2),%eax
+ 3eb:	69 c0 0d 66 19 00    	imul   $0x19660d,%eax,%eax
+ 3f1:	05 5f f3 6e 3c       	add    $0x3c6ef35f,%eax
+ 3f6:	83 ea 01             	sub    $0x1,%edx
+ 3f9:	75 f0                	jne    3eb <fixed_reader+0xbb>
+ 3fb:	4b 8d 14 f6          	lea    (%r14,%r14,8),%rdx
+ 3ff:	48 8d 4c ad 00       	lea    0x0(%rbp,%rbp,4),%rcx
+ 404:	48 c1 e2 04          	shl    $0x4,%rdx
+ 408:	4c 8d b4 ca 00 00 00 	lea    0x0(%rdx,%rcx,8),%r14
+ 40f:	00 
+			40c: R_X86_64_32S	.bss+0xc00e20
+ 410:	41 89 46 44          	mov    %eax,0x44(%r14)
+ 414:	65 48 8b 05 00 00 00 	mov    %gs:0x0(%rip),%rax        # 41c <fixed_reader+0xec>
+ 41b:	00 
+			418: R_X86_64_PC32	const_current_task-0x4
+ 41c:	8b 40 6c             	mov    0x6c(%rax),%eax
+ 41f:	41 89 46 40          	mov    %eax,0x40(%r14)
+ 423:	e8 00 00 00 00       	call   428 <fixed_reader+0xf8>
+			424: R_X86_64_PLT32	ktime_get-0x4
+ 428:	49 89 46 30          	mov    %rax,0x30(%r14)
+ 42c:	f0 ff 0d 00 00 00 00 	lock decl 0x0(%rip)        # 433 <fixed_reader+0x103>
+			42f: R_X86_64_PC32	.bss+0x58
+ 433:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			436: R_X86_64_32S	.bss+0xc255a0
+ 43a:	e8 00 00 00 00       	call   43f <fixed_reader+0x10f>
+			43b: R_X86_64_PLT32	proj63_thread_read_unlock-0x4
+ 43f:	e8 00 00 00 00       	call   444 <fixed_reader+0x114>
+			440: R_X86_64_PLT32	ktime_get-0x4
+ 444:	4c 89 e7             	mov    %r12,%rdi
+ 447:	49 89 46 38          	mov    %rax,0x38(%r14)
+ 44b:	e8 00 00 00 00       	call   450 <fixed_reader+0x120>
+			44c: R_X86_64_PLT32	complete-0x4
+ 450:	41 81 ff 08 04 00 00 	cmp    $0x408,%r15d
+ 457:	0f 85 f5 fe ff ff    	jne    352 <fixed_reader+0x22>
+ 45d:	5b                   	pop    %rbx
+ 45e:	31 c0                	xor    %eax,%eax
+ 460:	5d                   	pop    %rbp
+ 461:	41 5c                	pop    %r12
+ 463:	41 5d                	pop    %r13
+ 465:	41 5e                	pop    %r14
+ 467:	41 5f                	pop    %r15
+ 469:	c3                   	ret    
+ 46a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+
+0000000000000470 <fair_reader>:
+ 470:	e8 00 00 00 00       	call   475 <fair_reader+0x5>
+			471: R_X86_64_PLT32	__fentry__-0x4
+ 475:	41 57                	push   %r15
+ 477:	41 56                	push   %r14
+ 479:	41 55                	push   %r13
+ 47b:	41 54                	push   %r12
+ 47d:	49 89 fc             	mov    %rdi,%r12
+ 480:	55                   	push   %rbp
+ 481:	53                   	push   %rbx
+ 482:	48 8b 1d 00 00 00 00 	mov    0x0(%rip),%rbx        # 489 <fair_reader+0x19>
+			485: R_X86_64_PC32	.bss+0x3bc
+ 489:	44 8b 2f             	mov    (%rdi),%r13d
+ 48c:	e8 6f fc ff ff       	call   100 <check_role>
+ 491:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			494: R_X86_64_32S	.bss+0xc255a0
+ 498:	e8 00 00 00 00       	call   49d <fair_reader+0x2d>
+			499: R_X86_64_PLT32	proj63_thread_read_lock-0x4
+ 49d:	f0 ff 05 00 00 00 00 	lock incl 0x0(%rip)        # 4a4 <fair_reader+0x34>
+			4a0: R_X86_64_PC32	.bss+0x58
+ 4a4:	49 8d 7c 24 10       	lea    0x10(%r12),%rdi
+ 4a9:	e8 00 00 00 00       	call   4ae <fair_reader+0x3e>
+			4aa: R_X86_64_PLT32	complete-0x4
+ 4ae:	48 8b 6b 68          	mov    0x68(%rbx),%rbp
+ 4b2:	48 85 ed             	test   %rbp,%rbp
+ 4b5:	75 17                	jne    4ce <fair_reader+0x5e>
+ 4b7:	f3 90                	pause  
+ 4b9:	48 8b 6b 68          	mov    0x68(%rbx),%rbp
+ 4bd:	48 85 ed             	test   %rbp,%rbp
+ 4c0:	74 f5                	je     4b7 <fair_reader+0x47>
+ 4c2:	e8 00 00 00 00       	call   4c7 <fair_reader+0x57>
+			4c3: R_X86_64_PLT32	ktime_get-0x4
+ 4c7:	48 39 e8             	cmp    %rbp,%rax
+ 4ca:	73 0c                	jae    4d8 <fair_reader+0x68>
+ 4cc:	f3 90                	pause  
+ 4ce:	e8 00 00 00 00       	call   4d3 <fair_reader+0x63>
+			4cf: R_X86_64_PLT32	ktime_get-0x4
+ 4d3:	48 39 e8             	cmp    %rbp,%rax
+ 4d6:	72 f4                	jb     4cc <fair_reader+0x5c>
+ 4d8:	e8 00 00 00 00       	call   4dd <fair_reader+0x6d>
+			4d9: R_X86_64_PLT32	ktime_get-0x4
+ 4dd:	48 89 c1             	mov    %rax,%rcx
+ 4e0:	49 63 c5             	movslq %r13d,%rax
+ 4e3:	45 31 ed             	xor    %r13d,%r13d
+ 4e6:	4c 8d 34 40          	lea    (%rax,%rax,2),%r14
+ 4ea:	49 c1 e6 04          	shl    $0x4,%r14
+ 4ee:	49 01 de             	add    %rbx,%r14
+ 4f1:	49 89 4e 08          	mov    %rcx,0x8(%r14)
+ 4f5:	48 8b 43 70          	mov    0x70(%rbx),%rax
+ 4f9:	48 39 c1             	cmp    %rax,%rcx
+ 4fc:	72 6e                	jb     56c <fair_reader+0xfc>
+ 4fe:	f0 ff 0d 00 00 00 00 	lock decl 0x0(%rip)        # 505 <fair_reader+0x95>
+			501: R_X86_64_PC32	.bss+0x58
+ 505:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			508: R_X86_64_32S	.bss+0xc255a0
+ 50c:	e8 00 00 00 00       	call   511 <fair_reader+0xa1>
+			50d: R_X86_64_PLT32	proj63_thread_read_unlock-0x4
+ 511:	e8 00 00 00 00       	call   516 <fair_reader+0xa6>
+			512: R_X86_64_PLT32	ktime_get-0x4
+ 516:	49 89 c7             	mov    %rax,%r15
+ 519:	48 39 43 70          	cmp    %rax,0x70(%rbx)
+ 51d:	0f 86 f1 00 00 00    	jbe    614 <fair_reader+0x1a4>
+ 523:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			526: R_X86_64_32S	.bss+0xc255a0
+ 52a:	e8 00 00 00 00       	call   52f <fair_reader+0xbf>
+			52b: R_X86_64_PLT32	proj63_thread_read_lock-0x4
+ 52f:	e8 00 00 00 00       	call   534 <fair_reader+0xc4>
+			530: R_X86_64_PLT32	ktime_get-0x4
+ 534:	48 89 c1             	mov    %rax,%rcx
+ 537:	f0 ff 05 00 00 00 00 	lock incl 0x0(%rip)        # 53e <fair_reader+0xce>
+			53a: R_X86_64_PC32	.bss+0x58
+ 53e:	41 8b 46 28          	mov    0x28(%r14),%eax
+ 542:	8d 50 01             	lea    0x1(%rax),%edx
+ 545:	41 89 56 28          	mov    %edx,0x28(%r14)
+ 549:	85 c0                	test   %eax,%eax
+ 54b:	75 04                	jne    551 <fair_reader+0xe1>
+ 54d:	4d 89 7e 10          	mov    %r15,0x10(%r14)
+ 551:	4d 89 7e 18          	mov    %r15,0x18(%r14)
+ 555:	48 8b 43 70          	mov    0x70(%rbx),%rax
+ 559:	48 39 c8             	cmp    %rcx,%rax
+ 55c:	0f 86 a4 00 00 00    	jbe    606 <fair_reader+0x196>
+ 562:	41 83 46 2c 01       	addl   $0x1,0x2c(%r14)
+ 567:	48 39 c1             	cmp    %rax,%rcx
+ 56a:	73 92                	jae    4fe <fair_reader+0x8e>
+ 56c:	48 89 ca             	mov    %rcx,%rdx
+ 56f:	49 63 3c 24          	movslq (%r12),%rdi
+ 573:	48 be b3 94 d6 26 e8 	movabs $0x112e0be826d694b3,%rsi
+ 57a:	0b 2e 11 
+ 57d:	48 29 ea             	sub    %rbp,%rdx
+ 580:	48 c1 ea 04          	shr    $0x4,%rdx
+ 584:	48 89 d0             	mov    %rdx,%rax
+ 587:	48 f7 e6             	mul    %rsi
+ 58a:	48 c1 ea 11          	shr    $0x11,%rdx
+ 58e:	48 8d 34 fa          	lea    (%rdx,%rdi,8),%rsi
+ 592:	48 c1 e6 05          	shl    $0x5,%rsi
+ 596:	48 01 de             	add    %rbx,%rsi
+ 599:	8b 86 a0 00 30 00    	mov    0x3000a0(%rsi),%eax
+ 59f:	85 c0                	test   %eax,%eax
+ 5a1:	75 07                	jne    5aa <fair_reader+0x13a>
+ 5a3:	48 89 8e 90 00 30 00 	mov    %rcx,0x300090(%rsi)
+ 5aa:	48 8d 14 fa          	lea    (%rdx,%rdi,8),%rdx
+ 5ae:	83 c0 01             	add    $0x1,%eax
+ 5b1:	48 c1 e2 05          	shl    $0x5,%rdx
+ 5b5:	48 89 8c 13 98 00 30 	mov    %rcx,0x300098(%rbx,%rdx,1)
+ 5bc:	00 
+ 5bd:	41 8d 4d 01          	lea    0x1(%r13),%ecx
+ 5c1:	ba 00 08 00 00       	mov    $0x800,%edx
+ 5c6:	89 86 a0 00 30 00    	mov    %eax,0x3000a0(%rsi)
+ 5cc:	8b 05 00 00 00 00    	mov    0x0(%rip),%eax        # 5d2 <fair_reader+0x162>
+			5ce: R_X86_64_PC32	.bss+0x58
+ 5d2:	83 f8 02             	cmp    $0x2,%eax
+ 5d5:	0f 94 c0             	sete   %al
+ 5d8:	0f b6 c0             	movzbl %al,%eax
+ 5db:	01 86 a4 00 30 00    	add    %eax,0x3000a4(%rsi)
+ 5e1:	41 8b 04 24          	mov    (%r12),%eax
+ 5e5:	44 01 e8             	add    %r13d,%eax
+ 5e8:	69 c0 0d 66 19 00    	imul   $0x19660d,%eax,%eax
+ 5ee:	05 5f f3 6e 3c       	add    $0x3c6ef35f,%eax
+ 5f3:	83 ea 01             	sub    $0x1,%edx
+ 5f6:	75 f0                	jne    5e8 <fair_reader+0x178>
+ 5f8:	01 86 a8 00 30 00    	add    %eax,0x3000a8(%rsi)
+ 5fe:	41 89 cd             	mov    %ecx,%r13d
+ 601:	e9 f8 fe ff ff       	jmp    4fe <fair_reader+0x8e>
+ 606:	41 83 46 30 01       	addl   $0x1,0x30(%r14)
+ 60b:	49 89 4e 20          	mov    %rcx,0x20(%r14)
+ 60f:	e9 e5 fe ff ff       	jmp    4f9 <fair_reader+0x89>
+ 614:	49 8d 7c 24 30       	lea    0x30(%r12),%rdi
+ 619:	e8 00 00 00 00       	call   61e <fair_reader+0x1ae>
+			61a: R_X86_64_PLT32	complete-0x4
+ 61e:	31 c0                	xor    %eax,%eax
+ 620:	5b                   	pop    %rbx
+ 621:	5d                   	pop    %rbp
+ 622:	41 5c                	pop    %r12
+ 624:	41 5d                	pop    %r13
+ 626:	41 5e                	pop    %r14
+ 628:	41 5f                	pop    %r15
+ 62a:	c3                   	ret    
+ 62b:	0f 1f 44 00 00       	nopl   0x0(%rax,%rax,1)
+
+0000000000000630 <prepare_worker>:
+ 630:	e8 00 00 00 00       	call   635 <prepare_worker+0x5>
+			631: R_X86_64_PLT32	__fentry__-0x4
+ 635:	41 55                	push   %r13
+ 637:	41 89 d5             	mov    %edx,%r13d
+ 63a:	41 54                	push   %r12
+ 63c:	4d 89 c4             	mov    %r8,%r12
+ 63f:	55                   	push   %rbp
+ 640:	48 89 fd             	mov    %rdi,%rbp
+ 643:	48 83 c7 18          	add    $0x18,%rdi
+ 647:	48 83 ec 08          	sub    $0x8,%rsp
+ 64b:	89 4f f0             	mov    %ecx,-0x10(%rdi)
+ 64e:	89 77 e8             	mov    %esi,-0x18(%rdi)
+ 651:	48 c7 c6 00 00 00 00 	mov    $0x0,%rsi
+			654: R_X86_64_32S	.rodata.str1.1
+ 658:	89 57 ec             	mov    %edx,-0x14(%rdi)
+ 65b:	48 c7 c2 00 00 00 00 	mov    $0x0,%rdx
+			65e: R_X86_64_32S	.bss
+ 662:	c7 47 f8 00 00 00 00 	movl   $0x0,-0x8(%rdi)
+ 669:	89 4c 24 04          	mov    %ecx,0x4(%rsp)
+ 66d:	e8 00 00 00 00       	call   672 <prepare_worker+0x42>
+			66e: R_X86_64_PLT32	__init_swait_queue_head-0x4
+ 672:	c7 45 30 00 00 00 00 	movl   $0x0,0x30(%rbp)
+ 679:	48 8d 7d 38          	lea    0x38(%rbp),%rdi
+ 67d:	48 c7 c2 00 00 00 00 	mov    $0x0,%rdx
+			680: R_X86_64_32S	.bss
+ 684:	48 c7 c6 00 00 00 00 	mov    $0x0,%rsi
+			687: R_X86_64_32S	.rodata.str1.1
+ 68b:	e8 00 00 00 00       	call   690 <prepare_worker+0x60>
+			68c: R_X86_64_PLT32	__init_swait_queue_head-0x4
+ 690:	45 89 e8             	mov    %r13d,%r8d
+ 693:	ba ff ff ff ff       	mov    $0xffffffff,%edx
+ 698:	48 89 ee             	mov    %rbp,%rsi
+ 69b:	48 c7 c1 00 00 00 00 	mov    $0x0,%rcx
+			69e: R_X86_64_32S	.rodata.str1.1+0x9
+ 6a2:	4c 89 e7             	mov    %r12,%rdi
+ 6a5:	e8 00 00 00 00       	call   6aa <prepare_worker+0x7a>
+			6a6: R_X86_64_PLT32	kthread_create_on_node-0x4
+ 6aa:	48 3d 00 f0 ff ff    	cmp    $0xfffffffffffff000,%rax
+ 6b0:	77 31                	ja     6e3 <prepare_worker+0xb3>
+ 6b2:	44 89 ee             	mov    %r13d,%esi
+ 6b5:	48 89 c7             	mov    %rax,%rdi
+ 6b8:	49 89 c4             	mov    %rax,%r12
+ 6bb:	e8 00 00 00 00       	call   6c0 <prepare_worker+0x90>
+			6bc: R_X86_64_PLT32	kthread_bind-0x4
+ 6c0:	be 01 00 00 00       	mov    $0x1,%esi
+ 6c5:	4c 89 e7             	mov    %r12,%rdi
+ 6c8:	48 8d 54 24 04       	lea    0x4(%rsp),%rdx
+ 6cd:	e8 00 00 00 00       	call   6d2 <prepare_worker+0xa2>
+			6ce: R_X86_64_PLT32	sched_setscheduler_nocheck-0x4
+ 6d2:	85 c0                	test   %eax,%eax
+ 6d4:	75 0f                	jne    6e5 <prepare_worker+0xb5>
+ 6d6:	48 83 c4 08          	add    $0x8,%rsp
+ 6da:	4c 89 e0             	mov    %r12,%rax
+ 6dd:	5d                   	pop    %rbp
+ 6de:	41 5c                	pop    %r12
+ 6e0:	41 5d                	pop    %r13
+ 6e2:	c3                   	ret    
+ 6e3:	0f 0b                	ud2    
+ 6e5:	0f 0b                	ud2    
+ 6e7:	66 0f 1f 84 00 00 00 	nopw   0x0(%rax,%rax,1)
+ 6ee:	00 00 
+
+00000000000006f0 <run>:
+ 6f0:	e8 00 00 00 00       	call   6f5 <run+0x5>
+			6f1: R_X86_64_PLT32	__fentry__-0x4
+ 6f5:	80 3d 00 00 00 00 00 	cmpb   $0x0,0x0(%rip)        # 6fc <run+0xc>
+			6f7: R_X86_64_PC32	.bss+0x4b
+ 6fc:	41 54                	push   %r12
+ 6fe:	74 6e                	je     76e <run+0x7e>
+ 700:	48 c7 c6 00 00 00 00 	mov    $0x0,%rsi
+			703: R_X86_64_32S	.rodata.str1.1+0x18
+ 707:	e8 00 00 00 00       	call   70c <run+0x1c>
+			708: R_X86_64_PLT32	sysfs_streq-0x4
+ 70c:	84 c0                	test   %al,%al
+ 70e:	74 5e                	je     76e <run+0x7e>
+ 710:	8b 05 00 00 00 00    	mov    0x0(%rip),%eax        # 716 <run+0x26>
+			712: R_X86_64_PC32	__num_online_cpus-0x4
+ 716:	83 f8 06             	cmp    $0x6,%eax
+ 719:	75 53                	jne    76e <run+0x7e>
+ 71b:	b8 01 00 00 00       	mov    $0x1,%eax
+ 720:	87 05 00 00 00 00    	xchg   %eax,0x0(%rip)        # 726 <run+0x36>
+			722: R_X86_64_PC32	.bss+0x50
+ 726:	41 89 c4             	mov    %eax,%r12d
+ 729:	85 c0                	test   %eax,%eax
+ 72b:	75 49                	jne    776 <run+0x86>
+ 72d:	49 c7 c0 00 00 00 00 	mov    $0x0,%r8
+			730: R_X86_64_32S	.text+0x780
+ 734:	b9 05 00 00 00       	mov    $0x5,%ecx
+ 739:	31 d2                	xor    %edx,%edx
+ 73b:	31 f6                	xor    %esi,%esi
+ 73d:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			740: R_X86_64_32S	.bss
+ 744:	48 c7 05 00 00 00 00 	movq   $0x0,0x0(%rip)        # 74f <run+0x5f>
+ 74b:	00 00 00 00 
+			747: R_X86_64_PC32	.bss+0xc25598
+ 74f:	e8 dc fe ff ff       	call   630 <prepare_worker>
+ 754:	48 89 c7             	mov    %rax,%rdi
+ 757:	e8 00 00 00 00       	call   75c <run+0x6c>
+			758: R_X86_64_PLT32	wake_up_process-0x4
+ 75c:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			75f: R_X86_64_32S	.data
+ 763:	e8 00 00 00 00       	call   768 <run+0x78>
+			764: R_X86_64_PLT32	wait_for_completion-0x4
+ 768:	44 89 e0             	mov    %r12d,%eax
+ 76b:	41 5c                	pop    %r12
+ 76d:	c3                   	ret    
+ 76e:	41 bc ea ff ff ff    	mov    $0xffffffea,%r12d
+ 774:	eb f2                	jmp    768 <run+0x78>
+ 776:	41 bc 8e ff ff ff    	mov    $0xffffff8e,%r12d
+ 77c:	eb ea                	jmp    768 <run+0x78>
+ 77e:	66 90                	xchg   %ax,%ax
+
+0000000000000780 <controller>:
+ 780:	e8 00 00 00 00       	call   785 <controller+0x5>
+			781: R_X86_64_PLT32	__fentry__-0x4
+ 785:	41 57                	push   %r15
+ 787:	41 56                	push   %r14
+ 789:	41 55                	push   %r13
+ 78b:	49 c7 c5 00 00 00 00 	mov    $0x0,%r13
+			78e: R_X86_64_32S	.bss+0x3e0
+ 792:	41 54                	push   %r12
+ 794:	4d 89 ec             	mov    %r13,%r12
+ 797:	55                   	push   %rbp
+ 798:	31 ed                	xor    %ebp,%ebp
+ 79a:	53                   	push   %rbx
+ 79b:	48 83 ec 40          	sub    $0x40,%rsp
+ 79f:	e8 5c f9 ff ff       	call   100 <check_role>
+ 7a4:	48 c7 c2 00 00 00 00 	mov    $0x0,%rdx
+			7a7: R_X86_64_32S	.bss
+ 7ab:	48 c7 c6 00 00 00 00 	mov    $0x0,%rsi
+			7ae: R_X86_64_32S	.rodata.str1.1
+ 7b2:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			7b5: R_X86_64_32S	.bss+0x88
+ 7b9:	c7 05 00 00 00 00 00 	movl   $0x0,0x0(%rip)        # 7c3 <controller+0x43>
+ 7c0:	00 00 00 
+			7bb: R_X86_64_PC32	.bss+0x78
+ 7c3:	e8 00 00 00 00       	call   7c8 <controller+0x48>
+			7c4: R_X86_64_PLT32	__init_swait_queue_head-0x4
+ 7c8:	49 c7 c0 00 00 00 00 	mov    $0x0,%r8
+			7cb: R_X86_64_32S	.text+0x330
+ 7cf:	b9 0a 00 00 00       	mov    $0xa,%ecx
+ 7d4:	31 f6                	xor    %esi,%esi
+ 7d6:	ba 01 00 00 00       	mov    $0x1,%edx
+ 7db:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			7de: R_X86_64_32S	.bss+0x320
+ 7e2:	e8 49 fe ff ff       	call   630 <prepare_worker>
+ 7e7:	48 89 c7             	mov    %rax,%rdi
+ 7ea:	e8 00 00 00 00       	call   7ef <controller+0x6f>
+			7eb: R_X86_64_PLT32	wake_up_process-0x4
+ 7ef:	48 c7 c2 00 00 00 00 	mov    $0x0,%rdx
+			7f2: R_X86_64_32S	.bss
+ 7f6:	48 c7 c6 00 00 00 00 	mov    $0x0,%rsi
+			7f9: R_X86_64_32S	.rodata.str1.1
+ 7fd:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			800: R_X86_64_32S	.bss+0xa8
+ 804:	c7 05 00 00 00 00 00 	movl   $0x0,0x0(%rip)        # 80e <controller+0x8e>
+ 80b:	00 00 00 
+			806: R_X86_64_PC32	.bss+0x98
+ 80e:	e8 00 00 00 00       	call   813 <controller+0x93>
+			80f: R_X86_64_PLT32	__init_swait_queue_head-0x4
+ 813:	b9 0f 00 00 00       	mov    $0xf,%ecx
+ 818:	ba 02 00 00 00       	mov    $0x2,%edx
+ 81d:	49 c7 c0 00 00 00 00 	mov    $0x0,%r8
+			820: R_X86_64_32S	.text+0x330
+ 824:	be 01 00 00 00       	mov    $0x1,%esi
+ 829:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			82c: R_X86_64_32S	.bss+0x370
+ 830:	e8 fb fd ff ff       	call   630 <prepare_worker>
+ 835:	48 89 c7             	mov    %rax,%rdi
+ 838:	e8 00 00 00 00       	call   83d <controller+0xbd>
+			839: R_X86_64_PLT32	wake_up_process-0x4
+ 83d:	48 c7 c2 00 00 00 00 	mov    $0x0,%rdx
+			840: R_X86_64_32S	.bss
+ 844:	48 c7 c6 00 00 00 00 	mov    $0x0,%rsi
+			847: R_X86_64_32S	.rodata.str1.1
+ 84b:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			84e: R_X86_64_32S	.bss+0x68
+ 852:	c7 05 00 00 00 00 00 	movl   $0x0,0x0(%rip)        # 85c <controller+0xdc>
+ 859:	00 00 00 
+			854: R_X86_64_PC32	.bss+0x58
+ 85c:	e8 00 00 00 00       	call   861 <controller+0xe1>
+			85d: R_X86_64_PLT32	__init_swait_queue_head-0x4
+ 861:	49 c7 c0 00 00 00 00 	mov    $0x0,%r8
+			864: R_X86_64_32S	.text+0x290
+ 868:	b9 2d 00 00 00       	mov    $0x2d,%ecx
+ 86d:	31 f6                	xor    %esi,%esi
+ 86f:	ba 01 00 00 00       	mov    $0x1,%edx
+ 874:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			877: R_X86_64_32S	.bss+0x2c0
+ 87b:	e8 b0 fd ff ff       	call   630 <prepare_worker>
+ 880:	48 89 c7             	mov    %rax,%rdi
+ 883:	e8 00 00 00 00       	call   888 <controller+0x108>
+			884: R_X86_64_PLT32	wake_up_process-0x4
+ 888:	49 c7 c0 00 00 00 00 	mov    $0x0,%r8
+			88b: R_X86_64_32S	.text+0x150
+ 88f:	b9 50 00 00 00       	mov    $0x50,%ecx
+ 894:	31 f6                	xor    %esi,%esi
+ 896:	ba 03 00 00 00       	mov    $0x3,%edx
+ 89b:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			89e: R_X86_64_32S	.bss+0x260
+ 8a2:	e8 89 fd ff ff       	call   630 <prepare_worker>
+ 8a7:	48 89 c7             	mov    %rax,%rdi
+ 8aa:	e8 00 00 00 00       	call   8af <controller+0x12f>
+			8ab: R_X86_64_PLT32	wake_up_process-0x4
+ 8af:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			8b2: R_X86_64_32S	.bss+0x290
+ 8b6:	e8 00 00 00 00       	call   8bb <controller+0x13b>
+			8b7: R_X86_64_PLT32	wait_for_completion-0x4
+ 8bb:	83 fd 01             	cmp    $0x1,%ebp
+ 8be:	b9 1e 00 00 00       	mov    $0x1e,%ecx
+ 8c3:	ba 01 00 00 00       	mov    $0x1,%edx
+ 8c8:	41 89 ee             	mov    %ebp,%r14d
+ 8cb:	41 0f 9f 04 24       	setg   (%r12)
+ 8d0:	31 f6                	xor    %esi,%esi
+ 8d2:	41 83 e6 01          	and    $0x1,%r14d
+ 8d6:	31 db                	xor    %ebx,%ebx
+ 8d8:	49 c7 c0 00 00 00 00 	mov    $0x0,%r8
+			8db: R_X86_64_32S	.text+0x470
+ 8df:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			8e2: R_X86_64_32S	.bss+0x1c0
+ 8e6:	4c 89 25 00 00 00 00 	mov    %r12,0x0(%rip)        # 8ed <controller+0x16d>
+			8e9: R_X86_64_PC32	.bss+0x3bc
+ 8ed:	e8 3e fd ff ff       	call   630 <prepare_worker>
+ 8f2:	b9 1e 00 00 00       	mov    $0x1e,%ecx
+ 8f7:	ba 02 00 00 00       	mov    $0x2,%edx
+ 8fc:	49 c7 c0 00 00 00 00 	mov    $0x0,%r8
+			8ff: R_X86_64_32S	.text+0x470
+ 903:	be 01 00 00 00       	mov    $0x1,%esi
+ 908:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			90b: R_X86_64_32S	.bss+0x210
+ 90f:	49 89 c7             	mov    %rax,%r15
+ 912:	e8 19 fd ff ff       	call   630 <prepare_worker>
+ 917:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+ 91c:	89 da                	mov    %ebx,%edx
+ 91e:	89 de                	mov    %ebx,%esi
+ 920:	b9 32 00 00 00       	mov    $0x32,%ecx
+ 925:	45 85 f6             	test   %r14d,%r14d
+ 928:	74 06                	je     930 <controller+0x1b0>
+ 92a:	6b cb f6             	imul   $0xfffffff6,%ebx,%ecx
+ 92d:	83 c1 3c             	add    $0x3c,%ecx
+ 930:	48 8d 3c 9b          	lea    (%rbx,%rbx,4),%rdi
+ 934:	83 c2 03             	add    $0x3,%edx
+ 937:	49 c7 c0 00 00 00 00 	mov    $0x0,%r8
+			93a: R_X86_64_32S	.text+0xd60
+ 93e:	48 c1 e7 04          	shl    $0x4,%rdi
+ 942:	48 81 c7 00 00 00 00 	add    $0x0,%rdi
+			945: R_X86_64_32S	.bss+0xc0
+ 949:	e8 e2 fc ff ff       	call   630 <prepare_worker>
+ 94e:	48 89 44 dc 28       	mov    %rax,0x28(%rsp,%rbx,8)
+ 953:	48 83 c3 01          	add    $0x1,%rbx
+ 957:	48 83 fb 03          	cmp    $0x3,%rbx
+ 95b:	75 bf                	jne    91c <controller+0x19c>
+ 95d:	48 8d 5c 24 18       	lea    0x18(%rsp),%rbx
+ 962:	4c 8d 74 24 40       	lea    0x40(%rsp),%r14
+ 967:	eb 03                	jmp    96c <controller+0x1ec>
+ 969:	4c 8b 3b             	mov    (%rbx),%r15
+ 96c:	4c 89 ff             	mov    %r15,%rdi
+ 96f:	48 83 c3 08          	add    $0x8,%rbx
+ 973:	e8 00 00 00 00       	call   978 <controller+0x1f8>
+			974: R_X86_64_PLT32	wake_up_process-0x4
+ 978:	4c 39 f3             	cmp    %r14,%rbx
+ 97b:	75 ec                	jne    969 <controller+0x1e9>
+ 97d:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			980: R_X86_64_32S	.bss+0x1d0
+ 984:	e8 00 00 00 00       	call   989 <controller+0x209>
+			985: R_X86_64_PLT32	wait_for_completion-0x4
+ 989:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			98c: R_X86_64_32S	.bss+0x220
+ 990:	e8 00 00 00 00       	call   995 <controller+0x215>
+			991: R_X86_64_PLT32	wait_for_completion-0x4
+ 995:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			998: R_X86_64_32S	.bss+0xd0
+ 99c:	e8 00 00 00 00       	call   9a1 <controller+0x221>
+			99d: R_X86_64_PLT32	wait_for_completion-0x4
+ 9a1:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			9a4: R_X86_64_32S	.bss+0x120
+ 9a8:	e8 00 00 00 00       	call   9ad <controller+0x22d>
+			9a9: R_X86_64_PLT32	wait_for_completion-0x4
+ 9ad:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			9b0: R_X86_64_32S	.bss+0x170
+ 9b4:	e8 00 00 00 00       	call   9b9 <controller+0x239>
+			9b5: R_X86_64_PLT32	wait_for_completion-0x4
+ 9b9:	8b 05 00 00 00 00    	mov    0x0(%rip),%eax        # 9bf <controller+0x23f>
+			9bb: R_X86_64_PC32	.bss+0x58
+ 9bf:	83 f8 02             	cmp    $0x2,%eax
+ 9c2:	0f 85 95 03 00 00    	jne    d5d <controller+0x5dd>
+ 9c8:	e8 00 00 00 00       	call   9cd <controller+0x24d>
+			9c9: R_X86_64_PLT32	ktime_get-0x4
+ 9cd:	48 8d 90 40 4b 4c 00 	lea    0x4c4b40(%rax),%rdx
+ 9d4:	48 05 c0 fd 32 0f    	add    $0xf32fdc0,%rax
+ 9da:	49 89 44 24 70       	mov    %rax,0x70(%r12)
+ 9df:	48 63 c5             	movslq %ebp,%rax
+ 9e2:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			9e5: R_X86_64_32S	.bss+0x1f0
+ 9e9:	83 c5 01             	add    $0x1,%ebp
+ 9ec:	49 81 c4 90 02 30 00 	add    $0x300290,%r12
+ 9f3:	48 69 c0 90 02 30 00 	imul   $0x300290,%rax,%rax
+ 9fa:	48 89 90 00 00 00 00 	mov    %rdx,0x0(%rax)
+			9fd: R_X86_64_32S	.bss+0x448
+ a01:	e8 00 00 00 00       	call   a06 <controller+0x286>
+			a02: R_X86_64_PLT32	wait_for_completion-0x4
+ a06:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			a09: R_X86_64_32S	.bss+0x240
+ a0d:	e8 00 00 00 00       	call   a12 <controller+0x292>
+			a0e: R_X86_64_PLT32	wait_for_completion-0x4
+ a12:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			a15: R_X86_64_32S	.bss+0xf0
+ a19:	e8 00 00 00 00       	call   a1e <controller+0x29e>
+			a1a: R_X86_64_PLT32	wait_for_completion-0x4
+ a1e:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			a21: R_X86_64_32S	.bss+0x140
+ a25:	e8 00 00 00 00       	call   a2a <controller+0x2aa>
+			a26: R_X86_64_PLT32	wait_for_completion-0x4
+ a2a:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			a2d: R_X86_64_32S	.bss+0x190
+ a31:	e8 00 00 00 00       	call   a36 <controller+0x2b6>
+			a32: R_X86_64_PLT32	wait_for_completion-0x4
+ a36:	e8 00 00 00 00       	call   a3b <controller+0x2bb>
+			a37: R_X86_64_PLT32	ktime_get-0x4
+ a3b:	49 89 84 24 e8 fd cf 	mov    %rax,-0x300218(%r12)
+ a42:	ff 
+ a43:	83 fd 04             	cmp    $0x4,%ebp
+ a46:	0f 85 6f fe ff ff    	jne    8bb <controller+0x13b>
+ a4c:	45 31 c0             	xor    %r8d,%r8d
+ a4f:	b9 01 00 00 00       	mov    $0x1,%ecx
+ a54:	31 d2                	xor    %edx,%edx
+ a56:	45 31 e4             	xor    %r12d,%r12d
+ a59:	48 c7 c6 00 00 00 00 	mov    $0x0,%rsi
+			a5c: R_X86_64_32S	.rodata.str1.1+0x20
+ a60:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			a63: R_X86_64_32S	.rodata.str1.8
+ a67:	48 c7 c5 00 00 00 00 	mov    $0x0,%rbp
+			a6a: R_X86_64_32S	.bss+0xc252a0
+ a6e:	e8 00 00 00 00       	call   a73 <controller+0x2f3>
+			a6f: R_X86_64_PLT32	_printk-0x4
+ a73:	31 d2                	xor    %edx,%edx
+ a75:	be 01 00 00 00       	mov    $0x1,%esi
+ a7a:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			a7d: R_X86_64_32S	.rodata.str1.1+0x26
+ a81:	e8 00 00 00 00       	call   a86 <controller+0x306>
+			a82: R_X86_64_PLT32	_printk-0x4
+ a86:	45 85 e4             	test   %r12d,%r12d
+ a89:	48 c7 c3 00 00 00 00 	mov    $0x0,%rbx
+			a8c: R_X86_64_32S	.rodata.str1.1+0x42
+ a90:	48 c7 c0 00 00 00 00 	mov    $0x0,%rax
+			a93: R_X86_64_32S	.rodata.str1.1+0x3c
+ a97:	49 89 ef             	mov    %rbp,%r15
+ a9a:	48 0f 45 d8          	cmovne %rax,%rbx
+ a9e:	45 31 f6             	xor    %r14d,%r14d
+ aa1:	41 8b 47 10          	mov    0x10(%r15),%eax
+ aa5:	44 89 f2             	mov    %r14d,%edx
+ aa8:	41 b9 00 08 00 00    	mov    $0x800,%r9d
+ aae:	48 89 de             	mov    %rbx,%rsi
+ ab1:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			ab4: R_X86_64_32S	.rodata.str1.8+0x40
+ ab8:	41 83 c6 01          	add    $0x1,%r14d
+ abc:	49 83 c7 18          	add    $0x18,%r15
+ ac0:	50                   	push   %rax
+ ac1:	4d 8b 47 f0          	mov    -0x10(%r15),%r8
+ ac5:	49 8b 4f e8          	mov    -0x18(%r15),%rcx
+ ac9:	e8 00 00 00 00       	call   ace <controller+0x34e>
+			aca: R_X86_64_PLT32	_printk-0x4
+ ace:	5a                   	pop    %rdx
+ acf:	41 83 fe 10          	cmp    $0x10,%r14d
+ ad3:	75 cc                	jne    aa1 <controller+0x321>
+ ad5:	48 81 c5 80 01 00 00 	add    $0x180,%rbp
+ adc:	41 83 fc 01          	cmp    $0x1,%r12d
+ ae0:	74 08                	je     aea <controller+0x36a>
+ ae2:	41 bc 01 00 00 00    	mov    $0x1,%r12d
+ ae8:	eb 9c                	jmp    a86 <controller+0x306>
+ aea:	48 c7 c5 00 00 00 00 	mov    $0x0,%rbp
+			aed: R_X86_64_32S	.bss+0xc012a0
+ af1:	45 31 e4             	xor    %r12d,%r12d
+ af4:	eb 18                	jmp    b0e <controller+0x38e>
+ af6:	41 83 c4 01          	add    $0x1,%r12d
+ afa:	48 81 c5 90 00 00 00 	add    $0x90,%rbp
+ b01:	41 81 fc 00 04 00 00 	cmp    $0x400,%r12d
+ b08:	0f 84 83 00 00 00    	je     b91 <controller+0x411>
+ b0e:	8b 85 88 00 00 00    	mov    0x88(%rbp),%eax
+ b14:	48 8b 55 70          	mov    0x70(%rbp),%rdx
+ b18:	44 89 e6             	mov    %r12d,%esi
+ b1b:	48 89 eb             	mov    %rbp,%rbx
+ b1e:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			b21: R_X86_64_32S	.rodata.str1.8+0x68
+ b25:	45 31 f6             	xor    %r14d,%r14d
+ b28:	50                   	push   %rax
+ b29:	ff b5 80 00 00 00    	push   0x80(%rbp)
+ b2f:	ff 75 78             	push   0x78(%rbp)
+ b32:	8b 45 1c             	mov    0x1c(%rbp),%eax
+ b35:	50                   	push   %rax
+ b36:	8b 45 18             	mov    0x18(%rbp),%eax
+ b39:	50                   	push   %rax
+ b3a:	4c 8b 4d 10          	mov    0x10(%rbp),%r9
+ b3e:	4c 8b 45 08          	mov    0x8(%rbp),%r8
+ b42:	48 8b 4d 00          	mov    0x0(%rbp),%rcx
+ b46:	e8 00 00 00 00       	call   b4b <controller+0x3cb>
+			b47: R_X86_64_PLT32	_printk-0x4
+ b4b:	48 83 c4 28          	add    $0x28,%rsp
+ b4f:	8b 43 44             	mov    0x44(%rbx),%eax
+ b52:	48 8b 4b 20          	mov    0x20(%rbx),%rcx
+ b56:	44 89 f2             	mov    %r14d,%edx
+ b59:	44 89 e6             	mov    %r12d,%esi
+ b5c:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			b5f: R_X86_64_32S	.rodata.str1.8+0xa0
+ b63:	48 83 c3 28          	add    $0x28,%rbx
+ b67:	50                   	push   %rax
+ b68:	8b 43 18             	mov    0x18(%rbx),%eax
+ b6b:	50                   	push   %rax
+ b6c:	ff 73 10             	push   0x10(%rbx)
+ b6f:	4c 8b 4b 08          	mov    0x8(%rbx),%r9
+ b73:	4c 8b 03             	mov    (%rbx),%r8
+ b76:	e8 00 00 00 00       	call   b7b <controller+0x3fb>
+			b77: R_X86_64_PLT32	_printk-0x4
+ b7b:	48 83 c4 18          	add    $0x18,%rsp
+ b7f:	41 83 fe 01          	cmp    $0x1,%r14d
+ b83:	0f 84 6d ff ff ff    	je     af6 <controller+0x376>
+ b89:	41 be 01 00 00 00    	mov    $0x1,%r14d
+ b8f:	eb be                	jmp    b4f <controller+0x3cf>
+ b91:	48 c7 44 24 08 00 00 	movq   $0x0,0x8(%rsp)
+ b98:	00 00 
+			b96: R_X86_64_32S	.rodata+0x40
+ b9a:	48 c7 c3 00 00 00 00 	mov    $0x0,%rbx
+			b9d: R_X86_64_32S	.rodata.str1.1+0x1a
+ ba1:	48 c7 44 24 10 00 00 	movq   $0x0,0x10(%rsp)
+ ba8:	00 00 
+ baa:	49 8b 4d 70          	mov    0x70(%r13),%rcx
+ bae:	49 8b 55 68          	mov    0x68(%r13),%rdx
+ bb2:	48 89 de             	mov    %rbx,%rsi
+ bb5:	4d 89 ec             	mov    %r13,%r12
+ bb8:	4d 8b 45 78          	mov    0x78(%r13),%r8
+ bbc:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			bbf: R_X86_64_32S	.rodata.str1.1+0x47
+ bc3:	31 ed                	xor    %ebp,%ebp
+ bc5:	e8 00 00 00 00       	call   bca <controller+0x44a>
+			bc6: R_X86_64_PLT32	_printk-0x4
+ bca:	49 8d 85 80 00 00 00 	lea    0x80(%r13),%rax
+ bd1:	48 89 04 24          	mov    %rax,(%rsp)
+ bd5:	41 8b 8c 24 80 00 30 	mov    0x300080(%r12),%ecx
+ bdc:	00 
+ bdd:	89 ea                	mov    %ebp,%edx
+ bdf:	48 89 de             	mov    %rbx,%rsi
+ be2:	45 31 f6             	xor    %r14d,%r14d
+ be5:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			be8: R_X86_64_32S	.rodata.str1.1+0x64
+ bec:	e8 00 00 00 00       	call   bf1 <controller+0x471>
+			bed: R_X86_64_PLT32	_printk-0x4
+ bf1:	41 8b 84 24 80 00 30 	mov    0x300080(%r12),%eax
+ bf8:	00 
+ bf9:	4c 8b 3c 24          	mov    (%rsp),%r15
+ bfd:	85 c0                	test   %eax,%eax
+ bff:	74 40                	je     c41 <controller+0x4c1>
+ c01:	41 8b 47 1c          	mov    0x1c(%r15),%eax
+ c05:	44 89 f1             	mov    %r14d,%ecx
+ c08:	89 ea                	mov    %ebp,%edx
+ c0a:	48 89 de             	mov    %rbx,%rsi
+ c0d:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			c10: R_X86_64_32S	.rodata.str1.8+0xd0
+ c14:	41 83 c6 01          	add    $0x1,%r14d
+ c18:	49 83 c7 20          	add    $0x20,%r15
+ c1c:	50                   	push   %rax
+ c1d:	41 8b 47 f8          	mov    -0x8(%r15),%eax
+ c21:	50                   	push   %rax
+ c22:	41 ff 77 f0          	push   -0x10(%r15)
+ c26:	4d 8b 4f e8          	mov    -0x18(%r15),%r9
+ c2a:	4d 8b 47 e0          	mov    -0x20(%r15),%r8
+ c2e:	e8 00 00 00 00       	call   c33 <controller+0x4b3>
+			c2f: R_X86_64_PLT32	_printk-0x4
+ c33:	48 83 c4 18          	add    $0x18,%rsp
+ c37:	45 39 b4 24 80 00 30 	cmp    %r14d,0x300080(%r12)
+ c3e:	00 
+ c3f:	77 c0                	ja     c01 <controller+0x481>
+ c41:	83 c5 01             	add    $0x1,%ebp
+ c44:	48 81 04 24 00 00 10 	addq   $0x100000,(%rsp)
+ c4b:	00 
+ c4c:	49 83 c4 04          	add    $0x4,%r12
+ c50:	83 fd 03             	cmp    $0x3,%ebp
+ c53:	75 80                	jne    bd5 <controller+0x455>
+ c55:	4c 89 2c 24          	mov    %r13,(%rsp)
+ c59:	4d 89 ec             	mov    %r13,%r12
+ c5c:	31 ed                	xor    %ebp,%ebp
+ c5e:	49 8b 4c 24 08       	mov    0x8(%r12),%rcx
+ c63:	41 ff 74 24 20       	push   0x20(%r12)
+ c68:	89 ea                	mov    %ebp,%edx
+ c6a:	48 89 de             	mov    %rbx,%rsi
+ c6d:	41 ff 74 24 18       	push   0x18(%r12)
+ c72:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			c75: R_X86_64_32S	.rodata.str1.8+0x100
+ c79:	45 31 f6             	xor    %r14d,%r14d
+ c7c:	41 ff 74 24 10       	push   0x10(%r12)
+ c81:	41 8b 44 24 30       	mov    0x30(%r12),%eax
+ c86:	50                   	push   %rax
+ c87:	45 8b 4c 24 2c       	mov    0x2c(%r12),%r9d
+ c8c:	45 8b 44 24 28       	mov    0x28(%r12),%r8d
+ c91:	e8 00 00 00 00       	call   c96 <controller+0x516>
+			c92: R_X86_64_PLT32	_printk-0x4
+ c96:	4c 8b 7c 24 20       	mov    0x20(%rsp),%r15
+ c9b:	48 83 c4 20          	add    $0x20,%rsp
+ c9f:	41 8b 87 a8 00 30 00 	mov    0x3000a8(%r15),%eax
+ ca6:	44 89 f1             	mov    %r14d,%ecx
+ ca9:	89 ea                	mov    %ebp,%edx
+ cab:	48 89 de             	mov    %rbx,%rsi
+ cae:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			cb1: R_X86_64_32S	.rodata.str1.8+0x130
+ cb5:	41 83 c6 01          	add    $0x1,%r14d
+ cb9:	49 83 c7 20          	add    $0x20,%r15
+ cbd:	50                   	push   %rax
+ cbe:	41 ff b7 78 00 30 00 	push   0x300078(%r15)
+ cc5:	41 ff b7 70 00 30 00 	push   0x300070(%r15)
+ ccc:	45 8b 8f 84 00 30 00 	mov    0x300084(%r15),%r9d
+ cd3:	45 8b 87 80 00 30 00 	mov    0x300080(%r15),%r8d
+ cda:	e8 00 00 00 00       	call   cdf <controller+0x55f>
+			cdb: R_X86_64_PLT32	_printk-0x4
+ cdf:	48 83 c4 18          	add    $0x18,%rsp
+ ce3:	41 83 fe 08          	cmp    $0x8,%r14d
+ ce7:	75 b6                	jne    c9f <controller+0x51f>
+ ce9:	48 81 04 24 00 01 00 	addq   $0x100,(%rsp)
+ cf0:	00 
+ cf1:	49 83 c4 30          	add    $0x30,%r12
+ cf5:	83 fd 01             	cmp    $0x1,%ebp
+ cf8:	75 30                	jne    d2a <controller+0x5aa>
+ cfa:	48 81 44 24 10 90 02 	addq   $0x300290,0x10(%rsp)
+ d01:	30 00 
+ d03:	48 8b 44 24 10       	mov    0x10(%rsp),%rax
+ d08:	49 81 c5 90 02 30 00 	add    $0x300290,%r13
+ d0f:	48 83 44 24 08 08    	addq   $0x8,0x8(%rsp)
+ d15:	48 8b 74 24 08       	mov    0x8(%rsp),%rsi
+ d1a:	48 3d 40 0a c0 00    	cmp    $0xc00a40,%rax
+ d20:	74 12                	je     d34 <controller+0x5b4>
+ d22:	48 8b 1e             	mov    (%rsi),%rbx
+ d25:	e9 80 fe ff ff       	jmp    baa <controller+0x42a>
+ d2a:	bd 01 00 00 00       	mov    $0x1,%ebp
+ d2f:	e9 2a ff ff ff       	jmp    c5e <controller+0x4de>
+ d34:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			d37: R_X86_64_32S	.rodata.str1.1+0x79
+ d3b:	e8 00 00 00 00       	call   d40 <controller+0x5c0>
+			d3c: R_X86_64_PLT32	_printk-0x4
+ d40:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			d43: R_X86_64_32S	.data
+ d47:	e8 00 00 00 00       	call   d4c <controller+0x5cc>
+			d48: R_X86_64_PLT32	complete-0x4
+ d4c:	31 c0                	xor    %eax,%eax
+ d4e:	48 83 c4 40          	add    $0x40,%rsp
+ d52:	5b                   	pop    %rbx
+ d53:	5d                   	pop    %rbp
+ d54:	41 5c                	pop    %r12
+ d56:	41 5d                	pop    %r13
+ d58:	41 5e                	pop    %r14
+ d5a:	41 5f                	pop    %r15
+ d5c:	c3                   	ret    
+ d5d:	0f 0b                	ud2    
+ d5f:	90                   	nop
+
+0000000000000d60 <fair_writer>:
+ d60:	e8 00 00 00 00       	call   d65 <fair_writer+0x5>
+			d61: R_X86_64_PLT32	__fentry__-0x4
+ d65:	41 57                	push   %r15
+ d67:	41 56                	push   %r14
+ d69:	41 55                	push   %r13
+ d6b:	49 89 fd             	mov    %rdi,%r13
+ d6e:	41 54                	push   %r12
+ d70:	55                   	push   %rbp
+ d71:	53                   	push   %rbx
+ d72:	48 83 ec 10          	sub    $0x10,%rsp
+ d76:	48 8b 1d 00 00 00 00 	mov    0x0(%rip),%rbx        # d7d <fair_writer+0x1d>
+			d79: R_X86_64_PC32	.bss+0x3bc
+ d7d:	e8 7e f3 ff ff       	call   100 <check_role>
+ d82:	49 8d 7d 10          	lea    0x10(%r13),%rdi
+ d86:	e8 00 00 00 00       	call   d8b <fair_writer+0x2b>
+			d87: R_X86_64_PLT32	complete-0x4
+ d8b:	48 8b 6b 68          	mov    0x68(%rbx),%rbp
+ d8f:	48 85 ed             	test   %rbp,%rbp
+ d92:	75 17                	jne    dab <fair_writer+0x4b>
+ d94:	f3 90                	pause  
+ d96:	48 8b 6b 68          	mov    0x68(%rbx),%rbp
+ d9a:	48 85 ed             	test   %rbp,%rbp
+ d9d:	74 f5                	je     d94 <fair_writer+0x34>
+ d9f:	e8 00 00 00 00       	call   da4 <fair_writer+0x44>
+			da0: R_X86_64_PLT32	ktime_get-0x4
+ da4:	48 39 c5             	cmp    %rax,%rbp
+ da7:	76 0c                	jbe    db5 <fair_writer+0x55>
+ da9:	f3 90                	pause  
+ dab:	e8 00 00 00 00       	call   db0 <fair_writer+0x50>
+			dac: R_X86_64_PLT32	ktime_get-0x4
+ db0:	48 39 c5             	cmp    %rax,%rbp
+ db3:	77 f4                	ja     da9 <fair_writer+0x49>
+ db5:	45 31 e4             	xor    %r12d,%r12d
+ db8:	44 8b 35 00 00 00 00 	mov    0x0(%rip),%r14d        # dbf <fair_writer+0x5f>
+			dbb: R_X86_64_PC32	.bss+0x58
+ dbf:	e8 00 00 00 00       	call   dc4 <fair_writer+0x64>
+			dc0: R_X86_64_PLT32	ktime_get-0x4
+ dc4:	48 89 c5             	mov    %rax,%rbp
+ dc7:	48 39 43 70          	cmp    %rax,0x70(%rbx)
+ dcb:	0f 86 06 01 00 00    	jbe    ed7 <fair_writer+0x177>
+ dd1:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			dd4: R_X86_64_32S	.bss+0xc255a0
+ dd8:	e8 00 00 00 00       	call   ddd <fair_writer+0x7d>
+			dd9: R_X86_64_PLT32	proj63_thread_write_lock-0x4
+ ddd:	e8 00 00 00 00       	call   de2 <fair_writer+0x82>
+			dde: R_X86_64_PLT32	ktime_get-0x4
+ de2:	41 81 fc 00 80 00 00 	cmp    $0x8000,%r12d
+ de9:	0f 84 e6 00 00 00    	je     ed5 <fair_writer+0x175>
+ def:	8b 15 00 00 00 00    	mov    0x0(%rip),%edx        # df5 <fair_writer+0x95>
+			df1: R_X86_64_PC32	.bss+0x58
+ df5:	85 d2                	test   %edx,%edx
+ df7:	0f 85 d8 00 00 00    	jne    ed5 <fair_writer+0x175>
+ dfd:	4d 63 7d 00          	movslq 0x0(%r13),%r15
+ e01:	44 89 e6             	mov    %r12d,%esi
+ e04:	ba 00 02 00 00       	mov    $0x200,%edx
+ e09:	4c 89 f9             	mov    %r15,%rcx
+ e0c:	48 c1 e1 0f          	shl    $0xf,%rcx
+ e10:	48 01 f1             	add    %rsi,%rcx
+ e13:	48 c1 e1 05          	shl    $0x5,%rcx
+ e17:	48 01 d9             	add    %rbx,%rcx
+ e1a:	48 89 81 88 00 00 00 	mov    %rax,0x88(%rcx)
+ e21:	41 8b 45 00          	mov    0x0(%r13),%eax
+ e25:	44 01 e0             	add    %r12d,%eax
+ e28:	69 c0 0d 66 19 00    	imul   $0x19660d,%eax,%eax
+ e2e:	05 5f f3 6e 3c       	add    $0x3c6ef35f,%eax
+ e33:	83 ea 01             	sub    $0x1,%edx
+ e36:	75 f0                	jne    e28 <fair_writer+0xc8>
+ e38:	49 c1 e7 0f          	shl    $0xf,%r15
+ e3c:	48 c7 c7 00 00 00 00 	mov    $0x0,%rdi
+			e3f: R_X86_64_32S	.bss+0xc255a0
+ e43:	48 89 0c 24          	mov    %rcx,(%rsp)
+ e47:	41 83 c4 01          	add    $0x1,%r12d
+ e4b:	49 01 f7             	add    %rsi,%r15
+ e4e:	49 c1 e7 05          	shl    $0x5,%r15
+ e52:	49 01 df             	add    %rbx,%r15
+ e55:	41 89 87 9c 00 00 00 	mov    %eax,0x9c(%r15)
+ e5c:	e8 00 00 00 00       	call   e61 <fair_writer+0x101>
+			e5d: R_X86_64_PLT32	proj63_thread_write_unlock-0x4
+ e61:	e8 00 00 00 00       	call   e66 <fair_writer+0x106>
+			e62: R_X86_64_PLT32	ktime_get-0x4
+ e66:	48 8b 0c 24          	mov    (%rsp),%rcx
+ e6a:	49 89 87 90 00 00 00 	mov    %rax,0x90(%r15)
+ e71:	48 89 a9 80 00 00 00 	mov    %rbp,0x80(%rcx)
+ e78:	45 89 b7 98 00 00 00 	mov    %r14d,0x98(%r15)
+ e7f:	80 3b 00             	cmpb   $0x0,(%rbx)
+ e82:	0f 84 30 ff ff ff    	je     db8 <fair_writer+0x58>
+ e88:	48 8d a8 40 0d 03 00 	lea    0x30d40(%rax),%rbp
+ e8f:	48 89 6c 24 08       	mov    %rbp,0x8(%rsp)
+ e94:	48 3b 6b 70          	cmp    0x70(%rbx),%rbp
+ e98:	73 3d                	jae    ed7 <fair_writer+0x177>
+ e9a:	e8 00 00 00 00       	call   e9f <fair_writer+0x13f>
+			e9b: R_X86_64_PLT32	ktime_get-0x4
+ e9f:	48 39 e8             	cmp    %rbp,%rax
+ ea2:	0f 8d 10 ff ff ff    	jge    db8 <fair_writer+0x58>
+ ea8:	8b 05 00 00 00 00    	mov    0x0(%rip),%eax        # eae <fair_writer+0x14e>
+			eaa: R_X86_64_PC32	__tracepoint_sched_set_state_tp+0x4
+ eae:	85 c0                	test   %eax,%eax
+ eb0:	7f 4b                	jg     efd <fair_writer+0x19d>
+ eb2:	65 48 8b 35 00 00 00 	mov    %gs:0x0(%rip),%rsi        # eba <fair_writer+0x15a>
+ eb9:	00 
+			eb6: R_X86_64_PC32	const_current_task-0x4
+ eba:	b8 02 00 00 00       	mov    $0x2,%eax
+ ebf:	87 46 18             	xchg   %eax,0x18(%rsi)
+ ec2:	31 f6                	xor    %esi,%esi
+ ec4:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+ ec9:	e8 00 00 00 00       	call   ece <fair_writer+0x16e>
+			eca: R_X86_64_PLT32	schedule_hrtimeout-0x4
+ ece:	48 8b 6c 24 08       	mov    0x8(%rsp),%rbp
+ ed3:	eb c5                	jmp    e9a <fair_writer+0x13a>
+ ed5:	0f 0b                	ud2    
+ ed7:	49 63 45 00          	movslq 0x0(%r13),%rax
+ edb:	49 8d 7d 30          	lea    0x30(%r13),%rdi
+ edf:	44 89 a4 83 80 00 30 	mov    %r12d,0x300080(%rbx,%rax,4)
+ ee6:	00 
+ ee7:	e8 00 00 00 00       	call   eec <fair_writer+0x18c>
+			ee8: R_X86_64_PLT32	complete-0x4
+ eec:	31 c0                	xor    %eax,%eax
+ eee:	48 83 c4 10          	add    $0x10,%rsp
+ ef2:	5b                   	pop    %rbx
+ ef3:	5d                   	pop    %rbp
+ ef4:	41 5c                	pop    %r12
+ ef6:	41 5d                	pop    %r13
+ ef8:	41 5e                	pop    %r14
+ efa:	41 5f                	pop    %r15
+ efc:	c3                   	ret    
+ efd:	bf 02 00 00 00       	mov    $0x2,%edi
+ f02:	e8 00 00 00 00       	call   f07 <fair_writer+0x1a7>
+			f03: R_X86_64_PLT32	__trace_set_current_state-0x4
+ f07:	eb a9                	jmp    eb2 <fair_writer+0x152>
+
+Disassembly of section .init.text:
+
+0000000000000000 <opt_in>:
+   0:	e8 00 00 00 00       	call   5 <opt_in+0x5>
+			1: R_X86_64_PLT32	__fentry__-0x4
+   5:	31 c0                	xor    %eax,%eax
+   7:	48 85 ff             	test   %rdi,%rdi
+   a:	74 0d                	je     19 <opt_in+0x19>
+   c:	0f b6 07             	movzbl (%rdi),%eax
+   f:	83 e8 31             	sub    $0x31,%eax
+  12:	74 11                	je     25 <opt_in+0x25>
+  14:	85 c0                	test   %eax,%eax
+  16:	0f 94 c0             	sete   %al
+  19:	88 05 00 00 00 00    	mov    %al,0x0(%rip)        # 1f <opt_in+0x1f>
+			1b: R_X86_64_PC32	.bss+0x4c
+  1f:	b8 01 00 00 00       	mov    $0x1,%eax
+  24:	c3                   	ret    
+  25:	0f b6 47 01          	movzbl 0x1(%rdi),%eax
+  29:	eb e9                	jmp    14 <opt_in+0x14>
+
+Disassembly of section .altinstr_replacement:
+
+0000000000000000 <.altinstr_replacement>:
+   0:	f3 48 0f b8 c7       	popcnt %rdi,%rax

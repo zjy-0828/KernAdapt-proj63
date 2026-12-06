@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/zhoujingyi/KernAdapt-proj63-development/tests/proj63/route-rwlock/bench.py", line 124, in <module>
+    a=p.parse_args();globals()[a.action](a)
+  File "/home/zhoujingyi/KernAdapt-proj63-development/tests/proj63/route-rwlock/bench.py", line 91, in replay
+    counters=dict(re.findall(r'(\w+)=([0-9]+)',totals[0]));need(counters.get('lost')=='0' and counters.get('failed')=='0','adapter telemetry loss/failure')
+  File "/home/zhoujingyi/KernAdapt-proj63-development/tests/proj63/route-rwlock/bench.py", line 11, in need
+    if not condition:raise ValueError(label)
+ValueError: adapter telemetry loss/failure

@@ -1,0 +1,60 @@
+Strict observer check failed in 06-1-on (lost=0, failed=1). Every timed boot is included here.
+Clean paired-block sensitivity is provided separately.
+Guest HPET, cold-boot medians; paired change calculated within each complete block.
+fixed workload                                         direct    typed-off     typed-on    on/direct
+solo read pairs/s                                14,816,828.182  397,612.984  403,847.971      -97.19%
+solo write pairs/s                               15,940,210.028  162,940.801  150,383.815      -99.03%
+two reader holds, high writer p50 (us)                 55.320       60.215      193.315     +246.30%
+two reader holds, high writer p95 (us)                443.635      470.950      699.070      +60.26%
+two reader holds, high writer p99 (us)                660.405      706.130      881.340      +35.33%
+two reader holds, high writer max (us)              1,025.195    1,141.120    1,390.170      +28.83%
+mid_before_r0_pre (of 1024)                             0.000        0.000    1,024.000    undefined
+mid_during_r0_unlock_call (of 1024)                 1,024.000    1,024.000        0.000     -100.00%
+mid_after_r0_unlock_return (of 1024)                    0.000        0.000        0.000    undefined
+
+equal  [250 ms common window]
+completed writer sections/s                        40,080.000   15,156.000    6,986.000      -82.13%
+Jain of 3 writer admission counts                       0.998        0.999        1.000       +0.18%
+writers with zero admission                             0.000        0.000        0.000    undefined
+longest in-window completion gap, any W (ms)            1.493        1.583        2.627      +91.69%
+writers pending admission at cutoff                     3.000        2.000        3.000       +0.00%
+R0 post-start read admissions                       3,152.000    1,588.000        0.000     -100.00%
+R1 post-start read admissions                       3,143.000    1,444.500        0.000     -100.00%
+
+mixed  [250 ms common window]
+completed writer sections/s                        42,170.000   15,752.000   42,210.000      +11.06%
+Jain of 3 writer admission counts                       0.998        0.999        0.673      -32.57%
+writers with zero admission                             0.000        0.000        0.000    undefined
+longest in-window completion gap, any W (ms)            1.381        1.647       14.411     +955.08%
+writers pending admission at cutoff                     2.500        3.000        2.000      -16.67%
+R0 post-start read admissions                       3,106.000    1,464.500        1.000      -99.97%
+R1 post-start read admissions                       3,080.500    1,516.000        0.000     -100.00%
+
+equal_paced  [250 ms common window]
+completed writer sections/s                         4,610.000    3,988.000    3,360.000      -27.11%
+Jain of 3 writer admission counts                       1.000        1.000        1.000       -0.00%
+writers with zero admission                             0.000        0.000        0.000    undefined
+longest in-window completion gap, any W (ms)            2.010        2.225        2.922      +55.68%
+writers pending admission at cutoff                     1.500        0.000        1.500      -83.33%
+R0 post-start read admissions                      12,489.000    4,666.000    1,666.000      -86.50%
+R1 post-start read admissions                      12,350.500    4,742.500    1,653.000      -86.82%
+
+mixed_paced  [250 ms common window]
+completed writer sections/s                         4,558.000    4,124.000    3,352.000      -26.16%
+Jain of 3 writer admission counts                       1.000        1.000        0.999       -0.09%
+writers with zero admission                             0.000        0.000        0.000    undefined
+longest in-window completion gap, any W (ms)            2.059        2.003        2.576      +28.79%
+writers pending admission at cutoff                     0.000        0.000        0.500      -50.00%
+R0 post-start read admissions                      12,295.500    5,294.500    1,522.500      -87.82%
+R1 post-start read admissions                      12,443.500    5,404.500    1,490.000      -88.00%
+
+Public request to return; acquisition by cutoff and cleanup after cutoff are distinct.
+Equal and mixed priorities, paced and saturated producers have different offered loads.
+The typed --thread-rwlock-pi probes are opt-in. Stats-only still runs their hot-path hooks.
+
+Additional cold boots: paired solo throughput changes, block 1 / block 2.
+native probes=off -> off probes=off:  read +7.8% / -11.7%   write -9.0% / -16.9%
+off probes=off -> on probes=off:  read +4.7% / -31.0%   write -39.4% / -40.2%
+native probes=off -> native probes=on:  read +41.5% / -45.9%   write +6.0% / -43.4%
+off probes=off -> off probes=on:  read -96.0% / -97.4%   write -98.5% / -98.9%
+on probes=off -> on probes=on:  read -96.0% / -96.3%   write -97.0% / -98.0%
