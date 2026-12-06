@@ -1,0 +1,18 @@
+Both evidence manifests and kernel fixture/patch source inputs verified
+36/36 valid boots
+36/36 valid boots
+Every derived CSV reproduced byte for byte, both batches
+36 distinct raw boots, 36864 latency requests, 432 writer-windows checked
+36 boots; 432 writer-windows; 5796 cross-implementation checks passed
+formal 36 f21c477391e9461c99abbe2bcefdca4e 2026-12-06T14:39:45.167067+00:00 2026-12-06T14:46:34.743971+00:00
+independent 36 05587b325b3f47468138ee75d607be21 2026-12-06T14:50:07.614255+00:00 2026-12-06T14:57:05.788958+00:00
+72 distinct full serial byte streams; two disjoint timing periods; complete paired order in each batch.
+Frozen pilot 1 blocks d6b7a60aa64ea70f46c7585428ecb290440a0b9b398051f2ec922dfa5549763f
+Clean source export can freeze without .git; all five source digests are present
+All 29 smoke tests passed.
+DEMO PASS
+Verified 140 samples / 28 cases against the archived openEuler report.
+Relative links OK docs/proj63/普通rwsem自动读者PI三臂性能与写者进展.md 5
+Relative links OK docs/proj63/后续任务与项目推进清单.md 20
+Relative links OK evidence/proj63/2026-12-06-auto-reader-perf/README.md 0
+Relative links OK evidence/proj63/2026-12-06-auto-reader-perf-recheck/README.md 0
