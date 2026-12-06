@@ -13,6 +13,10 @@ replay)
   python3 "$here/bench.py" replay --out "$out/$name"
  done
  for n in by-arm.csv contrasts.csv paired-blocks.csv metrics.csv; do cmp "$out/formal/parsed/$n" "$ev/report/$n"; done
+ python3 "$here/archive.py" restore "$out/ablation" "$ev" ablation
+ python3 "$here/ablate.py" replay --out "$out/ablation"
+ cmp "$out/ablation/parsed/paired.csv" "$ev/report/ablation-paired.csv"
+ cmp "$out/ablation/parsed/solo.csv" "$ev/report/ablation-solo.csv"
  python3 "$here/show.py" "$out/formal/parsed"
  ;;
 *) echo "usage: $0 show | replay [fresh directory]" >&2; exit 2;;

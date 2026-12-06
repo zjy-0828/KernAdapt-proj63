@@ -36,3 +36,19 @@ python3 "$d/show.py" "$LAB/formal/parsed"
 ```
 
 复算将验证整批次顺序、正文哈希、真实命令、内核和 initramfs、LockCoop 挂载与退出、HPET 始末、每轮工作校验与真实读者优先级，然后输出逐靴原始分布和配对表。接受原始 serial.txt 或其无损 gzip 形式。API 的使用范围与 native IRQ/BH 兼容验收分别由阶段四功能套件记录，时延夹具没有在中断上下文获取可睡眠锁。
+
+
+## 运行时适配器消融
+
+生产候选默认不挂显式线程锁的观察探针。仅在需要这类 owner 关联和策略动作时，向 LockCoop 指定 `--thread-rwlock-pi`。加 `--stats-only` 仍会执行挂探和相关状态维护，只是不输出逐事件记录。`--thread-rwlock-pi-trace` 用于另设的诊断，切勿把详细追踪当作常驻无成本配置。三臂正式比较报告的是适配器开状态。
+
+额外的 `ablate.py` 用不同 PID1 接受命令行传入的适配器开关。内核和原工作不改，LockCoop 自身在每个格子内持续在线。核对 cpio 实体时只允许 PID1 变化。两区组的六种组合采用相反次序。只以每靴原先无竞争读、写段为预定终点，不把12次消融当成第二批正式公平性样本。可从 `demo.sh replay` 复算。新建批次按以下命令运行。
+
+```sh
+python3 "$d/ablate.py" freeze --base "$LAB/formal" --base-list "$BASE_CPIO_LIST" \
+  --tool "$LOCKCOOP" --packer "$GEN_INIT_CPIO" --out "$LAB/ablation"
+python3 "$d/ablate.py" run --out "$LAB/ablation"
+python3 "$d/ablate.py" replay --out "$LAB/ablation"
+```
+
+相同显式后端、有无探针对比的是这套适配器的运行时成本。两者都关闭探针时，直接原生对显式宏关估计该公开入口的包装成本；显式宏关对显式宏开估计两种完整后端的差异，仍不等同于某一条指令或单独 PI 机制的成本。两组小样本适合定位明显代价，不能支持目标硬件 SLA。
