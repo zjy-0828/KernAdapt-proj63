@@ -1,0 +1,5 @@
+serial,rounds,checked_snapshots,ordered_reads,ordered_writes,published,checked_payload_reads,queue_oncpu,queue_ready,queue_asleep,reader2_intermediate,reader3_intermediate,reader2_distinct,reader3_distinct
+final01.serial.txt,24,216,72,48,1536,6144,24,0,72,857,853,168,145
+final02.serial.txt,24,216,72,48,1536,6144,24,0,72,897,897,159,176
+final03.serial.txt,24,216,72,48,1536,6144,24,0,72,896,896,139,158
+finalref.serial.txt,24,216,72,48,1536,6144,24,0,72,873,880,152,139
