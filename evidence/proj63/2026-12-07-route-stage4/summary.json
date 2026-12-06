@@ -1,0 +1,788 @@
+[
+  {
+    "arm": "off",
+    "boot": "01-off-off",
+    "fifo_trials": 6,
+    "irq": {
+      "disabled": 1,
+      "hard": 1,
+      "hard_try": 0,
+      "lock": 18446744071595760080,
+      "soft": 1,
+      "soft_try": 0,
+      "value": 68
+    },
+    "mode": "off",
+    "shared": {
+      "H": 175,
+      "R0": 173,
+      "R1": 174,
+      "backend": 18446744071595760088,
+      "both": 2590615793,
+      "e0": 120,
+      "e1": 120,
+      "entered": 1,
+      "lock": 18446744071595760088,
+      "one": 2590936763,
+      "pi": 0,
+      "req": 2590303923
+    },
+    "total": []
+  },
+  {
+    "arm": "on",
+    "boot": "02-on-off",
+    "fifo_trials": 6,
+    "irq": {
+      "disabled": 1,
+      "hard": 1,
+      "hard_try": 0,
+      "lock": 18446744071595760080,
+      "soft": 1,
+      "soft_try": 0,
+      "value": 68
+    },
+    "mode": "off",
+    "shared": {
+      "H": 178,
+      "R0": 176,
+      "R1": 177,
+      "backend": 18446744071595760104,
+      "both": 2598928477,
+      "e0": 120,
+      "e1": 120,
+      "entered": 1,
+      "lock": 18446744071595760096,
+      "one": 2599579417,
+      "pi": 1,
+      "req": 2598688567
+    },
+    "total": []
+  },
+  {
+    "arm": "on",
+    "boot": "03-on-on",
+    "fifo_trials": 6,
+    "irq": {
+      "disabled": 1,
+      "hard": 1,
+      "hard_try": 0,
+      "lock": 18446744071595760080,
+      "soft": 1,
+      "soft_try": 0,
+      "value": 68
+    },
+    "mode": "on",
+    "shared": {
+      "H": 187,
+      "R0": 185,
+      "R1": 186,
+      "backend": 18446744071595760104,
+      "both": 2778606633,
+      "e0": 120,
+      "e1": 120,
+      "entered": 1,
+      "lock": 18446744071595760096,
+      "one": 2778941563,
+      "pi": 1,
+      "req": 2778029933
+    },
+    "total": [
+      {
+        "donated": 6,
+        "failed": 0,
+        "lost": 0,
+        "replaced": 0,
+        "restored": 6,
+        "slices": 246,
+        "spin": 0,
+        "waits": 30
+      }
+    ]
+  },
+  {
+    "arm": "off",
+    "boot": "04-off-on",
+    "fifo_trials": 6,
+    "irq": {
+      "disabled": 1,
+      "hard": 1,
+      "hard_try": 0,
+      "lock": 18446744071595760080,
+      "soft": 1,
+      "soft_try": 0,
+      "value": 68
+    },
+    "mode": "on",
+    "shared": {
+      "H": 191,
+      "R0": 189,
+      "R1": 190,
+      "backend": 18446744071595760088,
+      "both": 2920489314,
+      "e0": 120,
+      "e1": 120,
+      "entered": 1,
+      "lock": 18446744071595760088,
+      "one": 2920792364,
+      "pi": 0,
+      "req": 2919856314
+    },
+    "total": [
+      {
+        "donated": 0,
+        "failed": 0,
+        "lost": 0,
+        "replaced": 0,
+        "restored": 0,
+        "slices": 0,
+        "spin": 19,
+        "waits": 0
+      }
+    ]
+  },
+  {
+    "arm": "off",
+    "boot": "05-off-trace",
+    "fifo_trials": 6,
+    "irq": {
+      "disabled": 1,
+      "hard": 1,
+      "hard_try": 0,
+      "lock": 18446744071595760080,
+      "soft": 1,
+      "soft_try": 0,
+      "value": 68
+    },
+    "mode": "trace",
+    "ordinary": [
+      {
+        "count": 0,
+        "sites": [],
+        "spans": 2,
+        "trial": 0,
+        "with_four_intervals": 0
+      },
+      {
+        "count": 0,
+        "sites": [],
+        "spans": 2,
+        "trial": 1,
+        "with_four_intervals": 0
+      },
+      {
+        "count": 0,
+        "sites": [],
+        "spans": 2,
+        "trial": 2,
+        "with_four_intervals": 0
+      },
+      {
+        "count": 0,
+        "sites": [],
+        "spans": 2,
+        "trial": 3,
+        "with_four_intervals": 0
+      }
+    ],
+    "shared": {
+      "H": 180,
+      "R0": 178,
+      "R1": 179,
+      "backend": 18446744071595760088,
+      "both": 2685744262,
+      "e0": 120,
+      "e1": 120,
+      "entered": 1,
+      "lock": 18446744071595760088,
+      "one": 2686688172,
+      "pi": 0,
+      "req": 2685055222
+    },
+    "total": [
+      {
+        "donated": 0,
+        "failed": 0,
+        "lost": 0,
+        "replaced": 0,
+        "restored": 0,
+        "slices": 0,
+        "spin": 22,
+        "waits": 0
+      }
+    ],
+    "typed_timeline": [
+      {
+        "backend": "0xffffffff820219e0",
+        "got": 2665492862,
+        "lock": "0xffffffff820219e0",
+        "owner": 166,
+        "read": 0,
+        "trial": 0,
+        "wait": 2661860662,
+        "waiter": 167,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 0
+      },
+      {
+        "backend": "0xffffffff820219e0",
+        "got": 2668543452,
+        "lock": "0xffffffff820219e0",
+        "owner": 168,
+        "read": 1,
+        "trial": 1,
+        "wait": 2668026732,
+        "waiter": 169,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 0
+      },
+      {
+        "backend": "0xffffffff820219e0",
+        "got": 2670895402,
+        "lock": "0xffffffff820219e0",
+        "owner": 170,
+        "read": 0,
+        "trial": 2,
+        "wait": 2670750272,
+        "waiter": 171,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 0
+      },
+      {
+        "backend": "0xffffffff820219e0",
+        "got": 2675543812,
+        "lock": "0xffffffff820219e0",
+        "owner": 172,
+        "read": 1,
+        "trial": 3,
+        "wait": 2674853552,
+        "waiter": 173,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 0
+      },
+      {
+        "backend": "0xffffffff820219e0",
+        "got": 2677993812,
+        "lock": "0xffffffff820219e0",
+        "owner": 174,
+        "read": 0,
+        "trial": 4,
+        "wait": 2677846632,
+        "waiter": 175,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 0
+      },
+      {
+        "backend": "0xffffffff820219e0",
+        "got": 2680979462,
+        "lock": "0xffffffff820219e0",
+        "owner": 176,
+        "read": 1,
+        "trial": 5,
+        "wait": 2680751752,
+        "waiter": 177,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 0
+      }
+    ]
+  },
+  {
+    "arm": "on",
+    "boot": "06-on-trace",
+    "fifo_trials": 6,
+    "irq": {
+      "disabled": 1,
+      "hard": 1,
+      "hard_try": 0,
+      "lock": 18446744071595760080,
+      "soft": 1,
+      "soft_try": 0,
+      "value": 68
+    },
+    "mode": "trace",
+    "ordinary": [
+      {
+        "count": 62,
+        "sites": [
+          4
+        ],
+        "spans": 6,
+        "trial": 0,
+        "with_four_intervals": 61
+      },
+      {
+        "count": 60,
+        "sites": [
+          4
+        ],
+        "spans": 6,
+        "trial": 1,
+        "with_four_intervals": 60
+      },
+      {
+        "count": 63,
+        "sites": [
+          4
+        ],
+        "spans": 6,
+        "trial": 2,
+        "with_four_intervals": 62
+      },
+      {
+        "count": 64,
+        "sites": [
+          4
+        ],
+        "spans": 6,
+        "trial": 3,
+        "with_four_intervals": 64
+      }
+    ],
+    "shared": {
+      "H": 187,
+      "R0": 185,
+      "R1": 186,
+      "backend": 18446744071595760104,
+      "both": 2834567144,
+      "e0": 120,
+      "e1": 120,
+      "entered": 1,
+      "lock": 18446744071595760096,
+      "one": 2834996924,
+      "pi": 1,
+      "req": 2833616794
+    },
+    "total": [
+      {
+        "donated": 6,
+        "failed": 0,
+        "lost": 0,
+        "replaced": 0,
+        "restored": 6,
+        "slices": 250,
+        "spin": 0,
+        "waits": 30
+      }
+    ],
+    "typed_timeline": [
+      {
+        "backend": "0xffffffff82021a28",
+        "boost": 2808342464,
+        "got": 2810420544,
+        "lock": "0xffffffff82021a20",
+        "owner": 173,
+        "read": 0,
+        "restore": 2809988324,
+        "trial": 0,
+        "wait": 2806679024,
+        "waiter": 174,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 2
+      },
+      {
+        "backend": "0xffffffff82021a28",
+        "boost": 2814111604,
+        "got": 2814939384,
+        "lock": "0xffffffff82021a20",
+        "owner": 175,
+        "read": 1,
+        "restore": 2814537344,
+        "trial": 1,
+        "wait": 2814002934,
+        "waiter": 176,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 2
+      },
+      {
+        "backend": "0xffffffff82021a28",
+        "boost": 2817586224,
+        "got": 2817913014,
+        "lock": "0xffffffff82021a20",
+        "owner": 177,
+        "read": 0,
+        "restore": 2817884464,
+        "trial": 2,
+        "wait": 2817497334,
+        "waiter": 178,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 2
+      },
+      {
+        "backend": "0xffffffff82021a28",
+        "boost": 2821949264,
+        "got": 2822287884,
+        "lock": "0xffffffff82021a20",
+        "owner": 179,
+        "read": 1,
+        "restore": 2822265184,
+        "trial": 3,
+        "wait": 2821937834,
+        "waiter": 180,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 2
+      },
+      {
+        "backend": "0xffffffff82021a28",
+        "boost": 2824907064,
+        "got": 2825691014,
+        "lock": "0xffffffff82021a20",
+        "owner": 181,
+        "read": 0,
+        "restore": 2825617274,
+        "trial": 4,
+        "wait": 2824874464,
+        "waiter": 182,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 2
+      },
+      {
+        "backend": "0xffffffff82021a28",
+        "boost": 2829008094,
+        "got": 2829388134,
+        "lock": "0xffffffff82021a20",
+        "owner": 183,
+        "read": 1,
+        "restore": 2829358854,
+        "trial": 5,
+        "wait": 2828871464,
+        "waiter": 184,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 2
+      }
+    ]
+  },
+  {
+    "arm": "on",
+    "boot": "07-on-both",
+    "fifo_trials": 6,
+    "irq": {
+      "disabled": 1,
+      "hard": 1,
+      "hard_try": 0,
+      "lock": 18446744071595760080,
+      "soft": 1,
+      "soft_try": 0,
+      "value": 68
+    },
+    "mode": "both",
+    "ordinary": [
+      {
+        "count": 64,
+        "sites": [
+          4
+        ],
+        "spans": 6,
+        "trial": 0,
+        "with_four_intervals": 63
+      },
+      {
+        "count": 63,
+        "sites": [
+          4
+        ],
+        "spans": 6,
+        "trial": 1,
+        "with_four_intervals": 62
+      },
+      {
+        "count": 63,
+        "sites": [
+          4
+        ],
+        "spans": 6,
+        "trial": 2,
+        "with_four_intervals": 63
+      },
+      {
+        "count": 63,
+        "sites": [
+          4
+        ],
+        "spans": 6,
+        "trial": 3,
+        "with_four_intervals": 63
+      }
+    ],
+    "shared": {
+      "H": 200,
+      "R0": 198,
+      "R1": 199,
+      "backend": 18446744071595760104,
+      "both": 3196948999,
+      "e0": 120,
+      "e1": 120,
+      "entered": 1,
+      "lock": 18446744071595760096,
+      "one": 3197420859,
+      "pi": 1,
+      "req": 3196240489
+    },
+    "total": [
+      {
+        "donated": 6,
+        "failed": 0,
+        "lost": 0,
+        "replaced": 0,
+        "restored": 6,
+        "slices": 254,
+        "spin": 0,
+        "waits": 30
+      }
+    ],
+    "typed_timeline": [
+      {
+        "backend": "0xffffffff82021a28",
+        "boost": 3167483579,
+        "got": 3169582919,
+        "lock": "0xffffffff82021a20",
+        "owner": 186,
+        "read": 0,
+        "restore": 3168857819,
+        "trial": 0,
+        "wait": 3165710309,
+        "waiter": 187,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 2
+      },
+      {
+        "backend": "0xffffffff82021a28",
+        "boost": 3173721149,
+        "got": 3173967719,
+        "lock": "0xffffffff82021a20",
+        "owner": 188,
+        "read": 1,
+        "restore": 3173785829,
+        "trial": 1,
+        "wait": 3173678819,
+        "waiter": 189,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 2
+      },
+      {
+        "backend": "0xffffffff82021a28",
+        "boost": 3177796869,
+        "got": 3178322089,
+        "lock": "0xffffffff82021a20",
+        "owner": 190,
+        "read": 0,
+        "restore": 3178292039,
+        "trial": 2,
+        "wait": 3177688079,
+        "waiter": 191,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 2
+      },
+      {
+        "backend": "0xffffffff82021a28",
+        "boost": 3180991719,
+        "got": 3181862519,
+        "lock": "0xffffffff82021a20",
+        "owner": 192,
+        "read": 1,
+        "restore": 3181815189,
+        "trial": 3,
+        "wait": 3180976659,
+        "waiter": 193,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 2
+      },
+      {
+        "backend": "0xffffffff82021a28",
+        "boost": 3185033029,
+        "got": 3185677149,
+        "lock": "0xffffffff82021a20",
+        "owner": 194,
+        "read": 0,
+        "restore": 3185551519,
+        "trial": 4,
+        "wait": 3185007139,
+        "waiter": 195,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 2
+      },
+      {
+        "backend": "0xffffffff82021a28",
+        "boost": 3189557159,
+        "got": 3189911299,
+        "lock": "0xffffffff82021a20",
+        "owner": 196,
+        "read": 1,
+        "restore": 3189864879,
+        "trial": 5,
+        "wait": 3189543939,
+        "waiter": 197,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 2
+      }
+    ]
+  },
+  {
+    "arm": "off",
+    "boot": "08-off-both",
+    "fifo_trials": 6,
+    "irq": {
+      "disabled": 1,
+      "hard": 1,
+      "hard_try": 0,
+      "lock": 18446744071595760080,
+      "soft": 1,
+      "soft_try": 0,
+      "value": 68
+    },
+    "mode": "both",
+    "ordinary": [
+      {
+        "count": 0,
+        "sites": [],
+        "spans": 2,
+        "trial": 0,
+        "with_four_intervals": 0
+      },
+      {
+        "count": 0,
+        "sites": [],
+        "spans": 2,
+        "trial": 1,
+        "with_four_intervals": 0
+      },
+      {
+        "count": 0,
+        "sites": [],
+        "spans": 2,
+        "trial": 2,
+        "with_four_intervals": 0
+      },
+      {
+        "count": 0,
+        "sites": [],
+        "spans": 2,
+        "trial": 3,
+        "with_four_intervals": 0
+      }
+    ],
+    "shared": {
+      "H": 197,
+      "R0": 195,
+      "R1": 196,
+      "backend": 18446744071595760088,
+      "both": 3117358756,
+      "e0": 120,
+      "e1": 120,
+      "entered": 1,
+      "lock": 18446744071595760088,
+      "one": 3117628556,
+      "pi": 0,
+      "req": 3117173966
+    },
+    "total": [
+      {
+        "donated": 0,
+        "failed": 0,
+        "lost": 0,
+        "replaced": 0,
+        "restored": 0,
+        "slices": 0,
+        "spin": 19,
+        "waits": 0
+      }
+    ],
+    "typed_timeline": [
+      {
+        "backend": "0xffffffff820219e0",
+        "got": 3094384676,
+        "lock": "0xffffffff820219e0",
+        "owner": 183,
+        "read": 0,
+        "trial": 0,
+        "wait": 3092842586,
+        "waiter": 184,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 0
+      },
+      {
+        "backend": "0xffffffff820219e0",
+        "got": 3097875466,
+        "lock": "0xffffffff820219e0",
+        "owner": 185,
+        "read": 1,
+        "trial": 1,
+        "wait": 3097534036,
+        "waiter": 186,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 0
+      },
+      {
+        "backend": "0xffffffff820219e0",
+        "got": 3101800056,
+        "lock": "0xffffffff820219e0",
+        "owner": 187,
+        "read": 0,
+        "trial": 2,
+        "wait": 3101706746,
+        "waiter": 188,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 0
+      },
+      {
+        "backend": "0xffffffff820219e0",
+        "got": 3105624646,
+        "lock": "0xffffffff820219e0",
+        "owner": 189,
+        "read": 1,
+        "trial": 3,
+        "wait": 3105123016,
+        "waiter": 190,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 0
+      },
+      {
+        "backend": "0xffffffff820219e0",
+        "got": 3109493996,
+        "lock": "0xffffffff820219e0",
+        "owner": 191,
+        "read": 0,
+        "trial": 4,
+        "wait": 3109342336,
+        "waiter": 192,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 0
+      },
+      {
+        "backend": "0xffffffff820219e0",
+        "got": 3113333386,
+        "lock": "0xffffffff820219e0",
+        "owner": 193,
+        "read": 1,
+        "trial": 5,
+        "wait": 3112702716,
+        "waiter": 194,
+        "waiter_oncpu": 1,
+        "waiter_onrq": 1,
+        "waiter_state": 0
+      }
+    ]
+  }
+]
