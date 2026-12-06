@@ -1,0 +1,19 @@
+.config: OK
+arch/x86/boot/bzImage: OK
+initramfs.cpio: OK
+.config: OK
+arch/x86/boot/bzImage: OK
+initramfs.cpio: OK
+boot 01-off
+boot 01-on
+boot 02-on
+boot 02-off
+boot 03-off
+boot 03-on
+boot 04-on
+boot 04-off
+boot 05-off
+boot 05-on
+boot 06-on
+boot 06-off
+12/12 boots; 108/108 checks

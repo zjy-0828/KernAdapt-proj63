@@ -1,0 +1,11 @@
+/home/zhoujingyi/proj63-vm-stage1/rwlock-opt-lab/recheck.tirf9d/late-R1/source/kernel/locking/proj63_late_reader.c: In function ‘proj63_diag_after_select’:
+/home/zhoujingyi/proj63-vm-stage1/rwlock-opt-lab/recheck.tirf9d/late-R1/source/kernel/locking/proj63_late_reader.c:50:28: error: implicit declaration of function ‘task_pid_nr’ [-Werror=implicit-function-declaration]
+   50 |         selected = owner ? task_pid_nr(owner) : 0;
+      |                            ^~~~~~~~~~~
+cc1: some warnings being treated as errors
+make[4]: *** [/home/zhoujingyi/proj63-vm-stage1/rwlock-opt-lab/recheck.tirf9d/late-R1/source/scripts/Makefile.build:287: kernel/locking/proj63_late_reader.o] Error 1
+make[3]: *** [/home/zhoujingyi/proj63-vm-stage1/rwlock-opt-lab/recheck.tirf9d/late-R1/source/scripts/Makefile.build:556: kernel/locking] Error 2
+make[2]: *** [/home/zhoujingyi/proj63-vm-stage1/rwlock-opt-lab/recheck.tirf9d/late-R1/source/scripts/Makefile.build:556: kernel] Error 2
+make[2]: *** Waiting for unfinished jobs....
+make[1]: *** [/home/zhoujingyi/proj63-vm-stage1/rwlock-opt-lab/recheck.tirf9d/late-R1/source/Makefile:2010: .] Error 2
+make: *** [Makefile:248: __sub-make] Error 2
