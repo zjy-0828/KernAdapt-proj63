@@ -15,6 +15,7 @@ PY
 fi
 out=${2:-$(mktemp -d -t kernadapt-thread-rwlock-XXXXXXXX)};mkdir -p "$out";out=$(realpath "$out");test ! -e "$out/inputs"
 tar -xf "$ev/inputs.tar.gz" -C "$out"
+python3 "$here/verify-inputs.py" "$out/inputs" "$ev/freeze.json"
 if [[ "$kind" == verify ]];then
  tar -xf "$ev/boots.tar.gz" -C "$out"
  python3 "$here/matrix.py" replay "$out/functional"
