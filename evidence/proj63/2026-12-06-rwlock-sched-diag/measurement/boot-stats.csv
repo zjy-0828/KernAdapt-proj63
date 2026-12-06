@@ -1,0 +1,7 @@
+block,arm,rounds,sleep_rounds,pi_relax_rounds,pi_relax_and_sleep,native_gate_rounds,unclassified_fast,p50_sleep_ns,p50_wake_to_run_ns,p99_round,p99_wait_ns,p99_sleep_ns,p99_wake_to_run_ns,p99_pi_relax,p99_native_path_ns,p99_pi_spin_path_ns
+1,oldoff,128,0,0,0,127,0,,,53,354030,0,0,0,351190,0
+1,oldon,128,5,121,0,0,0,26380,3600,33,506900,0,0,1,0,454880
+1,newon,128,4,122,0,0,0,72200.0,6240.0,121,420030,0,0,1,0,402520
+2,newon,128,9,118,0,0,0,37650,3970,6,467170,0,0,1,0,118530
+2,oldon,128,10,117,0,0,0,54520.0,4335.0,64,468410,0,0,1,0,457010
+2,oldoff,128,0,0,0,123,0,,,32,560530,0,0,0,454990,0

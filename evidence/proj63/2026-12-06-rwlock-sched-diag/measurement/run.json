@@ -1,0 +1,70 @@
+{
+  "images": {
+    "oldoff": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.rwlock-diag.R1/old/build-rwsem/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.rwlock-diag.R1/old/build-rwsem/initramfs.cpio",
+      "kernel_sha256": "62af20f8f7d1094e3df98358eb39f32e9649d39f8b140606bf2d5382eb4b2d97",
+      "initrd_sha256": "9a811185fd91de56a322ab5ed3aaa15f7fec75f96352b49d264fac2e08916a7d",
+      "config_sha256": "4251b8f2001b964574e8096acf27e9837fc757621f87584e0a2b0cb8fe99016e",
+      "source_id": "d4ff13aab168faa7b3fe49a876b746e07d3191516498059f67b0d654789736f2"
+    },
+    "oldon": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.rwlock-diag.R1/old/build-rwlock/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.rwlock-diag.R1/old/build-rwlock/initramfs.cpio",
+      "kernel_sha256": "8095641ab47caa40fc4ee810034507b353306ff8861766480761c33b5f00a192",
+      "initrd_sha256": "9a811185fd91de56a322ab5ed3aaa15f7fec75f96352b49d264fac2e08916a7d",
+      "config_sha256": "4cff149ae507362649144818c587c032f6e1172df5065da9516f0766860fee88",
+      "source_id": "d4ff13aab168faa7b3fe49a876b746e07d3191516498059f67b0d654789736f2"
+    },
+    "newon": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.rwlock-diag.R1/new/build-rwlock/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.rwlock-diag.R1/new/build-rwlock/initramfs.cpio",
+      "kernel_sha256": "7b4fd5acc47f034cd9cee8653a732aab3c449c8a3c7b2698a162a24d223efa59",
+      "initrd_sha256": "9a811185fd91de56a322ab5ed3aaa15f7fec75f96352b49d264fac2e08916a7d",
+      "config_sha256": "4cff149ae507362649144818c587c032f6e1172df5065da9516f0766860fee88",
+      "source_id": "efca6dafe5a223b3ea38cedb303bccd4dc99c0a2923c8be49ada40639f375104"
+    }
+  },
+  "qemu_args": [
+    "/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/qemu/usr/bin/qemu-system-x86_64",
+    "-L",
+    "/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/qemu/usr/share/qemu",
+    "-bios",
+    "/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/qemu/usr/share/seabios/bios-256k.bin",
+    "-machine",
+    "pc",
+    "-accel",
+    "tcg",
+    "-cpu",
+    "max",
+    "-smp",
+    "2,sockets=1,cores=2,threads=1",
+    "-m",
+    "384M",
+    "-nodefaults",
+    "-no-user-config",
+    "-nic",
+    "none",
+    "-display",
+    "none",
+    "-monitor",
+    "none",
+    "-serial",
+    "stdio",
+    "-no-reboot"
+  ],
+  "qemu_version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "blocks": 2,
+  "accel": "tcg",
+  "append": "console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet proj63.perf=1",
+  "smp": "2,sockets=1,cores=2,threads=1",
+  "host_cpus": [
+    16,
+    18,
+    20,
+    22
+  ],
+  "watchdog_seconds": 60,
+  "started_utc": "2026-12-06T13:25:37.919974+00:00",
+  "runner_sha256": "c092410f135e868529257a1bc5e008cacb4b34d4c7c82e04b310bcb19e512f4e"
+}
