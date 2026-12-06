@@ -1,0 +1,10 @@
+3b8a5e1f1034f266e92446195384919a7e722e7e558a40f2318b2d92b358a92c  patches/proj63/ordinary-rwsem-pi.patch
+738db1986387034cf4c35fb0a6984c3c6ada225804a1f57fd551bbd5d9b120c6  patches/proj63/rwsem-reader-pi.patch
+72ebfdc0c6cc1eb09e6d5f75a9bce3f3a23a9bddebf7dc900197a26fed34d0af  patches/proj63/thread-rwlock-pi.patch
+a063157812674eeaf31dd0257e6413089c11cc1a018aee9c58927ac1feee86a3  patches/proj63/rwlock-opt/writer-gate.patch
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+GNU ld (GNU Binutils for Ubuntu) 2.38
+Pinned Linux archive
+9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b  /home/zhoujingyi/proj63-vm-stage1/cache/linux-6.18.tar.xz
+GNU C static-bank preflight SHA (historical, rejected by GCC)
+bbbf24344be9f43c7d2bad0dfc348419d8aabe72519d538e0780c72c21d3352c  /home/zhoujingyi/proj63-vm-stage1/team.ordinary-readers.R1/candidate-sidecar-1.patch

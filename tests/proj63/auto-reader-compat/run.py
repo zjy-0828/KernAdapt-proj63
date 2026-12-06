@@ -24,17 +24,30 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
-def check(out):
+def check(out, expected_boots):
     m = json.loads((out / "run.json").read_text())
+    require(expected_boots > 0 and m.get("boots") == expected_boots, "unexpected boot count")
+    require(m.get("fixture_sha256") == rw.sha(HERE / "fixture.c"), "fixture revision")
+    expected = {".config": m["config_sha256"], "arch/x86/boot/bzImage": m["kernel_sha256"],
+                "initramfs.cpio": m["initrd_sha256"]}
+    saved = {}
+    for line in (out / "image.sha256").read_text().splitlines():
+        digest, name = line.split()
+        require(name not in saved and re.fullmatch("[0-9a-f]{64}", digest), "invalid image record")
+        saved[name] = digest
+    require(saved == expected, "image metadata mismatch")
     config = (out / "kernel.config").read_text().splitlines()
     require(rw.sha(out / "kernel.config") == m["config_sha256"] and
             all(f"CONFIG_{key}=y" in config for key in NEEDED), "combined .config")
     rows = []
+    serials = set()
     for boot in range(1, m["boots"] + 1):
         raw = out / f"{boot:02}.serial.txt"
         meta = json.loads((out / f"{boot:02}.json").read_text())
         require(meta["boot"] == boot and meta["status"] == "exited" and
                 meta["returncode"] == 0 and rw.sha(raw) == meta["serial_sha256"], "boot integrity")
+        require(meta["serial_sha256"] not in serials, "duplicate boot capture")
+        serials.add(meta["serial_sha256"])
         for key, value in (("-append", APPEND), ("-smp", rw.SMP), ("-kernel", m["kernel"]),
                             ("-initrd", m["initrd"]), ("-accel", "tcg")):
             cmd = meta["command"]
@@ -87,12 +100,13 @@ def main():
     a = parser.parse_args()
     out = a.out.resolve()
     if a.replay:
-        return check(out)
+        return check(out, a.boots)
     require(a.lab and a.qemu_lab and a.boots > 0, "supply labs and positive boot count")
     build = a.lab.resolve() / "build"
     subprocess.run(["sha256sum", "-c", "image.sha256"], cwd=build, check=True)
     out.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(build / ".config", out / "kernel.config")
+    shutil.copyfile(build / "image.sha256", out / "image.sha256")
     kernel = build / "arch/x86/boot/bzImage"
     initrd = build / "initramfs.cpio"
     args, env, version = rw.qemu_command(a.qemu_lab.resolve(), "tcg")
@@ -114,7 +128,7 @@ def main():
                 meta.update(status="watchdog", returncode=None)
         meta["serial_sha256"] = rw.sha(raw)
         rw.write_json(out / f"{boot:02}.json", meta)
-    check(out)
+    check(out, a.boots)
 
 
 if __name__ == "__main__":
