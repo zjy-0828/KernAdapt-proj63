@@ -35,7 +35,7 @@ def freeze(a):
     for mode in ('off','on'):
         d=ip/mode;d.mkdir();b=a.kernels/f'build-{mode}';shutil.copyfile(b/'arch/x86/boot/bzImage',d/'bzImage');shutil.copyfile(b/'.config',d/'config')
         c=dict(re.findall(r'^(CONFIG_\w+)=(.+)$',(d/'config').read_text(),re.M));configs[mode]=c
-        need(c.get('CONFIG_PROJ63_RWSEM_PI')=='y' and not c.get('CONFIG_PROJ63_RWSEM_READER_PI') and not c.get('CONFIG_PROJ63_MUTEX_PI') and (c.get('CONFIG_PROJ63_RWLOCK_PI')=='y')==(mode=='on'),'expected kernel toggles')
+        need(c.get('CONFIG_PROJ63_THREAD_RWLOCK_OBSERVE')=='y' and c.get('CONFIG_PROJ63_RWSEM_PI')=='y' and not c.get('CONFIG_PROJ63_RWSEM_READER_PI') and not c.get('CONFIG_PROJ63_MUTEX_PI') and (c.get('CONFIG_PROJ63_RWLOCK_PI')=='y')==(mode=='on'),'expected kernel toggles')
         need(c.get('CONFIG_SCHED_CLASS_EXT')=='y' and c.get('CONFIG_DEBUG_INFO_BTF')=='y' and not c.get('CONFIG_PROVE_LOCKING') and not c.get('CONFIG_LOCK_STAT') and c.get('CONFIG_NR_CPUS')=='6','lean six-CPU config')
         for api in ('direct','typed'):
             obj=b/'kernel/locking'/('proj63_rwlock_'+api+'_perf.o')
