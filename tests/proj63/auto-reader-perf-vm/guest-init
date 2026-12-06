@@ -1,0 +1,27 @@
+#!/bin/busybox sh
+set -eu
+bb=/bin/busybox
+$bb mount -t proc proc /proc
+$bb mount -t sysfs sysfs /sys
+id=
+enabled=
+for arg in $($bb cat /proc/cmdline); do
+	case "$arg" in
+	proj63.boot_id=*) id=${arg#proj63.boot_id=} ;;
+	proj63.reader_perf=1) enabled=1 ;;
+	esac
+done
+test -n "$id" && test "$enabled" = 1 || exit 1
+sched=/proc/sys/kernel
+echo -1 > "$sched/sched_rt_runtime_us"
+runtime=$($bb cat "$sched/sched_rt_runtime_us")
+period=$($bb cat "$sched/sched_rt_period_us")
+clock=/sys/devices/system/clocksource/clocksource0/current_clocksource
+online=$($bb cat /sys/devices/system/cpu/online)
+test "$runtime" = -1 && test "$online" = 0-5 && test "$($bb cat "$clock")" = hpet || exit 1
+echo "P63AP_BOOT id=$id release=$($bb uname -r) online=$online clock=hpet rt=$runtime period=$period"
+echo 1 > /sys/module/proj63_reader_perf/parameters/run
+test "$($bb cat "$clock")" = hpet && test "$($bb cat "$sched/sched_rt_runtime_us")" = -1 || exit 1
+echo "P63AP_END id=$id clock=hpet"
+echo P63_POWEROFF
+exec $bb poweroff -f
