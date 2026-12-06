@@ -1,0 +1,8 @@
+#!/bin/busybox sh
+set -eu
+bb=/bin/busybox
+$bb mount -t proc proc /proc
+$bb mount -t sysfs sysfs /sys
+echo "P63P guest $($bb uname -r) $($bb cat /sys/devices/system/cpu/online) $($bb cat /sys/devices/system/clocksource/clocksource0/current_clocksource)"
+echo P63_POWEROFF
+exec $bb poweroff -f
