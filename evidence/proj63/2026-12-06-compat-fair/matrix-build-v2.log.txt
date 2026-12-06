@@ -1,0 +1,30 @@
+BUILT native
+In file included from /home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/include/asm-generic/bug.h:22,
+                 from /home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/arch/x86/include/asm/bug.h:108,
+                 from /home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/arch/x86/include/asm/alternative.h:9,
+                 from /home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/arch/x86/include/asm/barrier.h:5,
+                 from /home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/include/linux/list.h:11,
+                 from /home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/include/linux/swait.h:5,
+                 from /home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/include/linux/completion.h:12,
+                 from /home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/kernel/locking/proj63_fair_fixture.c:3:
+/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/kernel/locking/proj63_fair_fixture.c: In function ‘spawn’:
+/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/kernel/locking/proj63_fair_fixture.c:133:81: error: implicit declaration of function ‘task_pid_nr’ [-Werror=implicit-function-declaration]
+  133 |         pr_info("P63FAIR_ACT case=%s id=%d tid=%d cpu=%d fifo=%d\n",scenario,id,task_pid_nr(a->task),1+id%3,priority);
+      |                                                                                 ^~~~~~~~~~~
+/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/include/linux/printk.h:484:33: note: in definition of macro ‘printk_index_wrap’
+  484 |                 _p_func(_fmt, ##__VA_ARGS__);                           \
+      |                                 ^~~~~~~~~~~
+/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/include/linux/printk.h:585:9: note: in expansion of macro ‘printk’
+  585 |         printk(KERN_INFO pr_fmt(fmt), ##__VA_ARGS__)
+      |         ^~~~~~
+/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/kernel/locking/proj63_fair_fixture.c:133:9: note: in expansion of macro ‘pr_info’
+  133 |         pr_info("P63FAIR_ACT case=%s id=%d tid=%d cpu=%d fifo=%d\n",scenario,id,task_pid_nr(a->task),1+id%3,priority);
+      |         ^~~~~~~
+cc1: some warnings being treated as errors
+make[4]: *** [/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/scripts/Makefile.build:287: kernel/locking/proj63_fair_fixture.o] Error 1
+make[3]: *** [/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/scripts/Makefile.build:556: kernel/locking] Error 2
+make[3]: *** Waiting for unfinished jobs....
+make[2]: *** [/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/scripts/Makefile.build:556: kernel] Error 2
+make[2]: *** Waiting for unfinished jobs....
+make[1]: *** [/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/Makefile:2010: .] Error 2
+make: *** [Makefile:248: __sub-make] Error 2

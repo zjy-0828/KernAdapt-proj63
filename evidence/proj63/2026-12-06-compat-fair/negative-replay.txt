@@ -1,0 +1,6 @@
+Failure injection against the archived first control boot and metadata
+missing completed case     rejected: case coverage
+wrong admission address    rejected: blocked on admission
+wrong acquisition instant  rejected: independent acquisition timeline
+empty boot plan            rejected: unique complete boot plan
+duplicate boot plan        rejected: unique complete boot plan

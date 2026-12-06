@@ -1,0 +1,13 @@
+boot,mode,case,order,early_bypasses,initial_waiters,blocked_snapshots
+01-control,control,queue_equal,0-1-2,0,3,6
+01-control,control,queue_mixed,1-2-1-2-1-2-1-2-0,8,3,18
+01-debug,debug,queue_equal,0-1-2,0,3,6
+01-debug,debug,queue_mixed,1-2-1-2-1-2-1-2-0,8,3,18
+02-debug,debug,queue_equal,0-1-2,0,3,6
+02-debug,debug,queue_mixed,1-2-1-2-1-2-1-2-0,8,3,18
+02-control,control,queue_equal,0-1-2,0,3,6
+02-control,control,queue_mixed,1-2-1-2-1-2-1-2-0,8,3,18
+03-control,control,queue_equal,0-1-2,0,3,6
+03-control,control,queue_mixed,1-2-1-2-1-2-1-2-0,8,3,18
+03-debug,debug,queue_equal,0-1-2,0,3,6
+03-debug,debug,queue_mixed,1-2-1-2-1-2-1-2-0,8,3,18

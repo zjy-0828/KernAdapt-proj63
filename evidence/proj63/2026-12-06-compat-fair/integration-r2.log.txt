@@ -1,0 +1,22 @@
+/home/zhoujingyi/proj63-vm-stage1/cache/linux-6.18.tar.xz: OK
+patching file init/Kconfig
+patching file include/linux/mutex.h
+patching file include/linux/mutex_types.h
+patching file include/linux/ww_mutex.h
+patching file kernel/locking/mutex.c
+patching file kernel/locking/Makefile
+patching file kernel/locking/rtmutex.c
+patching file kernel/locking/mutex-debug.c
+patching file kernel/locking/rtmutex_api.c
+patching file include/linux/sched.h
+patching file kernel/locking/mutex.h
+patching file kernel/locking/rtmutex_common.h
+patching file kernel/Kconfig.locks
+patching file kernel/locking/Makefile
+patching file include/linux/rwsem.h
+patching file kernel/locking/rwsem.c
+patching file kernel/Kconfig.locks
+patching file kernel/locking/Makefile
+patching file include/linux/proj63_thread_rwlock.h
+/home/zhoujingyi/KernAdapt-proj63-development/tests/proj63/compat-fair-vm/build.sh: line 19: test: +
++source "kernel/locking/Kconfig.proj63_readers": unary operator expected

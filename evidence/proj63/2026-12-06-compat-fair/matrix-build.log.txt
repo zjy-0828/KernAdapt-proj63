@@ -1,0 +1,34 @@
+/home/zhoujingyi/proj63-vm-stage1/cache/linux-6.18.tar.xz: OK
+patching file init/Kconfig
+patching file include/linux/mutex.h
+patching file include/linux/mutex_types.h
+patching file include/linux/ww_mutex.h
+patching file kernel/locking/mutex.c
+patching file kernel/locking/Makefile
+patching file kernel/locking/rtmutex.c
+patching file kernel/locking/mutex-debug.c
+patching file kernel/locking/rtmutex_api.c
+patching file include/linux/sched.h
+patching file kernel/locking/mutex.h
+patching file kernel/locking/rtmutex_common.h
+patching file kernel/Kconfig.locks
+patching file kernel/locking/Makefile
+patching file include/linux/rwsem.h
+patching file kernel/locking/rwsem.c
+patching file kernel/Kconfig.locks
+patching file kernel/locking/Makefile
+patching file include/linux/proj63_thread_rwlock.h
+patching file kernel/locking/proj63_reader_group.h
+patching file kernel/locking/Kconfig.proj63_readers
+/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/kernel/locking/proj63_compat_fixture.c: In function ‘compat’:
+/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/kernel/locking/proj63_compat_fixture.c:88:17: error: implicit declaration of function ‘get_task_struct’ [-Werror=implicit-function-declaration]
+   88 |                 get_task_struct(w->task);
+      |                 ^~~~~~~~~~~~~~~
+cc1: some warnings being treated as errors
+make[4]: *** [/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/scripts/Makefile.build:287: kernel/locking/proj63_compat_fixture.o] Error 1
+make[3]: *** [/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/scripts/Makefile.build:556: kernel/locking] Error 2
+make[3]: *** Waiting for unfinished jobs....
+make[2]: *** [/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/scripts/Makefile.build:556: kernel] Error 2
+make[2]: *** Waiting for unfinished jobs....
+make[1]: *** [/home/zhoujingyi/proj63-vm-stage1/compat-fair-R3/source/Makefile:2010: .] Error 2
+make: *** [Makefile:248: __sub-make] Error 2

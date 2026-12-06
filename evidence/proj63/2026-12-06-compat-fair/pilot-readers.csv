@@ -1,0 +1,7 @@
+case,reader,scheduler,first,second,after_cut,total
+load_equal,3,SCHED_NORMAL,1,0,1,2
+load_equal,4,SCHED_NORMAL,0,1,1,2
+load_equal,5,SCHED_NORMAL,0,1,1,2
+load_mixed,3,SCHED_NORMAL,0,0,1,1
+load_mixed,4,SCHED_NORMAL,0,0,1,1
+load_mixed,5,SCHED_NORMAL,0,0,1,1
