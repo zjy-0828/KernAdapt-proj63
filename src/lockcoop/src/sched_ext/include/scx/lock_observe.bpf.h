@@ -32,6 +32,7 @@ enum lock_key_kind {
 	LOCK_KEY_PTHREAD_RWLOCK = 7,
 	LOCK_KEY_USER_SPIN = 8,
 	LOCK_KEY_USER_CAS = 9,
+	LOCK_KEY_THREAD_RWLOCK = 10,
 };
 
 enum lock_sync_mode {

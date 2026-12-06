@@ -93,6 +93,7 @@ enum lock_key_kind {
     LOCK_KEY_PTHREAD_RWLOCK = 7,
     LOCK_KEY_USER_SPIN = 8,
     LOCK_KEY_USER_CAS = 9,
+    LOCK_KEY_THREAD_RWLOCK = 10,
 };
 
 enum stat_idx {
@@ -392,6 +393,8 @@ const char help_fmt[] =
 "                Max continuous bounded boost before cooldown (default: disabled; adaptive default: 5000us)\n"
 "  --allow-inf   Allow --boost-profile inf to use SCX_SLICE_INF\n"
 "  --stats-only  Print aggregate counters without loading diagnostic-only probes\n"
+"  --thread-rwlock-pi  Track only opted-in thread-context rwlock API calls\n"
+"  --thread-rwlock-pi-trace  Add typed-object event and slice records\n"
 "  --rwsem-pi  Track ordinary rwsem writers and selected reader PI slots\n"
 "  --rwsem-pi-trace  Add per-object rwsem diagnostic events\n"
 "  --mutex-pi  Add ordinary mutex contention and extra-slice guards (default profile with this option: futex)\n"
@@ -753,6 +756,7 @@ static const char *key_kind_name(u32 kind) {
         return "kernel-mutex";
     case LOCK_KEY_PRIVATE_FUTEX:
         return "private-futex";
+    case LOCK_KEY_THREAD_RWLOCK: return "explicit-thread-rwlock";
     case LOCK_KEY_KERNEL_RWSEM:
         return "kernel-rwsem";
     case LOCK_KEY_SHARED_FUTEX:
@@ -1217,6 +1221,7 @@ enum {
 	OPT_SWITCH_PARTIAL,
 	OPT_MUTEX_PI,
 	OPT_MUTEX_PI_TRACE,
+	OPT_TYPED_PI, OPT_TYPED_TRACE,
 	OPT_RWSEM_PI,
 	OPT_RWSEM_PI_TRACE,
 };
@@ -1409,6 +1414,14 @@ static void disable_extended_kernel_paths(struct LOCKCOOP_SKEL *skel)
 	bpf_program__set_autoload(skel->progs.handle_futex_wake_mark, false);
 }
 
+static int print_typed_event(void *ctx, void *data, size_t size)
+{
+	const struct lc_rw_event *e=data;
+	if (size!=sizeof(*e)) return -EINVAL;
+	printf("THREAD_RWLOCK_PI ns=%llu kind=%u site=%u lock=%llx backend=%llx role=%u mode=%u owner=%u waiter=%u donor=%u before=%llu after=%llu result=%d\n",
+	       e->ns,e->kind,e->site,e->sem,e->backend,e->role,e->mode,e->owner,e->waiter,e->donor,e->before,e->after,e->result);
+	return 0;
+}
 static int print_rwsem_pi_event(void *ctx, void *data, size_t size)
 {
 	const struct lc_rw_event *e=data;
@@ -1490,6 +1503,37 @@ static void report_rwsem_pi_programs(struct LOCKCOOP_SKEL *skel)
 	}
 }
 
+static void report_typed_programs(struct LOCKCOOP_SKEL *skel)
+{
+	struct bpf_map_info maps[2] = {};
+	struct bpf_map *tracked[] = {skel->maps.typed_waits, skel->maps.typed_holds};
+	struct bpf_program *prog;
+	for (size_t i = 0; i < 2; i++) {
+		__u32 len = sizeof(maps[i]);
+		if (bpf_obj_get_info_by_fd(bpf_map__fd(tracked[i]), &maps[i], &len))
+			return;
+	}
+	bpf_object__for_each_program(prog, skel->obj) {
+		const char *name = bpf_program__name(prog);
+		if (strncmp(name, "lc_t_", 5) && strcmp(name, "lockcoop_enqueue") &&
+		    strcmp(name, "lockcoop_dispatch") && strcmp(name, "lockcoop_tick") &&
+		    strcmp(name, "lockcoop_running"))
+			continue;
+		__u32 ids[128] = {};
+		struct bpf_prog_info info = { .nr_map_ids = 128, .map_ids = (unsigned long)ids };
+		__u32 len = sizeof(info);
+		if (bpf_obj_get_info_by_fd(bpf_program__fd(prog), &info, &len) || info.nr_map_ids > 128)
+			continue;
+		bool waits = false, history = false;
+		for (unsigned i = 0; i < info.nr_map_ids; i++) {
+			waits |= ids[i] == maps[0].id;
+			history |= ids[i] == maps[1].id;
+		}
+		printf("THREAD_RWLOCK_PI_PROG name=%s id=%u waits_id=%u holds_id=%u uses_waits=%d uses_holds=%d\n",
+		       name, info.id, maps[0].id, maps[1].id, waits, history);
+	}
+}
+
 int main(int argc, char **argv) {
 	struct LOCKCOOP_SKEL *skel;
 	struct bpf_link *link;
@@ -1508,7 +1552,8 @@ int main(int argc, char **argv) {
 	bool sensor_only = false;
 	bool switch_partial = false;
 	bool mutex_pi = false, mutex_pi_trace = false;
-	bool rwsem_pi=false, rwsem_pi_trace=false;
+	bool rwsem_pi=false, rwsem_pi_trace=false, typed=false, typed_trace=false;
+	struct ring_buffer *typed_ring=NULL;
 	struct ring_buffer *rw_ring=NULL;
 	struct ring_buffer *pi_ring = NULL;
 	bool owner_offset_set = false;
@@ -1555,6 +1600,8 @@ int main(int argc, char **argv) {
 		{ "sensor-only", no_argument, NULL, OPT_SENSOR_ONLY },
 		{ "switch-partial", no_argument, NULL, OPT_SWITCH_PARTIAL },
 		{ "mutex-pi", no_argument, NULL, OPT_MUTEX_PI },
+		{ "thread-rwlock-pi", no_argument, NULL, OPT_TYPED_PI },
+		{ "thread-rwlock-pi-trace", no_argument, NULL, OPT_TYPED_TRACE },
 		{ "rwsem-pi", no_argument, NULL, OPT_RWSEM_PI },
 		{ "rwsem-pi-trace", no_argument, NULL, OPT_RWSEM_PI_TRACE },
 		{ "mutex-pi-trace", no_argument, NULL, OPT_MUTEX_PI_TRACE },
@@ -1783,6 +1830,8 @@ restart:
 		case OPT_SENSOR_ONLY:
 			sensor_only = true;
 			break;
+		case OPT_TYPED_TRACE: typed_trace=true; /* fall through */
+		case OPT_TYPED_PI: typed=true; break;
 		case OPT_RWSEM_PI_TRACE:
 			rwsem_pi_trace=true;
 			/* fall through */
@@ -1817,7 +1866,7 @@ restart:
 		profile = BOOST_PROFILE_NONE;
 		profile_set = false;
 	}
-	if ((mutex_pi || rwsem_pi) && !explicit_sync_profile)
+	if ((mutex_pi || rwsem_pi || typed) && !explicit_sync_profile)
 		sync_path_profile = SYNC_PATH_FUTEX;
 	if (sync_path_profile == SYNC_PATH_NONE) {
 		disable_legacy_paths(skel);
@@ -1831,6 +1880,22 @@ restart:
 	} else if (sync_path_profile == SYNC_PATH_LEGACY) {
 		disable_extended_kernel_paths(skel);
 	}
+	skel->rodata->typed_pi_enabled=typed; skel->rodata->typed_pi_trace=typed_trace;
+	bpf_program__set_autoload(skel->progs.lc_t_read_in,typed);
+	bpf_program__set_autoload(skel->progs.lc_t_read_out,typed);
+	bpf_program__set_autoload(skel->progs.lc_t_write_in,typed);
+	bpf_program__set_autoload(skel->progs.lc_t_write_out,typed);
+	bpf_program__set_autoload(skel->progs.lc_t_write_release,typed);
+	bpf_program__set_autoload(skel->progs.lc_t_begin,typed);
+	bpf_program__set_autoload(skel->progs.lc_t_end,typed_trace);
+	bpf_program__set_autoload(skel->progs.lc_t_priority,typed);
+	if(!typed){
+		bpf_map__set_max_entries(skel->maps.typed_waits,1);
+		bpf_map__set_max_entries(skel->maps.typed_calls,1);
+		bpf_map__set_max_entries(skel->maps.typed_holds,1);
+		bpf_map__set_max_entries(skel->maps.typed_history,1);
+	}
+	if(!typed_trace)bpf_map__set_max_entries(skel->maps.typed_events,sysconf(_SC_PAGESIZE));
 	skel->rodata->rwsem_pi_enabled = rwsem_pi;
 	skel->rodata->rwsem_pi_trace = rwsem_pi_trace;
 	bpf_program__set_autoload(skel->progs.lc_rwsem_begin,rwsem_pi);
@@ -1938,6 +2003,7 @@ restart:
 		skel->struct_ops.LOCKCOOP_OPS->flags |= SCX_OPS_SWITCH_PARTIAL;
 
 	SCX_OPS_LOAD(skel, LOCKCOOP_OPS, LOCKCOOP_SKEL, uei);
+	if(typed_trace){typed_ring=ring_buffer__new(bpf_map__fd(skel->maps.typed_events),print_typed_event,NULL,NULL);if(!typed_ring)SCX_BUG("Failed to open typed events");}
 	if (rwsem_pi_trace) {
 		rw_ring=ring_buffer__new(bpf_map__fd(skel->maps.rwsem_pi_events),print_rwsem_pi_event,NULL,NULL);
 		if (!rw_ring) SCX_BUG("Failed to open rwsem PI event buffer");
@@ -2013,6 +2079,7 @@ restart:
 		bool diagnostics = skel->rodata->diagnostic_mode;
 		bool full_stats = diagnostics || stats_only || evidence_scope.stats;
 
+		if(typed_ring) ring_buffer__consume(typed_ring);
 		if (rw_ring) ring_buffer__consume(rw_ring);
 		if (pi_ring)
 			ring_buffer__consume(pi_ring);
@@ -2050,6 +2117,12 @@ restart:
 		fflush(stdout);
 	}
 
+	if(typed_ring){report_typed_programs(skel);ring_buffer__consume(typed_ring);ring_buffer__free(typed_ring);}
+	if(typed) printf("THREAD_RWLOCK_PI_TOTAL waits=%llu spin=%llu donated=%llu restored=%llu replaced=%llu slices=%llu lost=%llu failed=%llu\n",
+         (unsigned long long)skel->bss->typed_wait_count,(unsigned long long)skel->bss->typed_spin_count,
+         (unsigned long long)skel->bss->typed_donations,(unsigned long long)skel->bss->typed_restores,
+         (unsigned long long)skel->bss->typed_replacements,(unsigned long long)skel->bss->typed_slice_count,
+         (unsigned long long)skel->bss->typed_lost,(unsigned long long)skel->bss->typed_failed);
 	if (rw_ring) {
 		report_rwsem_pi_programs(skel);
 		ring_buffer__consume(rw_ring);

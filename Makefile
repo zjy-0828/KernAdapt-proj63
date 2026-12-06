@@ -45,3 +45,13 @@ replay-proj63-rwsem:
 
 show-proj63-rwsem:
 	./tests/proj63/route-stage3/demo.sh show
+
+.PHONY: demo-proj63-thread-rwlock replay-proj63-thread-rwlock show-proj63-thread-rwlock
+demo-proj63-thread-rwlock:
+	./tests/proj63/route-stage4/demo.sh live
+
+replay-proj63-thread-rwlock:
+	./tests/proj63/route-stage4/demo.sh verify
+
+show-proj63-thread-rwlock:
+	./tests/proj63/route-stage4/demo.sh show

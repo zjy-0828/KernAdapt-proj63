@@ -614,7 +614,7 @@ const volatile bool diagnostic_mode;
 const volatile bool stats_enabled;
 const volatile bool fifo_sched;
 const volatile bool nest_enabled = LOCKCOOP_DEFAULT_NEST_ENABLED;
-const volatile bool rwsem_pi_enabled, rwsem_pi_trace;
+const volatile bool rwsem_pi_enabled, rwsem_pi_trace, typed_pi_enabled, typed_pi_trace;
 const volatile bool boost_enabled = LOCKCOOP_DEFAULT_BOOST_ENABLED;
 const volatile bool sensor_only_mode;
 const volatile u32 owner_boost_slices = 1;
@@ -1378,7 +1378,7 @@ static __always_inline u32 path_action_capabilities(
 	    key->kind == LOCK_KEY_USER_CAS)
 		return caps | LOCK_ACTION_BOOST_SHORT |
 		       LOCK_ACTION_BOOST_STRONG;
-	if (key->kind == LOCK_KEY_KERNEL_RWSEM &&
+	if ((key->kind == LOCK_KEY_KERNEL_RWSEM || (typed_pi_enabled && key->kind == LOCK_KEY_THREAD_RWLOCK)) &&
 	    (source == LOCK_SRC_RWSEM_WRITER ||
 	     (rwsem_pi_enabled && source == LOCK_SRC_PI_OWNER)))
 		return caps | LOCK_ACTION_BOOST_SHORT |
@@ -1409,6 +1409,7 @@ static __always_inline bool boost_path_allowed(
 		if (info->active_key.kind == LOCK_KEY_KERNEL_MUTEX ||
 		    info->active_key.kind == LOCK_KEY_PI_FUTEX ||
 		    info->active_key.kind == LOCK_KEY_KERNEL_RWSEM ||
+                   (typed_pi_enabled && info->active_key.kind == LOCK_KEY_THREAD_RWLOCK) ||
 		    info->active_key.kind == LOCK_KEY_PTHREAD_RWLOCK ||
 		    info->active_key.kind == LOCK_KEY_USER_SPIN ||
 		    info->active_key.kind == LOCK_KEY_USER_CAS)
@@ -2393,6 +2394,7 @@ static __always_inline u32 resolve_pthread_owner(u64 uaddr, u32 waiter_tid,
 }
 
 #include <scx/lockcoop_rwsem_pi.bpf.h>
+#include <scx/lockcoop_thread_rwlock.bpf.h>
 #include <scx/lockcoop_mutex_pi.bpf.h>
 
 SEC("kprobe/mutex_lock")
@@ -2494,6 +2496,7 @@ int BPF_KPROBE(handle_mutex_contended, struct mutex *lock)
 static __always_inline int rwsem_acquire_enter(struct rw_semaphore *sem,
 						       u32 mode)
 {
+	if(lc_t_reader_inner((u64)sem,mode,false))return 0;
 	lc_rw_enter(sem, mode);
 	struct lock_key key = lock_kernel_rwsem_key((u64)sem);
 	u32 tid = current_tid();
@@ -2517,6 +2520,7 @@ static __always_inline int rwsem_acquire_exit(u32 expected_mode)
 	u32 tid = current_tid();
 	u32 source;
 
+	if(lc_t_reader_inner(0,expected_mode,true))return 0;
 	if (rwsem_pi_enabled) lc_rw_return(tid, 0);
 	pending = bpf_map_lookup_elem(&pending_sync_events, &tid);
 	if (!pending || pending->key.kind != LOCK_KEY_KERNEL_RWSEM ||

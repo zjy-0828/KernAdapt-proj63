@@ -82,6 +82,7 @@ static __always_inline bool lc_edge_matches(const struct lc_pi_wait *w,
 static __always_inline bool lc_skip_slice(struct task_struct *p,
 					   const struct lock_key *key, u32 site)
 {
+	if (typed_pi_enabled && key && key->kind==LOCK_KEY_THREAD_RWLOCK) return lc_t_candidate(p,key,site);
 	if (rwsem_pi_enabled && key && key->kind == LOCK_KEY_KERNEL_RWSEM)
 		return lc_rw_candidate(p, key, site);
 	if (!mutex_pi_enabled)
@@ -128,6 +129,7 @@ static __always_inline bool lc_skip_slice(struct task_struct *p,
 static __always_inline void lc_slice(struct task_struct *owner, const struct lock_key *key,
 				      u32 site, u64 before, u64 after)
 {
+	if (typed_pi_enabled && key && key->kind==LOCK_KEY_THREAD_RWLOCK) {lc_t_slice(owner,key,site,before,after);return;}
 	if (rwsem_pi_trace && key && key->kind == LOCK_KEY_KERNEL_RWSEM)
 		lc_rw_slice(owner, key, site, before, after);
 	if (!mutex_pi_trace || !key || key->kind != LOCK_KEY_KERNEL_MUTEX || before >= after)
