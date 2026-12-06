@@ -1,0 +1,6 @@
+.config: OK
+arch/x86/boot/bzImage: OK
+initramfs.cpio: OK
+boot 01-native
+boot 01-rtmutex
+2/2 valid boots, 10/10 valid cases

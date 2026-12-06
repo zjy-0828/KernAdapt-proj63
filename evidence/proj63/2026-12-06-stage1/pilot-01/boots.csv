@@ -1,0 +1,3 @@
+pair,group,variant,mode,status,valid,failed_cases,errors
+1,native,baseline,native,exited,0,uncontended inversion multiple cancel fatal,guest process exited rc=-6 | kernel/fixture configuration mismatch | missing guest completion/status/poweroff
+1,rtmutex,baseline,rtmutex,exited,0,uncontended inversion multiple cancel fatal,guest process exited rc=-6 | kernel/fixture configuration mismatch | missing guest completion/status/poweroff

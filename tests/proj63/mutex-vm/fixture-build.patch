@@ -1,0 +1,25 @@
+--- a/kernel/Kconfig.locks
++++ b/kernel/Kconfig.locks
+@@ -259,3 +259,12 @@
+ config MMIOWB
+ 	def_bool y if ARCH_HAS_MMIOWB
+ 	depends on SMP
++
++config PROJ63_MUTEX_VM_TEST
++	bool "Boot-time proj63 mutex measurement fixture"
++	depends on SMP && RT_MUTEXES && !PREEMPT_RT
++	default n
++	help
++	  Run controlled kernel lock measurements in an isolated guest only
++	  when the proj63.lock boot parameter selects a lock. This option
++	  builds the test fixture and does not change any locking primitive.
+--- a/kernel/locking/Makefile
++++ b/kernel/locking/Makefile
+@@ -4,6 +4,7 @@
+ KCOV_INSTRUMENT		:= n
+ 
+ obj-y += mutex.o semaphore.o rwsem.o percpu-rwsem.o
++obj-$(CONFIG_PROJ63_MUTEX_VM_TEST) += proj63_fixture.o
+ 
+ # Avoid recursion lockdep -> sanitizer -> ... -> lockdep & improve performance.
+ KASAN_SANITIZE_lockdep.o := n

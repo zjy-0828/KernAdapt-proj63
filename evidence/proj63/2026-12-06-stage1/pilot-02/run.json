@@ -1,0 +1,27 @@
+{
+  "groups": [
+    [
+      "baseline",
+      "native"
+    ],
+    [
+      "baseline",
+      "rtmutex"
+    ]
+  ],
+  "images": {
+    "baseline": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/build-baseline/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/build-baseline/initramfs.cpio",
+      "kernel_sha256": "aab88b8d75f6ffb2dc678c061d56a7364d69b8722a32d72fe5a3598ea181d62d",
+      "initrd_sha256": "7f396454bb7a6ec25efd0be02ad425b51e7f127d64f82c0298af51e790a665c6",
+      "config_sha256": "5175c52cb3c88c7f272130424f8471f64336fe2ed472ba8749fce1fc73af98b2",
+      "source_id": "632a55abab00ed8f2aac"
+    }
+  },
+  "pairs": 1,
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "accel": "tcg",
+  "watchdog_seconds": 60,
+  "utc_start": "2026-12-06T10:47:46.054445+00:00"
+}

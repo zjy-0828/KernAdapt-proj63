@@ -1,0 +1,11 @@
+pair,group,variant,mode,case,lock_id,L_tid,L_held_prio,L_after_unlock_prio,wait_ns,L_before_unlock_prio,valid,errors,H_tid,M_tid,L_after_H_blocked_prio,H_attempt_ns,H_acquire_ns,gate_ns,gate_to_H_ns,M_start_ns,M_end_ns,W_tid,L_after_W_blocked_prio,L_after_H_exit_prio,L_after_W_exit_prio
+1,native,baseline,native,uncontended,1,36,79,79,142421,79,1,,,,,,,,,,,,,,
+1,native,baseline,native,inversion,1,37,79,79,12408479,79,1,,39,38,79,668389015,680797494,668630615,12166879,668748940,680340874,,,,
+1,native,baseline,native,multiple,1,40,79,79,1198137,79,1,,41,,79,686354617,687552754,,,,,42,79,,
+1,native,baseline,native,cancel,1,43,79,79,,79,1,,45,,79,,,,,,,44,79,79,79
+1,native,baseline,native,fatal,1,46,79,79,,79,1,,47,,79,,,,,,,,,79,
+1,rtmutex,baseline,rtmutex,uncontended,2,36,79,79,159720,79,1,,,,,,,,,,,,,,
+1,rtmutex,baseline,rtmutex,inversion,2,37,79,79,1843749,19,1,,39,38,19,724661359,726505108,725752038,753070,726710378,738266641,,,,
+1,rtmutex,baseline,rtmutex,multiple,2,40,79,79,2038591,19,1,,41,,19,744273843,746312434,,,,,42,19,,
+1,rtmutex,baseline,rtmutex,cancel,2,43,79,79,,79,1,,45,,19,,,,,,,44,39,39,79
+1,rtmutex,baseline,rtmutex,fatal,2,46,79,79,,79,1,,47,,19,,,,,,,,,79,

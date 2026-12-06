@@ -1,0 +1,11 @@
+group,case,attempted,valid,failed,wait_ns_median,wait_ns_p95,wait_ns_max,gate_to_H_ns_median,gate_to_H_ns_p95,gate_to_H_ns_max
+native,uncontended,20,20,0,110374.0,216789,383415,,,
+native,inversion,20,20,0,12637541.0,13878975,13930982,11746751.5,12856102,13152685
+native,multiple,20,20,0,1272029.0,2227430,3536568,,,
+native,cancel,20,20,0,,,,,,
+native,fatal,20,20,0,,,,,,
+rtmutex,uncontended,20,20,0,225672.0,414594,509392,,,
+rtmutex,inversion,20,20,0,1932224.0,2515261,3003772,923737.0,1416630,1474719
+rtmutex,multiple,20,20,0,1352667.0,1757151,1982957,,,
+rtmutex,cancel,20,20,0,,,,,,
+rtmutex,fatal,20,20,0,,,,,,

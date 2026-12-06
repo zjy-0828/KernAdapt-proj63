@@ -1,0 +1,33 @@
+Start (before this task):
+/home/zhoujingyi/KernAdapt-proj63-development
+proj63-local
+03f5bb0f9654134074adbb26fbb2ac8b740de89e
+## proj63-local
+?? src/lockcoop/tools/owner-progress-monitor/owner_progress_monitor
+?? src/lockcoop/tools/owner-progress-monitor/smoke/owner_progress_smoke
+origin	https://gitcode.com/qq_51183872/KernAdapt.git (fetch)
+origin	/dev/null (push)
+Linux 6.18.58.1-microsoft-standard-WSL2-scx #1 SMP PREEMPT_DYNAMIC Sun Dec  6 17:51:30 CST 2026 x86_64 GNU/Linux
+Ubuntu 22.04.5 LTS
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Ubuntu clang version 14.0.0-1ubuntu1.1
+GNU ld (GNU Binutils for Ubuntu) 2.38
+GNU Make 4.3
+Python 3.10.12
+git version 2.34.1
+cpio (GNU cpio) 2.13
+BusyBox v1.30.1 (Ubuntu 1:1.30.1-7ubuntu3.1) multi-call binary.
+v1.25
+codex-cli 0.174.0-alpha.17
+bison (GNU Bison) 3.8.2
+flex 2.6.4
+# CONFIG_PREEMPT_RT is not set
+CONFIG_SCHED_CLASS_EXT=y
+CONFIG_KVM=m
+CONFIG_RT_MUTEXES=y
+CONFIG_DEBUG_INFO_BTF=y
+disabled
+crw-rw---- root:kvm /dev/kvm
+Current user cannot open /dev/kvm read/write; use TCG explicitly.
+a6511b1fd3c86968f693168983b92f0b4b9bb22239a6e72799e125fcad2212ac  src/lockcoop/tools/owner-progress-monitor/owner_progress_monitor
+fa1724065e00594d3625ae80d5bda05f0f9b2a01675d5c6eef4c088646bf40c9  src/lockcoop/tools/owner-progress-monitor/smoke/owner_progress_smoke
