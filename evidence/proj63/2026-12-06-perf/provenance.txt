@@ -1,0 +1,36 @@
+Linux 6.18 source archive and fixture inputs (SHA-256)
+9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b  /home/zhoujingyi/proj63-vm-stage1/team.perf.R2/../cache/linux-6.18.tar.xz
+d27f76e997432e9b7a57a24d2fd056064aae4df7cb724ba943128ae33fa50311  patches/proj63/ordinary-mutex-pi.patch
+3b8a5e1f1034f266e92446195384919a7e722e7e558a40f2318b2d92b358a92c  patches/proj63/ordinary-rwsem-pi.patch
+72ebfdc0c6cc1eb09e6d5f75a9bce3f3a23a9bddebf7dc900197a26fed34d0af  patches/proj63/thread-rwlock-pi.patch
+745116db1dd65f1a03cfe2124fb64002553d1aadefc1259b98b60b32e32d3d3b  patches/proj63/reader-group/reader-group.patch
+90a09eb429465adf71d3202d394406e11de58d378f1d5aecce03697c421f5ce9  tests/proj63/perf-vm/build.sh
+445d861982d895000bb31cafc5095aec93e4008cbc9b1a9ca943306ac4f41940  tests/proj63/perf-vm/fixture.c
+a99f05faa165bd5090c55865c37c59ca20f5cf49e89899bf3a389fd32ef0523d  tests/proj63/perf-vm/guest-init
+331ffca2b2179d464e38cad4c4b105f5f66ddd7ed3dc4da6c87a5b6ce6773f45  tests/proj63/perf-vm/measure.py
+e4f35ae1c7a12266c6178bf072661195fb837efb0f1df91effd6c84871c14530  tests/proj63/mutex-vm/guest.config
+Shared image source identifier
+72dc2a3c8a02188cf0ad0416c97213277586f06de3920558fc4ff90b56190c6a
+Toolchain
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+GNU ld (GNU Binutils for Ubuntu) 2.38
+GNU Make 4.3
+Python 3.10.12
+WSL CPU mapping reported by lscpu
+CPU CORE SOCKET
+ 16    8      0
+ 18    9      0
+ 20   10      0
+ 22   11      0
+model name	: AMD Ryzen 9 8945HX with Radeon Graphics
+Guest configuration queried directly
+CONFIG_HIGH_RES_TIMERS=y
+CONFIG_PREEMPT=y
+CONFIG_FUTEX_PI=y
+CONFIG_HPET_TIMER=y
+CONFIG_NR_CPUS=2
+CONFIG_HZ=1000
+CONFIG_RT_MUTEXES=y
+CONFIG_MUTEX_SPIN_ON_OWNER=y
+CONFIG_RWSEM_SPIN_ON_OWNER=y
+CONFIG_DEBUG_KERNEL=y
