@@ -1,0 +1,341 @@
+[    0.000000] Linux version 6.18.0-p63read-native (proj63@target) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.000000] Command line: console=ttyS0,115200 rdinit=/init loglevel=7 panic=1 oops=panic nokaslr proj63.auto_readers=1 proj63.reader_edges=1
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x0000000017fdffff] usable
+[    0.000000] BIOS-e820: [mem 0x0000000017fe0000-0x0000000017ffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] last_pfn = 0x17fe0 max_arch_pfn = 0x10000000000
+[    0.000000] x86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.
+[    0.000000] x86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  
+[    0.000000] Using GB pages for direct mapping
+[    0.000000] RAMDISK: [mem 0x17dc7000-0x17fdffff]
+[    0.000000] ACPI: Early table checksum verification disabled
+[    0.000000] ACPI: RSDP 0x00000000000F59E0 000014 (v00 BOCHS )
+[    0.000000] ACPI: RSDT 0x0000000017FE19B3 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACP 0x0000000017FE184F 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: DSDT 0x0000000017FE0040 00180F (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: FACS 0x0000000017FE0000 000040
+[    0.000000] ACPI: APIC 0x0000000017FE18C3 000090 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: HPET 0x0000000017FE1953 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: WAET 0x0000000017FE198B 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.000000] ACPI: Reserving FACP table memory at [mem 0x17fe184f-0x17fe18c2]
+[    0.000000] ACPI: Reserving DSDT table memory at [mem 0x17fe0040-0x17fe184e]
+[    0.000000] ACPI: Reserving FACS table memory at [mem 0x17fe0000-0x17fe003f]
+[    0.000000] ACPI: Reserving APIC table memory at [mem 0x17fe18c3-0x17fe1952]
+[    0.000000] ACPI: Reserving HPET table memory at [mem 0x17fe1953-0x17fe198a]
+[    0.000000] ACPI: Reserving WAET table memory at [mem 0x17fe198b-0x17fe19b2]
+[    0.000000] Zone ranges:
+[    0.000000]   DMA32    [mem 0x0000000000001000-0x0000000017fdffff]
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.000000]   node   0: [mem 0x0000000000100000-0x0000000017fdffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000000001000-0x0000000017fdffff]
+[    0.000000] On node 0, zone DMA32: 1 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA32: 97 pages in unavailable ranges
+[    0.000000] On node 0, zone DMA32: 32 pages in unavailable ranges
+[    0.000000] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.000000] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.000000] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.000000] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.000000] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.000000] CPU topo: Max. logical packages:   1
+[    0.000000] CPU topo: Max. logical dies:       1
+[    0.000000] CPU topo: Max. dies per package:   1
+[    0.000000] CPU topo: Max. threads per core:   1
+[    0.000000] CPU topo: Num. cores per package:     4
+[    0.000000] CPU topo: Num. threads per package:   4
+[    0.000000] CPU topo: Allowing 4 present CPUs plus 0 hotplug CPUs
+[    0.000000] [mem 0x18000000-0xfffbffff] available for PCI devices
+[    0.000000] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.000000] setup_percpu: NR_CPUS:4 nr_cpumask_bits:4 nr_cpu_ids:4 nr_node_ids:1
+[    0.000000] percpu: Embedded 45 pages/cpu s153176 r0 d31144 u524288
+[    0.000000] Kernel command line: console=ttyS0,115200 rdinit=/init loglevel=7 panic=1 oops=panic nokaslr proj63.auto_readers=1 proj63.reader_edges=1
+[    0.000000] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.000000] random: crng init done
+[    0.000000] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000] Dentry cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 98174
+[    0.000000] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.000000] Running RCU self tests
+[    0.000000] Running RCU synchronous self tests
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU lockdep checking is enabled.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.000000] Running RCU synchronous self tests
+[    0.000000] RCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] RCU Tasks Trace: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] NR_IRQS: 4352, nr_irqs: 72, preallocated irqs: 16
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] printk: legacy console [ttyS0] enabled
+[    0.000000] Lock dependency validator: Copyright (c) 2006 Red Hat, Inc., Ingo Molnar
+[    0.000000] ... MAX_LOCKDEP_SUBCLASSES:  8
+[    0.000000] ... MAX_LOCK_DEPTH:          48
+[    0.000000] ... MAX_LOCKDEP_KEYS:        8192
+[    0.000000] ... CLASSHASH_SIZE:          4096
+[    0.000000] ... MAX_LOCKDEP_ENTRIES:     32768
+[    0.000000] ... MAX_LOCKDEP_CHAINS:      65536
+[    0.000000] ... CHAINHASH_SIZE:          32768
+[    0.000000]  memory used by lock dependency info: 6429 kB
+[    0.000000]  memory used for stack traces: 4224 kB
+[    0.000000]  per task-struct memory footprint: 1920 bytes
+[    0.000000] ACPI: Core revision 20250807
+[    0.000000] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.006000] APIC: Switch to symmetric I/O mode setup
+[    0.011000] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.021000] tsc: Unable to calibrate against PIT
+[    0.021000] tsc: using HPET reference calibration
+[    0.022000] tsc: Detected 2491.954 MHz processor
+[    0.001905] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x23eb895a6da, max_idle_ns: 440795326721 ns
+[    0.003101] Calibrating delay loop (skipped), value calculated using timer frequency.. 4983.90 BogoMIPS (lpj=2491954)
+[    0.010952] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.014624] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.018470] mitigations: Enabled attack vectors: SMT mitigations: off
+[    0.020239] Spectre V2 : Vulnerable
+[    0.020703] Spectre V1 : Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers
+[    0.026628] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.031509] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.032176] x86/fpu: Supporting XSAVE feature 0x008: 'MPX bounds registers'
+[    0.032429] x86/fpu: Supporting XSAVE feature 0x010: 'MPX CSR'
+[    0.033143] x86/fpu: xstate_offset[3]:  960, xstate_sizes[3]:   64
+[    0.033594] x86/fpu: xstate_offset[4]: 1024, xstate_sizes[4]:   64
+[    0.034022] x86/fpu: Enabled xstate features 0x1b, context size is 1088 bytes, using 'standard' format.
+[    0.065440] Freeing SMP alternatives memory: 12K
+[    0.067047] pid_max: default: 32768 minimum: 301
+[    0.076284] Mount-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    0.077109] Mountpoint-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    0.104120] Running RCU synchronous self tests
+[    0.104952] Running RCU synchronous self tests
+[    0.298219] APIC timer disabled due to verification failure
+[    0.298988] smpboot: CPU0: AMD QEMU TCG CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    0.324350] Performance Events: PMU not available due to virtualization, using software events only.
+[    0.327456] signal: max sigframe size: 1616
+[    0.335255] rcu: Hierarchical SRCU implementation.
+[    0.335752] rcu: 	Max phase no-delay instances is 400.
+[    0.346464] smp: Bringing up secondary CPUs ...
+[    0.362626] smpboot: x86: Booting SMP configuration:
+[    0.363040] .... node  #0, CPUs:      #1 #2 #3
+[    0.000000] calibrate_delay_direct() dropping max bogoMips estimate 0 = 7023167
+[    0.000000] calibrate_delay_direct() dropping min bogoMips estimate 4 = 3054497
+[    0.000000] calibrate_delay_direct() dropping max bogoMips estimate 1 = 4926887
+[    0.000000] calibrate_delay_direct() failed to get a good estimate for loops_per_jiffy.
+[    0.000000] Probably due to long platform interrupts. Consider using "lpj=" boot option.
+[    0.000000] calibrate_delay_direct() dropping max bogoMips estimate 0 = 5134196
+[    0.000000] calibrate_delay_direct() dropping max bogoMips estimate 1 = 4809660
+[    0.000000] calibrate_delay_direct() dropping max bogoMips estimate 3 = 3532390
+[    0.625952] smp: Brought up 1 node, 4 CPUs
+[    0.626169] smpboot: Total of 4 processors activated (20033.34 BogoMIPS)
+[    0.651379] Memory: 356272K/392696K available (5045K kernel code, 967K rwdata, 1044K rodata, 812K init, 11200K bss, 34020K reserved, 0K cma-reserved)
+[    0.668264] devtmpfs: initialized
+[    0.693160] Running RCU synchronous self tests
+[    0.694952] Running RCU synchronous self tests
+[    0.694952] Running RCU Tasks wait API self tests
+[    0.700275] Running RCU Tasks Trace wait API self tests
+[    0.732043] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.736304] futex hash table entries: 1024 (131072 bytes on 1 NUMA nodes, total 128 KiB, linear).
+[    0.751525] Callback from call_rcu_tasks_trace() invoked.
+[    0.761051] PCI: Using configuration type 1 for base access
+[    0.883282] ACPI: Added _OSI(Module Device)
+[    0.883696] ACPI: Added _OSI(Processor Device)
+[    0.883990] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.922952] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.967389] Callback from call_rcu_tasks() invoked.
+[    0.992416] ACPI: Interpreter enabled
+[    0.994952] ACPI: PM: (supports S0 S5)
+[    0.995804] ACPI: Using IOAPIC for interrupt routing
+[    0.995952] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.995952] PCI: Using E820 reservations for host bridge windows
+[    1.004708] ACPI: Enabled 2 GPEs in block 00 to 0F
+[    1.141952] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    1.141952] acpi PNP0A03:00: _OSC: OS supports [Segments HPX-Type3]
+[    1.143315] acpi PNP0A03:00: PCIe port services disabled; not requesting _OSC control
+[    1.161113] PCI host bridge to bus 0000:00
+[    1.162156] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    1.162858] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    1.163021] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    1.163448] pci_bus 0000:00: root bus resource [mem 0x18000000-0xfebfffff window]
+[    1.163747] pci_bus 0000:00: root bus resource [mem 0x100000000-0x17fffffff window]
+[    1.163952] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    1.163952] pci 0000:00:00.0: [8086:1237] type 00 class 0x060000 conventional PCI endpoint
+[    1.169952] pci 0000:00:01.0: [8086:7000] type 00 class 0x060100 conventional PCI endpoint
+[    1.175302] pci 0000:00:01.1: [8086:7010] type 00 class 0x010180 conventional PCI endpoint
+[    1.179008] pci 0000:00:01.1: BAR 4 [io  0xc000-0xc00f]
+[    1.179439] pci 0000:00:01.1: BAR 0 [io  0x01f0-0x01f7]: legacy IDE quirk
+[    1.179745] pci 0000:00:01.1: BAR 1 [io  0x03f6]: legacy IDE quirk
+[    1.180256] pci 0000:00:01.1: BAR 2 [io  0x0170-0x0177]: legacy IDE quirk
+[    1.180526] pci 0000:00:01.1: BAR 3 [io  0x0376]: legacy IDE quirk
+[    1.184096] pci 0000:00:01.3: [8086:7113] type 00 class 0x068000 conventional PCI endpoint
+[    1.193257] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    1.196287] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    1.198386] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    1.200383] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    1.200952] ACPI: PCI: Interrupt link LNKS configured for IRQ 9
+[    1.209475] PCI: Using ACPI for IRQ routing
+[    1.221490] clocksource: Switched to clocksource tsc-early
+[    1.221394] Clockevents: could not switch to one-shot mode:
+[    1.221389] Clockevents: could not switch to one-shot mode:
+[    1.221753] Clockevents: could not switch to one-shot mode:
+[    1.221902] Clockevents: could not switch to one-shot mode:
+[    1.221753]  lapic is not functional.
+[    1.221753] Could not switch to high resolution mode on CPU 2
+[    1.221394]  lapic is not functional.
+[    1.221394] Could not switch to high resolution mode on CPU 1
+[    1.221389]  lapic is not functional.
+[    1.252663]  lapic is not functional.
+[    1.252663] Could not switch to high resolution mode on CPU 3
+[    1.253408] Could not switch to high resolution mode on CPU 0
+[    1.263413] ACPI: Failed to create genetlink family for ACPI event
+[    1.264697] pnp: PnP ACPI init
+[    1.280556] pnp: PnP ACPI: found 5 devices
+[    1.301691] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    1.302369] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    1.302604] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    1.303191] pci_bus 0000:00: resource 7 [mem 0x18000000-0xfebfffff window]
+[    1.303403] pci_bus 0000:00: resource 8 [mem 0x100000000-0x17fffffff window]
+[    1.311901] Unpacking initramfs...
+[    1.342245] workingset: timestamp_bits=62 max_order=17 bucket_order=0
+[    1.357781] Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
+[    1.367297] serial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    1.433171] IPI shorthand broadcast: enabled
+[    1.463095] Freeing initrd memory: 2148K
+[    1.533924] sched_clock: Marking stable (1555699705, -22047478)->(2451784311, -918132084)
+[    1.535981] P63AR_BEGIN backend=0 auto=0 cpu=0 kernel=6.18.0-p63read-native
+[    1.576252] P63AR_ID case=forward role=0 tid=50 cpu=1 policy=1 base=89 fifo=10
+[    1.577139] P63AR_ID case=forward role=1 tid=51 cpu=2 policy=1 base=69 fifo=30
+[    1.577401] P63AR_ID case=forward role=2 tid=52 cpu=3 policy=1 base=19 fifo=80
+[    1.586980] P63AR case=forward phase=shared addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=0 owner=1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.593824] P63AR case=forward phase=waiting addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=1 owner=1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.597993] P63AR case=forward phase=one addr=ffffffff8258d6c0 read=1 write=0 locked=1 contended=1 owner=1 r0=0 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.603582] P63AR case=forward phase=exclusive addr=ffffffff8258d6c0 read=0 write=1 locked=1 contended=0 owner=2 r0=0 r1=0 w=1 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.605835] P63AR case=forward phase=idle addr=ffffffff8258d6c0 read=0 write=0 locked=0 contended=0 owner=-1 r0=0 r1=0 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.623448] P63AR_DONE case=forward role=0 attempts=1 acquired=1 rc=0 eff=89 base=89
+[    1.627205] P63AR_DONE case=forward role=1 attempts=1 acquired=1 rc=0 eff=69 base=69
+[    1.628316] P63AR_DONE case=forward role=2 attempts=1 acquired=1 rc=0 eff=19 base=19
+[    1.631698] P63AR_END case=forward clean=1
+[    1.646760] P63AR_ID case=reverse role=0 tid=53 cpu=1 policy=1 base=89 fifo=10
+[    1.648910] P63AR_ID case=reverse role=1 tid=54 cpu=2 policy=1 base=69 fifo=30
+[    1.649213] P63AR_ID case=reverse role=2 tid=55 cpu=3 policy=1 base=19 fifo=80
+[    1.653084] P63AR case=reverse phase=shared addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=0 owner=1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.656899] P63AR case=reverse phase=waiting addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=1 owner=1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.661193] P63AR case=reverse phase=one addr=ffffffff8258d6c0 read=1 write=0 locked=1 contended=1 owner=-1 r0=1 r1=0 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.669244] P63AR case=reverse phase=exclusive addr=ffffffff8258d6c0 read=0 write=1 locked=1 contended=0 owner=2 r0=0 r1=0 w=1 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.685102] P63AR case=reverse phase=idle addr=ffffffff8258d6c0 read=0 write=0 locked=0 contended=0 owner=-1 r0=0 r1=0 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.686038] P63AR_DONE case=reverse role=0 attempts=1 acquired=1 rc=0 eff=89 base=89
+[    1.687585] P63AR_DONE case=reverse role=1 attempts=1 acquired=1 rc=0 eff=69 base=69
+[    1.689805] P63AR_DONE case=reverse role=2 attempts=1 acquired=1 rc=0 eff=19 base=19
+[    1.697563] P63AR_END case=reverse clean=1
+[    1.740744] P63AR_ID case=swapped role=0 tid=56 cpu=1 policy=1 base=89 fifo=10
+[    1.741165] P63AR_ID case=swapped role=1 tid=57 cpu=2 policy=1 base=69 fifo=30
+[    1.742306] P63AR_ID case=swapped role=2 tid=58 cpu=3 policy=1 base=19 fifo=80
+[    1.757319] P63AR case=swapped phase=shared addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=0 owner=0 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.761409] P63AR case=swapped phase=waiting addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=1 owner=0 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.767064] P63AR case=swapped phase=one addr=ffffffff8258d6c0 read=1 write=0 locked=1 contended=1 owner=0 r0=1 r1=0 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.769877] P63AR case=swapped phase=exclusive addr=ffffffff8258d6c0 read=0 write=1 locked=1 contended=0 owner=2 r0=0 r1=0 w=1 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.777143] P63AR case=swapped phase=idle addr=ffffffff8258d6c0 read=0 write=0 locked=0 contended=0 owner=-1 r0=0 r1=0 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.778409] P63AR_DONE case=swapped role=0 attempts=1 acquired=1 rc=0 eff=89 base=89
+[    1.781245] P63AR_DONE case=swapped role=1 attempts=1 acquired=1 rc=0 eff=69 base=69
+[    1.784103] P63AR_DONE case=swapped role=2 attempts=1 acquired=1 rc=0 eff=19 base=19
+[    1.789007] P63AR_END case=swapped clean=1
+[    1.822360] P63AR_ID case=cancel_both role=0 tid=59 cpu=1 policy=1 base=89 fifo=10
+[    1.824152] P63AR_ID case=cancel_both role=1 tid=60 cpu=2 policy=1 base=69 fifo=30
+[    1.824465] P63AR_ID case=cancel_both role=2 tid=61 cpu=3 policy=1 base=19 fifo=80
+[    1.829008] P63AR case=cancel_both phase=shared addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=0 owner=1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.831785] P63AR case=cancel_both phase=waiting addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=1 owner=1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=258 wcpu=0 wrq=0 blocker=0 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.839306] P63AR_CANCEL case=cancel_both tid=61 rc=-4 pending=0
+[    1.841248] P63AR case=cancel_both phase=cancelled addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=0 owner=1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.850105] P63AR case=cancel_both phase=retry_waiting addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=1 owner=1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.853070] P63AR case=cancel_both phase=one addr=ffffffff8258d6c0 read=1 write=0 locked=1 contended=1 owner=1 r0=0 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.864925] P63AR case=cancel_both phase=exclusive addr=ffffffff8258d6c0 read=0 write=1 locked=1 contended=0 owner=2 r0=0 r1=0 w=1 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=0 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.866808] P63AR case=cancel_both phase=idle addr=ffffffff8258d6c0 read=0 write=0 locked=0 contended=0 owner=-1 r0=0 r1=0 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=0 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.867808] P63AR_DONE case=cancel_both role=0 attempts=1 acquired=1 rc=0 eff=89 base=89
+[    1.869146] P63AR_DONE case=cancel_both role=1 attempts=1 acquired=1 rc=0 eff=69 base=69
+[    1.869901] P63AR_DONE case=cancel_both role=2 attempts=2 acquired=1 rc=-4 eff=19 base=19
+[    1.871061] P63AR_END case=cancel_both clean=1
+[    1.892162] P63AR_ID case=cancel_remaining role=0 tid=62 cpu=1 policy=1 base=89 fifo=10
+[    1.892927] P63AR_ID case=cancel_remaining role=1 tid=63 cpu=2 policy=1 base=69 fifo=30
+[    1.896163] P63AR_ID case=cancel_remaining role=2 tid=64 cpu=3 policy=1 base=19 fifo=80
+[    1.902335] P63AR case=cancel_remaining phase=shared addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=0 owner=1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.905492] P63AR case=cancel_remaining phase=waiting addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=1 owner=1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=258 wcpu=0 wrq=0 blocker=0 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.907942] P63AR case=cancel_remaining phase=one_before_cancel addr=ffffffff8258d6c0 read=1 write=0 locked=1 contended=1 owner=1 r0=0 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=258 wcpu=0 wrq=0 blocker=0 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.910641] P63AR_CANCEL case=cancel_remaining tid=64 rc=-4 pending=0
+[    1.911151] P63AR case=cancel_remaining phase=cancelled addr=ffffffff8258d6c0 read=1 write=0 locked=1 contended=0 owner=1 r0=0 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.912998] P63AR case=cancel_remaining phase=retry_waiting addr=ffffffff8258d6c0 read=1 write=0 locked=1 contended=1 owner=1 r0=0 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.915163] P63AR case=cancel_remaining phase=exclusive addr=ffffffff8258d6c0 read=0 write=1 locked=1 contended=0 owner=2 r0=0 r1=0 w=1 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.917956] P63AR case=cancel_remaining phase=idle addr=ffffffff8258d6c0 read=0 write=0 locked=0 contended=0 owner=-1 r0=0 r1=0 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.919746] P63AR_DONE case=cancel_remaining role=0 attempts=1 acquired=1 rc=0 eff=89 base=89
+[    1.922050] P63AR_DONE case=cancel_remaining role=1 attempts=1 acquired=1 rc=0 eff=69 base=69
+[    1.923511] P63AR_DONE case=cancel_remaining role=2 attempts=2 acquired=1 rc=-4 eff=19 base=19
+[    1.943466] P63AR_END case=cancel_remaining clean=1
+[    1.976555] P63AR_ID case=capacity role=0 tid=65 cpu=1 policy=1 base=89 fifo=10
+[    1.977181] P63AR_ID case=capacity role=1 tid=66 cpu=2 policy=1 base=69 fifo=30
+[    1.977410] P63AR_ID case=capacity role=2 tid=67 cpu=3 policy=1 base=19 fifo=80
+[    1.981481] P63AR_EXTRA tid=68 cpu=0 fifo=15
+[    1.982848] P63AR case=capacity phase=shared addr=ffffffff8258d6c0 read=3 write=0 locked=1 contended=0 owner=-1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=1 xtid=68 xb=84 xe=84 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.984573] P63AR case=capacity phase=waiting addr=ffffffff8258d6c0 read=3 write=0 locked=1 contended=1 owner=-1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=1 xtid=68 xb=84 xe=84 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.987210] P63AR case=capacity phase=one addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=1 owner=-1 r0=0 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=1 xtid=68 xb=84 xe=84 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    1.991518] P63AR case=capacity phase=overflow_only addr=ffffffff8258d6c0 read=1 write=0 locked=1 contended=1 owner=-1 r0=0 r1=0 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=1 xtid=68 xb=84 xe=84 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    2.001157] P63AR case=capacity phase=exclusive addr=ffffffff8258d6c0 read=0 write=1 locked=1 contended=0 owner=2 r0=0 r1=0 w=1 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=68 xb=84 xe=84 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    2.005393] P63AR case=capacity phase=idle addr=ffffffff8258d6c0 read=0 write=0 locked=0 contended=0 owner=-1 r0=0 r1=0 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=68 xb=84 xe=84 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    2.006593] P63AR_DONE case=capacity role=0 attempts=1 acquired=1 rc=0 eff=89 base=89
+[    2.008709] P63AR_DONE case=capacity role=1 attempts=1 acquired=1 rc=0 eff=69 base=69
+[    2.011827] P63AR_DONE case=capacity role=2 attempts=1 acquired=1 rc=0 eff=19 base=19
+[    2.013124] P63AR_EXTRA_DONE tid=68 attempts=1 acquired=1 eff=84 base=84
+[    2.013872] P63AR_END case=capacity clean=1
+[    2.051091] P63AR_ID case=plain role=0 tid=69 cpu=1 policy=1 base=89 fifo=10
+[    2.051623] P63AR_ID case=plain role=1 tid=70 cpu=2 policy=1 base=69 fifo=30
+[    2.057536] P63AR_ID case=plain role=2 tid=71 cpu=3 policy=1 base=19 fifo=80
+[    2.061543] P63AR case=plain phase=shared addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=0 owner=1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    2.068336] P63AR case=plain phase=waiting addr=ffffffff8258d6c0 read=2 write=0 locked=1 contended=1 owner=1 r0=1 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    2.080298] P63AR case=plain phase=one addr=ffffffff8258d6c0 read=1 write=0 locked=1 contended=1 owner=1 r0=0 r1=1 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=ffffffff8258d6c3 in_call=1 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    2.084396] P63AR case=plain phase=exclusive addr=ffffffff8258d6c0 read=0 write=1 locked=1 contended=0 owner=2 r0=0 r1=0 w=1 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    2.090999] P63AR case=plain phase=idle addr=ffffffff8258d6c0 read=0 write=0 locked=0 contended=0 owner=-1 r0=0 r1=0 w=0 e0=89 e1=69 ew=19 b0=89 b1=69 bw=19 s0=2 s1=2 ws=2 wcpu=0 wrq=0 blocker=0 in_call=0 x=0 xtid=0 xb=0 xe=0 slot0=-9 slot1=-9 guard0=-9 guard1=-9 wait_slot=-9
+[    2.092288] P63AR_DONE case=plain role=0 attempts=1 acquired=1 rc=0 eff=89 base=89
+[    2.109182] P63AR_DONE case=plain role=1 attempts=1 acquired=1 rc=0 eff=69 base=69
+[    2.115146] P63AR_DONE case=plain role=2 attempts=1 acquired=1 rc=0 eff=19 base=19
+[    2.117978] P63AR_END case=plain clean=1
+[    2.128070] P63AR_TRANSFER case=try_transfer acquire_tid=72 release_tid=1 acquire_cpu=2 release_cpu=0 try_read=1 companion=0 pre_write_try=0 tracked=-1 after_write=1 clean=1
+[    2.143163] P63AR_TRANSFER case=ordinary_transfer acquire_tid=74 release_tid=1 acquire_cpu=2 release_cpu=0 try_read=0 companion=1 pre_write_try=0 tracked=-1 after_write=1 clean=1
+[    2.144138] P63AR_PASS cases=7 lockdep=1 affinity_restored=1
+[    2.190923] P63RE case=0 reader=75 writer=76 waiting=89 restored=89 rc=-4 retry=1
+[    2.216691] P63RE case=1 reader=77 writer=78 waiting=89 restored=89 rc=-4 retry=1
+[    2.229587] P63RE case=2 reader=79 writer=80 waiting=89 restored=89 rc=-4 retry=1
+[    2.244265] P63RE case=3 reader=81 writer=82 waiting=89 restored=89 rc=-4 retry=1
+[    2.246176] P63RE done=4
+[    2.481726] Freeing unused kernel image (initmem) memory: 812K
+[    2.483255] Write protecting the kernel read-only data: 8192k
+[    2.494617] Freeing unused kernel image (text/rodata gap) memory: 1096K
+[    2.502747] Freeing unused kernel image (rodata/data gap) memory: 1004K
+[    2.503688] Run /init as init process
+[    3.118509] tsc: Refined TSC clocksource calibration: 2495.274 MHz
+[    3.120247] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x23f7c9482ed, max_idle_ns: 440795291051 ns
+[    3.143299] clocksource: Switched to clocksource tsc
+[    3.144659] Clockevents: could not switch to one-shot mode:
+[    3.144673] Clockevents: could not switch to one-shot mode:
+[    3.144799]  lapic is not functional.
+[    3.144879] Clockevents: could not switch to one-shot mode: lapic is not functional.
+[    3.144916] Could not switch to high resolution mode on CPU 3
+[    3.145371] Clockevents: could not switch to one-shot mode: lapic is not functional.
+[    3.145414] Could not switch to high resolution mode on CPU 1
+[    3.145499]  lapic is not functional.
+[    3.145533] Could not switch to high resolution mode on CPU 2
+[    3.151719] Could not switch to high resolution mode on CPU 0
+Captured; use target.py verify to validate the kernel identity and the fixture.
+P63_CAPTURE_BEGIN
+/init: line 10: base64: not found
+[    4.328375] Kernel panic - not syncing: Attempted to kill init! exitcode=0x00007f00
+[    4.329611] Kernel Offset: disabled
+[    4.334281] Rebooting in 1 seconds..

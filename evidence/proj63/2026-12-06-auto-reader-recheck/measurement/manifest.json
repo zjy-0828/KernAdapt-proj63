@@ -1,0 +1,158 @@
+{
+  "run_id": "246673567e034579a2387a3e79e439d1",
+  "blocks": 6,
+  "arms": [
+    "native",
+    "off",
+    "on"
+  ],
+  "append": "console=ttyS0,115200 rdinit=/init panic=1 oops=panic loglevel=7 nokaslr proj63.auto_readers=1",
+  "smp": "4,sockets=1,cores=4,threads=1",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "timeout": 80,
+  "images": {
+    "native": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/auto-reader-R2/build-native/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/auto-reader-R2/build-native/initramfs.cpio",
+      "image_sha": "084f627a113b5869d087b4f8e69c54e3818b3c857879c8bf780fc3eabef8f3f6",
+      "config_sha": "2fb67d8e8405a023312c9fe3da76997adf77406e72ccdd79144b8cf093393cf9",
+      "initrd_sha": "e6f89deb73f3278bc6e2189e1388bebd285e93b56bd16ae7a5e00d0c98a83d4a",
+      "kernel_release": "6.18.0",
+      "source_hashes": {
+        "kernel/locking/proj63_auto_readers.c": "87660730899bb5af2264dc0237f9f03d5f10a0fc4349c8418da30b7047dd9803",
+        "kernel/locking/rwsem.c": "5d030b8ab20d775f3e3cf92d307b56e8309d0a6d9c9a4d626af91a3ccd53ea65",
+        "kernel/locking/rwbase_rt.c": "e0f7a03d52771736dba148e36392f682c03279773241cabf6e73b4658eba0bca",
+        "kernel/sys.c": "0b656f8809d781b7e684a1a4c4144d925684c69e9f6050c41c6374c5206d2c8d",
+        "include/linux/rwsem.h": "80dea70d8d59bdc46cf194c695e7b0f7fcce9d9fc7634c61a5f04b4a83ff00a3",
+        "kernel/Kconfig.locks": "e570d45bce8737f999f76903c0fb7ca2b967478381cc443cca736a9e09326371",
+        "kernel/locking/Makefile": "7056f503d12170b44fb2c806000f9f11fed8a2a1e5954243e08ff89437f11bf5"
+      }
+    },
+    "off": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/auto-reader-R2/build-off/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/auto-reader-R2/build-off/initramfs.cpio",
+      "image_sha": "74d018bfcc695069793a33be17485dcccad378594787a76eb6d3658bc332ee51",
+      "config_sha": "39d13d442dde72ceb28188980b7d9c6143f023e8a58c7e471d0f1c2da68fc612",
+      "initrd_sha": "e6f89deb73f3278bc6e2189e1388bebd285e93b56bd16ae7a5e00d0c98a83d4a",
+      "kernel_release": "6.18.0",
+      "source_hashes": {
+        "kernel/locking/proj63_auto_readers.c": "87660730899bb5af2264dc0237f9f03d5f10a0fc4349c8418da30b7047dd9803",
+        "kernel/locking/rwsem.c": "8232ab00d1ae7c66e4ad5d4095ad780fc1aa65dd42473a99ae3f1691987d9ae1",
+        "kernel/locking/rwbase_rt.c": "8ca0ef16fff91b48c3cb0d936343436e940f9e2ae4971c386df650de7c97eed3",
+        "kernel/sys.c": "105fed587a398d3ea7ed521cd416875c5269faa71d35b2c2727a16ef60419514",
+        "include/linux/rwsem.h": "50a29aac71786ece43a7c55967beb4042120b4d1a7fa32591becbe1d53c00972",
+        "kernel/Kconfig.locks": "84423368bb60d5a6c273ef3fbfc3eabcd746153041837d2b493aa3a202b8856a",
+        "kernel/locking/Makefile": "c10a21150ab91750889bcb5b54ae4834e2be60a1cb8c6b39ef8f464866bdb4a2"
+      }
+    },
+    "on": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/auto-reader-R2/build-on/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/auto-reader-R2/build-on/initramfs.cpio",
+      "image_sha": "a0321041b3f4721a796684a9637a5c7fd278f5550db5bb9062e256a7856246b6",
+      "config_sha": "8a6d314ef59a9b090e19e82b668bfcee641aafb0d12a0580563446f173341529",
+      "initrd_sha": "e6f89deb73f3278bc6e2189e1388bebd285e93b56bd16ae7a5e00d0c98a83d4a",
+      "kernel_release": "6.18.0",
+      "source_hashes": {
+        "kernel/locking/proj63_auto_readers.c": "87660730899bb5af2264dc0237f9f03d5f10a0fc4349c8418da30b7047dd9803",
+        "kernel/locking/rwsem.c": "8232ab00d1ae7c66e4ad5d4095ad780fc1aa65dd42473a99ae3f1691987d9ae1",
+        "kernel/locking/rwbase_rt.c": "8ca0ef16fff91b48c3cb0d936343436e940f9e2ae4971c386df650de7c97eed3",
+        "kernel/sys.c": "105fed587a398d3ea7ed521cd416875c5269faa71d35b2c2727a16ef60419514",
+        "include/linux/rwsem.h": "50a29aac71786ece43a7c55967beb4042120b4d1a7fa32591becbe1d53c00972",
+        "kernel/Kconfig.locks": "84423368bb60d5a6c273ef3fbfc3eabcd746153041837d2b493aa3a202b8856a",
+        "kernel/locking/Makefile": "c10a21150ab91750889bcb5b54ae4834e2be60a1cb8c6b39ef8f464866bdb4a2"
+      }
+    }
+  },
+  "plan": [
+    {
+      "stem": "01-native",
+      "arm": "native",
+      "block": 1
+    },
+    {
+      "stem": "01-off",
+      "arm": "off",
+      "block": 1
+    },
+    {
+      "stem": "01-on",
+      "arm": "on",
+      "block": 1
+    },
+    {
+      "stem": "02-off",
+      "arm": "off",
+      "block": 2
+    },
+    {
+      "stem": "02-on",
+      "arm": "on",
+      "block": 2
+    },
+    {
+      "stem": "02-native",
+      "arm": "native",
+      "block": 2
+    },
+    {
+      "stem": "03-on",
+      "arm": "on",
+      "block": 3
+    },
+    {
+      "stem": "03-native",
+      "arm": "native",
+      "block": 3
+    },
+    {
+      "stem": "03-off",
+      "arm": "off",
+      "block": 3
+    },
+    {
+      "stem": "04-on",
+      "arm": "on",
+      "block": 4
+    },
+    {
+      "stem": "04-off",
+      "arm": "off",
+      "block": 4
+    },
+    {
+      "stem": "04-native",
+      "arm": "native",
+      "block": 4
+    },
+    {
+      "stem": "05-off",
+      "arm": "off",
+      "block": 5
+    },
+    {
+      "stem": "05-native",
+      "arm": "native",
+      "block": 5
+    },
+    {
+      "stem": "05-on",
+      "arm": "on",
+      "block": 5
+    },
+    {
+      "stem": "06-native",
+      "arm": "native",
+      "block": 6
+    },
+    {
+      "stem": "06-on",
+      "arm": "on",
+      "block": 6
+    },
+    {
+      "stem": "06-off",
+      "arm": "off",
+      "block": 6
+    }
+  ]
+}
