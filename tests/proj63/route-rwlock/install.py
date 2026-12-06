@@ -15,10 +15,23 @@ def replace(s,a,b,count=1):
     if s.count(a)!=count:
         raise RuntimeError("unexpected frozen source layout "+repr(a))
     return s.replace(a,b)
+def prepare_fair_workers(s):
+    # All five runnable spinning actors must exist before any of them can
+    # occupy a CPU waiting for the last actor. Nothing after f->start changes.
+    signature="static void launch(struct role *r, int id, int cpu, int fifo, int (*fn)(void *))"
+    create=signature.replace("void launch", "struct task_struct *prepare_worker")
+    s=replace(s,signature,create)
+    s=replace(s,"wake_up_process(task);\n}", "return task;\n}\n\n"+signature+"\n{\n\twake_up_process(prepare_worker(r, id, cpu, fifo, fn));\n}")
+    s=replace(s,"struct fair_case *f = &fair[num];","struct fair_case *f = &fair[num];\n\tstruct task_struct *workers[5];")
+    s=replace(s,"launch(&fr[i],", "workers[i] = prepare_worker(&fr[i],")
+    s=replace(s,"launch(&fw[i],", "workers[i + 2] = prepare_worker(&fw[i],")
+    s=replace(s,"for (i = 0; i < 2; i++)\n\t\twait_for_completion(&fr[i].ready);","for (i = 0; i < ARRAY_SIZE(workers); i++)\n\t\twake_up_process(workers[i]);\n\tfor (i = 0; i < 2; i++)\n\t\twait_for_completion(&fr[i].ready);")
+    return s
+
 def generate(repo,typed):
     raw=(repo/"tests/proj63/auto-reader-perf-vm/fixture.c").read_bytes()
     if hashlib.sha256(raw).hexdigest()!=FIXTURE:raise ValueError("changed workload")
-    s=raw.decode()
+    s=prepare_fair_workers(raw.decode())
     target="typed" if typed else "direct"
     s=replace(s,"#include <linux/rwsem.h>","#include <linux/proj63_thread_rwlock.h>" if typed else "#include <linux/spinlock.h>")
     s=replace(s,DECLARE,"static struct proj63_thread_rwlock sem;" if typed else "static DEFINE_RWLOCK(sem);")

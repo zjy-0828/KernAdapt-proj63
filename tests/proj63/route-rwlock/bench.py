@@ -99,6 +99,13 @@ def replay(a):
             markers[group]+=1
         need(sum(markers.values())==1024,'R0/M timing partition')
         payload['metrics'].extend(dict(case='latency',scope='writer',metric=k,value=v) for k,v in markers.items())
+        w=payload['latency_raw'][-1]
+        prev=max(w['unlock_return_ns'],w['mid_end_ns'],*(readers[1023,r]['unlock_return_ns'] for r in (0,1)))
+        for win in payload['fair_windows']:
+            gap=win['start_ns']-prev
+            need(gap>=0,'fairness transition inversion')
+            payload['metrics'].append(dict(case=win['case'],scope='setup',metric='preceding_gap_ns',value=gap))
+            prev=win['drain_ns']
         for case in ('equal','mixed','equal_paced','mixed_paced'):
             w=[x for x in payload['fair_writers'] if x['case']==case];counts=[x['acquisitions_by_cut'] for x in w];comps=[x['completions_by_cut'] for x in w]
             for key,v in dict(jain_writer_admissions=sum(counts)**2/(3*sum(n*n for n in counts)) if any(counts) else None,zero_service_writers=counts.count(0),min_writer_completions=min(comps),max_writer_gap_ns=max(x['max_no_completion_gap_ns'] for x in w),writers_waiting_at_cut=sum(x['waiting_at_cut'] for x in w)).items():
