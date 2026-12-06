@@ -27,7 +27,16 @@ struct { __uint(type,BPF_MAP_TYPE_HASH); __uint(max_entries,4096);
  __type(key,u32); __type(value,struct lc_rw_edge); } rwsem_pi_waits SEC(".maps");
 LC_RW_MAP(rwsem_pi_history, struct lc_rw_edge);
 struct lc_rw_holder { u64 sem, start, backend; u32 tid, pad; };
-struct lc_rw_count { u64 generation; u32 live, pad; };
+/* One compare/exchange proves both the hold generation and its live count.
+ * The waits map admits 4096 charged edges. The low 13 bits fit that bound. */
+#define LC_RW_COUNT_BITS 13
+#define LC_RW_COUNT_MASK ((1ULL << LC_RW_COUNT_BITS)-1)
+struct lc_rw_count { u64 word; };
+u64 rwsem_pi_generation, rwsem_pi_pressure_fault;
+static __always_inline void lc_rw_fault(void)
+{
+ __sync_fetch_and_or(&rwsem_pi_pressure_fault,1);
+}
 struct { __uint(type,BPF_MAP_TYPE_LRU_HASH); __uint(max_entries,4096);
   __type(key,struct lc_rw_holder); __type(value,struct lc_rw_count); } rwsem_pi_pressure SEC(".maps");
 struct { __uint(type, BPF_MAP_TYPE_RINGBUF); __uint(max_entries, 1<<20); } rwsem_pi_events SEC(".maps");
@@ -139,17 +148,56 @@ static __always_inline void lc_rw_new_hold(const struct lc_rw_call *c, u32 tid)
  }
  if (!backend) return;
  struct lc_rw_holder h={.sem=c->sem,.start=c->start,.backend=backend,.tid=tid};
- struct lc_rw_count v={.generation=bpf_ktime_get_ns()};
+ u64 epoch=__sync_fetch_and_add(&rwsem_pi_generation,1)+1;
+ if (rwsem_pi_pressure_fault || !epoch || epoch>(~0ULL >> LC_RW_COUNT_BITS)) {
+  lc_rw_fault();
+  bpf_map_delete_elem(&rwsem_pi_pressure,&h);
+  return;
+ }
+ struct lc_rw_count v={.word=epoch<<LC_RW_COUNT_BITS};
  if (bpf_map_update_elem(&rwsem_pi_pressure,&h,&v,BPF_ANY))
   __sync_fetch_and_add(&rwsem_pi_map_fail,1);
+}
+static __always_inline u64 lc_rw_charge(struct lc_rw_count *v)
+{
+ if (!v || rwsem_pi_pressure_fault) return 0;
+ u64 old=v->word, tag=old&~LC_RW_COUNT_MASK;
+ if (!tag) return 0;
+#pragma unroll
+ for (int i=0;i<8;i++) {
+  if ((old&~LC_RW_COUNT_MASK)!=tag) return 0;
+  if ((old&LC_RW_COUNT_MASK)>=4096) return 0;
+  u64 seen=__sync_val_compare_and_swap(&v->word,old,old+1);
+  if (seen==old) return tag;
+  old=seen;
+ }
+ return 0; /* Not charged: generic pressure alone cannot authorize a grant. */
+}
+static __always_inline u32 lc_rw_uncharge(struct lc_rw_count *v,u64 tag)
+{
+ if (!v || !tag) return 0;
+ u64 old=v->word;
+#pragma unroll
+ for (int i=0;i<8;i++) {
+  if ((old&~LC_RW_COUNT_MASK)!=tag) return 0;
+  u32 n=old&LC_RW_COUNT_MASK;
+  if (!n) break;
+  u64 seen=__sync_val_compare_and_swap(&v->word,old,old-1);
+  if (seen==old) return n;
+  old=seen;
+ }
+ /* An ambiguous decrement must never inflate later eligibility. Keep
+  * observing, but decline further rwsem slices until the next attach. */
+ lc_rw_fault();
+ __sync_fetch_and_add(&rwsem_pi_map_fail,1);
+ return 0;
 }
 static __always_inline void lc_rw_drop(struct lc_rw_edge *w)
 {
  if (!w || !w->generation || __sync_val_compare_and_swap(&w->accounted,1,0)!=1) return;
  struct lc_rw_holder h={.sem=w->sem,.start=w->owner_start,.backend=w->backend,.tid=w->owner};
  struct lc_rw_count *v=bpf_map_lookup_elem(&rwsem_pi_pressure,&h);
- if (!v || v->generation!=w->generation) return;
- u32 old=__sync_fetch_and_sub(&v->live,1);
+ u32 old=lc_rw_uncharge(v,w->generation);
  /* Fix this object's legacy fan-in only on an unambiguous transition.
   * The decision point independently caps stale generic state with live. */
  struct contention_info *ci=bpf_map_lookup_elem(&contended_tasks,&h.tid);
@@ -197,9 +245,9 @@ int lc_rwsem_begin(struct bpf_raw_tracepoint_args *ctx)
 	if (prev) lc_rw_drop(prev);
  struct lc_rw_holder h={.sem=w.sem,.start=w.owner_start,.backend=w.backend,.tid=w.owner};
  struct lc_rw_count *v=bpf_map_lookup_elem(&rwsem_pi_pressure,&h);
- if (v) { w.generation=v->generation; w.accounted=1; __sync_fetch_and_add(&v->live,1); }
+ w.generation=lc_rw_charge(v); w.accounted=!!w.generation;
  if (bpf_map_update_elem(&rwsem_pi_waits,&tid,&w,BPF_ANY)) {
-  if (v) __sync_fetch_and_sub(&v->live,1);
+  if (w.accounted) lc_rw_uncharge(v,w.generation);
   __sync_fetch_and_add(&rwsem_pi_map_fail,1); return 0;
  }
 	struct owner_info *held=bpf_map_lookup_elem(&lock_owners,&key);
@@ -328,7 +376,7 @@ static __always_inline bool lc_rw_candidate(struct task_struct *p,const struct l
 	struct lc_rw_holder h={.sem=key->addr,.start=BPF_CORE_READ(p,start_boottime),.backend=e.backend,.tid=tid};
  struct lc_rw_count *v=bpf_map_lookup_elem(&rwsem_pi_pressure,&h);
  struct contention_info *ci=bpf_map_lookup_elem(&contended_tasks,&tid);
- u32 live=v ? v->live : 0;
+ u32 live=v && !rwsem_pi_pressure_fault ? v->word&LC_RW_COUNT_MASK : 0;
  if (!live || !ci || !lock_key_equal(key,&ci->active_key) || ci->waiter_count>live) {
   lc_rw_emit(LC_RW_REJECT,site,&e,0,live,ci ? ci->waiter_count : 0,-3);
   return true;

@@ -1952,6 +1952,9 @@ restart:
 		SCX_BUG("Failed to populate evidence scope allow map");
 	link = SCX_OPS_ATTACH(skel, LOCKCOOP_OPS, LOCKCOOP_SKEL);
     if (!link) SCX_BUG("Failed to attach BPF program");
+	/* A test harness may observe readiness without opening sysfs while
+	 * public kernel rwsem kprobes are being attached. No policy action. */
+	if (getenv("LOCKCOOP_REPORT_READY")) { puts("LOCKCOOP_READY attached=1"); fflush(stdout); }
 	if (user_probes) {
 		if (!pthread_rwlock_lib)
 			pthread_rwlock_lib = find_default_libc();
@@ -2054,11 +2057,12 @@ restart:
 		rw_ring=NULL;
 	}
 	if (rwsem_pi)
-		printf("RWSEM_PI_TOTAL donated=%llu restored=%llu replaced=%llu skip_match=%llu skip_class=%llu stale=%llu lost=%llu failed=%llu\n",
+		printf("RWSEM_PI_TOTAL donated=%llu restored=%llu replaced=%llu skip_match=%llu skip_class=%llu stale=%llu lost=%llu failed=%llu generations=%llu pressure_fault=%llu\n",
 		       (unsigned long long)skel->bss->rwsem_pi_donations,(unsigned long long)skel->bss->rwsem_pi_restores,
 		       (unsigned long long)skel->bss->rwsem_pi_replacements,(unsigned long long)skel->bss->rwsem_pi_skipped_match,
 		       (unsigned long long)skel->bss->rwsem_pi_skipped_class,(unsigned long long)skel->bss->rwsem_pi_stale_owner,
-		       (unsigned long long)skel->bss->rwsem_pi_lost,(unsigned long long)skel->bss->rwsem_pi_map_fail);
+		       (unsigned long long)skel->bss->rwsem_pi_lost,(unsigned long long)skel->bss->rwsem_pi_map_fail,
+		       (unsigned long long)skel->bss->rwsem_pi_generation,(unsigned long long)skel->bss->rwsem_pi_pressure_fault);
 	if (pi_ring) {
 		report_mutex_pi_programs(skel);
 		ring_buffer__consume(pi_ring);

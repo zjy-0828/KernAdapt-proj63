@@ -17,10 +17,10 @@ for arg in $($b cat /proc/cmdline); do
 done
 test -n "$id"
 case "$mode" in trace) opt=--rwsem-pi-trace;; on) opt=--rwsem-pi;; off) opt=;; *) exit 3;; esac
-/bin/scx_lockcoop --sync-path-profile futex --boost-profile short --stats-only $opt >/tmp/loader.out 2>/tmp/loader.err &
+LOCKCOOP_REPORT_READY=1 /bin/scx_lockcoop --sync-path-profile futex --boost-profile short --stats-only $opt >/tmp/loader.out 2>/tmp/loader.err &
 pid=$!
 for i in $($b seq 1 400); do
- test "$($b cat /sys/kernel/sched_ext/state)" != enabled || break
+ $b grep -q "^LOCKCOOP_READY attached=1$" /tmp/loader.out && break
  kill -0 "$pid" 2>/dev/null || break
  $b sleep 0.03
 done

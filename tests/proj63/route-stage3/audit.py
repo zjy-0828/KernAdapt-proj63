@@ -19,7 +19,9 @@ def inspect(t,arm,mode):
  ck(cancel['ext']==1 and cancel['n']==6 and cancel['last']==max(w['returned'] for w in cw) and cancel['last']<=cancel['ack']<=cancel['end']-32000000<cancel['released']<=cancel['retry_req']<=cancel['retry_acq'],'original owner work after full cancellation plus actual retry')
  if 'busy' in cancel:ck(max(w['blocked'] for w in cw)<=cancel['busy']<=min(w['sig'] for w in cw),'established queue before owner busy')
  totals=records(t,'RWSEM_PI_TOTAL');ck(len(totals)==int(mode!='off'),'runtime switch')
- if totals:ck(totals[0]['lost']==totals[0]['failed']==0,'ring or map failed')
+ if totals:
+  ck(totals[0]['lost']==totals[0]['failed']==0,'ring or map failed')
+  if 'pressure_fault' in totals[0]:ck(totals[0]['generations']>0 and totals[0]['pressure_fault']==0,'atomic hold generations healthy')
  for x in fifo:
   ck(x['mode']==x['trial']%2 and x['pi']==pi and x['before']==x['after']==x['base']==120 and x['class_before']==x['class_after']==2 and x['waiting']==(19 if pi else 120) and x['class_wait']==(3 if pi else 2),'FIFO class/snapshot')
  for x in ordinary:

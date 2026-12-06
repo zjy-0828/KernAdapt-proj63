@@ -10,6 +10,17 @@ def sha(p):
  with p.open('rb') as f:
   for chunk in iter(lambda:f.read(1<<20),b''):h.update(chunk)
  return h.hexdigest()
+def members(cpio):
+ raw=cpio.read_bytes();i=0;seen={}
+ while i+110<=len(raw):
+  check(raw[i:i+6] in (b'070701',b'070702'),'newc magic')
+  v=[int(raw[i+6+j*8:i+14+j*8],16) for j in range(13)]
+  sz,ns=v[6],v[11];z=i+110+ns;name=raw[i+110:z-1].decode();j=(z+3)&~3
+  check(ns>0 and j+sz<=len(raw),'truncated newc input')
+  if name=='TRAILER!!!':return seen
+  check(name not in seen,'duplicate cpio member');seen[name]=hashlib.sha256(raw[j:j+sz]).hexdigest()
+  i=(j+sz+3)&~3
+ raise ValueError('missing newc trailer')
 def dump(p,x):p.write_text(json.dumps(x,indent=2,sort_keys=True)+'\n')
 def check(v,msg):
  if not v:raise ValueError(msg)
@@ -52,6 +63,7 @@ def manifest(out):
   for name,key in [('bzImage','kernel'),('config','config')]:check(sha(out/'inputs'/a/name)==j[key],name)
  check(sha(out/'inputs/initrd')==m['initrd_sha256'] and sha(out/'inputs/scx_lockcoop')==m['scheduler_sha256'],'common root and tool')
  check(all(sha(out/'inputs/source'/n)==h for n,h in m['source_inputs'].items()),'actual source inputs')
+ cp=members(out/'inputs/initrd');check(cp.get('bin/scx_lockcoop')==m['scheduler_sha256'] and cp.get('init')==m['source_inputs']['guest-init'],'actual embedded scheduler and PID1')
  return m
 def run(a):
  out=a.out.resolve();m=manifest(out)

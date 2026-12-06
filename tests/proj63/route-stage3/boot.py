@@ -1,4 +1,6 @@
 from pathlib import Path
+from datetime import datetime,timezone
+def utc():return datetime.now(timezone.utc).isoformat()
 import argparse,hashlib,json,subprocess,sys
 p=argparse.ArgumentParser()
 p.add_argument('--qemu-tools',type=Path,required=True)
@@ -21,11 +23,11 @@ q+=['-kernel',str(a.kernel.resolve()),'-initrd',str(a.initrd.resolve()),'-append
     'console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet proj63.integration='+a.mode]
 q[-1]+=' proj63.reader_perf=1 proj63.boot_id='+a.id+' proj63.stage3_suite='+a.suite
 q=['taskset','-c',a.mask]+q
-meta=dict(command=q,mode=a.mode,id=a.id,suite=a.suite,mask=a.mask,qemu=version,kernel_sha=sha(a.kernel),initrd_sha=sha(a.initrd))
+meta=dict(start_utc=utc(),command=q,mode=a.mode,id=a.id,suite=a.suite,mask=a.mask,qemu=version,kernel_sha=sha(a.kernel),initrd_sha=sha(a.initrd))
 raw=a.out/'serial.txt'
 with raw.open('xb') as f:
     try:meta['exit']=subprocess.run(q,env=env,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT,timeout=180).returncode
     except subprocess.TimeoutExpired:meta['exit']='watchdog'
-meta['serial_sha']=sha(raw)
+meta['end_utc']=utc();meta['serial_sha']=sha(raw)
 (a.out/'boot.json').write_text(json.dumps(meta,indent=2)+'\n')
 print(meta['exit'],a.out)
