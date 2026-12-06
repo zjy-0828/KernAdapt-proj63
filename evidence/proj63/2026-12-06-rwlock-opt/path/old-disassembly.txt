@@ -1,0 +1,179 @@
+
+/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/build-rwlock/vmlinux:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+ffffffff8143b420 <down_write>:
+ffffffff8143b420:	mov    $0x2,%esi
+ffffffff8143b425:	jmp    ffffffff8143b280 <rwbase_write_lock>
+
+Disassembly of section .init.text:
+
+Disassembly of section .altinstr_aux:
+
+Disassembly of section .altinstr_replacement:
+
+Disassembly of section .exit.text:
+
+/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/build-rwlock/vmlinux:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+ffffffff8143b280 <rwbase_write_lock>:
+ffffffff8143b280:	push   %r15
+ffffffff8143b282:	xor    %eax,%eax
+ffffffff8143b284:	push   %r14
+ffffffff8143b286:	push   %r13
+ffffffff8143b288:	lea    0x8(%rdi),%r13
+ffffffff8143b28c:	push   %r12
+ffffffff8143b28e:	mov    %esi,%r12d
+ffffffff8143b291:	push   %rbp
+ffffffff8143b292:	push   %rbx
+ffffffff8143b293:	mov    %rdi,%rbx
+ffffffff8143b296:	sub    $0x10,%rsp
+ffffffff8143b29a:	mov    %gs:0x626d76(%rip),%rbp        # ffffffff81a62018 <current_task>
+ffffffff8143b2a2:	lock cmpxchg %rbp,0x20(%rdi)
+ffffffff8143b2a8:	jne    ffffffff8143b360 <rwbase_write_lock+0xe0>
+ffffffff8143b2ae:	lock subl $0x80000000,(%rbx)
+ffffffff8143b2b5:	call   ffffffff81267d50 <rt_mutex_pre_schedule>
+ffffffff8143b2ba:	mov    %r13,%rdi
+ffffffff8143b2bd:	call   ffffffff8143ec20 <_raw_spin_lock_irqsave>
+ffffffff8143b2c2:	mov    %rax,%rsi
+ffffffff8143b2c5:	mov    (%rbx),%eax
+ffffffff8143b2c7:	test   %eax,%eax
+ffffffff8143b2c9:	je     ffffffff8143b358 <rwbase_write_lock+0xd8>
+ffffffff8143b2cf:	mov    %r12d,%eax
+ffffffff8143b2d2:	xchg   %eax,0x18(%rbp)
+ffffffff8143b2d5:	mov    %r12d,%r14d
+ffffffff8143b2d8:	and    $0x101,%r14d
+ffffffff8143b2df:	test   %r14d,%r14d
+ffffffff8143b2e2:	je     ffffffff8143b2f9 <rwbase_write_lock+0x79>
+ffffffff8143b2e4:	mov    0x0(%rbp),%rax
+ffffffff8143b2e8:	test   $0x4,%al
+ffffffff8143b2ea:	je     ffffffff8143b31f <rwbase_write_lock+0x9f>
+ffffffff8143b2ec:	testb  $0x1,0x5a9(%rbp)
+ffffffff8143b2f3:	jne    ffffffff8143b3d6 <rwbase_write_lock+0x156>
+ffffffff8143b2f9:	mov    (%rbx),%eax
+ffffffff8143b2fb:	test   %eax,%eax
+ffffffff8143b2fd:	je     ffffffff8143b32d <rwbase_write_lock+0xad>
+ffffffff8143b2ff:	mov    %r13,%rdi
+ffffffff8143b302:	call   ffffffff8143eac0 <_raw_spin_unlock_irqrestore>
+ffffffff8143b307:	call   ffffffff81267d70 <rt_mutex_schedule>
+ffffffff8143b30c:	mov    %r13,%rdi
+ffffffff8143b30f:	call   ffffffff8143ec20 <_raw_spin_lock_irqsave>
+ffffffff8143b314:	mov    %rax,%rsi
+ffffffff8143b317:	mov    %r12d,%eax
+ffffffff8143b31a:	xchg   %eax,0x18(%rbp)
+ffffffff8143b31d:	jmp    ffffffff8143b2df <rwbase_write_lock+0x5f>
+ffffffff8143b31f:	mov    0x0(%rbp),%rax
+ffffffff8143b323:	test   $0x2,%al
+ffffffff8143b325:	jne    ffffffff8143b2ec <rwbase_write_lock+0x6c>
+ffffffff8143b327:	mov    (%rbx),%eax
+ffffffff8143b329:	test   %eax,%eax
+ffffffff8143b32b:	jne    ffffffff8143b2ff <rwbase_write_lock+0x7f>
+ffffffff8143b32d:	movl   $0x40000000,(%rbx)
+ffffffff8143b333:	movl   $0x0,0x18(%rbp)
+ffffffff8143b33a:	mov    %r13,%rdi
+ffffffff8143b33d:	call   ffffffff8143eac0 <_raw_spin_unlock_irqrestore>
+ffffffff8143b342:	call   ffffffff81267da0 <rt_mutex_post_schedule>
+ffffffff8143b347:	xor    %eax,%eax
+ffffffff8143b349:	add    $0x10,%rsp
+ffffffff8143b34d:	pop    %rbx
+ffffffff8143b34e:	pop    %rbp
+ffffffff8143b34f:	pop    %r12
+ffffffff8143b351:	pop    %r13
+ffffffff8143b353:	pop    %r14
+ffffffff8143b355:	pop    %r15
+ffffffff8143b357:	ret    
+ffffffff8143b358:	movl   $0x40000000,(%rbx)
+ffffffff8143b35e:	jmp    ffffffff8143b33a <rwbase_write_lock+0xba>
+ffffffff8143b360:	movq   $0x1,(%rsp)
+ffffffff8143b368:	mov    %rsp,0x8(%rsp)
+ffffffff8143b36d:	call   ffffffff81267d50 <rt_mutex_pre_schedule>
+ffffffff8143b372:	mov    %r13,%rdi
+ffffffff8143b375:	call   ffffffff8143ec20 <_raw_spin_lock_irqsave>
+ffffffff8143b37a:	mov    %r12d,%esi
+ffffffff8143b37d:	mov    %r13,%rdi
+ffffffff8143b380:	mov    %rsp,%rdx
+ffffffff8143b383:	mov    %rax,%r15
+ffffffff8143b386:	call   ffffffff81281b60 <__rt_mutex_slowlock_locked.constprop.0>
+ffffffff8143b38b:	mov    %eax,%r14d
+ffffffff8143b38e:	incl   %gs:0x626c93(%rip)        # ffffffff81a62028 <__preempt_count>
+ffffffff8143b395:	mov    %r15,%rsi
+ffffffff8143b398:	mov    %r13,%rdi
+ffffffff8143b39b:	call   ffffffff8143eac0 <_raw_spin_unlock_irqrestore>
+ffffffff8143b3a0:	mov    %rsp,%rdi
+ffffffff8143b3a3:	call   ffffffff812670c0 <wake_up_q>
+ffffffff8143b3a8:	movq   $0x1,(%rsp)
+ffffffff8143b3b0:	mov    %rsp,0x8(%rsp)
+ffffffff8143b3b5:	decl   %gs:0x626c6c(%rip)        # ffffffff81a62028 <__preempt_count>
+ffffffff8143b3bc:	je     ffffffff8143b414 <rwbase_write_lock+0x194>
+ffffffff8143b3be:	call   ffffffff81267da0 <rt_mutex_post_schedule>
+ffffffff8143b3c3:	test   %r14d,%r14d
+ffffffff8143b3c6:	je     ffffffff8143b2ae <rwbase_write_lock+0x2e>
+ffffffff8143b3cc:	mov    $0xfffffffc,%eax
+ffffffff8143b3d1:	jmp    ffffffff8143b349 <rwbase_write_lock+0xc9>
+ffffffff8143b3d6:	movl   $0x0,0x18(%rbp)
+ffffffff8143b3dd:	mov    $0x80000000,%eax
+ffffffff8143b3e2:	lock xadd %eax,(%rbx)
+ffffffff8143b3e6:	mov    %r13,%rdi
+ffffffff8143b3e9:	call   ffffffff8143eac0 <_raw_spin_unlock_irqrestore>
+ffffffff8143b3ee:	mov    %rbp,%rax
+ffffffff8143b3f1:	xor    %edx,%edx
+ffffffff8143b3f3:	lock cmpxchg %rdx,0x20(%rbx)
+ffffffff8143b3f9:	jne    ffffffff8143b40a <rwbase_write_lock+0x18a>
+ffffffff8143b3fb:	call   ffffffff81267da0 <rt_mutex_post_schedule>
+ffffffff8143b400:	mov    $0xfffffffc,%eax
+ffffffff8143b405:	jmp    ffffffff8143b349 <rwbase_write_lock+0xc9>
+ffffffff8143b40a:	mov    %r13,%rdi
+ffffffff8143b40d:	call   ffffffff8143a920 <rt_mutex_slowunlock>
+ffffffff8143b412:	jmp    ffffffff8143b3fb <rwbase_write_lock+0x17b>
+ffffffff8143b414:	call   ffffffff812023e0 <preempt_schedule_thunk>
+ffffffff8143b419:	jmp    ffffffff8143b3be <rwbase_write_lock+0x13e>
+
+Disassembly of section .init.text:
+
+Disassembly of section .altinstr_aux:
+
+Disassembly of section .altinstr_replacement:
+
+Disassembly of section .exit.text:
+
+/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/build-rwlock/vmlinux:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+ffffffff812819d0 <up_write>:
+ffffffff812819d0:	push   %rbp
+ffffffff812819d1:	lea    0x8(%rdi),%rbp
+ffffffff812819d5:	push   %rbx
+ffffffff812819d6:	mov    %rdi,%rbx
+ffffffff812819d9:	mov    %rbp,%rdi
+ffffffff812819dc:	call   ffffffff8143ec20 <_raw_spin_lock_irqsave>
+ffffffff812819e1:	mov    %rax,%rsi
+ffffffff812819e4:	mov    $0x40000000,%eax
+ffffffff812819e9:	lock xadd %eax,(%rbx)
+ffffffff812819ed:	mov    %rbp,%rdi
+ffffffff812819f0:	call   ffffffff8143eac0 <_raw_spin_unlock_irqrestore>
+ffffffff812819f5:	mov    %gs:0x7e061b(%rip),%rax        # ffffffff81a62018 <current_task>
+ffffffff812819fd:	xor    %edx,%edx
+ffffffff812819ff:	lock cmpxchg %rdx,0x20(%rbx)
+ffffffff81281a05:	jne    ffffffff81281a0a <up_write+0x3a>
+ffffffff81281a07:	pop    %rbx
+ffffffff81281a08:	pop    %rbp
+ffffffff81281a09:	ret    
+ffffffff81281a0a:	mov    %rbp,%rdi
+ffffffff81281a0d:	pop    %rbx
+ffffffff81281a0e:	pop    %rbp
+ffffffff81281a0f:	jmp    ffffffff8143a920 <rt_mutex_slowunlock>
+
+Disassembly of section .init.text:
+
+Disassembly of section .altinstr_aux:
+
+Disassembly of section .altinstr_replacement:
+
+Disassembly of section .exit.text:

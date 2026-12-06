@@ -1,0 +1,105 @@
+{
+  "images": {
+    "oldoff": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/build-rwsem/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/build-rwsem/initramfs.cpio",
+      "kernel_sha256": "0ca4b64350976fe126247791793d9b45fc5fc4417e1d527bd58888fa32b094f6",
+      "initrd_sha256": "9a811185fd91de56a322ab5ed3aaa15f7fec75f96352b49d264fac2e08916a7d",
+      "config_sha256": "4251b8f2001b964574e8096acf27e9837fc757621f87584e0a2b0cb8fe99016e",
+      "source_id": "72dc2a3c8a02188cf0ad0416c97213277586f06de3920558fc4ff90b56190c6a"
+    },
+    "oldon": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/build-rwlock/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/build-rwlock/initramfs.cpio",
+      "kernel_sha256": "db3fb76d7adfc155932545da87a69aa76da421b89c9f45ba2def2abd047ad6b5",
+      "initrd_sha256": "9a811185fd91de56a322ab5ed3aaa15f7fec75f96352b49d264fac2e08916a7d",
+      "config_sha256": "4cff149ae507362649144818c587c032f6e1172df5065da9516f0766860fee88",
+      "source_id": "72dc2a3c8a02188cf0ad0416c97213277586f06de3920558fc4ff90b56190c6a"
+    },
+    "newoff": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.rwlock-opt.R3/perf/build-rwsem/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.rwlock-opt.R3/perf/build-rwsem/initramfs.cpio",
+      "kernel_sha256": "aba70d84787762058ebfe24ff5749f6463943755b64675814558c2d9b3acc156",
+      "initrd_sha256": "9a811185fd91de56a322ab5ed3aaa15f7fec75f96352b49d264fac2e08916a7d",
+      "config_sha256": "4251b8f2001b964574e8096acf27e9837fc757621f87584e0a2b0cb8fe99016e",
+      "source_id": "340346d678c1964b080fa154c2c1770f3ba107169464dd960b1cfadf77056247"
+    },
+    "newon": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.rwlock-opt.R3/perf/build-rwlock/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.rwlock-opt.R3/perf/build-rwlock/initramfs.cpio",
+      "kernel_sha256": "44d25b1c8aed9d95b862b1e156f516fcea784ca60248253a5f8531b2be507a30",
+      "initrd_sha256": "9a811185fd91de56a322ab5ed3aaa15f7fec75f96352b49d264fac2e08916a7d",
+      "config_sha256": "4cff149ae507362649144818c587c032f6e1172df5065da9516f0766860fee88",
+      "source_id": "340346d678c1964b080fa154c2c1770f3ba107169464dd960b1cfadf77056247"
+    }
+  },
+  "blocks": 10,
+  "source_files": {
+    "old": {
+      "include/linux/proj63_thread_rwlock.h": "1d5e4bb70ad265eecbcaec47a3a63fa20a878898f110304bb2bcd24961e4540e",
+      "kernel/locking/rwbase_rt.c": "e0f7a03d52771736dba148e36392f682c03279773241cabf6e73b4658eba0bca",
+      "kernel/locking/rwsem.c": "25921fed642c4a1feaf0aa5558a715b0ae69f40231677169c6921fc69d512df9",
+      "kernel/locking/rtmutex.c": "6e1f8a712d725d97bd139df64a23c0f8391a43db858e9f11e7fc93840b2ef787",
+      "kernel/locking/proj63_perf_fixture.c": "445d861982d895000bb31cafc5095aec93e4008cbc9b1a9ca943306ac4f41940"
+    },
+    "new": {
+      "include/linux/proj63_thread_rwlock.h": "28f03f73d848f88085ef9a087e149d0b96576eeec39c467b192240831ab6de49",
+      "kernel/locking/rwbase_rt.c": "aa35a327256f55543a906dda4db6f1a838b5754f64af98ec44fdac872ba248bf",
+      "kernel/locking/rwsem.c": "eb9bc33eccc8d7e8ef7eaeb8aaf3a4a915522957145f8f7fbcb37c8e21f74d4c",
+      "kernel/locking/rtmutex.c": "6e1f8a712d725d97bd139df64a23c0f8391a43db858e9f11e7fc93840b2ef787",
+      "kernel/locking/proj63_perf_fixture.c": "445d861982d895000bb31cafc5095aec93e4008cbc9b1a9ca943306ac4f41940"
+    }
+  },
+  "host_cpus": [
+    16,
+    18,
+    20,
+    22
+  ],
+  "accel": "tcg",
+  "smp": "2,sockets=1,cores=2,threads=1",
+  "append": "console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet proj63.perf=1",
+  "qemu_args": [
+    "/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/qemu/usr/bin/qemu-system-x86_64",
+    "-L",
+    "/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/qemu/usr/share/qemu",
+    "-bios",
+    "/home/zhoujingyi/proj63-vm-stage1/team.perf.R2/qemu/usr/share/seabios/bios-256k.bin",
+    "-machine",
+    "pc",
+    "-accel",
+    "tcg",
+    "-cpu",
+    "max",
+    "-smp",
+    "2,sockets=1,cores=2,threads=1",
+    "-m",
+    "384M",
+    "-nodefaults",
+    "-no-user-config",
+    "-nic",
+    "none",
+    "-display",
+    "none",
+    "-monitor",
+    "none",
+    "-serial",
+    "stdio",
+    "-no-reboot"
+  ],
+  "qemu_version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "host": {
+    "system": "Linux",
+    "node": "Zhou",
+    "release": "6.18.58.1-microsoft-standard-WSL2-scx",
+    "version": "#1 SMP PREEMPT_DYNAMIC Sun Dec  6 17:51:30 CST 2026",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "watchdog_seconds": 60,
+  "started_utc": "2026-12-06T13:19:50.479296+00:00",
+  "order": "forward/reverse rotating four-treatment rows",
+  "runner_sha256": "38e89226501b61df8eeaa834d570c9162bdc2cc6ffab722c575f85175d89d0d9",
+  "decoder_sha256": "331ffca2b2179d464e38cad4c4b105f5f66ddd7ed3dc4da6c87a5b6ce6773f45",
+  "fixture_sha256": "445d861982d895000bb31cafc5095aec93e4008cbc9b1a9ca943306ac4f41940"
+}

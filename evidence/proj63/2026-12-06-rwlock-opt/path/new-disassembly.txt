@@ -1,0 +1,120 @@
+
+/home/zhoujingyi/proj63-vm-stage1/team.rwlock-opt.R3/perf/build-rwlock/vmlinux:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+ffffffff8143b4c0 <proj63_thread_down_write>:
+ffffffff8143b4c0:	push   %r13
+ffffffff8143b4c2:	xor    %eax,%eax
+ffffffff8143b4c4:	push   %r12
+ffffffff8143b4c6:	lea    0x8(%rdi),%r12
+ffffffff8143b4ca:	push   %rbp
+ffffffff8143b4cb:	mov    %gs:0x626b45(%rip),%rbp        # ffffffff81a62018 <current_task>
+ffffffff8143b4d3:	push   %rbx
+ffffffff8143b4d4:	mov    %rdi,%rbx
+ffffffff8143b4d7:	lock cmpxchg %rbp,0x20(%rdi)
+ffffffff8143b4dd:	jne    ffffffff8143b571 <proj63_thread_down_write+0xb1>
+ffffffff8143b4e3:	mov    $0x80000000,%eax
+ffffffff8143b4e8:	mov    $0x40000000,%edx
+ffffffff8143b4ed:	lock cmpxchg %edx,(%rbx)
+ffffffff8143b4f1:	cmp    $0x80000000,%eax
+ffffffff8143b4f6:	je     ffffffff8143b586 <proj63_thread_down_write+0xc6>
+ffffffff8143b4fc:	lock subl $0x80000000,(%rbx)
+ffffffff8143b503:	call   ffffffff81267d50 <rt_mutex_pre_schedule>
+ffffffff8143b508:	mov    %r12,%rdi
+ffffffff8143b50b:	call   ffffffff8143ed70 <_raw_spin_lock_irqsave>
+ffffffff8143b510:	mov    %rax,%rsi
+ffffffff8143b513:	mov    (%rbx),%eax
+ffffffff8143b515:	test   %eax,%eax
+ffffffff8143b517:	je     ffffffff8143b58d <proj63_thread_down_write+0xcd>
+ffffffff8143b519:	mov    $0x2,%eax
+ffffffff8143b51e:	xchg   %eax,0x18(%rbp)
+ffffffff8143b521:	mov    (%rbx),%eax
+ffffffff8143b523:	mov    $0x2,%r13d
+ffffffff8143b529:	test   %eax,%eax
+ffffffff8143b52b:	je     ffffffff8143b551 <proj63_thread_down_write+0x91>
+ffffffff8143b52d:	mov    %r12,%rdi
+ffffffff8143b530:	call   ffffffff8143ec10 <_raw_spin_unlock_irqrestore>
+ffffffff8143b535:	call   ffffffff81267d70 <rt_mutex_schedule>
+ffffffff8143b53a:	mov    %r12,%rdi
+ffffffff8143b53d:	call   ffffffff8143ed70 <_raw_spin_lock_irqsave>
+ffffffff8143b542:	mov    %rax,%rsi
+ffffffff8143b545:	mov    %r13d,%eax
+ffffffff8143b548:	xchg   %eax,0x18(%rbp)
+ffffffff8143b54b:	mov    (%rbx),%eax
+ffffffff8143b54d:	test   %eax,%eax
+ffffffff8143b54f:	jne    ffffffff8143b52d <proj63_thread_down_write+0x6d>
+ffffffff8143b551:	movl   $0x40000000,(%rbx)
+ffffffff8143b557:	movl   $0x0,0x18(%rbp)
+ffffffff8143b55e:	mov    %r12,%rdi
+ffffffff8143b561:	call   ffffffff8143ec10 <_raw_spin_unlock_irqrestore>
+ffffffff8143b566:	pop    %rbx
+ffffffff8143b567:	pop    %rbp
+ffffffff8143b568:	pop    %r12
+ffffffff8143b56a:	pop    %r13
+ffffffff8143b56c:	jmp    ffffffff81267da0 <rt_mutex_post_schedule>
+ffffffff8143b571:	mov    $0x2,%esi
+ffffffff8143b576:	mov    %r12,%rdi
+ffffffff8143b579:	call   ffffffff8143b2e0 <rt_mutex_slowlock.constprop.0>
+ffffffff8143b57e:	test   %eax,%eax
+ffffffff8143b580:	je     ffffffff8143b4e3 <proj63_thread_down_write+0x23>
+ffffffff8143b586:	pop    %rbx
+ffffffff8143b587:	pop    %rbp
+ffffffff8143b588:	pop    %r12
+ffffffff8143b58a:	pop    %r13
+ffffffff8143b58c:	ret    
+ffffffff8143b58d:	movl   $0x40000000,(%rbx)
+ffffffff8143b593:	jmp    ffffffff8143b55e <proj63_thread_down_write+0x9e>
+
+Disassembly of section .init.text:
+
+Disassembly of section .altinstr_aux:
+
+Disassembly of section .altinstr_replacement:
+
+Disassembly of section .exit.text:
+
+/home/zhoujingyi/proj63-vm-stage1/team.rwlock-opt.R3/perf/build-rwlock/vmlinux:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+ffffffff81281960 <proj63_thread_up_write>:
+ffffffff81281960:	mov    %gs:0x7e06b0(%rip),%rax        # ffffffff81a62018 <current_task>
+ffffffff81281968:	movl   $0x80000000,(%rdi)
+ffffffff8128196e:	lea    0x8(%rdi),%r8
+ffffffff81281972:	xor    %edx,%edx
+ffffffff81281974:	lock cmpxchg %rdx,0x20(%rdi)
+ffffffff8128197a:	jne    ffffffff8128197d <proj63_thread_up_write+0x1d>
+ffffffff8128197c:	ret    
+ffffffff8128197d:	mov    %r8,%rdi
+ffffffff81281980:	jmp    ffffffff8143a980 <rt_mutex_slowunlock>
+
+Disassembly of section .init.text:
+
+Disassembly of section .altinstr_aux:
+
+Disassembly of section .altinstr_replacement:
+
+Disassembly of section .exit.text:
+
+/home/zhoujingyi/proj63-vm-stage1/team.rwlock-opt.R3/perf/build-rwlock/vmlinux:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+ffffffff81281940 <proj63_thread_up_read>:
+ffffffff81281940:	lock decl (%rdi)
+ffffffff81281943:	je     ffffffff81281946 <proj63_thread_up_read+0x6>
+ffffffff81281945:	ret    
+ffffffff81281946:	mov    $0x1,%esi
+ffffffff8128194b:	jmp    ffffffff8143a680 <__rwbase_read_unlock.constprop.0>
+
+Disassembly of section .init.text:
+
+Disassembly of section .altinstr_aux:
+
+Disassembly of section .altinstr_replacement:
+
+Disassembly of section .exit.text:

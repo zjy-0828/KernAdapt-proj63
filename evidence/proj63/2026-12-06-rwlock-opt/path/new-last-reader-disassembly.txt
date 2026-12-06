@@ -1,0 +1,64 @@
+
+/home/zhoujingyi/proj63-vm-stage1/team.rwlock-opt.R3/perf/build-rwlock/vmlinux:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+ffffffff8143a680 <__rwbase_read_unlock.constprop.0>:
+ffffffff8143a680:	push   %rbp
+ffffffff8143a681:	mov    %rsp,%rbp
+ffffffff8143a684:	push   %r13
+ffffffff8143a686:	lea    0x8(%rdi),%r13
+ffffffff8143a68a:	push   %r12
+ffffffff8143a68c:	mov    %esi,%r12d
+ffffffff8143a68f:	push   %rbx
+ffffffff8143a690:	mov    %rdi,%rbx
+ffffffff8143a693:	mov    %r13,%rdi
+ffffffff8143a696:	and    $0xfffffffffffffff0,%rsp
+ffffffff8143a69a:	sub    $0x20,%rsp
+ffffffff8143a69e:	movq   $0x1,(%rsp)
+ffffffff8143a6a6:	mov    %rsp,0x8(%rsp)
+ffffffff8143a6ab:	movq   $0x0,0x10(%rsp)
+ffffffff8143a6b4:	call   ffffffff8143eff0 <_raw_spin_lock_irq>
+ffffffff8143a6b9:	test   %r12b,%r12b
+ffffffff8143a6bc:	je     ffffffff8143a6ee <__rwbase_read_unlock.constprop.0+0x6e>
+ffffffff8143a6be:	mov    (%rbx),%eax
+ffffffff8143a6c0:	test   %eax,%eax
+ffffffff8143a6c2:	je     ffffffff8143a6ee <__rwbase_read_unlock.constprop.0+0x6e>
+ffffffff8143a6c4:	incl   %gs:0x62795d(%rip)        # ffffffff81a62028 <__preempt_count>
+ffffffff8143a6cb:	mov    %r13,%rdi
+ffffffff8143a6ce:	call   ffffffff8143ebf0 <_raw_spin_unlock_irq>
+ffffffff8143a6d3:	cmpq   $0x1,(%rsp)
+ffffffff8143a6d8:	jne    ffffffff8143a702 <__rwbase_read_unlock.constprop.0+0x82>
+ffffffff8143a6da:	decl   %gs:0x627947(%rip)        # ffffffff81a62028 <__preempt_count>
+ffffffff8143a6e1:	je     ffffffff8143a70c <__rwbase_read_unlock.constprop.0+0x8c>
+ffffffff8143a6e3:	lea    -0x18(%rbp),%rsp
+ffffffff8143a6e7:	pop    %rbx
+ffffffff8143a6e8:	pop    %r12
+ffffffff8143a6ea:	pop    %r13
+ffffffff8143a6ec:	pop    %rbp
+ffffffff8143a6ed:	ret    
+ffffffff8143a6ee:	mov    0x20(%rbx),%rsi
+ffffffff8143a6f2:	and    $0xfffffffffffffffe,%rsi
+ffffffff8143a6f6:	je     ffffffff8143a6c4 <__rwbase_read_unlock.constprop.0+0x44>
+ffffffff8143a6f8:	mov    %rsp,%rdi
+ffffffff8143a6fb:	call   ffffffff81264ed0 <wake_q_add>
+ffffffff8143a700:	jmp    ffffffff8143a6c4 <__rwbase_read_unlock.constprop.0+0x44>
+ffffffff8143a702:	mov    %rsp,%rdi
+ffffffff8143a705:	call   ffffffff812670c0 <wake_up_q>
+ffffffff8143a70a:	jmp    ffffffff8143a6da <__rwbase_read_unlock.constprop.0+0x5a>
+ffffffff8143a70c:	call   ffffffff812023e0 <preempt_schedule_thunk>
+ffffffff8143a711:	lea    -0x18(%rbp),%rsp
+ffffffff8143a715:	pop    %rbx
+ffffffff8143a716:	pop    %r12
+ffffffff8143a718:	pop    %r13
+ffffffff8143a71a:	pop    %rbp
+ffffffff8143a71b:	ret    
+
+Disassembly of section .init.text:
+
+Disassembly of section .altinstr_aux:
+
+Disassembly of section .altinstr_replacement:
+
+Disassembly of section .exit.text:
