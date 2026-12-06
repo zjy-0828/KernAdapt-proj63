@@ -1,0 +1,127 @@
+boot,phase,records,first_ns,last_ns,logged_fallback_ns,after_check_online,classification
+01-1-native,solo_read,16,2780854164,3314010414,48727014000,0,before logged fallback
+01-1-native,solo_write,16,3354513474,3918778394,48727014000,0,before logged fallback
+01-1-native,high,3072,3927997184,4916855894,48727014000,0,before logged fallback
+01-1-native,equal,1,48683411954,48933751354,48727014000,0,crossing or near logged fallback
+01-1-native,mixed,1,48941899444,49192622524,48727014000,0,after logged fallback
+01-1-native,equal_paced,1,49200017974,49450710804,48727014000,0,after logged fallback
+01-1-native,mixed_paced,1,49457798304,49708524454,48727014000,0,after logged fallback
+01-2-off,solo_read,16,3044976654,3568823794,48701998000,0,before logged fallback
+01-2-off,solo_write,16,3612458824,4327969174,48701998000,0,before logged fallback
+01-2-off,high,3072,4337927314,5294934094,48701998000,0,before logged fallback
+01-2-off,equal,1,48686697684,48937009014,48701998000,0,crossing or near logged fallback
+01-2-off,mixed,1,48946429724,49197041984,48701998000,0,after logged fallback
+01-2-off,equal_paced,1,49204983474,49455617444,48701998000,0,after logged fallback
+01-2-off,mixed_paced,1,49462858564,49713458304,48701998000,0,after logged fallback
+01-3-on,solo_read,16,2915063362,3458611812,,1,online through end check
+01-3-on,solo_write,16,3492016182,4041895072,,1,online through end check
+01-3-on,high,3072,4052941702,5113083682,,1,online through end check
+01-3-on,equal,1,5122005112,5372747152,,1,online through end check
+01-3-on,mixed,1,5381878692,5632912662,,1,online through end check
+01-3-on,equal_paced,1,5640767232,5891534132,,1,online through end check
+01-3-on,mixed_paced,1,5899036122,6150772492,,1,online through end check
+02-1-native,solo_read,16,2847917646,3376927726,48706813000,0,before logged fallback
+02-1-native,solo_write,16,3416639506,4068849906,48706813000,0,before logged fallback
+02-1-native,high,3072,4077804186,5147820876,48706813000,0,before logged fallback
+02-1-native,equal,1,48688365436,48939010576,48706813000,0,crossing or near logged fallback
+02-1-native,mixed,1,48946567096,49197050926,48706813000,0,after logged fallback
+02-1-native,equal_paced,1,49206808756,49457428296,48706813000,0,after logged fallback
+02-1-native,mixed_paced,1,49465395106,49715800656,48706813000,0,after logged fallback
+02-2-on,solo_read,16,2883114896,3451724766,48708837000,0,before logged fallback
+02-2-on,solo_write,16,3480655476,3999855876,48708837000,0,before logged fallback
+02-2-on,high,3072,4010341666,5007988206,48708837000,0,before logged fallback
+02-2-on,equal,1,48687898626,48938772006,48708837000,0,crossing or near logged fallback
+02-2-on,mixed,1,48946765286,49197266936,48708837000,0,after logged fallback
+02-2-on,equal_paced,1,49204854006,49455788316,48708837000,0,after logged fallback
+02-2-on,mixed_paced,1,49463810576,49714065986,48708837000,0,after logged fallback
+02-3-off,solo_read,16,3070939102,3533813732,48707967000,0,before logged fallback
+02-3-off,solo_write,16,3568916802,4153900472,48707967000,0,before logged fallback
+02-3-off,high,3072,4162462232,5138880532,48707967000,0,before logged fallback
+02-3-off,equal,1,48690903542,48942411732,48707967000,0,crossing or near logged fallback
+02-3-off,mixed,1,48949593162,49200510502,48707967000,0,after logged fallback
+02-3-off,equal_paced,1,49209430802,49459826792,48707967000,0,after logged fallback
+02-3-off,mixed_paced,1,49466911182,49717465462,48707967000,0,after logged fallback
+03-1-off,solo_read,16,3085011248,3572529518,48717365000,0,before logged fallback
+03-1-off,solo_write,16,3611862348,4189874338,48717365000,0,before logged fallback
+03-1-off,high,3072,4199738098,5157775068,48717365000,0,before logged fallback
+03-1-off,equal,1,5166899298,5418597748,48717365000,0,before logged fallback
+03-1-off,mixed,1,5426684058,5677722878,48717365000,0,before logged fallback
+03-1-off,equal_paced,1,5686653468,5937586618,48717365000,0,before logged fallback
+03-1-off,mixed_paced,1,48684401308,48935460788,48717365000,0,crossing or near logged fallback
+03-2-native,solo_read,16,2827699164,3365902124,48720091000,0,before logged fallback
+03-2-native,solo_write,16,3399933964,3983887864,48720091000,0,before logged fallback
+03-2-native,high,3072,3991588134,5081912864,48720091000,0,before logged fallback
+03-2-native,equal,1,5092742774,5343407064,48720091000,0,before logged fallback
+03-2-native,mixed,1,5351881804,5602816704,48720091000,0,before logged fallback
+03-2-native,equal_paced,1,49638413964,49888705314,48720091000,0,after logged fallback
+03-2-native,mixed_paced,1,49903718954,50154178114,48720091000,0,after logged fallback
+03-3-on,solo_read,16,3002996746,3617707306,48823747000,0,before logged fallback
+03-3-on,solo_write,16,3650612126,4204727946,48823747000,0,before logged fallback
+03-3-on,high,3072,4213969206,5249911376,48823747000,0,before logged fallback
+03-3-on,equal,1,49542525556,49793981196,48823747000,0,after logged fallback
+03-3-on,mixed,1,49801027006,50051756096,48823747000,0,after logged fallback
+03-3-on,equal_paced,1,50060445766,50310992946,48823747000,0,after logged fallback
+03-3-on,mixed_paced,1,50318654386,50569290556,48823747000,0,after logged fallback
+04-1-off,solo_read,16,3042022477,3531806607,,1,online through end check
+04-1-off,solo_write,16,3568839027,4124756917,,1,online through end check
+04-1-off,high,3072,4131949817,5099730327,,1,online through end check
+04-1-off,equal,1,5109546497,5360822937,,1,online through end check
+04-1-off,mixed,1,5368649607,5620374427,,1,online through end check
+04-1-off,equal_paced,1,5629927507,5880541297,,1,online through end check
+04-1-off,mixed_paced,1,5888822787,6139693547,,1,online through end check
+04-2-on,solo_read,16,2947754286,3515703956,47984993000,0,before logged fallback
+04-2-on,solo_write,16,3544956926,4076682316,47984993000,0,before logged fallback
+04-2-on,high,3072,4086334956,5050900756,47984993000,0,before logged fallback
+04-2-on,equal,1,47967486716,48218784256,47984993000,0,crossing or near logged fallback
+04-2-on,mixed,1,48226560856,48477861786,47984993000,0,after logged fallback
+04-2-on,equal_paced,1,48485970676,48736788506,47984993000,0,after logged fallback
+04-2-on,mixed_paced,1,48744880406,48995679366,47984993000,0,after logged fallback
+04-3-native,solo_read,16,2747767378,3244574678,47998528000,0,before logged fallback
+04-3-native,solo_write,16,3284015228,3873745808,47998528000,0,before logged fallback
+04-3-native,high,3072,3881450178,4879790348,47998528000,0,before logged fallback
+04-3-native,equal,1,47979013228,48229610698,47998528000,0,crossing or near logged fallback
+04-3-native,mixed,1,48237751618,48488407838,47998528000,0,after logged fallback
+04-3-native,equal_paced,1,48495695128,48746557338,47998528000,0,after logged fallback
+04-3-native,mixed_paced,1,48754604198,49005005368,47998528000,0,after logged fallback
+05-1-on,solo_read,16,2871062081,3443538681,48720656000,0,before logged fallback
+05-1-on,solo_write,16,3476878971,4053029581,48720656000,0,before logged fallback
+05-1-on,high,3072,4065911671,5036050471,48720656000,0,before logged fallback
+05-1-on,equal,1,48682934321,48933463311,48720656000,0,crossing or near logged fallback
+05-1-on,mixed,1,48940809701,49191513821,48720656000,0,after logged fallback
+05-1-on,equal_paced,1,49199501641,49449939031,48720656000,0,after logged fallback
+05-1-on,mixed_paced,1,49458051891,49708495191,48720656000,0,after logged fallback
+05-2-native,solo_read,16,2742834713,3243968793,,1,online through end check
+05-2-native,solo_write,16,3279643093,3811755793,,1,online through end check
+05-2-native,high,3072,3820010543,4773978743,,1,online through end check
+05-2-native,equal,1,4782764283,5033406423,,1,online through end check
+05-2-native,mixed,1,5041383963,5292521253,,1,online through end check
+05-2-native,equal_paced,1,5301389203,5551804103,,1,online through end check
+05-2-native,mixed_paced,1,5560850963,5811771633,,1,online through end check
+05-3-off,solo_read,0,,,,0,no measurement
+05-3-off,solo_write,0,,,,0,no measurement
+05-3-off,high,0,,,,0,no measurement
+05-3-off,equal,0,,,,0,no measurement
+05-3-off,mixed,0,,,,0,no measurement
+05-3-off,equal_paced,0,,,,0,no measurement
+05-3-off,mixed_paced,0,,,,0,no measurement
+06-1-on,solo_read,16,2955983933,3518038153,48719249000,0,before logged fallback
+06-1-on,solo_write,16,3554470363,4119817543,48719249000,0,before logged fallback
+06-1-on,high,3072,4128789383,5041848283,48719249000,0,before logged fallback
+06-1-on,equal,1,48697908503,48948891563,48719249000,0,crossing or near logged fallback
+06-1-on,mixed,1,48957428553,49208812453,48719249000,0,after logged fallback
+06-1-on,equal_paced,1,49216878373,49467441793,48719249000,0,after logged fallback
+06-1-on,mixed_paced,1,49475405493,49725616323,48719249000,0,after logged fallback
+06-2-off,solo_read,16,3048779259,3502675449,,1,online through end check
+06-2-off,solo_write,16,3536860619,4094883149,,1,online through end check
+06-2-off,high,3072,4104818899,5039587609,,1,online through end check
+06-2-off,equal,1,5048364319,5299859819,,1,online through end check
+06-2-off,mixed,1,5308135409,5558997899,,1,online through end check
+06-2-off,equal_paced,1,5567362269,5818052669,,1,online through end check
+06-2-off,mixed_paced,1,5826827569,6077492709,,1,online through end check
+06-3-native,solo_read,16,2750678954,3230686324,48709938000,0,before logged fallback
+06-3-native,solo_write,16,3258850384,3800046304,48709938000,0,before logged fallback
+06-3-native,high,3072,3806933204,4760956474,48709938000,0,before logged fallback
+06-3-native,equal,1,49634229584,49884672854,48709938000,0,after logged fallback
+06-3-native,mixed,1,49894670154,50145362514,48709938000,0,after logged fallback
+06-3-native,equal_paced,1,50153841744,50404077994,48709938000,0,after logged fallback
+06-3-native,mixed_paced,1,50411983464,50662526934,48709938000,0,after logged fallback
