@@ -326,6 +326,7 @@ struct urgent_owner_slot {
 	u32 tid;
 	u32 reserved;
 	u64 observed_ns;
+	struct lock_key cause;
 };
 
 struct held_sync_key {
@@ -2164,12 +2165,13 @@ static __always_inline bool remove_waiter(u32 tid)
 }
 
 static __always_inline void dispatch_runnable_owner_soon(u32 owner_tid,
-						  s32 owner_cpu, u64 now)
+						  s32 owner_cpu, u64 now, const struct lock_key *cause)
 {
 	struct urgent_owner_slot *pending;
 	struct urgent_owner_slot request = {
 		.tid = owner_tid,
 		.observed_ns = now,
+		.cause = *cause,
 	};
 	u32 cpu;
 
@@ -2388,6 +2390,8 @@ static __always_inline u32 resolve_pthread_owner(u64 uaddr, u32 waiter_tid,
 	return owner_tid;
 }
 
+#include <scx/lockcoop_mutex_pi.bpf.h>
+
 SEC("kprobe/mutex_lock")
 int BPF_KPROBE(handle_mutex_lock_enter, struct mutex *lock)
 {
@@ -2416,7 +2420,14 @@ int BPF_KRETPROBE(handle_mutex_lock_exit)
 	key = bpf_map_lookup_elem(&active_mutex_lock, &tid);
 	if (!key)
 		return 0;
-	remove_waiter(tid);
+	if (mutex_pi_enabled) {
+		struct waiter_info *w = bpf_map_lookup_elem(&waiters, &tid);
+		if (w && lock_key_equal(&w->key, key))
+			remove_waiter_value(tid, w);
+		lc_mutex_got(tid, key);
+	} else {
+		remove_waiter(tid);
+	}
 	if (bpf_map_update_elem(&lock_owners, key, &owner, BPF_ANY))
 		stat_inc(STAT_MAP_UPDATE_FAIL);
 	bpf_map_delete_elem(&active_mutex_lock, &tid);
@@ -2433,7 +2444,12 @@ int BPF_KPROBE(handle_mutex_unlock, struct mutex *lock)
 	bool allowed = evidence_allowed(SCOPE_EVENT_MUTEX_UNLOCK);
 	u64 now = bpf_ktime_get_ns();
 
+	lc_mutex_releasing(tid, &key);
 	owner = bpf_map_lookup_elem(&lock_owners, &key);
+	/* A holder which entered before attach can still be observed by the
+	 * contention tracepoint. End this exact object dependency on unlock. */
+	if (mutex_pi_enabled && (!owner || owner->tid != tid))
+		mark_owner_unlock(tid, &key, now);
 	if (owner && owner->tid == tid) {
 		if (allowed) {
 			refresh_anchor(&key, tid, cpu, LOCK_SRC_MUTEX_RELEASER, true,
@@ -2747,7 +2763,7 @@ int handle_futex_enter(struct trace_event_raw_sys_enter *ctx)
 			add_waiter(tid, &key, owner_tid, true, anchor,
 				   LOCK_SRC_PTHREAD_OWNER, owner_state);
 			if (owner_state == OWNER_STATE_RUNNABLE)
-				dispatch_runnable_owner_soon(owner_tid, owner_cpu, now);
+				dispatch_runnable_owner_soon(owner_tid, owner_cpu, now, &key);
 			stat_inc(STAT_FUTEX_PRIVATE_OWNER_HIT);
 			stat_inc(STAT_OWNER_HIT);
 		} else if (boost_confidence_gate <= CONF_PROBABLE && hint &&
@@ -3805,9 +3821,12 @@ static __always_inline void boost_owner_on_run(struct task_struct *p)
 	    boost_longcs_blocked(info, now))
 		return;
 	grant = short_boost_grant_ns();
-	if (!grant || !boost_budget_allowed(info, now, grant))
+	if (!grant || lc_skip_slice(p, &info->active_key, LC_PI_RUNNING) ||
+	    !boost_budget_allowed(info, now, grant))
 		return;
+	u64 before = p->scx.slice;
 	apply_owner_boost_budget(p, grant, short_boost_cap_ns());
+	lc_slice(p, &info->active_key, LC_PI_RUNNING, before, p->scx.slice);
 	account_successful_boost(info, BOOST_KIND_SHORT, now);
 	stat_inc(STAT_BOOST_RUNNING_APPLIED);
 }
@@ -3983,11 +4002,14 @@ void BPF_STRUCT_OPS(lockcoop_enqueue, struct task_struct *p, u64 enq_flags)
 		}
 		if (owner_urgent && boost_profile == BOOST_PROFILE_SHORT &&
 		    owner_info->owner_observed_state == OWNER_STATE_SLEEPING) {
-			slice = short_boost_cap_ns();
+			if (!lc_skip_slice(p, &owner_info->active_key, LC_PI_ENQUEUE))
+				slice = short_boost_cap_ns();
 			owner_info->owner_observed_state = OWNER_STATE_RUNNABLE;
 		}
 		scx_bpf_dsq_insert_vtime(p, SHARED_DSQ, slice, vtime,
 					 enq_flags);
+		if (owner_urgent && slice > SCX_SLICE_DFL)
+			lc_slice(p, &owner_info->active_key, LC_PI_ENQUEUE, SCX_SLICE_DFL, slice);
 		if (owner_urgent) {
 			target_cpu = scx_bpf_task_cpu(p);
 			if (target_cpu >= 0)
@@ -4005,6 +4027,7 @@ void BPF_STRUCT_OPS(lockcoop_dispatch, s32 cpu, struct task_struct *prev)
 	u64 now;
 	u32 key = (u32)cpu;
 	u32 tid;
+	struct lock_key cause;
 	bool moved;
 
 	if (!boost_enabled) {
@@ -4014,12 +4037,20 @@ void BPF_STRUCT_OPS(lockcoop_dispatch, s32 cpu, struct task_struct *prev)
 	slot = bpf_map_lookup_elem(&urgent_owner_slots, &key);
 	if (slot) {
 		tid = slot->tid;
+		cause = slot->cause;
 		now = bpf_ktime_get_ns();
 		if (tid && now - slot->observed_ns <= 1000 * 1000 &&
 		    __sync_val_compare_and_swap(&slot->tid, tid, 0) == tid) {
 			stat_inc(STAT_URGENT_OWNER_SCAN_TASK);
 			owner = bpf_task_from_pid((s32)tid);
-			if (owner &&
+			bool eligible = true;
+			if (owner && mutex_pi_enabled) {
+				struct contention_info *info = bpf_map_lookup_elem(&contended_tasks, &tid);
+				eligible = info && info->waiter_count &&
+					lock_key_equal(&cause, &info->active_key) &&
+					!lc_skip_slice(owner, &cause, LC_PI_DISPATCH);
+			}
+			if (owner && eligible &&
 			    bpf_cpumask_test_cpu(cpu, owner->cpus_ptr)) {
 				if (bpf_iter_scx_dsq_new(&iterator, SHARED_DSQ, 0)) {
 					bpf_iter_scx_dsq_destroy(&iterator);
@@ -4114,7 +4145,11 @@ void BPF_STRUCT_OPS(lockcoop_tick, struct task_struct *p)
 		return;
 	}
 	if (kind == BOOST_KIND_INF) {
+		if (lc_skip_slice(p, &info->active_key, LC_PI_TICK))
+			return;
+		u64 before = p->scx.slice;
 		p->scx.slice = SCX_SLICE_INF;
+		lc_slice(p, &info->active_key, LC_PI_TICK, before, p->scx.slice);
 		account_successful_boost(info, kind, now);
 		stat_inc(STAT_BOOST_TICK_APPLIED);
 		return;
@@ -4133,9 +4168,12 @@ void BPF_STRUCT_OPS(lockcoop_tick, struct task_struct *p)
 		return;
 	if (p->scx.slice >= cap)
 		return;
-	if (!boost_budget_allowed(info, now, grant))
+	if (lc_skip_slice(p, &info->active_key, LC_PI_TICK) ||
+	    !boost_budget_allowed(info, now, grant))
 		return;
+	u64 before = p->scx.slice;
 	apply_owner_boost_budget(p, grant, cap);
+	lc_slice(p, &info->active_key, LC_PI_TICK, before, p->scx.slice);
 	account_successful_boost(info, kind, now);
 	stat_inc(STAT_BOOST_TICK_APPLIED);
 }

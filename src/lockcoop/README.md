@@ -12,6 +12,12 @@
 
 ![资源域与同锁锚定](images/lock_event_stable_anchoring_zh.png)
 
+## 可选的普通 mutex PI 集成
+
+在实测的 Linux 6.18 内核上，`scx_lockcoop --mutex-pi --boost-profile short --stats-only` 会增加对公共 `mutex_lock()` 的等待观测。调度器把验证过的普通 mutex 等待送入现有 LockBoost 与 LockNest 路径，并在分配额外时间片前核对真实 owner、当前顶级捐赠者与其正在等待的对象。已经转入 RT 类的任务由内核调度。`--mutex-pi-trace` 启用同一机制，并为有权限的诊断者输出内核对象地址、任务 TID、优先级事件和实际时间片变动。
+
+单独使用新开关时采用 `futex` 同步路径配置，并加入普通 mutex 观测；显式 `--sync-path-profile` 优先。省略两个新开关即可沿用原有加载路径。在此实验 PI 镜像上，显式 `full` 还会请求镜像中缺失的传统 rwsem 慢路径符号。两个核配置、完整启动串口、复验命令和适用边界见[阶段一功能验收](../../evidence/proj63/2026-12-07-route-stage1/README.md)。
+
 ## 实验结果
 
 在 256 线程 MariaDB OLTP 实验中，相对 `scx_simple`，openEuler ARM64 节点 0 吞吐为 **5.30 倍**、p95 降低 **84.8%**；x86 全机不绑定为 **4.14 倍**、p95 降低 **82.2%**；RISC-V 为 **2.15 倍**、p95 降低 **56.6%**。论文汇总使用各平台的 scx_simple 基线；ARM64 和 x86 含后续机制复测，具体批次与数据文件见[结果说明](../../docs/benchmarks.md#lockcoop)。

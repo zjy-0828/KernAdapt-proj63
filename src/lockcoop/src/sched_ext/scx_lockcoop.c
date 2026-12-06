@@ -26,6 +26,7 @@
 #include <linux/magic.h>
 #include <bpf/bpf.h>
 #include <scx/common.h>
+#include <scx/lockcoop_mutex_pi.h>
 
 #ifdef __GLIBC__
 #include <gnu/libc-version.h>
@@ -390,6 +391,8 @@ const char help_fmt[] =
 "                Max continuous bounded boost before cooldown (default: disabled; adaptive default: 5000us)\n"
 "  --allow-inf   Allow --boost-profile inf to use SCX_SLICE_INF\n"
 "  --stats-only  Print aggregate counters without loading diagnostic-only probes\n"
+"  --mutex-pi  Add ordinary mutex contention and extra-slice guards (default profile with this option: futex)\n"
+"  --mutex-pi-trace  Also print kernel object addresses, tasks and PI/slice events\n"
 "  --sync-path-profile none|mutex|futex|legacy|kernel|full\n"
 "                Select one probe group or a cumulative production profile\n"
 "  --sensor-only  Keep lock probes and state maintenance but disable Nest/Boost actions\n"
@@ -1209,6 +1212,8 @@ enum {
 	OPT_SYNC_PATH_PROFILE,
 	OPT_SENSOR_ONLY,
 	OPT_SWITCH_PARTIAL,
+	OPT_MUTEX_PI,
+	OPT_MUTEX_PI_TRACE,
 };
 
 enum sync_path_profile {
@@ -1399,6 +1404,48 @@ static void disable_extended_kernel_paths(struct LOCKCOOP_SKEL *skel)
 	bpf_program__set_autoload(skel->progs.handle_futex_wake_mark, false);
 }
 
+static int print_mutex_pi_event(void *ctx, void *data, size_t size)
+{
+	const struct lc_pi_event *e = data;
+	if (size != sizeof(*e))
+		return -EINVAL;
+	printf("MUTEX_PI ns=%llu kind=%u site=%u lock=%llx backend=%llx owner=%u waiter=%u donor=%u before=%llu after=%llu result=%d\n",
+	       e->ns, e->kind, e->site, e->lock, e->backend, e->owner, e->waiter,
+	       e->donor, e->before, e->after, e->result);
+	return 0;
+}
+
+static void report_mutex_pi_programs(struct LOCKCOOP_SKEL *skel)
+{
+	struct bpf_map_info maps[2] = {};
+	struct bpf_map *tracked[] = {skel->maps.mutex_pi_waits, skel->maps.mutex_pi_history};
+	struct bpf_program *prog;
+	for (size_t i = 0; i < 2; i++) {
+		__u32 len = sizeof(maps[i]);
+		if (bpf_obj_get_info_by_fd(bpf_map__fd(tracked[i]), &maps[i], &len))
+			return;
+	}
+	bpf_object__for_each_program(prog, skel->obj) {
+		const char *name = bpf_program__name(prog);
+		if (strncmp(name, "lc_mutex_", 9) && strcmp(name, "lockcoop_enqueue") &&
+		    strcmp(name, "lockcoop_dispatch") && strcmp(name, "lockcoop_tick") &&
+		    strcmp(name, "lockcoop_running"))
+			continue;
+		__u32 ids[128] = {};
+		struct bpf_prog_info info = { .nr_map_ids = 128, .map_ids = (unsigned long)ids };
+		__u32 len = sizeof(info);
+		if (bpf_obj_get_info_by_fd(bpf_program__fd(prog), &info, &len) || info.nr_map_ids > 128)
+			continue;
+		bool waits = false, history = false;
+		for (unsigned i = 0; i < info.nr_map_ids; i++) {
+			waits |= ids[i] == maps[0].id;
+			history |= ids[i] == maps[1].id;
+		}
+		printf("MUTEX_PI_PROG name=%s id=%u waits_id=%u history_id=%u uses_waits=%d uses_history=%d\n",
+		       name, info.id, maps[0].id, maps[1].id, waits, history);
+	}
+}
+
 int main(int argc, char **argv) {
 	struct LOCKCOOP_SKEL *skel;
 	struct bpf_link *link;
@@ -1416,9 +1463,12 @@ int main(int argc, char **argv) {
 	bool user_probes = true;
 	bool sensor_only = false;
 	bool switch_partial = false;
+	bool mutex_pi = false, mutex_pi_trace = false;
+	struct ring_buffer *pi_ring = NULL;
 	bool owner_offset_set = false;
 	int owner_offset_override = -1;
 	int sync_path_profile = SYNC_PATH_FULL;
+	bool explicit_sync_profile = false;
 	unsigned int snapshot_seq = 0;
 	const char *pthread_rwlock_lib = NULL;
 	const char *user_sync_lib = NULL;
@@ -1458,6 +1508,8 @@ int main(int argc, char **argv) {
 			  OPT_SYNC_PATH_PROFILE },
 		{ "sensor-only", no_argument, NULL, OPT_SENSOR_ONLY },
 		{ "switch-partial", no_argument, NULL, OPT_SWITCH_PARTIAL },
+		{ "mutex-pi", no_argument, NULL, OPT_MUTEX_PI },
+		{ "mutex-pi-trace", no_argument, NULL, OPT_MUTEX_PI_TRACE },
 		{},
 	};
 
@@ -1673,6 +1725,7 @@ restart:
 			user_probes = false;
 			break;
 		case OPT_SYNC_PATH_PROFILE:
+			explicit_sync_profile = true;
 			sync_path_profile = parse_sync_path_profile(optarg);
 			if (sync_path_profile < 0) {
 				fprintf(stderr, "invalid sync path profile: %s\n", optarg);
@@ -1681,6 +1734,12 @@ restart:
 			break;
 		case OPT_SENSOR_ONLY:
 			sensor_only = true;
+			break;
+		case OPT_MUTEX_PI_TRACE:
+			mutex_pi_trace = true;
+			/* fall through */
+		case OPT_MUTEX_PI:
+			mutex_pi = true;
 			break;
 		case OPT_SWITCH_PARTIAL:
 			switch_partial = true;
@@ -1705,6 +1764,8 @@ restart:
 		profile = BOOST_PROFILE_NONE;
 		profile_set = false;
 	}
+	if (mutex_pi && !explicit_sync_profile)
+		sync_path_profile = SYNC_PATH_FUTEX;
 	if (sync_path_profile == SYNC_PATH_NONE) {
 		disable_legacy_paths(skel);
 		disable_extended_kernel_paths(skel);
@@ -1716,6 +1777,27 @@ restart:
 		disable_extended_kernel_paths(skel);
 	} else if (sync_path_profile == SYNC_PATH_LEGACY) {
 		disable_extended_kernel_paths(skel);
+	}
+	skel->rodata->mutex_pi_enabled = mutex_pi;
+	skel->rodata->mutex_pi_trace = mutex_pi_trace;
+	bpf_program__set_autoload(skel->progs.lc_mutex_begin, mutex_pi);
+	bpf_program__set_autoload(skel->progs.lc_mutex_end, mutex_pi_trace);
+	bpf_program__set_autoload(skel->progs.lc_mutex_priority, mutex_pi);
+	if (mutex_pi) {
+		bpf_program__set_autoload(skel->progs.handle_mutex_lock_enter, true);
+		bpf_program__set_autoload(skel->progs.handle_mutex_lock_exit, true);
+		bpf_program__set_autoload(skel->progs.handle_mutex_unlock, true);
+		bpf_program__set_autoload(skel->progs.handle_mutex_contended, false);
+	}
+	if (!mutex_pi_trace) {
+		long page = sysconf(_SC_PAGESIZE);
+		if (page <= 0 || page > UINT_MAX ||
+		    bpf_map__set_max_entries(skel->maps.mutex_pi_events, page))
+			SCX_BUG("Cannot size mutex PI ring buffer");
+	}
+	if (!mutex_pi) {
+		bpf_map__set_max_entries(skel->maps.mutex_pi_waits, 1);
+		bpf_map__set_max_entries(skel->maps.mutex_pi_history, 1);
 	}
 	if (sync_path_profile != SYNC_PATH_FULL)
 		user_probes = false;
@@ -1779,6 +1861,12 @@ restart:
 		skel->struct_ops.LOCKCOOP_OPS->flags |= SCX_OPS_SWITCH_PARTIAL;
 
 	SCX_OPS_LOAD(skel, LOCKCOOP_OPS, LOCKCOOP_SKEL, uei);
+	if (mutex_pi_trace) {
+		pi_ring = ring_buffer__new(bpf_map__fd(skel->maps.mutex_pi_events),
+					  print_mutex_pi_event, NULL, NULL);
+		if (!pi_ring)
+			SCX_BUG("Failed to open mutex PI event buffer");
+	}
 	if (populate_evidence_scope_maps(skel, &evidence_scope))
 		SCX_BUG("Failed to populate evidence scope allow map");
 	link = SCX_OPS_ATTACH(skel, LOCKCOOP_OPS, LOCKCOOP_SKEL);
@@ -1841,6 +1929,8 @@ restart:
 		bool diagnostics = skel->rodata->diagnostic_mode;
 		bool full_stats = diagnostics || stats_only || evidence_scope.stats;
 
+		if (pi_ring)
+			ring_buffer__consume(pi_ring);
 		if (!stats_only)
 			printf("\033[2J\033[H");
 		read_stats(skel, stats, full_stats ? STAT_MAX : 2);
@@ -1875,6 +1965,23 @@ restart:
 		fflush(stdout);
 	}
 
+	if (pi_ring) {
+		report_mutex_pi_programs(skel);
+		ring_buffer__consume(pi_ring);
+		printf("MUTEX_PI_STATUS lost=%llu map_failed=%llu\n",
+		       (unsigned long long)skel->bss->mutex_pi_lost,
+		       (unsigned long long)skel->bss->mutex_pi_map_failures);
+		ring_buffer__free(pi_ring);
+		pi_ring = NULL;
+	}
+	if (mutex_pi)
+		printf("MUTEX_PI_TOTAL donated=%llu restored=%llu replaced=%llu skip_match=%llu skip_class=%llu failed=%llu\n",
+		       (unsigned long long)skel->bss->mutex_pi_donations,
+		       (unsigned long long)skel->bss->mutex_pi_restores,
+		       (unsigned long long)skel->bss->mutex_pi_replacements,
+		       (unsigned long long)skel->bss->mutex_pi_skipped_matching,
+		       (unsigned long long)skel->bss->mutex_pi_skipped_rt,
+		       (unsigned long long)skel->bss->mutex_pi_map_failures);
 	bpf_link__destroy(link);
 	ecode = UEI_REPORT(skel, uei);
 	LOCKCOOP_DESTROY(skel);
