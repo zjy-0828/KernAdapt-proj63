@@ -1,0 +1,85 @@
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -161,14 +161,7 @@
+ 	 * clean up rwb->readers it needs to acquire rtm->wait_lock. The
+ 	 * worst case which can happen is a spurious wakeup.
+ 	 */
+-	/*
+-	 * A delayed private last reader can arrive after the gate reopened.
+-	 * Only a pending writer draining readers has a zero count. It must
+-	 * hold this same wait_lock to leave zero, so its owner remains live
+-	 * while the wake queue takes the reference.
+-	 */
+-	owner = (!private_gate || !atomic_read(&rwb->readers)) ?
+-		rt_mutex_owner(rtm) : NULL;
++	owner = rt_mutex_owner(rtm);
+ 	if (owner)
+ 		rt_mutex_wake_q_add_task(&wqh, owner, state);
+ 
+@@ -257,15 +250,6 @@
+ 	if (rwbase_rtmutex_lock_state(rtm, state))
+ 		return -EINTR;
+ 
+-	/*
+-	 * The rtmutex excludes other writers and slow readers. A concurrent
+-	 * fast reader and this writer compete on the same atomic word. Only
+-	 * an empty, open gate can change directly into the writer marker.
+-	 */
+-	if (private_fast && atomic_cmpxchg_acquire(&rwb->readers, READER_BIAS,
+-						   WRITER_BIAS) == READER_BIAS)
+-		return 0;
+-
+ 	/* Force readers into slow path */
+ 	atomic_sub(READER_BIAS, &rwb->readers);
+ 
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1526,6 +1526,10 @@
+ #define rwbase_drain_reader_owners(rwb, state) proj63_drain_readers(rwb, state)
+ #endif
+ 
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++#include <linux/proj63_thread_rwlock.h>
++#endif
++
+ #define rwbase_set_and_save_current_state(state)	\
+ 	set_current_state(state)
+ 
+@@ -1557,9 +1561,6 @@
+ 	rt_mutex_post_schedule()
+ 
+ #include "rwbase_rt.c"
+-#ifdef CONFIG_PROJ63_RWLOCK_PI
+-#include <linux/proj63_thread_rwlock.h>
+-#endif
+ 
+ #if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
+ static inline void rwsem_note_writer(struct rw_semaphore *sem, struct task_struct *task)
+@@ -1690,13 +1691,6 @@
+ 	return 1;
+ }
+ 
+-static inline void __up_write(struct rw_semaphore *sem)
+-{
+-	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
+-	rwsem_note_writer(sem, NULL);
+-	rwbase_write_unlock(&sem->rwbase);
+-}
+-
+ #ifdef CONFIG_PROJ63_RWLOCK_PI
+ static void __sched proj63_down_write_slow(struct rw_semaphore *sem)
+ {
+@@ -1743,6 +1737,13 @@
+ EXPORT_SYMBOL(proj63_thread_up_write);
+ #endif
+ 
++static inline void __up_write(struct rw_semaphore *sem)
++{
++	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
++	rwsem_note_writer(sem, NULL);
++	rwbase_write_unlock(&sem->rwbase);
++}
++
+ static inline void __downgrade_write(struct rw_semaphore *sem)
+ {
+ 	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);

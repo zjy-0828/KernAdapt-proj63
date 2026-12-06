@@ -4,11 +4,23 @@ set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd -P)
 ref=$(realpath "${1:?existing R3 debug lab}")
 lab=$(realpath -m "${2:?new output directory}")
-[[ $# == 2 && ! -e $lab ]] || exit 2
+[[ ! -e $lab && ( $# == 2 || ( $# == 3 && $3 == --optimized ) ) ]] || exit 2
 repo=$here/../../..
 mkdir -p "$lab/build"
 cp -a --reflink=auto "$ref/source" "$lab/source"
-patch --batch --fuzz=0 -d "$lab/source" -p1 < "$repo/patches/proj63/rwsem-reader-pi.patch"
+patches=("$repo/patches/proj63/rwsem-reader-pi.patch")
+if [[ ${3:-} == --optimized ]]; then
+    # The R3 private gate already has the empty-write cmpxchg and stale-reader
+    # wake check. The common writer patch supplies both for ordinary and
+    # private rwsems. Reconcile that overlap only in this combined tree.
+    patches+=("$repo/patches/proj63/rwsem-reader-fast.patch"
+              "$here/r3-writer-context.patch"
+              "$repo/patches/proj63/rwsem-writer-progress.patch")
+fi
+for p in "${patches[@]}"; do
+    sha256sum "$p" >> "$lab/inputs.sha256"
+    patch --batch --fuzz=0 -d "$lab/source" -p1 < "$p"
+done
 install -m644 "$here/fixture.c" "$lab/source/kernel/locking/proj63_tryanon.c"
 echo 'obj-y += proj63_tryanon.o' >> "$lab/source/kernel/locking/Makefile"
 cp "$ref/build-on/.config" "$lab/build/.config"
