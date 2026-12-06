@@ -37,3 +37,19 @@ for a in arms:
     z=[r for r in rows('adapter_counts.csv') if r['arm']==a]
     print('| '+a+' | '+' | '.join(str(sum(int(r[k]) for r in z)) for k in ('waits','spin','donated','restored','replaced','slices','lost','failed'))+' |')
 print('\n统计覆盖相应冷启动的整段测量，不能直接定位某一条时延样本。原生直接调用没有进入显式 API 观察入口。显式宏关与直接原生共用同一内核，差异可含显式包装、公共符号及其挂探成本。宏开还改变实际等待、持锁抢占与执行路径。独立功能试验另验写持有者 PI、可执行的动作和原生 IRQ/BH 兼容性。此处没有在中断上下文使用可睡眠锁。全部数值仅限此 QEMU TCG 环境，未在目标硬件、生产工作负载或任意优先级分布上证明性能和公平性。')
+if len(sys.argv)>2:
+    ab=Path(sys.argv[2])
+    boots=list(csv.DictReader((ab/'solo.csv').open()))
+    changes=list(csv.DictReader((ab/'paired.csv').open()))
+    print('\n## 挂探与后端的独立定额消融\n')
+    print('同两套镜像、同一 LockCoop 与同一测量机器的两组反向次序。每组包含完整的三条 API 与两种 typed 观察开关。以下每个数来自一次冷启动，计时只取同样的 16 批 × 2,048 对操作。本节不复用六组正式批次中的样本。\n')
+    print('| API | typed 探针 | 读锁对/秒，第1、2组 | 写锁对/秒，第1、2组 |\n| --- | --- | ---: | ---: |')
+    for arm in arms:
+        for mode in ('off','on'):
+            values=lambda k:', '.join(f"{float(x['pairs_per_second']):,.0f}" for x in sorted(boots,key=lambda z:z['block']) if x['arm']==arm and x['observer']==mode and x['access']==k)
+            print(f"| {arm} | {mode} | {values('read')} | {values('write')} |")
+    print('\n| 对照 | 读吞吐变化，第1、2组 | 写吞吐变化，第1、2组 |\n| --- | ---: | ---: |')
+    for a0,o0,a1,o1,label in [('native','off','off','off','未挂探，显式自旋 API 相对直接原生'),('off','off','on','off','未挂探，可睡眠后端相对显式自旋'),('native','off','native','on','直接原生，挂探相对不挂探'),('off','off','off','on','显式自旋，挂探相对不挂探'),('on','off','on','on','显式可睡眠，挂探相对不挂探')]:
+        def effects(k):return ', '.join(f"{float(x['delta_pct']):+.2f}%" for x in sorted(changes,key=lambda z:z['block']) if (x['access'],x['from_arm'],x['from_probe'],x['to_arm'],x['to_probe'])==(k,a0,o0,a1,o1))
+        print(f"| {label} | {effects('read')} | {effects('write')} |")
+    print('\n这里的运行时“关”只关 typed 观察适配器，LockCoop 核心仍在线。不挂探的宏开/关对照仍涵盖两种完整锁后端，不等于单条 PI 指令开销。未启用观察时直接路径仍会有两区组的环境噪声。保留每个实数和反向顺序，未计算置信区间。产品 CLI 默认关闭 typed 探针。有同锁观测需求再启用；即使只输出总计，入口、对象映射等工作仍会执行。')
