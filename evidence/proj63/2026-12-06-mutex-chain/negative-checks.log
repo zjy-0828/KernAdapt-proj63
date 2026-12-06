@@ -1,0 +1,8 @@
+REJECTED wrong second-hop effective priority: L2.full_chain: (lock, eff, value)=(4, 79, 48), expected (4, 19, 48)
+REJECTED first lock replaced with B: H.attempt_A: (lock, eff, value)=(4, 19, 48), expected (3, 19, 48)
+REJECTED lost post-handoff L2 checkpoint: missing required chain checkpoint ('L2', 'post_B_release')
+REJECTED H no longer blocked on A: H.still_waiting_A: (lock, eff, value)=(3, 19, 0), expected (3, 19, 2)
+REJECTED premature L1 deboost: L1.post_B_release: (lock, eff, value)=(3, 79, 49), expected (3, 19, 49)
+REJECTED cancel dropped remaining donor: L2.after_cancel: (lock, eff, value)=(4, 89, 51), expected (4, 79, 51)
+REJECTED H cancel returned success: H.interrupted: (lock, eff, value)=(3, 19, 0), expected (3, 19, -4)
+REJECTED missing entire chain_cancel case after recalculating serial SHA256

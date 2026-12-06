@@ -10,6 +10,8 @@ import re
 import statistics
 import sys
 
+from chain_checks import CASES as CHAIN_CASES, check_chain
+
 CASES = ("uncontended", "inversion", "multiple", "cancel", "fatal")
 BASE = {"L": 79, "M": 49, "W": 39, "H": 19}  # Linux normal_prio, for FIFO 20/50/60/80
 NUMERIC = ("lock_id", "tid", "cpu", "ns", "base", "eff", "value")
@@ -167,6 +169,12 @@ def checksum(n):
 
 def analyze(out):
     run = json.loads((out / "run.json").read_text())
+    chain = run.get("chain_protocol", 0)
+    if type(chain) is not int or chain not in (0, 1):
+        raise ValueError("unsupported chain protocol")
+    if chain and run["groups"] != [["off", "native"], ["on", "native"]]:
+        raise ValueError("two-lock chain requires ordinary mutex OFF/ON")
+    cases = CASES + CHAIN_CASES if chain else CASES
     configs_ok = {}
     for variant, image in run["images"].items():
         config = out / f"{variant}.config"
@@ -197,6 +205,12 @@ def analyze(out):
                             pi_config=str(int(variant == "on")), critical_iters="250000", medium_iters="12000000")
             if len(start) != 1 or any(start[0].get(k) != v for k, v in expected.items()):
                 boot_errors.append("kernel/fixture configuration mismatch")
+            if len(start) != 1 or start[0].get("chain_protocol", "0") != str(chain):
+                boot_errors.append("guest chain protocol differs from manifest")
+            if (tuple(r.get("case") for r in records["begin"]) != cases or
+                tuple(r.get("case") for r in records["end"]) != cases or
+                {r["case"] for r in records["event"]} != set(cases)):
+                boot_errors.append("unexpected, missing or unordered suite cases")
             if (len(records["complete"]) != 1 or "P63_POWEROFF" not in serial or
                 not re.search(r"P63_GUEST release=\S+ online=0-1 sched_ext=absent", serial)):
                 boot_errors.append("missing guest completion/status/poweroff")
@@ -205,16 +219,19 @@ def analyze(out):
                 boot_errors.append(f"kernel diagnostic: {fault.group()}")
             raw_events.extend(dict(**base, **e) for e in records["event"])
             failed = []
-            for case in CASES:
+            for case in cases:
                 row = dict(**base, case=case)
                 errors = boot_errors.copy()
                 starts = [r for r in records["begin"] if r.get("case") == case]
                 ends = [r for r in records["end"] if r.get("case") == case]
-                lock_id = "2" if mode == "rtmutex" else "1"
+                lock_id = "3" if case in CHAIN_CASES else ("2" if mode == "rtmutex" else "1")
                 if starts != [dict(case=case, lock_id=lock_id)] or ends != [dict(case=case, violations="0", in_lock="0")]:
                     errors.append("case incomplete or mutual exclusion/exit failed")
                 events = [e for e in records["event"] if e["case"] == case]
-                errors += check_case(case, events, mode == "rtmutex" or variant == "on", row)
+                if case in CHAIN_CASES:
+                    errors += check_chain(case, events, variant == "on", row)
+                else:
+                    errors += check_case(case, events, mode == "rtmutex" or variant == "on", row)
                 row.update(valid=int(not errors), errors=" | ".join(errors))
                 samples.append(row)
                 if errors:
@@ -227,7 +244,7 @@ def analyze(out):
     write_csv(out / "boots.csv", boots)
     summary = []
     for group in dict.fromkeys(r["group"] for r in samples):
-        for case in CASES:
+        for case in cases:
             rows = [r for r in samples if r["group"] == group and r["case"] == case]
             valid = [r for r in rows if r["valid"]]
             s = dict(group=group, case=case, attempted=len(rows), valid=len(valid), failed=len(rows)-len(valid))

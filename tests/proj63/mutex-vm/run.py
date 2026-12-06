@@ -63,7 +63,10 @@ def main():
     p.add_argument("--accel", choices=["tcg", "kvm"], default="tcg")
     p.add_argument("--team", action="store_true",
                    help="compare patched ordinary mutex builds, reversing the order in even pairs")
+    p.add_argument("--chain", action="store_true", help="also require two-lock handoff and cancellation")
     args = p.parse_args()
+    if args.chain and not args.team:
+        p.error("--chain requires --team")
     if min(args.pairs, args.timeout) < 1:
         p.error("pairs and timeout must be positive")
     lab, out = args.lab.resolve(), args.out.resolve()
@@ -82,7 +85,7 @@ def main():
             images["off"]["initrd_sha256"] != images["on"]["initrd_sha256"]):
             raise SystemExit("off/on must use the same sources, initrd and config except CONFIG_PROJ63_MUTEX_PI")
     manifest = dict(groups=groups, images=images, pairs=args.pairs, qemu=version, accel=args.accel,
-                    pair_order="alternating" if args.team else "fixed",
+                    chain_protocol=int(args.chain), pair_order="alternating" if args.team else "fixed",
                     watchdog_seconds=args.timeout, utc_start=datetime.now(timezone.utc).isoformat())
     write_json(out / "run.json", manifest)
     for pair in range(1, args.pairs + 1):
@@ -93,6 +96,8 @@ def main():
             paths = images[variant]
             cmdline = (f"console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic "
                        f"nokaslr proj63.lock={mode}")
+            if args.chain:
+                cmdline += " proj63.chain=1"
             cmd = [*common, "-kernel", paths["kernel"], "-initrd", paths["initrd"], "-append", cmdline]
             meta = dict(pair=pair, group=group, variant=variant, mode=mode, command=cmd,
                         start_utc=datetime.now(timezone.utc).isoformat(), status="running")

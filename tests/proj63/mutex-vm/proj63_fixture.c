@@ -19,11 +19,11 @@
 #define CRITICAL_ITERS 250000U
 #define INTERFERENCE_ITERS 12000000U
 
-enum scenario { UNCONTENDED, INVERSION, MULTIPLE, CANCEL, FATAL };
+enum scenario { UNCONTENDED, INVERSION, MULTIPLE, CANCEL, FATAL, CHAIN_RELEASE, CHAIN_CANCEL };
 static const char *const cases[] = {
-	"uncontended", "inversion", "multiple", "cancel", "fatal"
+	"uncontended", "inversion", "multiple", "cancel", "fatal", "chain_release", "chain_cancel"
 };
-static bool enabled, use_rt;
+static bool enabled, use_rt, chain;
 static enum scenario active_case;
 static struct mutex native_lock;
 static struct rt_mutex control_lock;
@@ -39,7 +39,7 @@ struct actor {
 struct event {
 	const char *name, *role;
 	u64 ns;
-	int tid, cpu, base, effective, value;
+	int tid, cpu, base, effective, value, lock_id;
 };
 static struct actor low, medium, high, second;
 static struct event events[64];
@@ -56,10 +56,19 @@ static int __init parse_lock(char *s)
 }
 __setup("proj63.lock=", parse_lock);
 
+static int __init parse_chain(char *s)
+{
+	if (strcmp(s, "1"))
+		return 0;
+	chain = true;
+	return 1;
+}
+__setup("proj63.chain=", parse_chain);
+
 /* Structured records are buffered until after the workload. When task is a
  * remote subject, the controller samples it only at a synchronized gate.
  */
-static void record(const char *name, struct actor *a, int value)
+static void record_lock(const char *name, struct actor *a, int value, int lock_id)
 {
 	struct task_struct *p = a->task;
 	int i = atomic_fetch_inc(&event_count);
@@ -70,8 +79,13 @@ static void record(const char *name, struct actor *a, int value)
 		.name = name, .role = a->role, .ns = ktime_get_ns(),
 		.tid = task_pid_nr(p), .cpu = task_cpu(p),
 		.base = READ_ONCE(p->normal_prio), .effective = READ_ONCE(p->prio),
-		.value = value,
+		.value = value, .lock_id = lock_id,
 	};
+}
+
+static void record(const char *name, struct actor *a, int value)
+{
+	record_lock(name, a, value, use_rt ? 2 : 1);
 }
 
 static void take_lock(void)
@@ -241,7 +255,7 @@ static void join(struct actor *a, int expected)
  * sleeping operation between that announcement and the lock call. With L's
  * gate closed, a matching off-runqueue sleep is evidence of actual blocking.
  */
-static void blocked(struct actor *a, int state, const char *snapshot)
+static void wait_blocked(struct actor *a, int state)
 {
 	unsigned long limit = jiffies + GATE_TIMEOUT;
 
@@ -250,6 +264,11 @@ static void blocked(struct actor *a, int state, const char *snapshot)
 			panic("P63 no blocked waiter case=%s role=%s", cases[active_case], a->role);
 		usleep_range(50, 100);
 	}
+}
+
+static void blocked(struct actor *a, int state, const char *snapshot)
+{
+	wait_blocked(a, state);
 	record("blocked", a, state);
 	record(snapshot, &low, task_pid_nr(a->task));
 }
@@ -276,10 +295,24 @@ static void open_gates(void *unused)
 	complete(&go_l);
 }
 
+static void emit_case(enum scenario c)
+{
+	int i;
+
+	for (i = 0; i < atomic_read(&event_count); i++) {
+		const struct event *e = &events[i];
+
+		pr_info("P63 event case=%s lock_id=%d role=%s tid=%d cpu=%d name=%s ns=%llu base=%d eff=%d value=%d\n",
+			cases[c], e->lock_id, e->role, e->tid, e->cpu, e->name,
+			e->ns, e->base, e->effective, e->value);
+	}
+	pr_info("P63 end case=%s violations=%d in_lock=%d\n",
+		cases[c], atomic_read(&violations), atomic_read(&in_lock));
+}
+
 static void run_case(enum scenario c)
 {
 	int state = TASK_UNINTERRUPTIBLE;
-	int i;
 
 	active_case = c;
 	atomic_set(&event_count, 0);
@@ -325,15 +358,153 @@ static void run_case(enum scenario c)
 			join(&medium, 0);
 	}
 	join(&low, 0);
-	for (i = 0; i < atomic_read(&event_count); i++) {
-		const struct event *e = &events[i];
+	emit_case(c);
+}
 
-		pr_info("P63 event case=%s lock_id=%d role=%s tid=%d cpu=%d name=%s ns=%llu base=%d eff=%d value=%d\n",
-			cases[c], use_rt ? 2 : 1, e->role, e->tid, e->cpu, e->name,
-			e->ns, e->base, e->effective, e->value);
+/* A and B are distinct, ordinary, sleepable struct mutex instances. */
+enum chain_lock_id { LOCK_A = 3, LOCK_B = 4 };
+static DEFINE_MUTEX(chain_a);
+static DEFINE_MUTEX(chain_b);
+static struct completion release_b, release_a, acquired_b, returned_b, finish_l2;
+static atomic_t owner_a, owner_b;
+
+static void owner_update(atomic_t *owner, int old, int new)
+{
+	if (atomic_cmpxchg(owner, old, new) != old)
+		atomic_inc(&violations);
+}
+
+static int chain_l2(void *arg)
+{
+	struct actor *a = arg;
+
+	mutex_lock(&chain_b);
+	owner_update(&owner_b, 0, current->pid);
+	record_lock("held_B", a, 0, LOCK_B);
+	complete(&a->ready);
+	await_gate(&release_b, "release B");
+	record_lock("before_B_unlock", a, 0, LOCK_B);
+	owner_update(&owner_b, current->pid, 0);
+	mutex_unlock(&chain_b);
+	record_lock("after_B_unlock", a, 0, LOCK_B);
+	complete(&returned_b);
+	/* Keep a live task for the control CPU's post-handoff snapshot. */
+	await_gate(&finish_l2, "sample L2 after release");
+	complete(&a->done);
+	return 0;
+}
+
+static int chain_l1(void *arg)
+{
+	struct actor *a = arg;
+
+	mutex_lock(&chain_a);
+	owner_update(&owner_a, 0, current->pid);
+	record_lock("held_A", a, 0, LOCK_A);
+	record_lock("attempt_B", a, atomic_read(&owner_b), LOCK_B);
+	complete(&a->ready);
+	mutex_lock(&chain_b);
+	owner_update(&owner_b, 0, current->pid);
+	record_lock("acquired_B", a, 0, LOCK_B);
+	complete(&acquired_b);
+	await_gate(&release_a, "retain A and B until snapshots");
+	owner_update(&owner_b, current->pid, 0);
+	mutex_unlock(&chain_b);
+	record_lock("after_B_unlock", a, 0, LOCK_B);
+	record_lock("before_A_unlock", a, 0, LOCK_A);
+	owner_update(&owner_a, current->pid, 0);
+	mutex_unlock(&chain_a);
+	record_lock("after_A_unlock", a, 0, LOCK_A);
+	complete(&a->done);
+	return 0;
+}
+
+static int chain_h(void *arg)
+{
+	struct actor *a = arg;
+	int rc = 0;
+
+	if (active_case == CHAIN_CANCEL)
+		allow_signal(SIGUSR1);
+	record_lock("attempt_A", a, atomic_read(&owner_a), LOCK_A);
+	complete(&a->ready);
+	if (active_case == CHAIN_CANCEL)
+		rc = mutex_lock_interruptible(&chain_a);
+	else
+		mutex_lock(&chain_a);
+	if (rc) {
+		record_lock("interrupted", a, rc, LOCK_A);
+	} else {
+		owner_update(&owner_a, 0, current->pid);
+		record_lock("acquired_A", a, 0, LOCK_A);
+		owner_update(&owner_a, current->pid, 0);
+		mutex_unlock(&chain_a);
 	}
-	pr_info("P63 end case=%s violations=%d in_lock=%d\n",
-		cases[c], atomic_read(&violations), atomic_read(&in_lock));
+	complete(&a->done);
+	return rc;
+}
+
+static void run_chain(enum scenario c)
+{
+	int l1, h;
+	int h_state = c == CHAIN_CANCEL ? TASK_INTERRUPTIBLE : TASK_UNINTERRUPTIBLE;
+
+	active_case = c;
+	atomic_set(&event_count, 0);
+	atomic_set(&violations, 0);
+	atomic_set(&in_lock, 0);
+	init_completion(&release_b);
+	init_completion(&release_a);
+	init_completion(&acquired_b);
+	init_completion(&returned_b);
+	init_completion(&finish_l2);
+	pr_info("P63 begin case=%s lock_id=%d\n", cases[c], LOCK_A);
+	spawn(&second, "L2", 10, chain_l2);
+	spawn(&low, "L1", 20, chain_l1);
+	l1 = task_pid_nr(low.task);
+	wait_blocked(&low, TASK_UNINTERRUPTIBLE);
+	record_lock("blocked_B", &low, TASK_UNINTERRUPTIBLE, LOCK_B);
+	record_lock("first_donation", &second, l1, LOCK_B);
+
+	spawn(&high, "H", 80, chain_h);
+	h = task_pid_nr(high.task);
+	wait_blocked(&high, h_state);
+	record_lock("blocked_A", &high, h_state, LOCK_A);
+	wait_blocked(&low, TASK_UNINTERRUPTIBLE);
+	record_lock("chain_wait_B", &low, TASK_UNINTERRUPTIBLE, LOCK_B);
+	record_lock("full_chain", &low, h, LOCK_A);
+	record_lock("full_chain", &second, l1, LOCK_B);
+	if (c == CHAIN_CANCEL) {
+		record_lock("signal", &high, SIGUSR1, LOCK_A);
+		if (send_sig(SIGUSR1, high.task, 1))
+			panic("P63 could not signal H");
+		join(&high, -EINTR);
+		wait_blocked(&low, TASK_UNINTERRUPTIBLE);
+		record_lock("still_waiting_B", &low, TASK_UNINTERRUPTIBLE, LOCK_B);
+		record_lock("after_cancel", &low, h, LOCK_A);
+		record_lock("after_cancel", &second, l1, LOCK_B);
+	}
+	complete(&release_b);
+	await_gate(&acquired_b, "L1 acquired B");
+	await_gate(&returned_b, "L2 returned from unlock");
+	if (atomic_read(&owner_a) != l1 || atomic_read(&owner_b) != l1)
+		atomic_inc(&violations);
+	if (c == CHAIN_RELEASE) {
+		wait_blocked(&high, h_state);
+		record_lock("still_waiting_A", &high, h_state, LOCK_A);
+	}
+	record_lock("post_B_release", &second, l1, LOCK_B);
+	record_lock("post_B_release", &low, c == CHAIN_CANCEL ? 0 : h, LOCK_A);
+	complete(&finish_l2);
+	complete(&release_a);
+	join(&second, 0);
+	join(&low, 0);
+	if (c == CHAIN_RELEASE)
+		join(&high, 0);
+	if (atomic_read(&owner_a) || atomic_read(&owner_b) ||
+	    mutex_is_locked(&chain_a) || mutex_is_locked(&chain_b))
+		atomic_inc(&violations);
+	emit_case(c);
 }
 
 static int __init proj63_measure(void)
@@ -348,13 +519,19 @@ static int __init proj63_measure(void)
 		panic("P63 need CPU0 controller and CPU1 test workers");
 	mutex_init(&native_lock);
 	rt_mutex_init(&control_lock);
-	pr_info("P63 start mode=%s rt=%d scx=%d proxy=%d pi_config=%d cpus=%u critical_iters=%u medium_iters=%u\n",
+	pr_info("P63 start mode=%s rt=%d scx=%d proxy=%d pi_config=%d chain_protocol=%d cpus=%u critical_iters=%u medium_iters=%u\n",
 		use_rt ? "rtmutex" : "native", IS_ENABLED(CONFIG_PREEMPT_RT),
 		IS_ENABLED(CONFIG_SCHED_CLASS_EXT), IS_ENABLED(CONFIG_SCHED_PROXY_EXEC),
-		IS_ENABLED(CONFIG_PROJ63_MUTEX_PI), num_online_cpus(),
+		IS_ENABLED(CONFIG_PROJ63_MUTEX_PI), chain, num_online_cpus(),
 		CRITICAL_ITERS, INTERFERENCE_ITERS);
 	for (c = UNCONTENDED; c <= FATAL; c++)
 		run_case(c);
+	if (chain) {
+		if (use_rt)
+			panic("P63 chain requires ordinary mutex");
+		run_chain(CHAIN_RELEASE);
+		run_chain(CHAIN_CANCEL);
+	}
 	mutex_destroy(&native_lock);
 	if (set_cpus_allowed_ptr(current, &saved))
 		panic("P63 cannot restore controller affinity");

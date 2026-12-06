@@ -1,0 +1,15 @@
+group,case,attempted,valid,failed,wait_ns_median,wait_ns_p95,wait_ns_max,gate_to_H_ns_median,gate_to_H_ns_p95,gate_to_H_ns_max
+off,uncontended,20,20,0,135100.0,319175,540813,,,
+off,inversion,20,20,0,14608863.0,19505467,21187514,13943023.0,18657424,19918969
+off,multiple,20,20,0,2062381.5,3875331,4136043,,,
+off,cancel,20,20,0,,,,,,
+off,fatal,20,20,0,,,,,,
+off,chain_release,20,20,0,,,,,,
+off,chain_cancel,20,20,0,,,,,,
+on,uncontended,20,20,0,148056.0,324860,387743,,,
+on,inversion,20,20,0,1403050.5,2106716,2421452,879728.5,1244691,1693053
+on,multiple,20,20,0,1508289.5,2317875,3483644,,,
+on,cancel,20,20,0,,,,,,
+on,fatal,20,20,0,,,,,,
+on,chain_release,20,20,0,,,,,,
+on,chain_cancel,20,20,0,,,,,,

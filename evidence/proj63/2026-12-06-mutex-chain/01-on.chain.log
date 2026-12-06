@@ -1,0 +1,47 @@
+[    0.869091] P63 begin case=chain_release lock_id=3
+[    0.874211] P63 event case=chain_release lock_id=4 role=L2 tid=48 cpu=1 name=held_B ns=845295844 base=89 eff=89 value=0
+[    0.874764] P63 event case=chain_release lock_id=3 role=L1 tid=49 cpu=1 name=held_A ns=845964195 base=79 eff=79 value=0
+[    0.875174] P63 event case=chain_release lock_id=4 role=L1 tid=49 cpu=1 name=attempt_B ns=845990505 base=79 eff=79 value=48
+[    0.875586] P63 event case=chain_release lock_id=4 role=L1 tid=49 cpu=1 name=blocked_B ns=846179401 base=79 eff=79 value=2
+[    0.875810] P63 event case=chain_release lock_id=4 role=L2 tid=48 cpu=1 name=first_donation ns=846183720 base=89 eff=79 value=49
+[    0.876071] P63 event case=chain_release lock_id=3 role=H tid=50 cpu=1 name=attempt_A ns=847212481 base=19 eff=19 value=49
+[    0.876387] P63 event case=chain_release lock_id=3 role=H tid=50 cpu=1 name=blocked_A ns=847930738 base=19 eff=19 value=2
+[    0.876610] P63 event case=chain_release lock_id=4 role=L1 tid=49 cpu=1 name=chain_wait_B ns=847942751 base=79 eff=19 value=2
+[    0.876874] P63 event case=chain_release lock_id=3 role=L1 tid=49 cpu=1 name=full_chain ns=847946758 base=79 eff=19 value=50
+[    0.877185] P63 event case=chain_release lock_id=4 role=L2 tid=48 cpu=1 name=full_chain ns=847950335 base=89 eff=19 value=49
+[    0.877562] P63 event case=chain_release lock_id=4 role=L2 tid=48 cpu=1 name=before_B_unlock ns=848024152 base=89 eff=19 value=0
+[    0.877796] P63 event case=chain_release lock_id=4 role=L1 tid=49 cpu=1 name=acquired_B ns=848113902 base=79 eff=19 value=0
+[    0.878272] P63 event case=chain_release lock_id=4 role=L2 tid=48 cpu=1 name=after_B_unlock ns=848206967 base=89 eff=89 value=0
+[    0.878867] P63 event case=chain_release lock_id=3 role=H tid=50 cpu=1 name=still_waiting_A ns=848277311 base=19 eff=19 value=2
+[    0.879524] P63 event case=chain_release lock_id=4 role=L2 tid=48 cpu=1 name=post_B_release ns=848284264 base=89 eff=89 value=49
+[    0.879842] P63 event case=chain_release lock_id=3 role=L1 tid=49 cpu=1 name=post_B_release ns=848288692 base=79 eff=19 value=50
+[    0.880131] P63 event case=chain_release lock_id=4 role=L1 tid=49 cpu=1 name=after_B_unlock ns=848776698 base=79 eff=19 value=0
+[    0.880551] P63 event case=chain_release lock_id=3 role=L1 tid=49 cpu=1 name=before_A_unlock ns=848786346 base=79 eff=19 value=0
+[    0.880784] P63 event case=chain_release lock_id=3 role=H tid=50 cpu=1 name=acquired_A ns=848975644 base=19 eff=19 value=0
+[    0.881104] P63 event case=chain_release lock_id=3 role=L1 tid=49 cpu=1 name=after_A_unlock ns=849148299 base=79 eff=79 value=0
+[    0.881639] P63 end case=chain_release violations=0 in_lock=0
+[    0.881810] P63 begin case=chain_cancel lock_id=3
+[    0.885607] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=held_B ns=858188815 base=89 eff=89 value=0
+[    0.885905] P63 event case=chain_cancel lock_id=3 role=L1 tid=52 cpu=1 name=held_A ns=858899727 base=79 eff=79 value=0
+[    0.886651] P63 event case=chain_cancel lock_id=4 role=L1 tid=52 cpu=1 name=attempt_B ns=858902783 base=79 eff=79 value=51
+[    0.887086] P63 event case=chain_cancel lock_id=4 role=L1 tid=52 cpu=1 name=blocked_B ns=859531178 base=79 eff=79 value=2
+[    0.887463] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=first_donation ns=859533282 base=89 eff=79 value=52
+[    0.887693] P63 event case=chain_cancel lock_id=3 role=H tid=53 cpu=1 name=attempt_A ns=860054075 base=19 eff=19 value=52
+[    0.887906] P63 event case=chain_cancel lock_id=3 role=H tid=53 cpu=1 name=blocked_A ns=860150107 base=19 eff=19 value=1
+[    0.888414] P63 event case=chain_cancel lock_id=4 role=L1 tid=52 cpu=1 name=chain_wait_B ns=860153353 base=79 eff=19 value=2
+[    0.888795] P63 event case=chain_cancel lock_id=3 role=L1 tid=52 cpu=1 name=full_chain ns=860154174 base=79 eff=19 value=53
+[    0.889113] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=full_chain ns=860154966 base=89 eff=19 value=52
+[    0.889457] P63 event case=chain_cancel lock_id=3 role=H tid=53 cpu=1 name=signal ns=860166558 base=19 eff=19 value=10
+[    0.889675] P63 event case=chain_cancel lock_id=3 role=H tid=53 cpu=1 name=interrupted ns=860316590 base=19 eff=19 value=-4
+[    0.889893] P63 event case=chain_cancel lock_id=4 role=L1 tid=52 cpu=1 name=still_waiting_B ns=860458127 base=79 eff=79 value=2
+[    0.890239] P63 event case=chain_cancel lock_id=3 role=L1 tid=52 cpu=1 name=after_cancel ns=860462776 base=79 eff=79 value=53
+[    0.890470] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=after_cancel ns=860466483 base=89 eff=79 value=52
+[    0.890726] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=before_B_unlock ns=860563196 base=89 eff=79 value=0
+[    0.890973] P63 event case=chain_cancel lock_id=4 role=L1 tid=52 cpu=1 name=acquired_B ns=860598713 base=79 eff=79 value=0
+[    0.891586] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=after_B_unlock ns=860655801 base=89 eff=89 value=0
+[    0.891858] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=post_B_release ns=860672902 base=89 eff=89 value=52
+[    0.892347] P63 event case=chain_cancel lock_id=3 role=L1 tid=52 cpu=1 name=post_B_release ns=860678333 base=79 eff=79 value=0
+[    0.892785] P63 event case=chain_cancel lock_id=4 role=L1 tid=52 cpu=1 name=after_B_unlock ns=860755459 base=79 eff=79 value=0
+[    0.893149] P63 event case=chain_cancel lock_id=3 role=L1 tid=52 cpu=1 name=before_A_unlock ns=860756491 base=79 eff=79 value=0
+[    0.893739] P63 event case=chain_cancel lock_id=3 role=L1 tid=52 cpu=1 name=after_A_unlock ns=860759316 base=79 eff=79 value=0
+[    0.894035] P63 end case=chain_cancel violations=0 in_lock=0
