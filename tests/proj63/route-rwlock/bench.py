@@ -75,7 +75,7 @@ def run(a):
         write(d/'boot.json',dict(id=uid,arm=arm,command=q,exit=rc,kernel=sha(k),initrd=sha(i),serial=sha(raw),qemu=v))
         print(stem,rc,flush=True);need(rc==0 and 'ok=1 rc=0 state=disabled' in raw.read_text(),'guest failed '+stem)
 def replay(a):
-    m=manifest(a.out);pstats=mod(a.out/'inputs/source/stats.py','frozen_stats');data=[];used=set()
+    m=manifest(a.out);pstats=mod(a.out/'inputs/source/stats.py','frozen_stats');data=[];used=set();flagged=set()
     need({d.name for d in a.out.iterdir() if d.is_dir() and re.match(r'^\d',d.name)}=={r['stem'] for r in m['plan']},'boot directory set')
     for r in m['plan']:
         arm=r['arm'];uid,api,cmd=expected(m,r);d=a.out/r['stem'];meta=json.loads((d/'boot.json').read_text());raw=(d/'serial.txt').read_bytes() if (d/'serial.txt').is_file() else gzip.decompress((d/'serial.txt.gz').read_bytes());h=hashlib.sha256(raw).hexdigest();t=raw.decode();q=meta['command']
@@ -88,7 +88,10 @@ def replay(a):
         need(transitions==['enabled','disabled (unregistered from user space)'],'SCX must stay online through every work window, then detach voluntarily')
         need(t.index('P63RL_ATTACH ')<t.index('P63RL_AFTER ')<t.index('disabled (unregistered from user space)'),'SCX lifetime and timed workload order')
         totals=re.findall(r'^THREAD_RWLOCK_PI_TOTAL (.+)$',t,re.M);need(len(totals)==1 and not re.search(r'^THREAD_RWLOCK_PI ns=',t,re.M),'summary-only adapter attached')
-        counters=dict(re.findall(r'(\w+)=([0-9]+)',totals[0]));need(counters.get('lost')=='0' and counters.get('failed')=='0','adapter telemetry loss/failure')
+        counters=dict(re.findall(r'(\w+)=([0-9]+)',totals[0]));need('lost' in counters and 'failed' in counters,'adapter telemetry counters absent')
+        if int(counters['lost']) or int(counters['failed']):
+            flagged.add(r['block'])
+            need(a.telemetry!='strict','adapter telemetry loss/failure '+r['stem'])
         need(set(counters)=={'waits','spin','donated','restored','replaced','slices','lost','failed'},'adapter tally schema')
         need(arm!='native' or all(int(v)==0 for v in counters.values()),'native primitive unexpectedly enters typed observer')
         payload=pstats.decode(t,m,r)
@@ -114,11 +117,13 @@ def replay(a):
             for key,v in dict(jain_writer_admissions=sum(counts)**2/(3*sum(n*n for n in counts)) if any(counts) else None,zero_service_writers=counts.count(0),min_writer_completions=min(comps),max_writer_gap_ns=max(x['max_no_completion_gap_ns'] for x in w),writers_waiting_at_cut=sum(x['waiting_at_cut'] for x in w)).items():
                 payload['metrics'].append(dict(case=case,scope='all_writers',metric=key,value=v))
         data.append((r,payload))
-    target=a.dest or a.out/'parsed';target.mkdir(parents=True,exist_ok=True);pstats.summarize(target,data,m);print('decoded',len(data),'cold boots')
+    if a.telemetry=='clean-blocks':data=[v for v in data if v[0]['block'] not in flagged]
+    target=a.dest or a.out/'parsed';target.mkdir(parents=True,exist_ok=True);pstats.summarize(target,data,m)
+    print('decoded',len(used),'cold boots;',len(data),'included by',a.telemetry,'; blocks with any adapter count fault',sorted(flagged))
 if __name__=='__main__':
     p=argparse.ArgumentParser();subs=p.add_subparsers(dest='action',required=True);f=subs.add_parser('freeze')
     for k in ('kernels','initrd','tool','qemu-lab'):f.add_argument('--'+k,type=Path,required=True)
     f.add_argument('--blocks',type=int,choices=[1,6],required=True)
-    r=subs.add_parser('replay');r.add_argument('--dest',type=Path)
+    r=subs.add_parser('replay');r.add_argument('--dest',type=Path);r.add_argument('--telemetry',choices=['strict','retain','clean-blocks'],default='strict')
     for s in (f,r,subs.add_parser('run')):s.add_argument('--out',type=Path,required=True)
     a=p.parse_args();globals()[a.action](a)

@@ -10,7 +10,15 @@ replay)
  out=${2:-$(mktemp -d -t proj63-rwlock-replay-XXXXXXXX)}
  for name in pilot formal; do
   python3 "$here/archive.py" restore "$out/$name" "$ev" "$name"
-  python3 "$here/bench.py" replay --out "$out/$name"
+  if [[ "$name" = pilot ]]; then
+   python3 "$here/bench.py" replay --out "$out/$name"
+  else
+   if python3 "$here/bench.py" replay --out "$out/$name" >"$out/expected-rejection.txt" 2>&1; then echo "expected telemetry rejection missing" >&2; exit 1; fi
+   grep -q 'adapter telemetry loss/failure 06-1-on' "$out/expected-rejection.txt"
+   python3 "$here/bench.py" replay --out "$out/$name" --telemetry retain
+   python3 "$here/bench.py" replay --out "$out/$name" --telemetry clean-blocks --dest "$out/clean-pairs"
+   cmp "$out/clean-pairs/contrasts.csv" "$ev/report/clean-contrasts.csv"
+  fi
  done
  for n in by-arm.csv contrasts.csv paired-blocks.csv metrics.csv; do cmp "$out/formal/parsed/$n" "$ev/report/$n"; done
  python3 "$here/archive.py" restore "$out/ablation" "$ev" ablation
