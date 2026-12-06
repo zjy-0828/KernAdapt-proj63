@@ -1,0 +1,1 @@
+R1 compiled both arms. Static review before boot found nullable owner passed to task_pid_nr(); Linux 6.18 include/linux/pid.h unconditionally returns tsk->pid. R1 was superseded before any guest run. No serial failure exists for R1.

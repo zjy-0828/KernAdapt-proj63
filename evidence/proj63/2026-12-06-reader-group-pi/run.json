@@ -1,0 +1,27 @@
+{
+  "images": {
+    "off": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.reader-group.R2/build-off/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.reader-group.R2/build-off/initramfs.cpio",
+      "kernel_sha256": "8842cc87eafc75537df25127f1bbe5df4cf2f0d763a0872d22dccd96834bdc1e",
+      "initrd_sha256": "7f396454bb7a6ec25efd0be02ad425b51e7f127d64f82c0298af51e790a665c6",
+      "config_sha256": "1eba257d41dcad6ae2615d000af7c6ff3c6f5826da9570618fbc4e2e9648fd82",
+      "source_id": "ee0ec2df6645602385dd45a6c07dbc9104dcdbe9fe7eb82ddb3177b2b9103b01"
+    },
+    "on": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.reader-group.R2/build-on/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.reader-group.R2/build-on/initramfs.cpio",
+      "kernel_sha256": "96ede2e21546d4aabd15cad4a91e412ae65352c324819c1299739b8526824406",
+      "initrd_sha256": "7f396454bb7a6ec25efd0be02ad425b51e7f127d64f82c0298af51e790a665c6",
+      "config_sha256": "633ae03a211821830fdfa6a0b979a423ae858f955ce556859d056f3efe22f5ef",
+      "source_id": "ee0ec2df6645602385dd45a6c07dbc9104dcdbe9fe7eb82ddb3177b2b9103b01"
+    }
+  },
+  "pairs": 10,
+  "append": "console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr proj63.readers=1",
+  "smp": "2,sockets=1,cores=2,threads=1",
+  "accel": "tcg",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "watchdog_seconds": 60,
+  "started_utc": "2026-12-06T12:38:50.224703+00:00"
+}

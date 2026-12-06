@@ -1,0 +1,168 @@
+--- a/kernel/Kconfig.locks
++++ b/kernel/Kconfig.locks
+@@ -277,3 +277,5 @@
+ 	default n
+ 	help
+ 	  Run only upon receiving proj63.rwsem=1 in a disposable guest.
++
++source "kernel/locking/Kconfig.proj63_readers"
+--- /dev/null
++++ b/kernel/locking/proj63_reader_group.h
+@@ -0,0 +1,146 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/* Private, bounded process-context experiment. All users of an instance must
++ * use this API. One outstanding acquisition per task, release by that task.
++ * Initialize before publication, destroy only after all calls have returned.
++ */
++#ifndef PROJ63_READER_GROUP_H
++#define PROJ63_READER_GROUP_H
++
++#include <linux/errno.h>
++#include <linux/mutex.h>
++#include <linux/rwsem.h>
++#include <linux/sched.h>
++
++#define PROJ63_READER_SLOTS 3
++
++struct proj63_reader_slot {
++	struct mutex guard;
++	struct task_struct *reader;
++};
++
++struct proj63_reader_group {
++	struct mutex admission;
++	struct rw_semaphore sem;
++	struct proj63_reader_slot slot[PROJ63_READER_SLOTS];
++	struct task_struct *writer;
++};
++
++static inline void proj63_group_init(struct proj63_reader_group *g)
++{
++	int i;
++
++	mutex_init(&g->admission);
++	init_rwsem(&g->sem);
++	g->writer = NULL;
++	for (i = 0; i < PROJ63_READER_SLOTS; i++) {
++		mutex_init(&g->slot[i].guard);
++		g->slot[i].reader = NULL;
++	}
++}
++
++/* Compare addresses only. Owners keep their task alive throughout the call
++ * and its matching release. A given task never has two outstanding slots.
++ */
++static inline int proj63_my_slot(struct proj63_reader_group *g)
++{
++	int i;
++
++	for (i = 0; i < PROJ63_READER_SLOTS; i++)
++		if (READ_ONCE(g->slot[i].reader) == current)
++			return i;
++	return -1;
++}
++
++static inline bool proj63_already_holds(struct proj63_reader_group *g)
++{
++	return READ_ONCE(g->writer) == current || proj63_my_slot(g) >= 0;
++}
++
++static inline int proj63_group_read(struct proj63_reader_group *g)
++{
++	int i;
++
++	if (proj63_already_holds(g))
++		return -EDEADLK;
++	mutex_lock(&g->admission);
++	for (i = 0; i < PROJ63_READER_SLOTS; i++) {
++		struct proj63_reader_slot *s = &g->slot[i];
++
++		if (smp_load_acquire(&s->reader))
++			continue;
++		mutex_lock(&s->guard);
++		down_read(&g->sem);
++		WRITE_ONCE(s->reader, current);
++		mutex_unlock(&g->admission);
++		return 0;
++	}
++	mutex_unlock(&g->admission);
++	return -ENOSPC;
++}
++
++static inline int proj63_group_end_read(struct proj63_reader_group *g)
++{
++	int i = proj63_my_slot(g);
++
++	if (i < 0)
++		return -EPERM;
++	up_read(&g->sem);
++	mutex_unlock(&g->slot[i].guard);
++	/* No subsequent owner can reuse this slot before our final store. */
++	smp_store_release(&g->slot[i].reader, NULL);
++	return 0;
++}
++
++static inline int proj63_take_mutex(struct mutex *m, bool killable)
++{
++	if (killable)
++		return mutex_lock_killable(m);
++	mutex_lock(m);
++	return 0;
++}
++
++static inline int proj63_group_write(struct proj63_reader_group *g, bool killable)
++{
++	int i, ret;
++
++	if (proj63_already_holds(g))
++		return -EDEADLK;
++	ret = proj63_take_mutex(&g->admission, killable);
++	if (ret)
++		return ret;
++	if (IS_ENABLED(CONFIG_PROJ63_READER_GROUP_PI)) {
++		/* Admission remains closed. A drained slot cannot be refilled.
++		 * Never hold two guards, including during signal unwinding.
++		 */
++		for (i = 0; i < PROJ63_READER_SLOTS; i++) {
++			ret = proj63_take_mutex(&g->slot[i].guard, killable);
++			if (ret)
++				goto reopen;
++			mutex_unlock(&g->slot[i].guard);
++		}
++	}
++	if (killable) {
++		ret = down_write_killable(&g->sem);
++		if (ret)
++			goto reopen;
++	} else {
++		down_write(&g->sem);
++	}
++	WRITE_ONCE(g->writer, current);
++	return 0;
++reopen:
++	mutex_unlock(&g->admission);
++	return ret;
++}
++
++static inline int proj63_group_end_write(struct proj63_reader_group *g)
++{
++	if (READ_ONCE(g->writer) != current)
++		return -EPERM;
++	up_write(&g->sem);
++	WRITE_ONCE(g->writer, NULL);
++	mutex_unlock(&g->admission);
++	return 0;
++}
++
++#endif
+--- /dev/null
++++ b/kernel/locking/Kconfig.proj63_readers
+@@ -0,0 +1,8 @@
++config PROJ63_READER_GROUP_PI
++	bool "Sequential PI for a bounded private rwsem reader group"
++	depends on PROJ63_MUTEX_PI && PROJ63_RWSEM_PI
++	default n
++	help
++	  Before acquiring a write lock, drain reader-owned ordinary mutexes
++	  in fixed slot order while blocking new admissions. Only private
++	  reader-group users participate. This does not change rwsem APIs.
