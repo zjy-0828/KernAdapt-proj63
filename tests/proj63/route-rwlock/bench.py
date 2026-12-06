@@ -83,6 +83,9 @@ def replay(a):
         need(q[:3]==['taskset','-c',m['mask']] and q[-1]==cmd and q[q.index('-smp')+1]=='6,sockets=1,cores=6,threads=1' and q[q.index('-m')+1]=='1536M' and q[q.index('-accel')+1]=='tcg','QEMU command')
         for mark in (f'P63RL_ATTACH id={uid} arm={arm} state=enabled ops=lockcoop',f'P63RL_FEATURES api={api} rwlock_pi={int(arm=="on")} rwsem_pi=1 reader_pi=0',f'P63RL_AFTER id={uid} state=enabled ops=lockcoop',f'P63RL_EXIT id={uid} ok=1 rc=0 state=disabled','reboot: Power down'):need(t.count(mark)==1,'marker '+mark)
         need(not re.search(r'Kernel panic|BUG:|Oops:|WARNING:.*at |soft lockup|detected stalls',t,re.I),'kernel error')
+        need(t.count('LOCKCOOP_READY attached=1')==1,'userspace loader attach handshake')
+        totals=re.findall(r'^THREAD_RWLOCK_PI_TOTAL (.+)$',t,re.M);need(len(totals)==1 and not re.search(r'^THREAD_RWLOCK_PI ns=',t,re.M),'summary-only adapter attached')
+        counters=dict(re.findall(r'(\w+)=([0-9]+)',totals[0]));need(counters.get('lost')=='0' and counters.get('failed')=='0','adapter telemetry loss/failure')
         payload=pstats.decode(t,m,r)
         need(all(x['effective_prio']==(89,84)[x['reader']] for x in payload['latency_readers']),'unexpected reader priority in writer-only PI design')
         readers={(x['index'],x['reader']):x for x in payload['latency_readers']}

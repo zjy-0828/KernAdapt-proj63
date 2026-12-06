@@ -9,13 +9,13 @@ echo -1 > "$rt"
 id= arm=
 for arg in $($b cat /proc/cmdline); do case "$arg" in proj63.boot_id=*) id=${arg#*=};; proj63.rwlock_arm=*) arm=${arg#*=};; esac; done
 case "$arm" in native) api=direct;; off|on) api=typed;; *) exit 2;; esac
-/bin/scx_lockcoop --sync-path-profile futex --boost-profile short --stats-only --thread-rwlock-pi >/tmp/loader.out 2>/tmp/loader.err &
+LOCKCOOP_REPORT_READY=1 /bin/scx_lockcoop --sync-path-profile futex --boost-profile short --stats-only --thread-rwlock-pi >/tmp/loader.out 2>/tmp/loader.err &
 pid=$!
-for i in $($b seq 1 400); do test "$($b cat /sys/kernel/sched_ext/state)" != enabled || break; kill -0 "$pid" 2>/dev/null || break; $b sleep 0.03; done
+for i in $($b seq 1 400); do $b grep -q '^LOCKCOOP_READY attached=1$' /tmp/loader.out && break; kill -0 "$pid" 2>/dev/null || break; $b sleep 0.03; done
 state=$($b cat /sys/kernel/sched_ext/state)
 echo "P63RL_ATTACH id=$id arm=$arm state=$state ops=$($b cat /sys/kernel/sched_ext/root/ops 2>/dev/null || :)"
 ok=0
-if test "$state" = enabled; then
+if test "$state" = enabled && $b grep -q '^LOCKCOOP_READY attached=1$' /tmp/loader.out; then
  $b taskset -p 1 $$ >/dev/null
  echo "P63AP_BOOT id=$id release=$($b uname -r) online=$($b cat /sys/devices/system/cpu/online) clock=$($b cat "$clock") rt=$($b cat "$rt") period=$($b cat /proc/sys/kernel/sched_rt_period_us)"
  echo 1 >/sys/module/proj63_rwlock_${api}_perf/parameters/run
