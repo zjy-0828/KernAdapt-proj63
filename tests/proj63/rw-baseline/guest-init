@@ -1,0 +1,6 @@
+#!/bin/busybox sh
+set -eu
+/bin/busybox mount -t sysfs sysfs /sys
+echo "P63_RW_GUEST release=$(/bin/busybox uname -r) online=$(/bin/busybox cat /sys/devices/system/cpu/online)"
+# locktorture's bounded kernel shutdown thread prints final counters, then powers off.
+exec /bin/busybox sleep 600

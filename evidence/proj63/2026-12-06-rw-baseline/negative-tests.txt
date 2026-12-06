@@ -1,0 +1,5 @@
+REJECTED incorrect arm: expected one rwsem_lock start
+REJECTED wrong worker count: incorrect start workload parameters
+REJECTED missing kernel success: upstream did not report success
+REJECTED one reader made no progress: Reads: failure or incomplete progress by two workers
+REJECTED nonzero upstream write error: Writes: failure or incomplete progress by two workers

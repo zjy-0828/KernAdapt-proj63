@@ -1,0 +1,21 @@
+{
+  "pairs": 3,
+  "parameters": {
+    "nreaders_stress": 2,
+    "nwriters_stress": 2,
+    "shutdown_secs": 5,
+    "stat_interval": 0,
+    "stutter": 0,
+    "rt_boost": 0,
+    "shuffle_interval": 0,
+    "long_hold": 0,
+    "verbose": 0
+  },
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "kernel_sha256": "d3e3b0da6d11237795a66c95584cc0f768896fc7f24a6b56ea187bf71128f234",
+  "initrd_sha256": "051220447703a3b511a8351c066d4944fb270fb704b31eaff50af07b7ae23142",
+  "config_sha256": "8b957e058d57c2d314a9d295f8b10a5cad6dccfc15c409849ba63e6b67309695",
+  "kernel_release": "6.18",
+  "watchdog_seconds": 40,
+  "started_utc": "2026-12-06T11:40:44.302079+00:00"
+}
