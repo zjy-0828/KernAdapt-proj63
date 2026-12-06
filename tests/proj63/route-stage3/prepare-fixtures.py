@@ -50,7 +50,8 @@ s=s.replace('struct sched_obs o[ACTORS],x={};','struct sched_obs o[ACTORS],x={};
 s=s.replace('if(selected) {\n\t\tfor(i=0;i<2;i++) {','if(selected) {\n    g0=(unsigned long)&sem.reader_pi[0].guard; g1=(unsigned long)&sem.reader_pi[1].guard;\n\t\tfor(i=0;i<2;i++) {')
 s=s.replace('phase=%s addr=%lx read=%d','phase=%s addr=%lx ts_ns=%llu g0=%lx g1=%lx read=%d').replace('scenario,phase,(unsigned long)&sem,atomic_read(', 'scenario,phase,(unsigned long)&sem,ktime_get_ns(),g0,g1,atomic_read(')
 (dest/'proj63_rwsem_readers.c').write_text(s);ops.append('proj63_rwsem_readers.o')
-shutil.copyfile(r/'tests/proj63/auto-reader-perf-vm/fixture.c',dest/'proj63_reader_perf.c');ops.append('proj63_reader_perf.o')
+from bounded_workers import bounded_setup
+(dest/'proj63_reader_perf.c').write_text(bounded_setup((r/'tests/proj63/auto-reader-perf-vm/fixture.c').read_bytes()));ops.append('proj63_reader_perf.o')
 shutil.copyfile(r/'tests/proj63/route-stage3/cancel.c',dest/'proj63_rwsem_cancel.c');ops.append('proj63_rwsem_cancel.o')
 mf=dest/'Makefile'
 rows=mf.read_text().splitlines()

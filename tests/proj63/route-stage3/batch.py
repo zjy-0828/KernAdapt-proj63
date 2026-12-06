@@ -49,7 +49,7 @@ def freeze(a):
  for p in inputs:shutil.copyfile(p,inp/p.name)
  bp=repo/'src/lockcoop/src/sched_ext'
  for p in sorted([*bp.glob('scx_lockcoop*.c'),*(bp/'include/scx').glob('lockcoop_*pi*.h')]):shutil.copyfile(p,inp/p.name)
- for p in (here/'guest-init',here/'boot.py',here.parent/'auto-reader-perf-vm/stats.py'):shutil.copyfile(p,inp/p.name)
+ for p in (here/'guest-init',here/'boot.py',here/'bounded_workers.py',here/'prepare-fixtures.py',here.parent/'auto-reader-perf-vm/stats.py'):shutil.copyfile(p,inp/p.name)
  m=dict(version=1,suite=a.suite,run_id=a.id,plan=plan(a.suite),blocks=6 if a.suite=='latency' else 3,images=images,
   initrd_sha256=sha(init),scheduler_sha256=sha(tool),source_inputs={p.name:sha(p) for p in inp.iterdir()},
   qemu_tools=str(a.qemu_tools.resolve()),qemu_lab=str(a.qemu_lab.resolve()),mask='12,14,16,18,20,22',
@@ -66,11 +66,15 @@ def manifest(out):
  cp=members(out/'inputs/initrd');check(cp.get('bin/scx_lockcoop')==m['scheduler_sha256'] and cp.get('init')==m['source_inputs']['guest-init'],'actual embedded scheduler and PID1')
  return m
 def run(a):
- out=a.out.resolve();m=manifest(out)
+ out=a.out.resolve();m=manifest(out);failures=[]
  for r in m['plan']:
   boot=out/r['stem'];check(not boot.exists(),'boot output exists '+r['stem'])
   q=[sys.executable,str(here/'boot.py'),'--qemu-tools',m['qemu_tools'],'--qemu-lab',m['qemu_lab'],'--mask',m['mask'],'--kernel',str(out/'inputs'/r['arm']/'bzImage'),'--initrd',str(out/'inputs/initrd'),'--mode',r['mode'],'--suite',m['suite'],'--id',m['run_id']+'-'+r['stem'],'--out',str(boot)]
-  subprocess.run(q,check=True); meta=json.loads((boot/'boot.json').read_text()); check(meta['exit']==0 and 'ok=1 rc=0 state=disabled' in (boot/'serial.txt').read_text(),'boot did not complete '+r['stem'])
+  res=subprocess.run(q);meta=json.loads((boot/'boot.json').read_text()) if (boot/'boot.json').exists() else {};txt=(boot/'serial.txt').read_text(errors='replace') if (boot/'serial.txt').exists() else ''
+  uid=m['run_id']+'-'+r['stem']
+  ok=res.returncode==0 and meta.get('exit')==0 and f'STAGE3_AFTER id={uid} state=enabled ops=lockcoop' in txt and f'STAGE3_EXIT id={uid} ok=1 rc=0 state=disabled' in txt and 'disabled (runnable task stall)' not in txt
+  if not ok:failures.append(r['stem']);print('INVALID',r['stem'],flush=True)
+ check(not failures,'failed planned boots '+','.join(failures))
 def replay(a):
  out=a.out.resolve();m=manifest(out);data=[];used=set()
  perf=load_module(here.parent/'auto-reader-perf-vm/stats.py','perf')
@@ -82,7 +86,11 @@ def replay(a):
   check(j['kernel_sha']==m['images'][r['arm']]['kernel'] and j['initrd_sha']==m['initrd_sha256'],'boot input')
   t=raw.read_text(errors='strict')
   for mark in [f"STAGE3_ATTACH id={uid} mode={r['mode']} suite={m['suite']} state=enabled ops=lockcoop",f"STAGE3_AFTER id={uid} state=enabled ops=lockcoop",f"STAGE3_EXIT id={uid} ok=1 rc=0 state=disabled",'STAGE3_POWEROFF','reboot: Power down']:check(t.count(mark)==1,mark)
-  check(not re.search(r'Kernel panic|BUG:|Oops:|WARNING:.*at |soft lockup|detected stalls',t,re.I),'guest fault')
+  check(not re.search(r'Kernel panic|BUG:|Oops:|WARNING:.*at |soft lockup|detected stalls|disabled \(runnable task stall\)',t,re.I),'guest fault')
+  trace_on='sched_ext: BPF scheduler "lockcoop" enabled'
+  trace_off='sched_ext: BPF scheduler "lockcoop" disabled'
+  before=f"STAGE3_ATTACH id={uid}";after=f"STAGE3_AFTER id={uid}"
+  check(t.count(trace_on)==1 and t.count(trace_off)==1 and t.index(trace_on)<t.index(before)<t.index(after)<t.index(trace_off) and trace_off+' (unregistered from user space)' in t and t.count('EXIT: unregistered from user space')==1,'single uninterrupted scheduler lifetime')
   if m['suite']=='latency':
    check('RWSEM_PI ns=' not in t and t.count('RWSEM_PI_TOTAL ')==1,'runtime on, ring recording off')
    data.append((r,perf.decode(t,m,r)))
