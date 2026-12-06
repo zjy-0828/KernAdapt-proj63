@@ -1,0 +1,208 @@
+[    0.000000] Linux version 6.18.0 (proj63@route-probe) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.051473] Kernel command line: console=ttyS0,115200 loglevel=6 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet db.arm=plain db.id=pilot04-01-01-plain
+[    0.052270] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.054761] random: crng init done
+[    0.015951] calibrate_delay_direct() dropping min bogoMips estimate 1 = 3745748
+[    0.015951] calibrate_delay_direct() dropping min bogoMips estimate 4 = 4996922
+[    0.015951] calibrate_delay_direct() dropping max bogoMips estimate 2 = 3542447
+[    0.015951] calibrate_delay_direct() dropping max bogoMips estimate 0 = 3501720
+P63DB_BOOT id=pilot04-01-01-plain arm=plain cpus=0-3 clock=hpet kernel=6.18.0
+/usr/sbin/mariadbd  Ver 10.6.7-MariaDB-2ubuntu1 for debian-linux-gnu on x86_64 (Ubuntu 22.04)
+sysbench 1.0.20
+P63DB_SCHED arm=plain state=disabled opts=
+2026-12-06 16:33:07 0 [Note] mariadbd (server 10.6.7-MariaDB-2ubuntu1) starting as process 74 ...
+[    2.926164] hrtimer: interrupt took 10010070 ns
+P63DB_COUNTS phase=initial rows=2000	2000	2000	2000 dbpid=74
+P63DB_WARM_BEGIN
+    transactions:                        32     (16.01 per sec.)
+    ignored errors:                      0      (0.00 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+    total number of events:              32
+P63DB_WARM_END
+P63DB_CHECKSUM_BEGIN
+sbtest.sbtest1	835945575
+sbtest.sbtest2	502595463
+sbtest.sbtest3	2223615912
+sbtest.sbtest4	2897332151
+P63DB_CHECKSUM_END
+P63DB_ABI_BEGIN
+/lib/x86_64-linux-gnu/libc.so.6
+/lib64/ld-linux-x86-64.so.2
+10.6.7-MariaDB-2ubuntu1	1	50331648
+P63DB_ABI_END
+P63DB_MARK name=begin uptime=6.49
+[    8.179126] clocksource: timekeeping watchdog on CPU3: Marking clocksource 'tsc' as unstable because the skew is too large:
+[    8.180757] clocksource:                       'hpet' wd_nsec: 504041550 wd_now: 3083a745 wd_last: 2d828c0a mask: ffffffff
+[    8.181727] clocksource:                       'tsc' cs_nsec: 520783963 cs_now: 50904cc8b cs_last: 4bb903052 mask: ffffffffffffffff
+[    8.183700] clocksource:                       Clocksource 'tsc' skewed 16742413 ns (16 ms) over watchdog 'hpet' interval of 504041550 ns (504 ms)
+[    8.184494] clocksource:                       'hpet' (not 'tsc') is current clocksource.
+[    8.185606] TSC found unstable after boot, most likely due to broken BIOS. Use 'tsc=unstable'.
+P63DB_MARK name=end uptime=13.06
+P63DB_RAW_BEGIN
+sysbench 1.0.20 (using system LuaJIT 2.1.0-beta3)
+
+Running the test with following options:
+Number of threads: 8
+Report intermediate results every 1 second(s)
+Initializing random number generator from seed (63063).
+
+
+Initializing worker threads...
+
+Threads started!
+
+[ 1s ] thds: 8 tps: 63.44 qps: 1331.35 (r/w/o: 942.17/254.72/134.46) lat (ms,99%): 282.25 err/s: 0.00 reconn/s: 0.00
+[ 2s ] thds: 8 tps: 54.77 qps: 1108.80 (r/w/o: 781.23/218.04/109.54) lat (ms,99%): 235.74 err/s: 0.00 reconn/s: 0.00
+[ 3s ] thds: 8 tps: 77.18 qps: 1576.05 (r/w/o: 1107.91/313.79/154.36) lat (ms,99%): 244.38 err/s: 0.00 reconn/s: 0.00
+[ 4s ] thds: 8 tps: 97.79 qps: 1933.27 (r/w/o: 1346.54/391.15/195.58) lat (ms,99%): 170.48 err/s: 0.00 reconn/s: 0.00
+[ 5s ] thds: 8 tps: 113.83 qps: 2323.75 (r/w/o: 1638.72/456.34/228.68) lat (ms,99%): 155.80 err/s: 1.03 reconn/s: 0.00
+[ 6s ] thds: 8 tps: 96.12 qps: 1866.24 (r/w/o: 1294.55/379.46/192.23) lat (ms,99%): 130.13 err/s: 0.00 reconn/s: 0.00
+P63CLIENT id=0 commits=63
+P63CLIENT id=3 commits=65
+P63CLIENT id=1 commits=66
+P63CLIENT id=7 commits=61
+P63CLIENT id=4 commits=63
+P63CLIENT id=5 commits=71
+P63CLIENT id=2 commits=61
+P63CLIENT id=6 commits=61
+Latency histogram (values are in milliseconds)
+       value  ------------- distribution ------------- count
+      30.815 |**********                               3
+      31.945 |***                                      1
+      33.116 |***                                      1
+      33.718 |***                                      1
+      36.894 |***                                      1
+      38.247 |***                                      1
+      38.942 |***                                      1
+      39.650 |*******                                  2
+      40.370 |**********                               3
+      41.104 |**********                               3
+      41.851 |***                                      1
+      42.611 |*************                            4
+      43.385 |*************                            4
+      44.173 |*****************                        5
+      44.976 |*******                                  2
+      45.793 |*******                                  2
+      46.625 |*************                            4
+      47.472 |********************                     6
+      48.335 |***                                      1
+      49.213 |***********************                  7
+      50.107 |***************************              8
+      51.018 |*******                                  2
+      51.945 |*********************************        10
+      52.889 |***********************                  7
+      53.850 |***********************                  7
+      54.828 |*****************                        5
+      55.824 |*****************                        5
+      56.839 |******************************           9
+      57.871 |********************                     6
+      58.923 |*************                            4
+      59.993 |*********************************        10
+      61.083 |*****************                        5
+      62.193 |***                                      1
+      63.323 |******************************           9
+      64.474 |**********                               3
+      65.645 |***************************              8
+      66.838 |***********************                  7
+      68.053 |*************                            4
+      69.289 |*********************************        10
+      70.548 |*********************************        10
+      71.830 |**************************************** 12
+      73.135 |******************************           9
+      74.464 |******************************           9
+      75.817 |***********************                  7
+      77.194 |***********************                  7
+      78.597 |**************************************** 12
+      80.025 |********************                     6
+      81.479 |******************************           9
+      82.959 |***********************                  7
+      84.467 |*************************************    11
+      86.002 |***************************              8
+      87.564 |***********************                  7
+      89.155 |**************************************** 12
+      90.775 |**************************************** 12
+      92.424 |***********************                  7
+      94.104 |*****************                        5
+      95.814 |***********************                  7
+      97.555 |***************************              8
+      99.327 |***********************                  7
+     101.132 |**********                               3
+     102.969 |******************************           9
+     104.840 |***************************              8
+     106.745 |*************                            4
+     108.685 |***********************                  7
+     110.659 |*****************                        5
+     112.670 |*************                            4
+     114.717 |***************************              8
+     116.802 |**********                               3
+     118.924 |*************                            4
+     121.085 |********************                     6
+     123.285 |**********                               3
+     125.525 |*****************                        5
+     127.805 |***********************                  7
+     130.128 |*************                            4
+     132.492 |***                                      1
+     134.899 |*******                                  2
+     137.350 |*****************                        5
+     139.846 |**********                               3
+     142.387 |*************                            4
+     147.608 |**********                               3
+     150.290 |**********                               3
+     153.021 |*************                            4
+     155.801 |**********                               3
+     158.632 |**********                               3
+     161.514 |*******                                  2
+     164.449 |**********                               3
+     167.437 |**********                               3
+     170.479 |*******                                  2
+     173.577 |*************                            4
+     176.731 |***                                      1
+     179.942 |**********                               3
+     183.211 |*******                                  2
+     186.540 |*****************                        5
+     189.929 |***                                      1
+     193.380 |***                                      1
+     196.894 |*******                                  2
+     200.472 |**********                               3
+     204.114 |*****************                        5
+     207.823 |*****************                        5
+     211.599 |***                                      1
+     219.358 |*******                                  2
+     231.534 |*******                                  2
+     235.740 |*******                                  2
+     244.385 |***                                      1
+     257.950 |***                                      1
+     272.267 |***                                      1
+     282.251 |*******                                  2
+     292.601 |***                                      1
+ 
+SQL statistics:
+    queries performed:
+        read:                            7168
+        write:                           2045
+        other:                           1023
+        total:                           10236
+    transactions:                        511    (83.52 per sec.)
+    queries:                             10236  (1672.99 per sec.)
+    ignored errors:                      1      (0.16 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          6.1125s
+    total number of events:              511
+
+Latency (ms):
+         min:                                   30.61
+         avg:                                   94.83
+         max:                                  293.46
+         99th percentile:                      244.38
+         sum:                                48456.22
+
+Threads fairness:
+    events (avg/stddev):           63.8750/3.22
+    execution time (avg/stddev):   6.0570/0.01
+
+P63DB_RAW_END
+P63DB_COUNTS phase=end rows=2000	2000	2000	2000
+P63DB_DONE id=pilot04-01-01-plain arm=plain active=disabled final=disabled
+[   14.119778] reboot: Power down

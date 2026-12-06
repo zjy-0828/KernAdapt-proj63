@@ -1,0 +1,4 @@
+./tests/proj63/route-db/demo.sh live
+Live MariaDB guest and raw output: /home/zhoujingyi/proj63-vm-stage1/route-stage2.vZHNgL/demo-tmp/proj63-db-demo.C2nMNu/guest
+01-01-both True 12.66
+MariaDB OLTP arm=both commits=1351 TPS=223.60 p99=47.47ms max=84.78ms Jain=0.999944 retries=0; serial=/home/zhoujingyi/proj63-vm-stage1/route-stage2.vZHNgL/demo-tmp/proj63-db-demo.C2nMNu/guest/demo/01-01-both/serial.txt

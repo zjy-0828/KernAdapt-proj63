@@ -1,0 +1,6 @@
+arm,instrument,stable_server,stable_client,window_ns,captured,overrun,server_begins,client_begins,same_task_wait,wait_target_server,target_slice,target_donation,serial_sha256
+plain,tracefs,19,10,2031062620,6,0,2,0,,,,,599826d31087f9457c0688d6123ec3d6db811416986d9e521b7a57e6f5b30e28
+coop,tracefs,20,10,2009940660,340,0,95,74,,,,,bd56017228cce6ce2499e0f932441a5407fb5290c16a0eda47fe5f1cf45c2d57
+pi,tracefs,19,10,2021123560,0,0,0,0,,,,,e3902a801cfba0a74d89dc684fc1fec5212f2d7ffe80fca7d490f7ceebe4d010
+both,tracefs,19,10,2011595520,208,0,62,42,,,,,018aa6de9c17158c7b71c31173be397d912716cab7bf445463e58dfde8eda1b4
+trace,adapter,20,10,2012285480,,,,,0,0,0,0,4b3025853c2cd8348ca49aff859c7c70e368ae365a2efef0c8c868e583c4a230

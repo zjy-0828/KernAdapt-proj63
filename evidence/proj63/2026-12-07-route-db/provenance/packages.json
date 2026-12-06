@@ -1,0 +1,86 @@
+[
+  {
+    "package": "libdaxctl1",
+    "version": "72.1-1",
+    "sha256": "acf0237b4953751a0618c5479ee8220c2bc2b356f7551ee5bc70c7e9946228d9",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/n/ndctl/libdaxctl1_72.1-1_amd64.deb",
+    "file": "libdaxctl1_72.1-1_amd64.deb"
+  },
+  {
+    "package": "libluajit-5.1-2",
+    "version": "2.1.0~beta3+dfsg-6",
+    "sha256": "e0182abff38d0d4fc356e12e295fbace047663d53c52a07c95bdbb31b5a7cafe",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/l/luajit/libluajit-5.1-2_2.1.0~beta3+dfsg-6_amd64.deb",
+    "file": "libluajit-5.1-2_2.1.0~beta3+dfsg-6_amd64.deb"
+  },
+  {
+    "package": "libluajit-5.1-common",
+    "version": "2.1.0~beta3+dfsg-6",
+    "sha256": "4d7bc47245f016183845e5abe14b66dfc72d6dbf6b89151133e82bc7f0701b9e",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/l/luajit/libluajit-5.1-common_2.1.0~beta3+dfsg-6_all.deb",
+    "file": "libluajit-5.1-common_2.1.0~beta3+dfsg-6_all.deb"
+  },
+  {
+    "package": "libmysqlclient21",
+    "version": "8.0.28-0ubuntu4",
+    "sha256": "4890022cdf8f723f226efa5d3f82da76d80de7f21d4596679a9b7bfaf1a97879",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/m/mysql-8.0/libmysqlclient21_8.0.28-0ubuntu4_amd64.deb",
+    "file": "libmysqlclient21_8.0.28-0ubuntu4_amd64.deb"
+  },
+  {
+    "package": "libndctl6",
+    "version": "72.1-1",
+    "sha256": "32c064c1760dff9fcaacae1d1774960e3c86c16384c0da243a2173b75b9d6fce",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/n/ndctl/libndctl6_72.1-1_amd64.deb",
+    "file": "libndctl6_72.1-1_amd64.deb"
+  },
+  {
+    "package": "libpmem1",
+    "version": "1.11.1-3build1",
+    "sha256": "6824ba30ec4bc8a84ab81a3cd3332666db4570031ab276f3e169dead28a98a93",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/p/pmdk/libpmem1_1.11.1-3build1_amd64.deb",
+    "file": "libpmem1_1.11.1-3build1_amd64.deb"
+  },
+  {
+    "package": "libpq5",
+    "version": "14.2-1ubuntu1",
+    "sha256": "542dcee1409c74d03ecdd4ca4a0cfd467e5d2804d9985b58e39d3c5889a409e3",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/p/postgresql-14/libpq5_14.2-1ubuntu1_amd64.deb",
+    "file": "libpq5_14.2-1ubuntu1_amd64.deb"
+  },
+  {
+    "package": "mariadb-client-core-10.6",
+    "version": "1:10.6.7-2ubuntu1",
+    "sha256": "8518b3b45d4db74f2a48682c56e6c6cb86c4761743be6507b3f2b2291a1c836d",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/m/mariadb-10.6/mariadb-client-core-10.6_10.6.7-2ubuntu1_amd64.deb",
+    "file": "mariadb-client-core-10.6_1%3a10.6.7-2ubuntu1_amd64.deb"
+  },
+  {
+    "package": "mariadb-common",
+    "version": "1:10.6.7-2ubuntu1",
+    "sha256": "d6be490c136dad7889c1c730e446aaf1baa11a2aa896b3a44bfa3f622cabf2cb",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/m/mariadb-10.6/mariadb-common_10.6.7-2ubuntu1_all.deb",
+    "file": "mariadb-common_1%3a10.6.7-2ubuntu1_all.deb"
+  },
+  {
+    "package": "mariadb-server-10.6",
+    "version": "1:10.6.7-2ubuntu1",
+    "sha256": "8e1e289827d7429f850c53d2f970e03759bd788bdb081a634115c370f7a5ec7e",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/m/mariadb-10.6/mariadb-server-10.6_10.6.7-2ubuntu1_amd64.deb",
+    "file": "mariadb-server-10.6_1%3a10.6.7-2ubuntu1_amd64.deb"
+  },
+  {
+    "package": "mariadb-server-core-10.6",
+    "version": "1:10.6.7-2ubuntu1",
+    "sha256": "216d806cd90b1581f3956b21f271931d903b91e38ea43bac881abe9ba4703ec1",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/m/mariadb-10.6/mariadb-server-core-10.6_10.6.7-2ubuntu1_amd64.deb",
+    "file": "mariadb-server-core-10.6_1%3a10.6.7-2ubuntu1_amd64.deb"
+  },
+  {
+    "package": "sysbench",
+    "version": "1.0.20+ds-2",
+    "sha256": "0a18e23d679417305ffd7206dcd75bfc933a606cc01a0052de6b311e95de5251",
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/s/sysbench/sysbench_1.0.20+ds-2_amd64.deb",
+    "file": "sysbench_1.0.20+ds-2_amd64.deb"
+  }
+]

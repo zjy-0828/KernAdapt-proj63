@@ -1,0 +1,118 @@
+[    0.000000] Linux version 6.18.0 (proj63@route-probe) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.037635] Kernel command line: console=ttyS0,115200 loglevel=6 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet db.arm=both db.id=diagnostic-01-04-both
+[    0.038324] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.040549] random: crng init done
+[    0.012601] calibrate_delay_direct() dropping min bogoMips estimate 3 = 2480684
+[    0.012601] calibrate_delay_direct() dropping min bogoMips estimate 2 = 2696933
+[    0.012601] calibrate_delay_direct() dropping min bogoMips estimate 4 = 3359961
+[    0.012601] calibrate_delay_direct() dropping max bogoMips estimate 0 = 3484326
+[    0.012601] calibrate_delay_direct() dropping max bogoMips estimate 2 = 3015281
+P63DB_BOOT id=diagnostic-01-04-both arm=both cpus=0-3 clock=hpet kernel=6.18.0
+/usr/sbin/mariadbd  Ver 10.6.7-MariaDB-2ubuntu1 for debian-linux-gnu on x86_64 (Ubuntu 22.04)
+sysbench 1.0.20
+P63DB_SCHED arm=both state=enabled opts=--mutex-pi-trace
+2026-12-06 16:43:24 0 [Note] mariadbd (server 10.6.7-MariaDB-2ubuntu1) starting as process 147 ...
+P63DB_COUNTS phase=initial rows=2000	2000	2000	2000 dbpid=147
+P63DB_WARM_BEGIN
+    transactions:                        32     (24.84 per sec.)
+    ignored errors:                      0      (0.00 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+    total number of events:              32
+P63DB_WARM_END
+P63DB_CHECKSUM_BEGIN
+sbtest.sbtest1	835945575
+sbtest.sbtest2	502595463
+sbtest.sbtest3	2223615912
+sbtest.sbtest4	2897332151
+P63DB_CHECKSUM_END
+P63DB_ABI_BEGIN
+/lib/x86_64-linux-gnu/libc.so.6
+/lib64/ld-linux-x86-64.so.2
+10.6.7-MariaDB-2ubuntu1	1	50331648
+P63DB_ABI_END
+P63DB_MARK name=begin uptime=6.17
+P63APP phase=before group=server tgid=147 tid=147 born=298 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=153 born=320 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=161 born=357 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=162 born=360 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=165 born=374 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=166 born=374 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=169 born=383 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=170 born=383 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=171 born=383 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=173 born=389 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=174 born=395 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=180 born=480 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=199 born=636 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=200 born=636 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=201 born=636 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=202 born=636 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=203 born=636 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=204 born=636 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=147 tid=205 born=636 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=client tgid=187 tid=187 born=617 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=187 tid=190 born=630 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=187 tid=191 born=631 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=187 tid=192 born=631 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=187 tid=193 born=631 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=187 tid=194 born=631 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=187 tid=195 born=631 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=187 tid=196 born=631 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=187 tid=197 born=631 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=187 tid=198 born=631 exe=/usr/bin/sysbench comm=sysbench
+[    7.488303] Oops: int3: 0000 [#1] SMP
+[    7.488761] CPU: 0 UID: 0 PID: 200 Comm: mariadbd Not tainted 6.18.0 #1 PREEMPT 
+[    7.489144] Sched_ext: lockcoop (enabled+all), task: runnable_at=-5ms
+[    7.489204] RIP: 0010:ttwu_do_activate+0x1b1/0x1e0
+[    7.489544] Code: 00 48 0f a3 05 80 78 a9 00 0f 83 06 ff ff ff 65 ff 05 cb 95 d7 00 48 8b 05 ec bf a8 00 48 85 c0 74 0c 48 8b 78 08 4c 89 e6 e8 <ab> 9b ff ff 65 ff 0d ac 95 d7 00 0f 85 da fe ff ff e8 89 c0 f7 ff
+[    7.489702] RSP: 0018:ff1100005fafbc68 EFLAGS: 00000082
+[    7.489881] RAX: ff1100005b66fd10 RBX: ff11000058b256c0 RCX: ff11000000e9d3f0
+[    7.490001] RDX: 0000000000000098 RSI: ff11000000e90000 RDI: ffffffff81cb8620
+[    7.490018] RBP: ff1100005fafbc88 R08: ff11000000e9d408 R09: ff110000d6a14000
+[    7.490033] R10: 0000000000000002 R11: 0000000000000000 R12: ff11000000e90000
+[    7.490126] R13: 0000000000000098 R14: ff1100005fafbcb0 R15: ff11000000e908ec
+[    7.490249] FS:  00007f9c84146640(0000) GS:ff110000d6a14000(0000) knlGS:0000000000000000
+[    7.490272] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    7.490287] CR2: 00000000005b5650 CR3: 000000005f8b5000 CR4: 00000000003516b0
+[    7.490420] Call Trace:
+[    7.492220]  <TASK>
+[    7.492624]  try_to_wake_up+0x262/0x6b0
+[    7.492690]  ? _copy_from_iter+0x78/0x6f0
+[    7.492748]  autoremove_wake_function+0xe/0x30
+[    7.492799]  __wake_up_common+0x72/0x90
+[    7.492809]  __wake_up_sync_key+0x39/0x50
+[    7.492817]  sock_def_readable+0x46/0xc0
+[    7.492852]  unix_stream_sendmsg+0x270/0x4c0
+[    7.492868]  __sys_sendto+0x115/0x190
+[    7.492879]  ? __hrtimer_run_queues+0x157/0x290
+[    7.492924]  ? ktime_get+0x26/0xb0
+[    7.492951]  ? lapic_next_event+0x11/0x20
+[    7.492957]  ? clockevents_program_event+0x7b/0xb0
+[    7.492963]  ? do_sync_core+0x22/0x30
+[    7.493009]  __x64_sys_sendto+0x20/0x30
+[    7.493014]  do_syscall_64+0x40/0x150
+[    7.493043]  entry_SYSCALL_64_after_hwframe+0x4b/0x53
+[    7.493134] RIP: 0033:0x7f9c867bf90e
+[    7.493281] Code: 4c 24 1c e8 24 90 f6 ff 44 8b 54 24 1c 8b 3c 24 45 31 c9 41 89 c4 48 8b 54 24 10 48 8b 74 24 08 45 31 c0 b8 2c 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 32 44 89 e7 48 89 04 24 e8 5e 90 f6 ff 48 8b
+[    7.493288] RSP: 002b:00007f9c84144f90 EFLAGS: 00000246 ORIG_RAX: 000000000000002c
+[    7.493298] RAX: ffffffffffffffda RBX: 00007f9c3c0082b8 RCX: 00007f9c867bf90e
+[    7.493301] RDX: 00000000000000be RSI: 00007f9c3c0084c8 RDI: 0000000000000031
+[    7.493304] RBP: 00007f9c84145050 R08: 0000000000000000 R09: 0000000000000000
+[    7.493306] R10: 0000000000000040 R11: 0000000000000246 R12: 0000000000000000
+[    7.493309] R13: 00000000000000be R14: 00007f9c3c0084c8 R15: 00007f9c84144fd0
+[    7.493389]  </TASK>
+[    7.493536] ---[ end trace 0000000000000000 ]---
+[    7.493579] RIP: 0010:ttwu_do_activate+0x1b1/0x1e0
+[    7.493587] Code: 00 48 0f a3 05 80 78 a9 00 0f 83 06 ff ff ff 65 ff 05 cb 95 d7 00 48 8b 05 ec bf a8 00 48 85 c0 74 0c 48 8b 78 08 4c 89 e6 e8 <ab> 9b ff ff 65 ff 0d ac 95 d7 00 0f 85 da fe ff ff e8 89 c0 f7 ff
+[    7.493591] RSP: 0018:ff1100005fafbc68 EFLAGS: 00000082
+[    7.493597] RAX: ff1100005b66fd10 RBX: ff11000058b256c0 RCX: ff11000000e9d3f0
+[    7.493600] RDX: 0000000000000098 RSI: ff11000000e90000 RDI: ffffffff81cb8620
+[    7.493602] RBP: ff1100005fafbc88 R08: ff11000000e9d408 R09: ff110000d6a14000
+[    7.493605] R10: 0000000000000002 R11: 0000000000000000 R12: ff11000000e90000
+[    7.493607] R13: 0000000000000098 R14: ff1100005fafbcb0 R15: ff11000000e908ec
+[    7.493610] FS:  00007f9c84146640(0000) GS:ff110000d6a14000(0000) knlGS:0000000000000000
+[    7.493614] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[    7.493616] CR2: 00000000005b5650 CR3: 000000005f8b5000 CR4: 00000000003516b0
+[    7.493732] Kernel panic - not syncing: Fatal exception in interrupt
+[   10.448173] Shutting down cpus with NMI
+[   10.448850] Kernel Offset: disabled

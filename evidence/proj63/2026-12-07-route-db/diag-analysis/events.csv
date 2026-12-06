@@ -1,0 +1,13 @@
+arm,stable_role,event,kernel_detail,count
+both,client,begin,flags=SPIN,42
+both,client,end,ret=0,42
+both,server,begin,flags=SPIN,62
+both,server,end,ret=0,62
+coop,client,begin,flags=SPIN,73
+coop,client,begin,flags=WRITE,1
+coop,client,end,ret=0,74
+coop,server,begin,flags=SPIN,95
+coop,server,end,ret=0,95
+plain,server,begin,flags=SPIN,2
+plain,server,end,ret=0,2
+trace,other/client,adapter,kind=10,2

@@ -1,0 +1,11 @@
+MariaDB 10.6.7 × sysbench OLTP read/write | 4 vCPU / QEMU TCG
+6次独立冷启动/臂，8客户端，4张表×2000行，单次6秒；以下为启动中位数。
+Arm             TPS   P50 ms   P95 ms   P99 ms   Max ms      Jain Total commits*
+plain        269.65    28.67    41.10    47.47    61.34  0.997881           9731
+coop         252.73    31.09    39.66    58.42   224.63  0.999696           8964
+pi           262.33    29.19    43.00    49.66    67.36  0.997524           9561
+legacy       253.70    30.82    39.65    49.76   208.77  0.999730           9055
+sensor       232.99    33.72    41.48    46.63    78.91  0.999940           8453
+both         230.10    33.42    42.61    55.86   221.20  0.999824           8334
+* 最末列为该策略六次冷启动成功提交总数。Jain 按各客户端成功事务计算。
+plain 原生，coop 原生+LockCoop，pi 仅普通 mutex PI，legacy PI+旧策略，sensor PI+仅传感，both PI+集成 LockCoop。

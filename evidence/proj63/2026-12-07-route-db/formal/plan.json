@@ -1,0 +1,57 @@
+{
+  "utc": "2026-12-06T16:35:19.358405+00:00",
+  "rows": [
+    [
+      "plain",
+      "coop",
+      "sensor",
+      "pi",
+      "legacy",
+      "both"
+    ],
+    [
+      "coop",
+      "pi",
+      "plain",
+      "both",
+      "sensor",
+      "legacy"
+    ],
+    [
+      "pi",
+      "both",
+      "coop",
+      "legacy",
+      "plain",
+      "sensor"
+    ],
+    [
+      "both",
+      "legacy",
+      "pi",
+      "sensor",
+      "coop",
+      "plain"
+    ],
+    [
+      "legacy",
+      "sensor",
+      "both",
+      "plain",
+      "pi",
+      "coop"
+    ],
+    [
+      "sensor",
+      "plain",
+      "legacy",
+      "coop",
+      "both",
+      "pi"
+    ]
+  ],
+  "cpus": "12,14,16,18",
+  "source": "2a39eba28570585532e06b1e16477f9f9190a2c180c5570d4009affbae19d14d",
+  "initrd": "2a41484d39ac3a1e8a018281bf9bfa1146b776d0d7e8250af9793071467292e6",
+  "host": "Linux-6.18.58.1-microsoft-standard-WSL2-scx-x86_64-with-glibc2.35"
+}

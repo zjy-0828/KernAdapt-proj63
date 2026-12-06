@@ -1,0 +1,165 @@
+[    0.000000] Linux version 6.18.0 (proj63@route-probe) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.022047] Kernel command line: console=ttyS0,115200 loglevel=6 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet db.arm=plain db.id=formal-03-05-plain
+[    0.022653] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.025021] random: crng init done
+P63DB_BOOT id=formal-03-05-plain arm=plain cpus=0-3 clock=hpet kernel=6.18.0
+/usr/sbin/mariadbd  Ver 10.6.7-MariaDB-2ubuntu1 for debian-linux-gnu on x86_64 (Ubuntu 22.04)
+sysbench 1.0.20
+P63DB_SCHED arm=plain state=disabled opts=
+2026-12-06 16:38:24 0 [Note] mariadbd (server 10.6.7-MariaDB-2ubuntu1) starting as process 72 ...
+P63DB_COUNTS phase=initial rows=2000	2000	2000	2000 dbpid=72
+P63DB_WARM_BEGIN
+    transactions:                        32     (48.89 per sec.)
+    ignored errors:                      0      (0.00 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+    total number of events:              32
+P63DB_WARM_END
+P63DB_CHECKSUM_BEGIN
+sbtest.sbtest1	835945575
+sbtest.sbtest2	502595463
+sbtest.sbtest3	2223615912
+sbtest.sbtest4	2897332151
+P63DB_CHECKSUM_END
+P63DB_ABI_BEGIN
+/lib/x86_64-linux-gnu/libc.so.6
+/lib64/ld-linux-x86-64.so.2
+10.6.7-MariaDB-2ubuntu1	1	50331648
+P63DB_ABI_END
+P63DB_MARK name=begin uptime=3.07
+P63DB_MARK name=end uptime=9.35
+P63DB_RAW_BEGIN
+sysbench 1.0.20 (using system LuaJIT 2.1.0-beta3)
+
+Running the test with following options:
+Number of threads: 8
+Report intermediate results every 1 second(s)
+Initializing random number generator from seed (63063).
+
+
+Initializing worker threads...
+
+Threads started!
+
+[ 1s ] thds: 8 tps: 227.25 qps: 4641.49 (r/w/o: 3260.26/918.85/462.38) lat (ms,99%): 50.11 err/s: 0.00 reconn/s: 0.00
+[ 2s ] thds: 8 tps: 268.46 qps: 5340.86 (r/w/o: 3740.22/1063.73/536.91) lat (ms,99%): 47.47 err/s: 0.00 reconn/s: 0.00
+[ 3s ] thds: 8 tps: 277.04 qps: 5543.74 (r/w/o: 3878.51/1111.16/554.07) lat (ms,99%): 44.17 err/s: 0.00 reconn/s: 0.00
+[ 4s ] thds: 8 tps: 277.97 qps: 5607.36 (r/w/o: 3937.55/1113.87/555.94) lat (ms,99%): 44.17 err/s: 0.00 reconn/s: 0.00
+[ 5s ] thds: 8 tps: 273.69 qps: 5410.14 (r/w/o: 3772.97/1089.79/547.38) lat (ms,99%): 41.10 err/s: 0.00 reconn/s: 0.00
+P63CLIENT id=6 commits=199
+[ 6s ] thds: 8 tps: 286.24 qps: 5770.99 (r/w/o: 4046.52/1152.99/571.47) lat (ms,99%): 38.94 err/s: 0.00 reconn/s: 0.00
+P63CLIENT id=1 commits=215
+P63CLIENT id=5 commits=198
+P63CLIENT id=7 commits=190
+P63CLIENT id=4 commits=205
+P63CLIENT id=3 commits=202
+P63CLIENT id=0 commits=191
+P63CLIENT id=2 commits=218
+Latency histogram (values are in milliseconds)
+       value  ------------- distribution ------------- count
+      13.219 |*                                        1
+      13.460 |*                                        1
+      13.953 |*                                        1
+      14.207 |*                                        1
+      14.728 |*                                        1
+      14.995 |**                                       3
+      15.545 |**                                       4
+      15.828 |**                                       3
+      16.115 |**                                       3
+      16.408 |*                                        1
+      16.706 |**                                       4
+      17.010 |**                                       3
+      17.319 |***                                      5
+      17.633 |*                                        2
+      17.954 |*                                        2
+      18.280 |**                                       3
+      18.612 |*                                        1
+      18.950 |***                                      5
+      19.295 |*                                        2
+      19.645 |****                                     7
+      20.002 |*****                                    8
+      20.366 |*****                                    9
+      20.736 |*********                                16
+      21.112 |***                                      5
+      21.496 |*****                                    9
+      21.886 |********                                 13
+      22.284 |*********                                16
+      22.689 |*************                            22
+      23.101 |*********************                    37
+      23.521 |******************                       31
+      23.948 |******************                       31
+      24.384 |********************************         55
+      24.827 |************************                 42
+      25.278 |*******************************          54
+      25.737 |*************************                43
+      26.205 |***************************************  67
+      26.681 |**********************************       58
+      27.165 |**********************************       58
+      27.659 |**************************************** 69
+      28.162 |**********************************       58
+      28.673 |********************************         56
+      29.194 |***********************************      60
+      29.725 |******************************           51
+      30.265 |*********************************        57
+      30.815 |******************************           51
+      31.375 |**********************************       58
+      31.945 |*************************************    64
+      32.525 |**********************************       59
+      33.116 |*****************                        29
+      33.718 |***********************                  40
+      34.330 |********************                     34
+      34.954 |*****************                        29
+      35.589 |*****************                        30
+      36.236 |*********************                    36
+      36.894 |***************                          26
+      37.565 |**************                           25
+      38.247 |************                             21
+      38.942 |*********                                15
+      39.650 |************                             20
+      40.370 |*********                                15
+      41.104 |**********                               17
+      41.851 |*****                                    8
+      42.611 |******                                   11
+      43.385 |*****                                    9
+      44.173 |*******                                  12
+      44.976 |***                                      6
+      45.793 |***                                      5
+      46.625 |*                                        1
+      47.472 |**                                       4
+      48.335 |**                                       3
+      49.213 |**                                       4
+      50.107 |**                                       3
+      51.018 |*                                        2
+      51.945 |*                                        1
+      56.839 |*                                        1
+      58.923 |*                                        1
+ 
+SQL statistics:
+    queries performed:
+        read:                            22652
+        write:                           6472
+        other:                           3236
+        total:                           32360
+    transactions:                        1618   (267.80 per sec.)
+    queries:                             32360  (5356.08 per sec.)
+    ignored errors:                      0      (0.00 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          6.0380s
+    total number of events:              1618
+
+Latency (ms):
+         min:                                   13.30
+         avg:                                   29.70
+         max:                                   58.54
+         99th percentile:                       47.47
+         sum:                                48047.33
+
+Threads fairness:
+    events (avg/stddev):           202.2500/9.51
+    execution time (avg/stddev):   6.0059/0.01
+
+P63DB_RAW_END
+P63DB_COUNTS phase=end rows=2000	2000	2000	2000
+P63DB_DONE id=formal-03-05-plain arm=plain active=disabled final=disabled clock=hpet
+[    9.963897] reboot: Power down

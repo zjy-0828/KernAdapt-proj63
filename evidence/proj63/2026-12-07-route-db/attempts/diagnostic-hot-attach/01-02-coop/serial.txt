@@ -1,0 +1,893 @@
+[    0.000000] Linux version 6.18.0 (proj63@route-probe) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.022186] Kernel command line: console=ttyS0,115200 loglevel=6 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet db.arm=coop db.id=diagnostic-01-02-coop
+[    0.022761] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.024527] random: crng init done
+[    0.008615] calibrate_delay_direct() dropping max bogoMips estimate 3 = 3255779
+P63DB_BOOT id=diagnostic-01-02-coop arm=coop cpus=0-3 clock=hpet kernel=6.18.0
+/usr/sbin/mariadbd  Ver 10.6.7-MariaDB-2ubuntu1 for debian-linux-gnu on x86_64 (Ubuntu 22.04)
+sysbench 1.0.20
+P63DB_SCHED arm=coop state=enabled opts=
+2026-12-06 16:42:58 0 [Note] mariadbd (server 10.6.7-MariaDB-2ubuntu1) starting as process 126 ...
+P63DB_COUNTS phase=initial rows=2000	2000	2000	2000 dbpid=126
+P63DB_WARM_BEGIN
+    transactions:                        32     (45.41 per sec.)
+    ignored errors:                      0      (0.00 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+    total number of events:              32
+P63DB_WARM_END
+P63DB_CHECKSUM_BEGIN
+sbtest.sbtest1	835945575
+sbtest.sbtest2	502595463
+sbtest.sbtest3	2223615912
+sbtest.sbtest4	2897332151
+P63DB_CHECKSUM_END
+P63DB_ABI_BEGIN
+/lib/x86_64-linux-gnu/libc.so.6
+/lib64/ld-linux-x86-64.so.2
+10.6.7-MariaDB-2ubuntu1	1	50331648
+P63DB_ABI_END
+P63DB_MARK name=begin uptime=4.01
+P63APP phase=before group=server tgid=126 tid=126 born=208 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=131 born=223 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=137 born=247 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=138 born=248 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=140 born=257 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=142 born=262 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=144 born=263 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=145 born=263 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=146 born=263 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=147 born=265 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=148 born=267 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=171 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=172 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=173 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=174 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=175 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=176 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=177 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=126 tid=178 born=461 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=client tgid=160 tid=160 born=401 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=160 tid=162 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=160 tid=163 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=160 tid=164 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=160 tid=165 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=160 tid=166 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=160 tid=167 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=160 tid=168 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=160 tid=169 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=160 tid=170 born=413 exe=/usr/bin/sysbench comm=sysbench
+P63APP_CLOCK phase=begin ns=5257038521
+P63APP_CLOCK phase=end ns=7270318971
+P63APP phase=after group=server tgid=126 tid=126 born=208 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=131 born=223 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=137 born=247 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=138 born=248 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=140 born=257 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=142 born=262 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=144 born=263 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=145 born=263 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=146 born=263 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=147 born=265 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=148 born=267 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=171 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=172 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=173 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=174 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=175 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=176 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=177 born=414 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=178 born=461 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=126 tid=214 born=662 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=client tgid=160 tid=160 born=401 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=160 tid=162 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=160 tid=163 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=160 tid=164 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=160 tid=165 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=160 tid=166 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=160 tid=167 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=160 tid=168 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=160 tid=169 born=412 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=160 tid=170 born=413 exe=/usr/bin/sysbench comm=sysbench
+[   10.078763] hrtimer: interrupt took 3931550 ns
+P63FTRACE_BEGIN
+# tracer: nop
+#
+# entries-in-buffer/entries-written: 332/332   #P:4
+#
+#                                _-----=> irqs-off/BH-disabled
+#                               / _----=> need-resched
+#                              | / _---=> hardirq/softirq
+#                              || / _--=> preempt-depth
+#                              ||| / _-=> migrate-disable
+#                              |||| /     delay
+#           TASK-PID     CPU#  |||||  TIMESTAMP  FUNCTION
+#              | |         |   |||||     |         |
+        mariadbd-175     [000] d..5.     5.261956: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-175     [000] d..5.     5.262235: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-173     [001] d..5.     5.262315: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-173     [001] d..5.     5.262335: contention_end: 00000000abb7032c (ret=0)
+        sysbench-164     [001] d..31     5.274761: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-167     [002] d..31     5.275080: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-164     [001] d..31     5.275117: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-148     [001] d.s6.     5.275492: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-167     [002] d..31     5.275768: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-148     [001] d.s6.     5.275860: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-175     [000] d..5.     5.302789: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-175     [000] d..5.     5.302805: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-148     [002] d..31     5.312504: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-148     [002] d..31     5.312511: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-172     [002] d..31     5.322813: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-172     [002] d..31     5.322833: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-169     [001] d..31     5.369950: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-169     [001] d..31     5.369960: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-174     [003] d..31     5.388384: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-174     [003] d..31     5.388394: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-176     [000] d..5.     5.429559: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-176     [000] d..5.     5.429621: contention_end: 00000000b3b9be86 (ret=0)
+        mariadbd-176     [003] d..31     5.435088: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-176     [003] d..31     5.435116: contention_end: 00000000b3b9be86 (ret=0)
+        mariadbd-176     [002] d..31     5.462755: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-176     [002] d..31     5.462846: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-163     [000] d..5.     5.463483: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        sysbench-163     [000] d..5.     5.463487: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-168     [001] d..31     5.472288: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-168     [001] d..31     5.472322: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-164     [002] d..3.     5.522501: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-164     [002] d..3.     5.522512: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-177     [001] d..5.     5.527466: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-177     [001] d..5.     5.527472: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-163     [003] d..31     5.546249: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-163     [003] d..31     5.546260: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-172     [000] d..5.     5.557741: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-172     [000] d..5.     5.557756: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-174     [002] d..5.     5.557761: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-174     [002] d..5.     5.557772: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-176     [001] d..5.     5.571466: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-176     [001] d..5.     5.571475: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-177     [001] d..5.     5.584289: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-177     [001] d..5.     5.584300: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-163     [002] d..31     5.590622: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        sysbench-163     [002] d..31     5.590631: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-163     [001] d..31     5.605737: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-163     [001] d..31     5.605746: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-173     [002] d..5.     5.610451: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-173     [002] d..5.     5.610463: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-171     [000] d..5.     5.636906: contention_begin: 0000000031a75b08 (flags=SPIN)
+        mariadbd-171     [000] d..5.     5.636917: contention_end: 0000000031a75b08 (ret=0)
+        mariadbd-173     [003] d..5.     5.645646: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-173     [003] d..5.     5.645657: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-175     [001] d..31     5.650755: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-175     [001] d..31     5.650777: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-174     [001] d..5.     5.654348: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-174     [001] d..5.     5.654558: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-164     [000] d..3.     5.674446: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-164     [000] d..3.     5.674457: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-170     [002] d..31     5.678323: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-170     [002] d..31     5.678330: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-175     [001] d..31     5.681319: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-175     [001] d..31     5.681329: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-174     [001] d..31     5.684104: contention_begin: 0000000031a75b08 (flags=SPIN)
+        mariadbd-174     [001] d..31     5.684110: contention_end: 0000000031a75b08 (ret=0)
+        sysbench-164     [001] d..5.     5.691022: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        sysbench-164     [001] d..5.     5.691044: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-169     [002] d..3.     5.692326: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-169     [002] d..3.     5.692332: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-172     [002] d..5.     5.702703: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-172     [002] d..5.     5.702713: contention_end: 00000000abb7032c (ret=0)
+        sysbench-166     [002] d..31     5.708495: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-166     [002] d..31     5.708532: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-166     [001] d..5.     5.709596: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-166     [001] d..5.     5.709603: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-163     [000] d..5.     5.745500: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-163     [000] d..5.     5.745672: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-171     [003] d..31     5.748457: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-171     [003] d..31     5.748542: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-171     [000] d..5.     5.755658: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-171     [000] d..5.     5.755671: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-167     [003] d..3.     5.782198: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-167     [003] d..3.     5.782366: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-172     [001] d..5.     5.800185: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-172     [001] d..5.     5.800231: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-170     [002] d..31     5.828902: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-170     [002] d..31     5.828922: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-174     [001] d..31     5.829307: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-174     [001] d..31     5.829316: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-148     [003] d..5.     5.837440: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-148     [003] d..5.     5.837450: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-175     [002] d..5.     5.858968: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-175     [002] d..5.     5.858983: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-165     [003] d..5.     5.862278: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-165     [003] d..5.     5.862293: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-165     [003] d..31     5.862339: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        sysbench-165     [003] d..31     5.862351: contention_end: 00000000b3b9be86 (ret=0)
+        mariadbd-173     [002] d..3.     5.866469: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-173     [002] d..3.     5.866482: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-164     [001] d..31     5.905515: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-164     [001] d..31     5.905681: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-176     [001] d..5.     5.912413: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-176     [001] d..5.     5.912451: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-168     [000] d..5.     5.915106: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-168     [000] d..5.     5.915129: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-171     [002] d..31     5.921664: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-171     [002] d..31     5.921681: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-170     [001] d..5.     5.949258: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-170     [001] d..5.     5.949283: contention_end: 00000000abb7032c (ret=0)
+        sysbench-167     [003] d..31     5.960881: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-167     [003] d..31     5.960897: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-164     [003] d..3.     5.985758: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-164     [003] d..3.     5.985771: contention_end: 00000000abb7032c (ret=0)
+        sysbench-164     [000] d..31     5.998134: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-164     [000] d..31     5.998146: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-176     [003] d..31     6.016154: contention_begin: 0000000031a75b08 (flags=SPIN)
+        mariadbd-176     [003] d..31     6.016167: contention_end: 0000000031a75b08 (ret=0)
+        sysbench-165     [003] d..3.     6.022042: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-165     [003] d..3.     6.022061: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-171     [002] d..5.     6.023299: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-171     [002] d..5.     6.023306: contention_end: 00000000b3b9be86 (ret=0)
+        mariadbd-177     [000] d..5.     6.081143: contention_begin: 0000000031a75b08 (flags=SPIN)
+        mariadbd-171     [001] d..5.     6.081252: contention_begin: 0000000031a75b08 (flags=SPIN)
+        mariadbd-177     [000] d..5.     6.081263: contention_end: 0000000031a75b08 (ret=0)
+        mariadbd-171     [001] d..5.     6.081287: contention_end: 0000000031a75b08 (ret=0)
+        sysbench-165     [002] d..31     6.084624: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-165     [002] d..31     6.084630: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-173     [002] d..5.     6.085564: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-173     [002] d..5.     6.085570: contention_end: 00000000abb7032c (ret=0)
+        sysbench-167     [001] d..31     6.089827: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        sysbench-167     [001] d..31     6.089839: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-163     [001] d..5.     6.104252: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-163     [001] d..5.     6.104268: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-166     [000] d..5.     6.112008: contention_begin: 00000000c2672a69 (flags=SPIN)
+        sysbench-166     [000] d..5.     6.112022: contention_end: 00000000c2672a69 (ret=0)
+        sysbench-169     [003] d..3.     6.116882: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-169     [003] d..3.     6.116904: contention_end: 00000000abb7032c (ret=0)
+        sysbench-165     [003] d..3.     6.146046: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-165     [003] d..3.     6.146058: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-177     [001] d..31     6.151238: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-177     [001] d..31     6.151249: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-174     [002] d..31     6.152141: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-176     [003] d..5.     6.152146: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-174     [002] d..31     6.152355: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-163     [002] d..31     6.152420: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-176     [003] d..5.     6.152454: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-163     [002] d..31     6.152530: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-148     [002] d..31     6.162882: contention_begin: 0000000031a75b08 (flags=SPIN)
+        mariadbd-148     [002] d..31     6.163059: contention_end: 0000000031a75b08 (ret=0)
+        mariadbd-177     [002] d..5.     6.195006: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-177     [002] d..5.     6.195019: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-168     [001] d.h3.     6.204461: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-172     [002] d..31     6.204592: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        sysbench-168     [001] d.h3.     6.204597: contention_end: 00000000b3b9be86 (ret=0)
+        mariadbd-172     [002] d..31     6.204622: contention_end: 00000000b3b9be86 (ret=0)
+        mariadbd-175     [002] d..31     6.220751: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-175     [002] d..31     6.221500: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-170     [001] d..5.     6.226050: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-170     [001] d..5.     6.226061: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-165     [002] d..31     6.242518: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        sysbench-165     [002] d..31     6.242540: contention_end: 00000000b3b9be86 (ret=0)
+        mariadbd-176     [003] d..5.     6.247189: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-176     [003] d..5.     6.247210: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-172     [002] d..5.     6.270852: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-172     [002] d..5.     6.270874: contention_end: 00000000b3b9be86 (ret=0)
+        mariadbd-174     [003] d..5.     6.282733: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-174     [003] d..5.     6.282747: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-164     [001] d..31     6.335560: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-164     [001] d..31     6.335572: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-169     [001] d..31     6.342601: contention_begin: 0000000031a75b08 (flags=SPIN)
+        sysbench-169     [001] d..31     6.342619: contention_end: 0000000031a75b08 (ret=0)
+        mariadbd-177     [002] d..5.     6.375603: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-177     [002] d..5.     6.375622: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-170     [003] d..31     6.375667: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-177     [002] d..31     6.375719: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-167     [000] d..3.     6.375788: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-170     [003] d..31     6.375798: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-177     [002] d..31     6.375816: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-167     [000] d..3.     6.375836: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-148     [001] d..5.     6.402377: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-148     [001] d..5.     6.402398: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-163     [003] d..31     6.432544: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-163     [003] d..31     6.432572: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-173     [001] d..5.     6.433518: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-173     [001] d..5.     6.433529: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-168     [003] d..3.     6.441889: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-168     [003] d..3.     6.441898: contention_end: 00000000abb7032c (ret=0)
+        sysbench-163     [003] d..5.     6.443955: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-171     [000] d..31     6.444036: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-163     [003] d..5.     6.444125: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-171     [000] d..31     6.444155: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-172     [001] d..5.     6.466397: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-172     [001] d..5.     6.466443: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-171     [000] d..31     6.466443: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-171     [000] d..31     6.466457: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-175     [002] d.h3.     6.492429: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-170     [000] d..31     6.492891: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-175     [002] d.h3.     6.493116: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-170     [000] d..31     6.493147: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-164     [001] d.s4.     6.548226: contention_begin: 00000000c2672a69 (flags=SPIN)
+        sysbench-164     [001] d.s4.     6.548242: contention_end: 00000000c2672a69 (ret=0)
+        mariadbd-171     [002] d..31     6.550155: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-171     [002] d..31     6.550165: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-172     [001] d..31     6.566311: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-172     [001] d..31     6.566324: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-170     [001] d..31     6.584981: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-170     [001] d..31     6.584992: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-148     [001] d..5.     6.585066: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-148     [001] d..5.     6.585078: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-175     [001] d..31     6.612512: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-175     [001] d..31     6.612546: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-173     [003] d..5.     6.624438: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-173     [003] d..5.     6.624451: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-173     [003] d..5.     6.626881: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-173     [003] d..5.     6.626892: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-166     [001] d..31     6.634042: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-166     [001] d..31     6.634060: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-167     [003] d..3.     6.634196: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-167     [003] d..3.     6.634206: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-172     [002] d..5.     6.643584: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-172     [002] d..5.     6.643597: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-177     [003] d..31     6.660667: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-167     [001] d..31     6.660913: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-177     [003] d..31     6.660913: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-167     [001] d..31     6.660967: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-172     [001] d..5.     6.676133: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-172     [001] d..5.     6.676164: contention_end: 00000000abb7032c (ret=0)
+        sysbench-163     [002] d..4.     6.678204: contention_begin: 00000000c2672a69 (flags=SPIN)
+        sysbench-163     [002] d..4.     6.678214: contention_end: 00000000c2672a69 (ret=0)
+        sysbench-166     [000] d..5.     6.695576: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-166     [000] d..5.     6.695589: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-173     [000] d..31     6.719479: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-173     [000] d..31     6.719510: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-172     [002] d..31     6.745310: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-172     [002] d..31     6.745327: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-166     [001] d..31     6.779602: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-166     [001] d..31     6.779617: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-171     [000] d..5.     6.818596: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-164     [003] d..31     6.818886: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-170     [001] d..31     6.818904: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-171     [000] d..5.     6.819051: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-171     [000] d..31     6.819120: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-164     [003] d..31     6.819143: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-148     [003] d.h3.     6.819314: contention_begin: 00000000abb7032c (flags=SPIN)
+        sysbench-170     [001] d..31     6.819353: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-177     [002] d..5.     6.819371: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-171     [000] d..31     6.819408: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-148     [003] d.h3.     6.819632: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-177     [002] d..5.     6.819729: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-174     [002] d..5.     6.837445: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-174     [002] d..5.     6.837465: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-172     [003] d..5.     6.862410: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-172     [003] d..5.     6.862425: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-169     [001] d..3.     6.866763: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        sysbench-169     [001] d..3.     6.866776: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-164     [002] d..31     6.870276: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        sysbench-164     [002] d..31     6.870298: contention_end: 00000000b3b9be86 (ret=0)
+        mariadbd-148     [003] d..5.     6.908637: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-148     [003] d..5.     6.908651: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-173     [001] d..5.     6.928475: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-166     [000] d.h2.     6.929295: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-176     [003] d..5.     6.929449: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-173     [001] d..5.     6.929905: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-174     [002] d..31     6.929905: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-166     [000] d.h2.     6.930031: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-166     [000] d.h2.     6.930135: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-176     [003] d..5.     6.930288: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-174     [002] d..31     6.930326: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-166     [000] d.h2.     6.930340: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-174     [001] d..6.     6.951422: contention_begin: 00000000c2672a69 (flags=SPIN)
+        mariadbd-174     [001] d..6.     6.951437: contention_end: 00000000c2672a69 (ret=0)
+        mariadbd-174     [002] d..31     6.961072: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-174     [002] d..31     6.961102: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-172     [003] d..5.     6.961107: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-172     [003] d..5.     6.961118: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-175     [001] d..31     6.974010: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-175     [001] d..31     6.974086: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-148     [003] d..5.     6.997849: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-148     [003] d..5.     6.997906: contention_end: 00000000b3b9be86 (ret=0)
+        sysbench-169     [000] d..3.     7.013113: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-169     [000] d..3.     7.013126: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-177     [000] d..5.     7.027465: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-177     [000] d..5.     7.027480: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-177     [000] d..5.     7.062446: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-177     [000] d..5.     7.062467: contention_end: 00000000abb7032c (ret=0)
+        sysbench-168     [000] d..31     7.085446: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-168     [000] d..31     7.085458: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-174     [001] d..5.     7.093889: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-174     [001] d..5.     7.093902: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-163     [000] d..31     7.112474: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-163     [000] d..31     7.112498: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-148     [000] d..31     7.116288: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-148     [000] d..31     7.116314: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-175     [002] d..5.     7.146830: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-175     [002] d..5.     7.146846: contention_end: 00000000e483efa2 (ret=0)
+        mariadbd-174     [001] d..5.     7.148700: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-174     [001] d..5.     7.148710: contention_end: 00000000abb7032c (ret=0)
+        sysbench-166     [003] d..31     7.148714: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-166     [003] d..31     7.148738: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-167     [000] d..31     7.148869: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-167     [000] d..31     7.148882: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-177     [002] d..31     7.149572: contention_begin: 00000000b3b9be86 (flags=SPIN)
+        mariadbd-177     [002] d..31     7.149593: contention_end: 00000000b3b9be86 (ret=0)
+        mariadbd-175     [001] d..5.     7.155639: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-175     [001] d..5.     7.155665: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-164     [002] d..31     7.155674: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-176     [003] d..31     7.155832: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-164     [002] d..31     7.155896: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-175     [001] d..31     7.155944: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-176     [003] d..31     7.155965: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-175     [001] d..31     7.155980: contention_end: 00000000b94f34f9 (ret=0)
+        sysbench-165     [002] d.h3.     7.155980: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-165     [002] d.h3.     7.155986: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-175     [002] d..5.     7.158429: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-175     [002] d..5.     7.158446: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-170     [001] d..31     7.160347: contention_begin: 00000000e483efa2 (flags=SPIN)
+        sysbench-170     [001] d..31     7.160370: contention_end: 00000000e483efa2 (ret=0)
+        sysbench-163     [003] d..31     7.160486: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-163     [003] d..31     7.160500: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-148     [000] d..5.     7.190536: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-148     [000] d..5.     7.190550: contention_end: 00000000abb7032c (ret=0)
+        sysbench-170     [003] d..5.     7.199014: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        sysbench-170     [003] d..5.     7.199122: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-177     [000] d..5.     7.199143: contention_begin: 00000000b94f34f9 (flags=SPIN)
+        mariadbd-177     [000] d..5.     7.199217: contention_end: 00000000b94f34f9 (ret=0)
+        mariadbd-172     [000] d..5.     7.214495: contention_begin: 00000000abb7032c (flags=SPIN)
+        mariadbd-172     [000] d..5.     7.214519: contention_end: 00000000abb7032c (ret=0)
+        mariadbd-172     [000] d.h1.     7.226140: contention_begin: 000000008651ad10 (flags=SPIN)
+        mariadbd-172     [000] d.h1.     7.226521: contention_end: 000000008651ad10 (ret=0)
+        mariadbd-176     [001] d..31     7.264231: contention_begin: 00000000e483efa2 (flags=SPIN)
+        mariadbd-176     [001] d..31     7.264312: contention_end: 00000000e483efa2 (ret=0)
+P63FTRACE_END
+P63FCPU path=/sys/kernel/tracing/per_cpu/cpu0/stats
+entries: 68
+overrun: 0
+commit overrun: 0
+bytes: 1928
+oldest event ts:     5.261956
+now ts:    10.443742
+dropped events: 0
+read events: 0
+P63FCPU path=/sys/kernel/tracing/per_cpu/cpu1/stats
+entries: 102
+overrun: 0
+commit overrun: 0
+bytes: 2856
+oldest event ts:     5.262315
+now ts:    10.475395
+dropped events: 0
+read events: 0
+P63FCPU path=/sys/kernel/tracing/per_cpu/cpu2/stats
+entries: 88
+overrun: 0
+commit overrun: 0
+bytes: 2480
+oldest event ts:     5.275080
+now ts:    10.506215
+dropped events: 0
+read events: 0
+P63FCPU path=/sys/kernel/tracing/per_cpu/cpu3/stats
+entries: 74
+overrun: 0
+commit overrun: 0
+bytes: 2096
+oldest event ts:     5.388384
+now ts:    10.512865
+dropped events: 0
+read events: 0
+P63DB_MARK name=end uptime=10.51
+P63DB_RAW_BEGIN
+sysbench 1.0.20 (using system LuaJIT 2.1.0-beta3)
+
+Running the test with following options:
+Number of threads: 8
+Report intermediate results every 1 second(s)
+Initializing random number generator from seed (63063).
+
+
+Initializing worker threads...
+
+Threads started!
+
+[ 1s ] thds: 8 tps: 212.90 qps: 4361.47 (r/w/o: 3069.15/858.57/433.76) lat (ms,99%): 78.60 err/s: 0.00 reconn/s: 0.00
+[ 2s ] thds: 8 tps: 212.88 qps: 4237.61 (r/w/o: 2967.32/844.52/425.76) lat (ms,99%): 51.02 err/s: 0.00 reconn/s: 0.00
+[ 3s ] thds: 8 tps: 183.99 qps: 3689.74 (r/w/o: 2583.82/737.95/367.97) lat (ms,99%): 56.84 err/s: 0.00 reconn/s: 0.00
+[ 4s ] thds: 8 tps: 163.45 qps: 3237.99 (r/w/o: 2255.26/655.82/326.91) lat (ms,99%): 116.80 err/s: 1.00 reconn/s: 0.00
+[ 5s ] thds: 8 tps: 196.47 qps: 3992.19 (r/w/o: 2808.40/789.86/393.93) lat (ms,99%): 73.13 err/s: 0.00 reconn/s: 0.00
+P63CLIENT id=2 commits=137
+[ 6s ] thds: 8 tps: 192.87 qps: 3830.44 (r/w/o: 2681.21/764.49/384.74) lat (ms,99%): 73.13 err/s: 0.00 reconn/s: 0.00
+P63CLIENT id=3 commits=150
+P63CLIENT id=6 commits=153
+P63CLIENT id=1 commits=144
+P63CLIENT id=7 commits=146
+P63CLIENT id=0 commits=150
+P63RETRY id=4 errno=1213 count=1
+P63CLIENT id=4 commits=148
+P63CLIENT id=5 commits=143
+Latency histogram (values are in milliseconds)
+       value  ------------- distribution ------------- count
+      14.207 |*                                        1
+      14.995 |*                                        1
+      17.633 |*                                        1
+      17.954 |*                                        1
+      18.280 |*                                        2
+      18.950 |*                                        1
+      19.295 |*                                        1
+      19.645 |*                                        1
+      20.736 |*                                        1
+      21.112 |*                                        2
+      21.496 |*                                        1
+      21.886 |*                                        2
+      22.284 |*                                        1
+      22.689 |*                                        1
+      23.101 |*                                        1
+      23.521 |**                                       3
+      23.948 |*                                        1
+      24.384 |**                                       3
+      24.827 |*                                        1
+      25.278 |***                                      5
+      25.737 |**                                       3
+      26.205 |**                                       3
+      26.681 |**                                       3
+      27.165 |****                                     6
+      27.659 |***                                      5
+      28.162 |***                                      4
+      28.673 |******                                   9
+      29.194 |******                                   9
+      29.725 |********                                 12
+      30.265 |*************                            19
+      30.815 |***********                              16
+      31.375 |************                             18
+      31.945 |*****************                        26
+      32.525 |*******************                      28
+      33.116 |****************************             42
+      33.718 |***************************              41
+      34.330 |*********************                    32
+      34.954 |***********************                  34
+      35.589 |******************************           45
+      36.236 |*******************************          46
+      36.894 |*************************                38
+      37.565 |***************************              41
+      38.247 |*********************************        50
+      38.942 |********************************         48
+      39.650 |**************************************** 60
+      40.370 |*****************************            44
+      41.104 |******************************           45
+      41.851 |******************                       27
+      42.611 |*************************                38
+      43.385 |***************************              40
+      44.173 |**************************               39
+      44.976 |***************                          22
+      45.793 |*************                            19
+      46.625 |***********                              16
+      47.472 |****************                         24
+      48.335 |**************                           21
+      49.213 |*********                                13
+      50.107 |*********                                14
+      51.018 |*************                            19
+      51.945 |*********                                14
+      52.889 |*****                                    8
+      53.850 |*****                                    8
+      54.828 |*****                                    8
+      55.824 |***                                      4
+      56.839 |*                                        2
+      57.871 |***                                      5
+      58.923 |***                                      5
+      59.993 |**                                       3
+      61.083 |**                                       3
+      62.193 |**                                       3
+      63.323 |*                                        2
+      64.474 |***                                      5
+      65.645 |*                                        2
+      66.838 |***                                      5
+      69.289 |*****                                    7
+      70.548 |**                                       3
+      71.830 |*                                        2
+      73.135 |**                                       3
+      74.464 |*                                        2
+      75.817 |*                                        2
+      77.194 |**                                       3
+      78.597 |**                                       3
+      80.025 |***                                      4
+      81.479 |*                                        2
+      82.959 |*                                        1
+      84.467 |**                                       3
+      87.564 |*                                        1
+      92.424 |*                                        2
+      95.814 |*                                        1
+     116.802 |*                                        1
+     130.128 |*                                        1
+     134.899 |*                                        1
+     179.942 |*                                        1
+     223.344 |*                                        1
+ 
+SQL statistics:
+    queries performed:
+        read:                            16408
+        write:                           4685
+        other:                           2343
+        total:                           23436
+    transactions:                        1171   (193.86 per sec.)
+    queries:                             23436  (3879.75 per sec.)
+    ignored errors:                      1      (0.17 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          6.0387s
+    total number of events:              1171
+
+Latency (ms):
+         min:                                   14.11
+         avg:                                   41.09
+         max:                                  222.90
+         99th percentile:                       82.96
+         sum:                                48120.66
+
+Threads fairness:
+    events (avg/stddev):           146.3750/4.72
+    execution time (avg/stddev):   6.0151/0.01
+
+P63DB_RAW_END
+P63DB_COUNTS phase=end rows=2000	2000	2000	2000
+P63DB_SCX_BEGIN
+pthread owner-word layout: glibc=2.35 sizeof(pthread_mutex_t)=40 offset=8 validation=passed source=auto
+scx_lockcoop scheduler attached. threshold=4 decay_ms=200 expiry_ms=2000 weak_queue=4294967295 owner_offset=8 boost_slices=1/2 adaptive=off adaptive_queue=4294967295 reject=4 promote=0 cooldown_ms=5 min_expiry_ms=0 max_expiry_ms=5000 maturity=off threshold=4 strong/weak=2/8 scope=all
+Sync path profile=futex user_probes=off actions=on switch=all
+Evidence scope=all allow entries: all producers
+LockBoost profile=short grant_us=500 cap_us=1000 window_ms=100 budget_pct task/lock/cgroup=0/0/0 target_delay_us=500 conf_gate=verified max_cont_us=0 allow_inf=no
+Monitoring verified-owner progress and handoff locality...
+queues local=1          global=1          | owner hit/miss=0/0
+waiter hit/miss=0/0 | locality hit/fallback=0/1 stale_nest=0 | boost applied=0
+futex private wait=0 owner h/m=0/0 wake=0 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=0 underflow=0 anchor create/refresh/upgrade=0/0/0 decay=0
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/1 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=0 unblocked=0 kind short/bounded/adaptive/inf=0/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/0 owner state running/runnable/sleeping=0/0/0
+queued-owner mark/dispatch/scanned=0/0/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=0/0/0/0
+owner confidence none/waiter/probable/verified=0/0/0/0 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=0/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=0/0/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=389        global=25         | owner hit/miss=11/62
+waiter hit/miss=50/0 | locality hit/fallback=19/402 stale_nest=0 | boost applied=1
+futex private wait=73 owner h/m=11/62 wake=232 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=48 underflow=0 anchor create/refresh/upgrade=8/161/0 decay=6
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/402 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=1 unblocked=0 kind short/bounded/adaptive/inf=1/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/1 owner state running/runnable/sleeping=10/1/0
+queued-owner mark/dispatch/scanned=2/2/1
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=43/17/2/11
+owner confidence none/waiter/probable/verified=0/39/0/11 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=73/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=19/1/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2373       global=37         | owner hit/miss=18/81
+waiter hit/miss=72/0 | locality hit/fallback=31/2391 stale_nest=0 | boost applied=1
+futex private wait=99 owner h/m=18/81 wake=312 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=66 underflow=0 anchor create/refresh/upgrade=15/202/0 decay=8
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/2391 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=1 unblocked=0 kind short/bounded/adaptive/inf=1/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/1 owner state running/runnable/sleeping=17/1/0
+queued-owner mark/dispatch/scanned=2/2/1
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=61/17/3/18
+owner confidence none/waiter/probable/verified=0/54/0/18 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=99/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=31/1/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2526       global=11599      | owner hit/miss=53/248
+waiter hit/miss=223/0 | locality hit/fallback=77/14072 stale_nest=2 | boost applied=11
+futex private wait=301 owner h/m=53/248 wake=605 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=218 underflow=0 anchor create/refresh/upgrade=43/470/0 decay=24
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/14072 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=5 unblocked=0 kind short/bounded/adaptive/inf=11/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/11 owner state running/runnable/sleeping=51/2/0
+queued-owner mark/dispatch/scanned=62/33/2
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=197/25/26/53
+owner confidence none/waiter/probable/verified=0/170/0/53 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=301/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=77/11/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2526       global=23874      | owner hit/miss=53/370
+waiter hit/miss=335/0 | locality hit/fallback=116/26333 stale_nest=5 | boost applied=11
+futex private wait=423 owner h/m=53/370 wake=818 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=330 underflow=0 anchor create/refresh/upgrade=62/737/0 decay=25
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/26333 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=5 unblocked=0 kind short/bounded/adaptive/inf=11/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/11 owner state running/runnable/sleeping=51/2/0
+queued-owner mark/dispatch/scanned=70/38/2
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=296/37/37/53
+owner confidence none/waiter/probable/verified=0/282/0/53 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=423/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=116/11/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2526       global=34560      | owner hit/miss=55/479
+waiter hit/miss=438/0 | locality hit/fallback=147/37015 stale_nest=6 | boost applied=11
+futex private wait=534 owner h/m=55/479 wake=999 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=431 underflow=0 anchor create/refresh/upgrade=72/977/0 decay=26
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/37017 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=5 unblocked=0 kind short/bounded/adaptive/inf=11/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/11 owner state running/runnable/sleeping=53/2/0
+queued-owner mark/dispatch/scanned=70/38/2
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=383/40/56/55
+owner confidence none/waiter/probable/verified=0/383/0/55 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=534/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=147/11/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2536       global=43710      | owner hit/miss=55/600
+waiter hit/miss=543/0 | locality hit/fallback=186/46167 stale_nest=11 | boost applied=11
+futex private wait=655 owner h/m=55/600 wake=1194 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=536 underflow=0 anchor create/refresh/upgrade=80/1223/0 decay=27
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/46167 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=5 unblocked=0 kind short/bounded/adaptive/inf=11/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/11 owner state running/runnable/sleeping=53/2/0
+queued-owner mark/dispatch/scanned=70/38/2
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=478/55/67/55
+owner confidence none/waiter/probable/verified=0/488/0/55 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=655/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=186/11/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2536       global=55396      | owner hit/miss=57/742
+waiter hit/miss=675/0 | locality hit/fallback=242/57838 stale_nest=17 | boost applied=13
+futex private wait=799 owner h/m=57/742 wake=1489 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=669 underflow=0 anchor create/refresh/upgrade=95/1577/0 decay=29
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/57838 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=6 unblocked=0 kind short/bounded/adaptive/inf=13/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/13 owner state running/runnable/sleeping=55/2/0
+queued-owner mark/dispatch/scanned=87/50/2
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=593/68/81/57
+owner confidence none/waiter/probable/verified=0/618/0/57 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=799/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=242/13/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2539       global=66310      | owner hit/miss=67/869
+waiter hit/miss=799/0 | locality hit/fallback=296/68750 stale_nest=18 | boost applied=15
+futex private wait=936 owner h/m=67/869 wake=1724 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=793 underflow=0 anchor create/refresh/upgrade=104/1874/0 decay=32
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/68750 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=8 unblocked=0 kind short/bounded/adaptive/inf=15/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/15 owner state running/runnable/sleeping=65/2/0
+queued-owner mark/dispatch/scanned=87/50/2
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=685/82/102/67
+owner confidence none/waiter/probable/verified=0/732/0/67 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=936/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=296/15/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2686       global=68358      | owner hit/miss=89/927
+waiter hit/miss=858/0 | locality hit/fallback=337/70935 stale_nest=25 | boost applied=20
+futex private wait=1016 owner h/m=89/927 wake=1864 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=852 underflow=0 anchor create/refresh/upgrade=108/2011/0 decay=39
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/70935 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=12 unblocked=0 kind short/bounded/adaptive/inf=20/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/20 owner state running/runnable/sleeping=80/3/6
+queued-owner mark/dispatch/scanned=88/51/3
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=739/83/105/89
+owner confidence none/waiter/probable/verified=0/769/0/89 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=1016/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=337/20/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+final aggregate counters:
+queues local=2730       global=68363      | owner hit/miss=138/1024
+waiter hit/miss=996/0 | locality hit/fallback=443/70979 stale_nest=26 | boost applied=28
+futex private wait=1162 owner h/m=138/1024 wake=2096 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=996 underflow=0 anchor create/refresh/upgrade=120/2327/0 decay=59
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/70979 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=20 unblocked=0 kind short/bounded/adaptive/inf=28/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/28 owner state running/runnable/sleeping=125/7/6
+queued-owner mark/dispatch/scanned=91/52/4
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=835/83/106/138
+owner confidence none/waiter/probable/verified=0/858/0/138 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=1162/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=443/28/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+libbpf: struct_ops lockcoop_ops: member cgroup_set_idle not found in kernel, skipping it as it's set to zero
+EXIT: unregistered from user space
+P63DB_SCX_END
+P63DB_DONE id=diagnostic-01-02-coop arm=coop active=enabled final=disabled clock=hpet
+[   11.759547] reboot: Power down

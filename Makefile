@@ -24,3 +24,14 @@ verify-results:
 .PHONY: test-proj63
 test-proj63: build
 	python3 tests/proj63/test_bench.py
+
+
+.PHONY: demo-proj63-db replay-proj63-db show-proj63-db
+demo-proj63-db:
+	./tests/proj63/route-db/demo.sh live
+
+replay-proj63-db:
+	./tests/proj63/route-db/demo.sh verify
+
+show-proj63-db:
+	./tests/proj63/route-db/demo.sh show

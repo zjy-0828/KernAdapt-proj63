@@ -1,0 +1,284 @@
+[    0.000000] Linux version 6.18.0 (proj63@route-probe) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.030235] Kernel command line: console=ttyS0,115200 loglevel=6 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet db.arm=plain db.id=diagnostic-01-01-plain
+[    0.030772] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.032436] random: crng init done
+[    0.008963] calibrate_delay_direct() dropping max bogoMips estimate 4 = 3526223
+P63DB_BOOT id=diagnostic-01-01-plain arm=plain cpus=0-3 clock=hpet kernel=6.18.0
+/usr/sbin/mariadbd  Ver 10.6.7-MariaDB-2ubuntu1 for debian-linux-gnu on x86_64 (Ubuntu 22.04)
+sysbench 1.0.20
+P63DB_SCHED arm=plain state=disabled opts=
+2026-12-06 16:42:47 0 [Note] mariadbd (server 10.6.7-MariaDB-2ubuntu1) starting as process 72 ...
+P63DB_COUNTS phase=initial rows=2000	2000	2000	2000 dbpid=72
+P63DB_WARM_BEGIN
+    transactions:                        32     (44.65 per sec.)
+    ignored errors:                      0      (0.00 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+    total number of events:              32
+P63DB_WARM_END
+P63DB_CHECKSUM_BEGIN
+sbtest.sbtest1	835945575
+sbtest.sbtest2	502595463
+sbtest.sbtest3	2223615912
+sbtest.sbtest4	2897332151
+P63DB_CHECKSUM_END
+P63DB_ABI_BEGIN
+/lib/x86_64-linux-gnu/libc.so.6
+/lib64/ld-linux-x86-64.so.2
+10.6.7-MariaDB-2ubuntu1	1	50331648
+P63DB_ABI_END
+P63DB_MARK name=begin uptime=3.28
+P63APP phase=before group=server tgid=72 tid=102 born=280 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=121 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=122 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=123 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=124 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=125 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=126 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=127 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=128 born=380 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=129 born=381 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=130 born=381 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=72 born=126 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=77 born=141 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=83 born=166 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=84 born=168 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=86 born=176 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=89 born=182 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=91 born=183 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=92 born=183 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=93 born=183 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=94 born=185 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=server tgid=72 tid=96 born=192 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=before group=client tgid=110 tid=110 born=329 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=110 tid=112 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=110 tid=113 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=110 tid=114 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=110 tid=115 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=110 tid=116 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=110 tid=117 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=110 tid=118 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=110 tid=119 born=340 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=before group=client tgid=110 tid=120 born=340 exe=/usr/bin/sysbench comm=sysbench
+P63APP_CLOCK phase=begin ns=4717144883
+P63APP_CLOCK phase=end ns=6745667953
+P63APP phase=after group=server tgid=72 tid=102 born=280 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=121 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=122 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=123 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=124 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=125 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=126 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=127 born=342 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=128 born=380 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=129 born=381 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=130 born=381 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=72 born=126 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=77 born=141 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=83 born=166 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=84 born=168 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=86 born=176 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=89 born=182 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=91 born=183 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=92 born=183 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=93 born=183 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=94 born=185 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=server tgid=72 tid=96 born=192 exe=/usr/sbin/mariadbd comm=mariadbd
+P63APP phase=after group=client tgid=110 tid=110 born=329 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=110 tid=112 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=110 tid=113 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=110 tid=114 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=110 tid=115 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=110 tid=116 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=110 tid=117 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=110 tid=118 born=339 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=110 tid=119 born=340 exe=/usr/bin/sysbench comm=sysbench
+P63APP phase=after group=client tgid=110 tid=120 born=340 exe=/usr/bin/sysbench comm=sysbench
+P63FTRACE_BEGIN
+# tracer: nop
+#
+# entries-in-buffer/entries-written: 6/6   #P:4
+#
+#                                _-----=> irqs-off/BH-disabled
+#                               / _----=> need-resched
+#                              | / _---=> hardirq/softirq
+#                              || / _--=> preempt-depth
+#                              ||| / _-=> migrate-disable
+#                              |||| /     delay
+#           TASK-PID     CPU#  |||||  TIMESTAMP  FUNCTION
+#              | |         |   |||||     |         |
+        mariadbd-127     [000] d..5.     4.754332: contention_begin: 00000000c68cf7f1 (flags=SPIN)
+        mariadbd-127     [000] d..5.     4.755153: contention_end: 00000000c68cf7f1 (ret=0)
+        mariadbd-125     [001] dNh3.     6.491148: contention_begin: 000000009db57d4f (flags=SPIN)
+        mariadbd-125     [001] dNh3.     6.491175: contention_end: 000000009db57d4f (ret=0)
+           <...>-113     [000] d..4.     6.547013: contention_begin: 000000009db57d4f (flags=SPIN)
+           <...>-113     [000] d..4.     6.547125: contention_end: 000000009db57d4f (ret=0)
+P63FTRACE_END
+P63FCPU path=/sys/kernel/tracing/per_cpu/cpu0/stats
+entries: 4
+overrun: 0
+commit overrun: 0
+bytes: 120
+oldest event ts:     4.754332
+now ts:     9.568733
+dropped events: 0
+read events: 0
+P63FCPU path=/sys/kernel/tracing/per_cpu/cpu1/stats
+entries: 2
+overrun: 0
+commit overrun: 0
+bytes: 56
+oldest event ts:     6.491148
+now ts:     9.578617
+dropped events: 0
+read events: 0
+P63FCPU path=/sys/kernel/tracing/per_cpu/cpu2/stats
+entries: 0
+overrun: 0
+commit overrun: 0
+bytes: 0
+oldest event ts:     0.000000
+now ts:     9.586916
+dropped events: 0
+read events: 0
+P63FCPU path=/sys/kernel/tracing/per_cpu/cpu3/stats
+entries: 0
+overrun: 0
+commit overrun: 0
+bytes: 0
+oldest event ts:     0.000000
+now ts:     9.604843
+dropped events: 0
+read events: 0
+P63DB_MARK name=end uptime=9.60
+P63DB_RAW_BEGIN
+sysbench 1.0.20 (using system LuaJIT 2.1.0-beta3)
+
+Running the test with following options:
+Number of threads: 8
+Report intermediate results every 1 second(s)
+Initializing random number generator from seed (63063).
+
+
+Initializing worker threads...
+
+Threads started!
+
+[ 1s ] thds: 8 tps: 205.14 qps: 4211.71 (r/w/o: 2960.62/832.13/418.96) lat (ms,99%): 65.65 err/s: 0.00 reconn/s: 0.00
+[ 2s ] thds: 8 tps: 219.35 qps: 4377.63 (r/w/o: 3072.93/867.04/437.66) lat (ms,99%): 71.83 err/s: 0.00 reconn/s: 0.00
+[ 3s ] thds: 8 tps: 240.10 qps: 4782.05 (r/w/o: 3343.43/958.41/480.21) lat (ms,99%): 51.94 err/s: 0.00 reconn/s: 0.00
+[ 4s ] thds: 8 tps: 230.59 qps: 4619.71 (r/w/o: 3231.20/927.34/461.17) lat (ms,99%): 56.84 err/s: 0.00 reconn/s: 0.00
+[ 5s ] thds: 8 tps: 246.09 qps: 4916.78 (r/w/o: 3444.25/980.36/492.18) lat (ms,99%): 51.02 err/s: 0.00 reconn/s: 0.00
+P63CLIENT id=2 commits=181
+[ 6s ] thds: 8 tps: 246.12 qps: 4932.44 (r/w/o: 3451.71/988.49/492.24) lat (ms,99%): 53.85 err/s: 1.00 reconn/s: 0.00
+P63CLIENT id=0 commits=165
+P63RETRY id=5 errno=1213 count=1
+P63CLIENT id=5 commits=177
+P63CLIENT id=3 commits=175
+P63CLIENT id=6 commits=180
+P63CLIENT id=7 commits=177
+P63CLIENT id=1 commits=170
+P63CLIENT id=4 commits=170
+Latency histogram (values are in milliseconds)
+       value  ------------- distribution ------------- count
+      17.319 |*                                        1
+      19.645 |*                                        1
+      20.002 |*                                        1
+      20.366 |*                                        2
+      20.736 |*                                        1
+      21.112 |***                                      5
+      21.496 |***                                      5
+      21.886 |**                                       3
+      22.284 |******                                   10
+      22.689 |******                                   9
+      23.101 |*****                                    8
+      23.521 |******                                   9
+      23.948 |******                                   9
+      24.384 |*********                                14
+      24.827 |***********                              18
+      25.278 |***********                              18
+      25.737 |********                                 13
+      26.205 |*************                            21
+      26.681 |**********************                   35
+      27.165 |*********************                    34
+      27.659 |**************                           23
+      28.162 |*****************                        27
+      28.673 |*******************                      30
+      29.194 |**************************               42
+      29.725 |****************************             45
+      30.265 |**************************               42
+      30.815 |**************************************** 64
+      31.375 |*******************************          50
+      31.945 |*****************************            47
+      32.525 |*********************************        53
+      33.116 |***********************************      56
+      33.718 |***************************************  63
+      34.330 |*********************************        52
+      34.954 |****************************             45
+      35.589 |************************                 39
+      36.236 |****************************             45
+      36.894 |************************************     57
+      37.565 |*********************                    33
+      38.247 |****************************             44
+      38.942 |*************************                40
+      39.650 |******************                       29
+      40.370 |***************                          24
+      41.104 |******************                       28
+      41.851 |*************                            21
+      42.611 |*************                            21
+      43.385 |**************                           23
+      44.173 |**********                               16
+      44.976 |***********                              17
+      45.793 |********                                 12
+      46.625 |******                                   9
+      47.472 |******                                   10
+      48.335 |******                                   9
+      49.213 |*****                                    8
+      50.107 |*****                                    8
+      51.018 |****                                     7
+      51.945 |***                                      4
+      52.889 |****                                     7
+      53.850 |***                                      5
+      54.828 |***                                      4
+      55.824 |***                                      4
+      56.839 |***                                      4
+      58.923 |*                                        1
+      59.993 |*                                        1
+      65.645 |*                                        1
+      66.838 |*                                        1
+      69.289 |*                                        2
+      70.548 |*                                        1
+      71.830 |*                                        1
+      78.597 |*                                        1
+      80.025 |*                                        1
+     110.659 |*                                        1
+ 
+SQL statistics:
+    queries performed:
+        read:                            19544
+        write:                           5581
+        other:                           2791
+        total:                           27916
+    transactions:                        1395   (231.00 per sec.)
+    queries:                             27916  (4622.74 per sec.)
+    ignored errors:                      1      (0.17 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          6.0361s
+    total number of events:              1395
+
+Latency (ms):
+         min:                                   17.18
+         avg:                                   34.47
+         max:                                  111.40
+         99th percentile:                       56.84
+         sum:                                48080.22
+
+Threads fairness:
+    events (avg/stddev):           174.3750/5.19
+    execution time (avg/stddev):   6.0100/0.01
+
+P63DB_RAW_END
+P63DB_COUNTS phase=end rows=2000	2000	2000	2000
+P63DB_DONE id=diagnostic-01-01-plain arm=plain active=disabled final=disabled clock=hpet
+[   10.151512] reboot: Power down

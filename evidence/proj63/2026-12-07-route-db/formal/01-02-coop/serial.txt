@@ -1,0 +1,423 @@
+[    0.000000] Linux version 6.18.0 (proj63@route-probe) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.029697] Kernel command line: console=ttyS0,115200 loglevel=6 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet db.arm=coop db.id=formal-01-02-coop
+[    0.030272] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.031987] random: crng init done
+[    0.010252] calibrate_delay_direct() dropping max bogoMips estimate 2 = 3074513
+[    0.010252] calibrate_delay_direct() dropping max bogoMips estimate 4 = 2973563
+[    0.010252] calibrate_delay_direct() dropping min bogoMips estimate 2 = 2511752
+[    0.010252] calibrate_delay_direct() dropping min bogoMips estimate 4 = 2558092
+P63DB_BOOT id=formal-01-02-coop arm=coop cpus=0-3 clock=hpet kernel=6.18.0
+/usr/sbin/mariadbd  Ver 10.6.7-MariaDB-2ubuntu1 for debian-linux-gnu on x86_64 (Ubuntu 22.04)
+sysbench 1.0.20
+P63DB_SCHED arm=coop state=enabled opts=
+2026-12-06 16:35:31 0 [Note] mariadbd (server 10.6.7-MariaDB-2ubuntu1) starting as process 126 ...
+[    2.587945] clocksource: timekeeping watchdog on CPU0: Marking clocksource 'tsc' as unstable because the skew is too large:
+[    2.588485] clocksource:                       'hpet' wd_nsec: 492183730 wd_now: f172d28 wd_last: c2829e3 mask: ffffffff
+[    2.589028] clocksource:                       'tsc' cs_nsec: 490851631 cs_now: 1aa4ca51a cs_last: 15fe87c05 mask: ffffffffffffffff
+[    2.589543] clocksource:                       Clocksource 'tsc' skewed -1332099 ns (-1 ms) over watchdog 'hpet' interval of 492183730 ns (492 ms)
+[    2.590142] clocksource:                       'hpet' (not 'tsc') is current clocksource.
+[    2.590434] TSC found unstable after boot, most likely due to broken BIOS. Use 'tsc=unstable'.
+P63DB_COUNTS phase=initial rows=2000	2000	2000	2000 dbpid=126
+P63DB_WARM_BEGIN
+    transactions:                        32     (51.78 per sec.)
+    ignored errors:                      0      (0.00 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+    total number of events:              32
+P63DB_WARM_END
+P63DB_CHECKSUM_BEGIN
+sbtest.sbtest1	835945575
+sbtest.sbtest2	502595463
+sbtest.sbtest3	2223615912
+sbtest.sbtest4	2897332151
+P63DB_CHECKSUM_END
+P63DB_ABI_BEGIN
+/lib/x86_64-linux-gnu/libc.so.6
+/lib64/ld-linux-x86-64.so.2
+10.6.7-MariaDB-2ubuntu1	1	50331648
+P63DB_ABI_END
+P63DB_MARK name=begin uptime=3.92
+P63DB_MARK name=end uptime=10.22
+P63DB_RAW_BEGIN
+sysbench 1.0.20 (using system LuaJIT 2.1.0-beta3)
+
+Running the test with following options:
+Number of threads: 8
+Report intermediate results every 1 second(s)
+Initializing random number generator from seed (63063).
+
+
+Initializing worker threads...
+
+Threads started!
+
+[ 1s ] thds: 8 tps: 240.82 qps: 4912.96 (r/w/o: 3460.07/963.29/489.60) lat (ms,99%): 57.87 err/s: 0.00 reconn/s: 0.00
+[ 2s ] thds: 8 tps: 260.49 qps: 5209.79 (r/w/o: 3639.84/1048.97/520.98) lat (ms,99%): 49.21 err/s: 0.00 reconn/s: 0.00
+[ 3s ] thds: 8 tps: 261.02 qps: 5211.38 (r/w/o: 3647.26/1042.08/522.04) lat (ms,99%): 47.47 err/s: 0.00 reconn/s: 0.00
+[ 4s ] thds: 8 tps: 256.95 qps: 5131.10 (r/w/o: 3595.37/1022.82/512.91) lat (ms,99%): 50.11 err/s: 0.00 reconn/s: 0.00
+[ 5s ] thds: 8 tps: 264.99 qps: 5321.86 (r/w/o: 3727.90/1062.97/530.99) lat (ms,99%): 44.17 err/s: 0.00 reconn/s: 0.00
+P63CLIENT id=6 commits=196[ 6s ] thds: 8 tps: 271.97 qps: 5408.38 (r/w/o: 3778.57/1086.88/542.94) lat (ms,99%): 47.47 err/s: 0.00 reconn/s: 0.00
+
+P63CLIENT id=2 commits=195
+P63CLIENT id=7 commits=195
+P63CLIENT id=0 commits=198
+P63CLIENT id=3 commits=192
+P63CLIENT id=4 commits=196
+P63CLIENT id=1 commits=197
+P63CLIENT id=5 commits=195
+Latency histogram (values are in milliseconds)
+       value  ------------- distribution ------------- count
+      13.219 |***                                      4
+      13.460 |***                                      4
+      13.704 |****                                     5
+      13.953 |**                                       3
+      14.207 |**                                       3
+      14.465 |*****                                    7
+      14.728 |****                                     6
+      14.995 |********                                 11
+      15.268 |****                                     5
+      15.545 |*****                                    7
+      15.828 |**                                       3
+      16.115 |**                                       3
+      16.408 |****                                     6
+      16.706 |****                                     6
+      17.010 |*****                                    7
+      17.319 |*****                                    7
+      17.633 |****                                     6
+      17.954 |****                                     6
+      18.280 |******                                   8
+      18.612 |***                                      4
+      18.950 |********                                 11
+      19.295 |*******                                  9
+      19.645 |****                                     6
+      20.002 |**********                               14
+      20.366 |**********                               14
+      20.736 |*************                            18
+      21.112 |*************                            18
+      21.496 |***************                          20
+      21.886 |************                             17
+      22.284 |*************                            18
+      22.689 |****************                         22
+      23.101 |***************                          20
+      23.521 |***************                          21
+      23.948 |***************                          21
+      24.384 |*******************                      26
+      24.827 |***************                          20
+      25.278 |*****************                        23
+      25.737 |********************                     27
+      26.205 |******************                       25
+      26.681 |****************************             39
+      27.165 |**********************                   30
+      27.659 |***********************                  32
+      28.162 |**************************************** 55
+      28.673 |*************************                34
+      29.194 |****************************             39
+      29.725 |************************                 33
+      30.265 |*****************************            40
+      30.815 |***********************************      48
+      31.375 |**************************************** 55
+      31.945 |****************************             39
+      32.525 |*****************************            40
+      33.116 |*************************************    51
+      33.718 |*************************                34
+      34.330 |************************************     49
+      34.954 |*****************************            40
+      35.589 |******************************           41
+      36.236 |*****************************            40
+      36.894 |***************************              37
+      37.565 |*******************************          43
+      38.247 |*************************                35
+      38.942 |***********************                  31
+      39.650 |*****************                        24
+      40.370 |***************                          21
+      41.104 |***********************                  32
+      41.851 |**************                           19
+      42.611 |**************                           19
+      43.385 |**************                           19
+      44.173 |**************                           19
+      44.976 |*****                                    7
+      45.793 |********                                 11
+      46.625 |***                                      4
+      47.472 |****                                     6
+      48.335 |*******                                  9
+      49.213 |****                                     6
+      50.107 |****                                     5
+      51.018 |****                                     6
+      51.945 |*                                        1
+      52.889 |*                                        2
+      53.850 |*                                        2
+      54.828 |*                                        2
+      56.839 |*                                        1
+      57.871 |*                                        2
+      58.923 |*                                        1
+ 
+SQL statistics:
+    queries performed:
+        read:                            21896
+        write:                           6256
+        other:                           3128
+        total:                           31280
+    transactions:                        1564   (258.90 per sec.)
+    queries:                             31280  (5178.01 per sec.)
+    ignored errors:                      0      (0.00 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          6.0385s
+    total number of events:              1564
+
+Latency (ms):
+         min:                                   13.13
+         avg:                                   30.74
+         max:                                   59.27
+         99th percentile:                       51.02
+         sum:                                48074.82
+
+Threads fairness:
+    events (avg/stddev):           195.5000/1.66
+    execution time (avg/stddev):   6.0094/0.01
+
+P63DB_RAW_END
+P63DB_COUNTS phase=end rows=2000	2000	2000	2000
+P63DB_SCX_BEGIN
+pthread owner-word layout: glibc=2.35 sizeof(pthread_mutex_t)=40 offset=8 validation=passed source=auto
+scx_lockcoop scheduler attached. threshold=4 decay_ms=200 expiry_ms=2000 weak_queue=4294967295 owner_offset=8 boost_slices=1/2 adaptive=off adaptive_queue=4294967295 reject=4 promote=0 cooldown_ms=5 min_expiry_ms=0 max_expiry_ms=5000 maturity=off threshold=4 strong/weak=2/8 scope=all
+Sync path profile=futex user_probes=off actions=on switch=all
+Evidence scope=all allow entries: all producers
+LockBoost profile=short grant_us=500 cap_us=1000 window_ms=100 budget_pct task/lock/cgroup=0/0/0 target_delay_us=500 conf_gate=verified max_cont_us=0 allow_inf=no
+Monitoring verified-owner progress and handoff locality...
+queues local=1          global=0          | owner hit/miss=0/0
+waiter hit/miss=0/0 | locality hit/fallback=0/1 stale_nest=0 | boost applied=0
+futex private wait=0 owner h/m=0/0 wake=0 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=0 underflow=0 anchor create/refresh/upgrade=0/0/0 decay=0
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/1 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=0 unblocked=0 kind short/bounded/adaptive/inf=0/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/0 owner state running/runnable/sleeping=0/0/0
+queued-owner mark/dispatch/scanned=0/0/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=0/0/0/0
+owner confidence none/waiter/probable/verified=0/0/0/0 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=0/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=0/0/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=394        global=18         | owner hit/miss=7/69
+waiter hit/miss=52/0 | locality hit/fallback=19/398 stale_nest=0 | boost applied=0
+futex private wait=76 owner h/m=7/69 wake=240 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=50 underflow=0 anchor create/refresh/upgrade=7/184/0 decay=5
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/398 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=0 unblocked=0 kind short/bounded/adaptive/inf=0/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/0 owner state running/runnable/sleeping=7/0/0
+queued-owner mark/dispatch/scanned=0/0/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=52/17/0/7
+owner confidence none/waiter/probable/verified=0/45/0/7 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=76/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=19/0/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2383       global=47         | owner hit/miss=19/101
+waiter hit/miss=88/0 | locality hit/fallback=33/2413 stale_nest=0 | boost applied=14
+futex private wait=120 owner h/m=19/101 wake=350 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=83 underflow=0 anchor create/refresh/upgrade=19/234/0 decay=9
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/2413 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=1 unblocked=0 kind short/bounded/adaptive/inf=14/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/14 owner state running/runnable/sleeping=19/0/0
+queued-owner mark/dispatch/scanned=0/0/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=83/17/1/19
+owner confidence none/waiter/probable/verified=0/69/0/19 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=120/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=33/14/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2520       global=13399      | owner hit/miss=35/248
+waiter hit/miss=208/0 | locality hit/fallback=77/15899 stale_nest=4 | boost applied=14
+futex private wait=283 owner h/m=35/248 wake=590 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=203 underflow=0 anchor create/refresh/upgrade=43/453/0 decay=14
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/15900 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=1 unblocked=0 kind short/bounded/adaptive/inf=14/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/14 owner state running/runnable/sleeping=35/0/0
+queued-owner mark/dispatch/scanned=0/0/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=196/22/30/35
+owner confidence none/waiter/probable/verified=0/173/0/35 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=283/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=77/14/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2520       global=28266      | owner hit/miss=39/372
+waiter hit/miss=323/0 | locality hit/fallback=110/30759 stale_nest=5 | boost applied=14
+futex private wait=411 owner h/m=39/372 wake=801 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=318 underflow=0 anchor create/refresh/upgrade=57/695/0 decay=17
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/30759 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=1 unblocked=0 kind short/bounded/adaptive/inf=14/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/14 owner state running/runnable/sleeping=39/0/0
+queued-owner mark/dispatch/scanned=0/0/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=293/30/49/39
+owner confidence none/waiter/probable/verified=0/284/0/39 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=411/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=110/14/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2520       global=43391      | owner hit/miss=39/478
+waiter hit/miss=420/0 | locality hit/fallback=137/45880 stale_nest=8 | boost applied=14
+futex private wait=517 owner h/m=39/478 wake=982 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=413 underflow=0 anchor create/refresh/upgrade=70/899/0 decay=18
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/45880 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=1 unblocked=0 kind short/bounded/adaptive/inf=14/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/14 owner state running/runnable/sleeping=39/0/0
+queued-owner mark/dispatch/scanned=0/0/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=381/36/61/39
+owner confidence none/waiter/probable/verified=0/381/0/39 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=517/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=137/14/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2520       global=57961      | owner hit/miss=39/590
+waiter hit/miss=525/0 | locality hit/fallback=179/60447 stale_nest=11 | boost applied=14
+futex private wait=629 owner h/m=39/590 wake=1184 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=519 underflow=0 anchor create/refresh/upgrade=81/1131/0 decay=19
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/60447 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=1 unblocked=0 kind short/bounded/adaptive/inf=14/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/14 owner state running/runnable/sleeping=39/0/0
+queued-owner mark/dispatch/scanned=0/0/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=470/45/75/39
+owner confidence none/waiter/probable/verified=0/486/0/39 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=629/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=179/14/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2520       global=73339      | owner hit/miss=41/715
+waiter hit/miss=643/0 | locality hit/fallback=210/75823 stale_nest=14 | boost applied=14
+futex private wait=756 owner h/m=41/715 wake=1398 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=638 underflow=0 anchor create/refresh/upgrade=89/1388/0 decay=21
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/75823 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=1 unblocked=0 kind short/bounded/adaptive/inf=14/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/14 owner state running/runnable/sleeping=41/0/0
+queued-owner mark/dispatch/scanned=0/0/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=569/55/91/41
+owner confidence none/waiter/probable/verified=0/602/0/41 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=756/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=210/14/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+queues local=2520       global=88992      | owner hit/miss=42/847
+waiter hit/miss=759/0 | locality hit/fallback=254/91469 stale_nest=19 | boost applied=14
+futex private wait=889 owner h/m=42/847 wake=1703 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=754 underflow=0 anchor create/refresh/upgrade=95/1730/0 decay=21
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/91469 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=1 unblocked=0 kind short/bounded/adaptive/inf=14/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/14 owner state running/runnable/sleeping=42/0/0
+queued-owner mark/dispatch/scanned=0/0/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=673/67/107/42
+owner confidence none/waiter/probable/verified=0/717/0/42 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=889/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=254/14/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+final aggregate counters:
+queues local=2695       global=90601      | owner hit/miss=129/1160
+waiter hit/miss=1129/0 | locality hit/fallback=461/93249 stale_nest=31 | boost applied=29
+futex private wait=1289 owner h/m=129/1160 wake=2371 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=1129 underflow=0 anchor create/refresh/upgrade=117/2604/0 decay=59
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/93249 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=12 unblocked=0 kind short/bounded/adaptive/inf=29/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/29 owner state running/runnable/sleeping=122/1/6
+queued-owner mark/dispatch/scanned=2/1/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=966/69/125/129
+owner confidence none/waiter/probable/verified=0/1000/0/129 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=1289/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=461/29/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+libbpf: struct_ops lockcoop_ops: member cgroup_set_idle not found in kernel, skipping it as it's set to zero
+EXIT: unregistered from user space
+P63DB_SCX_END
+P63DB_DONE id=formal-01-02-coop arm=coop active=enabled final=disabled clock=hpet
+[   11.038565] reboot: Power down

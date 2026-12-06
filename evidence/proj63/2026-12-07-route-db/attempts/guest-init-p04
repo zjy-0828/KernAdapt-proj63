@@ -1,0 +1,128 @@
+#!/bin/busybox sh
+b=/bin/busybox
+export PATH=/bin:/usr/bin:/usr/sbin
+export LUA_PATH='/usr/share/sysbench/?.lua;;'
+export LC_ALL=C
+$b --install -s /bin
+fail() {
+ echo "P63DB_FAIL step=$1"
+ /bin/busybox ls -la /run /tmp /db
+ /bin/busybox cat /tmp/ping 2>/dev/null
+ if test -n "$dbpid"; then
+   /bin/busybox cat /proc/"$dbpid"/status 2>/dev/null | /bin/busybox head -25
+   for task in /proc/"$dbpid"/task/*; do echo "TASK $task $(/bin/busybox cat "$task/wchan")"; done
+ fi
+ /bin/busybox tail -60 /tmp/server.err 2>/dev/null
+ tail -35 /tmp/scx-stderr 2>/dev/null
+ tail -35 /tmp/sysbench 2>/dev/null
+ sync
+ poweroff -f
+ exit 1
+}
+mount -t proc proc /proc || fail proc
+mount -t sysfs sysfs /sys || fail sys
+mount -t debugfs debugfs /sys/kernel/debug || fail debug
+mount -t tracefs tracefs /sys/kernel/tracing || fail tracefs
+mount -t bpf bpf /sys/fs/bpf || fail bpffs
+mount -t cgroup2 cgroup2 /sys/fs/cgroup || fail cgroup
+ulimit -l unlimited
+echo -1 > /proc/sys/kernel/sched_rt_runtime_us
+for opt in $(cat /proc/cmdline); do
+ case "$opt" in
+  db.arm=*) arm=${opt#*=} ;;
+  db.id=*) id=${opt#*=} ;;
+ esac
+done
+state=/sys/kernel/sched_ext/state
+test "$(cat "$state")" = disabled || fail initial
+echo "P63DB_BOOT id=$id arm=$arm cpus=$(cat /sys/devices/system/cpu/online) clock=$(cat /sys/devices/system/clocksource/clocksource0/current_clocksource) kernel=$(uname -r)"
+/usr/sbin/mariadbd --no-defaults --version
+/usr/bin/sysbench --version
+opts=
+case "$arm" in
+ plain|pi) ;;
+ coop|legacy) opts="original" ;;
+ both) opts="--mutex-pi" ;;
+ sensor) opts="--mutex-pi --sensor-only" ;;
+ trace) opts="--mutex-pi-trace" ;;
+ *) fail arm ;;
+esac
+sched=
+if test -n "$opts"; then
+ test "$opts" != original || opts=
+ /bin/scx_lockcoop --sync-path-profile futex --boost-profile short --stats-only $opts >/tmp/scx-stdout 2>/tmp/scx-stderr &
+ sched=$!
+ for n in $(seq 1 300); do
+   test "$(cat "$state")" = enabled && break
+   kill -0 "$sched" 2>/dev/null || break
+   sleep .03
+ done
+ test "$(cat "$state")" = enabled || fail scheduler
+ test "$(cat /sys/kernel/sched_ext/root/ops)" = lockcoop || fail ops
+fi
+echo "P63DB_SCHED arm=$arm state=$(cat "$state") opts=$opts"
+mariadbd --no-defaults --user=root --basedir=/usr --datadir=/db --skip-networking --socket=/run/mysql.sock --pid-file=/run/mysql.pid --log-error=/tmp/server.err --innodb-buffer-pool-size=48M --innodb-log-file-size=8M --innodb-use-native-aio=0 --innodb-flush-log-at-trx-commit=1 --max-connections=32 --innodb-buffer-pool-dump-at-shutdown=OFF --innodb-buffer-pool-load-at-startup=OFF &
+dbpid=$!
+query() { mariadb --no-defaults --socket=/run/mysql.sock -uroot --batch --skip-column-names sbtest -e "$1"; }
+for n in $(seq 1 250); do
+ kill -0 "$dbpid" 2>/dev/null || fail server_start
+ test -S /run/mysql.sock && query 'SELECT 1' >/tmp/ping 2>&1 && break
+ sleep .05
+done
+test "$(cat /tmp/ping 2>/dev/null)" = 1 || fail ping
+rows() { query 'SELECT (SELECT COUNT(*) FROM sbtest1),(SELECT COUNT(*) FROM sbtest2),(SELECT COUNT(*) FROM sbtest3),(SELECT COUNT(*) FROM sbtest4)'; }
+echo "P63DB_COUNTS phase=initial rows=$(rows) dbpid=$dbpid"
+bench() { sysbench "$1" --mysql-socket=/run/mysql.sock --mysql-user=root --mysql-db=sbtest --tables=4 --table-size=2000 --threads=8 --time="$2" --report-interval=1 --percentile=99 --rand-seed=63063 --histogram=on run; }
+sysbench /usr/share/sysbench/oltp_read_write.lua --mysql-socket=/run/mysql.sock --mysql-user=root --mysql-db=sbtest --tables=4 --table-size=2000 --threads=1 --time=0 --events=32 --rand-seed=63063 run >/tmp/warm 2>&1 || { cat /tmp/warm; fail warm; }
+echo P63DB_WARM_BEGIN
+grep -E 'transactions:|ignored errors:|reconnects:|total number of events:' /tmp/warm
+echo P63DB_WARM_END
+echo P63DB_CHECKSUM_BEGIN
+query 'CHECKSUM TABLE sbtest1,sbtest2,sbtest3,sbtest4 EXTENDED' || fail checksum
+echo P63DB_CHECKSUM_END
+echo P63DB_ABI_BEGIN
+awk '$6 ~ /(libc.so|ld-linux)/ {print $6}' /proc/"$dbpid"/maps | sort -u
+query 'SELECT VERSION(),@@innodb_flush_log_at_trx_commit,@@innodb_buffer_pool_size'
+echo P63DB_ABI_END
+uptime_mark() { read up rest </proc/uptime; echo "P63DB_MARK name=$1 uptime=$up"; }
+snap() {
+ for task in /proc/"$1"/task/*; do
+   test -r "$task/comm" || continue
+   tid=${task##*/}
+   read comm <"$task/comm" || continue
+   echo "P63DB_TID sample=$2 group=$3 tgid=$1 tid=$tid comm=$comm"
+ done
+}
+upstate=$(cat "$state")
+test -z "$sched" || test "$upstate" = enabled || fail detach_before
+uptime_mark begin
+if test "$arm" = trace; then
+ sysbench /workload.lua --mysql-socket=/run/mysql.sock --mysql-user=root --mysql-db=sbtest --tables=4 --table-size=2000 --threads=8 --time=6 --report-interval=1 --percentile=99 --rand-seed=63063 --histogram=on run >/tmp/sysbench 2>&1 &
+ client=$!
+ sleep 2
+ uptime_mark sample
+ snap "$dbpid" midway server
+ snap "$client" midway client
+ wait "$client" || fail measured
+else
+ bench /workload.lua 6 >/tmp/sysbench 2>&1 || fail measured
+fi
+uptime_mark end
+echo P63DB_RAW_BEGIN
+cat /tmp/sysbench
+echo P63DB_RAW_END
+echo "P63DB_COUNTS phase=end rows=$(rows)"
+endstate=$(cat "$state")
+test "$endstate" = "$upstate" || fail detach_end
+kill -TERM "$dbpid"
+wait "$dbpid" || fail server_shutdown
+if test -n "$sched"; then
+ kill -TERM "$sched" || fail loader_detached
+ wait "$sched" || fail loader_shutdown
+ echo P63DB_SCX_BEGIN
+ cat /tmp/scx-stdout
+ cat /tmp/scx-stderr
+ echo P63DB_SCX_END
+fi
+echo "P63DB_DONE id=$id arm=$arm active=$endstate final=$(cat "$state")"
+poweroff -f

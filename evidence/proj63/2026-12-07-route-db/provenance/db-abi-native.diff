@@ -1,0 +1,44 @@
+--- /home/zhoujingyi/proj63-vm-stage1/route-mutex-action-r1/build-native/.config	2026-12-07 00:08:10.349306883 +0800
++++ /home/zhoujingyi/proj63-vm-stage1/route-stage2.vZHNgL/build-native/.config	2026-12-07 00:31:51.023935398 +0800
+@@ -83,6 +83,7 @@
+ CONFIG_GENERIC_CLOCKEVENTS_MIN_ADJUST=y
+ CONFIG_GENERIC_CMOS_UPDATE=y
+ CONFIG_HAVE_POSIX_CPU_TIMERS_TASK_WORK=y
++CONFIG_POSIX_CPU_TIMERS_TASK_WORK=y
+ CONFIG_CONTEXT_TRACKING=y
+ CONFIG_CONTEXT_TRACKING_IDLE=y
+ 
+@@ -96,6 +97,7 @@
+ # CONFIG_NO_HZ is not set
+ CONFIG_HIGH_RES_TIMERS=y
+ CONFIG_CLOCKSOURCE_WATCHDOG_MAX_SKEW_US=125
++# CONFIG_POSIX_AUX_CLOCKS is not set
+ # end of Timers subsystem
+ 
+ CONFIG_BPF=y
+@@ -223,7 +225,7 @@
+ # CONFIG_MULTIUSER is not set
+ # CONFIG_SGETMASK_SYSCALL is not set
+ # CONFIG_FHANDLE is not set
+-# CONFIG_POSIX_TIMERS is not set
++CONFIG_POSIX_TIMERS=y
+ CONFIG_PRINTK=y
+ # CONFIG_BUG is not set
+ # CONFIG_PCSPKR_PLATFORM is not set
+@@ -1211,6 +1213,7 @@
+ #
+ # PTP clock support
+ #
++# CONFIG_PTP_1588_CLOCK is not set
+ CONFIG_PTP_1588_CLOCK_OPTIONAL=y
+ 
+ #
+@@ -1510,7 +1513,7 @@
+ CONFIG_DCACHE_WORD_ACCESS=y
+ # CONFIG_VALIDATE_FS_PARSER is not set
+ # CONFIG_EXPORTFS_BLOCK_OPS is not set
+-# CONFIG_FILE_LOCKING is not set
++CONFIG_FILE_LOCKING=y
+ # CONFIG_FS_ENCRYPTION is not set
+ # CONFIG_FS_VERITY is not set
+ # CONFIG_DNOTIFY is not set

@@ -1,0 +1,181 @@
+[    0.000000] Linux version 6.18.0 (proj63@route-probe) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.021098] Kernel command line: console=ttyS0,115200 loglevel=6 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet db.arm=pi db.id=formal-02-02-pi
+[    0.021667] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.023461] random: crng init done
+P63DB_BOOT id=formal-02-02-pi arm=pi cpus=0-3 clock=hpet kernel=6.18.0
+/usr/sbin/mariadbd  Ver 10.6.7-MariaDB-2ubuntu1 for debian-linux-gnu on x86_64 (Ubuntu 22.04)
+sysbench 1.0.20
+P63DB_SCHED arm=pi state=disabled opts=
+2026-12-06 16:36:40 0 [Note] mariadbd (server 10.6.7-MariaDB-2ubuntu1) starting as process 71 ...
+P63DB_COUNTS phase=initial rows=2000	2000	2000	2000 dbpid=71
+P63DB_WARM_BEGIN
+    transactions:                        32     (48.58 per sec.)
+    ignored errors:                      0      (0.00 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+    total number of events:              32
+P63DB_WARM_END
+P63DB_CHECKSUM_BEGIN
+sbtest.sbtest1	835945575
+sbtest.sbtest2	502595463
+sbtest.sbtest3	2223615912
+sbtest.sbtest4	2897332151
+P63DB_CHECKSUM_END
+P63DB_ABI_BEGIN
+[    3.088496] clocksource: timekeeping watchdog on CPU1: Marking clocksource 'tsc' as unstable because the skew is too large:
+/lib/x86_64-linux-gnu/libc.so.6[    3.091980] clocksource:                       'hpet' wd_nsec: 503996910 wd_now: 12069faa wd_last: f0595df mask: ffffffff
+
+[    3.092785] clocksource:                       'tsc' cs_nsec: 503309815 cs_now: 1e908a80b cs_last: 19e1313e9 mask: ffffffffffffffff
+/lib64/ld-linux-[    3.093131] clocksource:                       Clocksource 'tsc' skewed -687095 ns (0 ms) over watchdog 'hpet' interval of 503996910 ns (503 ms)
+x86-64.so.2
+[    3.093795] clocksource:                       'hpet' (not 'tsc') is current clocksource.
+[    3.095288] TSC found unstable after boot, most likely due to broken BIOS. Use 'tsc=unstable'.
+10.6.7-MariaDB-2ubuntu1	1	50331648
+P63DB_ABI_END
+P63DB_MARK name=begin uptime=3.16
+P63DB_MARK name=end uptime=9.43
+P63DB_RAW_BEGIN
+sysbench 1.0.20 (using system LuaJIT 2.1.0-beta3)
+
+Running the test with following options:
+Number of threads: 8
+Report intermediate results every 1 second(s)
+Initializing random number generator from seed (63063).
+
+
+Initializing worker threads...
+
+Threads started!
+
+[ 1s ] thds: 8 tps: 227.97 qps: 4641.41 (r/w/o: 3263.69/913.87/463.85) lat (ms,99%): 58.92 err/s: 0.00 reconn/s: 0.00
+[ 2s ] thds: 8 tps: 259.27 qps: 5219.65 (r/w/o: 3658.98/1042.12/518.55) lat (ms,99%): 53.85 err/s: 0.00 reconn/s: 0.00
+[ 3s ] thds: 8 tps: 283.65 qps: 5662.95 (r/w/o: 3968.07/1127.58/567.30) lat (ms,99%): 47.47 err/s: 0.00 reconn/s: 0.00
+[ 4s ] thds: 8 tps: 266.95 qps: 5316.92 (r/w/o: 3714.22/1068.80/533.90) lat (ms,99%): 56.84 err/s: 0.00 reconn/s: 0.00
+[ 5s ] thds: 8 tps: 259.83 qps: 5217.59 (r/w/o: 3651.62/1046.32/519.66) lat (ms,99%): 51.94 err/s: 0.00 reconn/s: 0.00
+P63CLIENT id=4 commits=189
+P63CLIENT id=6 commits=196
+P63CLIENT id=0 commits=203
+P63CLIENT id=2 commits=202
+[ 6s ] thds: 8 tps: 279.52 qps: 5526.74 (r/w/o: 3861.56/1110.12/555.06) lat (ms,99%): 48.34 err/s: 0.00 reconn/s: 0.00
+P63CLIENT id=3 commits=193
+P63CLIENT id=1 commits=203
+P63CLIENT id=7 commits=195
+P63CLIENT id=5 commits=202
+Latency histogram (values are in milliseconds)
+       value  ------------- distribution ------------- count
+      12.081 |*                                        1
+      12.301 |*                                        1
+      12.524 |*                                        1
+      13.460 |*                                        1
+      13.704 |*                                        1
+      13.953 |**                                       3
+      14.465 |*                                        1
+      14.995 |*                                        1
+      15.268 |**                                       3
+      15.828 |*                                        2
+      16.115 |*                                        2
+      16.408 |***                                      4
+      16.706 |*                                        2
+      17.010 |*****                                    8
+      17.319 |*****                                    8
+      17.633 |***                                      4
+      17.954 |****                                     6
+      18.280 |*******                                  10
+      18.612 |************                             18
+      18.950 |******                                   9
+      19.295 |*******                                  10
+      19.645 |*********                                13
+      20.002 |*********                                13
+      20.366 |*********                                13
+      20.736 |*****************                        25
+      21.112 |****************                         23
+      21.496 |****************                         23
+      21.886 |***********                              16
+      22.284 |**************                           21
+      22.689 |*********************                    31
+      23.101 |**********************                   33
+      23.521 |******************                       26
+      23.948 |*********************                    31
+      24.384 |*****************************            43
+      24.827 |******************                       27
+      25.278 |***********************                  34
+      25.737 |****************************             41
+      26.205 |**********************                   33
+      26.681 |****************************             42
+      27.165 |*****************************            43
+      27.659 |********************************         47
+      28.162 |*******************************          45
+      28.673 |*****************************            43
+      29.194 |*********************************        48
+      29.725 |*********************                    31
+      30.265 |**********************************       50
+      30.815 |*********************************        49
+      31.375 |**********************************       50
+      31.945 |**************************************** 59
+      32.525 |************************                 36
+      33.116 |**********************                   33
+      33.718 |************************                 35
+      34.330 |******************                       26
+      34.954 |**************************               39
+      35.589 |******************                       26
+      36.236 |**************                           20
+      36.894 |**********************                   33
+      37.565 |******************                       27
+      38.247 |****************                         24
+      38.942 |**************                           20
+      39.650 |****************                         24
+      40.370 |************                             17
+      41.104 |***************                          22
+      41.851 |*******                                  10
+      42.611 |************                             18
+      43.385 |***********                              16
+      44.173 |*****                                    8
+      44.976 |********                                 12
+      45.793 |*******                                  11
+      46.625 |******                                   9
+      47.472 |****                                     6
+      48.335 |*******                                  10
+      49.213 |****                                     6
+      50.107 |*****                                    7
+      51.018 |***                                      5
+      51.945 |****                                     6
+      52.889 |***                                      5
+      53.850 |***                                      5
+      55.824 |**                                       3
+      56.839 |***                                      5
+      57.871 |**                                       3
+      58.923 |*                                        2
+      59.993 |*                                        2
+      62.193 |*                                        1
+      65.645 |*                                        1
+      66.838 |*                                        1
+ 
+SQL statistics:
+    queries performed:
+        read:                            22162
+        write:                           6332
+        other:                           3166
+        total:                           31660
+    transactions:                        1583   (262.27 per sec.)
+    queries:                             31660  (5245.47 per sec.)
+    ignored errors:                      0      (0.00 per sec.)
+    reconnects:                          0      (0.00 per sec.)
+
+General statistics:
+    total time:                          6.0341s
+    total number of events:              1583
+
+Latency (ms):
+         min:                                   12.08
+         avg:                                   30.36
+         max:                                   66.35
+         99th percentile:                       55.82
+         sum:                                48058.32
+
+Threads fairness:
+    events (avg/stddev):           197.8750/5.01
+    execution time (avg/stddev):   6.0073/0.01
+
+P63DB_RAW_END
+P63DB_COUNTS phase=end rows=2000	2000	2000	2000
+P63DB_DONE id=formal-02-02-pi arm=pi active=disabled final=disabled clock=hpet
+[   10.135699] reboot: Power down

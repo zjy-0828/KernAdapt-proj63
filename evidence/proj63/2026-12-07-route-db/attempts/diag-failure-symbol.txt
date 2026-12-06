@@ -1,0 +1,8 @@
+ffffffff81286a64:	48 85 c0             	test   %rax,%rax
+ffffffff81286a67:	74 0c                	je     ffffffff81286a75 <ttwu_do_activate+0x1b5>
+ffffffff81286a69:	48 8b 78 08          	mov    0x8(%rax),%rdi
+ffffffff81286a6d:	4c 89 e6             	mov    %r12,%rsi
+ffffffff81286a70:	e8 1b 6d 40 00       	call   ffffffff8168d790 <__SCT__tp_func_sched_wakeup>
+ffffffff81286a75:	65 ff 0d ac 95 d7 00 	decl   %gs:0xd795ac(%rip)        # ffffffff82000028 <__preempt_count>
+ffffffff81286a7c:	0f 85 da fe ff ff    	jne    ffffffff8128695c <ttwu_do_activate+0x9c>
+ffffffff81286a82:	e8 89 c0 f7 ff       	call   ffffffff81202b10 <preempt_schedule_notrace_thunk>
