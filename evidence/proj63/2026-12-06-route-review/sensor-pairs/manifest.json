@@ -1,0 +1,34 @@
+{
+  "cpus": "12,14,16,18",
+  "harness_sha": "c26c59ca20b600b949b182adaf038f6fd8a4944071fc8701aefc225805650af5",
+  "id": "d8340b61c6824349834df1cf49f616c0",
+  "initrd_sha": "5cbe0cac5b58391790e976e737d3b65669c6e66970b96e6c9abf2de401800aad",
+  "kernel_sha": "90caa7f77ad24450c44876300f1f0addb7dcb32bd0723c0749d5f1ee40d55da5",
+  "order": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      1
+    ]
+  ],
+  "primary_goals": [
+    "action counts",
+    "convoy throughput & histogram p99",
+    "Jain",
+    "max wait"
+  ],
+  "qemu_sha": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+  "start": "2026-12-06T15:41:52.663023+00:00",
+  "version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)"
+}

@@ -1,0 +1,62 @@
+{
+  "args": "8 kernel trials/boot, same ordinary mutex. Original pthread convoy 8 workers, 1 hog, 1 lock, 2s, CS 20us, outside 4us, no pinning",
+  "harness_sha": "4622e86bd8b12db152ade987393e0b46456bcf82d0698eb9a4677c274001f8fb",
+  "host_cores": "12,14,16,18",
+  "host_load_at_start": [
+    4.8115234375,
+    6.18994140625,
+    7.298828125
+  ],
+  "host_uname": [
+    "Linux",
+    "Zhou",
+    "6.18.58.1-microsoft-standard-WSL2-scx",
+    "#1 SMP PREEMPT_DYNAMIC Sun Dec  6 17:51:30 CST 2026",
+    "x86_64"
+  ],
+  "id": "fb9f2070d75047ab8907e255ffdd41ec",
+  "initrd_sha": "1b20172d90350d3671b968ab53b652602be6882be9d9fcf6e77f0547dbd6f0f1",
+  "kernel_sha": {
+    "coop": "f7aeb4701d135853da9c7cb51c36ce8b98c17384ad4406edd7785c481fd70e65",
+    "plain": "f7aeb4701d135853da9c7cb51c36ce8b98c17384ad4406edd7785c481fd70e65"
+  },
+  "pilot": true,
+  "profile": "kernel",
+  "qemu": [
+    "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+    "-L",
+    "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+    "-bios",
+    "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+    "-machine",
+    "pc",
+    "-accel",
+    "tcg",
+    "-cpu",
+    "max",
+    "-smp",
+    "4,sockets=1,cores=4,threads=1",
+    "-m",
+    "1536M",
+    "-nodefaults",
+    "-no-user-config",
+    "-nic",
+    "none",
+    "-display",
+    "none",
+    "-monitor",
+    "none",
+    "-serial",
+    "stdio",
+    "-no-reboot"
+  ],
+  "qemu_sha": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+  "qemu_version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "rows": [
+    [
+      "plain",
+      "coop"
+    ]
+  ],
+  "utc": "2026-12-06T15:33:33.742664+00:00"
+}
