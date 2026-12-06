@@ -1,0 +1,237 @@
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -148,7 +148,7 @@
+ }
+ 
+ static void __sched __rwbase_read_unlock(struct rwbase_rt *rwb,
+-					 unsigned int state)
++					 unsigned int state, bool private_gate)
+ {
+ 	struct rt_mutex_base *rtm = &rwb->rtmutex;
+ 	struct task_struct *owner;
+@@ -161,7 +161,14 @@
+ 	 * clean up rwb->readers it needs to acquire rtm->wait_lock. The
+ 	 * worst case which can happen is a spurious wakeup.
+ 	 */
+-	owner = rt_mutex_owner(rtm);
++	/*
++	 * A delayed private last reader can arrive after the gate reopened.
++	 * Only a pending writer draining readers has a zero count. It must
++	 * hold this same wait_lock to leave zero, so its owner remains live
++	 * while the wake queue takes the reference.
++	 */
++	owner = (!private_gate || !atomic_read(&rwb->readers)) ?
++		rt_mutex_owner(rtm) : NULL;
+ 	if (owner)
+ 		rt_mutex_wake_q_add_task(&wqh, owner, state);
+ 
+@@ -171,17 +178,23 @@
+ 	rt_mutex_wake_up_q(&wqh);
+ }
+ 
++static __always_inline void rwbase_read_unlock_mode(struct rwbase_rt *rwb,
++					       unsigned int state, bool private_gate)
++{
++	/*
++	 * rwb->readers can only hit 0 when a writer is waiting for the
++	 * active readers to leave the critical section.
++	 *
++	 * dec_and_test() is fully ordered, provides RELEASE.
++	 */
++	if (unlikely(atomic_dec_and_test(&rwb->readers)))
++		__rwbase_read_unlock(rwb, state, private_gate);
++}
++
+ static __always_inline void rwbase_read_unlock(struct rwbase_rt *rwb,
+ 					       unsigned int state)
+ {
+-	/*
+-	 * rwb->readers can only hit 0 when a writer is waiting for the
+-	 * active readers to leave the critical section.
+-	 *
+-	 * dec_and_test() is fully ordered, provides RELEASE.
+-	 */
+-	if (unlikely(atomic_dec_and_test(&rwb->readers)))
+-		__rwbase_read_unlock(rwb, state);
++	rwbase_read_unlock_mode(rwb, state, false);
+ }
+ 
+ static inline void __rwbase_write_unlock(struct rwbase_rt *rwb, int bias,
+@@ -234,8 +247,8 @@
+ 	return 0;
+ }
+ 
+-static int __sched rwbase_write_lock(struct rwbase_rt *rwb,
+-				     unsigned int state)
++static __always_inline int rwbase_write_lock_mode(struct rwbase_rt *rwb,
++						   unsigned int state, bool private_fast)
+ {
+ 	struct rt_mutex_base *rtm = &rwb->rtmutex;
+ 	unsigned long flags;
+@@ -243,6 +256,15 @@
+ 	/* Take the rtmutex as a first step */
+ 	if (rwbase_rtmutex_lock_state(rtm, state))
+ 		return -EINTR;
++
++	/*
++	 * The rtmutex excludes other writers and slow readers. A concurrent
++	 * fast reader and this writer compete on the same atomic word. Only
++	 * an empty, open gate can change directly into the writer marker.
++	 */
++	if (private_fast && atomic_cmpxchg_acquire(&rwb->readers, READER_BIAS,
++						   WRITER_BIAS) == READER_BIAS)
++		return 0;
+ 
+ 	/* Force readers into slow path */
+ 	atomic_sub(READER_BIAS, &rwb->readers);
+@@ -283,6 +305,11 @@
+ 	return 0;
+ }
+ 
++static int __sched rwbase_write_lock(struct rwbase_rt *rwb, unsigned int state)
++{
++	return rwbase_write_lock_mode(rwb, state, false);
++}
++
+ static inline int rwbase_write_trylock(struct rwbase_rt *rwb)
+ {
+ 	struct rt_mutex_base *rtm = &rwb->rtmutex;
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1448,6 +1448,9 @@
+ 	rt_mutex_post_schedule()
+ 
+ #include "rwbase_rt.c"
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++#include <linux/proj63_thread_rwlock.h>
++#endif
+ 
+ #if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
+ static inline void rwsem_note_writer(struct rw_semaphore *sem, struct task_struct *task)
+@@ -1539,13 +1542,17 @@
+ 	rwbase_read_unlock(&sem->rwbase, TASK_NORMAL);
+ }
+ 
+-static inline int rwsem_pi_write_lock(struct rw_semaphore *sem, unsigned int state)
++static inline int rwsem_pi_write_lock(struct rw_semaphore *sem, unsigned int state,
++				      bool private_fast)
+ {
+ 	int ret;
+ 
+ 	if (state == TASK_UNINTERRUPTIBLE)
+ 		hung_task_set_blocker(sem, BLOCKER_TYPE_RWSEM_WRITER);
+-	ret = rwbase_write_lock(&sem->rwbase, state);
++	if (private_fast)
++		ret = rwbase_write_lock_mode(&sem->rwbase, state, true);
++	else
++		ret = rwbase_write_lock(&sem->rwbase, state);
+ 	if (state == TASK_UNINTERRUPTIBLE)
+ 		hung_task_clear_blocker();
+ 	if (!ret)
+@@ -1555,12 +1562,12 @@
+ 
+ static inline void __sched __down_write(struct rw_semaphore *sem)
+ {
+-	rwsem_pi_write_lock(sem, TASK_UNINTERRUPTIBLE);
++	rwsem_pi_write_lock(sem, TASK_UNINTERRUPTIBLE, false);
+ }
+ 
+ static inline int __sched __down_write_killable(struct rw_semaphore *sem)
+ {
+-	return rwsem_pi_write_lock(sem, TASK_KILLABLE);
++	return rwsem_pi_write_lock(sem, TASK_KILLABLE, false);
+ }
+ 
+ static inline int __down_write_trylock(struct rw_semaphore *sem)
+@@ -1577,6 +1584,52 @@
+ 	rwsem_note_writer(sem, NULL);
+ 	rwbase_write_unlock(&sem->rwbase);
+ }
++
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++static void __sched proj63_down_write_slow(struct rw_semaphore *sem)
++{
++	rwsem_pi_write_lock(sem, TASK_UNINTERRUPTIBLE, true);
++}
++
++void __sched proj63_thread_down_write(struct proj63_thread_rwlock *lock)
++{
++	struct rw_semaphore *sem = &lock->backend;
++
++	might_sleep();
++	rwsem_acquire(&sem->dep_map, 0, 0, _RET_IP_);
++	LOCK_CONTENDED(sem, __down_write_trylock, proj63_down_write_slow);
++}
++EXPORT_SYMBOL(proj63_thread_down_write);
++
++void proj63_thread_up_read(struct proj63_thread_rwlock *lock)
++{
++	struct rw_semaphore *sem = &lock->backend;
++
++	rwsem_release(&sem->dep_map, _RET_IP_);
++	DEBUG_RWSEMS_WARN_ON(!is_rwsem_reader_owned(sem), sem);
++	rwbase_read_unlock_mode(&sem->rwbase, TASK_NORMAL, true);
++}
++EXPORT_SYMBOL(proj63_thread_up_read);
++
++void proj63_thread_up_write(struct proj63_thread_rwlock *lock)
++{
++	struct rw_semaphore *sem = &lock->backend;
++
++	rwsem_release(&sem->dep_map, _RET_IP_);
++	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
++	rwsem_note_writer(sem, NULL);
++	/*
++	 * Until this release store no reader can hold this writer's lock.
++	 * Slow readers must first own its rtmutex. A fast reader acquires
++	 * this store by incrementing the reopened gate. A delayed last
++	 * reader rechecks the zero count under wait_lock before taking owner.
++	 * Keep the original PI unlock and waiter handoff.
++	 */
++	atomic_set_release(&sem->rwbase.readers, READER_BIAS);
++	rwbase_rtmutex_unlock(&sem->rwbase.rtmutex);
++}
++EXPORT_SYMBOL(proj63_thread_up_write);
++#endif
+ 
+ static inline void __downgrade_write(struct rw_semaphore *sem)
+ {
+--- a/include/linux/proj63_thread_rwlock.h
++++ b/include/linux/proj63_thread_rwlock.h
+@@ -24,6 +24,9 @@
+ 
+ /* Keep the backend's per-call-site lockdep class. */
+ #ifdef CONFIG_PROJ63_RWLOCK_PI
++void proj63_thread_down_write(struct proj63_thread_rwlock *lock);
++void proj63_thread_up_read(struct proj63_thread_rwlock *lock);
++void proj63_thread_up_write(struct proj63_thread_rwlock *lock);
+ #define proj63_thread_rwlock_init(lock) init_rwsem(&(lock)->backend)
+ #else
+ #define proj63_thread_rwlock_init(lock) rwlock_init(&(lock)->backend)
+@@ -42,7 +45,7 @@
+ static inline void proj63_thread_read_unlock(struct proj63_thread_rwlock *lock)
+ {
+ #ifdef CONFIG_PROJ63_RWLOCK_PI
+-	up_read(&lock->backend);
++	proj63_thread_up_read(lock);
+ #else
+ 	read_unlock(&lock->backend);
+ #endif
+@@ -52,7 +55,7 @@
+ {
+ 	might_sleep();
+ #ifdef CONFIG_PROJ63_RWLOCK_PI
+-	down_write(&lock->backend);
++	proj63_thread_down_write(lock);
+ #else
+ 	write_lock(&lock->backend);
+ #endif
+@@ -61,7 +64,7 @@
+ static inline void proj63_thread_write_unlock(struct proj63_thread_rwlock *lock)
+ {
+ #ifdef CONFIG_PROJ63_RWLOCK_PI
+-	up_write(&lock->backend);
++	proj63_thread_up_write(lock);
+ #else
+ 	write_unlock(&lock->backend);
+ #endif
