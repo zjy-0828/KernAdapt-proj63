@@ -1,0 +1,21 @@
+"""Show one unpooled latency and window-fairness report from a validated replay."""
+import argparse,csv
+from pathlib import Path
+p=argparse.ArgumentParser();p.add_argument('parsed',type=Path);a=p.parse_args()
+def data(name):return list(csv.DictReader((a.parsed/name).open()))
+by={(r['case'],r['scope'],r['metric'],r['arm']):float(r['median']) for r in data('by-arm.csv')}
+effect={(r['case'],r['scope'],r['metric']):r for r in data('contrasts.csv') if r['from_arm']=='native' and r['to_arm']=='on'}
+def line(c,s,k,desc,d=1):
+    vals=[by[c,s,k,arm]/d for arm in ('native','off','on')];e=effect[c,s,k]
+    change=f"{float(e['paired_pct_median']):+.2f}%" if e['paired_pct_median'] else 'undefined'
+    print(f'{desc:48} {vals[0]:>12,.3f} {vals[1]:>12,.3f} {vals[2]:>12,.3f} {change:>12}')
+print('Guest HPET, cold-boot medians; paired change calculated within each complete block.')
+print(f'{"fixed workload":48} {"direct":>12} {"typed-off":>12} {"typed-on":>12} {"on/direct":>12}')
+for access in ('read','write'):line('solo',access,'operations_per_second','solo '+access+' pairs/s')
+for p in ('p50','p95','p99','max'):line('latency','writer',p+'_wait_ns','two reader holds, high writer '+p+' (us)',1e3)
+for c in ('equal','mixed','equal_paced','mixed_paced'):
+    print('\n'+c+'  [250 ms common window]')
+    for k,label,d in [('operations_per_second','completed writer sections/s',1),('jain_writer_admissions','Jain of 3 writer admission counts',1),('zero_service_writers','writers with zero admission',1),('max_writer_gap_ns','longest in-window completion gap, any W (ms)',1e6),('writers_waiting_at_cut','writers pending admission at cutoff',1)]:line(c,'all_writers',k,label,d)
+    for r in ('R0','R1'):line(c,r,'acquisitions_by_cut',r+' post-start read admissions',1)
+print('\nPublic request to return; acquisition by cutoff and cleanup after cutoff are distinct.')
+print('Equal and mixed priorities, paced and saturated producers have different offered loads.')
