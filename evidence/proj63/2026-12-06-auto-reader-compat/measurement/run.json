@@ -1,0 +1,10 @@
+{
+  "boots": 3,
+  "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.ordinary-readers.R1/r3-combo/build/arch/x86/boot/bzImage",
+  "kernel_sha256": "6a05f7fe8fc265e85a9d432cf985e5eb95173fef411ab82f4ab51e889e459835",
+  "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.ordinary-readers.R1/r3-combo/build/initramfs.cpio",
+  "initrd_sha256": "bb16b0927e3154e32ee9b34269e118bf82e36c54e3c194b9e11a8b820477c488",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "config_sha256": "844a57c529b3a92bccc6a0271b603b7bdb05cfe2a742c08e16e74318d31cb3d2",
+  "fixture_sha256": "59144e4dd84274c9df6604132ea0230b63d8e8b8a3727c10c7e2a2ccede8f631"
+}

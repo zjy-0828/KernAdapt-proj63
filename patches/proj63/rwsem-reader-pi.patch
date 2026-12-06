@@ -1,0 +1,406 @@
+--- a/kernel/Kconfig.locks
++++ b/kernel/Kconfig.locks
+@@ -271,6 +271,19 @@
+ 	  Active readers have no individual PI record. This changes reader
+ 	  admission and fairness, and does not change rwlock_t.
+ 
++config PROJ63_RWSEM_READER_PI
++	bool "Sequential PI for two ordinary rwsem reading owners"
++	depends on PROJ63_RWSEM_PI && !PREEMPT_RT
++	default n
++	help
++	  Enable automatic sequential priority donation for two published
++	  read owners of a selected ordinary rw_semaphore. Selection is at
++	  initialization only. Native down_read and up_read calls do not
++	  register readers. Public try-read and non-owner reads stay
++	  anonymous, and all readers count for ordinary write exclusion.
++	  The global UTS semaphore is selected. Other instances default
++	  to anonymous reads unless their initialization is changed.
++
+ config PROJ63_RWSEM_VM_TEST
+ 	bool "Boot-time rwsem PI measurement fixture"
+ 	depends on SMP && RT_MUTEXES && !PREEMPT_RT
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -148,8 +148,31 @@
+ 
+ #include <linux/rwbase_rt.h>
+ 
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++struct proj63_rwsem_reader {
++	struct rt_mutex_base guard;
++	struct task_struct *task;
++	unsigned long depth;
++};
++#define PROJ63_RWSEM_READER_SLOTS 2
++struct proj63_rwsem_reader_bank {
++	struct proj63_rwsem_reader slots[PROJ63_RWSEM_READER_SLOTS];
++};
++#define __PROJ63_RWSEM_READERS_INIT(side) .reader_pi = (side),
++#define __PROJ63_RWSEM_STATIC_SIDE(name)				\
++	((struct proj63_rwsem_reader[PROJ63_RWSEM_READER_SLOTS]) {	\
++		{ .guard.wait_lock = __RAW_SPIN_LOCK_INITIALIZER(name.reader_pi[0].guard.wait_lock) }, \
++		{ .guard.wait_lock = __RAW_SPIN_LOCK_INITIALIZER(name.reader_pi[1].guard.wait_lock) }, \
++	})
++#else
++#define __PROJ63_RWSEM_READERS_INIT(side)
++#endif
++
+ struct rw_semaphore {
+ 	struct rwbase_rt	rwbase;
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++	struct proj63_rwsem_reader *reader_pi;
++#endif
+ #if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
+ 	/* Set only after exclusive acquisition, never while draining readers. */
+ 	struct task_struct	*write_owner;
+@@ -159,11 +182,14 @@
+ #endif
+ };
+ 
+-#define __RWSEM_INITIALIZER(name)				\
++#define __RWSEM_PI_INITIALIZER(name, side)				\
+ 	{							\
+ 		.rwbase = __RWBASE_INITIALIZER(name),		\
++		__PROJ63_RWSEM_READERS_INIT(side)			\
+ 		__RWSEM_DEP_MAP_INIT(name)			\
+ 	}
++
++#define __RWSEM_INITIALIZER(name) __RWSEM_PI_INITIALIZER(name, NULL)
+ 
+ #define DECLARE_RWSEM(lockname) \
+ 	struct rw_semaphore lockname = __RWSEM_INITIALIZER(lockname)
+@@ -322,8 +348,35 @@
+ # define down_write_nest_lock(sem, nest_lock)	down_write(sem)
+ # define down_write_nested(sem, subclass)	down_write(sem)
+ # define down_write_killable_nested(sem, subclass)	down_write_killable(sem)
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++/* Transferred holds are intentionally anonymous, even without lockdep. */
++extern void down_read_non_owner(struct rw_semaphore *sem);
++extern void up_read_non_owner(struct rw_semaphore *sem);
++#else
+ # define down_read_non_owner(sem)		down_read(sem)
+ # define up_read_non_owner(sem)			up_read(sem)
+ #endif
++#endif
++
++/* Select only instances whose blocking read holders release in the same
++ * task. The static constructor is for file scope. Dynamic side storage
++ * belongs to this instance alone and must outlive it and all its holders.
++ */
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++#define DECLARE_RWSEM_READER_PI(name)					\
++	struct rw_semaphore name = __RWSEM_PI_INITIALIZER(name,		\
++					__PROJ63_RWSEM_STATIC_SIDE(name))
++void __proj63_init_rwsem_reader_bank(struct rw_semaphore *sem,
++				     struct proj63_rwsem_reader_bank *bank);
++#define init_rwsem_reader_pi(sem, bank) do {				\
++	struct rw_semaphore *__reader_sem = (sem);			\
++	init_rwsem(__reader_sem);					\
++	__proj63_init_rwsem_reader_bank(__reader_sem, (bank));		\
++} while (0)
++#else
++struct proj63_rwsem_reader_bank { };
++#define DECLARE_RWSEM_READER_PI(name) DECLARE_RWSEM(name)
++#define init_rwsem_reader_pi(sem, bank) do { (void)(bank); init_rwsem(sem); } while (0)
++#endif
+ 
+ #endif /* _LINUX_RWSEM_H */
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1417,6 +1417,119 @@
+ #define RT_MUTEX_BUILD_MUTEX
+ #include "rtmutex.c"
+ 
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++/*
++ * A slot is internal to exactly one semaphore. Its guard protects slot
++ * reuse. Only its current reader touches depth. Never dereference task:
++ * real rtmutex ownership carries the PI lifetime and scheduler semantics.
++ */
++void __proj63_init_rwsem_reader_bank(struct rw_semaphore *sem,
++				     struct proj63_rwsem_reader_bank *bank)
++{
++	int i;
++
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		rt_mutex_base_init(&bank->slots[i].guard);
++		bank->slots[i].task = NULL;
++		bank->slots[i].depth = 0;
++	}
++	sem->reader_pi = bank->slots;
++}
++EXPORT_SYMBOL(__proj63_init_rwsem_reader_bank);
++
++static void proj63_reader_acquired(struct rw_semaphore *sem)
++{
++	struct rt_mutex_base *rtm = &sem->rwbase.rtmutex;
++	unsigned long flags;
++	int i;
++
++	/* A task-context owner must be able to release the same guard. */
++	if (!sem->reader_pi || !in_task())
++		return;
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct proj63_rwsem_reader *s = &sem->reader_pi[i];
++
++		if (READ_ONCE(s->task) == current) {
++			s->depth++;
++			return;
++		}
++	}
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct proj63_rwsem_reader *s = &sem->reader_pi[i];
++		bool publish;
++
++		if (READ_ONCE(s->task) || !__rt_mutex_trylock(&s->guard))
++			continue;
++		/* Never acquire a guard with the rwbase wait_lock held. Pair
++		 * publication with the writer's snapshot after it closes the
++		 * gate. An acquisition overlapping closure may stay anonymous.
++		 */
++		raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++		publish = atomic_read(&sem->rwbase.readers) < 0;
++		if (publish) {
++			s->depth = 1;
++			WRITE_ONCE(s->task, current);
++		}
++		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++		if (!publish)
++			__rt_mutex_unlock(&s->guard);
++		return;
++	}
++}
++
++static void proj63_reader_releasing(struct rw_semaphore *sem)
++{
++	int i;
++
++	if (!sem->reader_pi || !in_task())
++		return;
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct proj63_rwsem_reader *s = &sem->reader_pi[i];
++
++		if (READ_ONCE(s->task) != current)
++			continue;
++		if (--s->depth)
++			return;
++		WRITE_ONCE(s->task, NULL);
++		__rt_mutex_unlock(&s->guard);
++		return;
++	}
++}
++
++static int proj63_drain_readers(struct rwbase_rt *rwb, unsigned int state)
++{
++	struct rw_semaphore *sem = container_of(rwb, struct rw_semaphore, rwbase);
++	unsigned int mask = 0;
++	unsigned long flags;
++	int i;
++
++	if (!sem->reader_pi)
++		return 0;
++
++	/* The caller owns the original rtmutex and has closed reader
++	 * admission. Only a published reader in this instance can be a
++	 * target. Do not carry wait_lock across the blocking acquisition.
++	 */
++	raw_spin_lock_irqsave(&rwb->rtmutex.wait_lock, flags);
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++)
++		if (READ_ONCE(sem->reader_pi[i].task))
++			mask |= BIT(i);
++	raw_spin_unlock_irqrestore(&rwb->rtmutex.wait_lock, flags);
++
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct rt_mutex_base *g = &sem->reader_pi[i].guard;
++
++		if (!(mask & BIT(i)))
++			continue;
++		if (__rt_mutex_lock(g, state))
++			return -EINTR;
++		__rt_mutex_unlock(g);
++	}
++	return 0;
++}
++#define rwbase_drain_reader_owners(rwb, state) proj63_drain_readers(rwb, state)
++#endif
++
+ #define rwbase_set_and_save_current_state(state)	\
+ 	set_current_state(state)
+ 
+@@ -1488,6 +1601,9 @@
+ void __init_rwsem(struct rw_semaphore *sem, const char *name,
+ 		  struct lock_class_key *key)
+ {
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++	sem->reader_pi = NULL;
++#endif
+ 	init_rwbase_rt(&(sem)->rwbase);
+ 	rwsem_note_writer(sem, NULL);
+ 
+@@ -1593,6 +1709,11 @@
+ 
+ #endif /* rwsem backend */
+ 
++#ifndef CONFIG_PROJ63_RWSEM_READER_PI
++static inline void proj63_reader_acquired(struct rw_semaphore *sem) { }
++static inline void proj63_reader_releasing(struct rw_semaphore *sem) { }
++#endif
++
+ /*
+  * lock for reading
+  */
+@@ -1602,6 +1723,7 @@
+ 	rwsem_acquire_read(&sem->dep_map, 0, 0, _RET_IP_);
+ 
+ 	LOCK_CONTENDED(sem, __down_read_trylock, __down_read);
++	proj63_reader_acquired(sem);
+ }
+ EXPORT_SYMBOL(down_read);
+ 
+@@ -1615,6 +1737,7 @@
+ 		return -EINTR;
+ 	}
+ 
++	proj63_reader_acquired(sem);
+ 	return 0;
+ }
+ EXPORT_SYMBOL(down_read_interruptible);
+@@ -1629,6 +1752,7 @@
+ 		return -EINTR;
+ 	}
+ 
++	proj63_reader_acquired(sem);
+ 	return 0;
+ }
+ EXPORT_SYMBOL(down_read_killable);
+@@ -1695,6 +1819,7 @@
+ void up_read(struct rw_semaphore *sem)
+ {
+ 	rwsem_release(&sem->dep_map, _RET_IP_);
++	proj63_reader_releasing(sem);
+ 	__up_read(sem);
+ }
+ EXPORT_SYMBOL(up_read);
+@@ -1716,6 +1841,7 @@
+ {
+ 	lock_downgrade(&sem->dep_map, _RET_IP_);
+ 	__downgrade_write(sem);
++	proj63_reader_acquired(sem);
+ }
+ EXPORT_SYMBOL(downgrade_write);
+ 
+@@ -1726,6 +1852,7 @@
+ 	might_sleep();
+ 	rwsem_acquire_read(&sem->dep_map, subclass, 0, _RET_IP_);
+ 	LOCK_CONTENDED(sem, __down_read_trylock, __down_read);
++	proj63_reader_acquired(sem);
+ }
+ EXPORT_SYMBOL(down_read_nested);
+ 
+@@ -1739,6 +1866,7 @@
+ 		return -EINTR;
+ 	}
+ 
++	proj63_reader_acquired(sem);
+ 	return 0;
+ }
+ EXPORT_SYMBOL(down_read_killable_nested);
+@@ -1751,6 +1879,34 @@
+ }
+ EXPORT_SYMBOL(_down_write_nest_lock);
+ 
++
++void down_write_nested(struct rw_semaphore *sem, int subclass)
++{
++	might_sleep();
++	rwsem_acquire(&sem->dep_map, subclass, 0, _RET_IP_);
++	LOCK_CONTENDED(sem, __down_write_trylock, __down_write);
++}
++EXPORT_SYMBOL(down_write_nested);
++
++int __sched down_write_killable_nested(struct rw_semaphore *sem, int subclass)
++{
++	might_sleep();
++	rwsem_acquire(&sem->dep_map, subclass, 0, _RET_IP_);
++
++	if (LOCK_CONTENDED_RETURN(sem, __down_write_trylock,
++				  __down_write_killable)) {
++		rwsem_release(&sem->dep_map, _RET_IP_);
++		return -EINTR;
++	}
++
++	return 0;
++}
++EXPORT_SYMBOL(down_write_killable_nested);
++
++
++#endif
++
++#if defined(CONFIG_DEBUG_LOCK_ALLOC) || defined(CONFIG_PROJ63_RWSEM_READER_PI)
+ void down_read_non_owner(struct rw_semaphore *sem)
+ {
+ 	might_sleep();
+@@ -1765,34 +1921,10 @@
+ }
+ EXPORT_SYMBOL(down_read_non_owner);
+ 
+-void down_write_nested(struct rw_semaphore *sem, int subclass)
+-{
+-	might_sleep();
+-	rwsem_acquire(&sem->dep_map, subclass, 0, _RET_IP_);
+-	LOCK_CONTENDED(sem, __down_write_trylock, __down_write);
+-}
+-EXPORT_SYMBOL(down_write_nested);
+-
+-int __sched down_write_killable_nested(struct rw_semaphore *sem, int subclass)
+-{
+-	might_sleep();
+-	rwsem_acquire(&sem->dep_map, subclass, 0, _RET_IP_);
+-
+-	if (LOCK_CONTENDED_RETURN(sem, __down_write_trylock,
+-				  __down_write_killable)) {
+-		rwsem_release(&sem->dep_map, _RET_IP_);
+-		return -EINTR;
+-	}
+-
+-	return 0;
+-}
+-EXPORT_SYMBOL(down_write_killable_nested);
+-
+ void up_read_non_owner(struct rw_semaphore *sem)
+ {
+ 	DEBUG_RWSEMS_WARN_ON(!is_rwsem_reader_owned(sem), sem);
+ 	__up_read(sem);
+ }
+ EXPORT_SYMBOL(up_read_non_owner);
+-
+ #endif
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -247,6 +247,14 @@
+ 	/* Force readers into slow path */
+ 	atomic_sub(READER_BIAS, &rwb->readers);
+ 
++#ifdef rwbase_drain_reader_owners
++	if (rwbase_drain_reader_owners(rwb, state)) {
++		/* Same bias unwind and PI release as a cancelled reader drain. */
++		raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++		__rwbase_write_unlock(rwb, 0, flags);
++		return -EINTR;
++	}
++#endif
+ 	rwbase_pre_schedule();
+ 
+ 	raw_spin_lock_irqsave(&rtm->wait_lock, flags);
+--- a/kernel/sys.c
++++ b/kernel/sys.c
+@@ -1305,7 +1305,7 @@
+ 	return ksys_setsid();
+ }
+ 
+-DECLARE_RWSEM(uts_sem);
++DECLARE_RWSEM_READER_PI(uts_sem);
+ 
+ #ifdef COMPAT_UTS_MACHINE
+ #define override_architecture(name) \
