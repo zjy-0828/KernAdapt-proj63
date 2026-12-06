@@ -60,3 +60,5 @@
 ```bash
 python3 tests/proj63/perf-vm/measure.py --replay --out evidence/proj63/2026-12-06-perf/measurement
 ```
+
+正式实验前的构建、清单和时钟源检查过程及原始预试跑记录见[预试验记录](preflight/README.md)。

@@ -2,3 +2,5 @@ measurement/** -text
 provenance.txt -text
 REPORT.md text eol=lf
 SHA256SUMS text eol=lf
+preflight/*.gz binary
+preflight/*.md text eol=lf
