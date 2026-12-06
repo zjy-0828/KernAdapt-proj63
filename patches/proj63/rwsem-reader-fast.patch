@@ -1,0 +1,144 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1439,11 +1439,8 @@
+ 
+ static void proj63_reader_acquired(struct rw_semaphore *sem)
+ {
+-	struct rt_mutex_base *rtm = &sem->rwbase.rtmutex;
+-	unsigned long flags;
+ 	int i;
+ 
+-	/* A task-context owner must be able to release the same guard. */
+ 	if (!sem->reader_pi || !in_task())
+ 		return;
+ 	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
+@@ -1454,73 +1451,72 @@
+ 			return;
+ 		}
+ 	}
++	/* Already counted under rwbase. A caller that reaches this point
++	 * after admission closes may remain anonymous. The guard lock itself
++	 * serializes a successful claim against the writer's per-slot visit.
++	 */
++	if (unlikely(atomic_read(&sem->rwbase.readers) >= 0))
++		return;
+ 	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
+ 		struct proj63_rwsem_reader *s = &sem->reader_pi[i];
+-		bool publish;
+ 
+ 		if (READ_ONCE(s->task) || !__rt_mutex_trylock(&s->guard))
+ 			continue;
+-		/* Never acquire a guard with the rwbase wait_lock held. Pair
+-		 * publication with the writer's snapshot after it closes the
+-		 * gate. An acquisition overlapping closure may stay anonymous.
+-		 */
+-		raw_spin_lock_irqsave(&rtm->wait_lock, flags);
+-		publish = atomic_read(&sem->rwbase.readers) < 0;
+-		if (publish) {
+-			s->depth = 1;
+-			WRITE_ONCE(s->task, current);
+-		}
+-		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+-		if (!publish)
+-			__rt_mutex_unlock(&s->guard);
++		s->depth = 1;
++		WRITE_ONCE(s->task, current);
+ 		return;
+ 	}
+ }
+ 
+-static void proj63_reader_releasing(struct rw_semaphore *sem)
++/* True means the caller must publish the physical read release before
++ * reenabling preemption. A waiter can deboost its reader in slowunlock
++ * before rwbase has observed the underlying read reference disappear.
++ */
++static bool proj63_reader_releasing(struct rw_semaphore *sem)
+ {
+ 	int i;
+ 
+ 	if (!sem->reader_pi || !in_task())
+-		return;
++		return false;
+ 	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
+ 		struct proj63_rwsem_reader *s = &sem->reader_pi[i];
+ 
+ 		if (READ_ONCE(s->task) != current)
+ 			continue;
+ 		if (--s->depth)
+-			return;
++			return false;
+ 		WRITE_ONCE(s->task, NULL);
+-		__rt_mutex_unlock(&s->guard);
+-		return;
++		/* The same cmpxchg and slow unlock as __rt_mutex_unlock().
++		 * Only the slow path can remove an actual PI waiter. It takes
++		 * raw locks but does not sleep. Debug rtmutex always takes it.
++		 */
++		if (likely(rt_mutex_cmpxchg_release(&s->guard, current, NULL)))
++			return false;
++		preempt_disable();
++		rt_mutex_slowunlock(&s->guard);
++		return true;
+ 	}
++	return false;
+ }
+ 
+ static int proj63_drain_readers(struct rwbase_rt *rwb, unsigned int state)
+ {
+ 	struct rw_semaphore *sem = container_of(rwb, struct rw_semaphore, rwbase);
+-	unsigned int mask = 0;
+-	unsigned long flags;
+ 	int i;
+ 
+ 	if (!sem->reader_pi)
+ 		return 0;
+-
+-	/* The caller owns the original rtmutex and has closed reader
+-	 * admission. Only a published reader in this instance can be a
+-	 * target. Do not carry wait_lock across the blocking acquisition.
++	/* Admission is closed and the caller owns the gate. Each actual
++	 * guard acquisition orders against a reader claim; no mask or
++	 * remote task reference is needed. A reader already counted but
++	 * still registering can arrive after this writer's slot visit.
++	 * Such a reader is covered by the final rwbase count drain.
+ 	 */
+-	raw_spin_lock_irqsave(&rwb->rtmutex.wait_lock, flags);
+-	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++)
+-		if (READ_ONCE(sem->reader_pi[i].task))
+-			mask |= BIT(i);
+-	raw_spin_unlock_irqrestore(&rwb->rtmutex.wait_lock, flags);
+-
+ 	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
+ 		struct rt_mutex_base *g = &sem->reader_pi[i].guard;
+ 
+-		if (!(mask & BIT(i)))
+-			continue;
++		if (!atomic_read(&rwb->readers))
++			break;
+ 		if (__rt_mutex_lock(g, state))
+ 			return -EINTR;
+ 		__rt_mutex_unlock(g);
+@@ -1711,7 +1707,7 @@
+ 
+ #ifndef CONFIG_PROJ63_RWSEM_READER_PI
+ static inline void proj63_reader_acquired(struct rw_semaphore *sem) { }
+-static inline void proj63_reader_releasing(struct rw_semaphore *sem) { }
++static inline bool proj63_reader_releasing(struct rw_semaphore *sem) { return false; }
+ #endif
+ 
+ /*
+@@ -1818,9 +1814,13 @@
+  */
+ void up_read(struct rw_semaphore *sem)
+ {
++	bool restore_preemption;
++
+ 	rwsem_release(&sem->dep_map, _RET_IP_);
+-	proj63_reader_releasing(sem);
++	restore_preemption = proj63_reader_releasing(sem);
+ 	__up_read(sem);
++	if (restore_preemption)
++		preempt_enable();
+ }
+ EXPORT_SYMBOL(up_read);
+ 
