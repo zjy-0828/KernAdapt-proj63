@@ -1,0 +1,25 @@
+#!/bin/busybox sh
+bb=/bin/busybox
+$bb mount -t proc proc /proc
+$bb mount -t sysfs sysfs /sys
+$bb mount -t tracefs tracefs /sys/kernel/tracing
+$bb mount -t bpf bpf /sys/fs/bpf
+$bb mount -t cgroup2 none /sys/fs/cgroup
+echo "ROUTE_LOAD boot=$($bb cat /proc/cmdline) release=$($bb uname -r) btf=$($bb stat -c %s /sys/kernel/btf/vmlinux)"
+state=/sys/kernel/sched_ext/state
+echo "ROUTE_LOAD initial=$($bb cat $state)"
+/bin/scx_lockcoop --switch-partial --stats-only --sync-path-profile kernel > /tmp/loader.log 2>&1 &
+job=$!
+n=0
+until [ "$($bb cat $state)" = enabled ] || ! kill -0 $job 2>/dev/null; do
+    n=$((n+1)); [ $n -lt 500 ] || break
+    $bb usleep 50000
+done
+echo "ROUTE_LOAD after=$($bb cat $state) ops=$($bb cat /sys/kernel/sched_ext/root/ops 2>/dev/null)"
+if [ "$($bb cat $state)" = enabled ]; then /bin/route_enroll; echo "ROUTE_LOAD enroll=$?"; fi
+kill -TERM $job 2>/dev/null
+wait $job
+echo "ROUTE_LOAD exit=$? final=$($bb cat $state)"
+$bb cat /tmp/loader.log
+echo ROUTE_POWEROFF
+exec $bb poweroff -f

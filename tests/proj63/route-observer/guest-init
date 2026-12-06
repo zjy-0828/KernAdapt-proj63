@@ -1,0 +1,38 @@
+#!/bin/busybox sh
+b=/bin/busybox
+$b mount -t proc proc /proc
+$b mount -t sysfs sysfs /sys
+$b mount -t debugfs debugfs /sys/kernel/debug
+$b mount -t tracefs tracefs /sys/kernel/tracing
+$b mount -t bpf bpf /sys/fs/bpf
+$b mount -t cgroup2 none /sys/fs/cgroup
+ulimit -l unlimited
+echo -1 > /proc/sys/kernel/sched_rt_runtime_us
+/bin/scx_lockcoop --sync-path-profile futex --boost-profile short --stats-only >/tmp/scheduler 2>&1 &
+sched=$!
+for i in $($b seq 1 300); do
+ test "$($b cat /sys/kernel/sched_ext/state)" != enabled || break
+ kill -0 $sched 2>/dev/null || break
+ $b sleep 0.03
+done
+echo "OBS_SCHED state=$($b cat /sys/kernel/sched_ext/state) ops=$($b cat /sys/kernel/sched_ext/root/ops)"
+/bin/edge_loader >/tmp/diagnostic 2>&1 &
+watch=$!
+for i in $($b seq 1 300); do
+ $b grep -q EDGE_READY /tmp/diagnostic && break
+ kill -0 $watch 2>/dev/null || break
+ $b sleep 0.03
+done
+if $b grep -q EDGE_READY /tmp/diagnostic && test "$($b cat /sys/kernel/sched_ext/state)" = enabled; then
+ $b taskset -p 1 $$ || exit 1
+ echo 1 > /sys/module/proj63_route_probe/parameters/run
+ echo "OBS_END_STATE state=$($b cat /sys/kernel/sched_ext/state) ops=$($b cat /sys/kernel/sched_ext/root/ops)"
+fi
+kill -TERM $watch 2>/dev/null
+wait $watch; echo "EDGE_EXIT rc=$?"
+$b cat /tmp/diagnostic
+kill -TERM $sched 2>/dev/null
+wait $sched; echo "OBS_SCHED_EXIT rc=$? final=$($b cat /sys/kernel/sched_ext/state)"
+$b cat /tmp/scheduler
+echo ROUTE_POWEROFF
+exec $b poweroff -f

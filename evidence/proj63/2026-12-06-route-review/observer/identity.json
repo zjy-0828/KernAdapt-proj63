@@ -1,0 +1,78 @@
+{
+  "archive": "9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b",
+  "bench_sha": "15f96b0ac40aeaaffa7b9db6f0307ddf735a93819cd789f45f72401926a3d64a",
+  "bin_build_id": "a117860b923530fc5fda6524bf78aede8a21c457",
+  "cpio": "1b20172d90350d3671b968ab53b652602be6882be9d9fcf6e77f0547dbd6f0f1",
+  "embedded_bpf": {
+    "length": 936072,
+    "offset": 460480,
+    "sha256": "05fd17648524e2afc322836b9ce603df27ed9604f62c7239c69ae787de70e9b4"
+  },
+  "fixture": "526d2b74f062592a21d74042ada4ef6e52990865f6f82c9c191d124fa9629bdb",
+  "images": {
+    "native": {
+      "config": "c7400958afff2c2dfa73cc7d688d885cf5d2fb44435494db7630a536582055bd",
+      "kernel": "f7aeb4701d135853da9c7cb51c36ce8b98c17384ad4406edd7785c481fd70e65",
+      "release": "6.18.0",
+      "symbols": {
+        "__mutex_lock_slowpath": "ffffffff8167c620",
+        "dl_sched_class": "ffffffff81983220",
+        "ext_sched_class": "ffffffff819834c0",
+        "fair_sched_class": "ffffffff819833e0",
+        "mutex_lock": "ffffffff8167c630",
+        "rt_sched_class": "ffffffff81983300",
+        "rwsem_down_read_slowpath": "ffffffff8167cd40",
+        "rwsem_down_write_slowpath": "ffffffff8167d3f0"
+      }
+    },
+    "pi": {
+      "config": "95d45d18b9593400365d3c5af4dbd73b68daf8e8cddb59220ca8861cad8a75a9",
+      "kernel": "90caa7f77ad24450c44876300f1f0addb7dcb32bd0723c0749d5f1ee40d55da5",
+      "release": "6.18.0",
+      "symbols": {
+        "__mutex_lock_slowpath": null,
+        "dl_sched_class": "ffffffff81983320",
+        "ext_sched_class": "ffffffff819835c0",
+        "fair_sched_class": "ffffffff819834e0",
+        "mutex_lock": "ffffffff81680c10",
+        "rt_sched_class": "ffffffff81983400",
+        "rwsem_down_read_slowpath": null,
+        "rwsem_down_write_slowpath": null
+      }
+    }
+  },
+  "init_sha": "694702bbde9c3f31a9910befef3bc0e00b584fc6ff52b35ae15980ba49d951cc",
+  "later_four_arm_init_snapshot": "e8ea306ee71a3a5bead637654b0fa56f27742e046cca06967f41cdbcd52ca009",
+  "patches": {
+    "ordinary-mutex-pi.patch": "d27f76e997432e9b7a57a24d2fd056064aae4df7cb724ba943128ae33fa50311",
+    "ordinary-rwsem-pi.patch": "3b8a5e1f1034f266e92446195384919a7e722e7e558a40f2318b2d92b358a92c",
+    "rwsem-reader-fast.patch": "fbce965445d342cf2413adc12aa11063a7410ee346f2b3f66c4fdf9c27f2436b",
+    "rwsem-reader-pi.patch": "738db1986387034cf4c35fb0a6984c3c6ada225804a1f57fd551bbd5d9b120c6",
+    "rwsem-writer-progress.patch": "2fc30719cc8cd3f563bd85671f233e5bb76824ea66b9e69237cf328041c53d40"
+  },
+  "repo_source": {
+    "scx_lockcoop.bpf.c": "f76a4b82b79113e8dd08a08b8485a979f1a3a252aaa4b439e88c8205874789cc",
+    "scx_lockcoop.c": "31d40c80cb1da6f9c3b21da6d58e20a833d3321f96af3b3562b48058a5432131"
+  },
+  "source_files": {
+    "include/linux/mutex_types.h": "f16978838c0c2a474405b9327d29c901a7bdf7e20d1c46f7aed841c78440e76a",
+    "include/linux/rwsem.h": "0702e782fa410d33cf1f6c261a3ac7b8d13582f4427bf6b1220278ea3d94b21e",
+    "kernel/Kconfig.locks": "9700accc2c1b4de98fc4a37b9d60e37c91e81cee79912e55b783f5709e257c05",
+    "kernel/locking/Makefile": "b3b84654f2a4c03e1541c325fc35e264037573ebc14027db13ed531a25380b39",
+    "kernel/locking/mutex.c": "f810f576d5726c3f3dae75d4ce28a59f5c2e76afc053400f590b5ca881cc15f6",
+    "kernel/locking/rwbase_rt.c": "433c8ae692292a9a484d8c5291d29c513ff7723e2399c5eb03dbb2da5f1d5204",
+    "kernel/locking/rwsem.c": "d4c4cdc936f7943dfaca79a0284ab23a1632ceecf3970dbedb6d1aeb03f618a8"
+  },
+  "tool_sha": "02e8f47c075d1eed873d374e4fb9e854f36d1baf1857e3869c968a3c9d0afad4",
+  "tools": {
+    "ld-linux-x86-64.so.2": "a87fec14aeedb537d0b2a80c6a3308b82e774d86541dff4654a75ab1fd22df0a",
+    "libc.so.6": "4ebb1967c395ca547dcfeaeeab7a2819724604a331aede44e8a749a7e1a4628e",
+    "libelf.so.1": "5f3e97757ff258c6c66fe3037604503aa9169811bd8e973bc45922f6b3d7ee30",
+    "libz.so.1": "64c206f0146cc58bbddc4f22054436f4ff278f5a554aa3ce6921ddf7e9133370"
+  },
+  "wsl_compat_patch": "134772a8abc419e2ad65f2e44a6fbb96b79d44f30288a3cf676ae2aa3e56b68c",
+  "wsl_source": {
+    "scx_lockcoop.bpf.c": "98061f0c4c758c5e2d81f4571e419ebe316666a3d07d3029dbe23d38b9c765b5",
+    "scx_lockcoop.c": "31d40c80cb1da6f9c3b21da6d58e20a833d3321f96af3b3562b48058a5432131"
+  }
+}
