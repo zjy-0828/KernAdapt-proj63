@@ -15,6 +15,7 @@ def table():print('| 指标 | 直接原生 | 显式宏关 | 显式宏开 | 宏�
 print('# 显式线程态读写锁的时延与公平性\n')
 print('## 试验和统计单位\n')
 print('在 WSL 的 QEMU x86-64 TCG 中，三臂各冷启动六次。一个区组依次运行三个后端，六组覆盖全部可能顺序。六个 vCPU 的进程限制于 WSL CPU 12、14、16、18、20、22。每靴复核 HPET、RT 配额关闭、LockCoop 持续在线、无中途故障、随后主动卸载。阶段四适配器使用统计模式。每臂中位数与区组内百分比变化分别计算，所以后者通常不等于前两列中位数相除。输入配置、工作量、全部串口与逐窗口数据可供离线重算。\n')
+print('**验收分开记录。** 18 次冷启动全部完成且 LockCoop 均持续在线。17 次满足适配器的零失败条件。第六区组的显式宏开靴 06-1-on 有一次 BPF map 更新失败，逐事件 ring 关闭，lost 为零。原始靴、严格拒绝日志与该区组的所有计时全部保留。宏开慢路径有四处更新可合并到此计数，包括入口登记、写者持有记录、阻塞等待或优先级历史。镜像未报失败站点或 errno。该靴的 124 次提升、123 次恢复和一次替换不能确定失败原因。另保留同时去掉该区组三臂的前五个完整区组敏感性结果。\n')
 print('## 定额工作\n')
 table()
 for k in ('read','write'):metric('solo',k,'operations_per_second',k+' 无竞争锁对/秒')
@@ -53,3 +54,13 @@ if len(sys.argv)>2:
         def effects(k):return ', '.join(f"{float(x['delta_pct']):+.2f}%" for x in sorted(changes,key=lambda z:z['block']) if (x['access'],x['from_arm'],x['from_probe'],x['to_arm'],x['to_probe'])==(k,a0,o0,a1,o1))
         print(f"| {label} | {effects('read')} | {effects('write')} |")
     print('\n这里的运行时“关”只关 typed 观察适配器，LockCoop 核心仍在线。不挂探的宏开/关对照仍涵盖两种完整锁后端，不等于单条 PI 指令开销。未启用观察时直接路径仍会有两区组的环境噪声。保留每个实数和反向顺序，未计算置信区间。产品 CLI 默认关闭 typed 探针。有同锁观测需求再启用；即使只输出总计，入口、对象映射等工作仍会执行。')
+
+clean=p/'clean-contrasts.csv'
+if clean.exists():
+    print('\n## 完整零失败区组的敏感性\n')
+    z={(r['case'],r['scope'],r['metric'],r['from_arm'],r['to_arm']):r for r in csv.DictReader(clean.open())}
+    print('| 比较 | 六组中位变化 | 前五个完整零失败区组 |\n| --- | ---: | ---: |')
+    for c,s,k,old,new,label in [('solo','read','operations_per_second','native','on','宏开 / 直接，读吞吐'),('solo','write','operations_per_second','native','on','宏开 / 直接，写吞吐'),('latency','writer','p99_wait_ns','native','on','宏开 / 直接，H p99'),('latency','writer','p99_wait_ns','off','on','显式宏开 / 宏关，H p99'),('latency','writer','max_wait_ns','off','on','显式宏开 / 宏关，H 最大等待'),('mixed','all_writers','jain_writer_admissions','native','on','混合饱和宏开 / 直接，写者 Jain')]:
+        key=(c,s,k,old,new)
+        print(f"| {label} | {float(C[key]['paired_pct_median']):+.2f}% | {float(z[key]['paired_pct_median']):+.2f}% |")
+    print('\n最大等待的区组中位变化方向取决于是否保留第六组，因此不能作稳健方向判断。完整按指标的全六组和五区组数据在 report/contrasts.csv 与 report/clean-contrasts.csv。')

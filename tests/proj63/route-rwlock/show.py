@@ -9,6 +9,11 @@ def line(c,s,k,desc,d=1):
     vals=[by[c,s,k,arm]/d for arm in ('native','off','on')];e=effect[c,s,k]
     change=f"{float(e['paired_pct_median']):+.2f}%" if e['paired_pct_median'] else 'undefined'
     print(f'{desc:48} {vals[0]:>12,.3f} {vals[1]:>12,.3f} {vals[2]:>12,.3f} {change:>12}')
+if (a.parsed/'adapter_counts.csv').is_file():
+    flags=[r for r in data('adapter_counts.csv') if int(r['lost']) or int(r['failed'])]
+    if flags:
+        print('Strict observer check failed in '+', '.join(f"{r['boot']} (lost={r['lost']}, failed={r['failed']})" for r in flags)+'. Every timed boot is included here.')
+        print('Clean paired-block sensitivity is provided separately.')
 print('Guest HPET, cold-boot medians; paired change calculated within each complete block.')
 print(f'{"fixed workload":48} {"direct":>12} {"typed-off":>12} {"typed-on":>12} {"on/direct":>12}')
 for access in ('read','write'):line('solo',access,'operations_per_second','solo '+access+' pairs/s')
