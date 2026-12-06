@@ -1,0 +1,48 @@
+{
+  "arms": [
+    "00",
+    "11",
+    "01",
+    "10"
+  ],
+  "pairs": 10,
+  "images": {
+    "00": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.mixed-pi.ljAPNX/build-00/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.mixed-pi.ljAPNX/build-00/initramfs.cpio",
+      "kernel_sha256": "9803bd2b417007977449408ab244b7c0a8d6587cdf629e116052fa503f0788b0",
+      "initrd_sha256": "7f396454bb7a6ec25efd0be02ad425b51e7f127d64f82c0298af51e790a665c6",
+      "config_sha256": "a356305018e43af094b989dad839458c46c8d1d6f94f6fd44ddc50f576dafcac",
+      "source_id": "84feeb2a5c419db89f8ee9619fe624316a693c1745dc691b173f6beffe50bca2"
+    },
+    "11": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.mixed-pi.ljAPNX/build-11/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.mixed-pi.ljAPNX/build-11/initramfs.cpio",
+      "kernel_sha256": "4121aa0cc1eb9b750536b0055bbc6408bad2960c4db3b71087d56a4f2323d96f",
+      "initrd_sha256": "7f396454bb7a6ec25efd0be02ad425b51e7f127d64f82c0298af51e790a665c6",
+      "config_sha256": "8344c9fd44514a328aff8c9718afd465abf85aebdd71b1a435166670163734ec",
+      "source_id": "84feeb2a5c419db89f8ee9619fe624316a693c1745dc691b173f6beffe50bca2"
+    },
+    "01": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.mixed-pi.ljAPNX/build-01/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.mixed-pi.ljAPNX/build-01/initramfs.cpio",
+      "kernel_sha256": "bf5684ab6e4c38ce5752220c42579a14cde56c9ea3fcb437a070f315ba6e85a7",
+      "initrd_sha256": "7f396454bb7a6ec25efd0be02ad425b51e7f127d64f82c0298af51e790a665c6",
+      "config_sha256": "b417ac0b8b23f08cb8d64729ea9dfa954756b7598f25c3318b6ae5647137702e",
+      "source_id": "84feeb2a5c419db89f8ee9619fe624316a693c1745dc691b173f6beffe50bca2"
+    },
+    "10": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.mixed-pi.ljAPNX/build-10/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.mixed-pi.ljAPNX/build-10/initramfs.cpio",
+      "kernel_sha256": "e048c176142636be53bb6212a9f5902ccc8f130da903d00a7584cba26d7679b0",
+      "initrd_sha256": "7f396454bb7a6ec25efd0be02ad425b51e7f127d64f82c0298af51e790a665c6",
+      "config_sha256": "314dcc313c7b455d98766bd3092e6f27e63d0bf006d3478b263f3b260f4cfec9",
+      "source_id": "84feeb2a5c419db89f8ee9619fe624316a693c1745dc691b173f6beffe50bca2"
+    }
+  },
+  "append": "console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr proj63.mixed=1",
+  "smp": "2,sockets=1,cores=2,threads=1",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "watchdog_seconds": 60,
+  "started_utc": "2026-12-06T12:29:29.177153+00:00"
+}
