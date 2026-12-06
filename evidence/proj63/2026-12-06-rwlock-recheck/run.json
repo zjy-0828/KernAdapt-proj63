@@ -1,0 +1,26 @@
+{
+  "pairs": 10,
+  "images": {
+    "off": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.thread-rwlock.R1/accepted/build-off/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.thread-rwlock.R1/accepted/build-off/initramfs.cpio",
+      "kernel_sha256": "885ebba0b7f1af393c38631de00d1ff09d10f239944db3c2c8aab24600bab124",
+      "initrd_sha256": "bb16b0927e3154e32ee9b34269e118bf82e36c54e3c194b9e11a8b820477c488",
+      "config_sha256": "d3e9cd5b68df96c289bf591307753dc5a1a8c87c3456b89b12ecbb87020f9f83",
+      "source_id": "a17d1f4788e84254ff720293ba0462ce59f7f05ae72d80fb948e3fd7e2a866a4"
+    },
+    "on": {
+      "kernel": "/home/zhoujingyi/proj63-vm-stage1/team.thread-rwlock.R1/accepted/build-on/arch/x86/boot/bzImage",
+      "initrd": "/home/zhoujingyi/proj63-vm-stage1/team.thread-rwlock.R1/accepted/build-on/initramfs.cpio",
+      "kernel_sha256": "1db8da83db96dfb34e01009bab75aa5e366fe62c771d2ff9401d45fa7da68845",
+      "initrd_sha256": "bb16b0927e3154e32ee9b34269e118bf82e36c54e3c194b9e11a8b820477c488",
+      "config_sha256": "e1a4fc660900c4023e8feff2b3e49878f272262eddf0e27f01598f3ac0c6f6cd",
+      "source_id": "a17d1f4788e84254ff720293ba0462ce59f7f05ae72d80fb948e3fd7e2a866a4"
+    }
+  },
+  "append": "console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr proj63.rwlock=1",
+  "smp": "4,sockets=1,cores=4,threads=1",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "watchdog_seconds": 45,
+  "started_utc": "2026-12-06T12:10:15.461142+00:00"
+}
