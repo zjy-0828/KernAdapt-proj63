@@ -8,7 +8,7 @@
 
 真实 R3 组合测试源码、配置、原始串口和命令见 [源码哈希](build/combo-source.sha256)、[启动清单](measurement/run.json)、[逐启动验证结果](measurement/summary.csv)。初版静态侧表含内嵌复合字面量，GCC 在 kernel/sys.o 中拒绝其常量初始化，失败构建日志保留为 build/obj-build.log.gz。正式补丁使用可静态初始化的原生 raw wait_lock，rtmutex owner 和空等待树零初始化。修正后的普通补丁、组合补丁均零模糊应用；相关编译器、补丁与原始包标识保存在 build/provenance.txt。
 
-两份额外的 x86-64 配置只改变 PROJ63_RWSEM_READER_PI 开关，其中 LOCK_STAT、PROVE_LOCKING、DEBUG_RT_MUTEXES 的设置相同。由真实 kernel/sys.o 符号大小可见，关闭时 uts_sem 为 160 B，打开时为 168 B，文件级选中的独立两槽侧表占 224 B。未选实例在此配置下只增加 8 B 指针，无单独侧表。其它架构与调试选项应重新测量。
+两份额外的 x86-64 配置只改变 PROJ63_RWSEM_READER_PI 开关，其中 LOCK_STAT、PROVE_LOCKING、DEBUG_RT_MUTEXES 的设置相同。由真实 kernel/sys.o 符号大小可见，关闭时 uts_sem 为 160 B，打开时为 168 B，文件级选中的独立两槽侧表占 224 B。未选实例在此配置下只增加 8 B 指针，无单独侧表。三臂功能客体关闭 LOCK_STAT，分别为 144 B、152 B，侧表为 208 B。两种配置均直接读取 x86-64 kernel/sys.o；[三臂配置的尺寸、对象和配置指纹](build/fixture-layout.txt)保留原始结果。其它架构与调试选项应重新测量。
 
 ```bash
 python3 tests/proj63/auto-reader-compat/run.py --replay \

@@ -1,0 +1,19 @@
+auto-reader-R2/build-off
+CONFIG_PROJ63_RWSEM_PI=y
+# CONFIG_PROJ63_RWSEM_READER_PI is not set
+CONFIG_PROVE_LOCKING=y
+# CONFIG_LOCK_STAT is not set
+CONFIG_DEBUG_RT_MUTEXES=y
+0000000000000000 0000000000000090 D uts_sem
+39d13d442dde72ceb28188980b7d9c6143f023e8a58c7e471d0f1c2da68fc612  /home/zhoujingyi/proj63-vm-stage1/auto-reader-R2/build-off/.config
+ccd3ce2af17a58dbefe21ad77bfee6d07ef771d7d80b79ecbc2617b89c7c92ad  /home/zhoujingyi/proj63-vm-stage1/auto-reader-R2/build-off/kernel/sys.o
+auto-reader-R2/build-on
+CONFIG_PROJ63_RWSEM_PI=y
+CONFIG_PROJ63_RWSEM_READER_PI=y
+CONFIG_PROVE_LOCKING=y
+# CONFIG_LOCK_STAT is not set
+CONFIG_DEBUG_RT_MUTEXES=y
+00000000000000a0 00000000000000d0 d __compound_literal.2
+0000000000000000 0000000000000098 D uts_sem
+8a6d314ef59a9b090e19e82b668bfcee641aafb0d12a0580563446f173341529  /home/zhoujingyi/proj63-vm-stage1/auto-reader-R2/build-on/.config
+b4e60e84e22610996c9cd28323a4b1b1e1b4b29791ca0ce83a73b38a4af6c7cb  /home/zhoujingyi/proj63-vm-stage1/auto-reader-R2/build-on/kernel/sys.o
