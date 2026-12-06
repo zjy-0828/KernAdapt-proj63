@@ -86,7 +86,10 @@ def replay(a):
         need(t.count('LOCKCOOP_READY attached=1')==1,'userspace loader attach handshake')
         totals=re.findall(r'^THREAD_RWLOCK_PI_TOTAL (.+)$',t,re.M);need(len(totals)==1 and not re.search(r'^THREAD_RWLOCK_PI ns=',t,re.M),'summary-only adapter attached')
         counters=dict(re.findall(r'(\w+)=([0-9]+)',totals[0]));need(counters.get('lost')=='0' and counters.get('failed')=='0','adapter telemetry loss/failure')
+        need(set(counters)=={'waits','spin','donated','restored','replaced','slices','lost','failed'},'adapter tally schema')
+        need(arm!='native' or all(int(v)==0 for v in counters.values()),'native primitive unexpectedly enters typed observer')
         payload=pstats.decode(t,m,r)
+        payload['adapter_counts']=[{k:int(v) for k,v in counters.items()}]
         need(all(x['effective_prio']==(89,84)[x['reader']] for x in payload['latency_readers']),'unexpected reader priority in writer-only PI design')
         readers={(x['index'],x['reader']):x for x in payload['latency_readers']}
         markers={'mid_before_r0_pre':0,'mid_during_r0_unlock_call':0,'mid_after_r0_unlock_return':0}
