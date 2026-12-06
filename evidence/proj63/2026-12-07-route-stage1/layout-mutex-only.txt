@@ -1,0 +1,7 @@
+struct mutex {
+	struct rt_mutex_base       rtmutex;              /*     0    32 */
+
+	/* size: 32, cachelines: 1, members: 1 */
+	/* last cacheline: 32 bytes */
+};
+

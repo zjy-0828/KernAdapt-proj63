@@ -1,0 +1,17 @@
+boot,arm,mode,trial,lock,owner,waited,max_sleep_oncpu,slice_changes
+01-pi-trace,pi,trace,0,0xffffffff82020180,170,6,5,64
+01-pi-trace,pi,trace,1,0xffffffff82020180,178,6,5,65
+01-pi-trace,pi,trace,2,0xffffffff82020180,185,6,5,65
+01-pi-trace,pi,trace,3,0xffffffff82020180,193,6,5,65
+02-native-trace,native,trace,0,0xffffffff81c366e0,175,6,6,3
+02-native-trace,native,trace,1,0xffffffff81c366e0,183,6,6,3
+02-native-trace,native,trace,2,0xffffffff81c366e0,191,6,6,3
+02-native-trace,native,trace,3,0xffffffff81c366e0,199,6,6,3
+11-native-trace,native,trace,0,0xffffffff81c366e0,175,6,6,4
+11-native-trace,native,trace,1,0xffffffff81c366e0,183,6,6,4
+11-native-trace,native,trace,2,0xffffffff81c366e0,190,6,6,3
+11-native-trace,native,trace,3,0xffffffff81c366e0,198,6,6,4
+12-pi-trace,pi,trace,0,0xffffffff82020180,168,6,5,65
+12-pi-trace,pi,trace,1,0xffffffff82020180,176,6,5,65
+12-pi-trace,pi,trace,2,0xffffffff82020180,183,6,5,65
+12-pi-trace,pi,trace,3,0xffffffff82020180,191,6,5,65

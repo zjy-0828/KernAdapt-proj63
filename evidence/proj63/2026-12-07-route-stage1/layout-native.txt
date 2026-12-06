@@ -1,0 +1,10 @@
+struct mutex {
+	atomic_long_t              owner;                /*     0     8 */
+	raw_spinlock_t             wait_lock;            /*     8     4 */
+	struct optimistic_spin_queue osq;                /*    12     4 */
+	struct list_head           wait_list;            /*    16    16 */
+
+	/* size: 32, cachelines: 1, members: 4 */
+	/* last cacheline: 32 bytes */
+};
+

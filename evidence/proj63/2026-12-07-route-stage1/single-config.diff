@@ -1,0 +1,11 @@
+--- native/.config
++++ mutex-only/.config
+@@ -684,7 +684,7 @@
+ CONFIG_FUNCTION_ALIGNMENT=16
+ # end of General architecture-dependent options
+ 
+-# CONFIG_PROJ63_MUTEX_PI is not set
++CONFIG_PROJ63_MUTEX_PI=y
+ CONFIG_RT_MUTEXES=y
+ # CONFIG_MODULES is not set
+ # CONFIG_BLOCK is not set

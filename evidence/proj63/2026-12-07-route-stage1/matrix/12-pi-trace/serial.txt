@@ -1,0 +1,703 @@
+[    0.000000] Linux version 6.18.0 (proj63@route-probe) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.000000] Command line: console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet proj63.integration=trace
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000005ffdffff] usable
+[    0.000000] BIOS-e820: [mem 0x000000005ffe0000-0x000000005fffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] tsc: Fast TSC calibration using PIT
+[    0.000000] tsc: Detected 2509.145 MHz processor
+[    0.002290] last_pfn = 0x5ffe0 max_arch_pfn = 0x10000000000
+[    0.002309] x86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.
+[    0.002382] x86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  
+[    0.003010] Using GB pages for direct mapping
+[    0.004698] RAMDISK: [mem 0x5f833000-0x5ffdffff]
+[    0.004750] ACPI: Early table checksum verification disabled
+[    0.004987] ACPI: RSDP 0x00000000000F59E0 000014 (v00 BOCHS )
+[    0.005188] ACPI: RSDT 0x000000005FFE19B3 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.005468] ACPI: FACP 0x000000005FFE184F 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.005762] ACPI: DSDT 0x000000005FFE0040 00180F (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.005803] ACPI: FACS 0x000000005FFE0000 000040
+[    0.005822] ACPI: APIC 0x000000005FFE18C3 000090 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.005832] ACPI: HPET 0x000000005FFE1953 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.005857] ACPI: WAET 0x000000005FFE198B 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.005908] ACPI: Reserving FACP table memory at [mem 0x5ffe184f-0x5ffe18c2]
+[    0.005920] ACPI: Reserving DSDT table memory at [mem 0x5ffe0040-0x5ffe184e]
+[    0.005924] ACPI: Reserving FACS table memory at [mem 0x5ffe0000-0x5ffe003f]
+[    0.005927] ACPI: Reserving APIC table memory at [mem 0x5ffe18c3-0x5ffe1952]
+[    0.005930] ACPI: Reserving HPET table memory at [mem 0x5ffe1953-0x5ffe198a]
+[    0.005932] ACPI: Reserving WAET table memory at [mem 0x5ffe198b-0x5ffe19b2]
+[    0.007637] Zone ranges:
+[    0.007651]   DMA32    [mem 0x0000000000001000-0x000000005ffdffff]
+[    0.007684]   Normal   empty
+[    0.007695] Movable zone start for each node
+[    0.007708] Early memory node ranges
+[    0.007721]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.007792]   node   0: [mem 0x0000000000100000-0x000000005ffdffff]
+[    0.007877] Initmem setup node 0 [mem 0x0000000000001000-0x000000005ffdffff]
+[    0.008469] On node 0, zone DMA32: 1 pages in unavailable ranges
+[    0.014353] On node 0, zone DMA32: 97 pages in unavailable ranges
+[    0.014410] On node 0, zone DMA32: 32 pages in unavailable ranges
+[    0.014982] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.015215] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.015277] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.015406] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.015425] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.015468] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.015472] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.015564] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.015588] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.015743] CPU topo: Max. logical packages:   1
+[    0.015751] CPU topo: Max. logical dies:       1
+[    0.015755] CPU topo: Max. dies per package:   1
+[    0.015779] CPU topo: Max. threads per core:   1
+[    0.015897] CPU topo: Num. cores per package:     4
+[    0.015909] CPU topo: Num. threads per package:   4
+[    0.015916] CPU topo: Allowing 4 present CPUs plus 0 hotplug CPUs
+[    0.016248] [mem 0x60000000-0xfffbffff] available for PCI devices
+[    0.016348] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.018872] setup_percpu: NR_CPUS:4 nr_cpumask_bits:4 nr_cpu_ids:4 nr_node_ids:1
+[    0.019736] percpu: Embedded 46 pages/cpu s158872 r0 d29544 u524288
+[    0.020629] Kernel command line: console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet proj63.integration=trace
+[    0.021176] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.022841] random: crng init done
+[    0.022893] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.023374] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.023536] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.024516] Built 1 zonelists, mobility grouping on.  Total pages: 393086
+[    0.024622] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.031400] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.043758] ftrace: allocating 18938 entries in 74 pages
+[    0.043851] ftrace: allocated 74 pages with 3 groups
+[    0.047496] rcu: Preemptible hierarchical RCU implementation.
+[    0.047571] 	Trampoline variant of Tasks RCU enabled.
+[    0.047575] 	Rude variant of Tasks RCU enabled.
+[    0.047578] 	Tracing variant of Tasks RCU enabled.
+[    0.047606] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.048157] RCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.048170] RCU Tasks Rude: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.048176] RCU Tasks Trace: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.056347] NR_IRQS: 4352, nr_irqs: 72, preallocated irqs: 16
+[    0.060402] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.063296] printk: legacy console [ttyS0] enabled
+[    0.073363] ACPI: Core revision 20250807
+[    0.075725] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.077971] APIC: Switch to symmetric I/O mode setup
+[    0.080266] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.085814] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x242af911f26, max_idle_ns: 440795331585 ns
+[    0.086231] Calibrating delay loop (skipped), value calculated using timer frequency.. 5018.29 BogoMIPS (lpj=2509145)
+[    0.088530] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.091307] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.091756] mitigations: Enabled attack vectors: SMT mitigations: off
+[    0.092291] Spectre V2 : Vulnerable
+[    0.092440] Spectre V1 : Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers
+[    0.093760] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.096893] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.097015] x86/fpu: Supporting XSAVE feature 0x008: 'MPX bounds registers'
+[    0.097127] x86/fpu: Supporting XSAVE feature 0x010: 'MPX CSR'
+[    0.097314] x86/fpu: xstate_offset[3]:  960, xstate_sizes[3]:   64
+[    0.097538] x86/fpu: xstate_offset[4]: 1024, xstate_sizes[4]:   64
+[    0.097702] x86/fpu: Enabled xstate features 0x1b, context size is 1088 bytes, using 'standard' format.
+[    0.105908] Freeing SMP alternatives memory: 20K
+[    0.106222] pid_max: default: 32768 minimum: 301
+[    0.109742] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.109947] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.326131] smpboot: CPU0: AMD QEMU TCG CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    0.331745] Performance Events: PMU not available due to virtualization, using software events only.
+[    0.332710] signal: max sigframe size: 1616
+[    0.333661] rcu: Hierarchical SRCU implementation.
+[    0.333764] rcu: 	Max phase no-delay instances is 400.
+[    0.336060] smp: Bringing up secondary CPUs ...
+[    0.340410] smpboot: x86: Booting SMP configuration:
+[    0.340520] .... node  #0, CPUs:      #1 #2 #3
+[    0.531536] smp: Brought up 1 node, 4 CPUs
+[    0.531915] smpboot: Total of 4 processors activated (20118.92 BogoMIPS)
+[    0.538865] Memory: 1512480K/1572344K available (6676K kernel code, 1146K rwdata, 3884K rodata, 1028K init, 1984K bss, 56380K reserved, 0K cma-reserved)
+[    0.543121] devtmpfs: initialized
+[    0.547918] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.549413] futex hash table entries: 1024 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).
+[    0.551307] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.553889] PCI: Using configuration type 1 for base access
+[    0.554699] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.563700] ACPI: Added _OSI(Module Device)
+[    0.563799] ACPI: Added _OSI(Processor Device)
+[    0.563877] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.570550] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.579959] ACPI: Interpreter enabled
+[    0.580459] ACPI: PM: (supports S0 S5)
+[    0.580572] ACPI: Using IOAPIC for interrupt routing
+[    0.580800] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.581151] PCI: Using E820 reservations for host bridge windows
+[    0.582541] ACPI: Enabled 2 GPEs in block 00 to 0F
+[    0.597265] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.597722] acpi PNP0A03:00: _OSC: OS supports [Segments HPX-Type3]
+[    0.597882] acpi PNP0A03:00: PCIe port services disabled; not requesting _OSC control
+[    0.599835] PCI host bridge to bus 0000:00
+[    0.600032] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    0.600275] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    0.600695] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    0.601657] pci_bus 0000:00: root bus resource [mem 0x60000000-0xfebfffff window]
+[    0.601961] pci_bus 0000:00: root bus resource [mem 0x100000000-0x17fffffff window]
+[    0.602272] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.603243] pci 0000:00:00.0: [8086:1237] type 00 class 0x060000 conventional PCI endpoint
+[    0.606297] pci 0000:00:01.0: [8086:7000] type 00 class 0x060100 conventional PCI endpoint
+[    0.607603] pci 0000:00:01.1: [8086:7010] type 00 class 0x010180 conventional PCI endpoint
+[    0.608311] pci 0000:00:01.1: BAR 4 [io  0xc000-0xc00f]
+[    0.608456] pci 0000:00:01.1: BAR 0 [io  0x01f0-0x01f7]: legacy IDE quirk
+[    0.608583] pci 0000:00:01.1: BAR 1 [io  0x03f6]: legacy IDE quirk
+[    0.608703] pci 0000:00:01.1: BAR 2 [io  0x0170-0x0177]: legacy IDE quirk
+[    0.609200] pci 0000:00:01.1: BAR 3 [io  0x0376]: legacy IDE quirk
+[    0.609975] pci 0000:00:01.3: [8086:7113] type 00 class 0x068000 conventional PCI endpoint
+[    0.612145] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    0.612496] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    0.612750] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    0.613854] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    0.614418] ACPI: PCI: Interrupt link LNKS configured for IRQ 9
+[    0.622492] PCI: Using ACPI for IRQ routing
+[    0.623794] clocksource: Switched to clocksource hpet
+[    0.625239] pnp: PnP ACPI init
+[    0.629486] pnp: PnP ACPI: found 5 devices
+[    0.636360] NET: Registered PF_INET protocol family
+[    0.638318] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.644103] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.644617] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.645746] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.646179] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+[    0.646746] TCP: Hash tables configured (established 16384 bind 16384)
+[    0.648527] UDP hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    0.648961] UDP-Lite hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    0.650159] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.651290] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    0.651589] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    0.652463] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    0.653025] pci_bus 0000:00: resource 7 [mem 0x60000000-0xfebfffff window]
+[    0.653341] pci_bus 0000:00: resource 8 [mem 0x100000000-0x17fffffff window]
+[    0.659036] Unpacking initramfs...
+[    0.678251] Freeing initrd memory: 7860K
+[    0.701105] workingset: timestamp_bits=62 max_order=19 bucket_order=0
+[    0.702958] Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
+[    0.705560] serial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    0.715420] IPI shorthand broadcast: enabled
+[    0.724857] sched_clock: Marking stable (708122062, 16539665)->(732576606, -7914879)
+[    0.797290] Freeing unused kernel image (initmem) memory: 1028K
+[    0.798376] Write protecting the kernel read-only data: 12288k
+[    0.801106] Freeing unused kernel image (text/rodata gap) memory: 1512K
+[    0.801944] Freeing unused kernel image (rodata/data gap) memory: 212K
+[    0.802225] Run /init as init process
+[    1.708256] tsc: Refined TSC clocksource calibration: 2504.533 MHz
+[    1.709142] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2419f407625, max_idle_ns: 440795255413 ns
+[    2.137322] sched_ext: BPF scheduler "lockcoop" enabled
+STAGE1_ATTACH pid=60 opt=--mutex-pi-trace state=enabled ops=lockcoop
+pid 1's current affinity mask: f
+pid 1's new affinity mask: 1
+[    2.175247] P63ROUTE trial=0 pi=1 low=138 high=139 base=120 before=120 class_before=2 waiting=19 class_wait=3 after=120 class_after=2 ns_req=2155967832 ns_release=2157732292 ns_low=2157771882 ns_unlock=2158012092 ns_acquire=2158575912 ns_medium_end=2160672832 low_chk=3777572519 med_chk=4054221959
+[    2.181293] P63ROUTE trial=1 pi=1 low=141 high=142 base=120 before=120 class_before=2 waiting=19 class_wait=3 after=120 class_after=2 ns_req=2163052012 ns_release=2163797822 ns_low=2163815182 ns_unlock=2163889922 ns_acquire=2163970062 ns_medium_end=2166768822 low_chk=3777572519 med_chk=4054221959
+[    2.187401] P63ROUTE trial=2 pi=1 low=144 high=145 base=120 before=120 class_before=2 waiting=19 class_wait=3 after=120 class_after=2 ns_req=2169297152 ns_release=2169817102 ns_low=2169848092 ns_unlock=2170033942 ns_acquire=2170612692 ns_medium_end=2172842892 low_chk=3777572519 med_chk=4054221959
+[    2.193372] P63ROUTE trial=3 pi=1 low=147 high=148 base=120 before=120 class_before=2 waiting=19 class_wait=3 after=120 class_after=2 ns_req=2174980482 ns_release=2175843022 ns_low=2175860422 ns_unlock=2175935472 ns_acquire=2176167782 ns_medium_end=2178825972 low_chk=3777572519 med_chk=4054221959
+[    2.199277] P63ROUTE trial=4 pi=1 low=150 high=151 base=120 before=120 class_before=2 waiting=19 class_wait=3 after=120 class_after=2 ns_req=2180812002 ns_release=2182469962 ns_low=2182508842 ns_unlock=2182588022 ns_acquire=2182746342 ns_medium_end=2184770242 low_chk=3777572519 med_chk=4054221959
+[    2.204886] P63ROUTE trial=5 pi=1 low=153 high=154 base=120 before=120 class_before=2 waiting=19 class_wait=3 after=120 class_after=2 ns_req=2186727362 ns_release=2187455672 ns_low=2187478192 ns_unlock=2187553202 ns_acquire=2187822022 ns_medium_end=2190383932 low_chk=3777572519 med_chk=4054221959
+[    2.210003] P63ROUTE trial=6 pi=1 low=156 high=157 base=120 before=120 class_before=2 waiting=19 class_wait=3 after=120 class_after=2 ns_req=2191860402 ns_release=2192727922 ns_low=2192758882 ns_unlock=2192946402 ns_acquire=2193551452 ns_medium_end=2195497292 low_chk=3777572519 med_chk=4054221959
+[    2.215408] P63ROUTE trial=7 pi=1 low=159 high=160 base=120 before=120 class_before=2 waiting=19 class_wait=3 after=120 class_after=2 ns_req=2197730582 ns_release=2198619092 ns_low=2198680712 ns_unlock=2198755932 ns_acquire=2198891422 ns_medium_end=2200918032 low_chk=3777572519 med_chk=4054221959
+[    2.216187] P63ROUTE_DONE trials=8
+[    2.287375] P63ACTION trial=0 pi=1 lock=ffffffff82020180 owner=168 waiters=6 held=2206009362 work_end=2271671312 released=2271695942 cpu_ns=65191185 class=2 end_class=2 prio=120 end_prio=120 max_issued=6 max_sleep=5 max_sleep_oncpu=5 oncpu_samples=129 hash=1239326727 rival=0 rival_start=0 rival_end=0 rival_batches=0
+[    2.288706] P63WAITER trial=0 slot=0 tid=162 req=2206629442 first_sleep=0 acq=2271838922 rel=2271955532 cpu=2 class=2 prio=120
+[    2.289041] P63WAITER trial=0 slot=1 tid=163 req=2206666572 first_sleep=2207188192 acq=2271961122 rel=2271975662 cpu=3 class=2 prio=120
+[    2.289234] P63WAITER trial=0 slot=2 tid=164 req=2227536602 first_sleep=2227918642 acq=2272477042 rel=2272496542 cpu=2 class=2 prio=120
+[    2.289420] P63WAITER trial=0 slot=3 tid=165 req=2206975622 first_sleep=2207518042 acq=2272226522 rel=2272312972 cpu=3 class=2 prio=120
+[    2.290387] P63WAITER trial=0 slot=4 tid=166 req=2227560232 first_sleep=2227919012 acq=2272816572 rel=2272825852 cpu=2 class=2 prio=120
+[    2.291152] P63WAITER trial=0 slot=5 tid=167 req=2207409032 first_sleep=2207518222 acq=2272370462 rel=2272395992 cpu=3 class=2 prio=120
+[    2.361069] P63ACTION trial=1 pi=1 lock=ffffffff82020180 owner=176 waiters=6 held=2280345902 work_end=2345336812 released=2345372892 cpu_ns=64786789 class=2 end_class=2 prio=120 end_prio=120 max_issued=6 max_sleep=5 max_sleep_oncpu=5 oncpu_samples=130 hash=3661127687 rival=175 rival_start=2345750892 rival_end=2345757392 rival_batches=0
+[    2.361855] P63WAITER trial=1 slot=0 tid=169 req=2280580452 first_sleep=0 acq=2345556752 rel=2345757392 cpu=2 class=2 prio=120
+[    2.362033] P63WAITER trial=1 slot=1 tid=170 req=2280665592 first_sleep=2280910512 acq=2345827372 rel=2345843402 cpu=3 class=2 prio=120
+[    2.362215] P63WAITER trial=1 slot=2 tid=171 req=2301386562 first_sleep=2301834122 acq=2346497132 rel=2346535382 cpu=2 class=2 prio=120
+[    2.362746] P63WAITER trial=1 slot=3 tid=172 req=2280756232 first_sleep=2280911242 acq=2345967122 rel=2345978712 cpu=3 class=2 prio=120
+[    2.362935] P63WAITER trial=1 slot=4 tid=173 req=2301502592 first_sleep=2301838072 acq=2346648062 rel=2346652532 cpu=2 class=2 prio=120
+[    2.363115] P63WAITER trial=1 slot=5 tid=174 req=2280776472 first_sleep=2280911412 acq=2346025942 rel=2346050992 cpu=3 class=2 prio=120
+[    2.432194] P63ACTION trial=2 pi=1 lock=ffffffff82020180 owner=183 waiters=6 held=2351789532 work_end=2416469712 released=2416481842 cpu_ns=64611866 class=2 end_class=2 prio=120 end_prio=120 max_issued=6 max_sleep=5 max_sleep_oncpu=5 oncpu_samples=134 hash=3032809479 rival=0 rival_start=0 rival_end=0 rival_batches=0
+[    2.434021] P63WAITER trial=2 slot=0 tid=177 req=2351964402 first_sleep=0 acq=2416698602 rel=2416725652 cpu=2 class=2 prio=120
+[    2.434200] P63WAITER trial=2 slot=1 tid=178 req=2351984562 first_sleep=2352470552 acq=2416785542 rel=2416886402 cpu=3 class=2 prio=120
+[    2.434770] P63WAITER trial=2 slot=2 tid=179 req=2372259022 first_sleep=2372332902 acq=2417705732 rel=2417718482 cpu=2 class=2 prio=120
+[    2.435013] P63WAITER trial=2 slot=3 tid=180 req=2352014502 first_sleep=2352470802 acq=2417426702 rel=2417453782 cpu=3 class=2 prio=120
+[    2.435196] P63WAITER trial=2 slot=4 tid=181 req=2372295802 first_sleep=2372333962 acq=2417886362 rel=2417889542 cpu=2 class=2 prio=120
+[    2.435855] P63WAITER trial=2 slot=5 tid=182 req=2352419492 first_sleep=2352470952 acq=2417546152 rel=2417647222 cpu=3 class=2 prio=120
+[    2.504875] P63ACTION trial=3 pi=1 lock=ffffffff82020180 owner=191 waiters=6 held=2424780622 work_end=2489440852 released=2489462722 cpu_ns=64309694 class=2 end_class=2 prio=120 end_prio=120 max_issued=6 max_sleep=5 max_sleep_oncpu=5 oncpu_samples=123 hash=2315804679 rival=190 rival_start=2489623112 rival_end=2489634952 rival_batches=0
+[    2.506734] P63WAITER trial=3 slot=0 tid=184 req=2424923162 first_sleep=0 acq=2489750422 rel=2489800282 cpu=2 class=2 prio=120
+[    2.506913] P63WAITER trial=3 slot=1 tid=185 req=2424994332 first_sleep=2426412112 acq=2489864122 rel=2489929892 cpu=3 class=2 prio=120
+[    2.507094] P63WAITER trial=3 slot=2 tid=186 req=2445401302 first_sleep=2445757682 acq=2490423692 rel=2490436502 cpu=2 class=2 prio=120
+[    2.507651] P63WAITER trial=3 slot=3 tid=187 req=2425567822 first_sleep=2426412892 acq=2490283152 rel=2490304282 cpu=3 class=2 prio=120
+[    2.507870] P63WAITER trial=3 slot=4 tid=188 req=2445429022 first_sleep=2445758092 acq=2490552682 rel=2490555892 cpu=2 class=2 prio=120
+[    2.508056] P63WAITER trial=3 slot=5 tid=189 req=2425866162 first_sleep=2426415212 acq=2490361042 rel=2490391732 cpu=3 class=2 prio=120
+[    2.508598] P63ACTION_DONE trials=4
+STAGE1_AFTER state=enabled ops=lockcoop
+[    2.553555] sched_ext: BPF scheduler "lockcoop" disabled (unregistered from user space)
+STAGE1_EXIT rc=0 state=disabled
+pthread owner-word layout: glibc=2.35 sizeof(pthread_mutex_t)=40 offset=8 validation=passed source=auto
+scx_lockcoop scheduler attached. threshold=4 decay_ms=200 expiry_ms=2000 weak_queue=4294967295 owner_offset=8 boost_slices=1/2 adaptive=off adaptive_queue=4294967295 reject=4 promote=0 cooldown_ms=5 min_expiry_ms=0 max_expiry_ms=5000 maturity=off threshold=4 strong/weak=2/8 scope=all
+Sync path profile=futex user_probes=off actions=on switch=all
+Evidence scope=all allow entries: all producers
+LockBoost profile=short grant_us=500 cap_us=1000 window_ms=100 budget_pct task/lock/cgroup=0/0/0 target_delay_us=500 conf_gate=verified max_cont_us=0 allow_inf=no
+Monitoring verified-owner progress and handoff locality...
+queues local=1          global=1          | owner hit/miss=0/0
+waiter hit/miss=0/0 | locality hit/fallback=0/1 stale_nest=0 | boost applied=0
+futex private wait=0 owner h/m=0/0 wake=0 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=0 underflow=0 anchor create/refresh/upgrade=0/0/0 decay=0
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/1 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=0 unblocked=0 kind short/bounded/adaptive/inf=0/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/0 owner state running/runnable/sleeping=0/0/0
+queued-owner mark/dispatch/scanned=0/0/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=0/0/0/0
+owner confidence none/waiter/probable/verified=0/0/0/0 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=0/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=0/0/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+final aggregate counters:
+queues local=227        global=714        | owner hit/miss=37/0
+waiter hit/miss=37/0 | locality hit/fallback=0/227 stale_nest=0 | boost applied=262
+futex private wait=0 owner h/m=0/0 wake=0 shared/pi/requeue fallback=0/0/0
+
+map_fail=0 waiter_overwrite=0 cleanup=37 underflow=0 anchor create/refresh/upgrade=3/89/0 decay=2
+waiter orphan cleanup=0
+adaptive pressure/cpumask/cooldown=0/0/0 prevcpu/default=0/227 expiry shorten/extend=0/0
+boost deny conf/budget/longcs=0/0/0 revoke=6 unblocked=0 kind short/bounded/adaptive/inf=262/0/0/0
+boost budget deny task/lock/cgroup=0/0/0 owner_delay count=0 avg_us=0
+boost trigger running/tick=0/262 owner state running/runnable/sleeping=0/0/0
+queued-owner mark/dispatch/scanned=0/0/0
+pthread owner resolve word_reject/task_miss/mm_mismatch/validated=0/0/0/0
+owner confidence none/waiter/probable/verified=0/0/0/37 threshold up/down=0/0
+anchor maturity update/compatible=0/0 reset cpu/source/stale=0/0/0 pass/reject=0/0 strong/weak pass=0/0
+evidence scope seen/admitted/denied=0/0/0 cleanup_out=0 admit mutex enter/slow/unlock wait/wake=0/0/0/0/0 deny=0/0/0/0/0
+sync events wait/acquire/release=0/0/0 | rwsem read_acq/write_acq/read_wait/write_wait/release=0/0/0/0/0
+extended futex shared wait/wake/key_miss=0/0/0 pi wait/acquire/release owner_h/m/key_miss=0/0/0 0/0/0 requeue op/transfer/key_miss=0/0/0
+user paths rwlock read/write/wait/release=0/0/0/0 spin wait/acq/release=0/0/0 cas wait/acq/release=0/0/0
+path actions nest/short/strong/boost_denied=0/262/0/0
+diag anchor idle/busy/occupant_unknown=0/0/0 same_tgid/same_cgroup/different_tgid=0/0/0
+diag direct local_dsq q0/q1/q2-3/q4-7/q8-15/q16-31/q32+=0/0/0/0/0/0/0
+diag anchor wait count=0 avg_us=0 hist <=10us/<=100us/<=1ms/<=10ms/>10ms=0/0/0/0/0 run_cpu_mismatch=0
+diag fallback wait count=0 avg_us=0 selected match/mismatch=0/0 map_fail=0
+MUTEX_PI_PROG name=lc_mutex_begin id=7 waits_id=3 history_id=6 uses_waits=1 uses_history=0
+MUTEX_PI_PROG name=lc_mutex_end id=9 waits_id=3 history_id=6 uses_waits=1 uses_history=0
+MUTEX_PI_PROG name=lc_mutex_priority id=10 waits_id=3 history_id=6 uses_waits=1 uses_history=1
+MUTEX_PI_PROG name=lockcoop_enqueue id=29 waits_id=3 history_id=6 uses_waits=1 uses_history=1
+MUTEX_PI_PROG name=lockcoop_dispatch id=30 waits_id=3 history_id=6 uses_waits=1 uses_history=1
+MUTEX_PI_PROG name=lockcoop_running id=31 waits_id=3 history_id=6 uses_waits=1 uses_history=1
+MUTEX_PI_PROG name=lockcoop_tick id=33 waits_id=3 history_id=6 uses_waits=1 uses_history=1
+MUTEX_PI ns=2133801672 kind=1 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=133 waiter=1 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2134470002 kind=10 site=4 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=133 waiter=0 donor=0 before=0 after=0 result=-2
+MUTEX_PI ns=2134581282 kind=4 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=133 waiter=1 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2134696742 kind=5 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=133 waiter=1 donor=0 before=0 after=0 result=1
+MUTEX_PI ns=2134806142 kind=1 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=1 waiter=133 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2134884672 kind=4 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=1 waiter=133 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2134889922 kind=5 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=1 waiter=133 donor=0 before=0 after=0 result=133
+MUTEX_PI ns=2139641752 kind=1 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=134 waiter=1 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2139776692 kind=10 site=4 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=134 waiter=0 donor=0 before=0 after=0 result=-2
+MUTEX_PI ns=2139795032 kind=4 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=134 waiter=1 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2139801292 kind=5 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=134 waiter=1 donor=0 before=0 after=0 result=1
+MUTEX_PI ns=2140505162 kind=1 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=134 waiter=1 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2140589762 kind=8 site=4 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=134 waiter=0 donor=0 before=15515840 after=16015840 result=120
+MUTEX_PI ns=2140809502 kind=4 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=134 waiter=1 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2140815472 kind=5 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=134 waiter=1 donor=0 before=0 after=0 result=1
+MUTEX_PI ns=2146879782 kind=1 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=136 waiter=1 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2146892632 kind=4 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=136 waiter=1 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2146897102 kind=5 site=0 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=136 waiter=1 donor=0 before=0 after=0 result=1
+MUTEX_PI ns=2147337972 kind=8 site=4 lock=ff11000000ce1e40 backend=ff11000000ce1e40 owner=136 waiter=0 donor=0 before=16777903 after=17277903 result=120
+MUTEX_PI ns=2156052022 kind=1 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=138 waiter=139 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2156403342 kind=2 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=138 waiter=139 donor=139 before=120 after=19 result=0
+MUTEX_PI ns=2158038232 kind=11 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=138 waiter=139 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2158315252 kind=3 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=138 waiter=139 donor=0 before=19 after=120 result=0
+MUTEX_PI ns=2158513722 kind=4 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=138 waiter=139 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2158523712 kind=5 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=138 waiter=139 donor=0 before=0 after=0 result=139
+MUTEX_PI ns=2163321862 kind=1 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=141 waiter=142 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2163328742 kind=2 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=141 waiter=142 donor=142 before=120 after=19 result=0
+MUTEX_PI ns=2163893812 kind=11 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=141 waiter=142 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2163903702 kind=3 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=141 waiter=142 donor=0 before=19 after=120 result=0
+MUTEX_PI ns=2163958862 kind=4 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=141 waiter=142 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2163965242 kind=5 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=141 waiter=142 donor=0 before=0 after=0 result=142
+MUTEX_PI ns=2169333692 kind=1 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=144 waiter=145 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2169340292 kind=2 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=144 waiter=145 donor=145 before=120 after=19 result=0
+MUTEX_PI ns=2170041362 kind=11 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=144 waiter=145 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2170490202 kind=3 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=144 waiter=145 donor=0 before=19 after=120 result=0
+MUTEX_PI ns=2170601332 kind=4 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=144 waiter=145 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2170607582 kind=5 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=144 waiter=145 donor=0 before=0 after=0 result=145
+MUTEX_PI ns=2175018812 kind=1 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=147 waiter=148 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2175026602 kind=2 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=147 waiter=148 donor=148 before=120 after=19 result=0
+MUTEX_PI ns=2175939272 kind=11 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=147 waiter=148 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2175950122 kind=3 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=147 waiter=148 donor=0 before=19 after=120 result=0
+MUTEX_PI ns=2176033172 kind=4 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=147 waiter=148 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2176041392 kind=5 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=147 waiter=148 donor=0 before=0 after=0 result=148
+MUTEX_PI ns=2180974072 kind=1 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=150 waiter=151 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2181008222 kind=2 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=150 waiter=151 donor=151 before=120 after=19 result=0
+MUTEX_PI ns=2182591792 kind=11 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=150 waiter=151 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2182602222 kind=3 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=150 waiter=151 donor=0 before=19 after=120 result=0
+MUTEX_PI ns=2182680262 kind=4 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=150 waiter=151 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2182738272 kind=5 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=150 waiter=151 donor=0 before=0 after=0 result=151
+MUTEX_PI ns=2186763552 kind=1 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=153 waiter=154 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2186803482 kind=2 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=153 waiter=154 donor=154 before=120 after=19 result=0
+MUTEX_PI ns=2187556932 kind=11 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=153 waiter=154 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2187566752 kind=3 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=153 waiter=154 donor=0 before=19 after=120 result=0
+MUTEX_PI ns=2187721092 kind=4 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=153 waiter=154 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2187804022 kind=5 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=153 waiter=154 donor=0 before=0 after=0 result=154
+MUTEX_PI ns=2191898142 kind=1 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=156 waiter=157 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2191904432 kind=2 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=156 waiter=157 donor=157 before=120 after=19 result=0
+MUTEX_PI ns=2192954362 kind=11 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=156 waiter=157 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2192977782 kind=3 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=156 waiter=157 donor=0 before=19 after=120 result=0
+MUTEX_PI ns=2193528472 kind=4 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=156 waiter=157 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2193544832 kind=5 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=156 waiter=157 donor=0 before=0 after=0 result=157
+MUTEX_PI ns=2197766572 kind=1 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=159 waiter=160 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2197772692 kind=2 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=159 waiter=160 donor=160 before=120 after=19 result=0
+MUTEX_PI ns=2198759612 kind=11 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=159 waiter=160 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2198769722 kind=3 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=159 waiter=160 donor=0 before=19 after=120 result=0
+MUTEX_PI ns=2198828842 kind=4 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=159 waiter=160 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2198885432 kind=5 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=159 waiter=160 donor=0 before=0 after=0 result=160
+MUTEX_PI ns=2206700902 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=162 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2206853382 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=163 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2207046472 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=165 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2207462942 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=167 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2207579192 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=18429447 after=18929447 result=120
+MUTEX_PI ns=2208580922 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=17864948 after=18364948 result=120
+MUTEX_PI ns=2209303712 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=17583465 after=18083465 result=120
+MUTEX_PI ns=2210196362 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=17191462 after=17691462 result=120
+MUTEX_PI ns=2211199372 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=16689469 after=17189469 result=120
+MUTEX_PI ns=2212190242 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=16199374 after=16699374 result=120
+MUTEX_PI ns=2213096212 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=15794704 after=16294704 result=120
+MUTEX_PI ns=2214254062 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=15136984 after=15636984 result=120
+MUTEX_PI ns=2215188972 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=14703686 after=15203686 result=120
+MUTEX_PI ns=2216326862 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=14218413 after=14718413 result=120
+MUTEX_PI ns=2217760512 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=13133566 after=13633566 result=120
+MUTEX_PI ns=2218189102 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=13205073 after=13705073 result=120
+MUTEX_PI ns=2219374522 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=12528487 after=13028487 result=120
+MUTEX_PI ns=2220222242 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=12180075 after=12680075 result=120
+MUTEX_PI ns=2221345872 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=11591169 after=12091169 result=120
+MUTEX_PI ns=2222515202 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=10999728 after=11499728 result=120
+MUTEX_PI ns=2223364792 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=10535337 after=11035337 result=120
+MUTEX_PI ns=2224078552 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=10320343 after=10820343 result=120
+MUTEX_PI ns=2225248962 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=9650963 after=10150963 result=120
+MUTEX_PI ns=2226318752 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=9253232 after=9753232 result=120
+MUTEX_PI ns=2227337342 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=8748204 after=9248204 result=120
+MUTEX_PI ns=2227551312 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=164 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2227579662 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=166 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2228194922 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=8206952 after=8706952 result=120
+MUTEX_PI ns=2229487462 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=7423160 after=7923160 result=120
+MUTEX_PI ns=2230168382 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=7245353 after=7745353 result=120
+MUTEX_PI ns=2231298292 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=6606773 after=7106773 result=120
+MUTEX_PI ns=2232249132 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=6162006 after=6662006 result=120
+MUTEX_PI ns=2233143342 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=5762567 after=6262567 result=120
+MUTEX_PI ns=2234163952 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=5242646 after=5742646 result=120
+MUTEX_PI ns=2235594222 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=4316632 after=4816632 result=120
+MUTEX_PI ns=2236152992 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=4254531 after=4754531 result=120
+MUTEX_PI ns=2237284502 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=3696460 after=4196460 result=120
+MUTEX_PI ns=2238222522 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=3304317 after=3804317 result=120
+MUTEX_PI ns=2239097632 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=2812965 after=3312965 result=120
+MUTEX_PI ns=2240136622 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=2277068 after=2777068 result=120
+MUTEX_PI ns=2241331602 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=1582649 after=2082649 result=120
+MUTEX_PI ns=2242143522 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=1270486 after=1770486 result=120
+MUTEX_PI ns=2243530732 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=713368 after=1213368 result=120
+MUTEX_PI ns=2244130992 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=284023 after=784023 result=120
+MUTEX_PI ns=2245299392 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2246327992 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2247180552 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2248194122 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2249285092 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2250110002 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2251499292 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2252581212 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2253269392 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2254386032 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2255192572 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2256237142 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2257187912 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2258164702 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2259182872 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2260322232 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2261339702 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2262186242 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2263086422 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2264163692 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2265289262 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2266268672 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2267191812 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2268526502 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2269094132 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2270322082 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2271621682 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2271754432 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=162 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2271823332 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=162 donor=0 before=0 after=0 result=162
+MUTEX_PI ns=2271945472 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=163 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2271954412 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=163 donor=0 before=0 after=0 result=163
+MUTEX_PI ns=2272213902 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=165 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2272221432 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=165 donor=0 before=0 after=0 result=165
+MUTEX_PI ns=2272361062 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=167 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2272366802 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=167 donor=0 before=0 after=0 result=167
+MUTEX_PI ns=2272456102 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=164 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2272469112 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=164 donor=0 before=0 after=0 result=164
+MUTEX_PI ns=2272790382 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=166 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2272806092 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=168 waiter=166 donor=0 before=0 after=0 result=166
+MUTEX_PI ns=2280657722 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=169 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2280742322 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=170 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2280770042 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=172 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2280783812 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=174 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2281263872 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=18767814 after=19267814 result=120
+MUTEX_PI ns=2282583232 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=17932854 after=18432854 result=120
+MUTEX_PI ns=2283301072 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=17760074 after=18260074 result=120
+MUTEX_PI ns=2284237132 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=17236720 after=17736720 result=120
+MUTEX_PI ns=2285443072 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=16547227 after=17047227 result=120
+MUTEX_PI ns=2286229242 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=16250172 after=16750172 result=120
+MUTEX_PI ns=2287395852 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=15698040 after=16198040 result=120
+MUTEX_PI ns=2288197872 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=15279759 after=15779759 result=120
+MUTEX_PI ns=2289257182 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=14721284 after=15221284 result=120
+MUTEX_PI ns=2290391272 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=14086182 after=14586182 result=120
+MUTEX_PI ns=2291309322 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=13764093 after=14264093 result=120
+MUTEX_PI ns=2292148082 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=13330455 after=13830455 result=120
+MUTEX_PI ns=2293525982 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=12483648 after=12983648 result=120
+MUTEX_PI ns=2294379822 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=12139848 after=12639848 result=120
+MUTEX_PI ns=2295215172 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=11771203 after=12271203 result=120
+MUTEX_PI ns=2296208692 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=11273781 after=11773781 result=120
+MUTEX_PI ns=2297204622 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=10846173 after=11346173 result=120
+MUTEX_PI ns=2298169022 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=10313016 after=10813016 result=120
+MUTEX_PI ns=2299206372 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=9864107 after=10364107 result=120
+MUTEX_PI ns=2300254252 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=9231570 after=9731570 result=120
+MUTEX_PI ns=2301488102 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=171 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2301505652 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=8479990 after=8979990 result=120
+MUTEX_PI ns=2301513172 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=173 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2302188772 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=8297577 after=8797577 result=120
+MUTEX_PI ns=2303417502 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=7592492 after=8092492 result=120
+MUTEX_PI ns=2304317192 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=7290866 after=7790866 result=120
+MUTEX_PI ns=2305508842 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=6650428 after=7150428 result=120
+MUTEX_PI ns=2306193242 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=6296432 after=6796432 result=120
+MUTEX_PI ns=2307442782 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=5844278 after=6344278 result=120
+MUTEX_PI ns=2308290982 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=5205833 after=5705833 result=120
+MUTEX_PI ns=2309176812 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=4814878 after=5314878 result=120
+MUTEX_PI ns=2310127292 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=4367675 after=4867675 result=120
+MUTEX_PI ns=2311165212 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=3828071 after=4328071 result=120
+MUTEX_PI ns=2312383162 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=3111147 after=3611147 result=120
+MUTEX_PI ns=2313338732 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=2656069 after=3156069 result=120
+MUTEX_PI ns=2314381922 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=2119668 after=2619668 result=120
+MUTEX_PI ns=2315096602 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=1899634 after=2399634 result=120
+MUTEX_PI ns=2316099212 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=1412943 after=1912943 result=120
+MUTEX_PI ns=2317149352 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=880245 after=1380245 result=120
+MUTEX_PI ns=2318378252 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=126608 after=626608 result=120
+MUTEX_PI ns=2319351452 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2320462182 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2321165332 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2322457312 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2323358002 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2324096432 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2325135122 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2326313292 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2327342472 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2328538542 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2329238772 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2330110722 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2331296182 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2332285782 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2333314212 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2334398382 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2335115422 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2336234292 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2337216642 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2338201412 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2339370822 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2340305282 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2341067472 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2342117162 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2343401192 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2344245502 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2345190552 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2345527562 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=169 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2345544542 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=169 donor=0 before=0 after=0 result=169
+MUTEX_PI ns=2345801782 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=170 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2345810202 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=170 donor=0 before=0 after=0 result=170
+MUTEX_PI ns=2345928062 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=172 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2345961852 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=172 donor=0 before=0 after=0 result=172
+MUTEX_PI ns=2346018862 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=174 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2346023092 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=174 donor=0 before=0 after=0 result=174
+MUTEX_PI ns=2346482962 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=171 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2346492542 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=171 donor=0 before=0 after=0 result=171
+MUTEX_PI ns=2346637352 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=173 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2346643862 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=176 waiter=173 donor=0 before=0 after=0 result=173
+MUTEX_PI ns=2351985902 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=177 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2352003902 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=178 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2352136002 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=180 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2352207452 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=19590184 after=20090184 result=120
+MUTEX_PI ns=2352439492 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=182 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2353096322 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=19138749 after=19638749 result=120
+MUTEX_PI ns=2354299202 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=18445562 after=18945562 result=120
+MUTEX_PI ns=2355652872 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=17650700 after=18150700 result=120
+MUTEX_PI ns=2356159732 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=17600358 after=18100358 result=120
+MUTEX_PI ns=2357157522 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=17085498 after=17585498 result=120
+MUTEX_PI ns=2358244402 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=16497062 after=16997062 result=120
+MUTEX_PI ns=2359237192 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=16018935 after=16518935 result=120
+MUTEX_PI ns=2360354752 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=15393855 after=15893855 result=120
+MUTEX_PI ns=2361314632 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=14927088 after=15427088 result=120
+MUTEX_PI ns=2362402312 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=14340269 after=14840269 result=120
+MUTEX_PI ns=2363082812 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=14160142 after=14660142 result=120
+MUTEX_PI ns=2364200322 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=13546267 after=14046267 result=120
+MUTEX_PI ns=2365261662 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=13062156 after=13562156 result=120
+MUTEX_PI ns=2366223102 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=12578909 after=13078909 result=120
+MUTEX_PI ns=2367325792 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=11926479 after=12426479 result=120
+MUTEX_PI ns=2368287752 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=11459891 after=11959891 result=120
+MUTEX_PI ns=2369214812 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=11032982 after=11532982 result=120
+MUTEX_PI ns=2370402452 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=10347172 after=10847172 result=120
+MUTEX_PI ns=2371158782 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=10104409 after=10604409 result=120
+MUTEX_PI ns=2372173302 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=9637053 after=10137053 result=120
+MUTEX_PI ns=2372287342 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=179 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2372301092 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=181 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2373132732 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=9118150 after=9618150 result=120
+MUTEX_PI ns=2374294752 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=8492921 after=8992921 result=120
+MUTEX_PI ns=2375108052 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=8145696 after=8645696 result=120
+MUTEX_PI ns=2376335042 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=7418881 after=7918881 result=120
+MUTEX_PI ns=2377262022 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=7038587 after=7538587 result=120
+MUTEX_PI ns=2378312992 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=6535975 after=7035975 result=120
+MUTEX_PI ns=2379244512 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=6101914 after=6601914 result=120
+MUTEX_PI ns=2380196122 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=5566995 after=6066995 result=120
+MUTEX_PI ns=2381201782 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=5061229 after=5561229 result=120
+MUTEX_PI ns=2382401112 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=4397250 after=4897250 result=120
+MUTEX_PI ns=2383152152 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=4147888 after=4647888 result=120
+MUTEX_PI ns=2384288562 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=3484678 after=3984678 result=120
+MUTEX_PI ns=2385148242 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=3148983 after=3648983 result=120
+MUTEX_PI ns=2386235722 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=2534274 after=3034274 result=120
+MUTEX_PI ns=2387392042 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=1871263 after=2371263 result=120
+MUTEX_PI ns=2388101702 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=1661460 after=2161460 result=120
+MUTEX_PI ns=2389096622 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=1166254 after=1666254 result=120
+MUTEX_PI ns=2390420672 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=540795 after=1040795 result=120
+MUTEX_PI ns=2391117862 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=147934 after=647934 result=120
+MUTEX_PI ns=2392377182 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2393706102 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2394468822 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2395302202 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2396256522 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2397180062 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2398177892 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2399319672 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2400522412 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2401157042 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2402434912 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2403368952 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2404153832 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2405082202 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2406349262 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2407135032 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2408382552 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2409114872 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2410159782 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2411431202 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2412357162 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2413203742 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2414468402 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2415147602 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2416459712 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2416631012 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=177 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2416686902 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=177 donor=0 before=0 after=0 result=177
+MUTEX_PI ns=2416744502 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=178 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2416773172 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=178 donor=0 before=0 after=0 result=178
+MUTEX_PI ns=2417398772 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=180 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2417414842 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=180 donor=0 before=0 after=0 result=180
+MUTEX_PI ns=2417529872 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=182 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2417539322 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=182 donor=0 before=0 after=0 result=182
+MUTEX_PI ns=2417693652 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=179 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2417701052 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=179 donor=0 before=0 after=0 result=179
+MUTEX_PI ns=2417879272 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=181 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2417883732 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=183 waiter=181 donor=0 before=0 after=0 result=181
+MUTEX_PI ns=2424979212 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=184 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2425357092 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=185 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2425383502 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=19443639 after=19943639 result=120
+MUTEX_PI ns=2425851432 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=187 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2425881482 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=189 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2426377532 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=18961290 after=19461290 result=120
+MUTEX_PI ns=2427236292 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=18450658 after=18950658 result=120
+MUTEX_PI ns=2428313302 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=17873126 after=18373126 result=120
+MUTEX_PI ns=2429236332 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=17451628 after=17951628 result=120
+MUTEX_PI ns=2430219072 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=16967941 after=17467941 result=120
+MUTEX_PI ns=2431226472 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=16461376 after=16961376 result=120
+MUTEX_PI ns=2432642202 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=15586439 after=16086439 result=120
+MUTEX_PI ns=2433499292 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=15205022 after=15705022 result=120
+MUTEX_PI ns=2434289412 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=14903830 after=15403830 result=120
+MUTEX_PI ns=2435328002 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=14400240 after=14900240 result=120
+MUTEX_PI ns=2436320732 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=13871954 after=14371954 result=120
+MUTEX_PI ns=2437407872 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=13302788 after=13802788 result=120
+MUTEX_PI ns=2438178582 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=13050238 after=13550238 result=120
+MUTEX_PI ns=2439328442 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=12403936 after=12903936 result=120
+MUTEX_PI ns=2440190102 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=12070706 after=12570706 result=120
+MUTEX_PI ns=2441388402 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=11496395 after=11996395 result=120
+MUTEX_PI ns=2442111172 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=11087203 after=11587203 result=120
+MUTEX_PI ns=2443301692 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=10395604 after=10895604 result=120
+MUTEX_PI ns=2444321942 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=9897264 after=10397264 result=120
+MUTEX_PI ns=2445419552 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=186 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2445433392 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=9269214 after=9769214 result=120
+MUTEX_PI ns=2445436442 kind=1 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=188 donor=0 before=0 after=0 result=8
+MUTEX_PI ns=2446308862 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=8891371 after=9391371 result=120
+MUTEX_PI ns=2447310562 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=8389857 after=8889857 result=120
+MUTEX_PI ns=2448306422 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=7896758 after=8396758 result=120
+MUTEX_PI ns=2449310412 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=7393397 after=7893397 result=120
+MUTEX_PI ns=2450355092 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=6854970 after=7354970 result=120
+MUTEX_PI ns=2451169382 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=6605589 after=7105589 result=120
+MUTEX_PI ns=2452331282 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=5997558 after=6497558 result=120
+MUTEX_PI ns=2453130672 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=5607921 after=6107921 result=120
+MUTEX_PI ns=2454321532 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=4884978 after=5384978 result=120
+MUTEX_PI ns=2455392652 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=4352760 after=4852760 result=120
+MUTEX_PI ns=2456272212 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=3936127 after=4436127 result=120
+MUTEX_PI ns=2457280602 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=3466999 after=3966999 result=120
+MUTEX_PI ns=2458297942 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=2911243 after=3411243 result=120
+MUTEX_PI ns=2459330172 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=2402762 after=2902762 result=120
+MUTEX_PI ns=2460210772 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=2001726 after=2501726 result=120
+MUTEX_PI ns=2461297642 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=1414767 after=1914767 result=120
+MUTEX_PI ns=2462613252 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=873514 after=1373514 result=120
+MUTEX_PI ns=2463429742 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=285697 after=785697 result=120
+MUTEX_PI ns=2464267092 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=53375 after=553375 result=120
+MUTEX_PI ns=2465413952 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2466224962 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2467199772 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2468412002 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2469230912 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2470317792 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2471445622 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2472187692 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2473168832 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2474517252 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2475242752 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2476323812 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2477486012 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2478334892 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2479391282 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2480278172 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2481160392 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2482090012 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2483610462 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2484331432 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2485484862 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2486203892 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2487330682 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2488446092 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2489148782 kind=8 site=4 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=0 donor=0 before=0 after=500000 result=120
+MUTEX_PI ns=2489623112 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=184 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2489726572 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=184 donor=0 before=0 after=0 result=184
+MUTEX_PI ns=2489842362 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=185 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2489857462 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=185 donor=0 before=0 after=0 result=185
+MUTEX_PI ns=2490096622 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=187 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2490209352 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=187 donor=0 before=0 after=0 result=187
+MUTEX_PI ns=2490352042 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=189 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2490357312 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=189 donor=0 before=0 after=0 result=189
+MUTEX_PI ns=2490411822 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=186 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2490418912 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=186 donor=0 before=0 after=0 result=186
+MUTEX_PI ns=2490544202 kind=4 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=188 donor=0 before=0 after=0 result=0
+MUTEX_PI ns=2490549462 kind=5 site=0 lock=ffffffff82020180 backend=ffffffff82020180 owner=191 waiter=188 donor=0 before=0 after=0 result=188
+MUTEX_PI_STATUS lost=0 map_failed=0
+MUTEX_PI_TOTAL donated=8 restored=8 replaced=0 skip_match=0 skip_class=0 failed=0
+libbpf: struct_ops lockcoop_ops: member cgroup_set_idle not found in kernel, skipping it as it's set to zero
+EXIT: unregistered from user space
+STAGE1_POWEROFF
+[    3.208285] ACPI: PM: Preparing to enter system sleep state S5
+[    3.208988] reboot: Power down
