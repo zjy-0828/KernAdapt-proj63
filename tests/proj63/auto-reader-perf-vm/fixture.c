@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
-/* Built only in disposable guests. All printk calls run after both windows. */
+/* Built only in disposable guests. All printk calls run after all windows. */
 #include <linux/completion.h>
+#include <linux/hrtimer.h>
 #include <linux/kthread.h>
 #include <linux/ktime.h>
 #include <linux/moduleparam.h>
@@ -21,6 +22,7 @@ static DECLARE_RWSEM_READER_PI(sem);
 #define BINS 8
 #define WINDOW_NS 250000000ULL
 #define CAP 32768
+#define RECOVERY_NS 200000ULL
 
 struct role {
 	int id, cpu, fifo;
@@ -55,7 +57,18 @@ struct reader_bin {
 	u32 count, overlap, sum;
 };
 
+struct admissions {
+	u64 prime, first_req, last_req, late_acq;
+	unsigned int attempted, admitted, late;
+};
+
+static const char *const cases[] = {
+	"equal", "mixed", "equal_paced", "mixed_paced"
+};
+
 struct fair_case {
+	bool paced;
+	struct admissions admission[2];
 	u64 start, cut, drain;
 	struct transaction writer[3][CAP];
 	unsigned int n[3];
@@ -64,7 +77,7 @@ struct fair_case {
 
 static struct chunk solo[2][BATCHES];
 static struct latency_sample latency[TOTAL];
-static struct fair_case fair[2], *window;
+static struct fair_case fair[ARRAY_SIZE(cases)], *window;
 static struct role low[2], middle, high, fr[2], fw[3];
 static struct completion low_go[2], mid_go;
 static DECLARE_COMPLETION(all_done);
@@ -246,15 +259,16 @@ static int fair_reader(void *arg)
 {
 	struct role *r = arg;
 	struct fair_case *f = window;
-	u64 now, start;
+	struct admissions *a = &f->admission[r->id];
+	u64 now, req, start;
 	unsigned int i = 0;
 
 	check_role(r);
 	down_read(&sem);
 	atomic_inc(&active_readers);
 	start = await_window(f, r);
+	a->prime = now = ktime_get_ns();
 	for (;;) {
-		now = ktime_get_ns();
 		if (now < f->cut) {
 			struct reader_bin *bin = &f->reader[r->id][
 				div_u64(now - start, WINDOW_NS / BINS)];
@@ -268,10 +282,21 @@ static int fair_reader(void *arg)
 		}
 		atomic_dec(&active_readers);
 		up_read(&sem);
-		if (ktime_get_ns() >= f->cut)
+		req = ktime_get_ns();
+		if (req >= f->cut)
 			break;
 		down_read(&sem);
+		now = ktime_get_ns();
 		atomic_inc(&active_readers);
+		if (!a->attempted++)
+			a->first_req = req;
+		a->last_req = req;
+		if (now < f->cut) {
+			a->admitted++;
+		} else {
+			a->late++;
+			a->late_acq = now;
+		}
 	}
 	complete(&r->done);
 	return 0;
@@ -287,26 +312,37 @@ static int fair_writer(void *arg)
 	await_window(f, r);
 	for (;;) {
 		struct transaction *w;
+		u64 acq;
 		u32 live = atomic_read(&active_readers);
 		u64 req = ktime_get_ns();
 
 		if (req >= f->cut)
 			break;
 		down_write(&sem);
+		acq = ktime_get_ns();
 		/* The sample cap is a failed run, never a silent truncation. */
-		{
-			u64 acq = ktime_get_ns();
-
-			BUG_ON(n >= CAP || atomic_read(&active_readers));
-			w = &f->writer[r->id][n];
-			w->acq = acq;
-		}
+		BUG_ON(n >= CAP || atomic_read(&active_readers));
+		w = &f->writer[r->id][n];
+		w->acq = acq;
 		w->sum = work(n + r->id, 512);
 		up_write(&sem);
 		w->rel = ktime_get_ns();
 		w->req = req;
 		w->live = live;
 		n++;
+		if (f->paced) {
+			ktime_t next = ns_to_ktime(w->rel + RECOVERY_NS);
+
+			if (ktime_to_ns(next) >= f->cut)
+				break;
+			/* Absolute, interruptible by an external wake. Recheck the
+			 * clock so any such wake cannot shorten the interval.
+			 */
+			while (ktime_before(ktime_get(), next)) {
+				set_current_state(TASK_UNINTERRUPTIBLE);
+				schedule_hrtimeout(&next, HRTIMER_MODE_ABS);
+			}
+		}
 	}
 	f->n[r->id] = n;
 	complete(&r->done);
@@ -319,11 +355,12 @@ static void run_fair(int num)
 	int i;
 	u64 start;
 
+	f->paced = num >= 2;
 	window = f;
 	for (i = 0; i < 2; i++)
 		launch(&fr[i], i, i + 1, 30, fair_reader);
 	for (i = 0; i < 3; i++)
-		launch(&fw[i], i, i + 3, num ? 60 - 10 * i : 50, fair_writer);
+		launch(&fw[i], i, i + 3, (num & 1) ? 60 - 10 * i : 50, fair_writer);
 	for (i = 0; i < 2; i++)
 		wait_for_completion(&fr[i].ready);
 	for (i = 0; i < 3; i++)
@@ -366,9 +403,9 @@ static void dump_samples(void)
 				i, j, t->held, t->start, t->pre, t->rel, t->prio, t->sum);
 		}
 	}
-	for (c = 0; c < 2; c++) {
+	for (c = 0; c < ARRAY_SIZE(cases); c++) {
 		struct fair_case *f = &fair[c];
-		const char *name = c ? "mixed" : "equal";
+		const char *name = cases[c];
 
 		pr_info("P63AP F %s %llu %llu %llu\n", name, f->start, f->cut, f->drain);
 		for (j = 0; j < 3; j++) {
@@ -380,7 +417,12 @@ static void dump_samples(void)
 					name, j, i, w->req, w->acq, w->rel, w->live, w->sum);
 			}
 		}
-		for (j = 0; j < 2; j++)
+		for (j = 0; j < 2; j++) {
+			struct admissions *a = &f->admission[j];
+
+			pr_info("P63AP RA %s %d %llu %u %u %u %llu %llu %llu\n",
+				name, j, a->prime, a->attempted, a->admitted,
+				a->late, a->first_req, a->last_req, a->late_acq);
 			for (i = 0; i < BINS; i++) {
 				struct reader_bin *b = &f->reader[j][i];
 
@@ -388,6 +430,7 @@ static void dump_samples(void)
 					name, j, i, b->count, b->overlap,
 					b->first, b->last, b->sum);
 			}
+		}
 	}
 	pr_info("P63AP_DONE\n");
 }
@@ -406,8 +449,8 @@ static int controller(void *arg)
 	launch(&middle, 0, 1, 45, medium_thread);
 	launch(&high, 0, 3, 80, fixed_writer);
 	wait_for_completion(&high.done);
-	run_fair(0);
-	run_fair(1);
+	for (i = 0; i < ARRAY_SIZE(cases); i++)
+		run_fair(i);
 	dump_samples();
 	complete(&all_done);
 	return 0;
