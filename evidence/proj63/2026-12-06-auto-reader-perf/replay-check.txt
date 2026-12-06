@@ -1,0 +1,7 @@
+native .config: OK | arch/x86/boot/bzImage: OK | initramfs.cpio: OK
+off .config: OK | arch/x86/boot/bzImage: OK | initramfs.cpio: OK
+on .config: OK | arch/x86/boot/bzImage: OK | initramfs.cpio: OK
+36/36 valid boots
+13 derived CSVs byte-identical to archived reductions
+pilot-1 frozen sources match captured protocol
+pilot-2 frozen sources match captured protocol
