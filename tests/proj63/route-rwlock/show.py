@@ -20,3 +20,12 @@ for c in ('equal','mixed','equal_paced','mixed_paced'):
     for r in ('R0','R1'):line(c,r,'acquisitions_by_cut',r+' post-start read admissions',1)
 print('\nPublic request to return; acquisition by cutoff and cleanup after cutoff are distinct.')
 print('Equal and mixed priorities, paced and saturated producers have different offered loads.')
+print('The typed --thread-rwlock-pi probes are opt-in. Stats-only still runs their hot-path hooks.')
+if (a.parsed/'ablation-paired.csv').is_file():
+    changes=data('ablation-paired.csv')
+    print('\nAdditional cold boots: paired solo throughput changes, block 1 / block 2.')
+    for old,op,new,np in [('native','off','off','off'),('off','off','on','off'),('native','off','native','on'),('off','off','off','on'),('on','off','on','on')]:
+        results=[]
+        for k in ('read','write'):
+            results.append(' / '.join(f"{float(r['delta_pct']):+.1f}%" for r in sorted(changes,key=lambda x:x['block']) if (r['from_arm'],r['from_probe'],r['to_arm'],r['to_probe'],r['access'])==(old,op,new,np,k)))
+        print(f'{old} probes={op} -> {new} probes={np}:  read {results[0]}   write {results[1]}')
