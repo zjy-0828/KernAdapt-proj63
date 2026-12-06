@@ -1,0 +1,276 @@
+--- a/kernel/Kconfig.locks
++++ b/kernel/Kconfig.locks
+@@ -259,3 +259,21 @@
+ config MMIOWB
+ 	def_bool y if ARCH_HAS_MMIOWB
+ 	depends on SMP
++
++config PROJ63_RWSEM_PI
++	bool "Use writer priority inheritance for ordinary rw_semaphore"
++	depends on !PREEMPT_RT
++	select RT_MUTEXES
++	default n
++	help
++	  Use the rtmutex-backed rwbase for ordinary sleeping rw_semaphore
++	  locks on a non-RT kernel. A waiter can boost a writing owner.
++	  Active readers have no individual PI record. This changes reader
++	  admission and fairness, and does not change rwlock_t.
++
++config PROJ63_RWSEM_VM_TEST
++	bool "Boot-time rwsem PI measurement fixture"
++	depends on SMP && RT_MUTEXES && !PREEMPT_RT
++	default n
++	help
++	  Run only upon receiving proj63.rwsem=1 in a disposable guest.
+--- a/kernel/locking/Makefile
++++ b/kernel/locking/Makefile
+@@ -4,6 +4,7 @@
+ KCOV_INSTRUMENT		:= n
+ 
+ obj-y += mutex.o semaphore.o rwsem.o percpu-rwsem.o
++obj-$(CONFIG_PROJ63_RWSEM_VM_TEST) += proj63_rwsem_fixture.o
+ 
+ # Avoid recursion lockdep -> sanitizer -> ... -> lockdep & improve performance.
+ KASAN_SANITIZE_lockdep.o := n
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -27,7 +27,7 @@
+ # define __RWSEM_DEP_MAP_INIT(lockname)
+ #endif
+ 
+-#ifndef CONFIG_PREEMPT_RT
++#if !defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_PROJ63_RWSEM_PI)
+ 
+ #ifdef CONFIG_RWSEM_SPIN_ON_OWNER
+ #include <linux/osq_lock.h>
+@@ -144,12 +144,16 @@
+ extern bool is_rwsem_reader_owned(struct rw_semaphore *sem);
+ #endif
+ 
+-#else /* !CONFIG_PREEMPT_RT */
++#else /* rtmutex-backed rwsem */
+ 
+ #include <linux/rwbase_rt.h>
+ 
+ struct rw_semaphore {
+ 	struct rwbase_rt	rwbase;
++#if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
++	/* Set only after exclusive acquisition, never while draining readers. */
++	struct task_struct	*write_owner;
++#endif
+ #ifdef CONFIG_DEBUG_LOCK_ALLOC
+ 	struct lockdep_map	dep_map;
+ #endif
+@@ -191,10 +195,25 @@
+ 
+ static __always_inline int rwsem_is_contended(struct rw_semaphore *sem)
+ {
++	#ifdef CONFIG_PROJ63_RWSEM_PI
++	/* A writer can hold the internal mutex while draining active readers.
++	 * Other sleepers queue on that mutex. Only test the root pointer.
++	 */
++	unsigned int readers = atomic_read(&sem->rwbase.readers);
++
++	return (readers > 0 && readers < WRITER_BIAS) ||
++	       READ_ONCE(sem->rwbase.rtmutex.waiters.rb_root.rb_node) != NULL;
++#else
+ 	return rw_base_is_contended(&sem->rwbase);
+-}
+-
+-#endif /* CONFIG_PREEMPT_RT */
++#endif
++}
++
++#if defined(CONFIG_PROJ63_RWSEM_PI) && defined(CONFIG_DETECT_HUNG_TASK_BLOCKER)
++struct task_struct *rwsem_owner(struct rw_semaphore *sem);
++bool is_rwsem_reader_owned(struct rw_semaphore *sem);
++#endif
++
++#endif /* rwsem backend */
+ 
+ /*
+  * The functions below are the same for all rwsem implementations including
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -30,7 +30,7 @@
+ #include <linux/hung_task.h>
+ #include <trace/events/lock.h>
+ 
+-#ifndef CONFIG_PREEMPT_RT
++#if !defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_PROJ63_RWSEM_PI)
+ #include "lock_events.h"
+ 
+ /*
+@@ -1412,7 +1412,7 @@
+ 	preempt_enable();
+ }
+ 
+-#else /* !CONFIG_PREEMPT_RT */
++#else /* rtmutex-backed rwsem */
+ 
+ #define RT_MUTEX_BUILD_MUTEX
+ #include "rtmutex.c"
+@@ -1449,10 +1449,47 @@
+ 
+ #include "rwbase_rt.c"
+ 
++#if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
++static inline void rwsem_note_writer(struct rw_semaphore *sem, struct task_struct *task)
++{
++	WRITE_ONCE(sem->write_owner, task);
++}
++#else
++static inline void rwsem_note_writer(struct rw_semaphore *sem, struct task_struct *task) { }
++#endif
++
++#if defined(CONFIG_PROJ63_RWSEM_PI) && defined(CONFIG_DEBUG_RWSEMS)
++#define DEBUG_RWSEMS_WARN_ON(c, sem) WARN_ON_ONCE(c)
++#else
++#define DEBUG_RWSEMS_WARN_ON(c, sem) do { } while (0)
++#endif
++
++#if defined(CONFIG_PROJ63_RWSEM_PI) && defined(CONFIG_DETECT_HUNG_TASK_BLOCKER)
++/* The rtmutex owner can be waiting for readers, without holding a write lock. */
++struct task_struct *rwsem_owner(struct rw_semaphore *sem)
++{
++	return READ_ONCE(sem->write_owner);
++}
++#endif
++
++#if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
++#ifndef CONFIG_DETECT_HUNG_TASK_BLOCKER
++static
++#endif
++bool is_rwsem_reader_owned(struct rw_semaphore *sem)
++{
++	unsigned int readers = atomic_read(&sem->rwbase.readers);
++
++	/* Either reader admission is open, or a pending writer removed its bias. */
++	return readers && readers != READER_BIAS && readers != WRITER_BIAS;
++}
++#endif
++
+ void __init_rwsem(struct rw_semaphore *sem, const char *name,
+ 		  struct lock_class_key *key)
+ {
+ 	init_rwbase_rt(&(sem)->rwbase);
++	rwsem_note_writer(sem, NULL);
+ 
+ #ifdef CONFIG_DEBUG_LOCK_ALLOC
+ 	debug_check_no_locks_freed((void *)sem, sizeof(*sem));
+@@ -1461,19 +1498,34 @@
+ }
+ EXPORT_SYMBOL(__init_rwsem);
+ 
++static inline int rwsem_pi_read_lock(struct rw_semaphore *sem, unsigned int state)
++{
++	int ret;
++
++	if (IS_ENABLED(CONFIG_DETECT_HUNG_TASK_BLOCKER) && state == TASK_UNINTERRUPTIBLE) {
++		if (rwbase_read_trylock(&sem->rwbase))
++			return 0;
++		hung_task_set_blocker(sem, BLOCKER_TYPE_RWSEM_READER);
++	}
++	ret = rwbase_read_lock(&sem->rwbase, state);
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_clear_blocker();
++	return ret;
++}
++
+ static inline void __down_read(struct rw_semaphore *sem)
+ {
+-	rwbase_read_lock(&sem->rwbase, TASK_UNINTERRUPTIBLE);
++	rwsem_pi_read_lock(sem, TASK_UNINTERRUPTIBLE);
+ }
+ 
+ static inline int __down_read_interruptible(struct rw_semaphore *sem)
+ {
+-	return rwbase_read_lock(&sem->rwbase, TASK_INTERRUPTIBLE);
++	return rwsem_pi_read_lock(sem, TASK_INTERRUPTIBLE);
+ }
+ 
+ static inline int __down_read_killable(struct rw_semaphore *sem)
+ {
+-	return rwbase_read_lock(&sem->rwbase, TASK_KILLABLE);
++	return rwsem_pi_read_lock(sem, TASK_KILLABLE);
+ }
+ 
+ static inline int __down_read_trylock(struct rw_semaphore *sem)
+@@ -1483,50 +1535,63 @@
+ 
+ static inline void __up_read(struct rw_semaphore *sem)
+ {
++	DEBUG_RWSEMS_WARN_ON(!is_rwsem_reader_owned(sem), sem);
+ 	rwbase_read_unlock(&sem->rwbase, TASK_NORMAL);
+ }
+ 
++static inline int rwsem_pi_write_lock(struct rw_semaphore *sem, unsigned int state)
++{
++	int ret;
++
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_set_blocker(sem, BLOCKER_TYPE_RWSEM_WRITER);
++	ret = rwbase_write_lock(&sem->rwbase, state);
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_clear_blocker();
++	if (!ret)
++		rwsem_note_writer(sem, current);
++	return ret;
++}
++
+ static inline void __sched __down_write(struct rw_semaphore *sem)
+ {
+-	rwbase_write_lock(&sem->rwbase, TASK_UNINTERRUPTIBLE);
++	rwsem_pi_write_lock(sem, TASK_UNINTERRUPTIBLE);
+ }
+ 
+ static inline int __sched __down_write_killable(struct rw_semaphore *sem)
+ {
+-	return rwbase_write_lock(&sem->rwbase, TASK_KILLABLE);
++	return rwsem_pi_write_lock(sem, TASK_KILLABLE);
+ }
+ 
+ static inline int __down_write_trylock(struct rw_semaphore *sem)
+ {
+-	return rwbase_write_trylock(&sem->rwbase);
++	if (!rwbase_write_trylock(&sem->rwbase))
++		return 0;
++	rwsem_note_writer(sem, current);
++	return 1;
+ }
+ 
+ static inline void __up_write(struct rw_semaphore *sem)
+ {
++	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
++	rwsem_note_writer(sem, NULL);
+ 	rwbase_write_unlock(&sem->rwbase);
+ }
+ 
+ static inline void __downgrade_write(struct rw_semaphore *sem)
+ {
++	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
++	rwsem_note_writer(sem, NULL);
+ 	rwbase_write_downgrade(&sem->rwbase);
+ }
+ 
+-/* Debug stubs for the common API */
+-#define DEBUG_RWSEMS_WARN_ON(c, sem)
+-
++/* No individual reader task is recorded by rwbase. */
+ static inline void __rwsem_set_reader_owned(struct rw_semaphore *sem,
+ 					    struct task_struct *owner)
+ {
+ }
+ 
+-static inline bool is_rwsem_reader_owned(struct rw_semaphore *sem)
+-{
+-	int count = atomic_read(&sem->rwbase.readers);
+-
+-	return count < 0 && count != READER_BIAS;
+-}
+-
+-#endif /* CONFIG_PREEMPT_RT */
++#endif /* rwsem backend */
+ 
+ /*
+  * lock for reading
