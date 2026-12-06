@@ -4,7 +4,7 @@
 
 ### 两个独立开关
 
-`CONFIG_PROJ63_THREAD_RWLOCK_OBSERVE` 默认关闭。打开后仅为显式 API 产生具名函数入口，四个导出保持原可见范围。实测两臂均开启该诊断入口，只有 `CONFIG_PROJ63_RWLOCK_PI` 不同。另一控制为 LockCoop 的 `--thread-rwlock-pi`。它实际在同一 BPF 调度器对象接收公开调用、真实慢路进入/结束、获取返回、捐赠与恢复。缺少具名入口的旧镜像不能用这个新增选项。不开新选项时这组探针不装载。逐条记录另加 `--thread-rwlock-pi-trace`。实测命令：
+`CONFIG_PROJ63_THREAD_RWLOCK_OBSERVE` 默认关闭。打开后仅为显式 API 产生具名函数入口，四个导出保持原可见范围。实测两臂均开启该诊断入口，只有 `CONFIG_PROJ63_RWLOCK_PI` 不同。另一控制为 LockCoop 的 `--thread-rwlock-pi`。它实际在同一 BPF 调度器对象接收公开调用、真实慢路进入/结束、获取返回、捐赠与恢复。缺少具名入口的旧镜像不能用这个新增选项。不开新选项时这组探针不装载。适配器默认关闭。即使采用 stats-only，只要打开集成，仍会在热路径挂探针、读取内核对象、维护 map 和计数。在部署前应按业务需要测量开销。逐条记录另加 `--thread-rwlock-pi-trace`。实测命令：
 
 ```sh
 scx_lockcoop --sync-path-profile futex --boost-profile short --stats-only --thread-rwlock-pi
@@ -26,3 +26,5 @@ bash tests/proj63/route-stage4/rebuild-tool.sh /path/to/6.18/tools/sched_ext NEW
 `stage3-writer.config` 在阶段三最终 `inputs.tar.gz` 的 `inputs/off/config`；两套正式镜像与配置另在本阶段完整归档。使用原 WSL 的 LLVM、bpftool、libbpf、内核工具链及 optional overlay；仅更改原工具链兼容的三个 kfunc 名称。内核保留原看门狗。调度端实时测量使用六 vCPU QEMU TCG，不能替代实机尾时延或 PREEMPT_RT 实测。PriChain 的读写互斥锁仅作公开接口和归属参考，见仓库 `docs/proj63/PriChain对照与指标核验.md`。未复制其首读者代全体持有互斥锁的实现，没有把其自报比率列入本轮结果。
 
 编译器对功能夹具的三个独立短句给出 `-Wmisleading-indentation`；每个循环或条件实际执行的语句已由实码和双臂输出核实。未把编译警告隐藏或当作可跨架构的运行保证。
+
+本阶段正式调度器的产品源版本为 `77cd042`。重建时须匹配 WSL 编译器、原依赖和目录中的实编输入；异机功能复现无需假定带调试信息的二进制必定逐字相同。
