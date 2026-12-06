@@ -1,0 +1,18 @@
+evidence-prepared UTC 2026-12-06T12:10:50Z
+4703cab75b4f40bcdb140658b8783ad3907cee2c
+ORIGIN AI-assisted experimental prototype generated in the local Codex session.
+Linux v6.18 archive sha256=9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b
+First patch is the verified rwsem prerequisite, then thread-rwlock-pi.patch.
+3b8a5e1f1034f266e92446195384919a7e722e7e558a40f2318b2d92b358a92c  patches/proj63/ordinary-rwsem-pi.patch
+72ebfdc0c6cc1eb09e6d5f75a9bce3f3a23a9bddebf7dc900197a26fed34d0af  patches/proj63/thread-rwlock-pi.patch
+fa0c6854196eecb5237bf96f6afaf2dd4e5d4732cc4596280dfb8dcd98e9d2cf  tests/proj63/rwlock-vm/fixture.c
+c28f4fe2e3c5a3dfdf2128aff74a52aff896b248a301d295a6a82d9c4b9f0538  tests/proj63/rwlock-vm/guest-init
+540c91e075370ef47352eaf3dedb9f97fc816025baa5c4f8de3f26d6c2a0e4f7  tests/proj63/rwlock-vm/build.sh
+1d13d0050b05b2b0136b0ccc0986c74620cdd5e49ee02bb10297edcdd417997e  tests/proj63/rwlock-vm/measurement.py
+bd573328926501a3adb8b92dea75fc609b8b2f1c3044df2ff84b0b46fb426845  tests/proj63/rwlock-vm/test_measurement.py
+Coalesced applied-source and fixture hash:
+a17d1f4788e84254ff720293ba0462ce59f7f05ae72d80fb948e3fd7e2a866a4
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+GNU ld (GNU Binutils for Ubuntu) 2.38
+Python 3.10.12
+Lab: /home/zhoujingyi/proj63-vm-stage1/team.thread-rwlock.R1/accepted

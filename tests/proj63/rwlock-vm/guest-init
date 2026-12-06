@@ -1,0 +1,10 @@
+#!/bin/busybox sh
+set -eu
+bb=/bin/busybox
+$bb mount -t proc proc /proc
+$bb mount -t sysfs sysfs /sys
+echo -1 > /proc/sys/kernel/sched_rt_runtime_us
+echo "P63_GUEST release=$($bb uname -r) online=$($bb cat /sys/devices/system/cpu/online) rt_runtime_us=$($bb cat /proc/sys/kernel/sched_rt_runtime_us) rt_period_us=$($bb cat /proc/sys/kernel/sched_rt_period_us)"
+echo 1 > /sys/module/proj63_rwlock_fixture/parameters/run
+echo P63_POWEROFF
+exec $bb poweroff -f

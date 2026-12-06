@@ -1,0 +1,107 @@
+--- a/kernel/Kconfig.locks
++++ b/kernel/Kconfig.locks
+@@ -277,3 +277,21 @@
+ 	default n
+ 	help
+ 	  Run only upon receiving proj63.rwsem=1 in a disposable guest.
++
++config PROJ63_RWLOCK_PI
++	bool "Enable writer PI for opt-in thread-context rwlocks"
++	depends on PROJ63_RWSEM_PI && !PREEMPT_RT
++	default n
++	help
++	  Use the rtmutex-backed rw_semaphore for explicitly migrated,
++	  sleepable-context proj63_thread_rwlock instances. Waiters donate
++	  to a writing owner. Active readers have no individual PI record.
++	  Native rwlock_t and its IRQ/BH and preemption rules are unchanged.
++
++config PROJ63_RWLOCK_VM_TEST
++	bool "Boot-time opt-in thread rwlock comparison"
++	depends on X86_64 && SMP && PROJ63_RWSEM_PI && QUEUED_RWLOCKS
++	depends on DETECT_HUNG_TASK_BLOCKER && DEBUG_SPINLOCK
++	default n
++	help
++	  Measure opt-in locks only with proj63.rwlock=1 in a four-CPU guest.
+--- a/kernel/locking/Makefile
++++ b/kernel/locking/Makefile
+@@ -5,6 +5,7 @@
+ 
+ obj-y += mutex.o semaphore.o rwsem.o percpu-rwsem.o
+ obj-$(CONFIG_PROJ63_RWSEM_VM_TEST) += proj63_rwsem_fixture.o
++obj-$(CONFIG_PROJ63_RWLOCK_VM_TEST) += proj63_rwlock_fixture.o
+ 
+ # Avoid recursion lockdep -> sanitizer -> ... -> lockdep & improve performance.
+ KASAN_SANITIZE_lockdep.o := n
+--- /dev/null
++++ b/include/linux/proj63_thread_rwlock.h
+@@ -0,0 +1,70 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef _LINUX_PROJ63_THREAD_RWLOCK_H
++#define _LINUX_PROJ63_THREAD_RWLOCK_H
++
++#include <linux/kernel.h>
++#include <linux/rwsem.h>
++#include <linux/spinlock.h>
++
++#ifndef CONFIG_PREEMPT_RT
++/*
++ * Opt in by declaring this distinct type and migrating every user of that
++ * instance. Acquisition requires sleepable task context in both builds.
++ * For source compatibility with the native spin arm, the critical section
++ * must be bounded and non-sleeping. No recursive or nested acquisitions,
++ * IRQ/BH APIs, use of the backend by callers, or mixed backend access.
++ */
++struct proj63_thread_rwlock {
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	struct rw_semaphore backend;
++#else
++	rwlock_t backend;
++#endif
++};
++
++/* Keep the backend's per-call-site lockdep class. */
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++#define proj63_thread_rwlock_init(lock) init_rwsem(&(lock)->backend)
++#else
++#define proj63_thread_rwlock_init(lock) rwlock_init(&(lock)->backend)
++#endif
++
++static inline void proj63_thread_read_lock(struct proj63_thread_rwlock *lock)
++{
++	might_sleep();
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	down_read(&lock->backend);
++#else
++	read_lock(&lock->backend);
++#endif
++}
++
++static inline void proj63_thread_read_unlock(struct proj63_thread_rwlock *lock)
++{
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	up_read(&lock->backend);
++#else
++	read_unlock(&lock->backend);
++#endif
++}
++
++static inline void proj63_thread_write_lock(struct proj63_thread_rwlock *lock)
++{
++	might_sleep();
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	down_write(&lock->backend);
++#else
++	write_lock(&lock->backend);
++#endif
++}
++
++static inline void proj63_thread_write_unlock(struct proj63_thread_rwlock *lock)
++{
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	up_write(&lock->backend);
++#else
++	write_unlock(&lock->backend);
++#endif
++}
++#endif /* !CONFIG_PREEMPT_RT */
++#endif /* _LINUX_PROJ63_THREAD_RWLOCK_H */
