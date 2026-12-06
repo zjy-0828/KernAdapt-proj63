@@ -35,3 +35,13 @@ replay-proj63-db:
 
 show-proj63-db:
 	./tests/proj63/route-db/demo.sh show
+
+.PHONY: demo-proj63-rwsem replay-proj63-rwsem show-proj63-rwsem
+demo-proj63-rwsem:
+	./tests/proj63/route-stage3/demo.sh live
+
+replay-proj63-rwsem:
+	./tests/proj63/route-stage3/demo.sh verify
+
+show-proj63-rwsem:
+	./tests/proj63/route-stage3/demo.sh show

@@ -10,6 +10,7 @@ for name in scx_lockboost scx_locknest scx_lockcoop; do
   cp "$ROOT_DIR/src/lockcoop/src/sched_ext/$name.bpf.c" "$SCX_DIR/"
 done
 mkdir -p "$SCX_DIR/include/scx"
+cp "$ROOT_DIR/src/lockcoop/src/sched_ext/include/scx/lockcoop_rwsem_pi."{h,bpf.h} "$SCX_DIR/include/scx/"
 cp "$ROOT_DIR/src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi."{h,bpf.h} "$SCX_DIR/include/scx/"
 cp "$ROOT_DIR/src/lockcoop/src/sched_ext/include/scx/lock_observe.bpf.h" "$SCX_DIR/include/scx/"
 cp "$ROOT_DIR/src/lockcoop/src/sched_ext/include/scx/lockcoop_user_sync.h" "$SCX_DIR/include/scx/"

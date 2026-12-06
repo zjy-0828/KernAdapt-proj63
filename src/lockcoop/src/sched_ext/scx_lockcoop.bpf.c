@@ -614,6 +614,7 @@ const volatile bool diagnostic_mode;
 const volatile bool stats_enabled;
 const volatile bool fifo_sched;
 const volatile bool nest_enabled = LOCKCOOP_DEFAULT_NEST_ENABLED;
+const volatile bool rwsem_pi_enabled, rwsem_pi_trace;
 const volatile bool boost_enabled = LOCKCOOP_DEFAULT_BOOST_ENABLED;
 const volatile bool sensor_only_mode;
 const volatile u32 owner_boost_slices = 1;
@@ -1378,7 +1379,8 @@ static __always_inline u32 path_action_capabilities(
 		return caps | LOCK_ACTION_BOOST_SHORT |
 		       LOCK_ACTION_BOOST_STRONG;
 	if (key->kind == LOCK_KEY_KERNEL_RWSEM &&
-	    source == LOCK_SRC_RWSEM_WRITER)
+	    (source == LOCK_SRC_RWSEM_WRITER ||
+	     (rwsem_pi_enabled && source == LOCK_SRC_PI_OWNER)))
 		return caps | LOCK_ACTION_BOOST_SHORT |
 		       LOCK_ACTION_BOOST_STRONG;
 	if (key->kind == LOCK_KEY_PRIVATE_FUTEX) {
@@ -2390,6 +2392,7 @@ static __always_inline u32 resolve_pthread_owner(u64 uaddr, u32 waiter_tid,
 	return owner_tid;
 }
 
+#include <scx/lockcoop_rwsem_pi.bpf.h>
 #include <scx/lockcoop_mutex_pi.bpf.h>
 
 SEC("kprobe/mutex_lock")
@@ -2491,6 +2494,7 @@ int BPF_KPROBE(handle_mutex_contended, struct mutex *lock)
 static __always_inline int rwsem_acquire_enter(struct rw_semaphore *sem,
 						       u32 mode)
 {
+	lc_rw_enter(sem, mode);
 	struct lock_key key = lock_kernel_rwsem_key((u64)sem);
 	u32 tid = current_tid();
 	u32 source = mode == LOCK_MODE_READ ?
@@ -2513,12 +2517,18 @@ static __always_inline int rwsem_acquire_exit(u32 expected_mode)
 	u32 tid = current_tid();
 	u32 source;
 
+	if (rwsem_pi_enabled) lc_rw_return(tid, 0);
 	pending = bpf_map_lookup_elem(&pending_sync_events, &tid);
 	if (!pending || pending->key.kind != LOCK_KEY_KERNEL_RWSEM ||
 	    pending->mode != expected_mode)
 		return 0;
 	event = *pending;
-	remove_waiter(tid);
+	if (rwsem_pi_enabled) {
+		struct waiter_info *wi=bpf_map_lookup_elem(&waiters,&tid);
+		if (wi && lock_key_equal(&wi->key,&event.key)) remove_waiter_value(tid,wi);
+	} else {
+		remove_waiter(tid);
+	}
 	state = bpf_map_lookup_elem(&sync_states, &event.key);
 	if (state && event.type == LOCK_EVENT_WAIT && state->waiter_count)
 		__sync_fetch_and_sub(&state->waiter_count, 1);
@@ -2600,6 +2610,7 @@ static __always_inline int rwsem_release(struct rw_semaphore *sem)
 	u32 mode;
 	s32 cpu = bpf_get_smp_processor_id();
 
+	if (rwsem_pi_enabled) lc_rw_unlock(sem);
 	mode = sync_note_release(&key, tid, LOCK_SRC_RWSEM_READER);
 	if (mode == LOCK_MODE_WRITE) {
 		owner = bpf_map_lookup_elem(&lock_owners, &key);
@@ -2642,6 +2653,24 @@ int BPF_KRETPROBE(handle_down_write_exit)
 	return rwsem_acquire_exit(LOCK_MODE_WRITE);
 }
 
+SEC("kprobe/down_write_killable")
+int BPF_KPROBE(lc_rwsem_kill_enter, struct rw_semaphore *sem)
+{
+	return rwsem_acquire_enter(sem,LOCK_MODE_WRITE);
+}
+SEC("kretprobe/down_write_killable")
+int BPF_KRETPROBE(lc_rwsem_kill_exit, int ret)
+{
+	if (!ret) return rwsem_acquire_exit(LOCK_MODE_WRITE);
+	u32 tid=current_tid();
+	struct lc_rw_call *c=bpf_map_lookup_elem(&rwsem_pi_calls,&tid);
+	struct waiter_info *w=bpf_map_lookup_elem(&waiters,&tid);
+	if (c && w && w->key.kind==LOCK_KEY_KERNEL_RWSEM && w->key.addr==c->sem)
+		remove_waiter_value(tid,w);
+	lc_rw_return(tid,ret);
+	sync_event_end(tid);
+	return 0;
+}
 SEC("kprobe/rwsem_down_read_slowpath")
 int BPF_KPROBE(handle_rwsem_read_contended, struct rw_semaphore *sem)
 {

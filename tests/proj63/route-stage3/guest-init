@@ -1,0 +1,55 @@
+#!/bin/busybox sh
+set -eu
+b=/bin/busybox
+$b mount -t proc proc /proc
+$b mount -t sysfs sysfs /sys
+$b mount -t debugfs debugfs /sys/kernel/debug
+$b mount -t tracefs tracefs /sys/kernel/tracing
+$b mount -t bpf bpf /sys/fs/bpf
+$b mount -t cgroup2 none /sys/fs/cgroup
+ulimit -l unlimited
+rt=/proc/sys/kernel/sched_rt_runtime_us
+clock=/sys/devices/system/clocksource/clocksource0/current_clocksource
+echo -1 > "$rt"
+id= mode= suite=
+for arg in $($b cat /proc/cmdline); do
+ case "$arg" in proj63.boot_id=*) id=${arg#*=};; proj63.integration=*) mode=${arg#*=};; proj63.stage3_suite=*) suite=${arg#*=};; esac
+done
+test -n "$id"
+case "$mode" in trace) opt=--rwsem-pi-trace;; on) opt=--rwsem-pi;; off) opt=;; *) exit 3;; esac
+/bin/scx_lockcoop --sync-path-profile futex --boost-profile short --stats-only $opt >/tmp/loader.out 2>/tmp/loader.err &
+pid=$!
+for i in $($b seq 1 400); do
+ test "$($b cat /sys/kernel/sched_ext/state)" != enabled || break
+ kill -0 "$pid" 2>/dev/null || break
+ $b sleep 0.03
+done
+state=$($b cat /sys/kernel/sched_ext/state)
+echo "STAGE3_ATTACH id=$id mode=$mode suite=$suite state=$state ops=$($b cat /sys/kernel/sched_ext/root/ops 2>/dev/null || :)"
+ok=0
+if test "$state" = enabled; then
+ $b taskset -p 1 $$ >/dev/null
+ test "$($b cat "$rt")" = -1 && test "$($b cat "$clock")" = hpet && test "$($b cat /sys/devices/system/cpu/online)" = 0-5 || exit 4
+ case "$suite" in
+  functional)
+   for mod in proj63_rwsem_fifo proj63_rwsem_action proj63_rwsem_readers proj63_rwsem_cancel; do echo 1 > /sys/module/$mod/parameters/run; done;;
+  latency)
+   echo "P63AP_BOOT id=$id release=$($b uname -r) online=0-5 clock=$($b cat "$clock") rt=$($b cat "$rt") period=$($b cat /proc/sys/kernel/sched_rt_period_us)"
+   echo 1 > /sys/module/proj63_reader_perf/parameters/run
+   echo "P63AP_END id=$id clock=$($b cat "$clock")"
+   echo P63_POWEROFF;;
+  *) exit 5;;
+ esac
+ test "$($b cat "$rt")" = -1 && test "$($b cat "$clock")" = hpet || exit 6
+ echo "STAGE3_AFTER id=$id state=$($b cat /sys/kernel/sched_ext/state) ops=$($b cat /sys/kernel/sched_ext/root/ops)"
+ ok=1
+fi
+kill -TERM "$pid" 2>/dev/null || :
+set +e
+wait "$pid"; rc=$?
+set -e
+$b cat /tmp/loader.out
+$b cat /tmp/loader.err
+echo "STAGE3_EXIT id=$id ok=$ok rc=$rc state=$($b cat /sys/kernel/sched_ext/state)"
+echo STAGE3_POWEROFF
+exec $b poweroff -f
