@@ -43,6 +43,14 @@ python3 tests/proj63/auto-reader-target/inspect_serial.py "$OUT/measurement" \
   --blocks 6 --csv "$OUT/readers.csv"
 ```
 
+## 代码审查与干净导出
+
+Astra 复核了冻结补丁、上游源码、编译后的 UTS 对象、两批串口和兼容性测试。在规定的实例生命周期、同任务配对、两槽顺序继承范围内，未发现阻断交付的缺陷。读者发布与写者关门重叠时可能没有受捐；槽复用时实际 guard 所有者可能处于登记途中。读者释放 guard 去捐与底层读计数递减是相邻的两个操作。持续公平性、生产性能及任意实例的透明覆盖需各自实测。
+
+兼容性组合在三次额外冷启动中通过 33 项检查，含选中实例的匿名公开 try-read、不同实例嵌套，以及既有 rwlock 契约。功能、独立复验与目标证据在全新本地 Git 导出重新核验，29 个 smoke、既有 bench 检查、demo 和历史 openEuler 140 个样本/28 个案例均通过。
+
+[构造器约束和调用点审计](../../patches/proj63/rwsem-reader-pi.md) · [组合实测](../../evidence/proj63/2026-12-06-auto-reader-compat/README.md) · [干净导出校验](../../evidence/proj63/2026-12-06-auto-reader-recheck/clean-export.txt) · [项目回归原始输出](../../evidence/proj63/2026-12-06-auto-reader-recheck/project-regressions.txt)
+
 ## 归属与后续
 
 本轮由 AI 实际完成本地核心增量、夹具、脚本、代码审查和证据复验。历史 openEuler 数据、既有 PI 工作、团队成员与上游 Linux 的贡献沿用各自来源。参赛材料需要如实列明这些贡献，按本届规则核对团队实际承担的工作。下一阶段可在确认的平台上复现实测，并单独比较自动跟踪在实际工作负载上的开销。多于两位读者、同时提升全部读者、可移交实例的归属，以及原生 rwlock_t 的参赛要求仍应分别说明；rwlock_t 的实现范围等待出题方确认。

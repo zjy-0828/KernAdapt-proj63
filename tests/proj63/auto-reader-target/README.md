@@ -38,7 +38,7 @@ python3 tests/proj63/auto-reader-target/target.py verify \
 
 ## 在本地 QEMU 演练目标机采集
 
-x86_64 先用 [四核最小配置构建脚本](../auto-reader-vm/build.sh) 得到 `build-native/.config`，按上面的构建命令作为 base-config。演练还需静态 BusyBox（/usr/bin/busybox）及项目的本地 QEMU 或系统 qemu-system-x86_64。命令用三个新构建的目标内核依次冷启动，在每个客体中实际运行 capture.sh，再将捕获文件传回 WSL 运行同一个 verify。保留命令、串口和未加工的各组文件。对普通发行版镜像应使用真实硬件的引导和根文件系统。
+x86_64 可直接用[本次验证过的四核基础配置](../../../evidence/proj63/2026-12-06-auto-reader-recheck/target/base.config)作为上面构建命令的 base-config。也可以用[四核最小配置构建脚本](../auto-reader-vm/build.sh)重新生成基础配置。演练还需静态 BusyBox（/usr/bin/busybox）及项目的本地 QEMU 或系统 qemu-system-x86_64。命令用三个新构建的目标内核依次冷启动，在每个客体中实际运行 capture.sh，再将捕获文件传回 WSL 运行同一个 verify。保留命令、串口和未加工的各组文件。对普通发行版镜像应使用真实硬件的引导和根文件系统。
 
 ```bash
 python3 tests/proj63/auto-reader-target/rehearse.py \
