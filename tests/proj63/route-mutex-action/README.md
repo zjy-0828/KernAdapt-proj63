@@ -18,3 +18,5 @@ python3 tests/proj63/route-mutex-action/audit.py --pi 1 "$serial"
 ```
 
 [功能先导原始证据、失败样本与结果](../../../evidence/proj63/2026-12-07-mutex-action-fixture/README.md)
+
+带决策事件的串口可用 `audit-actions.py --pi 0|1 <serial.txt>` 逐轮重建。输出包含真实加片数、单次增量、发生的回调、当时至少四笔活动等待的次数与同核竞争者的实际运行批次。要从已建夹具的原生配置只启用 `CONFIG_PROJ63_MUTEX_PI`，运行 `build-mutex-only.sh <action-lab>`。该脚本对完整配置差异逐行断言后才编译。

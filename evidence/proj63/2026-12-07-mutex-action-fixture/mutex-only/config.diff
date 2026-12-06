@@ -1,0 +1,11 @@
+--- /home/zhoujingyi/proj63-vm-stage1/route-mutex-action-r1/build-native/.config	2026-12-07 00:08:10.349306883 +0800
++++ /home/zhoujingyi/proj63-vm-stage1/route-mutex-action-r1/build-mutex-only/.config	2026-12-07 00:13:38.513411543 +0800
+@@ -684,7 +684,7 @@
+ CONFIG_FUNCTION_ALIGNMENT=16
+ # end of General architecture-dependent options
+ 
+-# CONFIG_PROJ63_MUTEX_PI is not set
++CONFIG_PROJ63_MUTEX_PI=y
+ CONFIG_RT_MUTEXES=y
+ # CONFIG_MODULES is not set
+ # CONFIG_BLOCK is not set

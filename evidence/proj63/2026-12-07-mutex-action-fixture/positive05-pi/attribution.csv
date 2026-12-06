@@ -1,0 +1,5 @@
+trial,owner,lock,real_waits,slice_increases,with_four_or_more,delta_ns,tick,running,enqueue,dispatch,explicit_skips,first_req_to_begin_ns,rival_batches
+0,175,0xffffffff82020180,6,64,64,500000,64,0,0,0,0,277340,0
+1,183,0xffffffff82020180,6,64,63,500000,64,0,0,0,0,50320,0
+2,190,0xffffffff82020180,6,64,64,500000,64,0,0,0,0,17650,0
+3,198,0xffffffff82020180,6,65,64,500000,65,0,0,0,0,142010,0
