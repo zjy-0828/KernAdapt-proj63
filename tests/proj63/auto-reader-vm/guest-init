@@ -1,0 +1,21 @@
+#!/bin/busybox sh
+# Only used in disposable QEMU guests; target systems keep their own init.
+set -eu
+bb=/bin/busybox
+$bb mount -t proc proc /proc
+$bb mount -t sysfs sysfs /sys
+boot_id=
+for option in $($bb cat /proc/cmdline); do
+    case "$option" in proj63.boot_id=*) boot_id=${option#proj63.boot_id=};; esac
+done
+test -n "$boot_id"
+echo "P63AR_BOOT id=$boot_id"
+before=$($bb uname -n)
+$bb hostname proj63-reader-uts
+test "$($bb uname -n)" = proj63-reader-uts
+$bb hostname "$before"
+test "$($bb uname -n)" = "$before"
+echo "P63AR_UTS changed=proj63-reader-uts restored=1"
+echo "P63_GUEST release=$($bb uname -r) online=$($bb cat /sys/devices/system/cpu/online)"
+echo P63_POWEROFF
+exec $bb poweroff -f

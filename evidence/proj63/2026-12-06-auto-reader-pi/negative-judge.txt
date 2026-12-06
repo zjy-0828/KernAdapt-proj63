@@ -1,0 +1,10 @@
+REJECTED simultaneous invented donor: forward/waiting effective [19, 19, 19] expected [19, 69, 19]
+REJECTED incorrect wait object: forward/one slot records/guard owners/actual PI wait object (-1, 1) (-1, 1) 0
+REJECTED runnable alleged blocked writer: forward/waiting writer actually asleep
+REJECTED cancelled writer leaves boost: cancel_both/cancelled effective [19, 69, 19] expected [89, 69, 19]
+REJECTED null exclusive owner replaced by unknown: forward/waiting exclusive owner must be NULL
+REJECTED incorrect overflow progress: capacity/overflow_only occupancy
+REJECTED default reader spuriously boosted: plain/waiting effective [19, 69, 19] expected [89, 69, 19]
+REJECTED missing negative errno: cancel_both cancel signal / errno
+REJECTED missing affinity restoration: final result
+REJECTED transferred ordinary hold missing companion: transferred hold, original task exited, companion progress, flags
