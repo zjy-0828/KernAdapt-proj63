@@ -1,0 +1,244 @@
+vmlinux SHA256 43e983fd475c796f355387ae0a53b907a943e348b130c12effa2365069f9a039
+rwsem.o SHA256 6fa253680a86e1e0bcaafc820240595dd02e62d86d7e297782fd7d3b5a5997e6
+ffffffff812842e0 <proj63_reader_acquired>:
+ffffffff812842e0:	push   %r12
+ffffffff812842e2:	push   %rbp
+ffffffff812842e3:	push   %rbx
+ffffffff812842e4:	mov    0x28(%rdi),%rbx
+ffffffff812842e8:	test   %rbx,%rbx
+ffffffff812842eb:	je     ffffffff81284336 <proj63_reader_acquired+0x56>
+ffffffff812842ed:	testl  $0xff0100,%gs:0x7e2d30(%rip)        # ffffffff81a67028 <__preempt_count>
+ffffffff812842f8:	jne    ffffffff81284336 <proj63_reader_acquired+0x56>
+ffffffff812842fa:	mov    0x20(%rbx),%rax
+ffffffff812842fe:	mov    %gs:0x7e2d12(%rip),%r12        # ffffffff81a67018 <current_task>
+ffffffff81284306:	cmp    %r12,%rax
+ffffffff81284309:	je     ffffffff8128436e <proj63_reader_acquired+0x8e>
+ffffffff8128430b:	mov    0x50(%rbx),%rax
+ffffffff8128430f:	cmp    %rax,%r12
+ffffffff81284312:	je     ffffffff8128436a <proj63_reader_acquired+0x8a>
+ffffffff81284314:	mov    (%rdi),%eax
+ffffffff81284316:	mov    %rdi,%rbp
+ffffffff81284319:	test   %eax,%eax
+ffffffff8128431b:	jns    ffffffff81284336 <proj63_reader_acquired+0x56>
+ffffffff8128431d:	mov    0x20(%rbx),%rax
+ffffffff81284321:	mov    %rbx,%rdi
+ffffffff81284324:	test   %rax,%rax
+ffffffff81284327:	je     ffffffff8128433b <proj63_reader_acquired+0x5b>
+ffffffff81284329:	mov    0x50(%rdi),%rax
+ffffffff8128432d:	lea    0x30(%rdi),%rbx
+ffffffff81284331:	test   %rax,%rax
+ffffffff81284334:	je     ffffffff81284354 <proj63_reader_acquired+0x74>
+ffffffff81284336:	pop    %rbx
+ffffffff81284337:	pop    %rbp
+ffffffff81284338:	pop    %r12
+ffffffff8128433a:	ret    
+ffffffff8128433b:	lock cmpxchg %r12,0x18(%rbx)
+ffffffff81284341:	jne    ffffffff81284375 <proj63_reader_acquired+0x95>
+ffffffff81284343:	movq   $0x1,0x28(%rbx)
+ffffffff8128434b:	mov    %r12,0x20(%rbx)
+ffffffff8128434f:	pop    %rbx
+ffffffff81284350:	pop    %rbp
+ffffffff81284351:	pop    %r12
+ffffffff81284353:	ret    
+ffffffff81284354:	lock cmpxchg %r12,0x48(%rdi)
+ffffffff8128435a:	je     ffffffff81284343 <proj63_reader_acquired+0x63>
+ffffffff8128435c:	mov    %rbx,%rdi
+ffffffff8128435f:	call   ffffffff814420e0 <rt_mutex_slowtrylock>
+ffffffff81284364:	test   %eax,%eax
+ffffffff81284366:	jne    ffffffff81284343 <proj63_reader_acquired+0x63>
+ffffffff81284368:	jmp    ffffffff81284336 <proj63_reader_acquired+0x56>
+ffffffff8128436a:	add    $0x30,%rbx
+ffffffff8128436e:	addq   $0x1,0x28(%rbx)
+ffffffff81284373:	jmp    ffffffff81284336 <proj63_reader_acquired+0x56>
+ffffffff81284375:	call   ffffffff814420e0 <rt_mutex_slowtrylock>
+ffffffff8128437a:	test   %eax,%eax
+ffffffff8128437c:	jne    ffffffff81284343 <proj63_reader_acquired+0x63>
+ffffffff8128437e:	mov    0x28(%rbp),%rdi
+ffffffff81284382:	jmp    ffffffff81284329 <proj63_reader_acquired+0x49>
+
+ffffffff81284390 <up_read>:
+ffffffff81284390:	push   %rbp
+ffffffff81284391:	mov    %rdi,%rbp
+ffffffff81284394:	push   %rbx
+ffffffff81284395:	mov    0x28(%rdi),%rdi
+ffffffff81284399:	test   %rdi,%rdi
+ffffffff8128439c:	je     ffffffff812843c5 <up_read+0x35>
+ffffffff8128439e:	testl  $0xff0100,%gs:0x7e2c7f(%rip)        # ffffffff81a67028 <__preempt_count>
+ffffffff812843a9:	jne    ffffffff812843c5 <up_read+0x35>
+ffffffff812843ab:	mov    0x20(%rdi),%rdx
+ffffffff812843af:	mov    %gs:0x7e2c61(%rip),%rax        # ffffffff81a67018 <current_task>
+ffffffff812843b7:	cmp    %rax,%rdx
+ffffffff812843ba:	je     ffffffff812843e1 <up_read+0x51>
+ffffffff812843bc:	mov    0x50(%rdi),%rdx
+ffffffff812843c0:	cmp    %rdx,%rax
+ffffffff812843c3:	je     ffffffff812843dd <up_read+0x4d>
+ffffffff812843c5:	xor    %ebx,%ebx
+ffffffff812843c7:	lock decl 0x0(%rbp)
+ffffffff812843cb:	je     ffffffff8128441c <up_read+0x8c>
+ffffffff812843cd:	test   %bl,%bl
+ffffffff812843cf:	je     ffffffff812843da <up_read+0x4a>
+ffffffff812843d1:	decl   %gs:0x7e2c50(%rip)        # ffffffff81a67028 <__preempt_count>
+ffffffff812843d8:	je     ffffffff81284415 <up_read+0x85>
+ffffffff812843da:	pop    %rbx
+ffffffff812843db:	pop    %rbp
+ffffffff812843dc:	ret    
+ffffffff812843dd:	add    $0x30,%rdi
+ffffffff812843e1:	mov    0x28(%rdi),%rcx
+ffffffff812843e5:	lea    -0x1(%rcx),%rdx
+ffffffff812843e9:	mov    %rdx,0x28(%rdi)
+ffffffff812843ed:	test   %rdx,%rdx
+ffffffff812843f0:	jne    ffffffff812843c5 <up_read+0x35>
+ffffffff812843f2:	movq   $0x0,0x20(%rdi)
+ffffffff812843fa:	lock cmpxchg %rdx,0x18(%rdi)
+ffffffff81284400:	je     ffffffff812843c5 <up_read+0x35>
+ffffffff81284402:	incl   %gs:0x7e2c1f(%rip)        # ffffffff81a67028 <__preempt_count>
+ffffffff81284409:	call   ffffffff81442150 <rt_mutex_slowunlock>
+ffffffff8128440e:	mov    $0x1,%ebx
+ffffffff81284413:	jmp    ffffffff812843c7 <up_read+0x37>
+ffffffff81284415:	call   ffffffff812023e0 <preempt_schedule_thunk>
+ffffffff8128441a:	jmp    ffffffff812843da <up_read+0x4a>
+ffffffff8128441c:	mov    %rbp,%rdi
+ffffffff8128441f:	call   ffffffff81441df0 <__rwbase_read_unlock.constprop.0>
+ffffffff81284424:	jmp    ffffffff812843cd <up_read+0x3d>
+
+ffffffff81442b90 <rwbase_write_lock>:
+ffffffff81442b90:	push   %r15
+ffffffff81442b92:	xor    %eax,%eax
+ffffffff81442b94:	push   %r14
+ffffffff81442b96:	mov    %esi,%r14d
+ffffffff81442b99:	push   %r13
+ffffffff81442b9b:	lea    0x8(%rdi),%r13
+ffffffff81442b9f:	push   %r12
+ffffffff81442ba1:	mov    %rdi,%r12
+ffffffff81442ba4:	push   %rbp
+ffffffff81442ba5:	push   %rbx
+ffffffff81442ba6:	mov    %gs:0x62446a(%rip),%rbx        # ffffffff81a67018 <current_task>
+ffffffff81442bae:	lock cmpxchg %rbx,0x20(%rdi)
+ffffffff81442bb4:	jne    ffffffff81442d21 <rwbase_write_lock+0x191>
+ffffffff81442bba:	lock subl $0x80000000,(%r12)
+ffffffff81442bc3:	mov    0x28(%r12),%rbp
+ffffffff81442bc8:	test   %rbp,%rbp
+ffffffff81442bcb:	je     ffffffff81442c15 <rwbase_write_lock+0x85>
+ffffffff81442bcd:	mov    (%r12),%eax
+ffffffff81442bd1:	xor    %r15d,%r15d
+ffffffff81442bd4:	xor    %edx,%edx
+ffffffff81442bd6:	add    %r15,%rbp
+ffffffff81442bd9:	test   %eax,%eax
+ffffffff81442bdb:	je     ffffffff81442c15 <rwbase_write_lock+0x85>
+ffffffff81442bdd:	mov    %rdx,%rax
+ffffffff81442be0:	lock cmpxchg %rbx,0x18(%rbp)
+ffffffff81442be6:	jne    ffffffff81442cc2 <rwbase_write_lock+0x132>
+ffffffff81442bec:	mov    %rbx,%rax
+ffffffff81442bef:	lock cmpxchg %rdx,0x18(%rbp)
+ffffffff81442bf5:	jne    ffffffff81442d12 <rwbase_write_lock+0x182>
+ffffffff81442bfb:	add    $0x30,%r15
+ffffffff81442bff:	cmp    $0x60,%r15
+ffffffff81442c03:	je     ffffffff81442c15 <rwbase_write_lock+0x85>
+ffffffff81442c05:	mov    0x28(%r12),%rbp
+ffffffff81442c0a:	mov    (%r12),%eax
+ffffffff81442c0e:	add    %r15,%rbp
+ffffffff81442c11:	test   %eax,%eax
+ffffffff81442c13:	jne    ffffffff81442bdd <rwbase_write_lock+0x4d>
+ffffffff81442c15:	call   ffffffff8126a1c0 <rt_mutex_pre_schedule>
+ffffffff81442c1a:	mov    %r13,%rdi
+ffffffff81442c1d:	call   ffffffff81445630 <_raw_spin_lock_irqsave>
+ffffffff81442c22:	mov    %rax,%rsi
+ffffffff81442c25:	mov    (%r12),%eax
+ffffffff81442c29:	test   %eax,%eax
+ffffffff81442c2b:	je     ffffffff81442cb8 <rwbase_write_lock+0x128>
+ffffffff81442c31:	mov    %r14d,%eax
+ffffffff81442c34:	xchg   %eax,0x18(%rbx)
+ffffffff81442c37:	mov    %r14d,%ebp
+ffffffff81442c3a:	and    $0x101,%ebp
+ffffffff81442c40:	test   %ebp,%ebp
+ffffffff81442c42:	je     ffffffff81442c58 <rwbase_write_lock+0xc8>
+ffffffff81442c44:	mov    (%rbx),%rax
+ffffffff81442c47:	test   $0x4,%al
+ffffffff81442c49:	je     ffffffff81442c80 <rwbase_write_lock+0xf0>
+ffffffff81442c4b:	testb  $0x1,0x5a9(%rbx)
+ffffffff81442c52:	jne    ffffffff81442d41 <rwbase_write_lock+0x1b1>
+ffffffff81442c58:	mov    (%r12),%eax
+ffffffff81442c5c:	test   %eax,%eax
+ffffffff81442c5e:	je     ffffffff81442c8f <rwbase_write_lock+0xff>
+ffffffff81442c60:	mov    %r13,%rdi
+ffffffff81442c63:	call   ffffffff814454d0 <_raw_spin_unlock_irqrestore>
+ffffffff81442c68:	call   ffffffff8126a1e0 <rt_mutex_schedule>
+ffffffff81442c6d:	mov    %r13,%rdi
+ffffffff81442c70:	call   ffffffff81445630 <_raw_spin_lock_irqsave>
+ffffffff81442c75:	mov    %rax,%rsi
+ffffffff81442c78:	mov    %r14d,%eax
+ffffffff81442c7b:	xchg   %eax,0x18(%rbx)
+ffffffff81442c7e:	jmp    ffffffff81442c40 <rwbase_write_lock+0xb0>
+ffffffff81442c80:	mov    (%rbx),%rax
+ffffffff81442c83:	test   $0x2,%al
+ffffffff81442c85:	jne    ffffffff81442c4b <rwbase_write_lock+0xbb>
+ffffffff81442c87:	mov    (%r12),%eax
+ffffffff81442c8b:	test   %eax,%eax
+ffffffff81442c8d:	jne    ffffffff81442c60 <rwbase_write_lock+0xd0>
+ffffffff81442c8f:	movl   $0x40000000,(%r12)
+ffffffff81442c97:	movl   $0x0,0x18(%rbx)
+ffffffff81442c9e:	mov    %r13,%rdi
+ffffffff81442ca1:	call   ffffffff814454d0 <_raw_spin_unlock_irqrestore>
+ffffffff81442ca6:	call   ffffffff8126a210 <rt_mutex_post_schedule>
+ffffffff81442cab:	xor    %eax,%eax
+ffffffff81442cad:	pop    %rbx
+ffffffff81442cae:	pop    %rbp
+ffffffff81442caf:	pop    %r12
+ffffffff81442cb1:	pop    %r13
+ffffffff81442cb3:	pop    %r14
+ffffffff81442cb5:	pop    %r15
+ffffffff81442cb7:	ret    
+ffffffff81442cb8:	movl   $0x40000000,(%r12)
+ffffffff81442cc0:	jmp    ffffffff81442c9e <rwbase_write_lock+0x10e>
+ffffffff81442cc2:	mov    %r14d,%esi
+ffffffff81442cc5:	mov    %rbp,%rdi
+ffffffff81442cc8:	call   ffffffff81442b00 <rt_mutex_slowlock.constprop.0>
+ffffffff81442ccd:	xor    %edx,%edx
+ffffffff81442ccf:	test   %eax,%eax
+ffffffff81442cd1:	je     ffffffff81442bec <rwbase_write_lock+0x5c>
+ffffffff81442cd7:	mov    %r13,%rdi
+ffffffff81442cda:	call   ffffffff81445630 <_raw_spin_lock_irqsave>
+ffffffff81442cdf:	mov    %rax,%rsi
+ffffffff81442ce2:	mov    $0x80000000,%eax
+ffffffff81442ce7:	lock xadd %eax,(%r12)
+ffffffff81442ced:	mov    %r13,%rdi
+ffffffff81442cf0:	call   ffffffff814454d0 <_raw_spin_unlock_irqrestore>
+ffffffff81442cf5:	mov    %rbx,%rax
+ffffffff81442cf8:	xor    %edx,%edx
+ffffffff81442cfa:	lock cmpxchg %rdx,0x20(%r12)
+ffffffff81442d01:	je     ffffffff81442d31 <rwbase_write_lock+0x1a1>
+ffffffff81442d03:	mov    %r13,%rdi
+ffffffff81442d06:	call   ffffffff81442150 <rt_mutex_slowunlock>
+ffffffff81442d0b:	mov    $0xfffffffc,%eax
+ffffffff81442d10:	jmp    ffffffff81442cad <rwbase_write_lock+0x11d>
+ffffffff81442d12:	mov    %rbp,%rdi
+ffffffff81442d15:	call   ffffffff81442150 <rt_mutex_slowunlock>
+ffffffff81442d1a:	xor    %edx,%edx
+ffffffff81442d1c:	jmp    ffffffff81442bfb <rwbase_write_lock+0x6b>
+ffffffff81442d21:	mov    %r13,%rdi
+ffffffff81442d24:	call   ffffffff81442b00 <rt_mutex_slowlock.constprop.0>
+ffffffff81442d29:	test   %eax,%eax
+ffffffff81442d2b:	je     ffffffff81442bba <rwbase_write_lock+0x2a>
+ffffffff81442d31:	pop    %rbx
+ffffffff81442d32:	mov    $0xfffffffc,%eax
+ffffffff81442d37:	pop    %rbp
+ffffffff81442d38:	pop    %r12
+ffffffff81442d3a:	pop    %r13
+ffffffff81442d3c:	pop    %r14
+ffffffff81442d3e:	pop    %r15
+ffffffff81442d40:	ret    
+ffffffff81442d41:	movl   $0x0,0x18(%rbx)
+ffffffff81442d48:	mov    $0x80000000,%eax
+ffffffff81442d4d:	lock xadd %eax,(%r12)
+ffffffff81442d53:	mov    %r13,%rdi
+ffffffff81442d56:	call   ffffffff814454d0 <_raw_spin_unlock_irqrestore>
+ffffffff81442d5b:	mov    %rbx,%rax
+ffffffff81442d5e:	xor    %edx,%edx
+ffffffff81442d60:	lock cmpxchg %rdx,0x20(%r12)
+ffffffff81442d67:	jne    ffffffff81442d70 <rwbase_write_lock+0x1e0>
+ffffffff81442d69:	call   ffffffff8126a210 <rt_mutex_post_schedule>
+ffffffff81442d6e:	jmp    ffffffff81442d31 <rwbase_write_lock+0x1a1>
+ffffffff81442d70:	mov    %r13,%rdi
+ffffffff81442d73:	call   ffffffff81442150 <rt_mutex_slowunlock>
+ffffffff81442d78:	jmp    ffffffff81442d69 <rwbase_write_lock+0x1d9>
+
