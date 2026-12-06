@@ -79,6 +79,14 @@ def replay(a):
         need(not re.search(r'Kernel panic|BUG:|Oops:|WARNING:.*at |soft lockup|detected stalls',t,re.I),'kernel error')
         payload=pstats.decode(t,m,r)
         need(all(x['effective_prio']==(89,84)[x['reader']] for x in payload['latency_readers']),'unexpected reader priority in writer-only PI design')
+        readers={(x['index'],x['reader']):x for x in payload['latency_readers']}
+        markers={'mid_before_r0_pre':0,'mid_during_r0_unlock_call':0,'mid_after_r0_unlock_return':0}
+        for w in payload['latency_raw']:
+            lo=readers[w['index'],0];t0=w['mid_start_ns']
+            group=('mid_before_r0_pre' if t0<lo['pre_unlock_ns'] else 'mid_during_r0_unlock_call' if t0<lo['unlock_return_ns'] else 'mid_after_r0_unlock_return')
+            markers[group]+=1
+        need(sum(markers.values())==1024,'R0/M timing partition')
+        payload['metrics'].extend(dict(case='latency',scope='writer',metric=k,value=v) for k,v in markers.items())
         for case in ('equal','mixed','equal_paced','mixed_paced'):
             w=[x for x in payload['fair_writers'] if x['case']==case];counts=[x['acquisitions_by_cut'] for x in w];comps=[x['completions_by_cut'] for x in w]
             for key,v in dict(jain_writer_admissions=sum(counts)**2/(3*sum(n*n for n in counts)) if any(counts) else None,zero_service_writers=counts.count(0),min_writer_completions=min(comps),max_writer_gap_ns=max(x['max_no_completion_gap_ns'] for x in w),writers_waiting_at_cut=sum(x['waiting_at_cut'] for x in w)).items():

@@ -13,6 +13,7 @@ print('Guest HPET, cold-boot medians; paired change calculated within each compl
 print(f'{"fixed workload":48} {"direct":>12} {"typed-off":>12} {"typed-on":>12} {"on/direct":>12}')
 for access in ('read','write'):line('solo',access,'operations_per_second','solo '+access+' pairs/s')
 for p in ('p50','p95','p99','max'):line('latency','writer',p+'_wait_ns','two reader holds, high writer '+p+' (us)',1e3)
+for k in ('mid_before_r0_pre','mid_during_r0_unlock_call','mid_after_r0_unlock_return'):line('latency','writer',k,k+' (of 1024)')
 for c in ('equal','mixed','equal_paced','mixed_paced'):
     print('\n'+c+'  [250 ms common window]')
     for k,label,d in [('operations_per_second','completed writer sections/s',1),('jain_writer_admissions','Jain of 3 writer admission counts',1),('zero_service_writers','writers with zero admission',1),('max_writer_gap_ns','longest in-window completion gap, any W (ms)',1e6),('writers_waiting_at_cut','writers pending admission at cutoff',1)]:line(c,'all_writers',k,label,d)
