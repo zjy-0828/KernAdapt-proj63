@@ -37,6 +37,12 @@ def freeze(a):
         c=dict(re.findall(r'^(CONFIG_\w+)=(.+)$',(d/'config').read_text(),re.M));configs[mode]=c
         need(c.get('CONFIG_PROJ63_RWSEM_PI')=='y' and not c.get('CONFIG_PROJ63_RWSEM_READER_PI') and not c.get('CONFIG_PROJ63_MUTEX_PI') and (c.get('CONFIG_PROJ63_RWLOCK_PI')=='y')==(mode=='on'),'expected kernel toggles')
         need(c.get('CONFIG_SCHED_CLASS_EXT')=='y' and c.get('CONFIG_DEBUG_INFO_BTF')=='y' and not c.get('CONFIG_PROVE_LOCKING') and not c.get('CONFIG_LOCK_STAT') and c.get('CONFIG_NR_CPUS')=='6','lean six-CPU config')
+        for api in ('direct','typed'):
+            obj=b/'kernel/locking'/('proj63_rwlock_'+api+'_perf.o')
+            # Bind the installed source to each built object and preserve the actual call edges.
+            listing=subprocess.check_output(['objdump','-dr',str(obj)],text=True)
+            listing=listing.replace(str(obj),obj.name)
+            (d/(api+'.objdump.txt')).write_text('ELF SHA256 '+sha(obj)+'\n'+listing)
         images[mode]=dict(kernel=sha(d/'bzImage'),config=sha(d/'config'),release=(b/'include/config/kernel.release').read_text().strip(),image=mode)
     need({k for k in configs['on'].keys()|configs['off'].keys() if configs['on'].get(k)!=configs['off'].get(k)}=={'CONFIG_PROJ63_RWLOCK_PI'},'single-toggle')
     images['native']=images['off']
