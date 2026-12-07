@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0 */
-/* Public mutex_lock() objects only. Included after the core waiter helpers. */
+/* Public ordinary-mutex calls. Included after the core waiter helpers. */
 #include <scx/lockcoop_mutex_pi.h>
 
 struct mutex___lc_pi { struct rt_mutex_base rtmutex; } __attribute__((preserve_access_index));
@@ -8,7 +8,19 @@ struct mutex___lc_native { atomic_long_t owner; } __attribute__((preserve_access
 struct lc_pi_wait {
 	u64 lock, backend, owner_start, waiter_start;
 	u32 owner, waiter;
+	bool interruptible;
 };
+
+struct lc_interrupt_call {
+	u64 lock, birth;
+};
+struct {
+	__uint(type, BPF_MAP_TYPE_HASH);
+	__uint(max_entries, 4096);
+	__type(key, u32);
+	__type(value, struct lc_interrupt_call);
+} mutex_interrupt_calls SEC(".maps");
+u64 mutex_interrupt_ok, mutex_interrupt_cancelled, mutex_interrupt_cleaned, mutex_interrupt_ambiguous;
 
 const volatile bool mutex_pi_enabled;
 const volatile bool mutex_pi_trace;
@@ -144,14 +156,37 @@ int lc_mutex_begin(struct bpf_raw_tracepoint_args *ctx)
 {
 	u32 tid = current_tid();
 	struct lock_key *key = bpf_map_lookup_elem(&active_mutex_lock, &tid);
-	if (!key || !evidence_allowed(SCOPE_EVENT_MUTEX_SLOWPATH))
+	if (!evidence_allowed(SCOPE_EVENT_MUTEX_SLOWPATH))
 		return 0;
-	u64 backend = lc_backend(key->addr);
+	struct lc_interrupt_call *call = bpf_map_lookup_elem(&mutex_interrupt_calls, &tid);
+	struct task_struct *self = (void *)bpf_get_current_task_btf();
+	bool live_call = call && call->birth == BPF_CORE_READ(self, start_boottime);
+	bool interruptible = false;
+	u64 addr;
+	if (live_call && (!key || lc_backend(call->lock) == ctx->args[0])) {
+		/* A missed normal return may leave its TID slot behind. If both
+		 * public scopes identify this backend we cannot safely charge it. */
+		if (key && lc_backend(key->addr) == ctx->args[0]) {
+			struct lc_pi_wait ambiguous = {
+				.lock = call->lock, .backend = ctx->args[0], .waiter = tid,
+			};
+			__sync_fetch_and_add(&mutex_interrupt_ambiguous, 1);
+			lc_record(LC_PI_REJECT, LC_PI_EVENT, &ambiguous, 0, 0, 0, -3);
+			return 0;
+		}
+		addr = call->lock;
+		interruptible = true;
+	} else if (key) {
+		addr = key->addr;
+	} else {
+		return 0;
+	}
+	u64 backend = lc_backend(addr);
 	u32 flags = ctx->args[1];
 	/* Exclude native optimistic spin events and nested internal locks. */
 	if (ctx->args[0] != backend || flags != (lc_rt_backend() ? 8 : 32)) {
 		if (mutex_pi_trace) {
-			struct lc_pi_wait rejected = { .lock = key->addr, .backend = ctx->args[0], .waiter = tid };
+			struct lc_pi_wait rejected = { .lock = addr, .backend = ctx->args[0], .waiter = tid };
 			lc_record(LC_PI_REJECT, LC_PI_EVENT, &rejected, 0, backend, 0, flags);
 		}
 		return 0;
@@ -159,16 +194,16 @@ int lc_mutex_begin(struct bpf_raw_tracepoint_args *ctx)
 	struct task_struct *owner = lc_owner(backend);
 	if (!owner)
 		return 0;
-	struct task_struct *self = (void *)bpf_get_current_task_btf();
-	struct lc_pi_wait w = { .lock = key->addr, .backend = backend,
-		.owner = BPF_CORE_READ(owner, pid), .waiter = tid,
+	struct lc_pi_wait w = { .lock = addr, .backend = backend,
+		.owner = BPF_CORE_READ(owner, pid), .waiter = tid, .interruptible = interruptible,
 		.owner_start = BPF_CORE_READ(owner, start_boottime),
 		.waiter_start = BPF_CORE_READ(self, start_boottime) };
 	if (!w.owner || w.owner == tid)
 		return 0;
 	struct lc_pi_wait *old = bpf_map_lookup_elem(&mutex_pi_waits, &tid);
 	if (old && old->waiter_start == w.waiter_start && old->lock == w.lock &&
-	    old->owner_start == w.owner_start && old->owner == w.owner)
+	    old->owner_start == w.owner_start && old->owner == w.owner &&
+	    old->interruptible == w.interruptible)
 		return 0;
 	struct lock_key public_key = lock_kernel_mutex_key(w.lock);
 	struct waiter_info *existing = bpf_map_lookup_elem(&waiters, &tid);
@@ -178,6 +213,12 @@ int lc_mutex_begin(struct bpf_raw_tracepoint_args *ctx)
 	}
 	if (bpf_map_update_elem(&mutex_pi_waits, &tid, &w, BPF_ANY)) {
 		__sync_fetch_and_add(&mutex_pi_map_failures, 1);
+		return 0;
+	}
+	/* PI consumes this edge. The ordinary cumulative boost pressure has no
+	 * per-call withdrawal, so never charge it for a cancellable request. */
+	if (interruptible) {
+		lc_record(LC_PI_WAIT, LC_PI_EVENT, &w, 0, 0, 0, flags);
 		return 0;
 	}
 	struct owner_info *observed = bpf_map_lookup_elem(&lock_owners, &public_key);
@@ -244,9 +285,9 @@ static __always_inline void lc_mutex_got(u32 tid, const struct lock_key *key)
 	if (!mutex_pi_enabled)
 		return;
 	struct lc_pi_wait *w = bpf_map_lookup_elem(&mutex_pi_waits, &tid);
-	if (!w)
+	if (!w || w->interruptible || key->addr != w->lock)
 		return;
-	if (mutex_pi_trace && key->addr == w->lock) {
+	if (mutex_pi_trace) {
 		struct task_struct *owner = lc_owner(w->backend);
 		lc_record(LC_PI_GOT, LC_PI_EVENT, w, 0, 0, 0,
 			  owner ? BPF_CORE_READ(owner, pid) : 0);
@@ -261,4 +302,78 @@ static __always_inline void lc_mutex_releasing(u32 owner, const struct lock_key 
 	struct lc_pi_wait *w = bpf_map_lookup_elem(&mutex_pi_history, &owner);
 	if (w && w->lock == key->addr)
 		lc_record(LC_PI_RELEASE, LC_PI_EVENT, w, 0, 0, 0, 0);
+}
+
+SEC("fentry/mutex_lock_interruptible")
+int BPF_PROG(handle_mutex_interrupt_enter, struct mutex *lock)
+{
+	if (!evidence_allowed(SCOPE_EVENT_MUTEX_ENTER))
+		return 0;
+	u32 tid = current_tid();
+	struct task_struct *p = (void *)bpf_get_current_task_btf();
+	struct lc_interrupt_call call = {
+		.lock = (u64)lock, .birth = BPF_CORE_READ(p, start_boottime),
+	};
+	if (bpf_map_update_elem(&mutex_interrupt_calls, &tid, &call, BPF_ANY))
+		__sync_fetch_and_add(&mutex_pi_map_failures, 1);
+	return 0;
+}
+
+SEC("fexit/mutex_lock_interruptible")
+int BPF_PROG(handle_mutex_interrupt_exit, struct mutex *lock, int rc)
+{
+	u32 tid = current_tid();
+	struct lc_interrupt_call *call = bpf_map_lookup_elem(&mutex_interrupt_calls, &tid);
+	if (!call)
+		return 0;
+	struct task_struct *self = (void *)bpf_get_current_task_btf();
+	if (call->lock != (u64)lock || call->birth != BPF_CORE_READ(self, start_boottime))
+		return 0;
+	u64 addr = call->lock;
+	struct lc_pi_wait event = {
+		.lock = addr, .backend = lc_backend(addr), .waiter = tid,
+		.waiter_start = call->birth, .interruptible = true,
+	};
+	struct lc_pi_wait *w = bpf_map_lookup_elem(&mutex_pi_waits, &tid);
+	bool matched = w && w->interruptible && w->lock == addr &&
+		       w->waiter_start == call->birth;
+	if (matched) {
+		event = *w;
+		if (bpf_map_delete_elem(&mutex_pi_waits, &tid))
+			__sync_fetch_and_add(&mutex_pi_map_failures, 1);
+		else
+			__sync_fetch_and_add(&mutex_interrupt_cleaned, 1);
+	}
+	if (bpf_map_delete_elem(&mutex_interrupt_calls, &tid))
+		__sync_fetch_and_add(&mutex_pi_map_failures, 1);
+	struct task_struct *actual = lc_owner(event.backend);
+	if (rc == 0) {
+		__sync_fetch_and_add(&mutex_interrupt_ok, 1);
+		if (actual == self) {
+			struct lock_key key = lock_kernel_mutex_key(addr);
+			struct owner_info owner = {
+				.tid = tid, .cpu = bpf_get_smp_processor_id(),
+				.source = LOCK_SRC_MUTEX_OWNER, .observed_ns = bpf_ktime_get_ns(),
+			};
+			if (bpf_map_update_elem(&lock_owners, &key, &owner, BPF_ANY))
+				__sync_fetch_and_add(&mutex_pi_map_failures, 1);
+		}
+	} else {
+		__sync_fetch_and_add(&mutex_interrupt_cancelled, 1);
+	}
+	/* before bit 0 identifies a matched wait. Bits 1/2 report a remaining
+	 * matched wait or caller scope, sampled after removal. after is the live
+	 * owner TID at the public return, including when the caller gets EINTR.
+	 * sched_pi_setprio exclusively maintains the independent owner's history. */
+	if (mutex_pi_trace) {
+		u64 state = matched;
+		w = bpf_map_lookup_elem(&mutex_pi_waits, &tid);
+		if (w && w->interruptible && w->lock == addr && w->waiter_start == event.waiter_start)
+			state |= 2;
+		if (bpf_map_lookup_elem(&mutex_interrupt_calls, &tid))
+			state |= 4;
+		lc_record(LC_PI_INTERRUPT_RETURN, LC_PI_EVENT, &event, 0, state,
+			  actual ? BPF_CORE_READ(actual, pid) : 0, rc);
+	}
+	return 0;
 }

@@ -27,6 +27,9 @@ if test "$($b cat /sys/kernel/sched_ext/state)" = enabled; then
  if test -w /sys/module/proj63_mutex_action/parameters/run; then
   echo 1 > /sys/module/proj63_mutex_action/parameters/run
  fi
+ if test -w /sys/module/proj63_mutex_interruptible/parameters/run; then
+  echo 1 > /sys/module/proj63_mutex_interruptible/parameters/run || exit 1
+ fi
  echo "STAGE1_AFTER state=$($b cat /sys/kernel/sched_ext/state) ops=$($b cat /sys/kernel/sched_ext/root/ops)"
 fi
 kill -TERM "$pid" 2>/dev/null

@@ -25,6 +25,7 @@
 #include <sys/vfs.h>
 #include <linux/magic.h>
 #include <bpf/bpf.h>
+#include <bpf/btf.h>
 #include <scx/common.h>
 #include <scx/lockcoop_mutex_pi.h>
 #include <scx/lockcoop_rwsem_pi.h>
@@ -1441,6 +1442,49 @@ static int print_mutex_pi_event(void *ctx, void *data, size_t size)
 	return 0;
 }
 
+/* Check the actual target before enabling the optional public-call probes. */
+static int mutex_interrupt_target(void)
+{
+	struct btf *btf = btf__load_vmlinux_btf();
+	const struct btf_type *fn, *proto, *ret, *arg, *obj;
+	int id, target = 0;
+
+	if (libbpf_get_error(btf))
+		return 0;
+	id = btf__find_by_name_kind(btf, "mutex_lock_interruptible", BTF_KIND_FUNC);
+	if (id <= 0)
+		goto out;
+	fn = btf__type_by_id(btf, id);
+	proto = btf__type_by_id(btf, fn->type);
+	if (!proto || !btf_is_func_proto(proto) || btf_vlen(proto) != 1)
+		goto out;
+	ret = btf__type_by_id(btf, btf__resolve_type(btf, proto->type));
+	arg = btf__type_by_id(btf, btf__resolve_type(btf, btf_params(proto)[0].type));
+	if (!ret || !btf_is_int(ret) || ret->size != sizeof(int) ||
+	    !(btf_int_encoding(ret) & BTF_INT_SIGNED) || !arg || !btf_is_ptr(arg))
+		goto out;
+	obj = btf__type_by_id(btf, btf__resolve_type(btf, arg->type));
+	if (obj && btf_is_struct(obj) && !strcmp(btf__name_by_offset(btf, obj->name_off), "mutex"))
+		target = id;
+out:
+	btf__free(btf);
+	return target;
+}
+
+static void check_interrupt_link(struct bpf_link *link, enum bpf_attach_type expected,
+				 int target, const char *name)
+{
+	struct bpf_link_info info = {};
+	__u32 len = sizeof(info);
+
+	if (!link || bpf_obj_get_info_by_fd(bpf_link__fd(link), &info, &len) ||
+	    info.type != BPF_LINK_TYPE_TRACING ||
+	    info.tracing.attach_type != expected || info.tracing.target_btf_id != target)
+		SCX_BUG("Unverified mutex interruptible tracing link");
+	printf("MUTEX_INTERRUPT_LINK hook=%s tracing=1 id=%u prog=%u btf=%u\n",
+	       name, info.id, info.prog_id, info.tracing.target_btf_id);
+}
+
 static void report_mutex_pi_programs(struct LOCKCOOP_SKEL *skel)
 {
 	struct bpf_map_info maps[2] = {};
@@ -1923,6 +1967,11 @@ restart:
 	skel->rodata->mutex_pi_enabled = mutex_pi;
 	skel->rodata->mutex_pi_trace = mutex_pi_trace;
 	bpf_program__set_autoload(skel->progs.lc_mutex_begin, mutex_pi);
+	int interrupt_target = mutex_pi ? mutex_interrupt_target() : 0;
+	if (mutex_pi && !interrupt_target)
+		fprintf(stderr, "mutex interruptible tracking unavailable: expected signed int(struct mutex *) in vmlinux BTF\n");
+	bpf_program__set_autoload(skel->progs.handle_mutex_interrupt_enter, interrupt_target > 0);
+	bpf_program__set_autoload(skel->progs.handle_mutex_interrupt_exit, interrupt_target > 0);
 	bpf_program__set_autoload(skel->progs.lc_mutex_end, mutex_pi_trace);
 	bpf_program__set_autoload(skel->progs.lc_mutex_priority, mutex_pi);
 	if (mutex_pi) {
@@ -1939,6 +1988,7 @@ restart:
 	}
 	if (!mutex_pi) {
 		bpf_map__set_max_entries(skel->maps.mutex_pi_waits, 1);
+		bpf_map__set_max_entries(skel->maps.mutex_interrupt_calls, 1);
 		bpf_map__set_max_entries(skel->maps.mutex_pi_history, 1);
 	}
 	if (sync_path_profile != SYNC_PATH_FULL)
@@ -2018,6 +2068,11 @@ restart:
 		SCX_BUG("Failed to populate evidence scope allow map");
 	link = SCX_OPS_ATTACH(skel, LOCKCOOP_OPS, LOCKCOOP_SKEL);
     if (!link) SCX_BUG("Failed to attach BPF program");
+	if (interrupt_target) {
+		check_interrupt_link(skel->links.handle_mutex_interrupt_enter, BPF_TRACE_FENTRY, interrupt_target, "fentry");
+		check_interrupt_link(skel->links.handle_mutex_interrupt_exit, BPF_TRACE_FEXIT, interrupt_target, "fexit");
+		fflush(stdout);
+	}
 	/* A test harness may observe readiness without opening sysfs while
 	 * public kernel rwsem kprobes are being attached. No policy action. */
 	if (getenv("LOCKCOOP_REPORT_READY")) { puts("LOCKCOOP_READY attached=1"); fflush(stdout); }
@@ -2153,6 +2208,12 @@ restart:
 		       (unsigned long long)skel->bss->mutex_pi_skipped_matching,
 		       (unsigned long long)skel->bss->mutex_pi_skipped_rt,
 		       (unsigned long long)skel->bss->mutex_pi_map_failures);
+	if (interrupt_target)
+		printf("MUTEX_INTERRUPTIBLE ok=%llu cancelled=%llu cleaned=%llu ambiguous=%llu\n",
+		       (unsigned long long)skel->bss->mutex_interrupt_ok,
+		       (unsigned long long)skel->bss->mutex_interrupt_cancelled,
+		       (unsigned long long)skel->bss->mutex_interrupt_cleaned,
+		       (unsigned long long)skel->bss->mutex_interrupt_ambiguous);
 	bpf_link__destroy(link);
 	ecode = UEI_REPORT(skel, uei);
 	LOCKCOOP_DESTROY(skel);

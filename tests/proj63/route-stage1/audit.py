@@ -75,7 +75,26 @@ def inspect(boot, arm, mode, identity):
     summary = dict(**base, trials=8, ordinary_trials=4, waiters=24,
                    registrations=totals[0]["donated"] if totals else None,
                    restorations=totals[0]["restored"] if totals else None)
+    def join_interruptible(events):
+        if 'interruptible' not in identity:
+            return
+        from interruptible import inspect_chain
+        stats = [fields(line) for line in lines if line.startswith("MUTEX_INTERRUPTIBLE ")]
+        fixed = identity['interruptible'] in ('fixed','final','tracing')
+        check(len(stats) == int(fixed and mode != 'off'), 'runtime collection switch')
+        if identity['interruptible'] == 'tracing':
+            links = [fields(line) for line in lines if line.startswith('MUTEX_INTERRUPT_LINK ')]
+            check(len(links)==(0 if mode=='off' else 2),'exact tracing link count')
+            if links:
+                check({x['hook'] for x in links}=={'fentry','fexit'} and all(x['tracing']=='1' and int(x['prog'])>0 and int(x['btf'])>0 for x in links) and len({x['btf'] for x in links})==1 and len({x['id'] for x in links})==2, 'typed function link identity')
+        if stats:
+            if identity['interruptible'] in ('final','tracing'):
+                check(stats[0].get('ambiguous') == '0', 'ambiguous public scope')
+            check(int(stats[0]['cancelled']) >= 3 and int(stats[0]['cleaned']) >= 3, 'three public cancellations')
+        summary.update(inspect_chain(text,arm,mode,'fixed' if fixed else 'old',events))
+
     if mode != "trace":
+        join_interruptible([])
         check(not raw_events and "MUTEX_PI_PROG" not in text, "unexpected trace")
         return summary, [], [], []
     check(text.count("MUTEX_PI_STATUS lost=0 map_failed=0") == 1, "event loss")
@@ -156,17 +175,23 @@ def inspect(boot, arm, mode, identity):
                    wrong_flags=sum(e["kind"]==10 and e["site"]==0 and e["before"]==e["backend"] and e["result"]>=0 for e in events),
                    stale_owner=sum(e["kind"]==10 and e["result"]==-2 for e in events),
                    skipped_matching=counts[6], skipped_class=counts[7])
+    join_interruptible(events)
     return summary,fifo,actions,checks
 
 
 def replay(directory, out):
     freeze = json.loads((directory / "freeze.json").read_text())
+    if "interruptible" in freeze:
+        check(digest(directory/"freeze.json") == (directory/"freeze.sha256").read_text().strip(), "freeze identity")
     plans = freeze["plans"]
     arms = set(freeze["images"])
     repetitions = int(freeze.get("repetitions", 2))
     check(arms in ({"native", "pi"}, {"native", "mutex-only"}) and repetitions > 0 and plans and len({x["stem"] for x in plans}) == len(plans), "unique plan")
     check(Counter((x["arm"], x["mode"]) for x in plans) == Counter({(a,m): repetitions for a in arms for m in ("trace","on","off")}), "complete cells")
     check({x["stem"] for x in plans} == {p.parent.name for p in directory.glob("*/serial.txt")}, "complete archive")
+    if "interruptible" in freeze:
+        digests=[digest(directory/x["stem"]/"serial.txt") for x in plans]
+        check(len(set(digests))==len(digests), "repeated serial")
     rows = [[],[],[],[]]
     seen, initrds = set(), set()
     for x in plans:
@@ -175,6 +200,8 @@ def replay(directory, out):
         check(meta["serial_sha"] not in seen,"repeated serial")
         seen.add(meta["serial_sha"])
         initrds.add(meta["initrd_sha"])
+        if "interruptible" in freeze:
+            check(meta["initrd_sha"] == freeze["initrd_sha"], "frozen initramfs")
         result = inspect(path,x["arm"],x["mode"],freeze)
         rows[0].append(result[0])
         for idx in range(1,4):

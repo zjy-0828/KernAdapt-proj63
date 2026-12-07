@@ -18,8 +18,19 @@ def check_fail(name, function):
 
 def run(matrix, work):
     config = json.loads((matrix / "freeze.json").read_text())
-    boot = next(matrix / x["stem"] for x in config["plans"] if x["arm"] == "pi" and x["mode"] == "trace")
+    for entry in config["plans"]:
+        if entry["arm"] == "pi" and entry["mode"] == "trace":
+            boot = matrix / entry["stem"]
+            try:
+                inspect(boot,"pi","trace",config)
+            except ValueError:
+                continue
+            break
+    else:
+        raise ValueError("no valid PI trace control for mutations")
+    print("unchanged control:", boot.name)
     original = (boot / "serial.txt").read_text()
+    inspect(boot,"pi","trace",config)  # A valid control is required before fault injection.
     lines = original.splitlines()
     event = next(x for x in lines if x.startswith("MUTEX_PI ns=") and " kind=2 " in x)
     subject = re.search(r" lock=([0-9a-f]+)", event).group(1)
@@ -47,6 +58,27 @@ def run(matrix, work):
         "missing-positive": "\n".join(changed_positive(x,"remove") for x in lines)+"\n",
         "false-positive-backend": "\n".join(changed_positive(x,"backend") for x in lines)+"\n",
     }
+    if config.get("interruptible") in ("final","tracing"):
+        from interruptible import decode
+        parsed, errors = decode(original)
+        if errors:
+            raise ValueError(errors)
+        single = int(re.search(r'P63IC_ADDR single=([0-9a-f]+)', original).group(1),16)
+        tasks = {r['role']:r['tid'] for r in parsed['event'] if r['case']=='cancel'}
+        def locate(kind, waiter):
+            return next(line for line in lines if line.startswith("MUTEX_PI ") and
+                        (lambda e: e['kind']==kind and e['lock']==single and e['waiter']==waiter)(numeric(line)))
+        ret = locate(13,tasks['H'])
+        restored = locate(3,tasks['W'])
+        samples.update({
+            "wrong-withdrawn-donor": original.replace(restored,restored.replace(f"waiter={tasks['W']} ",f"waiter={tasks['H']} "),1),
+            "failed-return-claims-acquired": original.replace(ret,ret.replace('result=-4','result=0'),1),
+            "failed-return-changes-owner": original.replace(ret,re.sub(r'after=\d+',f"after={tasks['H']}",ret),1),
+            "stale-cancelled-wait": original.replace(ret,ret.replace('before=1 ','before=3 '),1),
+            "stale-call-scope": original.replace(ret,ret.replace('before=1 ','before=5 '),1),
+            "ambiguous-public-call": original.replace('ambiguous=0','ambiguous=1',1),
+            "extra-unrequested-case": original + next(l for l in lines if 'P63 event case=cancel ' in l).replace('case=cancel ', 'case=unknown ') + '\n',
+        })
     for name,text in samples.items():
         folder = work / name
         folder.mkdir()
@@ -67,6 +99,9 @@ def run(matrix, work):
             twins=[folder/x["stem"] for x in config["plans"] if x["arm"]=="pi" and x["mode"]=="off"]
             for fn in ("boot.json","serial.txt"):
                 shutil.copyfile(twins[0]/fn,twins[1]/fn)
+        if "interruptible" in config:
+            freeze_path=folder/"freeze.json"
+            (folder/"freeze.sha256").write_text(hashlib.sha256(freeze_path.read_bytes()).hexdigest()+'\n')
         check_fail(name,lambda: replay(folder,work/(name+"-out")))
 
 if __name__=="__main__":
