@@ -1,0 +1,6 @@
+baseline/native: 7 cases, 3 absent interruptible waits
+baseline/pi: 7 cases, 3 absent interruptible waits
+formal-01: 11/12; {'08-native-trace': 'EXT waiter/owner (0 matches)'}
+formal-02: 10/12; {'04-pi-on': 'STAGE1_EXIT rc=0 state=disabled', '06-pi-trace': 'action eligibility'}
+formal-03: 12/12; {}
+lifecycle-03: 16/16; {}
