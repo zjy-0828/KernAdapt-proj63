@@ -1,0 +1,42 @@
+#!/bin/busybox sh
+set -eu
+b=/bin/busybox
+export PATH=/bin:/sbin
+$b --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t debugfs debugfs /sys/kernel/debug
+mount -t tracefs tracefs /sys/kernel/tracing
+mount -t bpf bpf /sys/fs/bpf
+mount -t cgroup2 cgroup2 /sys/fs/cgroup
+ulimit -l unlimited
+for arg in $(cat /proc/cmdline); do
+ case "$arg" in overhead.arm=*) arm=${arg#*=};; overhead.id=*) id=${arg#*=};; esac
+done
+case "$arm" in
+ base) options="--sensor-only";;
+ policy) options="";;
+ sensor) options="--sensor-only --mutex-pi";;
+ action) options="--mutex-pi";;
+ trace) options="--mutex-pi-trace";;
+ *) exit 2;;
+esac
+LOCKCOOP_REPORT_READY=1 /bin/scx_lockcoop --sync-path-profile futex --stats-only --boost-profile short $options >/tmp/sched 2>/tmp/err &
+pid=$!
+for i in $(seq 1 400); do
+ grep -q '^LOCKCOOP_READY attached=1$' /tmp/sched && break
+ kill -0 "$pid" || exit 3
+ sleep 0.03
+done
+grep -q '^LOCKCOOP_READY attached=1$' /tmp/sched
+echo "OH_BEGIN id=$id arm=$arm options=[$options] state=$(cat /sys/kernel/sched_ext/state) ops=$(cat /sys/kernel/sched_ext/root/ops)"
+taskset 1 /bin/busybox sh -c 'echo 1 > /sys/module/proj63_route_probe/parameters/solo'
+echo "OH_END id=$id state=$(cat /sys/kernel/sched_ext/state) ops=$(cat /sys/kernel/sched_ext/root/ops)"
+kill -TERM "$pid"
+wait "$pid"
+cat /tmp/sched /tmp/err >/tmp/stage4-loader
+echo "STAGE4_LOADER_BEGIN $(sha256sum /tmp/stage4-loader)"
+gzip -c /tmp/stage4-loader | od -An -tx1 -v
+echo STAGE4_LOADER_END
+echo "OH_EXIT id=$id state=$(cat /sys/kernel/sched_ext/state)"
+exec poweroff -f
