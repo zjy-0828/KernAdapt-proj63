@@ -1,0 +1,60 @@
+#!/bin/busybox sh
+set -eu
+b=/bin/busybox
+export PATH=/bin:/sbin
+$b --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t debugfs debugfs /sys/kernel/debug
+mount -t tracefs tracefs /sys/kernel/tracing
+mount -t bpf bpf /sys/fs/bpf
+mount -t cgroup2 cgroup2 /sys/fs/cgroup
+ulimit -l unlimited
+echo -1 > /proc/sys/kernel/sched_rt_runtime_us
+arm=coop; profile=futex; id=module; initial=$(cat /sys/kernel/sched_ext/state)
+printf 'ROUTE_BOOT id=%s arm=%s profile=%s state=%s cpus=%s clock=%s\n' "$id" "$arm" "$profile" "$initial" "$(cat /sys/devices/system/cpu/online)" "$(cat /sys/devices/system/clocksource/clocksource0/current_clocksource)"
+test "$initial" = disabled
+case "$arm" in
+  coop|both)
+    opt=""; case "$(cat /proc/cmdline)" in *integration=on*) opt=--mutex-pi;; esac
+    /bin/scx_lockcoop $opt --sync-path-profile "$profile" --boost-profile short --stats-only > /loader.log 2>&1 &
+    loader=$!
+    for i in $(seq 1 200); do
+      test "$(cat /sys/kernel/sched_ext/state)" != enabled || break
+      kill -0 "$loader" 2>/dev/null || break
+      sleep 0.05
+    done
+    if test "$(cat /sys/kernel/sched_ext/state)" != enabled; then
+      echo "ROUTE_ATTACH_FAILED id=$id"
+      cat /loader.log
+      poweroff -f
+      exit 1
+    fi
+    ops=$(cat /sys/kernel/sched_ext/root/ops)
+    printf 'ROUTE_ATTACHED ops=%s seq=%s\n' "$ops" "$(cat /sys/kernel/sched_ext/enable_seq)"
+    ;;
+esac
+trace=/sys/kernel/tracing
+echo mono > "$trace/trace_clock"
+echo 0 > "$trace/tracing_on"
+echo "next_comm == \"P63nest\" || prev_comm == \"P63nest\"" > "$trace/events/sched/sched_switch/filter"
+echo 1 > "$trace/events/sched/sched_switch/enable"
+echo > "$trace/trace"
+echo 1 > "$trace/tracing_on"
+/bin/placement
+echo 0 > "$trace/tracing_on"
+cat "$trace/trace"
+active=$(cat /sys/kernel/sched_ext/state)
+if test "$arm" = coop || test "$arm" = both; then
+    test "$active" = enabled
+    test "$(cat /sys/kernel/sched_ext/root/ops)" = "$ops"
+    kill -TERM "$loader"
+    wait "$loader"
+    cat /loader.log
+else
+    test "$active" = disabled
+fi
+final=$(cat /sys/kernel/sched_ext/state)
+test "$final" = disabled
+printf 'ROUTE_DONE id=%s arm=%s active=%s final=%s\n' "$id" "$arm" "$active" "$final"
+poweroff -f
