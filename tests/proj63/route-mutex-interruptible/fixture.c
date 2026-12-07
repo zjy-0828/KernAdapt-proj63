@@ -30,6 +30,7 @@ static int run_after_attach(const char *value, const struct kernel_param *kp)
 	enabled = true;
 	use_rt = false;
 	chain = true;
+	retry_chain = true;
 	return run_original_fixture();
 }
 

@@ -19,11 +19,11 @@
 #define CRITICAL_ITERS 250000U
 #define INTERFERENCE_ITERS 12000000U
 
-enum scenario { UNCONTENDED, INVERSION, MULTIPLE, CANCEL, FATAL, CHAIN_RELEASE, CHAIN_CANCEL };
+enum scenario { UNCONTENDED, INVERSION, MULTIPLE, CANCEL, FATAL, CHAIN_RELEASE, CHAIN_CANCEL, CHAIN_RETRY };
 static const char *const cases[] = {
-	"uncontended", "inversion", "multiple", "cancel", "fatal", "chain_release", "chain_cancel"
+	"uncontended", "inversion", "multiple", "cancel", "fatal", "chain_release", "chain_cancel", "chain_retry"
 };
-static bool enabled, use_rt, chain;
+static bool enabled, use_rt, chain, retry_chain;
 static enum scenario active_case;
 static struct mutex native_lock;
 static struct rt_mutex control_lock;
@@ -367,6 +367,14 @@ static DEFINE_MUTEX(chain_a);
 static DEFINE_MUTEX(chain_b);
 static struct completion release_b, release_a, acquired_b, returned_b, finish_l2;
 static atomic_t owner_a, owner_b;
+static struct completion cleared, retry_gate, retry_ready;
+
+static int chain_a_owner(void)
+{
+	struct task_struct *owner = (struct task_struct *)mutex_get_owner(&chain_a);
+
+	return owner ? task_pid_nr(owner) : 0;
+}
 
 static void owner_update(atomic_t *owner, int old, int new)
 {
@@ -424,21 +432,36 @@ static int chain_h(void *arg)
 	struct actor *a = arg;
 	int rc = 0;
 
-	if (active_case == CHAIN_CANCEL)
+	if (active_case == CHAIN_CANCEL || active_case == CHAIN_RETRY)
 		allow_signal(SIGUSR1);
 	record_lock("attempt_A", a, atomic_read(&owner_a), LOCK_A);
 	complete(&a->ready);
-	if (active_case == CHAIN_CANCEL)
+	if (active_case == CHAIN_CANCEL || active_case == CHAIN_RETRY)
 		rc = mutex_lock_interruptible(&chain_a);
 	else
 		mutex_lock(&chain_a);
-	if (rc) {
+	if (rc)
 		record_lock("interrupted", a, rc, LOCK_A);
-	} else {
+	if (active_case == CHAIN_RETRY) {
+		if (rc != -EINTR || !signal_pending(current))
+			panic("P63 missing test interruption");
+		/* This private kthread accepts only our injected SIGUSR1. */
+		flush_signals(current);
+		record_lock("signal_cleared", a, signal_pending(current), LOCK_A);
+		complete(&cleared);
+		await_gate(&retry_gate, "allow H to retry A");
+		record_lock("retry_attempt_A", a, chain_a_owner(), LOCK_A);
+		complete(&retry_ready);
+		rc = mutex_lock_interruptible(&chain_a);
+	}
+	if (!rc) {
 		owner_update(&owner_a, 0, current->pid);
-		record_lock("acquired_A", a, 0, LOCK_A);
+		record_lock("acquired_A", a, active_case == CHAIN_RETRY ?
+			    chain_a_owner() : 0, LOCK_A);
 		owner_update(&owner_a, current->pid, 0);
 		mutex_unlock(&chain_a);
+		if (active_case == CHAIN_RETRY)
+			record_lock("after_retry_unlock", a, chain_a_owner(), LOCK_A);
 	}
 	complete(&a->done);
 	return rc;
@@ -447,7 +470,7 @@ static int chain_h(void *arg)
 static void run_chain(enum scenario c)
 {
 	int l1, h;
-	int h_state = c == CHAIN_CANCEL ? TASK_INTERRUPTIBLE : TASK_UNINTERRUPTIBLE;
+	int h_state = c != CHAIN_RELEASE ? TASK_INTERRUPTIBLE : TASK_UNINTERRUPTIBLE;
 
 	active_case = c;
 	atomic_set(&event_count, 0);
@@ -458,6 +481,11 @@ static void run_chain(enum scenario c)
 	init_completion(&acquired_b);
 	init_completion(&returned_b);
 	init_completion(&finish_l2);
+	if (c == CHAIN_RETRY) {
+		init_completion(&cleared);
+		init_completion(&retry_gate);
+		init_completion(&retry_ready);
+	}
 	pr_info("P63 begin case=%s lock_id=%d\n", cases[c], LOCK_A);
 	spawn(&second, "L2", 10, chain_l2);
 	spawn(&low, "L1", 20, chain_l1);
@@ -474,22 +502,36 @@ static void run_chain(enum scenario c)
 	record_lock("chain_wait_B", &low, TASK_UNINTERRUPTIBLE, LOCK_B);
 	record_lock("full_chain", &low, h, LOCK_A);
 	record_lock("full_chain", &second, l1, LOCK_B);
-	if (c == CHAIN_CANCEL) {
+	if (c != CHAIN_RELEASE) {
 		record_lock("signal", &high, SIGUSR1, LOCK_A);
 		if (send_sig(SIGUSR1, high.task, 1))
 			panic("P63 could not signal H");
-		join(&high, -EINTR);
+		if (c == CHAIN_RETRY)
+			await_gate(&cleared, "H cleared signal after -EINTR");
+		else
+			join(&high, -EINTR);
 		wait_blocked(&low, TASK_UNINTERRUPTIBLE);
 		record_lock("still_waiting_B", &low, TASK_UNINTERRUPTIBLE, LOCK_B);
 		record_lock("after_cancel", &low, h, LOCK_A);
 		record_lock("after_cancel", &second, l1, LOCK_B);
+	}
+	if (c == CHAIN_RETRY) {
+		record_lock("retry_gate", &high, 2, LOCK_A);
+		complete(&retry_gate);
+		await_gate(&retry_ready, "second attempt on A");
+		wait_blocked(&high, TASK_INTERRUPTIBLE);
+		record_lock("retry_blocked_A", &high, TASK_INTERRUPTIBLE, LOCK_A);
+		wait_blocked(&low, TASK_UNINTERRUPTIBLE);
+		record_lock("retry_chain_wait_B", &low, TASK_UNINTERRUPTIBLE, LOCK_B);
+		record_lock("retry_full_chain", &low, h, LOCK_A);
+		record_lock("retry_full_chain", &second, l1, LOCK_B);
 	}
 	complete(&release_b);
 	await_gate(&acquired_b, "L1 acquired B");
 	await_gate(&returned_b, "L2 returned from unlock");
 	if (atomic_read(&owner_a) != l1 || atomic_read(&owner_b) != l1)
 		atomic_inc(&violations);
-	if (c == CHAIN_RELEASE) {
+	if (c != CHAIN_CANCEL) {
 		wait_blocked(&high, h_state);
 		record_lock("still_waiting_A", &high, h_state, LOCK_A);
 	}
@@ -499,7 +541,7 @@ static void run_chain(enum scenario c)
 	complete(&release_a);
 	join(&second, 0);
 	join(&low, 0);
-	if (c == CHAIN_RELEASE)
+	if (c != CHAIN_CANCEL)
 		join(&high, 0);
 	if (atomic_read(&owner_a) || atomic_read(&owner_b) ||
 	    mutex_is_locked(&chain_a) || mutex_is_locked(&chain_b))
@@ -531,6 +573,8 @@ static int __init proj63_measure(void)
 			panic("P63 chain requires ordinary mutex");
 		run_chain(CHAIN_RELEASE);
 		run_chain(CHAIN_CANCEL);
+		if (retry_chain)
+			run_chain(CHAIN_RETRY);
 	}
 	mutex_destroy(&native_lock);
 	if (set_cpus_allowed_ptr(current, &saved))

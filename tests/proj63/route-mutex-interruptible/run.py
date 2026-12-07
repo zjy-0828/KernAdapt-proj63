@@ -16,6 +16,7 @@ def digest(path):
 
 def main():
     parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--retry', action='store_true', help='expect the same-TID retry fixture')
     parser.add_argument('output', type=Path)
     parser.add_argument('kernels', type=Path)
     parser.add_argument('initrd', type=Path)
@@ -35,6 +36,8 @@ def main():
     freeze = {'images':{a:digest(p) for a,p in images.items()},'repetitions':2,'plans':plan,
               'initrd_sha':digest(args.initrd),'elf_sha':digest(args.tool),'interruptible':'tracing',
               'utc':datetime.now(timezone.utc).isoformat()}
+    if args.retry:
+        freeze['retry'] = True
     path=out/'freeze.json';path.write_text(json.dumps(freeze,indent=2)+'\n')
     (out/'freeze.sha256').write_text(digest(path)+'\n')
     for boot in plan:
