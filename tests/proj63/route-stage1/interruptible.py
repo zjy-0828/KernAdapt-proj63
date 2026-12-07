@@ -12,13 +12,13 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def inspect_chain(text, arm, mode, revision, events):
+def inspect_chain(text, arm, mode, revision, events, retry=False):
     pi = arm != 'native'
     records, errors = decode(text)
-    cases = list(CASES) + list(CHAIN_CASES)
+    cases = list(CASES) + list(CHAIN_CASES) + (['chain_retry'] if retry else [])
     require(not errors and len(records['start']) == len(records['complete']) == 1, 'original fixture records')
     require([r['case'] for r in records['begin']] == cases and
-            [r['case'] for r in records['end']] == cases, 'all seven original cases in order')
+            [r['case'] for r in records['end']] == cases, 'expected fixture cases in order')
     require(records['start'][0]['pi_config'] == str(int(pi)) and
             records['start'][0]['chain_protocol'] == '1' and records['start'][0]['cpus'] == '4', 'kernel arm')
     for row in records['end']:
@@ -32,7 +32,7 @@ def inspect_chain(text, arm, mode, revision, events):
     for case in cases:
         ss = [r for r in records['event'] if r['case'] == case]
         row = {'mode': 'native'}
-        validate = check_chain if case in CHAIN_CASES else check_case
+        validate = check_chain if case in (*CHAIN_CASES, 'chain_retry') else check_case
         issues = validate(case, ss, pi, row)
         require(not issues, case + ' original oracle ' + str(issues))
         entries[case] = {(r['role'], r['name']): r for r in ss}
@@ -42,7 +42,7 @@ def inspect_chain(text, arm, mode, revision, events):
             text.index(on) < text.index('STAGE1_ATTACH ') < text.index('P63IC_ADDR ') <
             text.index('P63 complete') < text.index('STAGE1_AFTER ') < text.index(off) and
             off + ' (unregistered from user space)' in text, 'one uninterrupted scheduler lifetime')
-    summary = {'original_cases':len(cases), 'address_A':hex(lock_a), 'address_B':hex(lock_b)}
+    summary = {'original_cases':len(CASES)+len(CHAIN_CASES), 'retry_cases':int(retry), 'address_A':hex(lock_a), 'address_B':hex(lock_b)}
     if mode != 'trace':
         require(not events, 'trace is off')
         return summary
@@ -85,6 +85,39 @@ def inspect_chain(text, arm, mode, revision, events):
         cancelled=case=='chain_cancel'
         edge(case,lock_b,'L1','L2','attempt_B','acquired_B','blocked_B',False)
         edge(case,lock_a,'H','L1','attempt_A','interrupted' if cancelled else 'acquired_A','blocked_A',cancelled)
+    if retry:
+        case = 'chain_retry'
+        t = entries[case]
+        h = t['H','attempt_A']['tid']
+        lo = t['L1','held_A']['tid']
+        edge(case,lock_b,'L1','L2','attempt_B','acquired_B','blocked_B',False)
+        edge(case,lock_a,'H','L1','attempt_A','interrupted','blocked_A',True)
+        start = t['H','retry_attempt_A']['ns']
+        finish = t['H','acquired_A']['ns']
+        # Both public calls use the same key. Reject stray events even between calls.
+        area = [e for e in events if e['waiter']==h and e['lock']==lock_a and
+                e['kind'] in (1,4,5,13)]
+        waits = sorted((e for e in area if e['kind']==1), key=lambda e:e['ns'])
+        returns = sorted((e for e in area if e['kind']==13), key=lambda e:e['ns'])
+        ends = sorted((e for e in area if e['kind']==4), key=lambda e:e['ns'])
+        require(len(waits)==len(returns)==len(ends)==2 and not any(e['kind']==5 for e in area),
+                'exactly two interruptible invocations, no borrowed ordinary GOT')
+        require(t['H','signal']['ns'] <= ends[0]['ns'] <= returns[0]['ns'] <= t['H','interrupted']['ns'],
+                'first cancellation follows signal')
+        require(all(e['site']==0 and e['donor']==0 for e in area),
+                'public contention and return event provenance')
+        wait, end, ret = waits[1], ends[1], returns[1]
+        require(all(e['owner']==lo and e['backend']==lock_a for e in area) and
+                returns[0]['ns'] < start <= wait['ns'] <= t['H','retry_blocked_A']['ns'] and
+                t['L1','before_A_unlock']['ns'] <= end['ns'] <= ret['ns'] <= finish and
+                wait['result']==(8 if pi else 32) and end['result']==ret['result']==0 and
+                ret['after']==h and ret['before']==1, 'retry wait, lower success and actual public owner')
+        if not pi:
+            require(not any(e['kind'] in (2,3) and e['lock'] in (lock_a,lock_b) and
+                            t['L2','held_B']['ns']<=e['ns']<=max(finish,t['L1','after_A_unlock']['ns'])
+                            for e in events), 'native retry donation')
+        timeline.append(dict(case=case,attempt=2,waiter=h,owner=lo,lock=hex(lock_a),
+                             begin_ns=wait['ns'],return_ns=ret['ns'],returned_owner=ret['after']))
     t=entries['fatal'];h=t['H','attempt']['tid']
     require(not any(e['waiter']==h and e['lock']==single and e['kind'] in (1,13) for e in events),
             'killable is not attributed as interruptible')
@@ -103,4 +136,13 @@ def inspect_chain(text, arm, mode, revision, events):
         change('chain_cancel',lock_a,'L1',None,3,19,79,('H','signal'),('L1','after_cancel'),'H')
         change('chain_cancel',lock_b,'L2','L1',2,19,79,('H','signal'),('L2','after_cancel'))
         change('chain_cancel',lock_b,'L2',None,3,79,89,('L2','before_B_unlock'),('L2','after_B_unlock'),'L1')
+        if retry:
+            change('chain_retry',lock_b,'L2','L1',2,89,79,('L1','attempt_B'),('L2','first_donation'))
+            for prefix in ('', 'retry_'):
+                change('chain_retry',lock_a,'L1','H',2,79,19,('H',prefix+'attempt_A'),('L1',prefix+'full_chain'))
+                change('chain_retry',lock_b,'L2','L1',2,79,19,('H',prefix+'attempt_A'),('L2',prefix+'full_chain'))
+            change('chain_retry',lock_a,'L1',None,3,19,79,('H','signal'),('L1','after_cancel'),'H')
+            change('chain_retry',lock_b,'L2','L1',2,19,79,('H','signal'),('L2','after_cancel'))
+            change('chain_retry',lock_b,'L2',None,3,19,89,('L2','before_B_unlock'),('L2','after_B_unlock'),'L1')
+            change('chain_retry',lock_a,'L1',None,3,19,79,('L1','before_A_unlock'),('L1','after_A_unlock'),'H')
     return summary

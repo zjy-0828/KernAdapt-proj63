@@ -91,7 +91,11 @@ def inspect(boot, arm, mode, identity):
             if identity['interruptible'] in ('final','tracing'):
                 check(stats[0].get('ambiguous') == '0', 'ambiguous public scope')
             check(int(stats[0]['cancelled']) >= 3 and int(stats[0]['cleaned']) >= 3, 'three public cancellations')
-        summary.update(inspect_chain(text,arm,mode,'fixed' if fixed else 'old',events))
+        retry = identity.get('retry') is True
+        if retry and stats:
+            check(int(stats[0]['cancelled']) >= 4 and int(stats[0]['cleaned']) >= 5 and
+                  int(stats[0]['ok']) >= 1, 'retry public return counts')
+        summary.update(inspect_chain(text,arm,mode,'fixed' if fixed else 'old',events,retry))
 
     if mode != "trace":
         join_interruptible([])

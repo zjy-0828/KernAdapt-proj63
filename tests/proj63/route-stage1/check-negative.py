@@ -79,6 +79,44 @@ def run(matrix, work):
             "ambiguous-public-call": original.replace('ambiguous=0','ambiguous=1',1),
             "extra-unrequested-case": original + next(l for l in lines if 'P63 event case=cancel ' in l).replace('case=cancel ', 'case=unknown ') + '\n',
         })
+    if config.get("retry") is True:
+        rows = [r for r in parsed["event"] if r["case"] == "chain_retry"]
+        checkpoints = {(r["role"], r["name"]):r for r in rows}
+        h = checkpoints["H","attempt_A"]["tid"]
+        l1 = checkpoints["L1","held_A"]["tid"]
+        lock_a = int(re.search(r'P63IC_ADDR .*?chain_a=([0-9a-f]+)', original).group(1),16)
+        def replace_field(line, field, value):
+            changed, count = re.subn(r'(?<!\w)'+field+r'=\S+',field+'='+str(value),line)
+            if count != 1 or changed == line:
+                raise ValueError(f"ineffective control mutation {field}")
+            return original.replace(line,changed,1)
+        def checkpoint(role,name):
+            return next(x for x in lines if "P63 event case=chain_retry " in x and
+                        f' role={role} ' in x and f' name={name} ' in x)
+        def event_after(kind, role, name):
+            begin = checkpoints[role,name]['ns']
+            return min((x for x in lines if x.startswith("MUTEX_PI ") and
+                        (lambda e:e['waiter']==h and e['lock']==lock_a and
+                         e['kind']==kind and e['ns']>=begin)(numeric(x))),key=lambda x:numeric(x)['ns'])
+        ret1 = event_after(13,'H','attempt_A')
+        wait2 = event_after(1,'H','retry_attempt_A')
+        ret2 = event_after(13,'H','retry_attempt_A')
+        renew = event_after(2,'H','retry_attempt_A')
+        samples.update({
+            "retry-old-wait-survived":replace_field(ret1,"before",3),
+            "retry-signal-pending":replace_field(checkpoint("H","signal_cleared"),"value",1),
+            "retry-wrong-attempt":replace_field(checkpoint("H","retry_gate"),"value",1),
+            "retry-new-thread":replace_field(checkpoint("H","retry_attempt_A"),"tid",l1),
+            "retry-false-block":replace_field(checkpoint("H","retry_blocked_A"),"value",0),
+            "retry-no-second-wait":original.replace(wait2,"",1),
+            "retry-wrong-backend":replace_field(wait2,"backend","abcd"),
+            "retry-no-renewal":original.replace(renew,"",1),
+            "retry-borrowed-got":replace_field(ret2,"kind",5),
+            "retry-wrong-public-owner":replace_field(ret2,"after",l1),
+            "retry-stale-public-call":replace_field(ret2,"before",5),
+            "retry-lock-still-held":replace_field(checkpoint("H","after_retry_unlock"),"value",h),
+            "retry-missing-restoration":replace_field(checkpoint("L1","after_A_unlock"),"eff",19),
+        })
     for name,text in samples.items():
         folder = work / name
         folder.mkdir()
