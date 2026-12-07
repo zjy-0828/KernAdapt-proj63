@@ -2159,6 +2159,12 @@ restart:
 		fflush(stdout);
 		sleep(1);
 	}
+	/* Stop both event producers before sampling final counters and draining.
+	 * SCX_OPS_ATTACH returns the struct_ops link separately; tracing links
+	 * belong to the skeleton. Detaching leaves map and program FDs alive.
+	 */
+	bpf_link__destroy(link);
+	bpf_object__detach_skeleton(skel->skeleton);
 	if (stats_only) {
 		__u64 stats[STAT_MAX];
 
@@ -2214,7 +2220,6 @@ restart:
 		       (unsigned long long)skel->bss->mutex_interrupt_cancelled,
 		       (unsigned long long)skel->bss->mutex_interrupt_cleaned,
 		       (unsigned long long)skel->bss->mutex_interrupt_ambiguous);
-	bpf_link__destroy(link);
 	ecode = UEI_REPORT(skel, uei);
 	LOCKCOOP_DESTROY(skel);
 
