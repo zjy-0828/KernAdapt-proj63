@@ -58,6 +58,18 @@ def run(matrix, work):
         "missing-positive": "\n".join(changed_positive(x,"remove") for x in lines)+"\n",
         "false-positive-backend": "\n".join(changed_positive(x,"backend") for x in lines)+"\n",
     }
+    source = next((x for x in lines if x.startswith('MUTEX_PI ns=') and
+                   f" lock={key:x} " in x and f" owner={positive['owner']} " in x and ' kind=15 ' in x), None)
+    if source and config.get("pressure"):
+        for field, value, label in [('before', 0, 'missing-generation'), ('result', 0, 'empty-pressure'),
+                                    ('after', 0, 'wrong-tick')]:
+            samples[label] = original.replace(source, re.sub(rf'{field}=\d+', f'{field}={value}', source), 1)
+        stamp = numeric(source)['before']
+        publication = next(x for x in lines if x.startswith('MUTEX_PI ns=') and
+                           f' before={stamp} ' in x and ' kind=14 ' in x and
+                           f" owner={positive['owner']} " in x)
+        samples['stale-source-owner'] = original.replace(publication, re.sub(r'owner=\d+', 'owner=0', publication), 1)
+        samples['foreign-source-waiter'] = original.replace(publication, re.sub(r'waiter=\d+', 'waiter=0', publication), 1)
     if config.get("interruptible") in ("final","tracing"):
         from interruptible import decode
         parsed, errors = decode(original)

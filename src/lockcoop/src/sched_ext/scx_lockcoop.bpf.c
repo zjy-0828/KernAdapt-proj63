@@ -2195,6 +2195,10 @@ static __always_inline void dispatch_runnable_owner_soon(u32 owner_tid,
 	scx_bpf_kick_cpu(owner_cpu, SCX_KICK_PREEMPT);
 }
 
+#include <scx/lockcoop_mutex_pi.h>
+
+static __always_inline void observe_pressure(u32 phase, u32 owner, u32 waiter, u64 lock, u64 stamp, u64 decision, int count);
+
 static __always_inline void add_waiter(u32 tid, struct lock_key *key,
 					       u32 owner_tid, bool owner_valid,
 					       s32 anchor_cpu, u32 source,
@@ -2235,6 +2239,8 @@ static __always_inline void add_waiter(u32 tid, struct lock_key *key,
 	if (sync_state)
 		sync_state->action_capabilities |= action_caps;
 	if (boost_enabled && owner_valid) {
+		if (key->kind == LOCK_KEY_KERNEL_MUTEX)
+			observe_pressure(LC_PI_PRESSURE_SOURCE, owner_tid, tid, key->addr, now, 0, 0);
 		info = bpf_map_lookup_elem(&contended_tasks, &owner_tid);
 		if (info) {
 			if (!info->owner_confidence || !info->active_key.kind) {
@@ -2396,6 +2402,13 @@ static __always_inline u32 resolve_pthread_owner(u64 uaddr, u32 waiter_tid,
 #include <scx/lockcoop_rwsem_pi.bpf.h>
 #include <scx/lockcoop_thread_rwlock.bpf.h>
 #include <scx/lockcoop_mutex_pi.bpf.h>
+
+static __always_inline void observe_pressure(u32 phase, u32 owner, u32 waiter, u64 lock, u64 stamp, u64 decision, int count)
+{
+	struct lc_pi_wait w = { .owner = owner, .waiter = waiter, .lock = lock };
+	lc_record(phase, LC_PI_TICK, &w, 0, stamp, decision, count);
+}
+
 
 SEC("kprobe/mutex_lock")
 int BPF_KPROBE(handle_mutex_lock_enter, struct mutex *lock)
@@ -4157,8 +4170,10 @@ void BPF_STRUCT_OPS(lockcoop_tick, struct task_struct *p)
 		if (info->waiter_count)
 			return;
 	}
-	if (!info->waiter_count ||
-	    now - info->last_contention_ns > decay_timeout_ns) {
+	u64 pressure_stamp = info->last_contention_ns;
+	u32 pressure_count = info->waiter_count;
+	if (!pressure_count ||
+	    now - pressure_stamp > decay_timeout_ns) {
 		if (info->boosted && info->last_boost_kind == BOOST_KIND_INF)
 			p->scx.slice = 0;
 		bpf_map_delete_elem(&contended_tasks, &tid);
@@ -4206,6 +4221,8 @@ void BPF_STRUCT_OPS(lockcoop_tick, struct task_struct *p)
 		return;
 	u64 before = p->scx.slice;
 	apply_owner_boost_budget(p, grant, cap);
+	if (info->active_key.kind == LOCK_KEY_KERNEL_MUTEX)
+		observe_pressure(LC_PI_PRESSURE_SAMPLE, tid, 0, info->active_key.addr, pressure_stamp, now, pressure_count);
 	lc_slice(p, &info->active_key, LC_PI_TICK, before, p->scx.slice);
 	account_successful_boost(info, kind, now);
 	stat_inc(STAT_BOOST_TICK_APPLIED);

@@ -180,6 +180,9 @@ def inspect(boot, arm, mode, identity):
                    stale_owner=sum(e["kind"]==10 and e["result"]==-2 for e in events),
                    skipped_matching=counts[6], skipped_class=counts[7])
     join_interruptible(events)
+    if identity.get("pressure"):
+        from pressure import check_pressure
+        summary["source_verified"] = check_pressure(text)
     return summary,fifo,actions,checks
 
 

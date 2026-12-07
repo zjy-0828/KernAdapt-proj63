@@ -217,10 +217,11 @@ int lc_mutex_begin(struct bpf_raw_tracepoint_args *ctx)
 	}
 	/* PI consumes this edge. The ordinary cumulative boost pressure has no
 	 * per-call withdrawal, so never charge it for a cancellable request. */
-	if (interruptible) {
-		lc_record(LC_PI_WAIT, LC_PI_EVENT, &w, 0, 0, 0, flags);
+	/* The actual wait edge is now registered. Publish this witness before
+	 * add_waiter makes the derived pressure visible to a concurrent tick. */
+	lc_record(LC_PI_WAIT, LC_PI_EVENT, &w, 0, 0, 0, flags);
+	if (interruptible)
 		return 0;
-	}
 	struct owner_info *observed = bpf_map_lookup_elem(&lock_owners, &public_key);
 	s32 cpu = observed && observed->tid == w.owner ? observed->cpu : -1;
 	u32 state = BPF_CORE_READ(owner, on_cpu) ? OWNER_STATE_RUNNING :
@@ -230,7 +231,6 @@ int lc_mutex_begin(struct bpf_raw_tracepoint_args *ctx)
 		refresh_anchor(&public_key, w.owner, cpu, LOCK_SRC_MUTEX_OWNER, true, true);
 	stat_inc(STAT_MUTEX_OWNER_HIT);
 	stat_inc(STAT_OWNER_HIT);
-	lc_record(LC_PI_WAIT, LC_PI_EVENT, &w, 0, 0, 0, flags);
 	return 0;
 }
 
