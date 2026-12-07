@@ -36,7 +36,8 @@ def validate_source(g):
         for symbol in ("PROJ63_MUTEX_PI",):
             assert ("CONFIG_"+symbol+"=y\n" in cfg)==(name=="pi"),(name,symbol)
 
-def main(a):
+def main(a, mask=MASK, solo_description="one warmup and five measured batches of 32768 ordinary mutex_lock/unlock pairs per boot",
+         workload_description="8 kernel trials/boot, same ordinary mutex. Original pthread convoy 8 workers, 1 hog, 1 lock, 2s, CS 20us, outside 4us, no pinning"):
     sys.path.insert(0,str(a.repo/"tests/proj63/mutex-vm"))
     from run import qemu_command
     g=a.images.resolve()
@@ -46,21 +47,21 @@ def main(a):
     q,env,version=qemu_command(a.qemu_lab.resolve(),"tcg")
     q[q.index("-smp")+1]="4,sockets=1,cores=4,threads=1"
     q[q.index("-m")+1]="1536M"
-    assert set(map(int,MASK.split(",")))<=os.sched_getaffinity(0)
+    assert set(map(int,mask.split(",")))<=os.sched_getaffinity(0)
     img={arm:g/("build-pi" if arm in ("pi","both") else "build-native")/"arch/x86/boot/bzImage" for arm in ARMS}
     cpio=a.initrd.resolve()
     rows=[a.arms] if a.pilot else ROWS
     manifest=dict(id=uuid.uuid4().hex,utc=stamp(),pilot=a.pilot,profile=a.profile,rows=rows,
-        solo="one warmup and five measured batches of 32768 ordinary mutex_lock/unlock pairs per boot",kernel_sha={arm:sha(img[arm]) for arm in set(sum((list(r) for r in rows),[]))},
+        solo=solo_description,kernel_sha={arm:sha(img[arm]) for arm in set(sum((list(r) for r in rows),[]))},
         initrd_sha=sha(cpio),harness_sha=sha(__file__),qemu=q,qemu_sha=sha(q[0]),qemu_version=version,
-        host_cores=MASK,host_uname=list(os.uname()),host_load_at_start=list(os.getloadavg()),
-        args="8 kernel trials/boot, same ordinary mutex. Original pthread convoy 8 workers, 1 hog, 1 lock, 2s, CS 20us, outside 4us, no pinning")
+        host_cores=mask,host_uname=list(os.uname()),host_load_at_start=list(os.getloadavg()),
+        args=workload_description)
     save(out/"manifest.json",manifest)
     for block,order in enumerate(rows,1):
         for arm in order:
             stem=f"{block:02d}-{arm}"
             bid=manifest["id"]+"-"+stem
-            cmd=["taskset","-c",MASK,*q,"-kernel",str(img[arm]),"-initrd",str(cpio),"-append",
+            cmd=["taskset","-c",mask,*q,"-kernel",str(img[arm]),"-initrd",str(cpio),"-append",
                 f"console=ttyS0,115200 rdinit=/init panic=1 oops=panic loglevel=7 nokaslr clocksource=hpet route.arm={arm} route.profile={a.profile} route.id={bid}"]
             serial=out/(stem+".serial.txt")
             t=time.monotonic()
