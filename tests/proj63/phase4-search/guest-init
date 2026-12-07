@@ -1,0 +1,91 @@
+#!/bin/busybox sh
+set -eu
+b=/bin/busybox
+export PATH=/bin:/sbin
+$b --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t debugfs debugfs /sys/kernel/debug
+mount -t tracefs tracefs /sys/kernel/tracing
+mount -t bpf bpf /sys/fs/bpf
+mount -t cgroup2 cgroup2 /sys/fs/cgroup
+ulimit -l unlimited
+echo -1 > /proc/sys/kernel/sched_rt_runtime_us
+arm=
+profile=
+knob=ref
+id=
+for opt in $(cat /proc/cmdline); do
+    case "$opt" in
+       route.arm=*) arm=${opt#*=} ;;
+       route.profile=*) profile=${opt#*=} ;;
+       route.knob=*) knob=${opt#*=} ;;
+       route.id=*) id=${opt#*=} ;;
+    esac
+done
+case "$arm" in plain|coop|pi|both) ;; *) exit 1 ;; esac
+case "$profile" in kernel|futex|legacy|mutex|none) ;; *) exit 1 ;; esac
+test -n "$id"
+initial=$(cat /sys/kernel/sched_ext/state)
+printf 'ROUTE_BOOT id=%s arm=%s profile=%s state=%s cpus=%s clock=%s\n' "$id" "$arm" "$profile" "$initial" "$(cat /sys/devices/system/cpu/online)" "$(cat /sys/devices/system/clocksource/clocksource0/current_clocksource)"
+test "$initial" = disabled
+case "$knob" in
+  ref) tuning="" ;;
+  budget) tuning="--boost-task-budget-pct 10" ;;
+  threshold) tuning="-t 2" ;;
+  cooldown) tuning="-C 1" ;;
+  *) exit 2 ;;
+esac
+case "$arm" in
+  coop|both)
+    /bin/scx_lockcoop --mutex-pi --sync-path-profile "$profile" --boost-profile short -t 4 -A -Q 16 -R 4 -C 5 $tuning --stats-only > /loader.log 2>&1 &
+    loader=$!
+    for i in $(seq 1 200); do
+      test "$(cat /sys/kernel/sched_ext/state)" != enabled || break
+      kill -0 "$loader" 2>/dev/null || break
+      sleep 0.05
+    done
+    if test "$(cat /sys/kernel/sched_ext/state)" != enabled; then
+      echo "ROUTE_ATTACH_FAILED id=$id"
+      cat /loader.log
+      poweroff -f
+      exit 1
+    fi
+    ops=$(cat /sys/kernel/sched_ext/root/ops)
+    printf 'ROUTE_ATTACHED ops=%s seq=%s\n' "$ops" "$(cat /sys/kernel/sched_ext/enable_seq)"
+    ;;
+esac
+taskset 1 /bin/busybox sh -c 'echo 1 > /sys/module/proj63_route_probe/parameters/solo'
+taskset 1 /bin/busybox sh -c 'echo 1 > /sys/module/proj63_route_probe/parameters/run'
+# Each window uses the original pthread benchmark and the same fixed input.
+for window in solo short0 short2 long0 long2; do
+    threads=8; critical=20; hogs=0
+    case "$window" in
+        solo) threads=1 ;;
+        short2) hogs=2 ;;
+        long0) critical=200 ;;
+        long2) critical=200; hogs=2 ;;
+    esac
+    echo "P4_BEGIN $window"
+    head -n 1 /proc/stat
+    /bin/owner_progress_bench --mode convoy --threads "$threads" --locks 1 \
+        --hog-threads "$hogs" --pin-cpus 0 --duration 3 --critical-us "$critical" \
+        --outside-us 4 --start-delay-ms 100 > /tmp/result
+    head -n 1 /proc/stat
+    cat /tmp/result
+    echo "P4_END $window"
+done
+active=$(cat /sys/kernel/sched_ext/state)
+if test "$arm" = coop || test "$arm" = both; then
+    test "$active" = enabled
+    test "$(cat /sys/kernel/sched_ext/root/ops)" = "$ops"
+    kill -TERM "$loader"
+    wait "$loader"
+    cat /loader.log
+else
+    test "$active" = disabled
+fi
+final=$(cat /sys/kernel/sched_ext/state)
+test "$final" = disabled
+printf 'ROUTE_DONE id=%s arm=%s active=%s final=%s\n' "$id" "$arm" "$active" "$final"
+poweroff -f
