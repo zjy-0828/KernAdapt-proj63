@@ -1,0 +1,53 @@
+--- a/kernel/locking/proj63_mutex_action.c
++++ b/kernel/locking/proj63_mutex_action.c
+@@ -32,7 +32,8 @@
+ };
+ static struct actor waiters[NR_WAITERS];
+ static struct actor rival;
+-static struct completion owner_exit;
++static struct completion owner_exit, all_waiters_blocked;
++static bool sync_start;
+ 
+ static int class_id(struct task_struct *p)
+ {
+@@ -64,8 +65,10 @@
+ 	held = ktime_get_ns();
+ 	owner_class = class_id(current);
+ 	owner_prio = READ_ONCE(current->prio);
+-	owner_cpu_start = task_sched_runtime(current);
+ 	complete(&held_signal);
++	if (sync_start)
++		BUG_ON(!wait_for_completion_timeout(&all_waiters_blocked, 10 * HZ));
++	owner_cpu_start = task_sched_runtime(current);
+ 	do {
+ 		v = work_batch(v);
+ 		/* Read accounting already updated by the normal scheduler tick. */
+@@ -147,6 +150,7 @@
+ 
+ 	init_completion(&held_signal);
+ 	init_completion(&owner_exit);
++	init_completion(&all_waiters_blocked);
+ 	WRITE_ONCE(finished, 0);
+ 	WRITE_ONCE(work_end, 0);
+ 	memset(waiters, 0, sizeof(waiters));
+@@ -194,6 +198,10 @@
+ 			if (!a->first_sleep)
+ 				a->first_sleep = sample;
+ 		}
++		if (sync_start && asleep == NR_WAITERS && !completion_done(&all_waiters_blocked)) {
++			pr_info("P63READY trial=%d owner=%d asleep=%d ns=%llu\n", trial, owner_tid, asleep, ktime_get_ns());
++			complete_all(&all_waiters_blocked);
++		}
+ 		max_sleep = max(max_sleep, asleep);
+ 		max_issued = max(max_issued, issued);
+ 		if (on_cpu) {
+@@ -239,7 +247,8 @@
+ {
+ 	int i;
+ 
+-	if (!sysfs_streq(v, "1") || xchg(&started, 1))
++	sync_start = sysfs_streq(v, "ready");
++	if ((!sync_start && !sysfs_streq(v, "1")) || xchg(&started, 1))
+ 		return -EINVAL;
+ 	if (raw_smp_processor_id() != 0 || !cpu_online(3))
+ 		return -ENODEV;

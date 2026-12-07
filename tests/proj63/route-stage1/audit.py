@@ -30,13 +30,24 @@ def one(values, reason):
     return values[0]
 
 
+def loader_text(raw):
+    text = raw.read_text(errors="strict")
+    if "STAGE4_LOADER_" in text:
+        # The isolated ready-control guest uses the same hash-checked UART
+        # transport as the typed-rwlock guest. Preserve unrelated printk.
+        from runpy import run_path
+        decoder = run_path(str(Path(__file__).resolve().parents[1] / "route-stage4" / "audit.py"))
+        return decoder["unpack_loader"](text)
+    return text
+
+
 def inspect(boot, arm, mode, identity):
     raw = boot / "serial.txt"
     meta = json.loads((boot / "boot.json").read_text())
     check(meta["exit"] == 0 and meta["serial_sha"] == digest(raw) and meta["mode"] == mode, "exit, serial or mode")
     check(meta["kernel_sha"] == identity["images"][arm], "kernel identity")
     check(meta["command"][-1].endswith("proj63.integration=" + mode), "guest setting")
-    text = raw.read_text(errors="strict")
+    text = loader_text(raw)
     lines = text.splitlines()
     require = ["STAGE1_AFTER state=enabled ops=lockcoop", "STAGE1_EXIT rc=0 state=disabled",
                "P63ROUTE_DONE trials=8", "P63ACTION_DONE trials=4", "STAGE1_POWEROFF", "reboot: Power down"]

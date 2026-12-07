@@ -6,7 +6,7 @@ import re
 import shutil
 import tempfile
 from pathlib import Path
-from audit import inspect, numeric, replay
+from audit import inspect, loader_text, numeric, replay
 
 def check_fail(name, function):
     try:
@@ -29,7 +29,7 @@ def run(matrix, work):
     else:
         raise ValueError("no valid PI trace control for mutations")
     print("unchanged control:", boot.name)
-    original = (boot / "serial.txt").read_text()
+    original = loader_text(boot / "serial.txt")
     inspect(boot,"pi","trace",config)  # A valid control is required before fault injection.
     lines = original.splitlines()
     event = next(x for x in lines if x.startswith("MUTEX_PI ns=") and " kind=2 " in x)

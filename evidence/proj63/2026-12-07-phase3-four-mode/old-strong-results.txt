@@ -1,0 +1,24 @@
+phase1 01-native-off PASS
+phase1 02-pi-off PASS
+phase1 03-native-on PASS
+phase1 04-pi-on PASS
+phase1 05-native-trace FAIL EXT waiter/owner (0 matches)
+phase1 06-pi-trace PASS
+phase1 07-pi-trace PASS
+phase1 08-native-trace PASS
+phase1 09-pi-on PASS
+phase1 10-native-on PASS
+phase1 11-pi-off PASS
+phase1 12-native-off PASS
+phase1-confirm 01-native-off PASS
+phase1-confirm 02-pi-off PASS
+phase1-confirm 03-native-on PASS
+phase1-confirm 04-pi-on PASS
+phase1-confirm 05-native-trace FAIL sleep witness
+phase1-confirm 06-pi-trace PASS
+phase1-confirm 07-pi-trace FAIL incomplete raw event: MUTEX_PI ns=3847394935 kind=15 site=4 [    5.100798] clocksource: timekeeping watchdog on CPU1: Marking clocksource 'tsc' as unstable because the skew is too large:
+phase1-confirm 08-native-trace PASS
+phase1-confirm 09-pi-on PASS
+phase1-confirm 10-native-on PASS
+phase1-confirm 11-pi-off PASS
+phase1-confirm 12-native-off PASS
