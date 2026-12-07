@@ -123,8 +123,13 @@ SEC("raw_tp/contention_begin") int lc_t_begin(struct bpf_raw_tracepoint_args *ct
  if(old&&!lock_key_equal(&old->key,&key)) {lc_t_emit(LC_RW_REJECT,0,&e,0,0,0,-1);return 0;}
  if(bpf_map_update_elem(&typed_waits,&tid,&e,BPF_NOEXIST)){__sync_fetch_and_add(&typed_failed,1);return 0;}
  u32 state=BPF_CORE_READ(owner,on_cpu)?OWNER_STATE_RUNNING:(BPF_CORE_READ(owner,on_rq)?OWNER_STATE_RUNNABLE:OWNER_STATE_SLEEPING);
+ /* The public scope, backend, live writer and typed_waits insertion have
+  * all succeeded. Record this genuine wait before making its pressure
+  * visible to a scheduler tick on the owner's CPU. */
+ lc_t_emit(LC_RW_WAIT,0,&e,0,0,0,flags);
  add_waiter(tid,&key,e.owner,true,-1,LOCK_SRC_RWSEM_WRITER,state);
- __sync_fetch_and_add(&typed_wait_count,1);lc_t_emit(LC_RW_WAIT,0,&e,0,0,0,flags);return 0;
+ __sync_fetch_and_add(&typed_wait_count,1);
+ return 0;
 }
 /* Same address may also generate an inner spin-lock end. These raw records
  * are supplemental; the public return determines the operation's result. */

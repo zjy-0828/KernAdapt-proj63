@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse,hashlib,json,subprocess,sys
 from datetime import datetime,timezone
-from audit import inspect,ck
+from audit import inspect,ck,unpack_loader
 here=Path(__file__).resolve().parent
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def dump(p,v):p.write_text(json.dumps(v,indent=2,sort_keys=True)+'\n')
@@ -25,7 +25,7 @@ else:
   if a.op=='run':
    ck(m['images'][arm]['sha']==sha(Path(m['images'][arm]['path'])) and m['initrd_sha']==sha(Path(m['initrd'])),'artifacts')
    subprocess.run([sys.executable,str(here/'boot.py'),'--qemu-tools',m['qemu_tools'],'--qemu-lab',m['qemu_lab'],'--kernel',m['images'][arm]['path'],'--initrd',m['initrd'],'--suite','functional','--mode',mode,'--id',uid,'--out',str(boot)],check=True)
-  j=json.loads((boot/'boot.json').read_text());h=sha(boot/'serial.txt');t=(boot/'serial.txt').read_text()
+  j=json.loads((boot/'boot.json').read_text());h=sha(boot/'serial.txt');t=unpack_loader((boot/'serial.txt').read_text())
   ck(h==j['serial_sha'] and h not in seen and j['exit']==0 and j['id']==uid and j['mode']==mode and j['kernel_sha']==m['images'][arm]['sha'] and j['initrd_sha']==m['initrd_sha'],'boot identity');seen.add(h)
   for mark in [f'STAGE4_ATTACH id={uid} mode={mode} suite=functional state=enabled ops=lockcoop',f'STAGE4_AFTER id={uid} state=enabled ops=lockcoop',f'STAGE4_EXIT id={uid} ok=1 rc=0 state=disabled']:ck(t.count(mark)==1,mark)
   attached='sched_ext: BPF scheduler "lockcoop" enabled';detached='sched_ext: BPF scheduler "lockcoop" disabled'

@@ -254,9 +254,10 @@ int lc_rwsem_begin(struct bpf_raw_tracepoint_args *ctx)
 	int cpu=held && held->tid==w.owner ? held->cpu : -1;
 	u32 state=BPF_CORE_READ(owner,on_cpu) ? OWNER_STATE_RUNNING :
 		(BPF_CORE_READ(owner,on_rq) ? OWNER_STATE_RUNNABLE : OWNER_STATE_SLEEPING);
+	/* Publish the verified wait witness before the generic boost charge. */
+	lc_rw_emit(LC_RW_WAIT,0,&w,0,0,0,flags);
 	add_waiter(tid,&key,w.owner,true,cpu,w.role==LC_RW_WRITER ? LOCK_SRC_RWSEM_WRITER : LOCK_SRC_PI_OWNER,state);
 	if (cpu>=0) refresh_anchor(&key,w.owner,cpu,LOCK_SRC_RWSEM_WRITER,true,true);
-	lc_rw_emit(LC_RW_WAIT,0,&w,0,0,0,flags);
 	return 0;
 }
 SEC("raw_tp/contention_end")

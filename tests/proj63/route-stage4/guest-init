@@ -41,8 +41,12 @@ kill -TERM "$pid" 2>/dev/null || :
 set +e
 wait "$pid"; rc=$?
 set -e
-$b cat /tmp/loader.out
-$b cat /tmp/loader.err
+# Preserve the complete loader output independently of kernel printk on
+# this single UART. Check its guest-computed digest before parsing it.
+$b cat /tmp/loader.out /tmp/loader.err >/tmp/stage4-loader
+echo "STAGE4_LOADER_BEGIN $($b sha256sum /tmp/stage4-loader)"
+$b gzip -c /tmp/stage4-loader | $b od -An -tx1 -v
+echo STAGE4_LOADER_END
 echo "STAGE4_EXIT id=$id ok=$ok rc=$rc state=$($b cat /sys/kernel/sched_ext/state)"
 echo STAGE4_POWEROFF
 exec $b poweroff -f

@@ -1,5 +1,5 @@
 """Audit the explicit task-context API, latent PI and native IRQ controls."""
-import json,re
+import gzip,hashlib,json,re
 from pathlib import Path
 def ck(x,s):
  if not x:raise ValueError(s)
@@ -16,8 +16,29 @@ def rows(t,tag):
   out.append(fields)
  return out
 def one(rs,what):ck(len(rs)==1,what+' '+str(len(rs)));return rs[0]
+def unpack_loader(text):
+    """Recover the loader's bytes without losing interleaved kernel messages."""
+    begin = 'STAGE4_LOADER_BEGIN'
+    end = 'STAGE4_LOADER_END'
+    if begin not in text and end not in text:
+        return text  # Historical single-stream guests printed the loader directly.
+    ck(text.count(begin) == text.count(end) == 1, 'unique loader frame')
+    frame = re.search(
+        r'^STAGE4_LOADER_BEGIN ([0-9a-f]{64})  /tmp/stage4-loader\n(.*?)'
+        r'^STAGE4_LOADER_END$', text, re.M | re.S)
+    ck(frame is not None, 'complete loader frame')
+    # printk may interrupt a hex byte. Its timestamp cannot be hex data.
+    kernel_line = r'\[\s*\d+\.\d+\] [^\n]*\n'
+    body = frame.group(2)
+    kernel_messages = ''.join(re.findall(kernel_line, body))
+    encoded = re.sub(kernel_line, '', body).replace('\n', '')
+    loader = gzip.decompress(bytes.fromhex(encoded))
+    ck(hashlib.sha256(loader).hexdigest() == frame.group(1), 'loader frame SHA256')
+    return text[:frame.start()] + kernel_messages + loader.decode() + text[frame.end():]
+
 def inspect(t,arm,mode):
  pi=arm=='on';trace=mode in ('trace','both'); ck(arm in ('off','on') and mode in ('off','on','trace','both'),'settings')
+ t=unpack_loader(t)
  for mark in ['P63T_DONE trials=6','P63T_ACTION_DONE trials=4','STAGE4_POWEROFF','reboot: Power down']:ck(t.count(mark)==1,mark)
  ck(not re.search(r'Kernel panic|BUG:|Oops:|WARNING:.*at |soft lockup|disabled \(runnable task stall\)',t),'kernel fault')
  tr=rows(t,'P63T_FIFO');ck([x['trial'] for x in tr]==list(range(6)),'six trials')
