@@ -6,9 +6,13 @@
 
 普通 mutex 的基础与链式 PI、多等待者、撤销恢复、同线程重试、Boost 和 Nest 原有路径均已验收。最终 12/12，537 次可归因加片，33 个负例。之前失败保留。[最终报告、证据与边界](evidence/proj63/2026-12-07-phase1-final/README.md)
 
-## 当前阶段 · Phase 2
+## Phase 2 · 本地功能范围已验收
 
-复用 rwsem 与线程态 rwlock 夹具验证读者、取消、槽位上限和 IRQ/BH 兼容。通过后进入四模式协同研究。
+选定 rwsem 两读者槽顺序继承、换人、写者取消和溢出保护，混锁 24/24 场景，lockdep 6/6。最终工具的三种 rwsem 内核共 9/9，显式线程锁 8/8。只对可辨识持有者承诺已验证的继承；显式 rwlock 共享匿名读者没有任务级捐赠，原生 IRQ/BH 保留自旋语义。[rwsem 与混锁](evidence/proj63/2026-12-07-phase2-rwsem/README.md) · [最终候选与原生兼容](evidence/proj63/2026-12-07-phase2-rw/README.md)
+
+## 当前阶段 · Phase 3
+
+验证四种工作配置、锁与线程的在线状态转换、重复加片抑制、LockNest 的选择与实际 CPU，量化观测成本。
 
 ## 后续阶段入口
 
