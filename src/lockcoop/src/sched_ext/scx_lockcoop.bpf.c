@@ -2410,8 +2410,7 @@ static __always_inline void observe_pressure(u32 phase, u32 owner, u32 waiter, u
 }
 
 
-SEC("kprobe/mutex_lock")
-int BPF_KPROBE(handle_mutex_lock_enter, struct mutex *lock)
+static __always_inline int observe_mutex_enter(struct mutex *lock)
 {
 	u32 tid = current_tid();
 	struct lock_key key = lock_kernel_mutex_key((u64)lock);
@@ -2423,8 +2422,19 @@ int BPF_KPROBE(handle_mutex_lock_enter, struct mutex *lock)
 	return 0;
 }
 
-SEC("kretprobe/mutex_lock")
-int BPF_KRETPROBE(handle_mutex_lock_exit)
+SEC("kprobe/mutex_lock")
+int BPF_KPROBE(handle_mutex_lock_enter, struct mutex *lock)
+{
+	return observe_mutex_enter(lock);
+}
+
+SEC("fentry/mutex_lock")
+int BPF_PROG(handle_mutex_lock_enter_btf, struct mutex *lock)
+{
+	return observe_mutex_enter(lock);
+}
+
+static __always_inline int observe_mutex_return(void)
 {
 	u32 tid = current_tid();
 	struct lock_key *key;
@@ -2452,8 +2462,19 @@ int BPF_KRETPROBE(handle_mutex_lock_exit)
 	return 0;
 }
 
-SEC("kprobe/mutex_unlock")
-int BPF_KPROBE(handle_mutex_unlock, struct mutex *lock)
+SEC("kretprobe/mutex_lock")
+int BPF_KRETPROBE(handle_mutex_lock_exit)
+{
+	return observe_mutex_return();
+}
+
+SEC("fexit/mutex_lock")
+int BPF_PROG(handle_mutex_lock_exit_btf)
+{
+	return observe_mutex_return();
+}
+
+static __always_inline int observe_mutex_unlock(struct mutex *lock)
 {
 	struct lock_key key = lock_kernel_mutex_key((u64)lock);
 	struct owner_info *owner;
@@ -2480,6 +2501,18 @@ int BPF_KPROBE(handle_mutex_unlock, struct mutex *lock)
 		bpf_map_delete_elem(&lock_owners, &key);
 	}
 	return 0;
+}
+
+SEC("kprobe/mutex_unlock")
+int BPF_KPROBE(handle_mutex_unlock, struct mutex *lock)
+{
+	return observe_mutex_unlock(lock);
+}
+
+SEC("fentry/mutex_unlock")
+int BPF_PROG(handle_mutex_unlock_btf, struct mutex *lock)
+{
+	return observe_mutex_unlock(lock);
 }
 
 SEC("kprobe/__mutex_lock_slowpath")

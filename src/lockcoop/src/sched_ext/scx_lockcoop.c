@@ -1443,7 +1443,7 @@ static int print_mutex_pi_event(void *ctx, void *data, size_t size)
 }
 
 /* Check the actual target before enabling the optional public-call probes. */
-static int mutex_interrupt_target(void)
+static int mutex_call_target(const char *name, bool returns_int)
 {
 	struct btf *btf = btf__load_vmlinux_btf();
 	const struct btf_type *fn, *proto, *ret, *arg, *obj;
@@ -1451,7 +1451,7 @@ static int mutex_interrupt_target(void)
 
 	if (libbpf_get_error(btf))
 		return 0;
-	id = btf__find_by_name_kind(btf, "mutex_lock_interruptible", BTF_KIND_FUNC);
+	id = btf__find_by_name_kind(btf, name, BTF_KIND_FUNC);
 	if (id <= 0)
 		goto out;
 	fn = btf__type_by_id(btf, id);
@@ -1460,8 +1460,10 @@ static int mutex_interrupt_target(void)
 		goto out;
 	ret = btf__type_by_id(btf, btf__resolve_type(btf, proto->type));
 	arg = btf__type_by_id(btf, btf__resolve_type(btf, btf_params(proto)[0].type));
-	if (!ret || !btf_is_int(ret) || ret->size != sizeof(int) ||
-	    !(btf_int_encoding(ret) & BTF_INT_SIGNED) || !arg || !btf_is_ptr(arg))
+	if (returns_int && (!ret || !btf_is_int(ret) || ret->size != sizeof(int) ||
+			    !(btf_int_encoding(ret) & BTF_INT_SIGNED)))
+		goto out;
+	if ((!returns_int && proto->type != 0) || !arg || !btf_is_ptr(arg))
 		goto out;
 	obj = btf__type_by_id(btf, btf__resolve_type(btf, arg->type));
 	if (obj && btf_is_struct(obj) && !strcmp(btf__name_by_offset(btf, obj->name_off), "mutex"))
@@ -1471,7 +1473,7 @@ out:
 	return target;
 }
 
-static void check_interrupt_link(struct bpf_link *link, enum bpf_attach_type expected,
+static void check_mutex_link(const char *record, struct bpf_link *link, enum bpf_attach_type expected,
 				 int target, const char *name)
 {
 	struct bpf_link_info info = {};
@@ -1480,9 +1482,9 @@ static void check_interrupt_link(struct bpf_link *link, enum bpf_attach_type exp
 	if (!link || bpf_obj_get_info_by_fd(bpf_link__fd(link), &info, &len) ||
 	    info.type != BPF_LINK_TYPE_TRACING ||
 	    info.tracing.attach_type != expected || info.tracing.target_btf_id != target)
-		SCX_BUG("Unverified mutex interruptible tracing link");
-	printf("MUTEX_INTERRUPT_LINK hook=%s tracing=1 id=%u prog=%u btf=%u\n",
-	       name, info.id, info.prog_id, info.tracing.target_btf_id);
+		SCX_BUG("Unverified mutex tracing link");
+	printf("%s hook=%s tracing=1 id=%u prog=%u btf=%u\n",
+	       record, name, info.id, info.prog_id, info.tracing.target_btf_id);
 }
 
 static void report_mutex_pi_programs(struct LOCKCOOP_SKEL *skel)
@@ -1967,7 +1969,14 @@ restart:
 	skel->rodata->mutex_pi_enabled = mutex_pi;
 	skel->rodata->mutex_pi_trace = mutex_pi_trace;
 	bpf_program__set_autoload(skel->progs.lc_mutex_begin, mutex_pi);
-	int interrupt_target = mutex_pi ? mutex_interrupt_target() : 0;
+	int interrupt_target = mutex_pi ? mutex_call_target("mutex_lock_interruptible", true) : 0;
+	bool prefer_tracing = mutex_pi && !getenv("LOCKCOOP_MUTEX_KPROBE_COMPAT");
+	int lock_target = prefer_tracing ? mutex_call_target("mutex_lock", false) : 0;
+	int unlock_target = prefer_tracing ? mutex_call_target("mutex_unlock", false) : 0;
+	bool ordinary_tracing = lock_target > 0 && unlock_target > 0;
+	bpf_program__set_autoload(skel->progs.handle_mutex_lock_enter_btf, ordinary_tracing);
+	bpf_program__set_autoload(skel->progs.handle_mutex_lock_exit_btf, ordinary_tracing);
+	bpf_program__set_autoload(skel->progs.handle_mutex_unlock_btf, ordinary_tracing);
 	if (mutex_pi && !interrupt_target)
 		fprintf(stderr, "mutex interruptible tracking unavailable: expected signed int(struct mutex *) in vmlinux BTF\n");
 	bpf_program__set_autoload(skel->progs.handle_mutex_interrupt_enter, interrupt_target > 0);
@@ -1975,9 +1984,9 @@ restart:
 	bpf_program__set_autoload(skel->progs.lc_mutex_end, mutex_pi_trace);
 	bpf_program__set_autoload(skel->progs.lc_mutex_priority, mutex_pi);
 	if (mutex_pi) {
-		bpf_program__set_autoload(skel->progs.handle_mutex_lock_enter, true);
-		bpf_program__set_autoload(skel->progs.handle_mutex_lock_exit, true);
-		bpf_program__set_autoload(skel->progs.handle_mutex_unlock, true);
+		bpf_program__set_autoload(skel->progs.handle_mutex_lock_enter, !ordinary_tracing);
+		bpf_program__set_autoload(skel->progs.handle_mutex_lock_exit, !ordinary_tracing);
+		bpf_program__set_autoload(skel->progs.handle_mutex_unlock, !ordinary_tracing);
 		bpf_program__set_autoload(skel->progs.handle_mutex_contended, false);
 	}
 	if (!mutex_pi_trace) {
@@ -2068,9 +2077,14 @@ restart:
 		SCX_BUG("Failed to populate evidence scope allow map");
 	link = SCX_OPS_ATTACH(skel, LOCKCOOP_OPS, LOCKCOOP_SKEL);
     if (!link) SCX_BUG("Failed to attach BPF program");
+	if (ordinary_tracing) {
+		check_mutex_link("MUTEX_ORDINARY_LINK", skel->links.handle_mutex_lock_enter_btf, BPF_TRACE_FENTRY, lock_target, "lock_enter");
+		check_mutex_link("MUTEX_ORDINARY_LINK", skel->links.handle_mutex_lock_exit_btf, BPF_TRACE_FEXIT, lock_target, "lock_exit");
+		check_mutex_link("MUTEX_ORDINARY_LINK", skel->links.handle_mutex_unlock_btf, BPF_TRACE_FENTRY, unlock_target, "unlock_enter");
+	}
 	if (interrupt_target) {
-		check_interrupt_link(skel->links.handle_mutex_interrupt_enter, BPF_TRACE_FENTRY, interrupt_target, "fentry");
-		check_interrupt_link(skel->links.handle_mutex_interrupt_exit, BPF_TRACE_FEXIT, interrupt_target, "fexit");
+		check_mutex_link("MUTEX_INTERRUPT_LINK", skel->links.handle_mutex_interrupt_enter, BPF_TRACE_FENTRY, interrupt_target, "fentry");
+		check_mutex_link("MUTEX_INTERRUPT_LINK", skel->links.handle_mutex_interrupt_exit, BPF_TRACE_FEXIT, interrupt_target, "fexit");
 		fflush(stdout);
 	}
 	/* A test harness may observe readiness without opening sysfs while

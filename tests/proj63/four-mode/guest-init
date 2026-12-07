@@ -1,0 +1,69 @@
+#!/bin/busybox sh
+set -eu
+b=/bin/busybox
+export PATH=/bin:/sbin
+$b --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t debugfs debugfs /sys/kernel/debug
+mount -t tracefs tracefs /sys/kernel/tracing
+mount -t bpf bpf /sys/fs/bpf
+mount -t cgroup2 cgroup2 /sys/fs/cgroup
+ulimit -l unlimited
+echo -1 > /proc/sys/kernel/sched_rt_runtime_us
+arm=
+profile=
+id=
+for opt in $(cat /proc/cmdline); do
+    case "$opt" in
+       route.arm=*) arm=${opt#*=} ;;
+       route.profile=*) profile=${opt#*=} ;;
+       route.id=*) id=${opt#*=} ;;
+    esac
+done
+case "$arm" in plain|coop|pi|both) ;; *) exit 1 ;; esac
+case "$profile" in kernel|futex|legacy|mutex|none) ;; *) exit 1 ;; esac
+test -n "$id"
+initial=$(cat /sys/kernel/sched_ext/state)
+printf 'ROUTE_BOOT id=%s arm=%s profile=%s state=%s cpus=%s clock=%s\n' "$id" "$arm" "$profile" "$initial" "$(cat /sys/devices/system/cpu/online)" "$(cat /sys/devices/system/clocksource/clocksource0/current_clocksource)"
+test "$initial" = disabled
+case "$arm" in
+  coop|both)
+    /bin/scx_lockcoop --mutex-pi --sync-path-profile "$profile" --boost-profile short --stats-only > /loader.log 2>&1 &
+    loader=$!
+    for i in $(seq 1 200); do
+      test "$(cat /sys/kernel/sched_ext/state)" != enabled || break
+      kill -0 "$loader" 2>/dev/null || break
+      sleep 0.05
+    done
+    if test "$(cat /sys/kernel/sched_ext/state)" != enabled; then
+      echo "ROUTE_ATTACH_FAILED id=$id"
+      cat /loader.log
+      poweroff -f
+      exit 1
+    fi
+    ops=$(cat /sys/kernel/sched_ext/root/ops)
+    printf 'ROUTE_ATTACHED ops=%s seq=%s\n' "$ops" "$(cat /sys/kernel/sched_ext/enable_seq)"
+    ;;
+esac
+taskset 1 /bin/busybox sh -c 'echo 1 > /sys/module/proj63_route_probe/parameters/solo'
+taskset 1 /bin/busybox sh -c 'echo 1 > /sys/module/proj63_route_probe/parameters/run'
+# The guest is otherwise idle. Use the original KernAdapt pthread convoy,
+# common code/arguments on every arm, with a finite measurement interval.
+echo ROUTE_CONVOY_BEGIN
+/bin/owner_progress_bench --mode convoy --threads 8 --locks 1 --hog-threads 1 --pin-cpus 0 --duration 2 --critical-us 20 --outside-us 4 --start-delay-ms 100
+echo ROUTE_CONVOY_END
+active=$(cat /sys/kernel/sched_ext/state)
+if test "$arm" = coop || test "$arm" = both; then
+    test "$active" = enabled
+    test "$(cat /sys/kernel/sched_ext/root/ops)" = "$ops"
+    kill -TERM "$loader"
+    wait "$loader"
+    cat /loader.log
+else
+    test "$active" = disabled
+fi
+final=$(cat /sys/kernel/sched_ext/state)
+test "$final" = disabled
+printf 'ROUTE_DONE id=%s arm=%s active=%s final=%s\n' "$id" "$arm" "$active" "$final"
+poweroff -f
