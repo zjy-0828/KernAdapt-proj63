@@ -1,0 +1,15 @@
+--- a/src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi.bpf.h
++++ b/src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi.bpf.h
+@@ -230,6 +230,12 @@
+ 		refresh_anchor(&public_key, w.owner, cpu, LOCK_SRC_MUTEX_OWNER, true, true);
+ 	stat_inc(STAT_MUTEX_OWNER_HIT);
+ 	stat_inc(STAT_OWNER_HIT);
++	/* Calibration guest only: widen the interval before the ordinary WAIT log. */
++	if (mutex_pi_trace) {
++#pragma clang loop unroll(disable)
++		for (int sample = 0; sample < 1024; sample++)
++			bpf_ktime_get_ns();
++	}
+ 	lc_record(LC_PI_WAIT, LC_PI_EVENT, &w, 0, 0, 0, flags);
+ 	return 0;
+ }

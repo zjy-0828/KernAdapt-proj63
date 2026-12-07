@@ -1,0 +1,52 @@
+--- a/src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c
++++ b/src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c
+@@ -2195,6 +2195,8 @@
+ 	scx_bpf_kick_cpu(owner_cpu, SCX_KICK_PREEMPT);
+ }
+ 
++static __always_inline void observe_pressure(u32 phase, u32 owner, u32 waiter, u64 lock, u64 stamp, u64 decision, int count);
++
+ static __always_inline void add_waiter(u32 tid, struct lock_key *key,
+ 					       u32 owner_tid, bool owner_valid,
+ 					       s32 anchor_cpu, u32 source,
+@@ -2235,6 +2237,8 @@
+ 	if (sync_state)
+ 		sync_state->action_capabilities |= action_caps;
+ 	if (boost_enabled && owner_valid) {
++		if (key->kind == LOCK_KEY_KERNEL_MUTEX)
++			observe_pressure(14, owner_tid, tid, key->addr, now, 0, 0);
+ 		info = bpf_map_lookup_elem(&contended_tasks, &owner_tid);
+ 		if (info) {
+ 			if (!info->owner_confidence || !info->active_key.kind) {
+@@ -2397,6 +2401,13 @@
+ #include <scx/lockcoop_thread_rwlock.bpf.h>
+ #include <scx/lockcoop_mutex_pi.bpf.h>
+ 
++static __always_inline void observe_pressure(u32 phase, u32 owner, u32 waiter, u64 lock, u64 stamp, u64 decision, int count)
++{
++	struct lc_pi_wait w = { .owner = owner, .waiter = waiter, .lock = lock };
++	lc_record(phase, LC_PI_TICK, &w, 0, stamp, decision, count);
++}
++
++
+ SEC("kprobe/mutex_lock")
+ int BPF_KPROBE(handle_mutex_lock_enter, struct mutex *lock)
+ {
+@@ -4157,6 +4168,8 @@
+ 		if (info->waiter_count)
+ 			return;
+ 	}
++	u64 pressure_stamp = info->last_contention_ns;
++	u32 pressure_count = info->waiter_count;
+ 	if (!info->waiter_count ||
+ 	    now - info->last_contention_ns > decay_timeout_ns) {
+ 		if (info->boosted && info->last_boost_kind == BOOST_KIND_INF)
+@@ -4206,6 +4219,8 @@
+ 		return;
+ 	u64 before = p->scx.slice;
+ 	apply_owner_boost_budget(p, grant, cap);
++	if (info->active_key.kind == LOCK_KEY_KERNEL_MUTEX)
++		observe_pressure(15, tid, 0, info->active_key.addr, pressure_stamp, now, pressure_count);
+ 	lc_slice(p, &info->active_key, LC_PI_TICK, before, p->scx.slice);
+ 	account_successful_boost(info, kind, now);
+ 	stat_inc(STAT_BOOST_TICK_APPLIED);
