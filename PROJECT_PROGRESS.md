@@ -10,9 +10,13 @@
 
 选定 rwsem 两读者槽顺序继承、换人、写者取消和溢出保护，混锁 24/24 场景，lockdep 6/6。最终工具的三种 rwsem 内核共 9/9，显式线程锁 8/8。只对可辨识持有者承诺已验证的继承；显式 rwlock 共享匿名读者没有任务级捐赠，原生 IRQ/BH 保留自旋语义。[rwsem 与混锁](evidence/proj63/2026-12-07-phase2-rwsem/README.md) · [最终候选与原生兼容](evidence/proj63/2026-12-07-phase2-rw/README.md)
 
-## 当前阶段 · Phase 3
+## Phase 3 · 本地四模式研究已验收
 
-验证四种工作配置、锁与线程的在线状态转换、重复加片抑制、LockNest 的选择与实际 CPU，量化观测成本。
+四配置 16 次冷启动、128 次内核反转。观察到真实捐赠、调度类切换与恢复，捐赠窗无重复加片；普通等待仍能获得有来源的短加片。私有 futex 的 Nest 命中/回退 32/32，并以 sched_switch 验证实际 CPU；绑核内核 mutex 捐赠场景验证 RT 接管边界。启动配置不是动态切换编译宏。[四模式](evidence/proj63/2026-12-07-phase3-four-mode/README.md) · [同锁放置](evidence/proj63/2026-12-07-nest-placement/README.md) · [PI 与放置边界](evidence/proj63/2026-12-07-kernel-nest-boundary/README.md)
+
+## 当前阶段 · Phase 4
+
+在相同候选上运行应用及内核四臂基准、参数搜索与留出验证，并量化无竞争观测开销。
 
 ## 后续阶段入口
 
