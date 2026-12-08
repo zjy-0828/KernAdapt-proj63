@@ -1,0 +1,65 @@
+#!/bin/busybox sh
+b=/bin/busybox
+export PATH=/bin:/usr/bin
+$b --install -s /bin
+die() { echo "HTTP_FAIL $1"; tail -12 /tmp/nginx.log 2>/dev/null; tail -5 /tmp/scxlog 2>/dev/null; poweroff -f; exit 1; }
+mount -t proc proc /proc || die proc
+mount -t sysfs sysfs /sys || die sys
+mount -t debugfs debugfs /sys/kernel/debug || die debug
+mount -t tracefs tracefs /sys/kernel/tracing || die trace
+mount -t bpf bpf /sys/fs/bpf || die bpffs
+mount -t cgroup2 cgroup2 /sys/fs/cgroup || die cgroup
+ulimit -l unlimited
+for opt in $(cat /proc/cmdline); do case "$opt" in http.arm=*) arm=${opt#*=};; http.id=*) id=${opt#*=};; esac; done
+state=/sys/kernel/sched_ext/state
+test "$(cat "$state")" = disabled || die initial
+echo "HTTP_START id=$id arm=$arm cpus=$(cat /sys/devices/system/cpu/online)"
+sha256sum /nginx /client /http.conf
+ip link set lo up || die loopback
+# A fresh network namespace on this kernel requires an explicit local address.
+ip addr show dev lo | grep -q '127.0.0.1/' || ip addr add 127.0.0.1/8 dev lo || die address
+opts=
+case "$arm" in
+ A|B) ;;
+ C) tool=/bin/scx_lockcoop ;;
+ D) tool=/bin/scx_lockcoop; opts=--mutex-pi ;;
+ E) tool=/bin/scx_candidate; opts=--mutex-pi; export LOCKCOOP_MUTEX_SLOW_ONLY=1 ;;
+ *) die arm ;;
+esac
+if test -n "$tool"; then
+ sha256sum "$tool"
+ "$tool" --sync-path-profile futex --boost-profile short --stats-only $opts >/tmp/scxlog 2>&1 &
+ sched=$!
+ for j in $(seq 1 300); do test "$(cat "$state")" = enabled && break; sleep .03; done
+ test "$(cat "$state")" = enabled && test "$(cat /sys/kernel/sched_ext/root/ops)" = lockcoop || die attach
+fi
+mkdir -p /var/log/nginx /var/lib/nginx /tmp/nginx
+taskset c /http-libs/ld-linux-x86-64.so.2 --library-path /http-libs /nginx -p /tmp/nginx/ -c /http.conf -g 'daemon off;' >>/tmp/nginx.log 2>&1 &
+master=$!
+for j in $(seq 1 100); do /client --check && break; sleep .02; done
+/client --check || die ready
+grep -F 'using the "epoll" event method' /tmp/nginx.log || die event_method
+psnap() {
+ echo "HTTP_CPU $1 $(head -1 /proc/stat)"
+ for entry in /proc/[0-9]*/stat; do
+  awk -v id="$master" -v phase="$1" '{tid=$1; sub(/^.*\) /,""); if ($2==id) print "HTTP_WORKER",phase,tid,$12,$13}' "$entry" 2>/dev/null
+ done
+}
+echo "HTTP_STATE before $(cat "$state")"
+psnap before
+taskset 3 /client || die requests
+psnap after
+echo "HTTP_STATE after $(cat "$state")"
+kill -QUIT "$master" && wait "$master" || die nginx_exit
+if test -n "$sched"; then
+ test "$(cat "$state")" = enabled || die detach
+ kill -TERM "$sched" && wait "$sched" || die scx_exit
+ cat /tmp/scxlog
+fi
+sha256sum /tmp/http-latencies
+echo HTTP_DATA
+gzip -c /tmp/http-latencies | od -v -An -tx1
+echo HTTP_DATA_END
+echo "HTTP_DONE id=$id arm=$arm state=$(cat "$state")"
+mode=$($b stty -F /dev/console -g) && $b stty -F /dev/console "$mode" || die drain
+poweroff -f
