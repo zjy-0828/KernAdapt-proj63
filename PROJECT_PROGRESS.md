@@ -36,6 +36,8 @@
 | PI 与放置 | 统一候选通过三类锁和跨锁夹具；可选 idle-prev 的跨核样本 8/8 留在原 CPU，短临界区吞吐与尾延迟出现退化。继续默认关闭。[放置与多锁实验](evidence/proj63/2026-12-08-nest-idle-prev/README.md) |
 | 原生 rwlock_t | 独占线程态语义、共享匿名读者、原生 IRQ/BH 三项分别列证据；不宣称原生全上下文 PI。[语义与设计依据](docs/proj63/候选协同机制与支持边界.md) |
 
+正式应用候选 E 只启用普通 mutex 慢路观测。KVM 五组共 25 靴，23 靴满足完整原始证据判据，D/E 的三个共同有效区组单列。原始组合、实验期附加策略和未运行的消融都保留原状态。[五组数据、失败样本与一键复验](evidence/proj63/2026-12-08-candidate-sql/README.md) · [快路成本独立复验](evidence/proj63/2026-12-08-fastpath-independent/README.md) · [Dockerfile 干净构建范围](evidence/proj63/2026-12-08-clean-container/README.md) · [RISC-V 内核夹具](evidence/proj63/2026-12-08-riscv64-writer-gate/README.md)
+
 ## 后续阶段入口
 
 | 阶段 | 启动条件 | 验收目标 |

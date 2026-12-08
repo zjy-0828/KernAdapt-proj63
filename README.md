@@ -40,7 +40,7 @@ proj63 的项目目标包括 mutex、rwsem、rwlock 的优先级继承和内核�
 
 ### 12 月 8 日协同优化候选
 
-正式五组对照的优化组合只启用普通 mutex 慢路径观测。PI-aware 紧急入队尚无可归因的实际收益，优先保留上次空闲 CPU 的 LockNest 策略在短临界区退化，两者仅保留在实验分支。默认配置保留此前行为。锁竞争微基准、数据库和定向 CPU 放置分别验收；在一类工作量上的收益不自动外推至其他应用。[支持范围与技术依据](docs/proj63/候选协同机制与支持边界.md) · [迁移、吞吐与多锁回归](evidence/proj63/2026-12-08-nest-idle-prev/README.md) · [进度看板](PROJECT_PROGRESS.md)
+正式五组对照的优化组合只启用普通 mutex 慢路径观测。用 `make replay-proj63-candidate-sql` 可重算[五组应用结果](evidence/proj63/2026-12-08-candidate-sql/README.md)。PI-aware 紧急入队尚无可归因的实际收益，优先保留上次空闲 CPU 的 LockNest 策略在短临界区退化，两者仅保留在实验分支。默认配置保留此前行为。锁竞争微基准、数据库和定向 CPU 放置分别验收；在一类工作量上的收益不自动外推至其他应用。[支持范围与技术依据](docs/proj63/候选协同机制与支持边界.md) · [迁移、吞吐与多锁回归](evidence/proj63/2026-12-08-nest-idle-prev/README.md) · [进度看板](PROJECT_PROGRESS.md)
 
 ### 后续开发与复现
 

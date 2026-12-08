@@ -23,6 +23,13 @@ for src in "$out"/raw/*/plan.json; do
     cmp "$out/$study/boots.csv" "$e/derived/$study/boots.csv"
     cmp "$out/$study/incomplete.json" "$e/derived/$study/incomplete.json"
     cmp "$out/$study/failures.json" "$e/derived/$study/failures.json"
+    for reference in "$e/derived/$study"/*-paired.csv; do
+        [[ -e "$reference" ]] || continue
+        mapfile -t arms < <(python3 -c 'import sys,csv; rows=list(csv.DictReader(open(sys.argv[1]))); print(rows[0]["left"]); print(*dict.fromkeys(r["right"] for r in rows),sep="\n")' "$reference")
+        result="$out/$study/$(basename "$reference")"
+        python3 "$here/compare.py" "$out/raw/$study" "$out/$study" "$result" "${arms[@]}"
+        cmp "$result" "$reference"
+    done
     echo "$study: verified recorded outcomes; rejected boots $(cat "$out/$study/failures.json")"
 done
 echo "Recomputed evidence retained at $out"

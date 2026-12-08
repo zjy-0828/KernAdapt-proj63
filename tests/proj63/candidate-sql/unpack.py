@@ -17,14 +17,15 @@ def digest(path):
 def main(e, out):
     out.mkdir(exist_ok=False)
     # Only regular CSV, JSON, serial or log files from this evidence collection.
-    with tarfile.open(e/"runs.tar.gz","r:gz") as archive:
-        for m in archive:
-            dest=(out/m.name).resolve()
-            if not dest.is_relative_to(out.resolve()) or not m.isfile():
-                raise ValueError(m.name)
-            dest.parent.mkdir(exist_ok=True,parents=True)
-            with archive.extractfile(m) as source, dest.open("xb") as target:
-                shutil.copyfileobj(source,target)
+    for archive_path in (e/"runs.tar.gz",e/"console-fix.tar.gz"):
+        with tarfile.open(archive_path,"r:gz") as archive:
+            for m in archive:
+                dest=(out/m.name).resolve()
+                if not dest.is_relative_to(out.resolve()) or not m.isfile():
+                    raise ValueError(m.name)
+                dest.parent.mkdir(exist_ok=True,parents=True)
+                with archive.extractfile(m) as source, dest.open("xb") as target:
+                    shutil.copyfileobj(source,target)
     base=e.parent/"2026-12-07-phase4-sql/root.cpio.gz"
     for folder in (p for p in out.iterdir() if (p/"plan.json").is_file()):
         plan=json.loads((folder/"plan.json").read_text())

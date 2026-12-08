@@ -1,0 +1,10 @@
+[
+  {
+    "boot": "03-03-candidate-slow",
+    "reason": "^final aggregate counters:\\n([\\s\\S]*?)^P63DB_SCX_END$: 0 matches"
+  },
+  {
+    "boot": "05-05-both",
+    "reason": "boot/serial identity"
+  }
+]
