@@ -1,0 +1,43 @@
+#!/bin/busybox sh
+b=/bin/busybox
+$b mount -t proc proc /proc
+$b mount -t sysfs sysfs /sys
+$b mount -t debugfs debugfs /sys/kernel/debug
+$b mount -t tracefs tracefs /sys/kernel/tracing
+$b mount -t bpf bpf /sys/fs/bpf
+$b mount -t cgroup2 none /sys/fs/cgroup
+ulimit -l unlimited
+echo -1 > /proc/sys/kernel/sched_rt_runtime_us
+case "$($b cat /proc/cmdline)" in
+ *proj63.integration=trace*) opt=--mutex-pi-trace;;
+ *proj63.integration=on*) opt=--mutex-pi;;
+ *) opt=;;
+esac
+test -z "$opt" || export LOCKCOOP_MUTEX_SLOW_ONLY=1
+/bin/scx_lockcoop --sync-path-profile futex --boost-profile short --stats-only $opt > /tmp/sched 2>/tmp/sched-errors &
+pid=$!
+for i in $($b seq 1 300); do
+ test "$($b cat /sys/kernel/sched_ext/state)" != enabled || break
+ kill -0 "$pid" 2>/dev/null || break
+ $b sleep 0.03
+done
+echo "STAGE1_ATTACH pid=$pid opt=$opt state=$($b cat /sys/kernel/sched_ext/state) ops=$($b cat /sys/kernel/sched_ext/root/ops)"
+if test "$($b cat /sys/kernel/sched_ext/state)" = enabled; then
+ $b taskset -p 1 $$ || exit 1
+ echo 1 > /sys/module/proj63_route_probe/parameters/run
+ if test -w /sys/module/proj63_mutex_action/parameters/run; then
+  echo ready > /sys/module/proj63_mutex_action/parameters/run || exit 1
+ fi
+ if test -w /sys/module/proj63_mutex_interruptible/parameters/run; then
+  echo 1 > /sys/module/proj63_mutex_interruptible/parameters/run || exit 1
+ fi
+ echo "STAGE1_AFTER state=$($b cat /sys/kernel/sched_ext/state) ops=$($b cat /sys/kernel/sched_ext/root/ops)"
+fi
+kill -TERM "$pid" 2>/dev/null
+wait "$pid"; echo "STAGE1_EXIT rc=$? state=$($b cat /sys/kernel/sched_ext/state)"
+$b cat /tmp/sched /tmp/sched-errors > /tmp/stage4-loader
+echo "STAGE4_LOADER_BEGIN $($b sha256sum /tmp/stage4-loader)"
+$b gzip -c /tmp/stage4-loader | $b od -An -tx1 -v
+echo STAGE4_LOADER_END
+echo STAGE1_POWEROFF
+exec $b poweroff -f

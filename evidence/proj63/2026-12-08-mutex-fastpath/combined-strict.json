@@ -1,0 +1,232 @@
+[
+  {
+    "boot": "all-native",
+    "arm": "native",
+    "mode": "trace",
+    "trials": 8,
+    "ordinary_trials": 4,
+    "waiters": 24,
+    "registrations": 0,
+    "restorations": 0,
+    "records": 787,
+    "fifo_edges": 8,
+    "donated_fifo": 0,
+    "positive_actions": 262,
+    "wrong_backend": 0,
+    "wrong_flags": 59,
+    "stale_owner": 0,
+    "skipped_matching": 0,
+    "skipped_class": 0,
+    "original_cases": 7,
+    "retry_cases": 1,
+    "address_A": "0xffffffff81c36740",
+    "address_B": "0xffffffff81c36720",
+    "joined": [
+      {
+        "case": "cancel",
+        "waiter": 288,
+        "owner": 287,
+        "lock": "0xffffffff82021c00",
+        "observed": true,
+        "begin_ns": 5811915480,
+        "return_ns": 5816013120
+      },
+      {
+        "case": "cancel",
+        "waiter": 289,
+        "owner": 287,
+        "lock": "0xffffffff82021c00",
+        "observed": true,
+        "begin_ns": 5813833190,
+        "return_ns": 5814947670
+      },
+      {
+        "case": "chain_release",
+        "waiter": 293,
+        "owner": 292,
+        "lock": "0xffffffff81c36720",
+        "observed": true,
+        "begin_ns": 5850589480,
+        "return_ns": 5852021300
+      },
+      {
+        "case": "chain_release",
+        "waiter": 294,
+        "owner": 293,
+        "lock": "0xffffffff81c36740",
+        "observed": true,
+        "begin_ns": 5851698850,
+        "return_ns": 5852870830
+      },
+      {
+        "case": "chain_cancel",
+        "waiter": 296,
+        "owner": 295,
+        "lock": "0xffffffff81c36720",
+        "observed": true,
+        "begin_ns": 5869949670,
+        "return_ns": 5872949160
+      },
+      {
+        "case": "chain_cancel",
+        "waiter": 297,
+        "owner": 296,
+        "lock": "0xffffffff81c36740",
+        "observed": true,
+        "begin_ns": 5871051740,
+        "return_ns": 5871707560
+      },
+      {
+        "case": "chain_retry",
+        "waiter": 299,
+        "owner": 298,
+        "lock": "0xffffffff81c36720",
+        "observed": true,
+        "begin_ns": 5895902340,
+        "return_ns": 5899599460
+      },
+      {
+        "case": "chain_retry",
+        "waiter": 300,
+        "owner": 299,
+        "lock": "0xffffffff81c36740",
+        "observed": true,
+        "begin_ns": 5896947690,
+        "return_ns": 5897194230
+      },
+      {
+        "case": "chain_retry",
+        "attempt": 2,
+        "waiter": 300,
+        "owner": 299,
+        "lock": "0xffffffff81c36740",
+        "begin_ns": 5898558320,
+        "return_ns": 5899851770,
+        "returned_owner": 300
+      }
+    ],
+    "source_verified": 262,
+    "urgent_denied": 0,
+    "links": [
+      "MUTEX_ORDINARY_TARGET symbol=__mutex_lock_slowpath slow_only=1",
+      "MUTEX_ORDINARY_LINK hook=lock_enter tracing=1 id=6 prog=13 btf=21181",
+      "MUTEX_ORDINARY_LINK hook=lock_exit tracing=1 id=7 prog=14 btf=21181",
+      "MUTEX_ORDINARY_LINK hook=unlock_enter tracing=1 id=8 prog=15 btf=21502"
+    ]
+  },
+  {
+    "boot": "all-pi",
+    "arm": "pi",
+    "mode": "trace",
+    "trials": 8,
+    "ordinary_trials": 4,
+    "waiters": 24,
+    "registrations": 26,
+    "restorations": 18,
+    "records": 785,
+    "fifo_edges": 8,
+    "donated_fifo": 8,
+    "positive_actions": 254,
+    "wrong_backend": 0,
+    "wrong_flags": 0,
+    "stale_owner": 6,
+    "skipped_matching": 0,
+    "skipped_class": 0,
+    "original_cases": 7,
+    "retry_cases": 1,
+    "address_A": "0xffffffff820202e0",
+    "address_B": "0xffffffff820202c0",
+    "joined": [
+      {
+        "case": "cancel",
+        "waiter": 292,
+        "owner": 291,
+        "lock": "0xffffffff82021100",
+        "observed": true,
+        "begin_ns": 6548578381,
+        "return_ns": 6553824601
+      },
+      {
+        "case": "cancel",
+        "waiter": 293,
+        "owner": 291,
+        "lock": "0xffffffff82021100",
+        "observed": true,
+        "begin_ns": 6550075501,
+        "return_ns": 6552856031
+      },
+      {
+        "case": "chain_release",
+        "waiter": 297,
+        "owner": 296,
+        "lock": "0xffffffff820202c0",
+        "observed": true,
+        "begin_ns": 6608739221,
+        "return_ns": 6611662441
+      },
+      {
+        "case": "chain_release",
+        "waiter": 298,
+        "owner": 297,
+        "lock": "0xffffffff820202e0",
+        "observed": true,
+        "begin_ns": 6609929911,
+        "return_ns": 6612698061
+      },
+      {
+        "case": "chain_cancel",
+        "waiter": 300,
+        "owner": 299,
+        "lock": "0xffffffff820202c0",
+        "observed": true,
+        "begin_ns": 6634959471,
+        "return_ns": 6636925931
+      },
+      {
+        "case": "chain_cancel",
+        "waiter": 301,
+        "owner": 300,
+        "lock": "0xffffffff820202e0",
+        "observed": true,
+        "begin_ns": 6636034201,
+        "return_ns": 6636718771
+      },
+      {
+        "case": "chain_retry",
+        "waiter": 303,
+        "owner": 302,
+        "lock": "0xffffffff820202c0",
+        "observed": true,
+        "begin_ns": 6660324331,
+        "return_ns": 6664763361
+      },
+      {
+        "case": "chain_retry",
+        "waiter": 304,
+        "owner": 303,
+        "lock": "0xffffffff820202e0",
+        "observed": true,
+        "begin_ns": 6661952741,
+        "return_ns": 6662998011
+      },
+      {
+        "case": "chain_retry",
+        "attempt": 2,
+        "waiter": 304,
+        "owner": 303,
+        "lock": "0xffffffff820202e0",
+        "begin_ns": 6664003731,
+        "return_ns": 6665058551,
+        "returned_owner": 304
+      }
+    ],
+    "source_verified": 254,
+    "urgent_denied": 0,
+    "links": [
+      "MUTEX_ORDINARY_TARGET symbol=proj63_mutex_lock_slowpath slow_only=1",
+      "MUTEX_ORDINARY_LINK hook=lock_enter tracing=1 id=6 prog=13 btf=8171",
+      "MUTEX_ORDINARY_LINK hook=lock_exit tracing=1 id=7 prog=14 btf=8171",
+      "MUTEX_ORDINARY_LINK hook=unlock_enter tracing=1 id=8 prog=15 btf=8026"
+    ]
+  }
+]
