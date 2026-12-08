@@ -63,9 +63,17 @@ if test -n "$sched"; then
  cat /tmp/scxlog
 fi
 sha256sum /tmp/http-latencies
+# Transfer the sample block without interleaved console notices.
+level=$(cut -f1 /proc/sys/kernel/printk)
+dmesg -n 1 || die console_priority
 echo HTTP_DATA
 gzip -c /tmp/http-latencies | od -v -An -tx1
 echo HTTP_DATA_END
+mode=$($b stty -F /dev/console -g) && $b stty -F /dev/console "$mode" || die payload_drain
+dmesg -n "$level" || die restore_priority
+echo HTTP_DMESG_BEGIN
+dmesg
+echo HTTP_DMESG_END
 echo "HTTP_DONE id=$id arm=$arm state=$(cat "$state")"
 mode=$($b stty -F /dev/console -g) && $b stty -F /dev/console "$mode" || die drain
 poweroff -f
