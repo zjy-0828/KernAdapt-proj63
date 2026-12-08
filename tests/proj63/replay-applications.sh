@@ -18,6 +18,11 @@ for batch in pilot readiness service-pilot service-clean filter-diag filter-pilo
     python3 "$root/tests/proj63/http-epoll/replay.py" "$out/http/$batch" > "$out/http/check-$batch.json"
     cmp "$out/http/$batch.replayed.json" "$out/http/check-$batch.json"
 done
+mkdir "$out/clean"
+tar -xf "$e/clean-reproduction.tar.gz" -C "$out/clean"
+python3 "$root/tests/proj63/http-epoll/replay.py" "$out/clean/verification-boots" > "$out/clean/checked.json"
+cmp "$out/clean/live-verify.json" "$out/clean/checked.json"
+printf '独立干净副本两次启动已复算。\n'
 printf '源码恢复 44 次和 HTTP 12 次启动记录已逐项复算，含原判据拒绝的批次。\n'
 
 # Rebuild the final filter-pilot initramfs byte-for-byte from the local package.
