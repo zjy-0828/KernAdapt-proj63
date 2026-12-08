@@ -16,11 +16,12 @@ for src in "$out"/raw/*/plan.json; do
         cmp "$e/control.csv" "$out/control.csv"
         continue
     fi
-    want=$(python3 -c 'import json,sys; print(int(bool(json.load(open(sys.argv[1])))))' "$e/derived/$study/failures.json")
+    want=$(python3 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); print(1 if json.loads((p/"failures.json").read_text()) else 2 if json.loads((p/"incomplete.json").read_text()) else 0)' "$e/derived/$study")
     rc=0
     python3 "$here/study.py" replay "$out/raw/$study" "$out/$study" || rc=$?
     [[ $rc == "$want" ]]
     cmp "$out/$study/boots.csv" "$e/derived/$study/boots.csv"
+    cmp "$out/$study/incomplete.json" "$e/derived/$study/incomplete.json"
     cmp "$out/$study/failures.json" "$e/derived/$study/failures.json"
     echo "$study: verified recorded outcomes; rejected boots $(cat "$out/$study/failures.json")"
 done

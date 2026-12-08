@@ -73,11 +73,20 @@ def replay(source, out):
                 for j,arm in enumerate(group,1)}
     directories = {entry.name for entry in source.iterdir() if entry.is_dir()}
     audit.need(not directories-expected, "unexpected boot directories")
+    stop_file=source/"stopped.json"
+    stopped=json.loads(stop_file.read_text()) if stop_file.exists() else None
+    complete_before_stop=set(stopped["complete_at_stop"]) if stopped else set()
+    audit.need(complete_before_stop <= expected, "cancellation refers to unscheduled boot")
+    incomplete=[]
     rows, failures, serials = [], [], set()
     for block, group in enumerate(plan["rows"],1):
         for pos, arm in enumerate(group,1):
             tag = f"{block:02}-{pos:02}-{arm}"
             folder = source/tag
+            if stopped and tag not in complete_before_stop and not (folder/"boot.json").exists():
+                status = "interrupted, partial UART retained" if (folder/"serial.txt").exists() else "not started"
+                incomplete.append({"boot":tag, "status":status})
+                continue
             try:
                 meta = json.loads((folder/"boot.json").read_text())
                 audit.need(meta["arm"]==arm and meta["tag"]==tag and meta["id"]==f"{source.name}-{tag}"
@@ -117,6 +126,7 @@ def replay(source, out):
                 failures.append({"boot":tag, "reason":str(exc)})
     out.mkdir(exist_ok=False)
     (out/"failures.json").write_text(json.dumps(failures,indent=2)+"\n")
+    (out/"incomplete.json").write_text(json.dumps(incomplete,indent=2)+"\n")
     if rows:
         audit.table(out/"boots.csv",rows)
         for arm in plan["rows"][0]:
@@ -125,6 +135,9 @@ def replay(source, out):
                 print(arm,len(sample),*(round(statistics.median(r[m] for r in sample),2) for m in ("tps","p99_ms","p999_bin_ms")))
     if failures:
         raise SystemExit(f"{len(failures)} invalid boots, see failures.json")
+    if incomplete:
+        print(f"{len(incomplete)} incomplete or unstarted boots, see incomplete.json")
+        raise SystemExit(2)
 
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
