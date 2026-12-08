@@ -49,7 +49,7 @@ def run(a):
     audit.need(len(arms) == len(set(arms)) and a.rounds > 0, "distinct arms and positive block count")
     native, pi = (a.kernels / k / "arch/x86/boot/bzImage" for k in ("build-native","build-mutex-only"))
     images = {arm: native if arm in ("plain","coop") else a.candidate_kernel if arm in OPTIONS else pi for arm in arms}
-    plan = dict(schema=2, rows=design(arms,a.rounds), cpus=a.cpus, base=BASE_SHA, cpio=guest.sha(initrd),
+    plan = dict(schema=2, accel=a.accel, rows=design(arms,a.rounds), cpus=a.cpus, base=BASE_SHA, cpio=guest.sha(initrd),
                 candidate=guest.sha(a.elf), init=guest.sha(DB/"guest-init"),
                 kernels={k:guest.sha(v) for k,v in images.items()})
     audit.need(all(plan["kernels"][arm]==audit.EXPECTED_KERNELS["native" if arm in ("plain","coop") else "pi"]
@@ -59,7 +59,7 @@ def run(a):
         for pos, arm in enumerate(row,1):
             tag = f"{block:02}-{pos:02}-{arm}"
             try:
-                guest.trial(out,tag,arm,initrd,a.kernels,a.lab,a.cpus,kernel_override=images[arm])
+                guest.trial(out,tag,arm,initrd,a.kernels,a.lab,a.cpus,kernel_override=images[arm],accel=a.accel)
             except RuntimeError as exc:
                 print("Retained failed boot", exc, flush=True)
 
@@ -82,6 +82,8 @@ def replay(source, out):
                 meta = json.loads((folder/"boot.json").read_text())
                 audit.need(meta["arm"]==arm and meta["tag"]==tag and meta["id"]==f"{source.name}-{tag}"
                            and meta["hostcpus"]==plan["cpus"], "planned arm and guest identity")
+                argv=meta["argv"]
+                audit.need(argv[argv.index("-accel")+1] == plan.get("accel","tcg"), "actual accelerator")
                 r, _, bins = audit.boot(folder,block,pos,image_identity=(plan["kernels"][arm],plan["cpio"]),
                                          candidate_opts=OPTIONS.get(arm))
                 audit.need(r["serial_sha256"] not in serials, "repeated serial")
@@ -131,6 +133,7 @@ if __name__ == "__main__":
     for name in ("out","base","elf","generator","kernels","candidate-kernel","lab"):
         runner.add_argument("--"+name,type=Path,required=True)
     runner.add_argument("--cpus",required=True)
+    runner.add_argument("--accel",choices=("tcg","kvm"),default="tcg")
     runner.add_argument("--rounds",type=int,required=True)
     runner.add_argument("--arms",nargs="+",choices=("plain","coop","pi","both",*OPTIONS),required=True)
     checker=subs.add_parser("replay")
