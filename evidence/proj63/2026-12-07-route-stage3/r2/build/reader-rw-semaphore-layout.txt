@@ -1,0 +1,9 @@
+struct rw_semaphore {
+	struct rwbase_rt           rwbase;               /*     0    40 */
+	struct proj63_rwsem_progress * read_progress;    /*    40     8 */
+	struct proj63_rwsem_reader * reader_pi;          /*    48     8 */
+
+	/* size: 56, cachelines: 1, members: 3 */
+	/* last cacheline: 56 bytes */
+};
+
