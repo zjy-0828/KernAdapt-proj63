@@ -1986,6 +1986,24 @@ restart:
 	bool prefer_tracing = mutex_pi && !getenv("LOCKCOOP_MUTEX_KPROBE_COMPAT");
 	int lock_target = prefer_tracing ? mutex_call_target("mutex_lock", false) : 0;
 	int unlock_target = prefer_tracing ? mutex_call_target("mutex_unlock", false) : 0;
+	/* Opt-in E. Both targets accept exactly void(struct mutex *), and are
+	 * reached only after the public ordinary call fails its fast acquire. */
+	bool mutex_slow_only = getenv("LOCKCOOP_MUTEX_SLOW_ONLY") != NULL;
+	const char *lock_site = "mutex_lock";
+	if (mutex_slow_only) {
+		if (!prefer_tracing || !unlock_target)
+			SCX_BUG("Slow-only mutex mode requires PI-aware tracing");
+		lock_site = "proj63_mutex_lock_slowpath";
+		lock_target = mutex_call_target(lock_site, false);
+		if (!lock_target) {
+			lock_site = "__mutex_lock_slowpath";
+			lock_target = mutex_call_target(lock_site, false);
+		}
+		if (!lock_target ||
+		    bpf_program__set_attach_target(skel->progs.handle_mutex_lock_enter_btf, 0, lock_site) ||
+		    bpf_program__set_attach_target(skel->progs.handle_mutex_lock_exit_btf, 0, lock_site))
+			SCX_BUG("No typed public ordinary-mutex slowpath for this kernel");
+	}
 	bool ordinary_tracing = lock_target > 0 && unlock_target > 0;
 	bpf_program__set_autoload(skel->progs.handle_mutex_lock_enter_btf, ordinary_tracing);
 	bpf_program__set_autoload(skel->progs.handle_mutex_lock_exit_btf, ordinary_tracing);
@@ -2091,6 +2109,7 @@ restart:
 	link = SCX_OPS_ATTACH(skel, LOCKCOOP_OPS, LOCKCOOP_SKEL);
     if (!link) SCX_BUG("Failed to attach BPF program");
 	if (ordinary_tracing) {
+		printf("MUTEX_ORDINARY_TARGET symbol=%s slow_only=%u\n", lock_site, mutex_slow_only);
 		check_mutex_link("MUTEX_ORDINARY_LINK", skel->links.handle_mutex_lock_enter_btf, BPF_TRACE_FENTRY, lock_target, "lock_enter");
 		check_mutex_link("MUTEX_ORDINARY_LINK", skel->links.handle_mutex_lock_exit_btf, BPF_TRACE_FEXIT, lock_target, "lock_exit");
 		check_mutex_link("MUTEX_ORDINARY_LINK", skel->links.handle_mutex_unlock_btf, BPF_TRACE_FENTRY, unlock_target, "unlock_enter");

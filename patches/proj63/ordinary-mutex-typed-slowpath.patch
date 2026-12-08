@@ -1,0 +1,34 @@
+--- a/kernel/locking/rtmutex_api.c
++++ b/kernel/locking/rtmutex_api.c
+@@ -630,10 +630,31 @@
+ EXPORT_SYMBOL_GPL(_mutex_trylock_nest_lock);
+ #else /* CONFIG_DEBUG_LOCK_ALLOC */
+ 
++#ifdef CONFIG_PROJ63_MUTEX_PI
++/* Typed attachment point for a failed fast acquire on public mutex_lock(). */
++static noinline void __sched proj63_mutex_lock_slowpath(struct mutex *lock)
++{
++	hung_task_set_blocker(lock, BLOCKER_TYPE_MUTEX);
++	rt_mutex_slowlock(&lock->rtmutex, NULL, TASK_UNINTERRUPTIBLE);
++	hung_task_clear_blocker();
++}
++
++void __sched mutex_lock(struct mutex *lock)
++{
++	mutex_check_live(lock);
++	might_sleep();
++	mutex_acquire_nest(&lock->dep_map, 0, 0, NULL, _RET_IP_);
++	lockdep_assert(!current->pi_blocked_on);
++	if (unlikely(!rt_mutex_try_acquire(&lock->rtmutex)))
++		proj63_mutex_lock_slowpath(lock);
++	lock_acquired(&lock->dep_map, _RET_IP_);
++}
++#else
+ void __sched mutex_lock(struct mutex *lock)
+ {
+ 	__mutex_lock_common(lock, TASK_UNINTERRUPTIBLE, 0, NULL, _RET_IP_);
+ }
++#endif
+ EXPORT_SYMBOL(mutex_lock);
+ 
+ int __sched mutex_lock_interruptible(struct mutex *lock)

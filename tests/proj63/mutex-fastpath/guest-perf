@@ -1,0 +1,44 @@
+#!/bin/busybox sh
+set -eu
+b=/bin/busybox
+export PATH=/bin
+$b --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t debugfs debugfs /sys/kernel/debug
+mount -t tracefs tracefs /sys/kernel/tracing
+mount -t bpf bpf /sys/fs/bpf
+mount -t cgroup2 cgroup2 /sys/fs/cgroup
+ulimit -l unlimited
+echo -1 > /proc/sys/kernel/sched_rt_runtime_us
+case "$(cat /proc/cmdline)" in
+ *proj63.integration=on*) arm=D ;;
+ *proj63.integration=trace*) arm=E; export LOCKCOOP_MUTEX_SLOW_ONLY=1 ;;
+ *proj63.integration=off*) arm=off ;;
+esac
+# The boot.py mode identifies the experimental arm. All measurements disable trace export.
+opt=--mutex-pi
+test "$arm" != off || opt=
+/bin/scx_lockcoop --sync-path-profile futex --boost-profile short --stats-only $opt >/loader 2>&1 &
+pid=$!
+for i in $(seq 1 300); do
+ test "$(cat /sys/kernel/sched_ext/state)" != enabled || break
+ kill -0 "$pid" 2>/dev/null || break
+ sleep 0.03
+done
+state=$(cat /sys/kernel/sched_ext/state)
+ops=$(cat /sys/kernel/sched_ext/root/ops)
+echo "FAST_BEGIN arm=$arm state=$state ops=$ops"
+test "$state" = enabled && test "$ops" = lockcoop
+taskset -p 1 $$
+for n in 1 2 3 4 5; do
+ echo 10000 > /sys/module/proj63_fastbench/parameters/run
+done
+echo 1 > /sys/module/proj63_route_probe/parameters/run
+test "$(cat /sys/kernel/sched_ext/state)" = enabled
+test "$(cat /sys/kernel/sched_ext/root/ops)" = lockcoop
+kill -TERM "$pid"
+wait "$pid"
+cat /loader
+echo "FAST_DONE arm=$arm final=$(cat /sys/kernel/sched_ext/state)"
+poweroff -f
