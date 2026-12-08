@@ -17,7 +17,7 @@ def one(rows, reason):
     return rows[0]
 
 
-def inspect(text):
+def inspect(text, *, idle_prev=False):
     require(text.count("ROUTE_DONE id=module arm=coop active=enabled final=disabled")==1 and "reboot: Power down" in text, "clean shutdown")
     trace = text.split("# entries-in-buffer/entries-written: ")
     require(len(trace)==2, "one trace")
@@ -46,7 +46,12 @@ def inspect(text):
         switches=[s for s in lines[select+1:stop] if f'next_comm=P63nest next_pid={tid} next_prio=120' in s]
         require(switches,"first actual run")
         cpu=int(re.search(r'\[(\d+)\]',switches[0])[1])
-        require(anchor==1 and (reason==1 and selected in (2,3) and cpu in (2,3) if int(fallback) else reason==0 and selected==cpu==1), "anchor/mask/actual")
+        if int(fallback):
+            valid = reason == 1 and selected in (2, 3) and cpu in (2, 3)
+        else:
+            valid = (reason == 0 and selected == cpu == 1 or
+                     idle_prev and reason == 5 and selected == cpu == 2)
+        require(anchor == 1 and valid, "anchor/mask/actual")
         outcomes.append([i,tid,addr,scope,reason,anchor,selected,cpu])
     require(len(scopes)==1 and '0' not in scopes,"address space")
     return outcomes
