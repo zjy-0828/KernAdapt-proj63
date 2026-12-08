@@ -33,7 +33,17 @@ if test -n "$tool"; then
 fi
 echo "RESTORE_WORK state=$(cat "$state")"
 cat /proc/stat | head -1
+if test -x /bin/prog-stats; then
+ echo 1 >/proc/sys/kernel/bpf_stats_enabled || die bpf_stats_enable
+ echo RESTORE_COUNTERS_BEGIN
+ /bin/prog-stats || die counters_before
+fi
 /bin/restore || die extraction
+if test -x /bin/prog-stats; then
+ echo RESTORE_COUNTERS_END
+ /bin/prog-stats || die counters_after
+ echo 0 >/proc/sys/kernel/bpf_stats_enabled || die bpf_stats_disable
+fi
 cat /proc/stat | head -1
 for dir in /tmp/restore-*; do test "$(find "$dir" -type f | wc -l)" -eq 705 || die filecount; done
 echo "RESTORE_FILES jobs=33 per_job=705 state=$(cat "$state")"

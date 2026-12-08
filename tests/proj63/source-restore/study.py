@@ -50,6 +50,8 @@ def main(a):
     require(sha(base)==BASE,"shared base")
     files={"/init":HERE/"init","/bin/restore":inputs/"restore","/bin/scx_candidate":a.elf.resolve(),
            "/source.tar":inputs/"source.tar","/files.sha256":inputs/"files.sha256"}
+    if a.diagnose:
+        files["/bin/prog-stats"]=inputs/"prog-stats"
     spec=out/"cpio.list"; spec.write_text("".join(f"file {k} {v} 0755 0 0\n" for k,v in files.items()))
     image=out/"input.cpio"
     with image.open("xb") as target,base.open("rb") as f:
@@ -58,7 +60,7 @@ def main(a):
         subprocess.run([str(db/"build-native/usr/gen_init_cpio"),"-t","0",str(spec)],stdout=target,check=True)
     groups=["DE"] if a.pilot else ["ACEDB","CBDAE","BEACD","EDCBA","DABEC","BDECA","EADBC","DCAEB"]
     plan=dict(groups=groups,cpus=a.cpus,cpio=sha(image),kernels={k:KERNELS[v] for k,v in keys.items()},
-              guest={k:sha(v) for k,v in files.items() if k!="/init"})
+              guest={k:sha(v) for k,v in files.items() if k not in ("/init","/bin/prog-stats")})
     plan["guest"]["/bin/scx_lockcoop"]="a1dd7eef3c3ccd5ad53e22ca0a1892391dafca5cb961f6d98343f8b5fbf4c9af"
     (out/"plan.json").write_text(json.dumps(plan,indent=2)+"\n")
     rows=[];errors=[]
@@ -85,5 +87,6 @@ def main(a):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for opt in ("inputs","kernel","elf","db","lab","out"):p.add_argument("--"+opt,type=Path,required=True)
+    p.add_argument("--diagnose",action="store_true")
     p.add_argument("--cpus",default="0,2,4,6");p.add_argument("--pilot",action="store_true")
     main(p.parse_args())
