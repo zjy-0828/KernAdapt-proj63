@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+src=$(realpath "$1")
+out=$(realpath -m "$2")
+[[ ! -e "$out" ]] || { echo "Output already exists" >&2; exit 1; }
+here=$(cd "$(dirname "$0")" && pwd)
+(cd "$src" && sha256sum -c "$here/../riscv64-writer-gate/source.sha256")
+mkdir -p "$out"
+cross=${CROSS_COMPILE:-loongarch64-linux-}
+export KBUILD_BUILD_USER=proj63 KBUILD_BUILD_HOST=guestlab KBUILD_BUILD_TIMESTAMP="2025-12-01 00:00:00 UTC" KBUILD_BUILD_VERSION=1
+args=(-C "$src" O="$out" ARCH=loongarch CROSS_COMPILE="$cross")
+cat > "$out/fragment" <<'CFG'
+CONFIG_64BIT=y
+CONFIG_SMP=y
+CONFIG_NR_CPUS=4
+CONFIG_PRINTK=y
+CONFIG_EXPERT=y
+CONFIG_BINFMT_ELF=y
+CONFIG_BLK_DEV_INITRD=y
+CONFIG_TTY=y
+CONFIG_SERIAL_8250=y
+CONFIG_SERIAL_8250_CONSOLE=y
+CONFIG_SERIAL_OF_PLATFORM=y
+CONFIG_ACPI=y
+CONFIG_ACPI_SPCR_TABLE=y
+CONFIG_ACPI_REDUCED_HARDWARE_ONLY=y
+CONFIG_ACPI_CONTAINER=y
+CONFIG_ACPI_HOTPLUG_CPU=y
+CONFIG_EFI=y
+CONFIG_EFI_STUB=y
+CONFIG_OF=y
+CONFIG_DEBUG_KERNEL=y
+CONFIG_DEBUG_SPINLOCK=y
+CONFIG_PROVE_LOCKING=y
+CONFIG_DEBUG_ATOMIC_SLEEP=y
+CONFIG_DEBUG_RWSEMS=y
+CONFIG_DETECT_HUNG_TASK=y
+CONFIG_DETECT_HUNG_TASK_BLOCKER=y
+CONFIG_PREEMPT=y
+CONFIG_PROJ63_MUTEX_PI=y
+CONFIG_PROJ63_RWSEM_PI=y
+CONFIG_PROJ63_RWLOCK_PI=y
+CONFIG_PROJ63_READER_GROUP_PI=y
+CFG
+KCONFIG_ALLCONFIG="$out/fragment" make "${args[@]}" allnoconfig
+for key in SMP PROVE_LOCKING PROJ63_MUTEX_PI PROJ63_RWSEM_PI PROJ63_RWLOCK_PI PROJ63_READER_GROUP_PI; do grep -qx "CONFIG_$key=y" "$out/.config"; done
+make "${args[@]}" -j8 vmlinux.elf vmlinux.efi
