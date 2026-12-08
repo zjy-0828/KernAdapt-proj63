@@ -1,0 +1,47 @@
+#!/bin/busybox sh
+b=/bin/busybox
+export PATH=/bin:/usr/bin
+$b --install -s /bin
+die() { echo "RESTORE_FAIL $1"; poweroff -f; exit 1; }
+mount -t proc proc /proc || die proc
+mount -t sysfs sysfs /sys || die sys
+mount -t debugfs debugfs /sys/kernel/debug || die debug
+mount -t tracefs tracefs /sys/kernel/tracing || die trace
+mount -t bpf bpf /sys/fs/bpf || die bpf
+mount -t cgroup2 cgroup2 /sys/fs/cgroup || die cgroup
+ulimit -l unlimited
+for opt in $(cat /proc/cmdline); do case "$opt" in restore.arm=*) arm=${opt#*=};; restore.id=*) id=${opt#*=};; esac; done
+state=/sys/kernel/sched_ext/state
+test "$(cat "$state")" = disabled || die initial
+test "$(wc -l </files.sha256)" -eq 705 || die manifest
+echo "RESTORE_START id=$id arm=$arm cpu=$(cat /sys/devices/system/cpu/online) clock=$(cat /sys/devices/system/clocksource/clocksource0/current_clocksource)"
+sha256sum /source.tar /files.sha256 /bin/restore
+opts=
+case "$arm" in
+ A|B) ;;
+ C) tool=/bin/scx_lockcoop ;;
+ D) tool=/bin/scx_lockcoop; opts=--mutex-pi ;;
+ E) tool=/bin/scx_candidate; opts=--mutex-pi; export LOCKCOOP_MUTEX_SLOW_ONLY=1 ;;
+ *) die arm ;;
+esac
+if test -n "$tool"; then
+ sha256sum "$tool"
+ "$tool" --sync-path-profile futex --boost-profile short --stats-only $opts >/tmp/schedlog 2>&1 &
+ pid=$!
+ for j in $(seq 1 300); do test "$(cat "$state")" = enabled && break; sleep .03; done
+ test "$(cat "$state")" = enabled && test "$(cat /sys/kernel/sched_ext/root/ops)" = lockcoop || die attach
+fi
+echo "RESTORE_WORK state=$(cat "$state")"
+cat /proc/stat | head -1
+/bin/restore || die extraction
+cat /proc/stat | head -1
+for dir in /tmp/restore-*; do test "$(find "$dir" -type f | wc -l)" -eq 705 || die filecount; done
+echo "RESTORE_FILES jobs=33 per_job=705 state=$(cat "$state")"
+if test -n "$pid"; then
+ test "$(cat "$state")" = enabled || die detach
+ kill -TERM "$pid" && wait "$pid" || die scheduler_exit
+ cat /tmp/schedlog
+fi
+echo "RESTORE_DONE id=$id arm=$arm state=$(cat "$state")"
+tty_mode=$($b stty -F /dev/console -g) && $b stty -F /dev/console "$tty_mode" || die console
+poweroff -f
