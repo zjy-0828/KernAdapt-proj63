@@ -55,3 +55,7 @@ replay-proj63-thread-rwlock:
 
 show-proj63-thread-rwlock:
 	./tests/proj63/route-stage4/demo.sh show
+
+.PHONY: replay-proj63-candidate-sql
+replay-proj63-candidate-sql:
+	./tests/proj63/candidate-sql/replay.sh

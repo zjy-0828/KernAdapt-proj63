@@ -1,0 +1,40 @@
+/home/zhoujingyi/proj63-vm-stage1/cache/linux-6.18.tar.xz: OK
+patching file include/linux/mutex.h
+patching file include/linux/mutex_types.h
+patching file include/linux/rwsem.h
+patching file include/linux/sched.h
+patching file include/linux/ww_mutex.h
+patching file init/Kconfig
+patching file kernel/Kconfig.locks
+patching file kernel/locking/Makefile
+patching file kernel/locking/mutex-debug.c
+patching file kernel/locking/mutex.c
+patching file kernel/locking/mutex.h
+patching file kernel/locking/proj63_mutex_action.c
+patching file kernel/locking/proj63_route_probe.c
+patching file kernel/locking/rtmutex.c
+patching file kernel/locking/rtmutex_api.c
+patching file kernel/locking/rtmutex_common.h
+patching file kernel/locking/rwbase_rt.c
+patching file kernel/locking/rwsem.c
+patching file kernel/sys.c
+include/linux/mutex.h: OK
+include/linux/mutex_types.h: OK
+include/linux/rwsem.h: OK
+include/linux/sched.h: OK
+include/linux/ww_mutex.h: OK
+init/Kconfig: OK
+kernel/Kconfig.locks: OK
+kernel/locking/Makefile: OK
+kernel/locking/mutex-debug.c: OK
+kernel/locking/mutex.c: OK
+kernel/locking/mutex.h: OK
+kernel/locking/proj63_mutex_action.c: OK
+kernel/locking/proj63_route_probe.c: OK
+kernel/locking/rtmutex.c: OK
+kernel/locking/rtmutex_api.c: OK
+kernel/locking/rtmutex_common.h: OK
+kernel/locking/rwbase_rt.c: OK
+kernel/locking/rwsem.c: OK
+kernel/sys.c: OK
+1917266b4df8f9064032ee2b76a8d37f6a4259b1f9a81263389dc0164714a686  /home/zhoujingyi/proj63-vm-stage1/candidate-sql-1208.MVJD33/rebuild/build/arch/x86/boot/bzImage
