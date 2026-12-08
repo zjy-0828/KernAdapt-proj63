@@ -366,6 +366,7 @@ const char help_fmt[] =
 "  --pi-gate-urgent  Recheck ordinary mutex owner and donation before urgent enqueue (requires --mutex-pi)\n"
 "  -B <slices>   Owner boost grant in default slices (default: 1)\n"
 "  -M <slices>   Owner boost budget cap in default slices (default: 2)\n"
+"  --nest-prefer-idle-prev   Keep a waking waiter on its idle previous CPU before crossing to an anchor\n"
 "  -A            Enable adaptive LockNest admission/expiry\n"
 "  -Q <count>    Adaptive anchor queue soft limit when -q is unset (default: unlimited)\n"
 "  -R <count>    Pressure rejects before anchor cooldown (default: 4)\n"
@@ -1629,6 +1630,7 @@ int main(int argc, char **argv) {
 		{ "boost-max-continuous-us", required_argument, NULL, OPT_BOOST_MAX_CONTINUOUS_US },
 		{ "allow-inf", no_argument, NULL, OPT_ALLOW_INF },
 		{ "stats-only", no_argument, NULL, OPT_STATS_ONLY },
+		{ "nest-prefer-idle-prev", no_argument, NULL, 'L' },
 		{ "anchor-maturity-profile", required_argument, NULL, OPT_ANCHOR_MATURITY_PROFILE },
 		{ "anchor-maturity-threshold", required_argument, NULL, OPT_ANCHOR_MATURITY_THRESHOLD },
 		{ "anchor-maturity-strong-threshold", required_argument, NULL, OPT_ANCHOR_MATURITY_STRONG_THRESHOLD },
@@ -1679,6 +1681,9 @@ restart:
 		case 'D':
 			skel->rodata->diagnostic_mode = true;
 			skel->rodata->stats_enabled = true;
+			break;
+		case 'L':
+			skel->rodata->nest_prefer_idle_prev = true;
 			break;
 		case 'A':
 			skel->rodata->adaptive_nest = true;

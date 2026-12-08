@@ -367,6 +367,7 @@ enum diag_fallback_reason {
 	DIAG_FALLBACK_MATURITY = 2,
 	DIAG_FALLBACK_COOLDOWN = 3,
 	DIAG_FALLBACK_PRESSURE = 4,
+	DIAG_FALLBACK_IDLE_PREV = 5,
 };
 
 struct diag_cpu_runtime {
@@ -595,6 +596,7 @@ const volatile u64 decay_timeout_ns = 200 * 1000 * 1000;
 const volatile u64 nest_expiry_ns = 2 * 1000 * 1000 * 1000;
 const volatile u32 weak_anchor_queue_limit = ~0U;
 const volatile bool adaptive_nest;
+const volatile bool nest_prefer_idle_prev;
 const volatile u32 adaptive_anchor_queue_limit = ~0U;
 const volatile u32 adaptive_anchor_reject_threshold = 4;
 const volatile u32 adaptive_anchor_promote_threshold;
@@ -3764,9 +3766,9 @@ static __always_inline void resolve_requeue_destination(
 }
 
 static __always_inline s32 dispatch_prev_cpu_if_idle(struct task_struct *p,
-						     s32 prev_cpu)
+						     s32 prev_cpu, bool enabled)
 {
-	if (!adaptive_nest || prev_cpu < 0)
+	if (!enabled || prev_cpu < 0)
 		return -1;
 	if (!bpf_cpumask_test_cpu(prev_cpu, p->cpus_ptr))
 		return -1;
@@ -3965,7 +3967,7 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 	diag_observe_anchor_candidate(p, copy.anchor_cpu);
 	if (!maturity_admitted(nest, now)) {
 		stat_inc(STAT_LOCALITY_FALLBACK);
-		cpu = dispatch_prev_cpu_if_idle(p, prev_cpu);
+		cpu = dispatch_prev_cpu_if_idle(p, prev_cpu, adaptive_nest);
 		if (cpu >= 0) {
 			diag_record_fallback(p, copy.anchor_cpu, cpu,
 					     DIAG_FALLBACK_MATURITY);
@@ -3975,6 +3977,14 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 		diag_record_fallback(p, copy.anchor_cpu, cpu,
 				     DIAG_FALLBACK_MATURITY);
 		return cpu;
+	}
+	if (nest_prefer_idle_prev && prev_cpu != copy.anchor_cpu) {
+		cpu = dispatch_prev_cpu_if_idle(p, prev_cpu, true);
+		if (cpu >= 0) {
+			stat_inc(STAT_LOCALITY_FALLBACK);
+			diag_record_fallback(p, copy.anchor_cpu, cpu, DIAG_FALLBACK_IDLE_PREV);
+			return cpu;
+		}
 	}
 	if (!adaptive_nest) {
 		if (weak_anchor_queue_limit == ~0U ||
@@ -4000,7 +4010,7 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 	if (anchor_in_cooldown(nest, now)) {
 		stat_inc(STAT_LOCALITY_FALLBACK);
 		stat_inc(STAT_ANCHOR_COOLDOWN_REJECT);
-		cpu = dispatch_prev_cpu_if_idle(p, prev_cpu);
+		cpu = dispatch_prev_cpu_if_idle(p, prev_cpu, adaptive_nest);
 		if (cpu >= 0) {
 			diag_record_fallback(p, copy.anchor_cpu, cpu,
 					     DIAG_FALLBACK_COOLDOWN);
@@ -4024,7 +4034,7 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 	stat_inc(STAT_LOCALITY_FALLBACK);
 	stat_inc(STAT_ANCHOR_PRESSURE_REJECT);
 	mark_anchor_pressure(nest, now);
-	cpu = dispatch_prev_cpu_if_idle(p, prev_cpu);
+	cpu = dispatch_prev_cpu_if_idle(p, prev_cpu, adaptive_nest);
 	if (cpu >= 0) {
 		diag_record_fallback(p, copy.anchor_cpu, cpu,
 				     DIAG_FALLBACK_PRESSURE);
