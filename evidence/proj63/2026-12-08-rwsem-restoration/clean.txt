@@ -1,0 +1,34 @@
+./tests/proj63/route-stage3/demo.sh verify
+replayed 9 functional
+replayed 18 latency
+./tests/proj63/route-stage3/demo.sh live
+0 /tmp/kernadapt-rwsem-aFk2sTil/boot
+{
+  "arm": "on",
+  "FIFO": {
+    "trial": 0,
+    "public_sem": "0xffffffff81c366e0",
+    "backend": "0xffffffff81c366e8",
+    "owner": 265,
+    "waiter": 266,
+    "read_request": 0,
+    "start": 7656041895,
+    "public_return": 7667259615,
+    "donated": 7658085395,
+    "restored": 7664305575
+  },
+  "selected_reader": [
+    {
+      "case": "forward",
+      "phase": "waiting",
+      "owner": 320,
+      "waiter": 322,
+      "slot": 0,
+      "guard": "0xffffffff82021ec0",
+      "ts": 8142660985
+    }
+  ],
+  "actual_writer_slices": 249,
+  "no_new_slices_after_all_cancel_ns": 32092310
+}
+/tmp/kernadapt-rwsem-aFk2sTil/boot/serial.txt

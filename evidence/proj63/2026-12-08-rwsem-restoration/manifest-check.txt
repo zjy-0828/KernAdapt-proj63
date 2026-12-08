@@ -1,0 +1,52 @@
+PASS evidence/proj63/2026-12-06-arm64-writer-gate/SHA256SUMS
+PASS evidence/proj63/2026-12-06-auto-reader-compat/SHA256SUMS
+PASS evidence/proj63/2026-12-06-auto-reader-perf-recheck/SHA256SUMS
+PASS evidence/proj63/2026-12-06-auto-reader-perf/SHA256SUMS
+PASS evidence/proj63/2026-12-06-auto-reader-pi/SHA256SUMS
+PASS evidence/proj63/2026-12-06-auto-reader-recheck/SHA256SUMS
+PASS evidence/proj63/2026-12-06-compat-fair-perf-recheck/SHA256SUMS
+FAIL evidence/proj63/2026-12-06-compat-fair-perf-recheck/arm64/off/SHA256SUMS
+sha256sum: arch/arm64/boot/Image: No such file or directory
+arch/arm64/boot/Image: FAILED open or read
+sha256sum: initramfs.cpio: No such file or directory
+FAIL evidence/proj63/2026-12-06-compat-fair-perf-recheck/arm64/on/SHA256SUMS
+sha256sum: arch/arm64/boot/Image: No such file or directory
+arch/arm64/boot/Image: FAILED open or read
+sha256sum: initramfs.cpio: No such file or directory
+PASS evidence/proj63/2026-12-06-compat-fair/SHA256SUMS
+PASS evidence/proj63/2026-12-06-mixed-pi-recheck/SHA256SUMS
+PASS evidence/proj63/2026-12-06-mixed-pi/SHA256SUMS
+PASS evidence/proj63/2026-12-06-mutex-chain/SHA256SUMS
+PASS evidence/proj63/2026-12-06-perf/SHA256SUMS
+PASS evidence/proj63/2026-12-06-reader-fast/SHA256SUMS
+PASS evidence/proj63/2026-12-06-reader-group-pi/SHA256SUMS
+PASS evidence/proj63/2026-12-06-reader-group-recheck/SHA256SUMS
+PASS evidence/proj63/2026-12-06-route-review/observer/SHA256SUMS
+PASS evidence/proj63/2026-12-06-rw-baseline/SHA256SUMS
+PASS evidence/proj63/2026-12-06-rwlock-diagnosis/SHA256SUMS
+PASS evidence/proj63/2026-12-06-rwlock-opt-recheck/SHA256SUMS
+PASS evidence/proj63/2026-12-06-rwlock-opt/SHA256SUMS
+PASS evidence/proj63/2026-12-06-rwlock-recheck/SHA256SUMS
+PASS evidence/proj63/2026-12-06-rwlock-sched-diag/SHA256SUMS
+PASS evidence/proj63/2026-12-06-rwsem-pi/SHA256SUMS
+PASS evidence/proj63/2026-12-06-rwsem-recheck/SHA256SUMS
+PASS evidence/proj63/2026-12-06-thread-rwlock-pi/SHA256SUMS
+PASS evidence/proj63/2026-12-07-kernel-nest-boundary/SHA256SUMS
+PASS evidence/proj63/2026-12-07-mutex-action-fixture/SHA256SUMS
+PASS evidence/proj63/2026-12-07-mutex-interruptible/SHA256SUMS
+PASS evidence/proj63/2026-12-07-mutex-retry/SHA256SUMS
+PASS evidence/proj63/2026-12-07-nest-placement/SHA256SUMS
+PASS evidence/proj63/2026-12-07-phase2-rw/SHA256SUMS
+PASS evidence/proj63/2026-12-07-phase2-rwsem/SHA256SUMS
+PASS evidence/proj63/2026-12-07-phase3-four-mode/SHA256SUMS
+PASS evidence/proj63/2026-12-07-phase4-kernel/SHA256SUMS
+PASS evidence/proj63/2026-12-07-phase4-observation-cost/SHA256SUMS
+PASS evidence/proj63/2026-12-07-phase4-search/SHA256SUMS
+PASS evidence/proj63/2026-12-07-phase4-sql/SHA256SUMS
+PASS evidence/proj63/2026-12-07-pressure-final/SHA256SUMS
+PASS evidence/proj63/2026-12-07-route-db/SHA256SUMS
+PASS evidence/proj63/2026-12-07-route-rwlock/SHA256SUMS
+PASS evidence/proj63/2026-12-07-route-stage1/SHA256SUMS
+PASS evidence/proj63/2026-12-07-route-stage3/SHA256SUMS
+PASS evidence/proj63/2026-12-07-route-stage4/SHA256SUMS
+PASS evidence/proj63/2026-12-07-tick-source/SHA256SUMS
