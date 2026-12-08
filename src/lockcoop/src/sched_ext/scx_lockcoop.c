@@ -363,6 +363,7 @@ const char help_fmt[] =
 "  -e <ms>       Set lock-nest expiry timeout in milliseconds (default: 2000ms)\n"
 "  -q <count>    Limit queued anchor waiters per CPU (default: direct handoff)\n"
 "  -O <offset>   Override the validated pthread owner-word offset; -1 disables (default: auto)\n"
+"  --pi-gate-urgent  Recheck ordinary mutex owner and donation before urgent enqueue (requires --mutex-pi)\n"
 "  -B <slices>   Owner boost grant in default slices (default: 1)\n"
 "  -M <slices>   Owner boost budget cap in default slices (default: 2)\n"
 "  -A            Enable adaptive LockNest admission/expiry\n"
@@ -1219,6 +1220,7 @@ enum {
 	OPT_NO_USER_PROBES,
 	OPT_SYNC_PATH_PROFILE,
 	OPT_SENSOR_ONLY,
+	OPT_PI_GATE_URGENT,
 	OPT_SWITCH_PARTIAL,
 	OPT_MUTEX_PI,
 	OPT_MUTEX_PI_TRACE,
@@ -1643,6 +1645,7 @@ int main(int argc, char **argv) {
 			{ "no-user-probes", no_argument, NULL, OPT_NO_USER_PROBES },
 			{ "sync-path-profile", required_argument, NULL,
 			  OPT_SYNC_PATH_PROFILE },
+		{ "pi-gate-urgent", no_argument, NULL, OPT_PI_GATE_URGENT },
 		{ "sensor-only", no_argument, NULL, OPT_SENSOR_ONLY },
 		{ "switch-partial", no_argument, NULL, OPT_SWITCH_PARTIAL },
 		{ "mutex-pi", no_argument, NULL, OPT_MUTEX_PI },
@@ -1873,6 +1876,9 @@ restart:
 				return 1;
 			}
 			break;
+		case OPT_PI_GATE_URGENT:
+			skel->rodata->pi_gate_urgent = true;
+			break;
 		case OPT_SENSOR_ONLY:
 			sensor_only = true;
 			break;
@@ -1966,6 +1972,8 @@ restart:
 		bpf_map__set_max_entries(skel->maps.rwsem_pi_pressure,1);
 	}
 	if (!rwsem_pi_trace) bpf_map__set_max_entries(skel->maps.rwsem_pi_events,sysconf(_SC_PAGESIZE));
+	if (skel->rodata->pi_gate_urgent && !mutex_pi)
+		SCX_BUG("--pi-gate-urgent requires --mutex-pi");
 	skel->rodata->mutex_pi_enabled = mutex_pi;
 	skel->rodata->mutex_pi_trace = mutex_pi_trace;
 	bpf_program__set_autoload(skel->progs.lc_mutex_begin, mutex_pi);
@@ -2220,6 +2228,8 @@ restart:
 		ring_buffer__free(pi_ring);
 		pi_ring = NULL;
 	}
+	if (skel->rodata->pi_gate_urgent)
+		printf("MUTEX_PI_URGENT denied=%llu\n", (unsigned long long)skel->bss->pi_urgent_denials);
 	if (mutex_pi)
 		printf("MUTEX_PI_TOTAL donated=%llu restored=%llu replaced=%llu skip_match=%llu skip_class=%llu failed=%llu\n",
 		       (unsigned long long)skel->bss->mutex_pi_donations,

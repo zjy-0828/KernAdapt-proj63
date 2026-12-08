@@ -622,6 +622,8 @@ const volatile u32 owner_boost_max_slices = 2;
 const volatile u32 boost_profile = LOCKCOOP_DEFAULT_BOOST_PROFILE;
 const volatile bool boost_allow_inf;
 const volatile u64 boost_grant_ns;
+const volatile bool pi_gate_urgent;
+u64 pi_urgent_denials;
 const volatile u64 boost_cap_ns;
 const volatile u64 boost_budget_window_ns = 100 * 1000 * 1000;
 const volatile u32 boost_task_budget_pct;
@@ -4073,9 +4075,16 @@ void BPF_STRUCT_OPS(lockcoop_enqueue, struct task_struct *p, u64 enq_flags)
 				stat_inc(STAT_URGENT_OWNER_MARK);
 				if (!owner_info->last_owner_kick_ns ||
 				    now - owner_info->last_owner_kick_ns >= 1000 * 1000) {
-					vtime = vtime_now - (SCX_SLICE_DFL << 1);
-					owner_info->last_owner_kick_ns = now;
-					owner_urgent = true;
+					/* Urgent placement and preemption must honor the same
+					 * live owner/donation checks as an extra time slice. */
+					if (pi_gate_urgent && owner_info->active_key.kind == LOCK_KEY_KERNEL_MUTEX &&
+					    lc_skip_slice(p, &owner_info->active_key, LC_PI_ENQUEUE)) {
+						__sync_fetch_and_add(&pi_urgent_denials, 1);
+					} else {
+						vtime = vtime_now - (SCX_SLICE_DFL << 1);
+						owner_info->last_owner_kick_ns = now;
+						owner_urgent = true;
+					}
 				}
 			}
 		}
