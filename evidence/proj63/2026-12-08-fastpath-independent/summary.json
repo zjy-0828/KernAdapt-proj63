@@ -1,0 +1,74 @@
+{
+  "D_pair_ns": {
+    "median": 11738.391,
+    "min": 6812.0,
+    "max": 14001.501,
+    "negative": 0
+  },
+  "E_pair_ns": {
+    "median": 1964.9915,
+    "min": 1210.035,
+    "max": 3030.645,
+    "negative": 0
+  },
+  "change_pair_ns": {
+    "median": -9417.011999999999,
+    "min": -12791.466,
+    "max": -5548.779,
+    "negative": 8
+  },
+  "change_pair_ns_pct": {
+    "median": -81.19268078096174,
+    "min": -91.35781942236049,
+    "max": -73.21789780503771,
+    "negative": 8
+  },
+  "D_wait_ns": {
+    "median": 3101815.0,
+    "min": 1478270.0,
+    "max": 5691685.0,
+    "negative": 0
+  },
+  "E_wait_ns": {
+    "median": 2877792.5,
+    "min": 1719375.0,
+    "max": 9391615.0,
+    "negative": 0
+  },
+  "change_wait_ns": {
+    "median": 61107.5,
+    "min": -3384945.0,
+    "max": 6409780.0,
+    "negative": 4
+  },
+  "change_wait_ns_pct": {
+    "median": 14.787748678289407,
+    "min": -59.4717557278732,
+    "max": 214.96092171431349,
+    "negative": 4
+  },
+  "D_max_wait_ns": {
+    "median": 7425520.0,
+    "min": 4022030.0,
+    "max": 12209840.0,
+    "negative": 0
+  },
+  "E_max_wait_ns": {
+    "median": 6854275.0,
+    "min": 2768560.0,
+    "max": 27305390.0,
+    "negative": 0
+  },
+  "change_max_wait_ns": {
+    "median": -763670.0,
+    "min": -3702540.0,
+    "max": 19618410.0,
+    "negative": 5
+  },
+  "change_max_wait_ns_pct": {
+    "median": -12.770563594954464,
+    "min": -41.873420928228434,
+    "max": 255.2160926657803,
+    "negative": 5
+  }
+}
