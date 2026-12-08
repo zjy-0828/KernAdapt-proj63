@@ -38,6 +38,8 @@
 
 正式应用候选 E 只启用普通 mutex 慢路观测。KVM 五组共 25 靴，23 靴满足完整原始证据判据，D/E 的三个共同有效区组单列。原始组合、实验期附加策略和未运行的消融都保留原状态。[五组数据、失败样本与一键复验](evidence/proj63/2026-12-08-candidate-sql/README.md) · [快路成本独立复验](evidence/proj63/2026-12-08-fastpath-independent/README.md) · [Dockerfile 干净构建范围](evidence/proj63/2026-12-08-clean-container/README.md) · [RISC-V 内核夹具](evidence/proj63/2026-12-08-riscv64-writer-gate/README.md)
 
+目标架构验证限定在 R3 四宏内核。RISC-V 四核 3/3 冷启动完成，LoongArch64 的 ELF/EFI 镜像均已构建，冷启动停在 EDK2 断言。最终 E 加载器是 x86-64 产物；两种目标架构均待原生加载与实测。[LoongArch 失败证据](evidence/proj63/2026-12-08-loongarch64-writer-gate/README.md) · [加载器 ABI 审查](evidence/proj63/2026-12-08-candidate-target-abi/review.md)
+
 ## 后续阶段入口
 
 | 阶段 | 启动条件 | 验收目标 |
