@@ -69,6 +69,10 @@ def replay(source, out):
     for arm, digest in plan["kernels"].items():
         if arm not in OPTIONS:
             audit.need(digest == audit.EXPECTED_KERNELS["native" if arm in ("plain","coop") else "pi"], "frozen baseline image")
+    expected = {f"{i:02}-{j:02}-{arm}" for i,group in enumerate(plan["rows"],1)
+                for j,arm in enumerate(group,1)}
+    directories = {entry.name for entry in source.iterdir() if entry.is_dir()}
+    audit.need(not directories-expected, "unexpected boot directories")
     rows, failures, serials = [], [], set()
     for block, group in enumerate(plan["rows"],1):
         for pos, arm in enumerate(group,1):
@@ -92,6 +96,10 @@ def replay(source, out):
                     r["guest_ticks"]=sum(delta.values())
                     r["guest_busy_pct"]=100*(1-(delta["idle"]+delta["iowait"])/r["guest_ticks"])
                 r["urgent_denials"]=None
+                r["pi_map_failures"]=None
+                if arm == "both" or arm in OPTIONS:
+                    r["pi_map_failures"]=int(audit.only(r"^MUTEX_PI_TOTAL [^\n]+ failed=(\d+)$",text))
+                    audit.need(r["pi_map_failures"] == 0, "PI adapter reported failed map operations")
                 if arm in OPTIONS:
                     slow = arm in ("candidate-slow","candidate-combined")
                     audit.need(text.count(f"P63DB_CANDIDATE sha256={plan['candidate']} slow={int(slow)}")==1,
