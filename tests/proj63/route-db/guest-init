@@ -38,11 +38,20 @@ test "$(cat "$state")" = disabled || fail initial
 echo "P63DB_BOOT id=$id arm=$arm cpus=$(cat /sys/devices/system/cpu/online) clock=$(cat /sys/devices/system/clocksource/clocksource0/current_clocksource) kernel=$(uname -r)"
 /usr/sbin/mariadbd --no-defaults --version
 /usr/bin/sysbench --version
+loader=/bin/scx_lockcoop
 opts=
 case "$arm" in
  plain|pi) ;;
  coop|legacy) opts="original" ;;
  both) opts="--mutex-pi" ;;
+ candidate-default|candidate-nest|candidate-slow|candidate-gate|candidate-combined)
+  loader=/bin/scx_candidate
+  opts="--mutex-pi"
+  case "$arm" in candidate-nest|candidate-combined) opts="$opts --nest-prefer-idle-prev" ;; esac
+  case "$arm" in candidate-slow|candidate-combined) export LOCKCOOP_MUTEX_SLOW_ONLY=1 ;; esac
+  case "$arm" in candidate-gate|candidate-combined) opts="$opts --pi-gate-urgent" ;; esac
+  echo "P63DB_CANDIDATE sha256=$(sha256sum "$loader" | cut -d' ' -f1) slow=${LOCKCOOP_MUTEX_SLOW_ONLY:-0}"
+  ;;
  sensor) opts="--mutex-pi --sensor-only" ;;
  trace) opts="--mutex-pi-trace" ;;
  *) fail arm ;;
@@ -50,7 +59,7 @@ esac
 sched=
 if test -n "$opts"; then
  test "$opts" != original || opts=
- /bin/scx_lockcoop --sync-path-profile futex --boost-profile short --stats-only $opts >/tmp/scx-stdout 2>/tmp/scx-stderr &
+ "$loader" --sync-path-profile futex --boost-profile short --stats-only $opts >/tmp/scx-stdout 2>/tmp/scx-stderr &
  sched=$!
  for n in $(seq 1 300); do
    test "$(cat "$state")" = enabled && break
@@ -95,6 +104,11 @@ snap() {
 }
 upstate=$(cat "$state")
 test -z "$sched" || test "$upstate" = enabled || fail detach_before
+cpu_sample() {
+ read cpu user nice system idle iowait irq softirq steal rest </proc/stat
+ echo "P63DB_CPU phase=$1 user=$user nice=$nice system=$system idle=$idle iowait=$iowait irq=$irq softirq=$softirq steal=$steal"
+}
+cpu_sample begin
 uptime_mark begin
 if test "$arm" = trace; then
  sysbench /workload.lua --mysql-socket=/run/mysql.sock --mysql-user=root --mysql-db=sbtest --tables=4 --table-size=2000 --threads=8 --time=6 --report-interval=1 --percentile=99 --rand-seed=63063 --histogram=on run >/tmp/sysbench 2>&1 &
@@ -108,6 +122,7 @@ else
  bench /workload.lua 6 >/tmp/sysbench 2>&1 || fail measured
 fi
 uptime_mark end
+cpu_sample end
 echo P63DB_RAW_BEGIN
 cat /tmp/sysbench
 echo P63DB_RAW_END

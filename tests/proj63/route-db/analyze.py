@@ -44,7 +44,7 @@ def hist_quantile(hist, n, probability):
     raise ValueError("incomplete histogram")
 
 
-def boot(path, block=0, position=0):
+def boot(path, block=0, position=0, *, image_identity=None, candidate_opts=None):
     meta = json.loads((path/"boot.json").read_text())
     raw = (path/"serial.txt").read_bytes()
     text = raw.decode().replace("\r", "")
@@ -58,13 +58,14 @@ def boot(path, block=0, position=0):
     kernel = "native" if arm in ("plain", "coop") else "pi"
     need(meta["valid"] and meta["rc"] == 0 and
          hashlib.sha256(raw).hexdigest() == meta["serial_sha256"], "boot/serial identity")
-    need(meta["image_sha256"] == EXPECTED_KERNELS[kernel] and meta["initrd_sha256"] == CPIO, "common image and kernel contrast")
+    expected_kernel, expected_cpio = image_identity or (EXPECTED_KERNELS[kernel], CPIO)
+    need((meta["image_sha256"], meta["initrd_sha256"]) == (expected_kernel, expected_cpio), "common image and kernel contrast")
     guestid = meta["id"]
     need(text.count(f"P63DB_BOOT id={guestid} arm={arm} cpus=0-3 clock=hpet kernel=6.18.0") == 1 and
          text.count(f"P63DB_DONE id={guestid} arm={arm} active={state} final=disabled clock=hpet") == 1 and
          text.count("reboot: Power down") == 1, "startup/final state and clocksource")
     need("P63DB_FAIL" not in text and "Kernel panic" not in text, "failure markers")
-    opts = {"plain": "", "coop": "", "pi": "", "legacy": "", "both": "--mutex-pi",
+    opts = candidate_opts if candidate_opts is not None else {"plain": "", "coop": "", "pi": "", "legacy": "", "both": "--mutex-pi",
             "sensor": "--mutex-pi --sensor-only", "trace": "--mutex-pi-trace"}[arm]
     need(only(r"^P63DB_SCHED arm=\S+ state=(\S+) opts=(.*)$",text) == (state,opts), "actual scheduler")
     need("/lib64/ld-linux-x86-64.so.2" in text and "/lib/x86_64-linux-gnu/libc.so.6" in text and
@@ -109,7 +110,7 @@ def boot(path, block=0, position=0):
         final=only(r"^final aggregate counters:\n([\s\S]*?)^P63DB_SCX_END$",text)
         nest,short,strong,denied=map(int,only(r"^path actions nest/short/strong/boost_denied=(\d+)/(\d+)/(\d+)/(\d+)",final))
         if arm=="sensor":need(nest==short==strong==0,"sensor actually suppressed actions")
-        if arm in ("both","sensor","trace"):
+        if arm in ("both","sensor","trace") or arm.startswith("candidate-"):
             donated,restored=map(int,only(r"^MUTEX_PI_TOTAL donated=(\d+) restored=(\d+)",final))
     clock_marks=re.findall(r"^P63DB_MARK name=(begin|end) uptime=([\d.]+)",text,re.M)
     need(len(clock_marks)==2 and clock_marks[0][0]=="begin" and clock_marks[1][0]=="end","timing envelope")

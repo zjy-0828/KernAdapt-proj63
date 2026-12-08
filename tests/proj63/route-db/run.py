@@ -12,10 +12,10 @@ qemu_command,sha=support.qemu_command,support.sha
 
 ARMS=("plain","coop","pi","both","legacy","sensor")
 def utc(): return datetime.now(timezone.utc).isoformat()
-def trial(out,tag,arm,initrd,kernel_lab,lab,hostcpus):
+def trial(out,tag,arm,initrd,kernel_lab,lab,hostcpus, *, kernel_override=None):
     folder=out/tag
     folder.mkdir()
-    kernel = kernel_lab/("build-native" if arm in ("plain","coop") else "build-mutex-only")/"arch/x86/boot/bzImage"
+    kernel = kernel_override or kernel_lab/("build-native" if arm in ("plain","coop") else "build-mutex-only")/"arch/x86/boot/bzImage"
     q,env,version=qemu_command(lab,"tcg")
     q[q.index("-smp")+1]="4,sockets=1,cores=4,threads=1"
     q[q.index("-m")+1]="1536M"
