@@ -31,7 +31,7 @@
 
 | 项目 | 状态与证据 |
 |---|---|
-| rwsem 可复现性 | 已恢复 25 个原件。43 份顶层清单通过，两个独立工作区的 replay、QEMU live 均通过。[恢复报告](evidence/proj63/2026-12-08-rwsem-restoration/README.md) |
+| rwsem 可复现性 | 已恢复 25 个原件。43 份顶层清单通过，两个独立工作区的 replay、QEMU live 均通过。[恢复报告](evidence/proj63/2026-12-08-rwsem-restoration/README.md) · [空 HOME、新 QEMU 与固件的全新克隆实跑](evidence/proj63/2026-12-08-rwsem-independent-runtime/README.md) |
 | 普通 mutex 热路径 | 12 靴严格回归通过。相同 ELF 去掉无争用加锁探针后，加解锁成本显著降低。解锁仍受观测，FIFO 等待尚无稳定改善。[原始数据和不利结果](evidence/proj63/2026-12-08-mutex-fastpath/README.md) |
 | PI 与放置 | 统一候选通过三类锁和跨锁夹具；可选 idle-prev 的跨核样本 8/8 留在原 CPU，短临界区吞吐与尾延迟出现退化。继续默认关闭。[放置与多锁实验](evidence/proj63/2026-12-08-nest-idle-prev/README.md) |
 | 原生 rwlock_t | 独占线程态语义、共享匿名读者、原生 IRQ/BH 三项分别列证据；不宣称原生全上下文 PI。[语义与设计依据](docs/proj63/候选协同机制与支持边界.md) |
