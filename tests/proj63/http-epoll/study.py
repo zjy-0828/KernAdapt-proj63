@@ -19,13 +19,19 @@ def boot_row(folder,plan):
     need("HTTP_FAIL" not in t and "Kernel panic" not in t,"guest status")
     for name in ("/nginx","/client","/http.conf"):
         need(plan["files"][name]+"  "+name in t,name)
-    if arm=="E":
+    filtered=plan.get("release_filter",False)
+    if arm=="E" or (filtered and arm=="D"):
         need("MUTEX_ORDINARY_TARGET symbol=proj63_mutex_lock_slowpath slow_only=1" in t and plan["files"]["/bin/scx_candidate"]+"  /bin/scx_candidate" in t,"candidate")
-    if arm in "CD":need("a1dd7eef3c3ccd5ad53e22ca0a1892391dafca5cb961f6d98343f8b5fbf4c9af  /bin/scx_lockcoop" in t,"baseline")
+    if arm in "CD" and not filtered:need("a1dd7eef3c3ccd5ad53e22ca0a1892391dafca5cb961f6d98343f8b5fbf4c9af  /bin/scx_lockcoop" in t,"baseline")
     if arm in "CDE":
         health=re.findall(r"^diag fallback wait count=.*?map_fail=(\d+)$",t,re.M)
         need(health and all(value=="0" for value in health),"LockCoop map health")
     if arm in "DE":need(re.search(r"^MUTEX_PI_TOTAL [^\n]+ failed=0$",t,re.M),"PI map errors")
+    if filtered and arm=="E":
+        match=re.search(r"^MUTEX_RELEASE_FILTER trace=(\d+) empty=(\d+) owner_only=(\d+) full=(\d+) degraded=(\d+)$",t,re.M)
+        need(match and int(match[5])==0 and int(match[1])==int(plan["diagnose"]),"filter toggle/health")
+        if plan["diagnose"]: need(int(match[2])>0,"filter skipped work")
+    elif filtered: need("MUTEX_RELEASE_FILTER" not in t,"control filter off")
     chunk=re.search(r"^HTTP_DATA\n([\s\S]*?)^HTTP_DATA_END$",t,re.M)
     need(chunk,"latency payload")
     latencies=gzip.decompress(bytes.fromhex(chunk.group(1)))
@@ -64,8 +70,10 @@ def study(a):
     kernels={k:a.kernel if k=="E" else a.db/("build-native" if k in "AC" else "build-mutex-only")/"arch/x86/boot/bzImage" for k in "ABCDE"}
     if a.baseline_pi_kernel:
         for arm in "BD": kernels[arm]=a.baseline_pi_kernel
+    if a.release_filter: kernels={k:a.kernel for k in "ABCDE"}
     order=["DE"] if a.pilot else ["BDE","EDB","DEB","BED","DBE","EBD","BDE","EDB"]
     plan=dict(order=order,cpus=a.cpus,cpio=sha(image),files={k:sha(v) for k,v in files.items()},kernels={k:sha(v) for k,v in kernels.items()})
+    plan.update(release_filter=a.release_filter, diagnose=a.diagnose)
     (out/"plan.json").write_text(json.dumps(plan,indent=2)+"\n")
     rows=[];errors=[]
     for block,group in enumerate(order,1):
@@ -73,7 +81,7 @@ def study(a):
             tag=f"{block:02}-{pos:02}-{arm}";folder=out/tag;folder.mkdir()
             cmd,env,version=qemu_command(l,"kvm");cmd[cmd.index("-m")+1]="1536M";cmd[cmd.index("-smp")+1]="4,sockets=1,cores=4,threads=1"
             ident=out.name+"-"+tag
-            cmd+=["-kernel",str(kernels[arm]),"-initrd",str(image),"-append",f"console=ttyS0,115200 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet loglevel=6 http.id={ident} http.arm={arm}"]
+            cmd+=["-kernel",str(kernels[arm]),"-initrd",str(image),"-append",f"console=ttyS0,115200 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet loglevel=6 http.id={ident} http.arm={arm} http.filter={int(a.release_filter)} http.diagnose={int(a.diagnose)}"]
             with (folder/"serial.txt").open("xb") as f:
                 try:rc=subprocess.run(["taskset","-c",a.cpus,*cmd],env=env,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT,timeout=120).returncode
                 except subprocess.TimeoutExpired:rc="timeout"
@@ -88,5 +96,6 @@ def study(a):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for opt in ("base","kernel","elf","inputs","db","lab","out"):p.add_argument("--"+opt,type=Path,required=True)
+    p.add_argument("--release-filter",action="store_true");p.add_argument("--diagnose",action="store_true")
     p.add_argument("--baseline-pi-kernel",type=Path);p.add_argument("--pilot",action="store_true");p.add_argument("--cpus",default="0,2,4,6")
     study(p.parse_args())

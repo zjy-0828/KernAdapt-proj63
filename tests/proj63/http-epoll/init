@@ -10,7 +10,7 @@ mount -t tracefs tracefs /sys/kernel/tracing || die trace
 mount -t bpf bpf /sys/fs/bpf || die bpffs
 mount -t cgroup2 cgroup2 /sys/fs/cgroup || die cgroup
 ulimit -l unlimited
-for opt in $(cat /proc/cmdline); do case "$opt" in http.arm=*) arm=${opt#*=};; http.id=*) id=${opt#*=};; esac; done
+for opt in $(cat /proc/cmdline); do case "$opt" in http.filter=*) filter=${opt#*=};; http.diagnose=*) diag=${opt#*=};; http.arm=*) arm=${opt#*=};; http.id=*) id=${opt#*=};; esac; done
 state=/sys/kernel/sched_ext/state
 test "$(cat "$state")" = disabled || die initial
 echo "HTTP_START id=$id arm=$arm cpus=$(cat /sys/devices/system/cpu/online)"
@@ -26,6 +26,13 @@ case "$arm" in
  E) tool=/bin/scx_candidate; opts=--mutex-pi; export LOCKCOOP_MUTEX_SLOW_ONLY=1 ;;
  *) die arm ;;
 esac
+if test "$filter" = 1; then
+ case "$arm" in
+  D|E) tool=/bin/scx_candidate; export LOCKCOOP_MUTEX_SLOW_ONLY=1
+       test "$diag" != 1 || opts="$opts --mutex-pi-trace";;
+ esac
+ test "$arm" != E || export LOCKCOOP_MUTEX_RELEASE_FILTER=1
+fi
 if test -n "$tool"; then
  sha256sum "$tool"
  "$tool" --sync-path-profile futex --boost-profile short --stats-only $opts >/tmp/scxlog 2>&1 &
