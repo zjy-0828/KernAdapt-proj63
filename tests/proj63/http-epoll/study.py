@@ -1,5 +1,5 @@
 """Run the predeclared Nginx pilot or holdout on isolated loopback."""
-import argparse, gzip, hashlib, json, math, re, shutil, statistics, subprocess, sys
+import argparse, gzip, hashlib, json, math, re, shutil, subprocess, sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/"mutex-vm"))
@@ -22,6 +22,9 @@ def boot_row(folder,plan):
     if arm=="E":
         need("MUTEX_ORDINARY_TARGET symbol=proj63_mutex_lock_slowpath slow_only=1" in t and plan["files"]["/bin/scx_candidate"]+"  /bin/scx_candidate" in t,"candidate")
     if arm in "CD":need("a1dd7eef3c3ccd5ad53e22ca0a1892391dafca5cb961f6d98343f8b5fbf4c9af  /bin/scx_lockcoop" in t,"baseline")
+    if arm in "CDE":
+        health=re.findall(r"^diag fallback wait count=.*?map_fail=(\d+)$",t,re.M)
+        need(health and all(value=="0" for value in health),"LockCoop map health")
     if arm in "DE":need(re.search(r"^MUTEX_PI_TOTAL [^\n]+ failed=0$",t,re.M),"PI map errors")
     chunk=re.search(r"^HTTP_DATA\n([\s\S]*?)^HTTP_DATA_END$",t,re.M)
     need(chunk,"latency payload")
@@ -59,6 +62,8 @@ def study(a):
     with image.open("xb") as f,a.base.open("rb") as src:
         shutil.copyfileobj(src,f);subprocess.run([str(generator),"-t","0",str(spec)],check=True,stdout=f)
     kernels={k:a.kernel if k=="E" else a.db/("build-native" if k in "AC" else "build-mutex-only")/"arch/x86/boot/bzImage" for k in "ABCDE"}
+    if a.baseline_pi_kernel:
+        for arm in "BD": kernels[arm]=a.baseline_pi_kernel
     order=["DE"] if a.pilot else ["BDE","EDB","DEB","BED","DBE","EBD","BDE","EDB"]
     plan=dict(order=order,cpus=a.cpus,cpio=sha(image),files={k:sha(v) for k,v in files.items()},kernels={k:sha(v) for k,v in kernels.items()})
     (out/"plan.json").write_text(json.dumps(plan,indent=2)+"\n")
@@ -83,5 +88,5 @@ def study(a):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for opt in ("base","kernel","elf","inputs","db","lab","out"):p.add_argument("--"+opt,type=Path,required=True)
-    p.add_argument("--pilot",action="store_true");p.add_argument("--cpus",default="0,2,4,6")
+    p.add_argument("--baseline-pi-kernel",type=Path);p.add_argument("--pilot",action="store_true");p.add_argument("--cpus",default="0,2,4,6")
     study(p.parse_args())
