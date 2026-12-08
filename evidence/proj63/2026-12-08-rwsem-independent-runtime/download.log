@@ -1,0 +1,33 @@
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (28) SSL connection timeout
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (35) error:0A000126:SSL routines::unexpected eof while reading
+curl: (28) SSL connection timeout
+curl: (28) SSL connection timeout
+Traceback (most recent call last):
+  File "/home/zhoujingyi/KernAdapt-proj63-mutex-interruptible-r1/tests/proj63/route-stage3/fetch-jammy.py", line 45, in <module>
+    lines=list(pool.map(download,jobs))
+  File "/usr/lib/python3.10/concurrent/futures/_base.py", line 621, in result_iterator
+    yield _result_or_cancel(fs.pop())
+  File "/usr/lib/python3.10/concurrent/futures/_base.py", line 319, in _result_or_cancel
+    return fut.result(timeout)
+  File "/usr/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+    return self.__get_result()
+  File "/usr/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.10/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/home/zhoujingyi/KernAdapt-proj63-mutex-interruptible-r1/tests/proj63/route-stage3/fetch-jammy.py", line 43, in download
+    raise ValueError('download or digest failed '+name)
+ValueError: download or digest failed debconf_1.5.79ubuntu1_all.deb

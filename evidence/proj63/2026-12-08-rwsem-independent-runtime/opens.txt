@@ -1,0 +1,4 @@
+123693 openat(AT_FDCWD, "/tmp/rwsem-jammy-verified-1796735741006610529/lab/qemu/usr/bin/qemu-system-x86_64.real", O_RDONLY|O_CLOEXEC) = 3
+123693 openat(AT_FDCWD, "/tmp/rwsem-jammy-verified-1796735741006610529/lab/qemu/usr/share/seabios/bios-256k.bin", O_RDONLY) = 3
+123693 openat(AT_FDCWD, "/tmp/rwsem-jammy-verified-1796735741006610529/tmp/kernadapt-rwsem-qmnqwQ5d/inputs/on/bzImage", O_RDONLY) = 3
+123693 openat(AT_FDCWD, "/tmp/rwsem-jammy-verified-1796735741006610529/tmp/kernadapt-rwsem-qmnqwQ5d/inputs/initrd", O_RDONLY) = 8

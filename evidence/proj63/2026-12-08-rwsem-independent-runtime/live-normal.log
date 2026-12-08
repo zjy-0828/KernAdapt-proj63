@@ -1,0 +1,31 @@
+./tests/proj63/route-stage3/demo.sh live
+0 /tmp/rwsem-jammy-verified-1796735741006610529/tmp-normal/kernadapt-rwsem-8WbA9Lxv/boot
+{
+  "arm": "on",
+  "FIFO": {
+    "trial": 0,
+    "public_sem": "0xffffffff81c366e0",
+    "backend": "0xffffffff81c366e8",
+    "owner": 221,
+    "waiter": 222,
+    "read_request": 0,
+    "start": 5355192919,
+    "public_return": 5364935639,
+    "donated": 5358101699,
+    "restored": 5363846079
+  },
+  "selected_reader": [
+    {
+      "case": "forward",
+      "phase": "waiting",
+      "owner": 275,
+      "waiter": 277,
+      "slot": 0,
+      "guard": "0xffffffff82021ec0",
+      "ts": 5778952969
+    }
+  ],
+  "actual_writer_slices": 258,
+  "no_new_slices_after_all_cancel_ns": 32405740
+}
+/tmp/rwsem-jammy-verified-1796735741006610529/tmp-normal/kernadapt-rwsem-8WbA9Lxv/boot/serial.txt

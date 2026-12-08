@@ -1,0 +1,12 @@
+./tests/proj63/route-stage3/demo.sh live
+watchdog /tmp/rwsem-jammy-verified-1796735741006610529/tmp/kernadapt-rwsem-qmnqwQ5d/boot
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/tmp/rwsem-jammy-verified-1796735741006610529/repo/tests/proj63/route-stage3/audit.py", line 14, in inspect
+    ref.audit(t,arm)
+  File "/tmp/rwsem-jammy-verified-1796735741006610529/repo/tests/proj63/route-stage3/reader-audit.py", line 30, in audit
+    check(not re.search(r"Kernel panic|BUG:|Oops:|WARNING:.*at |possible circular locking|possible recursive locking|DEBUG_LOCKS_WARN_ON|inconsistent lock state|soft lockup|rcu: .*detected stalls|sleeping function called",text,re.I),"kernel fault")
+  File "/tmp/rwsem-jammy-verified-1796735741006610529/repo/tests/proj63/route-stage3/reader-audit.py", line 15, in check
+    raise ValueError(why)
+ValueError: kernel fault
+make: *** [Makefile:41: demo-proj63-rwsem] Error 1
