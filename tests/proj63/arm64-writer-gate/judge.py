@@ -26,10 +26,10 @@ def records(log,tag):
     return [dict(pair.split("=",1) for pair in line.split())
             for line in re.findall(r"\b"+tag+r" ([^\r\n]+)",log)]
 
-def audit(path):
+def audit(path, userspace_marker="P63_ARM64_USERSPACE"):
     log=path.read_text(errors="replace")
     check(not re.search(r"Kernel panic|BUG:|Oops:|WARNING:.*at |possible circular locking|DEBUG_LOCKS_WARN_ON|inconsistent lock state|soft lockup|rcu: .*detected stalls|sleeping function called",log,re.I),"kernel diagnostic")
-    for text in ("P63COMPAT mutex=768 rwsem=384 thread_rwlock=384 rt=0 mpi=1 spi=1 tpi=1 gpi=1 prove=1 cpus=4","P63_ARM64_USERSPACE","reboot: Power down"):
+    for text in ("P63COMPAT mutex=768 rwsem=384 thread_rwlock=384 rt=0 mpi=1 spi=1 tpi=1 gpi=1 prove=1 cpus=4",userspace_marker,"reboot: Power down"):
         check(log.count(text)==1,text)
     actors=records(log,"P63ARMG_ID")
     check([(int(a["id"]),int(a["cpu"]),int(a["fifo"])) for a in actors]==[(0,1,20),(1,2,20),(2,3,45),(3,2,70),(4,1,40)],"ordered identities")
@@ -69,7 +69,10 @@ def audit(path):
                 reader3_intermediate=rows[3]["interior"],reader2_distinct=rows[2]["distinct"],reader3_distinct=rows[3]["distinct"])
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("logs",type=Path,nargs="+");a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("logs",type=Path,nargs="+")
+    p.add_argument("--userspace-marker",choices=("P63_ARM64_USERSPACE","P63_RISCV_USERSPACE"),default="P63_ARM64_USERSPACE")
+    a=p.parse_args()
     import sys
-    rows=[audit(path) for path in a.logs]
+    rows=[audit(path,a.userspace_marker) for path in a.logs]
     w=csv.DictWriter(sys.stdout,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
