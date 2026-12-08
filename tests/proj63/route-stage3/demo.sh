@@ -12,7 +12,7 @@ case "$kind" in
  live)
   arm=${3:-on}; [[ "$arm" == native || "$arm" == off || "$arm" == on ]]
   run_id=live-$(date +%s%N)
-  python3 "$here/boot.py" --qemu-tools "$repo/tests/proj63/mutex-vm" --qemu-lab "${QEMU_LAB:-/home/zhoujingyi/proj63-vm-stage1}" --kernel "$out/inputs/$arm/bzImage" --initrd "$out/inputs/initrd" --suite functional --mode trace --id "$run_id" --out "$out/boot"
+  python3 "$here/boot.py" --qemu-tools "$repo/tests/proj63/mutex-vm" --qemu-lab "${QEMU_LAB:-/home/zhoujingyi/proj63-vm-stage1}" --kernel "$out/inputs/$arm/bzImage" --initrd "$out/inputs/initrd" --mask "${PROJ63_DEMO_CPUS:-$(python3 -c 'import os; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:6])))')}" --suite functional --mode trace --id "$run_id" --out "$out/boot"
   python3 - "$here" "$out/boot/serial.txt" "$arm" <<'EOF'
 from pathlib import Path
 import sys,json
