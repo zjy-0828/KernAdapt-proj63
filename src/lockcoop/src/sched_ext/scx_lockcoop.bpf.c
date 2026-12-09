@@ -4326,8 +4326,34 @@ void BPF_STRUCT_OPS(lockcoop_dispatch, s32 cpu, struct task_struct *prev)
 	scx_bpf_dsq_move_to_local(SHARED_DSQ);
 }
 
+/* running and stopping belong to the same CPU dispatch interval. */
+struct service_runtime {
+    u64 runtime;
+    u32 tid;
+};
+struct {
+    __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
+    __uint(max_entries, 1);
+    __type(key, u32);
+    __type(value, struct service_runtime);
+} service_run SEC(".maps");
+
+static __always_inline bool completion_worker(struct task_struct *p)
+{
+    return pi_helper_shared && p->comm[0] == 'l' && p->comm[1] == 'c' &&
+        p->comm[2] == '_' && p->nr_cpus_allowed == 1;
+}
+
 void BPF_STRUCT_OPS(lockcoop_running, struct task_struct *p)
 {
+    if (completion_worker(p)) {
+        u32 zero = 0;
+        struct service_runtime *r = bpf_map_lookup_elem(&service_run, &zero);
+        if (r) {
+            r->runtime = BPF_CORE_READ(p, se.sum_exec_runtime);
+            r->tid = p->pid;
+        }
+    }
 	diag_task_running(p);
 	mark_owner_running(p);
 	boost_owner_on_run(p);
@@ -4344,6 +4370,16 @@ void BPF_STRUCT_OPS(lockcoop_stopping, struct task_struct *p, bool runnable)
 		return;
 	slice_used = p->scx.slice > SCX_SLICE_DFL ?
 		SCX_SLICE_DFL : SCX_SLICE_DFL - p->scx.slice;
+    if (completion_worker(p)) {
+        u32 zero = 0;
+        struct service_runtime *r = bpf_map_lookup_elem(&service_run, &zero);
+        if (r && r->tid == p->pid) {
+            u64 end = BPF_CORE_READ(p, se.sum_exec_runtime);
+            if (end >= r->runtime)
+                slice_used = end - r->runtime;
+            r->tid = 0;
+        }
+    }
 	p->scx.dsq_vtime += slice_used * 100 / p->scx.weight;
 }
 
