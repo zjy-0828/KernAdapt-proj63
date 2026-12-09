@@ -1,0 +1,77 @@
+{
+  "inputs": {
+    "init": "b30c0cf577d7d06d8d7be1309e2aea7886496cdcd1e1497f9cf282938b9dd1c6",
+    "fixture": "8c26ada8a63eb7ff16f3cc5aef79f243abfa204835b509a5708910fe9f6e955c",
+    "candidate": "f66a0aaaebfa87f0666d73d10957bd5afed25f196e2962334686fcd974660d0e",
+    "senior": "649a50d0ea028eb05ef525c7ae46d60d0bb7e8cef42b541bec94970f8fb451b9",
+    "progress": "fa5d3c81dc61a6cf357ca569f4ecb9bb59e16d4b9512cff6652fde9758140acd",
+    "next": "f50c4f01d98d586ba66924aabc8268056d37881b6db3d8709de310b742f4d946",
+    "kernel": "7a1a5b6f0a04a92604d63508e5c8fb8a72532584c9dd00d9e651a969c351837c",
+    "image": "817587f07816929a4d4c85eb001cb3650878c10d915f96a8eb189d0a62372a4a",
+    "base": "d1e21a14194748a33b72da51dc02ba2376550b6176c633370463340503fea9f9"
+  },
+  "hashes": {
+    "c": "fa5d3c81dc61a6cf357ca569f4ecb9bb59e16d4b9512cff6652fde9758140acd"
+  },
+  "boots": {
+    "recycle": {
+      "metrics": {
+        "med": 544331.0,
+        "p99": 20773494,
+        "dispatch": 37224.5,
+        "cpu": 21490685.8203125,
+        "bg_rate": 360978.6675310869,
+        "maxgap": 21105635,
+        "fast": 11.10485
+      },
+      "clock": [
+        "tsc",
+        "tsc"
+      ],
+      "frozen_denial": null,
+      "bg_work": [
+        491762,
+        485199
+      ],
+      "hits": 64,
+      "zeros": 64,
+      "cpu0_starts": 128,
+      "cpu0_hits": 64,
+      "migrations": 0,
+      "reused": {
+        "tid": 300,
+        "old": 499,
+        "new": 504
+      },
+      "stale_hits": 0,
+      "valid_hits": 64
+    },
+    "owner": {
+      "metrics": {
+        "med": 638061.5,
+        "p99": 21063252,
+        "dispatch": 145909.0,
+        "cpu": 21555345.734375,
+        "bg_rate": 342790.0656955589,
+        "maxgap": 21434179,
+        "fast": 15.89393
+      },
+      "clock": [
+        "tsc",
+        "tsc"
+      ],
+      "frozen_denial": null,
+      "bg_work": [
+        461310,
+        464542
+      ],
+      "hits": 64,
+      "zeros": 64,
+      "cpu0_starts": 128,
+      "cpu0_hits": 64,
+      "migrations": 0,
+      "stale_hits": 0,
+      "valid_hits": 64
+    }
+  }
+}
