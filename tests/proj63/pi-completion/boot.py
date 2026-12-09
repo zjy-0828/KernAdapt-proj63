@@ -60,7 +60,13 @@ def main():
                 folder = a.out / (tag + ".host-" + phase)
                 folder.mkdir()
                 for name in ("stat", "schedstat", "pressure/cpu"):
-                    (folder / Path(name).name).write_bytes((Path("/proc") / name).read_bytes())
+                    source = Path("/proc") / name
+                    try:
+                        data = source.read_bytes()
+                    except FileNotFoundError:
+                        (folder / (Path(name).name + ".unavailable")).write_text(str(source))
+                    else:
+                        (folder / Path(name).name).write_bytes(data)
             if a.host_accounting:
                 host_snapshot("before")
             with serial.open("xb") as log:
