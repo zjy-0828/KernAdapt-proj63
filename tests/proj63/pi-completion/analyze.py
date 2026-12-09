@@ -1,0 +1,80 @@
+"""Rebuild per-boot and prespecified paired decisions from all scheduled UARTs."""
+import csv
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+import statistics as st
+import sys
+
+def fields(line):
+    return {k:int(v) for k,v in re.findall(r"(\w+)=(-?\d+)",line)}
+
+def verify(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+def parse(folder, tag, arm, expected):
+    raw=(folder/(tag+".serial")).read_bytes()
+    t=raw.decode(errors="replace").replace("\r","")
+    meta=json.loads((folder/(tag+".json")).read_text())
+    verify(meta["sha"]==hashlib.sha256(raw).hexdigest() and meta["rc"]==0, "boot/hash")
+    state="disabled" if arm=="B" else "enabled"
+    for mark in (f"FIXTURE_START arm={arm} n=128 ", "FIXTURE_DONE", f"PC_BEFORE {state}",
+                 f"PC_AFTER {state}", f"PC_DONE {folder.name}-{tag} {arm} disabled",
+                 "reboot: Power down", expected["fixture"]+"  /fixture"):
+        verify(mark in t,mark)
+    if arm!="B":
+        binary="senior" if arm=="C" else "candidate"
+        verify(expected[binary]+"  /"+binary in t,"scheduler hash")
+    verify("PC_FAIL" not in t and "Kernel panic" not in t,"guest status")
+    allrows=[fields(s) for s in t.splitlines() if s.startswith("FIXTURE_ROW ")]
+    neg=[r for r in allrows if r["mode"]==0]
+    rows=[r for r in allrows if r["mode"]==1]
+    verify([r["seq"] for r in neg]==list(range(8)) and len(allrows)==136,"negative count")
+    verify(all(r["donate"]==20 and r["restored"]==20 and not r["helped"] for r in neg),"negative")
+    verify([r["seq"] for r in rows]==list(range(128)), "all requests")
+    verify(all(r["donate"]==-81 and r["restored"]==20 for r in rows),"real donation and restoration")
+    verify(all(r["helped"] in (0,1) and (arm=="E" or not r["helped"]) for r in rows),"bounded action")
+    m=fields(next(s for s in t.splitlines() if s.startswith("FIXTURE_MODE mode=1 ")))
+    verify(m["n"]==128 and min(m["bg0_work"],m["bg1_work"])>0,"background progress")
+    waits=sorted(r["wait_ns"] for r in rows)
+    zero=sum(any(y[k]==x[k] for k in ("bg0","bg1")) for x,y in zip(rows,rows[1:]))
+    cpu=[list(map(int,line.split()[1:9])) for line in t.splitlines() if line.startswith("cpu ")]
+    verify(len(cpu)==2,"guest CPU sample")
+    busy=lambda x:sum(x)-x[3]-x[4]
+    return dict(arm=arm, med=st.median(waits),p99=waits[math.ceil(.99*len(waits))-1],
+                dispatch=st.median(r["dispatch_ns"] for r in rows),cpu=m["cpu_ns"]/128,
+                guest_ticks=(busy(cpu[1])-busy(cpu[0]))/136, bg_rate=min(m["bg0_work"],m["bg1_work"])*1e9/m["wall_ns"],
+                maxgap=max(m["bg0_maxgap"],m["bg1_maxgap"]),zero_intervals=zero,hits=sum(r["helped"] for r in rows))
+
+def main(folder,out):
+    plan=json.loads((folder/"plan.json").read_text())
+    result=[]; errors={}
+    for block,g in enumerate(plan["groups"],1):
+        for pos,arm in enumerate(g,1):
+            tag=f"{block:02}-{pos}-{arm}"
+            try: result.append(dict(block=block,**parse(folder,tag,arm,plan["inputs"])))
+            except (OSError,ValueError,KeyError,StopIteration) as exc: errors[tag]=str(exc)
+    out.mkdir()
+    if result:
+        with (out/"boots.csv").open("w") as f:
+            writer=csv.DictWriter(f,fieldnames=result[0]);writer.writeheader();writer.writerows(result)
+    decisions={}
+    for ref in "BCD":
+        pairs=[]
+        for block in range(1,7):
+            by={r["arm"]:r for r in result if r["block"]==block}
+            if ref in by and "E" in by:
+                pairs.append({k:by["E"][k]/by[ref][k] for k in ("med","p99","dispatch","cpu","bg_rate","maxgap")})
+        if not pairs:continue
+        ratios={k:st.median(p[k] for p in pairs) for k in pairs[0]}
+        wins=sum(p["p99"]<=.95 for p in pairs)
+        passed=(len(pairs)==6 and not errors and wins>=5 and ratios["med"]<1 and ratios["dispatch"]<1 and
+                ratios["cpu"]<=1.05 and ratios["maxgap"]<=1.05 and ratios["bg_rate"]>=.95 and
+                all(not r["zero_intervals"] and (r["arm"]!="E" or r["hits"]==128) for r in result))
+        decisions[ref]=dict(pairs=pairs,median=ratios,wins=wins,pass_gate=passed)
+    (out/"decision.json").write_text(json.dumps(dict(errors=errors,versus=decisions),indent=2)+"\n")
+if __name__=="__main__":
+    main(Path(sys.argv[1]),Path(sys.argv[2]))
