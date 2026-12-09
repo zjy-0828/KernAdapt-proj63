@@ -9,7 +9,7 @@ s=p.read_text().replace("#include <fcntl.h>","""#include <fcntl.h>
 #include <sys/resource.h>""")
 key='    puts("FIXTURE_DONE");'
 assert s.count(key)==1
-s=s.replace(key,'''    FILE *id=fopen("/sys/kernel/tracing/events/syscalls/sys_enter_futex/id","r");
+s=s.replace(key,'''    FILE *id=fopen("/sys/kernel/tracing/events/raw_syscalls/sys_enter/id","r");
     unsigned tp=0;
     CHECK(id && fscanf(id,"%u",&tp)==1);
     fclose(id);
@@ -17,6 +17,9 @@ s=s.replace(key,'''    FILE *id=fopen("/sys/kernel/tracing/events/syscalls/sys_e
                               .read_format=PERF_FORMAT_TOTAL_TIME_ENABLED|PERF_FORMAT_TOTAL_TIME_RUNNING};
     int perf=syscall(SYS_perf_event_open,&ev,0,-1,-1,PERF_FLAG_FD_CLOEXEC);
     CHECK(perf>=0);
+    char filter[64];
+    snprintf(filter,sizeof(filter),"id == %ld",(long)SYS_futex);
+    CHECK(!ioctl(perf,PERF_EVENT_IOC_SET_FILTER,filter));
     unsigned dummy=0;
     for (unsigned i=0;i<5;i++) {
         struct rusage before,after;
@@ -38,6 +41,7 @@ s=s.replace(key,'''    FILE *id=fopen("/sys/kernel/tracing/events/syscalls/sys_e
         CHECK(read(perf,values,sizeof(values))==sizeof(values));
         CHECK(values[2]>0 && values[1]==values[2]);
         CHECK(!getrusage(RUSAGE_THREAD,&after));
+        if (!i) printf("FAST_CONTROL count=%llu\\n",(unsigned long long)values[0]);
         if (!i) CHECK(values[0]==1);
         printf("FAST_PATH pass=%u futex=%llu wall_ns=%llu cpu_ns=%llu voluntary=%ld involuntary=%ld\\n",
                i,(unsigned long long)values[0],(unsigned long long)elapsed,
