@@ -1,0 +1,35 @@
+#!/bin/busybox sh
+export PATH=/bin:/usr/bin
+/bin/busybox --install -s /bin
+fail() { echo "PC_FAIL $*"; tail -20 /tmp/sched 2>/dev/null; poweroff -f; exit 1; }
+mount -t proc proc /proc && mount -t sysfs sysfs /sys && mount -t bpf bpf /sys/fs/bpf && mount -t tracefs tracefs /sys/kernel/tracing && mount -t cgroup2 cgroup2 /sys/fs/cgroup || fail mount
+ulimit -l unlimited
+for arg in $(cat /proc/cmdline); do case "$arg" in pc.arm=*) arm=${arg#*=};; pc.id=*) id=${arg#*=};; esac; done
+echo "PC_START $id $arm"
+sha256sum /fixture
+state=/sys/kernel/sched_ext/state
+case "$arm" in
+B) ;;
+C) tool=/senior; opts="--sync-path-profile futex --boost-profile short --stats-only";;
+D|E) tool=/candidate; opts="--sync-path-profile futex --boost-profile short --stats-only --mutex-pi"
+ test "$arm" != E || export LOCKCOOP_PI_HELPER=1;;
+*) fail arm;;
+esac
+if test -n "$tool"; then
+ sha256sum "$tool"
+ "$tool" $opts >/tmp/sched 2>&1 & pid=$!
+ for i in $(seq 1 300); do test "$(cat "$state")" = enabled && break; sleep .03; done
+ test "$(cat "$state")" = enabled || fail attach
+fi
+echo "PC_BEFORE $(cat "$state")"
+cat /proc/stat | head -1
+/fixture --arm "$arm" --requests 128 > /tmp/measure 2>&1
+rc=$?
+cat /proc/stat | head -1
+echo "PC_AFTER $(cat "$state")"
+cat /tmp/measure
+if test -n "$pid"; then kill -TERM "$pid" && wait "$pid" || fail detach; cat /tmp/sched; fi
+test "$rc" = 0 || fail "fixture $rc"
+echo "PC_DONE $id $arm $(cat "$state")"
+mode=$(stty -F /dev/console -g) && stty -F /dev/console "$mode"
+poweroff -f
