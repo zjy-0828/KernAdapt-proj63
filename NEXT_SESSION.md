@@ -27,3 +27,5 @@ cat docs/checkpoint/latest-inputs.json
 ```
 
 异机先解压 evidence/proj63/2026-12-10-rq-affinity/initial-screen.tar.gz 到新目录作为 D。plan.json 保存内核、fixture、调度 ELF、客体镜像和 CPU 亲和配置 SHA-256。SQLite SELECT 和增量 BLOB、CPU0 竞争、票据身份及交接实验的原始归档在 evidence/proj63 下按日期排列。独立子智能体对同伴轮换、RQ 压力和调度类隔离的实验通过 docs/checkpoint/candidates 下的增量 Git bundle 或压缩包保留。可用 git bundle list-heads 查看候选头，在本仓库克隆内用 git bundle verify 校验，按需取回独立分支。详见 docs/checkpoint/partial-status.md。不要将所有实验分支合入主线。物理 Linux 测试独立登记。本次备份阶段不启动新的大实验。
+
+全本地仓库与失败候选索引、完整离线 Git bundle 的 SHA-256 和恢复步骤见 [独立备份清单](docs/checkpoint/local-inventory-20261209/README.md)。GitHub 备份的首次主线提交为 c2532456ba7ad2f069610855abd1dc237f414c69，其后的检查点提交以 git rev-parse HEAD 为准。
