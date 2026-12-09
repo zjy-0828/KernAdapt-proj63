@@ -118,3 +118,5 @@ summary/decision.json 保存通用冻结判读器拒绝双 CPU 测试的结果�
 虚拟时间的独立追踪 0077895 将 16 个撤回干预请求定位到真实共享 DSQ，W 比运行同伴的 vtime 中位领先 69.48 ms，等待 3–6 个后台派发区间。只校正被抢占后台线程的虚拟时间（167526e）使 P99 比为 0.470，但最慢后台速率仅为 0.808，停顿 9 次对 K 的 2 次；候选撤下。学长代码、失败日志和 K 均保留。
 冻结 K 反汇编确认 dispatch 在 tid 为空时仍读取 4 个 cause 字段并调用 bpf_ktime_get_ns，随后才分支进入共享 DSQ。新实验仅将同一个 tid 快照的空值分支提前；真实紧急所有者和 CAS 的判断不动，使用相同修复版服务夹具及同 ELF 调度器双臂。
 归因消融的 i 臂保留原有内核 PI 核验、helper 和同一调度器，仅用已有 none 配置关掉两只额外通用 futex 探针。四靴采样 W 等待 CPU 的中位仍有 30.7–54.3 µs，原生约 1.2–3.5 µs。这两个探针无法独立解释所见的全部差距，保留原观测默认配置。
+
+本地续跑入口（当前 proj63-empty-dispatch 分支）：空槽快速分支是默认关闭的单项实验，先用 `python3 tests/proj63/pi-completion/stable-replay.py ~/proj63-vm-stage1/empty-dispatch-1210` 检查正式批；只按客体时钟资格整块重跑用 `flock /tmp/proj63-dec9-perf.lock python3 tests/proj63/pi-completion/stable-replay.py ~/proj63-vm-stage1/empty-dispatch-1210 tests/proj63/pi-completion/empty-dispatch-run.sh`。候选 j、同 ELF 原逻辑 f、原生 e 使用相同的取消安全 ELF，完整保留原始串口。并行候选将同一次已核验派发造成的 W 和被抢占者两份虚拟时间偏差单独及联合对照，检验是否存在真实交互。多 CPU 亲和候选 c1e3831 在空闲对照仍干预了 384/384 次，忙对照的 375 个停顿一并保留；正在捕获实际 CPU0 上的任务以核实时钟点与“空闲”判断的差异。
