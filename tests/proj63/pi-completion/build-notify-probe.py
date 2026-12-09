@@ -1,0 +1,26 @@
+"""Separate the caller CPU charged to each POSIX semaphore/mutex operation."""
+from pathlib import Path
+import sys
+s=Path(sys.argv[1]).read_text()
+def change(a,b):
+ global s
+ assert s.count(a)==1,a
+ s=s.replace(a,b)
+change('static void *high(','''static u64 op[2][128][13]; static unsigned request_no;
+#define OT(k) (op[md][sq][k]=ns(CLOCK_THREAD_CPUTIME_ID))
+static void *high(''')
+change('        signal_sem(&h_done);','        OT(10); signal_sem(&h_done); OT(11);')
+change('        h_got=ns(CLOCK_MONOTONIC);','        h_got=ns(CLOCK_MONOTONIC);\n        int md=scenario; unsigned sq=request_no; OT(9);')
+change('        signal_sem(&w_done);','        int md=scenario; unsigned sq=request_no; OT(7); signal_sem(&w_done); OT(8);')
+change('            round_id=i+1','            int md=scenario; unsigned sq=i; request_no=i;\n            round_id=i+1')
+change('            signal_sem(&w_start); wait_sem(&w_done);','            OT(0); signal_sem(&w_start); OT(1); wait_sem(&w_done); OT(2);')
+change('            PT(pthread_mutex_unlock(&gate));','            OT(3); PT(pthread_mutex_unlock(&gate)); OT(4);')
+change('            wait_sem(&h_done);','            wait_sem(&h_done); OT(5);')
+change('            u64 used=stats','            OT(6); u64 used=stats')
+change('    puts("FIXTURE_DONE");','''    for(unsigned i=0;i<count;i++) {
+        printf("OPCPU seq=%u",i);
+        for(unsigned k=0;k<12;k++) printf(" %llu",(unsigned long long)op[1][i][k]);
+        puts("");
+    }
+    puts("FIXTURE_DONE");''')
+Path(sys.argv[2]).write_text(s)
