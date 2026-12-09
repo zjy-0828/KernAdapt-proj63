@@ -1,0 +1,103 @@
+diff --git a/tests/proj63/pi-completion/fixture.c b/tests/proj63/pi-completion/fixture.c
+index 99ace2e..9b3c699 100644
+--- a/tests/proj63/pi-completion/fixture.c
++++ b/tests/proj63/pi-completion/fixture.c
+@@ -13,6 +13,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <sys/syscall.h>
++#include <sys/eventfd.h>
+ #include <time.h>
+ #include <unistd.h>
+ 
+@@ -46,6 +47,33 @@ static void wait_sem(sem_t *s)
+ }
+ static void signal_sem(sem_t *s) { CHECK(!sem_post(s)); }
+ #include "handoff.h"
++/* One sender and one receiver per doorbell, at most one outstanding work
++ * item. Sequence publication also synchronizes payload in the C memory model. */
++struct service_bell {
++    int fd;
++    atomic_uint published;
++    unsigned consumed;
++};
++static bool use_doorbells;
++static struct service_bell request_bell, reply_bell;
++static void service_signal(struct service_bell *bell, sem_t *fallback)
++{
++    if (!use_doorbells) { signal_sem(fallback); return; }
++    atomic_fetch_add_explicit(&bell->published,1,memory_order_release);
++    int rc;
++    do { rc=eventfd_write(bell->fd,1); } while (rc && errno==EINTR);
++    CHECK(!rc);
++}
++static void service_wait(struct service_bell *bell, sem_t *fallback)
++{
++    if (!use_doorbells) { wait_sem(fallback); return; }
++    eventfd_t value;
++    int rc;
++    do { rc=eventfd_read(bell->fd,&value); } while (rc && errno==EINTR);
++    CHECK(!rc && value==1);
++    bell->consumed++;
++    CHECK(atomic_load_explicit(&bell->published,memory_order_acquire)==bell->consumed);
++}
+ static void pin(int cpu)
+ {
+     cpu_set_t set;
+@@ -84,14 +112,14 @@ static void *worker(void *arg)
+ {
+     (void)arg; PT(pthread_setname_np(pthread_self(),"lc_completion")); pin(2); wtid=(int)syscall(SYS_gettid); signal_sem(&ready);
+     for(;;) {
+-        wait_sem(&w_start);
++        service_wait(&request_bell,&w_start);
+         if(atomic_load(&stop)) return NULL;
+         w_start_ns=ns(CLOCK_MONOTONIC);
+         u64 begin=ns(CLOCK_THREAD_CPUTIME_ID);
+         answer=checksum(round_id);
+         w_cpu=ns(CLOCK_THREAD_CPUTIME_ID)-begin;
+         w_end=ns(CLOCK_MONOTONIC);
+-        signal_sem(&w_done);
++        service_signal(&reply_bell,&w_done);
+     }
+ }
+ static void *background(void *arg)
+@@ -189,6 +217,13 @@ int main(int argc,char **argv)
+     CHECK(strchr("BCDEFGJV",arm) && count>=100 && count<=10000);
+     colocate=getenv("PC_COLOCATE")!=NULL;
+     printf("PLACEMENT H=%d L=1 W=2 BG=2\n",colocate?1:0);
++    use_doorbells=getenv("PC_SERVICE_FD")!=NULL;
++    if (use_doorbells) {
++        request_bell.fd=eventfd(0,EFD_CLOEXEC);
++        reply_bell.fd=eventfd(0,EFD_CLOEXEC);
++        CHECK(request_bell.fd>=0 && reply_bell.fd>=0);
++    }
++    printf("SERVICE_FD enabled=%d\n",use_doorbells);
+     conditional_ack=getenv("PC_ACK")!=NULL;
+     CHECK(!sem_init(&ack.ready,0,0));
+     unsigned previous_id=0;
+@@ -273,7 +308,7 @@ int main(int argc,char **argv)
+                 CHECK(!call_bpf(BPF_MAP_UPDATE_ELEM,&a));
+             }
+             u64 wake=ns(CLOCK_MONOTONIC);
+-            signal_sem(&w_start); wait_sem(&w_done);
++            service_signal(&request_bell,&w_start); service_wait(&reply_bell,&w_done);
+             long held=task(ltid).priority;
+             PT(pthread_mutex_unlock(&gate));
+             if (conditional_ack) CHECK(ack_drain(round_id));
+@@ -314,7 +349,7 @@ int main(int argc,char **argv)
+         printf(" w_ns=%"PRIu64" h_ns=%"PRIu64" l_ns=%"PRIu64,ns(wc)-sw,ns(hc)-sh,ns(CLOCK_THREAD_CPUTIME_ID)-sl);
+         puts("");
+     }
+-    atomic_store(&stop,true); signal_sem(&h_start); signal_sem(&w_start);
++    atomic_store(&stop,true); signal_sem(&h_start); service_signal(&request_bell,&w_start);
+     PT(pthread_join(h,NULL)); PT(pthread_join(w,NULL));
+     for(unsigned j=0;j<BG;j++) PT(pthread_join(b[j],NULL));
+     /* All helpers and contenders have exited. Exercise the same PI mutex
+@@ -325,6 +360,7 @@ int main(int argc,char **argv)
+         PT(pthread_mutex_unlock(&gate));
+     }
+     printf("FAST count=100000 ns=%"PRIu64"\n", ns(CLOCK_MONOTONIC)-fast_start);
++    if (use_doorbells) { CHECK(!close(request_bell.fd)); CHECK(!close(reply_bell.fd)); }
+     puts("FIXTURE_DONE");
+     return 0;
+ }

@@ -8,8 +8,15 @@ for arg in $(cat /proc/cmdline); do case "$arg" in pc.repeat=1) export PC_REPEAT
 echo "PC_START $id $arm"
 sha256sum /fixture
 state=/sys/kernel/sched_ext/state
+echo "GUEST_CLOCK before $(cat /sys/devices/system/clocksource/clocksource0/current_clocksource)"
 physical_arm=$arm
 case "$arm" in
+0) arm=B;;
+9) arm=K;;
+5) arm=B; export PC_SERVICE_FD=1;;
+6) arm=K; export PC_SERVICE_FD=1;;
+7) arm=C; export PC_SERVICE_FD=1;;
+8) arm=K; export PC_SERVICE_FD=1 PC_ACK=1;;
 H) arm=K; export PC_COLOCATE=1 PC_ACK=1;;
 S) arm=K; export PC_COLOCATE=1;;
 O) arm=B; export PC_COLOCATE=1;;
@@ -67,6 +74,7 @@ if test -x /prog-stats; then
  echo PC_BPF_END
 fi
 cat /proc/stat | head -1
+echo "GUEST_CLOCK after $(cat /sys/devices/system/clocksource/clocksource0/current_clocksource)"
 echo "PC_AFTER $(cat "$state")"
 cat /tmp/measure
 if test -n "$pid"; then kill -TERM "$pid" && wait "$pid" || fail detach; cat /tmp/sched; fi

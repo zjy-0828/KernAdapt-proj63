@@ -50,8 +50,9 @@ def main():
             cmd[cmd.index("-smp")+1] = "4,sockets=1,cores=4,threads=1"
             cmd[cmd.index("-m")+1] = "1536M"
             ident=a.out.name+"-"+tag
+            clock_option="" if arm in "09" else "clocksource=hpet "
             cmd += ["-kernel",str(a.kernel),"-initrd",str(image),"-append",
-                    f"console=ttyS0 rdinit=/init panic=1 oops=panic clocksource=hpet loglevel=4 pc.id={ident} pc.arm={arm}" + (" pc.repeat=1" if a.repeat_policy else "")]
+                    f"console=ttyS0 rdinit=/init panic=1 oops=panic {clock_option}loglevel=4 pc.id={ident} pc.arm={arm}" + (" pc.repeat=1" if a.repeat_policy else "")]
             serial=a.out/(tag+".serial")
             with serial.open("xb") as log:
                 try:
@@ -59,7 +60,7 @@ def main():
                 except subprocess.TimeoutExpired:
                     rc="timeout"
             t=serial.read_text(errors="replace")
-            state="disabled" if arm in "BXNO4" else "enabled"
+            state="disabled" if arm in "BXNO450" else "enabled"
             passed=(rc==0 and f"PC_DONE {ident} {arm} disabled" in t and
                     f"PC_BEFORE {state}" in t and f"PC_AFTER {state}" in t and
                     'PC_FAIL' not in t and 'Kernel panic' not in t and 'reboot: Power down' in t)
