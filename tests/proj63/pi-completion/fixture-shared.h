@@ -18,7 +18,7 @@ static u64 shared_publish(struct shared_slot *slots,u32 owner,u32 helper,u64 coo
 {
     struct shared_slot *s=slots+(helper&63);
     u64 free=__atomic_load_n(&s->req.claim,__ATOMIC_ACQUIRE);
-    if ((free&3) || free>UINT64_MAX-4 ||
+    if ((free&3) || free>(UINT64_MAX>>6)-4 ||
         !__atomic_compare_exchange_n(&s->req.claim,&free,free+1,0,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE))
         return 0;
     s->helper_tid=helper;
@@ -30,19 +30,23 @@ static u64 shared_publish(struct shared_slot *slots,u32 owner,u32 helper,u64 coo
     s->req.budget_ns=previous>250000 ? 500000 : previous*2;
     s->req.deadline_ns=ns(CLOCK_MONOTONIC)+30000000;
     __atomic_store_n(&s->req.claim,free+2,__ATOMIC_RELEASE);
-    return free+2;
+    return ((free+2)<<6) | (helper&63);
 }
 /* Cancel only unclaimed requests. A claimed dispatch cannot be withdrawn;
  * the publisher must await the worker's completion acknowledgement. */
 static bool shared_cancel(struct shared_slot *slots,u32 helper,u64 publication)
 {
+    if ((publication&63)!=(helper&63)) return false;
+    publication >>= 6;
     return (publication&3)==2 && __atomic_compare_exchange_n(
         &slots[helper&63].req.claim,&publication,publication+2,0,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE);
 }
 static bool shared_retire(struct shared_slot *slots,u32 helper,u64 publication)
 {
-    if ((publication&3)!=2) return false;
     if (shared_cancel(slots,helper,publication)) return true;
+    if ((publication&63)!=(helper&63)) return false;
+    publication >>= 6;
+    if ((publication&3)!=2) return false;
     u64 claimed=publication+1;
     return __atomic_compare_exchange_n(&slots[helper&63].req.claim,&claimed,publication+2,0,
                                        __ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE);
