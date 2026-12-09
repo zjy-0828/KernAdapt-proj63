@@ -4060,6 +4060,17 @@ struct lc_helper_ticket {
 	u64 cookie, deadline_ns;
 };
 const volatile bool pi_helper_enabled;
+const volatile bool pi_helper_v2;
+struct completion_slot {
+    u32 owner_tid, tgid;
+    u64 cookie, deadline_ns, helper_ticks, owner_ticks, claim, budget_ns;
+};
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 64);
+    __type(key, u32);
+    __type(value, struct completion_slot);
+} lc_help_v2 SEC(".maps");
 struct {
 	__uint(type, BPF_MAP_TYPE_HASH);
 	__uint(max_entries, 64);
@@ -4105,6 +4116,48 @@ static __always_inline bool dispatch_completion_helper(struct task_struct *p, u6
 	return true;
 }
 
+/* One slot per registered worker. The submitting service exclusively owns
+ * retirement, after completion or acknowledged cancellation. Do not delete
+ * here: a delayed callback must never remove the following request's slot. */
+static __always_inline bool dispatch_registered_helper(struct task_struct *p, u64 flags)
+{
+    if (!(flags & SCX_ENQ_WAKEUP) || p->nr_cpus_allowed != 1 ||
+        p->comm[0] != 'l' || p->comm[1] != 'c' || p->comm[2] != '_')
+        return false;
+    u32 tid = p->pid, zero = 0;
+    struct completion_slot *slot = bpf_map_lookup_elem(&lc_help_v2, &tid);
+    if (!slot || slot->claim)
+        return false;
+    struct completion_slot r = *slot;
+    u64 now = bpf_ktime_get_ns();
+    if (!r.cookie || !r.owner_tid || r.owner_tid == tid || r.tgid != p->tgid ||
+        r.helper_ticks != BPF_CORE_READ(p, start_boottime) / 10000000ULL ||
+        r.deadline_ns <= now || r.deadline_ns - now > 50000000ULL)
+        return false;
+    s32 cpu = scx_bpf_task_cpu(p);
+    if (cpu < 0 || !bpf_cpumask_test_cpu(cpu, p->cpus_ptr) || diag_anchor_is_idle(cpu))
+        return false;
+    struct task_struct *owner = bpf_task_from_pid((s32)r.owner_tid);
+    if (!owner)
+        return false;
+    int prio = BPF_CORE_READ(owner, prio);
+    bool live = BPF_CORE_READ(owner, tgid) == r.tgid &&
+        BPF_CORE_READ(owner, start_boottime) / 10000000ULL == r.owner_ticks &&
+        BPF_CORE_READ(owner, pi_top_task) && prio < 100 &&
+        prio < BPF_CORE_READ(owner, normal_prio);
+    bpf_task_release(owner);
+    if (!live || __sync_val_compare_and_swap(&slot->claim, 0, r.cookie))
+        return false;
+    u64 slice = r.budget_ns;
+    if (slice < 25000) slice = 25000;
+    if (slice > 500000) slice = 500000;
+    scx_bpf_dsq_insert(p, SCX_DSQ_LOCAL_ON | (u32)cpu, slice, flags | SCX_ENQ_PREEMPT);
+    u64 *hits = bpf_map_lookup_elem(&lc_help_stats, &zero);
+    if (hits)
+        __sync_fetch_and_add(hits, 1);
+    return true;
+}
+
 void BPF_STRUCT_OPS(lockcoop_enqueue, struct task_struct *p, u64 enq_flags)
 {
 	struct contention_info *owner_info;
@@ -4115,6 +4168,8 @@ void BPF_STRUCT_OPS(lockcoop_enqueue, struct task_struct *p, u64 enq_flags)
 
 	stat_inc(STAT_GLOBAL);
 	mark_owner_runnable(p);
+	if (pi_helper_v2 && dispatch_registered_helper(p, enq_flags))
+		return;
 	if (pi_helper_enabled && dispatch_completion_helper(p, enq_flags))
 		return;
 	if (is_percpu_kthread(p)) {
