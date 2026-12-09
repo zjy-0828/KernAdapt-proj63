@@ -15,7 +15,7 @@ def verify(ok, reason):
     if not ok:
         raise ValueError(reason)
 
-def parse(folder, tag, arm, expected, factorial=False):
+def parse(folder, tag, arm, expected, factorial=False, worker_mask='2'):
     raw=(folder/(tag+".serial")).read_bytes()
     t=raw.decode(errors="replace").replace("\r","")
     meta=json.loads((folder/(tag+".json")).read_text())
@@ -27,7 +27,7 @@ def parse(folder, tag, arm, expected, factorial=False):
     if physical_arm=="M" or "EARLY_SNAPSHOT enabled=" in t:
         verify(f"EARLY_SNAPSHOT enabled={int(physical_arm=='M')}" in t,"snapshot timing")
     if physical_arm in "SO" or "PLACEMENT H=" in t:
-        verify(f"PLACEMENT H={int(physical_arm in 'SO')} L=1 W=2 BG=2" in t,"thread placement")
+        verify(f"PLACEMENT H={int(physical_arm in 'SO')} L=1 W={worker_mask} BG=2" in t,"thread placement")
     if "PARK_EVENT enabled=" in t or physical_arm in "234":
         verify(f"PARK_EVENT enabled={int(physical_arm in '234')}" in t,"park event")
     if "SERVICE_FD enabled=" in t or physical_arm in "567":
