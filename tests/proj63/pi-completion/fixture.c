@@ -147,6 +147,7 @@ static u64 hits(int fd)
     CHECK(!call_bpf(BPF_MAP_LOOKUP_ELEM,&a)); return value;
 }
 #include "fixture-v2.h"
+#include "fixture-shared.h"
 int main(int argc,char **argv)
 {
     char arm='?'; unsigned count=128;
@@ -155,12 +156,14 @@ int main(int argc,char **argv)
         else if(!strcmp(argv[i],"--requests")) count=(unsigned)atoi(argv[i+1]);
         else CHECK(0);
     }
-    CHECK(strchr("BCDEFG",arm) && count>=100 && count<=10000);
+    CHECK(strchr("BCDEFGJ",arm) && count>=100 && count<=10000);
     setvbuf(stdout,NULL,_IOLBF,0);
     pin(1); ltid=(int)syscall(SYS_gettid); long base=task(ltid).priority; CHECK(base==20);
     for(unsigned i=0;i<PAGE_BYTES;i++) data[i]=(unsigned char)(i*47u+i/7);
     int once=-1, stats=-1;
     if(arm=='F'||arm=='G') { once=v2_ticket_fd(); stats=mapfd("lc_help_stats"); }
+    struct shared_slot *slots=NULL;
+    if(arm=='J') { slots=shared_open(); stats=mapfd("lc_help_stats"); }
     if(arm=='E') { once=mapfd("lc_help_once"); stats=mapfd("lc_help_stats"); }
     pthread_mutexattr_t attr; PT(pthread_mutexattr_init(&attr));
     PT(pthread_mutexattr_setprotocol(&attr,PTHREAD_PRIO_INHERIT));
@@ -174,7 +177,7 @@ int main(int argc,char **argv)
     printf("FIXTURE_START arm=%c n=%u L=%d H=%d W=%d base=%ld\n",arm,count,ltid,htid,wtid,base);
     clockid_t wc,hc; PT(pthread_getcpuclockid(w,&wc)); PT(pthread_getcpuclockid(h,&hc));
     u64 owner_ticks=0,helper_ticks=0,previous_service=250000;
-    if(arm=='G') { owner_ticks=v2_start(ltid); helper_ticks=v2_start(wtid); }
+    if(arm=='G'||arm=='J') { owner_ticks=v2_start(ltid); helper_ticks=v2_start(wtid); }
     for(unsigned mode=0;mode<2;mode++) {
         unsigned iterations=mode ? count : 8;
         scenario=(int)mode; atomic_store(&measure_phase,mode);
@@ -203,6 +206,11 @@ int main(int argc,char **argv)
                     donated!=(mode ? -81 : base) || task(htid).state!='S');
             u64 previous=stats<0 ? 0 : hits(stats);
             u64 before_worker=0;
+            u64 generation=0;
+            if(mode && arm=='J') {
+                before_worker=ns(wc);
+                generation=shared_publish(slots,ltid,wtid,round_id,previous_service,owner_ticks,helper_ticks);
+            }
             if(mode && arm=='G') {
                 before_worker=ns(wc);
                 v2_publish_ids(once,ltid,wtid,round_id,previous_service,owner_ticks,helper_ticks);
@@ -223,7 +231,8 @@ int main(int argc,char **argv)
             CHECK(h_try<wake && wake<=w_start_ns && w_start_ns<=w_end && w_end<=h_got);
             u64 used=stats<0 ? 0 : hits(stats)-previous;
             if(!mode) CHECK(!used);
-            if(mode && arm=='G') previous_service=ns(wc)-before_worker;
+            if(mode && arm=='J' && generation) CHECK(shared_retire(slots,wtid,generation));
+            if(mode && (arm=='G'||arm=='J')) previous_service=ns(wc)-before_worker;
             if(mode && (arm=='F'||arm=='G')) v2_retire(once,wtid,round_id);
             if(mode && arm=='E') {
                 /* Expired/unused hints cannot affect the next request. Their

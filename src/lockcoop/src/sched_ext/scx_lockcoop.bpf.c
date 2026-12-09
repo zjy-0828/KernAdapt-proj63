@@ -4061,6 +4061,7 @@ struct lc_helper_ticket {
 };
 const volatile bool pi_helper_enabled;
 const volatile bool pi_helper_v2;
+const volatile bool pi_helper_shared;
 struct completion_slot {
     u32 owner_tid, tgid;
     u64 cookie, deadline_ns, helper_ticks, owner_ticks, claim, budget_ns;
@@ -4119,15 +4120,42 @@ static __always_inline bool dispatch_completion_helper(struct task_struct *p, u6
 /* One slot per registered worker. The submitting service exclusively owns
  * retirement, after completion or acknowledged cancellation. Do not delete
  * here: a delayed callback must never remove the following request's slot. */
+/* Only trusted submitters map these slots. A new generation starts on every
+ * retirement. A stale claimant cannot act on a reused physical slot. */
+struct shared_completion {
+    struct completion_slot req;
+    u64 helper_tid;
+};
+struct {
+    __uint(type, BPF_MAP_TYPE_ARRAY);
+    __uint(map_flags, BPF_F_MMAPABLE);
+    __uint(max_entries, 64);
+    __type(key, u32);
+    __type(value, struct shared_completion);
+} lc_help_shared SEC(".maps");
+
 static __always_inline bool dispatch_registered_helper(struct task_struct *p, u64 flags)
 {
     if (!(flags & SCX_ENQ_WAKEUP) || p->nr_cpus_allowed != 1 ||
         p->comm[0] != 'l' || p->comm[1] != 'c' || p->comm[2] != '_')
         return false;
     u32 tid = p->pid, zero = 0;
-    struct completion_slot *slot = bpf_map_lookup_elem(&lc_help_v2, &tid);
-    if (!slot || slot->claim)
-        return false;
+    struct completion_slot *slot;
+    u64 expected = 0;
+    if (pi_helper_shared) {
+        u32 idx = tid & 63;
+        struct shared_completion *shared = bpf_map_lookup_elem(&lc_help_shared, &idx);
+        if (!shared)
+            return false;
+        slot = &shared->req;
+        expected = READ_ONCE(slot->claim);
+        if ((expected & 3) != 2 || READ_ONCE(shared->helper_tid) != tid)
+            return false;
+    } else {
+        slot = bpf_map_lookup_elem(&lc_help_v2, &tid);
+        if (!slot || slot->claim)
+            return false;
+    }
     struct completion_slot r = *slot;
     u64 now = bpf_ktime_get_ns();
     if (!r.cookie || !r.owner_tid || r.owner_tid == tid || r.tgid != p->tgid ||
@@ -4146,7 +4174,7 @@ static __always_inline bool dispatch_registered_helper(struct task_struct *p, u6
         BPF_CORE_READ(owner, pi_top_task) && prio < 100 &&
         prio < BPF_CORE_READ(owner, normal_prio);
     bpf_task_release(owner);
-    if (!live || __sync_val_compare_and_swap(&slot->claim, 0, r.cookie))
+    if (!live || __sync_val_compare_and_swap(&slot->claim, expected, pi_helper_shared ? expected + 1 : r.cookie) != expected)
         return false;
     u64 slice = r.budget_ns;
     if (slice < 25000) slice = 25000;

@@ -1981,7 +1981,8 @@ restart:
 		SCX_BUG("--pi-gate-urgent requires --mutex-pi");
 	const char *helper = getenv("LOCKCOOP_PI_HELPER");
 	skel->rodata->pi_helper_enabled = helper && !strcmp(helper, "1");
-	skel->rodata->pi_helper_v2 = helper && !strcmp(helper, "2");
+	skel->rodata->pi_helper_shared = helper && !strcmp(helper, "3");
+	skel->rodata->pi_helper_v2 = skel->rodata->pi_helper_shared || (helper && !strcmp(helper, "2"));
 	if ((skel->rodata->pi_helper_enabled || skel->rodata->pi_helper_v2) && !mutex_pi)
 		SCX_BUG("LOCKCOOP_PI_HELPER=1 requires --mutex-pi");
 	skel->rodata->mutex_pi_enabled = mutex_pi;
