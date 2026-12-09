@@ -1,0 +1,35 @@
+--- a/fixture.c
++++ b/fixture.c
+@@ -23,6 +23,7 @@
+ #define PT(c) do { int err=(c); if(err) { errno=err; CHECK(!err); } } while (0)
+ enum { PAGE_BYTES=16384, BG=2 };
+ static pthread_mutex_t gate;
++static sem_t h_attempt;
+ static sem_t h_start,h_done,w_start,w_done,ready;
+ static atomic_bool stop;
+ static int htid,wtid,ltid,scenario;
+@@ -128,6 +129,7 @@
+             PT(pthread_setschedparam(pthread_self(),scenario ? SCHED_FIFO : SCHED_OTHER,&param));
+             configured=scenario;
+         }
++        signal_sem(&h_attempt);
+         h_try=ns(CLOCK_MONOTONIC);
+         PT(pthread_mutex_lock(&gate));
+         h_got=ns(CLOCK_MONOTONIC);
+@@ -293,6 +295,8 @@
+     pthread_mutexattr_t attr; PT(pthread_mutexattr_init(&attr));
+     PT(pthread_mutexattr_setprotocol(&attr,PTHREAD_PRIO_INHERIT));
+     PT(pthread_mutex_init(&gate,&attr));
++    CHECK(!sem_init(&h_attempt,0,0));
++    puts("H_ATTEMPT_EVENT active=1");
+     CHECK(!sem_init(&h_start,0,0) && !sem_init(&w_start,0,0) && !sem_init(&ready,0,0));
+     CHECK(!sem_init(&h_done,0,0) && !sem_init(&w_done,0,0));
+     donor_busy=getenv("PC_DONOR_BUSY")!=NULL;
+@@ -334,6 +338,7 @@
+             PT(pthread_mutex_lock(&gate));
+             u64 early_hits=early_snapshot && stats>=0 ? hits(stats) : 0;
+             signal_sem(&h_start);
++            wait_sem(&h_attempt);
+             /* Wait until THIS mutex records H as blocked. The owner TID and
+              * FUTEX_WAITERS flag distinguish this wait from a semaphore sleep. */
+             unsigned word;
