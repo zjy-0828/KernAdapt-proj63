@@ -8,6 +8,8 @@ for arg in $(cat /proc/cmdline); do case "$arg" in pc.repeat=1) export PC_REPEAT
 echo "PC_START $id $arm"
 sha256sum /fixture
 state=/sys/kernel/sched_ext/state
+physical_arm=$arm
+case "$arm" in Y) arm=K; export PC_ACK=1;; Z) arm=J; export PC_ACK=1;; N) arm=B; export PC_ACK=1;; esac
 case "$arm" in
 B) ;;
 X) export PC_GUARD_STAT=1;;
@@ -50,6 +52,6 @@ echo "PC_AFTER $(cat "$state")"
 cat /tmp/measure
 if test -n "$pid"; then kill -TERM "$pid" && wait "$pid" || fail detach; cat /tmp/sched; fi
 test "$rc" = 0 || fail "fixture $rc"
-echo "PC_DONE $id $arm $(cat "$state")"
+echo "PC_DONE $id $physical_arm $(cat "$state")"
 mode=$(stty -F /dev/console -g) && stty -F /dev/console "$mode"
 poweroff -f

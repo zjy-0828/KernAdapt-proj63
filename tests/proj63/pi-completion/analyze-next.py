@@ -20,9 +20,13 @@ def parse(folder, tag, arm, expected, factorial=False):
     t=raw.decode(errors="replace").replace("\r","")
     meta=json.loads((folder/(tag+".json")).read_text())
     verify(meta["sha"]==hashlib.sha256(raw).hexdigest() and meta["rc"]==0, "boot/hash")
+    physical_arm=arm
+    arm={"Y":"K","Z":"J","N":"B"}.get(arm,arm)
+    if physical_arm in "YZN" or "HANDOFF conditional=" in t:
+        verify(f"HANDOFF conditional={int(physical_arm in 'YZN')} owner_check=1" in t,"handoff selection")
     state="disabled" if arm in "BX" else "enabled"
     for mark in (f"FIXTURE_START arm={'J' if arm in 'PQK' else {'X':'B','W':'V'}.get(arm,arm)} n=128 ", "FIXTURE_DONE", f"PC_BEFORE {state}",
-                 f"PC_AFTER {state}", f"PC_DONE {folder.name}-{tag} {arm} disabled",
+                 f"PC_AFTER {state}", f"PC_DONE {folder.name}-{tag} {physical_arm} disabled",
                  "reboot: Power down", expected["fixture"]+"  /fixture"):
         verify(mark in t,mark)
     if arm not in "BX":
@@ -56,7 +60,7 @@ def parse(folder, tag, arm, expected, factorial=False):
     busy=lambda x:sum(x)-x[3]-x[4]
     elapsed=fields(next(s for s in t.splitlines() if s.startswith("FAST count=100000 ")))["ns"]
     roles={k:m[k]/128 for k in ("w_ns","l_ns","h_ns","bg0_cpu","bg1_cpu")}
-    return dict(**roles, fast=elapsed/100000,p999=waits[-1],arm=arm, med=st.median(waits),p99=waits[math.ceil(.99*len(waits))-1],
+    return dict(**roles, fast=elapsed/100000,p999=waits[-1],arm=physical_arm, med=st.median(waits),p99=waits[math.ceil(.99*len(waits))-1],
                 dispatch=st.median(r["dispatch_ns"] for r in rows),cpu=m["cpu_ns"]/128,
                 guest_ticks=(busy(cpu[1])-busy(cpu[0]))/136, bg_rate=min(m["bg0_work"],m["bg1_work"])*1e9/m["wall_ns"],
                 maxgap=max(m["bg0_maxgap"],m["bg1_maxgap"]),zero_intervals=zero,hits=sum(r["helped"] for r in rows))
@@ -67,7 +71,7 @@ def main(folder,out):
     for block,g in enumerate(plan["groups"],1):
         for pos,arm in enumerate(g,1):
             tag=f"{block:02}-{pos}-{arm}"
-            try: result.append(dict(block=block,**parse(folder,tag,arm,plan["inputs"],any(set(g) & set("PQVWX") for g in plan["groups"]))))
+            try: result.append(dict(block=block,**parse(folder,tag,arm,plan["inputs"],any(set(g) & set("PQVWXYZ") for g in plan["groups"]))))
             except (OSError,ValueError,KeyError,StopIteration) as exc: errors[tag]=str(exc)
     out.mkdir()
     if result:
@@ -75,7 +79,8 @@ def main(folder,out):
             writer=csv.DictWriter(f,fieldnames=result[0]);writer.writeheader();writer.writerows(result)
     decisions={}
     candidate="W" if any("W" in g for g in plan["groups"]) else "V" if any("V" in g for g in plan["groups"]) else "K" if any("K" in g for g in plan["groups"]) else "J" if any("J" in g for g in plan["groups"]) else "G" if any("G" in g for g in plan["groups"]) else "F"
-    for ref in ("XKV" if candidate=="W" else "BCK" if candidate=="V" else "BCGJ" if candidate=="K" else "BCG" if candidate=="J" else "BEF" if candidate=="G" else "BCDE"):
+    if any("Y" in g for g in plan["groups"]): candidate="Y"
+    for ref in ("BNKZ" if candidate=="Y" else "XKV" if candidate=="W" else "BCK" if candidate=="V" else "BCGJ" if candidate=="K" else "BCG" if candidate=="J" else "BEF" if candidate=="G" else "BCDE"):
         pairs=[]
         for block in range(1,7):
             by={r["arm"]:r for r in result if r["block"]==block}

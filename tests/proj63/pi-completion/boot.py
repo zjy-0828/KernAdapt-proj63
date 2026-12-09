@@ -57,7 +57,7 @@ def main():
                 except subprocess.TimeoutExpired:
                     rc="timeout"
             t=serial.read_text(errors="replace")
-            state="disabled" if arm in "BX" else "enabled"
+            state="disabled" if arm in "BXN" else "enabled"
             passed=(rc==0 and f"PC_DONE {ident} {arm} disabled" in t and
                     f"PC_BEFORE {state}" in t and f"PC_AFTER {state}" in t and
                     'PC_FAIL' not in t and 'Kernel panic' not in t and 'reboot: Power down' in t)

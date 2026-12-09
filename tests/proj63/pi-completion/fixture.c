@@ -45,6 +45,7 @@ static void wait_sem(sem_t *s)
     CHECK(!rc);
 }
 static void signal_sem(sem_t *s) { CHECK(!sem_post(s)); }
+#include "handoff.h"
 static void pin(int cpu)
 {
     cpu_set_t set;
@@ -72,8 +73,11 @@ static void *high(void *arg)
         h_try=ns(CLOCK_MONOTONIC);
         PT(pthread_mutex_lock(&gate));
         h_got=ns(CLOCK_MONOTONIC);
+        unsigned completed_id=round_id;
+        CHECK((__atomic_load_n(&gate.__data.__lock,__ATOMIC_RELAXED)&0x3fffffffU)==(unsigned)htid);
         PT(pthread_mutex_unlock(&gate));
-        signal_sem(&h_done);
+        if (conditional_ack) CHECK(ack_finish(completed_id));
+        else signal_sem(&h_done);
     }
 }
 static void *worker(void *arg)
@@ -183,6 +187,10 @@ int main(int argc,char **argv)
         else CHECK(0);
     }
     CHECK(strchr("BCDEFGJV",arm) && count>=100 && count<=10000);
+    conditional_ack=getenv("PC_ACK")!=NULL;
+    CHECK(!sem_init(&ack.ready,0,0));
+    unsigned previous_id=0;
+    printf("HANDOFF conditional=%u owner_check=1\n",conditional_ack);
     guarded_checks=getenv("PC_GUARD_STAT")!=NULL;
     setvbuf(stdout,NULL,_IOLBF,0);
     pin(1); ltid=(int)syscall(SYS_gettid); long base=task(ltid).priority; CHECK(base==20);
@@ -218,6 +226,8 @@ int main(int argc,char **argv)
         u64 proof_reads=0, poll_rounds=0;
         for(unsigned i=0;i<iterations;i++) {
             round_id=i+1+mode*10000;
+            if (conditional_ack) CHECK(ack_begin(round_id,previous_id));
+            previous_id=round_id;
             u64 expected=checksum(round_id);
             u64 cutoff=ns(CLOCK_MONOTONIC)+1000000000;
             while(task(wtid).state!='S') CHECK(ns(CLOCK_MONOTONIC)<cutoff);
@@ -259,7 +269,8 @@ int main(int argc,char **argv)
             signal_sem(&w_start); wait_sem(&w_done);
             long held=task(ltid).priority;
             PT(pthread_mutex_unlock(&gate));
-            wait_sem(&h_done);
+            if (conditional_ack) CHECK(ack_drain(round_id));
+            else wait_sem(&h_done);
             CHECK(task(ltid).priority==base && held==donated && expected==answer);
             CHECK(h_try<wake && wake<=w_start_ns && w_start_ns<=w_end && w_end<=h_got);
             u64 used=0;
