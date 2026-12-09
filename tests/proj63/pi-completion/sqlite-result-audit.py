@@ -1,4 +1,5 @@
 """Independently verify every returned document hash in a completed SQL guest series."""
+import argparse
 import csv
 import hashlib
 import json
@@ -6,7 +7,11 @@ from pathlib import Path
 import re
 import sys
 
-root=Path(sys.argv[1])
+args=argparse.ArgumentParser()
+args.add_argument("root",type=Path)
+args.add_argument("--blob",action="store_true",help="require incremental BLOB API on every boot")
+opts=args.parse_args()
+root=opts.root
 pages=[bytes((page*31+i*47+i//7)&255 for i in range(16384)) for page in range(64)]
 expected={}
 for mode,n in ((0,8),(1,128)):
@@ -26,6 +31,8 @@ for i,group in enumerate(json.loads((root/"plan.json").read_text())["groups"],1)
         assert meta["boot"] and hashlib.sha256(raw).hexdigest()==meta["sha"]
         t=raw.decode()
         assert "SQL_SERVICE sqlite=3.37.2 documents=64 blob_bytes=16384 expected=independent" in t
+        if ("SQL_BLOB direct=1 readonly=1" in t)!=opts.blob:
+            raise ValueError(f"{tag}: wrong SQLite service variant")
         rows=[dict((k,int(v)) for k,v in re.findall(r"(\w+)=(-?\d+)",s)) for s in t.splitlines() if s.startswith("FIXTURE_ROW ")]
         assert [(r["mode"],r["seq"]) for r in rows]==list(expected)
         for r in rows:
