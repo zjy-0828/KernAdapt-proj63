@@ -1,0 +1,22 @@
+--- a/fixture.c
++++ b/fixture.c
+@@ -255,6 +255,7 @@
+     conditional_ack=getenv("PC_ACK")!=NULL;
+     CHECK(!sem_init(&ack.ready,0,0));
+     unsigned previous_id=0;
++    puts("RESTORE_CHECK after_unlock=1 before_ack=1");
+     printf("HANDOFF conditional=%u owner_check=1\n",conditional_ack);
+     bool early_snapshot=getenv("PC_EARLY_SNAPSHOT")!=NULL;
+     printf("EARLY_SNAPSHOT enabled=%d\n",early_snapshot);
+@@ -349,9 +350,10 @@
+             }
+             long held=task(ltid).priority;
+             PT(pthread_mutex_unlock(&gate));
++            long restored_before_ack=task(ltid).priority;
+             if (conditional_ack) CHECK(ack_drain(round_id));
+             else wait_sem(&h_done);
+-            CHECK(task(ltid).priority==base && held==donated && expected==answer);
++            CHECK(restored_before_ack==base && held==donated && expected==answer);
+             CHECK(h_try<wake && wake<=w_start_ns && w_start_ns<=w_end && w_end<=h_got);
+             u64 used=0;
+             if(arm=='V') {
