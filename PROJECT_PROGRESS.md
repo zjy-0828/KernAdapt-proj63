@@ -120,3 +120,4 @@ summary/decision.json 保存通用冻结判读器拒绝双 CPU 测试的结果�
 归因消融的 i 臂保留原有内核 PI 核验、helper 和同一调度器，仅用已有 none 配置关掉两只额外通用 futex 探针。四靴采样 W 等待 CPU 的中位仍有 30.7–54.3 µs，原生约 1.2–3.5 µs。这两个探针无法独立解释所见的全部差距，保留原观测默认配置。
 
 本地续跑入口（当前 proj63-empty-dispatch 分支）：空槽快速分支是默认关闭的单项实验，先用 `python3 tests/proj63/pi-completion/stable-replay.py ~/proj63-vm-stage1/empty-dispatch-1210` 检查正式批；只按客体时钟资格整块重跑用 `flock /tmp/proj63-dec9-perf.lock python3 tests/proj63/pi-completion/stable-replay.py ~/proj63-vm-stage1/empty-dispatch-1210 tests/proj63/pi-completion/empty-dispatch-run.sh`。候选 j、同 ELF 原逻辑 f、原生 e 使用相同的取消安全 ELF，完整保留原始串口。并行候选将同一次已核验派发造成的 W 和被抢占者两份虚拟时间偏差单独及联合对照，检验是否存在真实交互。多 CPU 亲和候选 c1e3831 在空闲对照仍干预了 384/384 次，忙对照的 375 个停顿一并保留；正在捕获实际 CPU0 上的任务以核实时钟点与“空闲”判断的差异。
+空槽分支 j 的 18 靴稳定 TSC。对 f：CPU 0.970，典型 1.333，派发 1.285，慢后台 0.794，无争用 1.293；对原生 P99 改善达标 4/6。机器码证实少做操作，但不晋级。下一项转为 W 的线程级内核执行取样，定位等待窗口持续 CPU 成本。
