@@ -1,0 +1,45 @@
+--- a/fixture.c
++++ b/fixture.c
+@@ -282,7 +282,7 @@
+     clockid_t wc,hc; PT(pthread_getcpuclockid(w,&wc)); PT(pthread_getcpuclockid(h,&hc));
+     u64 owner_ticks=0,helper_ticks=0,previous_service=250000;
+     if(arm=='G'||(arm=='J'||arm=='V')) { owner_ticks=v2_start(ltid); helper_ticks=v2_start(wtid); }
+-    u64 costs[16][6]={};
++    u64 costs[16][10]={};
+     for(unsigned mode=0;mode<2;mode++) {
+         unsigned iterations=mode ? count : 8;
+         u64 accounted=0, first_hits=arm=='V' ? hits(stats) : 0;
+@@ -356,11 +356,15 @@
+             }
+             if(sampled) times[4]=ns(CLOCK_THREAD_CPUTIME_ID);
+             long held=task(ltid).priority;
++            if(sampled) times[5]=ns(CLOCK_THREAD_CPUTIME_ID);
+             PT(pthread_mutex_unlock(&gate));
++            if(sampled) times[6]=ns(CLOCK_THREAD_CPUTIME_ID);
+             if (conditional_ack) CHECK(ack_drain(round_id));
+             else wait_sem(&h_done);
++            if(sampled) times[7]=ns(CLOCK_THREAD_CPUTIME_ID);
+             CHECK(task(ltid).priority==base && held==donated && expected==answer);
+             CHECK(h_try<wake && wake<=w_start_ns && w_start_ns<=w_end && w_end<=h_got);
++            if(sampled) times[8]=ns(CLOCK_THREAD_CPUTIME_ID);
+             u64 used=0;
+             if(arm=='V') {
+                 if(generation) {
+@@ -386,7 +390,7 @@
+                 PT(pthread_setcancelstate(old_cancel,NULL));
+                 pthread_testcancel();
+             }
+-            if(sampled) times[5]=ns(CLOCK_THREAD_CPUTIME_ID);
++            if(sampled) times[9]=ns(CLOCK_THREAD_CPUTIME_ID);
+             printf("FIXTURE_ROW mode=%u seq=%u donate=%ld restored=%ld wait_ns=%"PRIu64" dispatch_ns=%"PRIu64" service_cpu_ns=%"PRIu64" helped=%"PRIu64" checksum=%"PRIu64" bg0=%"PRIu64" bg1=%"PRIu64"\n",mode,i,donated,base,h_got-h_try,w_start_ns-wake,w_cpu,used,answer,atomic_load(&bg[0].progress),atomic_load(&bg[1].progress));
+         }
+         if(arm=='V') CHECK(hits(stats)-first_hits==accounted);
+@@ -411,7 +415,7 @@
+     CHECK(sqlite3_close(db)==SQLITE_OK);
+     for(unsigned i=0;i<16;i++) {
+         printf("OWNER_COST gen=%u",10001+8*i);
+-        for(unsigned j=1;j<6;j++) {
++        for(unsigned j=1;j<10;j++) {
+             CHECK(costs[i][j]>=costs[i][j-1]);
+             printf(" t%u=%llu",j,(unsigned long long)(costs[i][j]-costs[i][j-1]));
+         }
