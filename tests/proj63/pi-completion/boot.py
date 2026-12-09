@@ -27,6 +27,7 @@ def main():
     parser.add_argument("--groups", nargs="+", default=["BCDE"])
     parser.add_argument("--cpus", default="0,2,4,6")
     parser.add_argument("--repeat-policy", action="store_true", help="diagnostic: reset H policy on every request")
+    parser.add_argument("--settle-clock", action="store_true", help="diagnostic: let guest finish clocksource selection before measurement")
     a = parser.parse_args()
     a.out.mkdir()
     spec = a.out / "list"
@@ -52,7 +53,7 @@ def main():
             ident=a.out.name+"-"+tag
             clock_option="" if arm in "09" else "clocksource=hpet "
             cmd += ["-kernel",str(a.kernel),"-initrd",str(image),"-append",
-                    f"console=ttyS0 rdinit=/init panic=1 oops=panic {clock_option}loglevel=4 pc.id={ident} pc.arm={arm}" + (" pc.repeat=1" if a.repeat_policy else "")]
+                    f"console=ttyS0 rdinit=/init panic=1 oops=panic {clock_option}loglevel=4 pc.id={ident} pc.arm={arm}" + (" pc.settle=1" if a.settle_clock else "") + (" pc.repeat=1" if a.repeat_policy else "")]
             serial=a.out/(tag+".serial")
             with serial.open("xb") as log:
                 try:

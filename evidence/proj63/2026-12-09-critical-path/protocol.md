@@ -1,2 +1,3 @@
 Single outstanding W request and reply via two process-local eventfd descriptors. 5/6/7 = B/K/C new transport; compare B/K/C unchanged in same fixture, native paired transport primary. Same kernel, no profiling. Six paired rotations BCK567 765KCB CK567B B765KC K567BC CB765K. No new performance gate.
 Secondary clock sensitivity only. B/K frozen forced HPET; 0/9 native/K with kernel-selected clock. Log actual before and after, preserve fixed-gate decisions. Four arms, six paired rotations.
+Early boot clock sensitivity motivates independent settled replication: all arms 4s wait before scheduler attachment. Record initial, available, before/after active clocks. Reverse prespecified blocks. Do not promote using these data.
