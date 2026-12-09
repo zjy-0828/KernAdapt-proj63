@@ -104,12 +104,33 @@ static void *background(void *arg)
     return NULL;
 }
 struct snapshot { char state; long priority; };
+/* Diagnostic only: the three fixture threads live until all samples finish.
+ * Keep validating fresh stat contents on every observation. */
+#ifdef PC_CACHE_STAT
+static int stat_fd(int tid, const char *path)
+{
+    static struct { int tid, fd; } slots[3];
+    for(unsigned i=0;i<3;i++) {
+        if(slots[i].tid==tid) return slots[i].fd;
+        if(!slots[i].tid) {
+            int fd=open(path,O_RDONLY|O_CLOEXEC);
+            CHECK(fd>=0);slots[i].fd=fd;slots[i].tid=tid;return fd;
+        }
+    }
+    CHECK(0);return -1;
+}
+#endif
 static struct snapshot task(int tid)
 {
     char path[80],buf[1024];
     snprintf(path,sizeof(path),"/proc/self/task/%d/stat",tid);
+#ifdef PC_CACHE_STAT
+    int fd=stat_fd(tid,path);
+    ssize_t n=pread(fd,buf,sizeof(buf)-1,0); CHECK(n>0); buf[n]=0;
+#else
     int fd=open(path,O_RDONLY|O_CLOEXEC); CHECK(fd>=0);
     ssize_t n=read(fd,buf,sizeof(buf)-1); CHECK(n>0); close(fd); buf[n]=0;
+#endif
     char *p=strrchr(buf,')'); CHECK(p && p[1]==' ');
     struct snapshot s={.state=p[2]}; p+=4;
     for(int i=4;i<=18;i++) {
