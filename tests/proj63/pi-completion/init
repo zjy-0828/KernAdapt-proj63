@@ -11,7 +11,7 @@ state=/sys/kernel/sched_ext/state
 case "$arm" in
 B) ;;
 C) tool=/senior; opts="--sync-path-profile futex --boost-profile short --stats-only";;
-F) tool=/next; opts="--sync-path-profile futex --boost-profile short --stats-only --mutex-pi"; export LOCKCOOP_PI_HELPER=2;;
+F|G) tool=/next; opts="--sync-path-profile futex --boost-profile short --stats-only --mutex-pi"; export LOCKCOOP_PI_HELPER=2;;
 D|E) tool=/candidate; opts="--sync-path-profile futex --boost-profile short --stats-only --mutex-pi"
  test "$arm" != E || export LOCKCOOP_PI_HELPER=1;;
 *) fail arm;;

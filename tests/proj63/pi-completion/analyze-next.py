@@ -26,7 +26,7 @@ def parse(folder, tag, arm, expected):
                  "reboot: Power down", expected["fixture"]+"  /fixture"):
         verify(mark in t,mark)
     if arm!="B":
-        binary="senior" if arm=="C" else ("next" if arm=="F" else "candidate")
+        binary="senior" if arm=="C" else ("next" if arm in "FG" else "candidate")
         verify(expected[binary]+"  /"+binary in t,"scheduler hash")
     verify("PC_FAIL" not in t and "Kernel panic" not in t,"guest status")
     allrows=[fields(s) for s in t.splitlines() if s.startswith("FIXTURE_ROW ")]
@@ -36,7 +36,7 @@ def parse(folder, tag, arm, expected):
     verify(all(r["donate"]==20 and r["restored"]==20 and not r["helped"] for r in neg),"negative")
     verify([r["seq"] for r in rows]==list(range(128)), "all requests")
     verify(all(r["donate"]==-81 and r["restored"]==20 for r in rows),"real donation and restoration")
-    verify(all(r["helped"] in (0,1) and (arm in "EF" or not r["helped"]) for r in rows),"bounded action")
+    verify(all(r["helped"] in (0,1) and (arm in "EFG" or not r["helped"]) for r in rows),"bounded action")
     m=fields(next(s for s in t.splitlines() if s.startswith("FIXTURE_MODE mode=1 ")))
     verify(m["n"]==128 and min(m["bg0_work"],m["bg1_work"])>0,"background progress")
     waits=sorted(r["wait_ns"] for r in rows)
@@ -64,18 +64,19 @@ def main(folder,out):
         with (out/"boots.csv").open("w") as f:
             writer=csv.DictWriter(f,fieldnames=result[0]);writer.writeheader();writer.writerows(result)
     decisions={}
-    for ref in "BCDE":
+    candidate="G" if any("G" in g for g in plan["groups"]) else "F"
+    for ref in ("BEF" if candidate=="G" else "BCDE"):
         pairs=[]
         for block in range(1,7):
             by={r["arm"]:r for r in result if r["block"]==block}
-            if ref in by and "F" in by:
-                pairs.append({k:by["F"][k]/by[ref][k] for k in ("med","p99","dispatch","cpu","bg_rate","maxgap","fast","p999")})
+            if ref in by and candidate in by:
+                pairs.append({k:by[candidate][k]/by[ref][k] for k in ("med","p99","dispatch","cpu","bg_rate","maxgap","fast","p999")})
         if not pairs:continue
         ratios={k:st.median(p[k] for p in pairs) for k in pairs[0]}
         wins=sum(p["p99"]<=.95 for p in pairs)
         passed=(len(pairs)==6 and not errors and wins>=5 and ratios["med"]<1 and ratios["dispatch"]<1 and
                 ratios["cpu"]<=1.05 and ratios["maxgap"]<=1.05 and ratios["bg_rate"]>=.95 and ratios["fast"]<=1.05 and
-                all(not r["zero_intervals"] and (r["arm"]!="F" or r["hits"]>0) for r in result))
+                all(not r["zero_intervals"] and (r["arm"]!=candidate or r["hits"]>0) for r in result))
         decisions[ref]=dict(pairs=pairs,median=ratios,wins=wins,pass_gate=passed)
     (out/"decision.json").write_text(json.dumps(dict(errors=errors,versus=decisions),indent=2)+"\n")
 if __name__=="__main__":

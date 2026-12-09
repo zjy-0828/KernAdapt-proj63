@@ -21,10 +21,10 @@ static int v2_ticket_fd(void)
     CHECK(sysconf(_SC_CLK_TCK)==100);
     return mapfd("lc_help_v2");
 }
-static void v2_publish(int fd,u32 owner,u32 helper,u64 cookie,u64 previous_ns)
+static void v2_publish_ids(int fd,u32 owner,u32 helper,u64 cookie,u64 previous_ns,u64 owner_ticks,u64 helper_ticks)
 {
     struct v2_slot s={.owner_tid=owner,.tgid=getpid(),.cookie=cookie,
-        .helper_ticks=v2_start(helper),.owner_ticks=v2_start(owner),
+        .helper_ticks=helper_ticks,.owner_ticks=owner_ticks,
         .budget_ns=previous_ns>250000 ? 500000 : 2*previous_ns,
         .deadline_ns=ns(CLOCK_MONOTONIC)+30000000};
     union bpf_attr a={.map_fd=fd,.key=(uintptr_t)&helper,.value=(uintptr_t)&s,.flags=BPF_NOEXIST};
@@ -37,4 +37,9 @@ static void v2_retire(int fd,u32 helper,u64 cookie)
     CHECK(!call_bpf(BPF_MAP_LOOKUP_ELEM,&a) && s.cookie==cookie);
     a=(union bpf_attr){.map_fd=fd,.key=(uintptr_t)&helper};
     CHECK(!call_bpf(BPF_MAP_DELETE_ELEM,&a));
+}
+
+static void v2_publish(int fd,u32 owner,u32 helper,u64 cookie,u64 previous_ns)
+{
+    v2_publish_ids(fd,owner,helper,cookie,previous_ns,v2_start(owner),v2_start(helper));
 }
