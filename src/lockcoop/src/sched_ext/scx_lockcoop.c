@@ -1984,6 +1984,7 @@ restart:
 	const char *current_owner = getenv("LOCKCOOP_CURRENT_OWNER");
     skel->rodata->current_owner_fastpath = current_owner && !strcmp(current_owner,"1");
     printf("CURRENT_OWNER enabled=%u\n", skel->rodata->current_owner_fastpath);
+    skel->rodata->measure_worker_runtime = getenv("LOCKCOOP_RUNTIME_CHARGE") != NULL;
     skel->rodata->pi_helper_shared = helper && !strcmp(helper, "3");
 	skel->rodata->pi_helper_v2 = skel->rodata->pi_helper_shared || (helper && !strcmp(helper, "2"));
 	if ((skel->rodata->pi_helper_enabled || skel->rodata->pi_helper_v2) && !mutex_pi)

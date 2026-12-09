@@ -18,6 +18,7 @@ physical_arm=$arm
 case "$arm" in
 0) arm=B;;
 9) arm=K;;
+q) arm=K; export LOCKCOOP_RUNTIME_CHARGE=1;;
 5) arm=B; export PC_SERVICE_FD=1;;
 6) arm=K; export PC_SERVICE_FD=1;;
 7) arm=C; export PC_SERVICE_FD=1;;

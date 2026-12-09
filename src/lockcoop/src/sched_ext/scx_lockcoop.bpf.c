@@ -4327,6 +4327,7 @@ void BPF_STRUCT_OPS(lockcoop_dispatch, s32 cpu, struct task_struct *prev)
 }
 
 /* running and stopping belong to the same CPU dispatch interval. */
+const volatile bool measure_worker_runtime;
 struct service_runtime {
     u64 runtime;
     u32 tid;
@@ -4340,7 +4341,7 @@ struct {
 
 static __always_inline bool completion_worker(struct task_struct *p)
 {
-    return pi_helper_shared && p->comm[0] == 'l' && p->comm[1] == 'c' &&
+    return measure_worker_runtime && pi_helper_shared && p->comm[0] == 'l' && p->comm[1] == 'c' &&
         p->comm[2] == '_' && p->nr_cpus_allowed == 1;
 }
 
