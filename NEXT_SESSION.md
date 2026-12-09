@@ -1,4 +1,7 @@
 # 额度恢复后的第一步
+
+**续接状态（2026-12-09）**：额度检查点已备份，长期研发仍在进行。新一轮 Astra 首先读取 GOAL_MODE.md、OPTIMIZATION_BACKLOG.md 和本文件，直接执行下方的离线复算命令。正式主线 main 的已验证 GitHub 备份为 6bb55aabfea7b6f378476e1c98a1b6cccdbaa1ee；最近研究分支 proj63-sqlite-background-affinity，研究提交 b43fa0a83b8ec0fe766861988924c461d542f424。核对时 WSL 未见运行中的 QEMU 或 boot.py 实验进程，SQLite 后台 CPU2/3 的四个配对、八次启动均已有结果。下一步用现成串口复算，不必重新冷启动或重新规划。
+
 正式开发仓库 https://github.com/zjy-0828/KernAdapt-proj63 ，分支 main。本地 WSL Ubuntu-22.04 的 /home/zhoujingyi/KernAdapt-proj63-k。备份前研究提交 b43fa0a83b8ec0fe766861988924c461d542f424。用下列命令读取当前检查点完整 SHA（含本文的提交不能在自身写入自身 SHA）。
 
 ```bash
