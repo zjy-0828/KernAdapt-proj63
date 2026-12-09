@@ -9,13 +9,20 @@ def change(a,b):
 change('static void *high(','''static u64 op[2][128][15]; static unsigned request_no;
 #define OT(k) (op[md][sq][k]=ns(CLOCK_THREAD_CPUTIME_ID))
 static void *high(''')
-change('        signal_sem(&h_done);','        OT(10); signal_sem(&h_done); OT(11);')
+if 'else signal_sem(&h_done);' in s:
+    change('        if (conditional_ack) CHECK(ack_finish', '        OT(10); if (conditional_ack) CHECK(ack_finish')
+    change('        else signal_sem(&h_done);', '        else signal_sem(&h_done);\n        OT(11);')
+else:
+    change('        signal_sem(&h_done);','        OT(10); signal_sem(&h_done); OT(11);')
 change('        h_got=ns(CLOCK_MONOTONIC);','        h_got=ns(CLOCK_MONOTONIC);\n        int md=scenario; unsigned sq=request_no; OT(9);')
 change('        signal_sem(&w_done);','        int md=scenario; unsigned sq=request_no; OT(7); signal_sem(&w_done); OT(8);')
 change('            round_id=i+1','            int md=scenario; unsigned sq=i; request_no=i;\n            round_id=i+1')
 change('            signal_sem(&w_start); wait_sem(&w_done);','            OT(0); signal_sem(&w_start); OT(1); wait_sem(&w_done); OT(2);')
 change('            PT(pthread_mutex_unlock(&gate));','            OT(3); PT(pthread_mutex_unlock(&gate)); OT(4);')
-change('            wait_sem(&h_done);','            wait_sem(&h_done); OT(5);')
+if 'else wait_sem(&h_done);' in s:
+    change('            else wait_sem(&h_done);','            else wait_sem(&h_done);\n            OT(5);')
+else:
+    change('            wait_sem(&h_done);','            wait_sem(&h_done); OT(5);')
 anchor='            u64 used=stats' if '            u64 used=stats' in s else '            u64 used=0'
 change(anchor,'            OT(6); '+anchor.lstrip())
 change('        h_try=ns(CLOCK_MONOTONIC);','        op[scenario][request_no][12]=ns(CLOCK_THREAD_CPUTIME_ID); h_try=ns(CLOCK_MONOTONIC);')
