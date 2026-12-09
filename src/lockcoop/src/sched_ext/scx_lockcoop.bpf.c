@@ -4052,6 +4052,59 @@ fallback:
 	return cpu;
 }
 
+/* A trusted service registers a unique completion producer before waking it.
+ * The ticket only shortens one runnable wait; it never changes Linux priority.
+ * Restrict placement to pinned helpers so the target CPU is unambiguous. */
+struct lc_helper_ticket {
+	u32 owner_tid, reserved;
+	u64 cookie, deadline_ns;
+};
+const volatile bool pi_helper_enabled;
+struct {
+	__uint(type, BPF_MAP_TYPE_HASH);
+	__uint(max_entries, 64);
+	__type(key, u32);
+	__type(value, struct lc_helper_ticket);
+} lc_help_once SEC(".maps");
+struct {
+	__uint(type, BPF_MAP_TYPE_ARRAY);
+	__uint(max_entries, 1);
+	__type(key, u32);
+	__type(value, u64);
+} lc_help_stats SEC(".maps");
+
+static __always_inline bool dispatch_completion_helper(struct task_struct *p, u64 flags)
+{
+	u32 tid = p->pid, zero = 0;
+	struct lc_helper_ticket *ticket = bpf_map_lookup_elem(&lc_help_once, &tid);
+	if (!ticket)
+		return false;
+	struct lc_helper_ticket request = *ticket;
+	if (bpf_map_delete_elem(&lc_help_once, &tid))
+		return false;
+	u64 now = bpf_ktime_get_ns();
+	if (!request.cookie || request.reserved || request.owner_tid == tid ||
+	    request.deadline_ns <= now || request.deadline_ns - now > 50000000ULL ||
+	    p->nr_cpus_allowed != 1 || is_percpu_kthread(p))
+		return false;
+	struct task_struct *owner = bpf_task_from_pid((s32)request.owner_tid);
+	if (!owner)
+		return false;
+	int prio = BPF_CORE_READ(owner, prio);
+	bool donated = BPF_CORE_READ(owner, pi_top_task) && prio < 100 &&
+		       prio < BPF_CORE_READ(owner, normal_prio);
+	bpf_task_release(owner);
+	s32 cpu = scx_bpf_task_cpu(p);
+	if (!donated || cpu < 0 || !bpf_cpumask_test_cpu(cpu, p->cpus_ptr))
+		return false;
+	scx_bpf_dsq_insert(p, SCX_DSQ_LOCAL_ON | (u32)cpu, 500000ULL,
+			   flags | SCX_ENQ_PREEMPT);
+	u64 *hits = bpf_map_lookup_elem(&lc_help_stats, &zero);
+	if (hits)
+		__sync_fetch_and_add(hits, 1);
+	return true;
+}
+
 void BPF_STRUCT_OPS(lockcoop_enqueue, struct task_struct *p, u64 enq_flags)
 {
 	struct contention_info *owner_info;
@@ -4062,6 +4115,8 @@ void BPF_STRUCT_OPS(lockcoop_enqueue, struct task_struct *p, u64 enq_flags)
 
 	stat_inc(STAT_GLOBAL);
 	mark_owner_runnable(p);
+	if (pi_helper_enabled && dispatch_completion_helper(p, enq_flags))
+		return;
 	if (is_percpu_kthread(p)) {
 		scx_bpf_dsq_insert(p, SCX_DSQ_LOCAL, SCX_SLICE_DFL, enq_flags);
 		return;

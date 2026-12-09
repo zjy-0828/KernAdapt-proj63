@@ -1979,6 +1979,10 @@ restart:
 	if (!rwsem_pi_trace) bpf_map__set_max_entries(skel->maps.rwsem_pi_events,sysconf(_SC_PAGESIZE));
 	if (skel->rodata->pi_gate_urgent && !mutex_pi)
 		SCX_BUG("--pi-gate-urgent requires --mutex-pi");
+	const char *helper = getenv("LOCKCOOP_PI_HELPER");
+	skel->rodata->pi_helper_enabled = helper && !strcmp(helper, "1");
+	if (skel->rodata->pi_helper_enabled && !mutex_pi)
+		SCX_BUG("LOCKCOOP_PI_HELPER=1 requires --mutex-pi");
 	skel->rodata->mutex_pi_enabled = mutex_pi;
 	skel->rodata->mutex_pi_trace = mutex_pi_trace;
 	bpf_program__set_autoload(skel->progs.lc_mutex_begin, mutex_pi);
