@@ -28,6 +28,7 @@ def main():
     parser.add_argument("--cpus", default="0,2,4,6")
     parser.add_argument("--repeat-policy", action="store_true", help="diagnostic: reset H policy on every request")
     parser.add_argument("--settle-clock", action="store_true", help="diagnostic: let guest finish clocksource selection before measurement")
+    parser.add_argument("--host-accounting", action="store_true", help="snapshot WSL host accounting outside each guest run")
     a = parser.parse_args()
     a.out.mkdir()
     spec = a.out / "list"
@@ -55,11 +56,20 @@ def main():
             cmd += ["-kernel",str(a.kernel),"-initrd",str(image),"-append",
                     f"console=ttyS0 rdinit=/init panic=1 oops=panic {clock_option}loglevel=4 pc.id={ident} pc.arm={arm}" + (" pc.settle=1" if a.settle_clock else "") + (" pc.repeat=1" if a.repeat_policy else "")]
             serial=a.out/(tag+".serial")
+            def host_snapshot(phase):
+                folder = a.out / (tag + ".host-" + phase)
+                folder.mkdir()
+                for name in ("stat", "schedstat", "pressure/cpu"):
+                    (folder / Path(name).name).write_bytes((Path("/proc") / name).read_bytes())
+            if a.host_accounting:
+                host_snapshot("before")
             with serial.open("xb") as log:
                 try:
                     rc=subprocess.run(["taskset","-c",a.cpus,*cmd],env=env,stdout=log,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=150).returncode
                 except subprocess.TimeoutExpired:
                     rc="timeout"
+            if a.host_accounting:
+                host_snapshot("after")
             t=serial.read_text(errors="replace")
             state="disabled" if arm in "BXNO450eg" else "enabled"
             passed=(rc==0 and f"PC_DONE {ident} {arm} disabled" in t and
