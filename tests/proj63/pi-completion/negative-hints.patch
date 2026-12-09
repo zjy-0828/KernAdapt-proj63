@@ -1,0 +1,41 @@
+--- fixture.c
++++ fixture-negative.c
+@@ -151,7 +151,7 @@
+         else if(!strcmp(argv[i],"--requests")) count=(unsigned)atoi(argv[i+1]);
+         else CHECK(0);
+     }
+-    CHECK(strchr("BCDE",arm) && count>=100 && count<=10000);
++    CHECK(arm=='E' && count==128);
+     setvbuf(stdout,NULL,_IOLBF,0);
+     pin(1); ltid=(int)syscall(SYS_gettid); long base=task(ltid).priority; CHECK(base==20);
+     for(unsigned i=0;i<PAGE_BYTES;i++) data[i]=(unsigned char)(i*47u+i/7);
+@@ -193,8 +193,8 @@
+             } while((word&0x3fffffffU)!=(unsigned)ltid || !(word&0x80000000U) ||
+                     donated!=(mode ? -81 : base) || task(htid).state!='S');
+             u64 previous=stats<0 ? 0 : hits(stats);
+-            if(mode && once>=0) {
+-                struct hint hint={(u32)ltid,0,round_id,ns(CLOCK_MONOTONIC)+30000000};
++            if(once>=0) {
++                struct hint hint={(u32)ltid,0,round_id,mode ? ns(CLOCK_MONOTONIC)-1 : ns(CLOCK_MONOTONIC)+30000000};
+                 u32 key=wtid;
+                 union bpf_attr a={.map_fd=once,.key=(uintptr_t)&key,.value=(uintptr_t)&hint,.flags=BPF_NOEXIST};
+                 CHECK(!call_bpf(BPF_MAP_UPDATE_ELEM,&a));
+@@ -207,8 +207,8 @@
+             CHECK(task(ltid).priority==base && held==donated && expected==answer);
+             CHECK(h_try<wake && wake<=w_start_ns && w_start_ns<=w_end && w_end<=h_got);
+             u64 used=stats<0 ? 0 : hits(stats)-previous;
+-            if(!mode) CHECK(!used);
+-            if(mode && once>=0) {
++            CHECK(!used);
++            if(once>=0) {
+                 /* Expired/unused hints cannot affect the next request. Their
+                  * lack of effect remains visible in the per-request hit count. */
+                 u32 key=wtid; union bpf_attr a={.map_fd=once,.key=(uintptr_t)&key};
+@@ -223,6 +223,7 @@
+     atomic_store(&stop,true); signal_sem(&h_start); signal_sem(&w_start);
+     PT(pthread_join(h,NULL)); PT(pthread_join(w,NULL));
+     for(unsigned j=0;j<BG;j++) PT(pthread_join(b[j],NULL));
++    puts("NEGATIVE_HINTS no_donor_valid_ticket=8 donated_expired_ticket=128 actual_interventions=0");
+     puts("FIXTURE_DONE");
+     return 0;
+ }
