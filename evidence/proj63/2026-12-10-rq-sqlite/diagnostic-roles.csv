@@ -1,0 +1,9 @@
+series,block,boot,clocks,polls,reads,group_us,L_us,H_us,W_us,bg0_us,bg1_us,peer_us,residual_us
+peer-cpu,block-ef-busy-on-cost,01-1-e,tsc/tsc,1190,1190,904.04,165.87,77.51,39.9,165.08,164.49,291.96,-0.77
+peer-cpu,block-ef-busy-on-cost,01-2-f,tsc/tsc,8472,8472,1016.87,301.64,40.67,31.54,193.87,163.91,285.6,-0.36
+peer-cpu,block-fe-busy-on-cost,01-1-f,tsc/tsc,5582,5582,2768.56,835.31,84.72,79.03,474.66,492.23,803.16,-0.55
+peer-cpu,block-fe-busy-on-cost,01-2-e,tsc/tsc,1124,1124,704.91,127.86,58.35,31.61,129.22,128.16,230.54,-0.83
+guarded,block-ef-busy-on-proof,01-1-e,tsc/tsc,170846,206,3859.26,891.66,290.43,164.66,662.44,655.89,,1194.17
+guarded,block-ef-busy-on-proof,01-2-f,tsc/tsc,1096933,128,882.08,268.0,29.7,23.38,147.66,162.1,,251.25
+guarded,block-fe-busy-on-proof,01-1-f,hpet/hpet,2485,128,2043.86,622.36,328.37,121.48,384.86,328.11,,258.69
+guarded,block-fe-busy-on-proof,01-2-e,hpet/hpet,507,128,1164.62,210.72,126.67,60.75,205.38,212.61,,348.49
