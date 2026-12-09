@@ -1,0 +1,51 @@
+{
+  "archive": "/home/zhoujingyi/proj63-checkpoints/20261209T133423Z",
+  "snapshot": "2026-12-09T13:34:23Z",
+  "lab_root": "/home/zhoujingyi/proj63-vm-stage1",
+  "lab": {
+    "metadata_paths": 17931,
+    "unique_metadata": 10469,
+    "raw_logs": 4564,
+    "serial_paths": 3971,
+    "serial_without_repo_byte_match": 196,
+    "families": 189,
+    "plans_with_input_dict": 305,
+    "boot_input_references": 2709,
+    "unique_boot_input_objects": 340,
+    "unresolved_boot_input_references": 0,
+    "archive_read_errors": 0,
+    "scan_complete_epoch": 1796823619.607361,
+    "recovered_old_source_refs": 89
+  },
+  "verification": {
+    "timestamp": 1796823768,
+    "records_sha256_verified": 10469,
+    "boot_inputs_sha256_verified": 340,
+    "bundle_verified_empty_fetch": true,
+    "dirty_restores": 3
+  },
+  "payloads": [
+    {
+      "file": "all-repositories.bundle",
+      "bytes": 903948100,
+      "sha256": "09b463fed3edf4e99e4db602871b242d0a877180ecc99cb4ba0ca9d04cbb7de1"
+    },
+    {
+      "file": "lab-records.tar.gz",
+      "bytes": 206424745,
+      "sha256": "1b6aee9ae16112ceeb76b21551eeaf35f11c2dd9e30c9f9a95d75088042a98d4"
+    },
+    {
+      "file": "lab-boot-inputs.tar.gz",
+      "bytes": 4707342876,
+      "sha256": "adc5196c4cf5603aa63fb5844dabe62716dd50520d84e5e0053c6cbc6583e41f"
+    },
+    {
+      "file": "lab-recovered-inputs.tar.gz",
+      "bytes": 31491219,
+      "sha256": "721a7e064ba552516ab95dc09c8238db10a48102411b0ee2572f1e2ddc16ce15"
+    }
+  ],
+  "manifest": "SHA256SUMS",
+  "recovery": "Use metadata/lab-records.tsv and metadata/lab-boot-inputs.tsv to map original paths and declared inputs to sha256/<digest> archive members."
+}
