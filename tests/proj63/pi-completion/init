@@ -18,6 +18,8 @@ physical_arm=$arm
 case "$arm" in
 0) arm=B;;
 9) arm=K;;
+e) arm=B; export PC_OWNER_CHECKSUM=1;;
+f) arm=K; export PC_OWNER_CHECKSUM=1;;
 r) arm=K; export PC_PREPARE_FIELDS=1;;
 q) arm=K; export LOCKCOOP_RUNTIME_CHARGE=1;;
 5) arm=B; export PC_SERVICE_FD=1;;

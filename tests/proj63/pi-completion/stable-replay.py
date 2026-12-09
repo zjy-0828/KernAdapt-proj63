@@ -42,7 +42,7 @@ for i,group in enumerate(plan["groups"],1):
             results.append(verified)
             break
     else: print(f"Clock retries exhausted at {i}",file=sys.stderr)
-for a,b in (("9","0"),("r","9"),("r","0")):
+for a,b in (("9","0"),("r","9"),("r","0"),("f","e"),("f","9"),("e","0"),("f","0")):
     pairs=[(r[a],r[b]) for r in results if a in r and b in r]
     if pairs:
         writer.writerow((a,b,len(pairs),sum(x["p99"]<=.95*y["p99"] for x,y in pairs),sum(x["zero_intervals"] for x,y in pairs),sum(y["zero_intervals"] for x,y in pairs),
