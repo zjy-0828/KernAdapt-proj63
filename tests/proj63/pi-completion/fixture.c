@@ -26,6 +26,7 @@ static sem_t h_start,h_done,w_start,w_done,ready;
 static atomic_bool stop;
 static int htid,wtid,ltid,scenario;
 static unsigned round_id;
+static bool guarded_checks;
 static unsigned char data[PAGE_BYTES];
 static u64 h_try,h_got,w_start_ns,w_end,w_cpu,answer;
 struct bg { _Atomic u64 progress, max_gap[2]; clockid_t clk; };
@@ -182,6 +183,7 @@ int main(int argc,char **argv)
         else CHECK(0);
     }
     CHECK(strchr("BCDEFGJV",arm) && count>=100 && count<=10000);
+    guarded_checks=getenv("PC_GUARD_STAT")!=NULL;
     setvbuf(stdout,NULL,_IOLBF,0);
     pin(1); ltid=(int)syscall(SYS_gettid); long base=task(ltid).priority; CHECK(base==20);
     for(unsigned i=0;i<PAGE_BYTES;i++) data[i]=(unsigned char)(i*47u+i/7);
@@ -213,6 +215,7 @@ int main(int argc,char **argv)
         for(unsigned j=0;j<BG;j++) {
             start_progress[j]=atomic_load(&bg[j].progress); start_bg_cpu[j]=ns(bg[j].clk);
         }
+        u64 proof_reads=0, poll_rounds=0;
         for(unsigned i=0;i<iterations;i++) {
             round_id=i+1+mode*10000;
             u64 expected=checksum(round_id);
@@ -223,10 +226,14 @@ int main(int argc,char **argv)
             /* Wait until THIS mutex records H as blocked. The owner TID and
              * FUTEX_WAITERS flag distinguish this wait from a semaphore sleep. */
             unsigned word;
-            long donated;
+            long donated=base;
             do {
+                poll_rounds++;
                 word=__atomic_load_n(&gate.__data.__lock,__ATOMIC_ACQUIRE);
-                donated=task(ltid).priority;
+                if(!guarded_checks || ((word&0x3fffffffU)==(unsigned)ltid && (word&0x80000000U))) {
+                    donated=task(ltid).priority;
+                    proof_reads++;
+                }
                 CHECK(ns(CLOCK_MONOTONIC)<cutoff);
             } while((word&0x3fffffffU)!=(unsigned)ltid || !(word&0x80000000U) ||
                     donated!=(mode ? -81 : base) || task(htid).state!='S');
@@ -279,6 +286,7 @@ int main(int argc,char **argv)
             printf("FIXTURE_ROW mode=%u seq=%u donate=%ld restored=%ld wait_ns=%"PRIu64" dispatch_ns=%"PRIu64" service_cpu_ns=%"PRIu64" helped=%"PRIu64" checksum=%"PRIu64" bg0=%"PRIu64" bg1=%"PRIu64"\n",mode,i,donated,base,h_got-h_try,w_start_ns-wake,w_cpu,used,answer,atomic_load(&bg[0].progress),atomic_load(&bg[1].progress));
         }
         if(arm=='V') CHECK(hits(stats)-first_hits==accounted);
+        printf("PROOF mode=%u guarded=%d polls=%"PRIu64" reads=%"PRIu64"\n",mode,guarded_checks,poll_rounds,proof_reads);
         printf("FIXTURE_MODE mode=%u n=%u cpu_ns=%"PRIu64" wall_ns=%"PRIu64,mode,iterations,ns(CLOCK_PROCESS_CPUTIME_ID)-start_cpu,ns(CLOCK_MONOTONIC)-start);
         for(unsigned j=0;j<BG;j++) printf(" bg%u_work=%"PRIu64" bg%u_cpu=%"PRIu64" bg%u_maxgap=%"PRIu64,j,atomic_load(&bg[j].progress)-start_progress[j],j,ns(bg[j].clk)-start_bg_cpu[j],j,atomic_load(&bg[j].max_gap[mode]));
         printf(" w_ns=%"PRIu64" h_ns=%"PRIu64" l_ns=%"PRIu64,ns(wc)-sw,ns(hc)-sh,ns(CLOCK_THREAD_CPUTIME_ID)-sl);

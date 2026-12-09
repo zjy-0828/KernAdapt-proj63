@@ -10,11 +10,12 @@ sha256sum /fixture
 state=/sys/kernel/sched_ext/state
 case "$arm" in
 B) ;;
+X) export PC_GUARD_STAT=1;;
 C) tool=/senior; opts="--sync-path-profile futex --boost-profile short --stats-only";;
-P|Q|J|K|V)
+P|Q|J|K|V|W)
  tool=/progress; opts="--sync-path-profile futex --boost-profile short --stats-only --mutex-pi"
- case "$arm" in Q|K|V) export LOCKCOOP_MUTEX_SLOW_ONLY=1;; esac
- case "$arm" in J|K|V) export LOCKCOOP_PI_HELPER=3;; esac
+ case "$arm" in Q|K|V|W) export LOCKCOOP_MUTEX_SLOW_ONLY=1;; esac
+ case "$arm" in J|K|V|W) export LOCKCOOP_PI_HELPER=3;; esac
  echo "FACTOR arm=$arm slow=${LOCKCOOP_MUTEX_SLOW_ONLY:-0} helper=${LOCKCOOP_PI_HELPER:-0}";;
 F|G) tool=/next; opts="--sync-path-profile futex --boost-profile short --stats-only --mutex-pi"; export LOCKCOOP_PI_HELPER=2;;
 D|E) tool=/candidate; opts="--sync-path-profile futex --boost-profile short --stats-only --mutex-pi"
@@ -35,7 +36,7 @@ if test -x /prog-stats; then
  /prog-stats || fail snapshot
 fi
 fixture_arm=$arm
-case "$arm" in P|Q|K) fixture_arm=J;; esac
+case "$arm" in P|Q|K) fixture_arm=J;; X) fixture_arm=B;; W) fixture_arm=V; export PC_GUARD_STAT=1;; esac
 /fixture --arm "$fixture_arm" --requests 128 > /tmp/measure 2>&1
 rc=$?
 if test -x /prog-stats; then
