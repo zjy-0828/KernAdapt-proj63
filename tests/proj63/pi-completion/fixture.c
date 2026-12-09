@@ -72,7 +72,7 @@ static void *high(void *arg)
 }
 static void *worker(void *arg)
 {
-    (void)arg; pin(2); wtid=(int)syscall(SYS_gettid); signal_sem(&ready);
+    (void)arg; PT(pthread_setname_np(pthread_self(),"lc_completion")); pin(2); wtid=(int)syscall(SYS_gettid); signal_sem(&ready);
     for(;;) {
         wait_sem(&w_start);
         if(atomic_load(&stop)) return NULL;
@@ -143,6 +143,7 @@ static u64 hits(int fd)
     union bpf_attr a={.map_fd=fd,.key=(uintptr_t)&key,.value=(uintptr_t)&value};
     CHECK(!call_bpf(BPF_MAP_LOOKUP_ELEM,&a)); return value;
 }
+#include "fixture-v2.h"
 int main(int argc,char **argv)
 {
     char arm='?'; unsigned count=128;
@@ -151,11 +152,12 @@ int main(int argc,char **argv)
         else if(!strcmp(argv[i],"--requests")) count=(unsigned)atoi(argv[i+1]);
         else CHECK(0);
     }
-    CHECK(strchr("BCDE",arm) && count>=100 && count<=10000);
+    CHECK(strchr("BCDEF",arm) && count>=100 && count<=10000);
     setvbuf(stdout,NULL,_IOLBF,0);
     pin(1); ltid=(int)syscall(SYS_gettid); long base=task(ltid).priority; CHECK(base==20);
     for(unsigned i=0;i<PAGE_BYTES;i++) data[i]=(unsigned char)(i*47u+i/7);
     int once=-1, stats=-1;
+    if(arm=='F') { once=v2_ticket_fd(); stats=mapfd("lc_help_stats"); }
     if(arm=='E') { once=mapfd("lc_help_once"); stats=mapfd("lc_help_stats"); }
     pthread_mutexattr_t attr; PT(pthread_mutexattr_init(&attr));
     PT(pthread_mutexattr_setprotocol(&attr,PTHREAD_PRIO_INHERIT));
@@ -167,10 +169,12 @@ int main(int argc,char **argv)
     for(unsigned j=0;j<BG;j++) PT(pthread_create(&b[j],NULL,background,&bg[j]));
     for(int j=0;j<2+BG;j++) wait_sem(&ready);
     printf("FIXTURE_START arm=%c n=%u L=%d H=%d W=%d base=%ld\n",arm,count,ltid,htid,wtid,base);
+    clockid_t wc,hc; PT(pthread_getcpuclockid(w,&wc)); PT(pthread_getcpuclockid(h,&hc));
     for(unsigned mode=0;mode<2;mode++) {
         unsigned iterations=mode ? count : 8;
         scenario=(int)mode;
         u64 start_cpu=ns(CLOCK_PROCESS_CPUTIME_ID), start=ns(CLOCK_MONOTONIC);
+        u64 sw=ns(wc), sh=ns(hc), sl=ns(CLOCK_THREAD_CPUTIME_ID);
         u64 start_progress[BG], start_bg_cpu[BG];
         for(unsigned j=0;j<BG;j++) {
             start_progress[j]=atomic_load(&bg[j].progress); start_bg_cpu[j]=ns(bg[j].clk);
@@ -193,7 +197,8 @@ int main(int argc,char **argv)
             } while((word&0x3fffffffU)!=(unsigned)ltid || !(word&0x80000000U) ||
                     donated!=(mode ? -81 : base) || task(htid).state!='S');
             u64 previous=stats<0 ? 0 : hits(stats);
-            if(mode && once>=0) {
+            if(mode && arm=='F') v2_publish(once,ltid,wtid,round_id,w_cpu);
+            if(mode && arm=='E') {
                 struct hint hint={(u32)ltid,0,round_id,ns(CLOCK_MONOTONIC)+30000000};
                 u32 key=wtid;
                 union bpf_attr a={.map_fd=once,.key=(uintptr_t)&key,.value=(uintptr_t)&hint,.flags=BPF_NOEXIST};
@@ -208,7 +213,8 @@ int main(int argc,char **argv)
             CHECK(h_try<wake && wake<=w_start_ns && w_start_ns<=w_end && w_end<=h_got);
             u64 used=stats<0 ? 0 : hits(stats)-previous;
             if(!mode) CHECK(!used);
-            if(mode && once>=0) {
+            if(mode && arm=='F') v2_retire(once,wtid,round_id);
+            if(mode && arm=='E') {
                 /* Expired/unused hints cannot affect the next request. Their
                  * lack of effect remains visible in the per-request hit count. */
                 u32 key=wtid; union bpf_attr a={.map_fd=once,.key=(uintptr_t)&key};
@@ -218,6 +224,7 @@ int main(int argc,char **argv)
         }
         printf("FIXTURE_MODE mode=%u n=%u cpu_ns=%"PRIu64" wall_ns=%"PRIu64,mode,iterations,ns(CLOCK_PROCESS_CPUTIME_ID)-start_cpu,ns(CLOCK_MONOTONIC)-start);
         for(unsigned j=0;j<BG;j++) printf(" bg%u_work=%"PRIu64" bg%u_cpu=%"PRIu64" bg%u_maxgap=%"PRIu64,j,atomic_load(&bg[j].progress)-start_progress[j],j,ns(bg[j].clk)-start_bg_cpu[j],j,atomic_load(&bg[j].max_gap));
+        printf(" w_ns=%"PRIu64" h_ns=%"PRIu64" l_ns=%"PRIu64,ns(wc)-sw,ns(hc)-sh,ns(CLOCK_THREAD_CPUTIME_ID)-sl);
         puts("");
     }
     atomic_store(&stop,true); signal_sem(&h_start); signal_sem(&w_start);
