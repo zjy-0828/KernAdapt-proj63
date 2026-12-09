@@ -8,6 +8,8 @@ Completion K（共享票据、普通 mutex 慢路观测）为当前主候选。P
 
 同 ELF 四臂证实慢路观测和 helper 的贡献可以区分。新增票据核验 V 和按需读取 W 均未通过。L 等待 W/H 通知和 H 获取 PI 锁的 CPU 是下一项优化重点。继续要求真实 PI、同等证据的原生对照、后台与无争用门槛。LockBoost 保留同依赖重复干预检验；观察到的两种正例尚无同一请求重复加片。LockNest 保留真实放置验证；Windows 物理 SMT 试验未观察到稳定收益，目标 Linux 仍待测。[K 配对原始数据、消融和线程成本](evidence/proj63/2026-12-09-k-factorial/README.md) · [物理拓扑与原始记录](evidence/proj63/2026-12-09-smt-host/README.md) · [早期 G/J/K](evidence/proj63/2026-12-09-completion-progress/second/boots.csv)
 
+最新完成 H 世代交接消融，候选 Y 未晋级。36 靴正式对照中，Y 对原生的配对典型等待 1.432 倍、CPU/请求 1.886 倍、慢后台速率 0.854、无争用成本 1.040；对 K 的 P99 为 1.220 倍。保持 K 和原门槛。两种原生/Helper 取消注入均通过。下一项转向 H 获取锁及重新上核的实际 CPU，保留 W 完成通知与原生 PI。[复现与原始数据](evidence/proj63/2026-12-09-k-handoff/README.md)
+
 ## Phase 1 · 本地功能验收完成
 
 普通 mutex 的基础与链式 PI、多等待者、撤销恢复、同线程重试、Boost 和 Nest 原有路径均已验收。最终 12/12，537 次可归因加片，33 个负例。之前失败保留。[最终报告、证据与边界](evidence/proj63/2026-12-07-phase1-final/README.md)

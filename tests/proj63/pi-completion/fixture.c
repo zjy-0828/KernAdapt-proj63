@@ -226,6 +226,8 @@ int main(int argc,char **argv)
         u64 proof_reads=0, poll_rounds=0;
         for(unsigned i=0;i<iterations;i++) {
             round_id=i+1+mode*10000;
+            int old_cancel=0;
+            if (conditional_ack) PT(pthread_setcancelstate(PTHREAD_CANCEL_DISABLE,&old_cancel));
             if (conditional_ack) CHECK(ack_begin(round_id,previous_id));
             previous_id=round_id;
             u64 expected=checksum(round_id);
@@ -293,6 +295,10 @@ int main(int argc,char **argv)
                  * lack of effect remains visible in the per-request hit count. */
                 u32 key=wtid; union bpf_attr a={.map_fd=once,.key=(uintptr_t)&key};
                 int rc=call_bpf(BPF_MAP_DELETE_ELEM,&a); CHECK(!rc || errno==ENOENT);
+            }
+            if (conditional_ack) {
+                PT(pthread_setcancelstate(old_cancel,NULL));
+                pthread_testcancel();
             }
             printf("FIXTURE_ROW mode=%u seq=%u donate=%ld restored=%ld wait_ns=%"PRIu64" dispatch_ns=%"PRIu64" service_cpu_ns=%"PRIu64" helped=%"PRIu64" checksum=%"PRIu64" bg0=%"PRIu64" bg1=%"PRIu64"\n",mode,i,donated,base,h_got-h_try,w_start_ns-wake,w_cpu,used,answer,atomic_load(&bg[0].progress),atomic_load(&bg[1].progress));
         }
