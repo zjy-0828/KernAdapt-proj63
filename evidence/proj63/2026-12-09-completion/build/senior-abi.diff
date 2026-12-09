@@ -1,0 +1,23 @@
+--- /home/zhoujingyi/proj63-vm-stage1/phase1-final.TBtum6/original/src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c	2026-10-31 23:59:00.000000000 +0800
++++ scx_lockcoop.bpf.c	2026-12-07 22:17:52.095800670 +0800
+@@ -661,7 +661,7 @@
+ 	struct cgroup *cgrp;
+ 	u64 id = 0;
+ 
+-	cgrp = __COMPAT_scx_bpf_task_cgroup(p);
++	cgrp = scx_bpf_task_cgroup(p);
+ 	if (cgrp) {
+ 		id = cgrp->kn->id;
+ 		bpf_cgroup_release(cgrp);
+@@ -4024,9 +4024,9 @@
+ 				if (bpf_iter_scx_dsq_new(&iterator, SHARED_DSQ, 0)) {
+ 					bpf_iter_scx_dsq_destroy(&iterator);
+ 				} else {
+-					__COMPAT_scx_bpf_dsq_move_set_slice(
++					scx_bpf_dsq_move_set_slice(
+ 						&iterator, short_boost_cap_ns());
+-					moved = __COMPAT_scx_bpf_dsq_move(
++					moved = scx_bpf_dsq_move(
+ 						&iterator, owner, SCX_DSQ_LOCAL,
+ 						SCX_ENQ_PREEMPT);
+ 					bpf_iter_scx_dsq_destroy(&iterator);
