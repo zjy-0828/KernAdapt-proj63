@@ -1,0 +1,28 @@
+--- a/scx_lockcoop.bpf.c
++++ b/scx_lockcoop.bpf.c
+@@ -4159,12 +4159,6 @@
+         if (!slot || slot->claim)
+             return false;
+     }
+-    struct completion_slot r = *slot;
+-    u64 now = bpf_ktime_get_ns();
+-    if (!r.cookie || !r.owner_tid || r.owner_tid == tid || r.tgid != p->tgid ||
+-        r.helper_ticks != BPF_CORE_READ(p, start_boottime) / 10000000ULL ||
+-        r.deadline_ns <= now || r.deadline_ns - now > 50000000ULL)
+-        return false;
+     s32 cpu = scx_bpf_task_cpu(p);
+     if (cpu < 0 || !bpf_cpumask_test_cpu(cpu, p->cpus_ptr))
+         return false;
+@@ -4188,6 +4182,12 @@
+     } else if (diag_anchor_is_idle(cpu)) {
+         return false;
+     }
++    struct completion_slot r = *slot;
++    u64 now = bpf_ktime_get_ns();
++    if (!r.cookie || !r.owner_tid || r.owner_tid == tid || r.tgid != p->tgid ||
++        r.helper_ticks != BPF_CORE_READ(p, start_boottime) / 10000000ULL ||
++        r.deadline_ns <= now || r.deadline_ns - now > 50000000ULL)
++        return false;
+     struct task_struct *owner = bpf_task_from_pid((s32)r.owner_tid);
+     if (!owner)
+         return false;
