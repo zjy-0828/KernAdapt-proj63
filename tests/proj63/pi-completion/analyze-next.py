@@ -21,7 +21,7 @@ def parse(folder, tag, arm, expected, factorial=False, worker_mask='2'):
     meta=json.loads((folder/(tag+".json")).read_text())
     verify(meta["sha"]==hashlib.sha256(raw).hexdigest() and meta["rc"]==0, "boot/hash")
     physical_arm=arm
-    arm={"e":"B","f":"K","r":"K","q":"K","0":"B","9":"K","5":"B","6":"K","7":"C","2":"K","3":"K","4":"B","1":"K","S":"K","O":"B","Y":"K","Z":"J","N":"B","M":"K","A":"K","T":"K","U":"Q","R":"J"}.get(arm,arm)
+    arm={"g":"B","h":"K","e":"B","f":"K","r":"K","q":"K","0":"B","9":"K","5":"B","6":"K","7":"C","2":"K","3":"K","4":"B","1":"K","S":"K","O":"B","Y":"K","Z":"J","N":"B","M":"K","A":"K","T":"K","U":"Q","R":"J"}.get(arm,arm)
     if physical_arm in "YZN" or "HANDOFF conditional=" in t:
         verify(f"HANDOFF conditional={int(physical_arm in 'YZN')} owner_check=1" in t,"handoff selection")
     if physical_arm=="M" or "EARLY_SNAPSHOT enabled=" in t:
@@ -32,8 +32,10 @@ def parse(folder, tag, arm, expected, factorial=False, worker_mask='2'):
         verify(f"PARK_EVENT enabled={int(physical_arm in '234')}" in t,"park event")
     if "SERVICE_FD enabled=" in t or physical_arm in "567":
         verify(f"SERVICE_FD enabled={int(physical_arm in '567')}" in t,"service transport")
-    if physical_arm in "ef" or "OWNER_CHECKSUM enabled=" in t:
-        verify(f"OWNER_CHECKSUM enabled={int(physical_arm in 'ef')}" in t, "checksum role")
+    if physical_arm in "gh" or "REQUEST_FD enabled=" in t:
+        verify(f"REQUEST_FD enabled={int(physical_arm in 'gh')}" in t, "request transport")
+    if physical_arm in "efgh" or "OWNER_CHECKSUM enabled=" in t:
+        verify(f"OWNER_CHECKSUM enabled={int(physical_arm in 'efgh')}" in t, "checksum role")
     if physical_arm=="r" or "PREPARE_FIELDS enabled=" in t:
         verify(f"PREPARE_FIELDS enabled={int(physical_arm=='r')}" in t,"prepared fields selection")
     state="disabled" if arm in "BX" else "enabled"
