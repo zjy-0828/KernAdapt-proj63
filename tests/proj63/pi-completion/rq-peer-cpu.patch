@@ -1,0 +1,29 @@
+--- a/fixture.c
++++ b/fixture.c
+@@ -297,8 +297,10 @@
+     CHECK(!sem_init(&h_done,0,0) && !sem_init(&w_done,0,0));
+     donor_busy=getenv("PC_DONOR_BUSY")!=NULL;
+     pthread_t donor;
++    clockid_t peer_clock=0;
+     if(donor_busy) {
+         PT(pthread_create(&donor,NULL,donor_load,NULL));
++        PT(pthread_getcpuclockid(donor,&peer_clock));
+         wait_sem(&ready);
+     }
+     pthread_t h,w,b[BG]; PT(pthread_create(&h,NULL,high,NULL));
+@@ -314,6 +316,7 @@
+         u64 accounted=0, first_hits=arm=='V' ? hits(stats) : 0;
+         scenario=(int)mode; atomic_store(&measure_phase,mode);
+         u64 start_cpu=ns(CLOCK_PROCESS_CPUTIME_ID), start=ns(CLOCK_MONOTONIC);
++        u64 peer_start=donor_busy ? ns(peer_clock) : 0;
+         u64 sw=ns(wc), sh=ns(hc), sl=ns(CLOCK_THREAD_CPUTIME_ID);
+         u64 start_progress[BG], start_bg_cpu[BG];
+         for(unsigned j=0;j<BG;j++) {
+@@ -410,6 +413,7 @@
+         printf("PROOF mode=%u guarded=%d polls=%"PRIu64" reads=%"PRIu64"\n",mode,guarded_checks,poll_rounds,proof_reads);
+         printf("FIXTURE_MODE mode=%u n=%u cpu_ns=%"PRIu64" wall_ns=%"PRIu64,mode,iterations,ns(CLOCK_PROCESS_CPUTIME_ID)-start_cpu,ns(CLOCK_MONOTONIC)-start);
+         for(unsigned j=0;j<BG;j++) printf(" bg%u_work=%"PRIu64" bg%u_cpu=%"PRIu64" bg%u_maxgap=%"PRIu64,j,atomic_load(&bg[j].progress)-start_progress[j],j,ns(bg[j].clk)-start_bg_cpu[j],j,atomic_load(&bg[j].max_gap[mode]));
++        printf(" peer_ns=%"PRIu64,donor_busy ? ns(peer_clock)-peer_start : (u64)0);
+         printf(" w_ns=%"PRIu64" h_ns=%"PRIu64" l_ns=%"PRIu64,ns(wc)-sw,ns(hc)-sh,ns(CLOCK_THREAD_CPUTIME_ID)-sl);
+         puts("");
+     }
