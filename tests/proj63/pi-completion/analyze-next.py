@@ -21,9 +21,13 @@ def parse(folder, tag, arm, expected, factorial=False):
     meta=json.loads((folder/(tag+".json")).read_text())
     verify(meta["sha"]==hashlib.sha256(raw).hexdigest() and meta["rc"]==0, "boot/hash")
     physical_arm=arm
-    arm={"Y":"K","Z":"J","N":"B"}.get(arm,arm)
+    arm={"S":"K","O":"B","Y":"K","Z":"J","N":"B","M":"K","A":"K","T":"K","U":"Q","R":"J"}.get(arm,arm)
     if physical_arm in "YZN" or "HANDOFF conditional=" in t:
         verify(f"HANDOFF conditional={int(physical_arm in 'YZN')} owner_check=1" in t,"handoff selection")
+    if physical_arm=="M" or "EARLY_SNAPSHOT enabled=" in t:
+        verify(f"EARLY_SNAPSHOT enabled={int(physical_arm=='M')}" in t,"snapshot timing")
+    if physical_arm in "SO" or "PLACEMENT H=" in t:
+        verify(f"PLACEMENT H={int(physical_arm in 'SO')} L=1 W=2 BG=2" in t,"thread placement")
     state="disabled" if arm in "BX" else "enabled"
     for mark in (f"FIXTURE_START arm={'J' if arm in 'PQK' else {'X':'B','W':'V'}.get(arm,arm)} n=128 ", "FIXTURE_DONE", f"PC_BEFORE {state}",
                  f"PC_AFTER {state}", f"PC_DONE {folder.name}-{tag} {physical_arm} disabled",
@@ -31,6 +35,9 @@ def parse(folder, tag, arm, expected, factorial=False):
         verify(mark in t,mark)
     if arm not in "BX":
         binary="progress" if arm in "PQJKVW" else "senior" if arm=="C" else ("next" if arm in "FG" else "candidate")
+        if physical_arm in "ATUR":
+            binary="trial"
+            verify(("LEAN_FUTEX skip_absent_rwlock=1" in t)==(physical_arm!="A"),"lean futex")
         verify(expected[binary]+"  /"+binary in t,"scheduler hash")
     verify("PC_FAIL" not in t and "Kernel panic" not in t,"guest status")
     if factorial and arm in "PQJKVW":
@@ -71,16 +78,18 @@ def main(folder,out):
     for block,g in enumerate(plan["groups"],1):
         for pos,arm in enumerate(g,1):
             tag=f"{block:02}-{pos}-{arm}"
-            try: result.append(dict(block=block,**parse(folder,tag,arm,plan["inputs"],any(set(g) & set("PQVWXYZ") for g in plan["groups"]))))
+            try: result.append(dict(block=block,**parse(folder,tag,arm,plan["inputs"],any(set(g) & set("PQVWXYZTURAMSO") for g in plan["groups"]))))
             except (OSError,ValueError,KeyError,StopIteration) as exc: errors[tag]=str(exc)
     out.mkdir()
     if result:
         with (out/"boots.csv").open("w") as f:
             writer=csv.DictWriter(f,fieldnames=result[0]);writer.writeheader();writer.writerows(result)
     decisions={}
-    candidate="W" if any("W" in g for g in plan["groups"]) else "V" if any("V" in g for g in plan["groups"]) else "K" if any("K" in g for g in plan["groups"]) else "J" if any("J" in g for g in plan["groups"]) else "G" if any("G" in g for g in plan["groups"]) else "F"
-    if any("Y" in g for g in plan["groups"]): candidate="Y"
-    for ref in ("BNKZ" if candidate=="Y" else "XKV" if candidate=="W" else "BCK" if candidate=="V" else "BCGJ" if candidate=="K" else "BCG" if candidate=="J" else "BEF" if candidate=="G" else "BCDE"):
+    arm_set=set("".join(plan["groups"]))
+    comparisons=[("S","BOK"),("M","BK"),("T","BAKUR"),("Y","BNKZ"),
+                 ("W","XKV"),("V","BCK"),("K","BCGJ"),("J","BCG"),("G","BEF")]
+    candidate,refs=next(((arm,refs) for arm,refs in comparisons if arm in arm_set),("F","BCDE"))
+    for ref in refs:
         pairs=[]
         for block in range(1,7):
             by={r["arm"]:r for r in result if r["block"]==block}

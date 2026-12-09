@@ -20,6 +20,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("lab", "kernel", "base", "generator", "fixture", "candidate", "senior", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--trial", type=Path)
     parser.add_argument("--progress",type=Path)
     parser.add_argument("--prog-stats",type=Path)
     parser.add_argument("--next",type=Path)
@@ -30,6 +31,7 @@ def main():
     a.out.mkdir()
     spec = a.out / "list"
     files = dict(init=HERE/"init", fixture=a.fixture, candidate=a.candidate, senior=a.senior)
+    if a.trial: files["trial"]=a.trial
     if a.progress: files["progress"]=a.progress
     if a.prog_stats: files["prog-stats"]=a.prog_stats
     if a.next: files["next"]=a.next
@@ -57,7 +59,7 @@ def main():
                 except subprocess.TimeoutExpired:
                     rc="timeout"
             t=serial.read_text(errors="replace")
-            state="disabled" if arm in "BXN" else "enabled"
+            state="disabled" if arm in "BXNO" else "enabled"
             passed=(rc==0 and f"PC_DONE {ident} {arm} disabled" in t and
                     f"PC_BEFORE {state}" in t and f"PC_AFTER {state}" in t and
                     'PC_FAIL' not in t and 'Kernel panic' not in t and 'reboot: Power down' in t)

@@ -2040,6 +2040,12 @@ restart:
 	if (sync_path_profile != SYNC_PATH_FULL)
 		user_probes = false;
 
+	const char *lean_futex = getenv("LOCKCOOP_LEAN_FUTEX");
+	skel->rodata->futex_skip_absent_rwlock_probes =
+		!user_probes && lean_futex && !strcmp(lean_futex, "1");
+	if (lean_futex)
+		printf("LEAN_FUTEX skip_absent_rwlock=%u\n",
+		       skel->rodata->futex_skip_absent_rwlock_probes);
 	if (profile_set && profile == BOOST_PROFILE_INF &&
 	    !skel->rodata->boost_allow_inf) {
 		fprintf(stderr, "--boost-profile inf requires --allow-inf\n");

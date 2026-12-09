@@ -2749,6 +2749,9 @@ int BPF_KPROBE(handle_up_write, struct rw_semaphore *sem)
 	return rwsem_release(sem);
 }
 
+/* Only pthread rwlock uprobes populate pending_rwlock_events.
+ * Keep nesting protection whenever those producers can attach. */
+const volatile bool futex_skip_absent_rwlock_probes;
 SEC("tp/syscalls/sys_enter_futex")
 int handle_futex_enter(struct trace_event_raw_sys_enter *ctx)
 {
@@ -2778,7 +2781,7 @@ int handle_futex_enter(struct trace_event_raw_sys_enter *ctx)
 	    !evidence_current_allowed())
 		return 0;
 	/* pthread rwlock probes already carry the typed lock identity and mode. */
-	if (bpf_map_lookup_elem(&pending_rwlock_events, &tid))
+	if (!futex_skip_absent_rwlock_probes && bpf_map_lookup_elem(&pending_rwlock_events, &tid))
 		return 0;
 
 	if (lock_futex_is_wait(cmd) || lock_futex_is_wake(cmd) ||
@@ -3351,7 +3354,7 @@ int handle_futex_exit(struct trace_event_raw_sys_exit *ctx)
 	bool out_of_scope = evidence_scope_mode != LOCK_EVIDENCE_SCOPE_ALL &&
 		!evidence_current_allowed();
 
-	if (bpf_map_lookup_elem(&pending_rwlock_events, &tid))
+	if (!futex_skip_absent_rwlock_probes && bpf_map_lookup_elem(&pending_rwlock_events, &tid))
 		return 0;
 
 	call = bpf_map_lookup_elem(&futex_calls, &tid);

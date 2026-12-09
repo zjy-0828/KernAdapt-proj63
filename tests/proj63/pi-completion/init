@@ -9,7 +9,21 @@ echo "PC_START $id $arm"
 sha256sum /fixture
 state=/sys/kernel/sched_ext/state
 physical_arm=$arm
-case "$arm" in Y) arm=K; export PC_ACK=1;; Z) arm=J; export PC_ACK=1;; N) arm=B; export PC_ACK=1;; esac
+case "$arm" in
+H) arm=K; export PC_COLOCATE=1 PC_ACK=1;;
+S) arm=K; export PC_COLOCATE=1;;
+O) arm=B; export PC_COLOCATE=1;;
+L) arm=K; export LOCKCOOP_LEAN_FUTEX=0;;
+I) arm=K; export PC_ACK=1 LOCKCOOP_LEAN_FUTEX=1;;
+M) arm=K; export PC_EARLY_SNAPSHOT=1;;
+A) arm=K;;
+T) arm=K; export LOCKCOOP_LEAN_FUTEX=1;;
+U) arm=Q; export LOCKCOOP_LEAN_FUTEX=1;;
+R) arm=J; export LOCKCOOP_LEAN_FUTEX=1;;
+Y) arm=K; export PC_ACK=1;;
+Z) arm=J; export PC_ACK=1;;
+N) arm=B; export PC_ACK=1;;
+esac
 case "$arm" in
 B) ;;
 X) export PC_GUARD_STAT=1;;
@@ -24,6 +38,7 @@ D|E) tool=/candidate; opts="--sync-path-profile futex --boost-profile short --st
  test "$arm" != E || export LOCKCOOP_PI_HELPER=1;;
 *) fail arm;;
 esac
+case "$physical_arm" in A|T|U|R|L|I) tool=/trial;; esac
 if test -n "$tool"; then
  sha256sum "$tool"
  "$tool" $opts >/tmp/sched 2>&1 & pid=$!

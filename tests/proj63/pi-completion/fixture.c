@@ -26,7 +26,7 @@ static sem_t h_start,h_done,w_start,w_done,ready;
 static atomic_bool stop;
 static int htid,wtid,ltid,scenario;
 static unsigned round_id;
-static bool guarded_checks;
+static bool guarded_checks, colocate;
 static unsigned char data[PAGE_BYTES];
 static u64 h_try,h_got,w_start_ns,w_end,w_cpu,answer;
 struct bg { _Atomic u64 progress, max_gap[2]; clockid_t clk; };
@@ -61,7 +61,7 @@ static u64 checksum(unsigned seq)
 static void *high(void *arg)
 {
     int configured=-1;
-    (void)arg; pin(0); htid=(int)syscall(SYS_gettid); signal_sem(&ready);
+    (void)arg; pin(colocate ? 1 : 0); CHECK(sched_getcpu()==(colocate ? 1 : 0)); htid=(int)syscall(SYS_gettid); signal_sem(&ready);
     for(;;) {
         wait_sem(&h_start);
         if(atomic_load(&stop)) return NULL;
@@ -187,10 +187,14 @@ int main(int argc,char **argv)
         else CHECK(0);
     }
     CHECK(strchr("BCDEFGJV",arm) && count>=100 && count<=10000);
+    colocate=getenv("PC_COLOCATE")!=NULL;
+    printf("PLACEMENT H=%d L=1 W=2 BG=2\n",colocate?1:0);
     conditional_ack=getenv("PC_ACK")!=NULL;
     CHECK(!sem_init(&ack.ready,0,0));
     unsigned previous_id=0;
     printf("HANDOFF conditional=%u owner_check=1\n",conditional_ack);
+    bool early_snapshot=getenv("PC_EARLY_SNAPSHOT")!=NULL;
+    printf("EARLY_SNAPSHOT enabled=%d\n",early_snapshot);
     guarded_checks=getenv("PC_GUARD_STAT")!=NULL;
     setvbuf(stdout,NULL,_IOLBF,0);
     pin(1); ltid=(int)syscall(SYS_gettid); long base=task(ltid).priority; CHECK(base==20);
@@ -234,6 +238,7 @@ int main(int argc,char **argv)
             u64 cutoff=ns(CLOCK_MONOTONIC)+1000000000;
             while(task(wtid).state!='S') CHECK(ns(CLOCK_MONOTONIC)<cutoff);
             PT(pthread_mutex_lock(&gate));
+            u64 early_hits=early_snapshot && stats>=0 ? hits(stats) : 0;
             signal_sem(&h_start);
             /* Wait until THIS mutex records H as blocked. The owner TID and
              * FUTEX_WAITERS flag distinguish this wait from a semaphore sleep. */
@@ -249,7 +254,7 @@ int main(int argc,char **argv)
                 CHECK(ns(CLOCK_MONOTONIC)<cutoff);
             } while((word&0x3fffffffU)!=(unsigned)ltid || !(word&0x80000000U) ||
                     donated!=(mode ? -81 : base) || task(htid).state!='S');
-            u64 previous=stats<0 || arm=='V' ? 0 : hits(stats);
+            u64 previous=stats<0 || arm=='V' ? 0 : early_snapshot ? early_hits : hits(stats);
             u64 before_worker=0;
             u64 generation=0;
             if(mode && (arm=='J'||arm=='V')) {

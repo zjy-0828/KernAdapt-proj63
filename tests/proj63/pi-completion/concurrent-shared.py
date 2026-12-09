@@ -20,7 +20,7 @@ src=src.replace("u64 wake=ns(CLOCK_MONOTONIC);", """if(mode) {
             int sync=pthread_barrier_wait(both);
             CHECK(!sync || sync==PTHREAD_BARRIER_SERIAL_THREAD);
             u64 wake=ns(CLOCK_MONOTONIC);""")
-src=src.replace("if(mode && arm=='J' && generation) CHECK(shared_retire(slots,wtid,generation));","""if(mode) {
+src=src.replace("if(mode && (arm=='J'||arm=='V') && generation) CHECK(shared_retire(slots,wtid,generation));","""if(mode) {
                 u64 claim=__atomic_load_n(&slots[wtid&63].req.claim,__ATOMIC_ACQUIRE);
                 u64 phase=generation>>6;
                 CHECK(i%4 ? (claim==phase || claim==phase+1) : claim==phase+2);
@@ -31,6 +31,7 @@ src=src.replace("if(mode && arm=='J' && generation) CHECK(shared_retire(slots,wt
                 CHECK(!shared_retire(slots,wtid,generation));
                 printf("PAIR stream=%d worker=%d cookie=%u cancelled=%d claimed=%d stale_rejected=1\\n",stream,wtid,round_id,i%4==0,claim==phase+1);
             }""")
+assert "PAIR stream=" in src, "retirement validation was not installed"
 src+="""
 int main(int argc,char **argv) {
     both=mmap(NULL,sizeof(*both),PROT_READ|PROT_WRITE,MAP_SHARED|MAP_ANONYMOUS,-1,0);
