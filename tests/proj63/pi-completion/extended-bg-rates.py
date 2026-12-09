@@ -8,7 +8,7 @@ import sys
 
 root = Path(sys.argv[1])
 writer = csv.writer(sys.stdout)
-writer.writerow(("tag","wall_ns","bg0_batches","bg1_batches","bg0_batches_s","bg1_batches_s","slower_batches_s"))
+writer.writerow(("tag","clock_before","clock_after","wall_ns","bg0_batches","bg1_batches","bg0_batches_s","bg1_batches_s","slower_batches_s"))
 for index, group in enumerate(json.loads((root/"plan.json").read_text())["groups"],1):
     if len(sys.argv)>2 and index>int(sys.argv[2]):
         break
@@ -26,4 +26,7 @@ for index, group in enumerate(json.loads((root/"plan.json").read_text())["groups
             raise ValueError(tag)
         work=[row["bg0_work"],row["bg1_work"]]
         rates=[round(n*1e9/row["wall_ns"],2) for n in work]
-        writer.writerow((tag,row["wall_ns"],*work,*rates,min(rates)))
+        clocks=re.findall(r"GUEST_CLOCK (?:before|after) (\w+)",raw.decode())
+        if len(clocks)!=2:
+            raise ValueError(tag)
+        writer.writerow((tag,*clocks,row["wall_ns"],*work,*rates,min(rates)))
