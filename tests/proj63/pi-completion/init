@@ -11,6 +11,7 @@ state=/sys/kernel/sched_ext/state
 case "$arm" in
 B) ;;
 C) tool=/senior; opts="--sync-path-profile futex --boost-profile short --stats-only";;
+J|K) test "$arm" != K || export LOCKCOOP_MUTEX_SLOW_ONLY=1; tool=/progress; opts="--sync-path-profile futex --boost-profile short --stats-only --mutex-pi"; export LOCKCOOP_PI_HELPER=3;;
 F|G) tool=/next; opts="--sync-path-profile futex --boost-profile short --stats-only --mutex-pi"; export LOCKCOOP_PI_HELPER=2;;
 D|E) tool=/candidate; opts="--sync-path-profile futex --boost-profile short --stats-only --mutex-pi"
  test "$arm" != E || export LOCKCOOP_PI_HELPER=1;;
@@ -24,7 +25,9 @@ if test -n "$tool"; then
 fi
 echo "PC_BEFORE $(cat "$state")"
 cat /proc/stat | head -1
-/fixture --arm "$arm" --requests 128 > /tmp/measure 2>&1
+fixture_arm=$arm
+test "$arm" != K || fixture_arm=J
+/fixture --arm "$fixture_arm" --requests 128 > /tmp/measure 2>&1
 rc=$?
 cat /proc/stat | head -1
 echo "PC_AFTER $(cat "$state")"
