@@ -10,6 +10,7 @@ import sys
 args=argparse.ArgumentParser()
 args.add_argument("root",type=Path)
 args.add_argument("--blob",action="store_true",help="require incremental BLOB API on every boot")
+args.add_argument("--conditional-ack", action="store_true", help="require generation-conditional handoff")
 opts=args.parse_args()
 root=opts.root
 pages=[bytes((page*31+i*47+i//7)&255 for i in range(16384)) for page in range(64)]
@@ -33,6 +34,8 @@ for i,group in enumerate(json.loads((root/"plan.json").read_text())["groups"],1)
         assert "SQL_SERVICE sqlite=3.37.2 documents=64 blob_bytes=16384 expected=independent" in t
         if ("SQL_BLOB direct=1 readonly=1" in t)!=opts.blob:
             raise ValueError(f"{tag}: wrong SQLite service variant")
+        if re.findall(r"^HANDOFF conditional=(\d+) owner_check=1\s*$",t,re.M) != [str(int(opts.conditional_ack))]:
+            raise ValueError(f"{tag}: wrong handoff protocol")
         rows=[dict((k,int(v)) for k,v in re.findall(r"(\w+)=(-?\d+)",s)) for s in t.splitlines() if s.startswith("FIXTURE_ROW ")]
         assert [(r["mode"],r["seq"]) for r in rows]==list(expected)
         for r in rows:
