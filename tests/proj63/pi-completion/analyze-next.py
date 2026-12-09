@@ -95,7 +95,7 @@ def main(folder,out):
             writer=csv.DictWriter(f,fieldnames=result[0]);writer.writeheader();writer.writerows(result)
     decisions={}
     arm_set=set("".join(plan["groups"]))
-    comparisons=[("r","09"),("9","0K"),("6","B5K7"),("3","4B21"),("1","BAK"),("S","BOK"),("M","BK"),("T","BAKUR"),("Y","BNKZ"),
+    comparisons=[("f","e90"),("r","09"),("9","0K"),("6","B5K7"),("3","4B21"),("1","BAK"),("S","BOK"),("M","BK"),("T","BAKUR"),("Y","BNKZ"),
                  ("W","XKV"),("V","BCK"),("K","BCGJ"),("J","BCG"),("G","BEF")]
     candidate,refs=next(((arm,refs) for arm,refs in comparisons if arm in arm_set),("F","BCDE"))
     for ref in refs:

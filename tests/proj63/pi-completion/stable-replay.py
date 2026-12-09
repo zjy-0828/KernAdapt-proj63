@@ -24,9 +24,9 @@ for i,group in enumerate(plan["groups"],1):
             if len(sys.argv)<3: break
             subprocess.run(["bash",sys.argv[2],str(run),group],check=True,stdout=sys.stderr)
         curr=json.loads((run/"plan.json").read_text())
-        # Fresh initramfs can differ; kernel, all payloads and placement must match.
+        # boot.py builds this initramfs deterministically from the recorded payloads.
         for key,h in plan["inputs"].items():
-            if key not in ("image","init") and curr["inputs"][key]!=h: raise ValueError(key)
+            if curr["inputs"][key]!=h: raise ValueError(key)
         if curr["cpus"]!=plan["cpus"]: raise ValueError("cpu list")
         block=1 if retry else i
         verified={}
@@ -34,7 +34,7 @@ for i,group in enumerate(plan["groups"],1):
         for pos,arm in enumerate(group,1):
             tag=f"{block:02}-{pos}-{arm}"
             text=(run/(tag+".serial")).read_text()
-            if folder.name.startswith("page-service") and "PAGE_SERVICE bytes=16384 pages=64 warm=1 expected=independent" not in text: raise ValueError("service")
+            if folder.name.startswith(("page-service","page-continuation")) and "PAGE_SERVICE bytes=16384 pages=64 warm=1 expected=independent" not in text: raise ValueError("service")
             clocks=re.findall(r"GUEST_CLOCK (?:before|after) (\S+)",text)
             if clocks!=["tsc","tsc"]: good=False
             verified[arm]=parse(run,tag,arm,curr["inputs"],True)
