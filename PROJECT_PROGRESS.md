@@ -13,7 +13,7 @@ Completion G 是主研究候选。当前继续 Phase 3/4。既有工程复验与
 | LockBoost × PI | 既有真实捐赠窗中已观察RT接管；普通等待的有效加片已有证据 | 保留任务：在捐赠退出、剩余等待者变化处核验同锁加片、有效运行与公平性 |
 | LockNest × PI | 观察到EXT放置与RT边界。已核实Windows物理16核32线程，嵌套客体未建立可证的独占物理兄弟映射 | 保留任务：在目标机核对实际迁移、后继运行与同核干扰后再改放置 |
 
-下一项是从 G 的立即派发对照出发：观察 W 自唤醒后是否真正获得 CPU；只在同请求、真实捐赠仍存在且工作没有推进时干预。分别核对无干预自然推进、有干预提前运行、取消或已有进展后三种路径。保持原生/学长/G对照、冻结判据和失败记录。[本轮原始指标](evidence/proj63/2026-12-09-completion-progress/second/boots.csv) · [线程分段诊断](evidence/proj63/2026-12-09-completion-segments/README.md)
+已完成独立进度分支 proj63-completion-tick（f9ca00b）：持续竞争768/768次要到tick时截短当前片，典型等待比G高3.86倍；自然推进128次抢占为零。保留G。下一项直接以G为基线，在四臂相同的证据采集方式下，分离 L/H 的捐赠核验、唤醒和恢复成本；用可关联到请求的执行/完成反馈检查是否能省掉一次多余操作，并再次检查背景最低速率和无争用成本。保持原生/学长/G对照、冻结判据和失败记录。[本轮原始指标](evidence/proj63/2026-12-09-completion-progress/second/boots.csv) · [线程分段诊断](evidence/proj63/2026-12-09-completion-segments/README.md)
 
 ## Phase 1 · 本地功能验收完成
 
