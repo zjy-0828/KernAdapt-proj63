@@ -25,10 +25,21 @@ if test -n "$tool"; then
 fi
 echo "PC_BEFORE $(cat "$state")"
 cat /proc/stat | head -1
+if test -x /prog-stats; then
+ echo 1 >/proc/sys/kernel/bpf_stats_enabled || fail bpf_account
+ echo PC_BPF_BEFORE
+ /prog-stats || fail snapshot
+fi
 fixture_arm=$arm
 test "$arm" != K || fixture_arm=J
 /fixture --arm "$fixture_arm" --requests 128 > /tmp/measure 2>&1
 rc=$?
+if test -x /prog-stats; then
+ echo PC_BPF_AFTER
+ /prog-stats || fail snapshot
+ echo 0 >/proc/sys/kernel/bpf_stats_enabled
+ echo PC_BPF_END
+fi
 cat /proc/stat | head -1
 echo "PC_AFTER $(cat "$state")"
 cat /tmp/measure
