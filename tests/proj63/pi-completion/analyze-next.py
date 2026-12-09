@@ -15,15 +15,15 @@ def verify(ok, reason):
     if not ok:
         raise ValueError(reason)
 
-def parse(folder, tag, arm, expected, factorial=False, worker_mask='2'):
+def parse(folder, tag, arm, expected, factorial=False, worker_mask='2', conditional_ack=False):
     raw=(folder/(tag+".serial")).read_bytes()
     t=raw.decode(errors="replace").replace("\r","")
     meta=json.loads((folder/(tag+".json")).read_text())
     verify(meta["sha"]==hashlib.sha256(raw).hexdigest() and meta["rc"]==0, "boot/hash")
     physical_arm=arm
     arm={"k":"K","j":"K","g":"B","h":"K","e":"B","f":"K","r":"K","q":"K","0":"B","9":"K","5":"B","6":"K","7":"C","2":"K","3":"K","4":"B","1":"K","S":"K","O":"B","Y":"K","Z":"J","N":"B","M":"K","A":"K","T":"K","U":"Q","R":"J"}.get(arm,arm)
-    if physical_arm in "YZN" or "HANDOFF conditional=" in t:
-        verify(f"HANDOFF conditional={int(physical_arm in 'YZN')} owner_check=1" in t,"handoff selection")
+    if conditional_ack or physical_arm in "YZN" or "HANDOFF conditional=" in t:
+        verify(f"HANDOFF conditional={int(conditional_ack or physical_arm in 'YZN')} owner_check=1" in t,"handoff selection")
     if physical_arm=="M" or "EARLY_SNAPSHOT enabled=" in t:
         verify(f"EARLY_SNAPSHOT enabled={int(physical_arm=='M')}" in t,"snapshot timing")
     if physical_arm in "SO" or "PLACEMENT H=" in t:

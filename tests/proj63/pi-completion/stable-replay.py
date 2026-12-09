@@ -13,6 +13,7 @@ cli=argparse.ArgumentParser()
 cli.add_argument("folder",type=Path)
 cli.add_argument("runner",nargs="?")
 cli.add_argument("--gate-json",type=Path)
+cli.add_argument("--conditional-ack",action="store_true",help="require generation-conditional completion in every arm")
 args=cli.parse_args()
 folder=args.folder
 base=folder/"formal"
@@ -42,7 +43,7 @@ for i,group in enumerate(plan["groups"],1):
             if folder.name.startswith(("page-service","page-continuation")) and "PAGE_SERVICE bytes=16384 pages=64 warm=1 expected=independent" not in text: raise ValueError("service")
             clocks=re.findall(r"GUEST_CLOCK (?:before|after) (\S+)",text)
             if clocks!=["tsc","tsc"]: good=False
-            verified[arm]=parse(run,tag,arm,curr["inputs"],True)
+            verified[arm]=parse(run,tag,arm,curr["inputs"],True,conditional_ack=args.conditional_ack)
         if good:
             results.append(verified)
             break
