@@ -15,7 +15,7 @@ def verify(ok, reason):
     if not ok:
         raise ValueError(reason)
 
-def parse(folder, tag, arm, expected):
+def parse(folder, tag, arm, expected, factorial=False):
     raw=(folder/(tag+".serial")).read_bytes()
     t=raw.decode(errors="replace").replace("\r","")
     meta=json.loads((folder/(tag+".json")).read_text())
@@ -29,8 +29,16 @@ def parse(folder, tag, arm, expected):
         binary="progress" if arm in "PQJKVW" else "senior" if arm=="C" else ("next" if arm in "FG" else "candidate")
         verify(expected[binary]+"  /"+binary in t,"scheduler hash")
     verify("PC_FAIL" not in t and "Kernel panic" not in t,"guest status")
-    if arm in "PQJKVW":
+    if factorial and arm in "PQJKVW":
         verify(f"FACTOR arm={arm} slow={int(arm in 'QKVW')} helper={3 if arm in 'JKVW' else 0}" in t,"factor setup")
+        symbol = "proj63_mutex_lock_slowpath" if arm in "QKVW" else "mutex_lock"
+        verify(f"MUTEX_ORDINARY_TARGET symbol={symbol} slow_only={int(arm in 'QKVW')}" in t, "attached mutex probe")
+    proof=[fields(line) for line in t.splitlines() if line.startswith("PROOF ")]
+    if proof or arm in "WX":
+        verify([r["mode"] for r in proof]==[0,1], "proof windows")
+        for r,count in zip(proof,(8,128)):
+            verify(r["guarded"]==int(arm in "WX") and count<=r["reads"]<=r["polls"], "owner observations")
+            verify(r["guarded"] or r["reads"]==r["polls"], "unguarded observations")
     allrows=[fields(s) for s in t.splitlines() if s.startswith("FIXTURE_ROW ")]
     neg=[r for r in allrows if r["mode"]==0]
     rows=[r for r in allrows if r["mode"]==1]
@@ -59,7 +67,7 @@ def main(folder,out):
     for block,g in enumerate(plan["groups"],1):
         for pos,arm in enumerate(g,1):
             tag=f"{block:02}-{pos}-{arm}"
-            try: result.append(dict(block=block,**parse(folder,tag,arm,plan["inputs"])))
+            try: result.append(dict(block=block,**parse(folder,tag,arm,plan["inputs"],any(set(g) & set("PQVWX") for g in plan["groups"]))))
             except (OSError,ValueError,KeyError,StopIteration) as exc: errors[tag]=str(exc)
     out.mkdir()
     if result:

@@ -4,7 +4,7 @@ export PATH=/bin:/usr/bin
 fail() { echo "PC_FAIL $*"; tail -20 /tmp/sched 2>/dev/null; poweroff -f; exit 1; }
 mount -t proc proc /proc && mount -t sysfs sysfs /sys && mount -t bpf bpf /sys/fs/bpf && mount -t tracefs tracefs /sys/kernel/tracing && mount -t cgroup2 cgroup2 /sys/fs/cgroup || fail mount
 ulimit -l unlimited
-for arg in $(cat /proc/cmdline); do case "$arg" in pc.arm=*) arm=${arg#*=};; pc.id=*) id=${arg#*=};; esac; done
+for arg in $(cat /proc/cmdline); do case "$arg" in pc.repeat=1) export PC_REPEAT_POLICY=1;; pc.arm=*) arm=${arg#*=};; pc.id=*) id=${arg#*=};; esac; done
 echo "PC_START $id $arm"
 sha256sum /fixture
 state=/sys/kernel/sched_ext/state

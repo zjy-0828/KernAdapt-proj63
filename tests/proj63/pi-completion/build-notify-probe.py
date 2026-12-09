@@ -6,7 +6,7 @@ def change(a,b):
  global s
  assert s.count(a)==1,a
  s=s.replace(a,b)
-change('static void *high(','''static u64 op[2][128][13]; static unsigned request_no;
+change('static void *high(','''static u64 op[2][128][15]; static unsigned request_no;
 #define OT(k) (op[md][sq][k]=ns(CLOCK_THREAD_CPUTIME_ID))
 static void *high(''')
 change('        signal_sem(&h_done);','        OT(10); signal_sem(&h_done); OT(11);')
@@ -16,10 +16,14 @@ change('            round_id=i+1','            int md=scenario; unsigned sq=i; r
 change('            signal_sem(&w_start); wait_sem(&w_done);','            OT(0); signal_sem(&w_start); OT(1); wait_sem(&w_done); OT(2);')
 change('            PT(pthread_mutex_unlock(&gate));','            OT(3); PT(pthread_mutex_unlock(&gate)); OT(4);')
 change('            wait_sem(&h_done);','            wait_sem(&h_done); OT(5);')
-change('            u64 used=stats','            OT(6); u64 used=stats')
+anchor='            u64 used=stats' if '            u64 used=stats' in s else '            u64 used=0'
+change(anchor,'            OT(6); '+anchor.lstrip())
+change('        h_try=ns(CLOCK_MONOTONIC);','        op[scenario][request_no][12]=ns(CLOCK_THREAD_CPUTIME_ID); h_try=ns(CLOCK_MONOTONIC);')
+change('            unsigned word;','            OT(13); unsigned word;')
+change('            u64 previous=','            OT(14); u64 previous=')
 change('    puts("FIXTURE_DONE");','''    for(unsigned i=0;i<count;i++) {
         printf("OPCPU seq=%u",i);
-        for(unsigned k=0;k<12;k++) printf(" %llu",(unsigned long long)op[1][i][k]);
+        for(unsigned k=0;k<15;k++) printf(" %llu",(unsigned long long)op[1][i][k]);
         puts("");
     }
     puts("FIXTURE_DONE");''')

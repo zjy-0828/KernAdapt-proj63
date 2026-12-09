@@ -25,6 +25,7 @@ def main():
     parser.add_argument("--next",type=Path)
     parser.add_argument("--groups", nargs="+", default=["BCDE"])
     parser.add_argument("--cpus", default="0,2,4,6")
+    parser.add_argument("--repeat-policy", action="store_true", help="diagnostic: reset H policy on every request")
     a = parser.parse_args()
     a.out.mkdir()
     spec = a.out / "list"
@@ -48,7 +49,7 @@ def main():
             cmd[cmd.index("-m")+1] = "1536M"
             ident=a.out.name+"-"+tag
             cmd += ["-kernel",str(a.kernel),"-initrd",str(image),"-append",
-                    f"console=ttyS0 rdinit=/init panic=1 oops=panic clocksource=hpet loglevel=4 pc.id={ident} pc.arm={arm}"]
+                    f"console=ttyS0 rdinit=/init panic=1 oops=panic clocksource=hpet loglevel=4 pc.id={ident} pc.arm={arm}" + (" pc.repeat=1" if a.repeat_policy else "")]
             serial=a.out/(tag+".serial")
             with serial.open("xb") as log:
                 try:
