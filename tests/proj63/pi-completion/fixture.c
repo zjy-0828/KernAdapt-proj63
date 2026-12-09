@@ -58,12 +58,16 @@ static u64 checksum(unsigned seq)
 }
 static void *high(void *arg)
 {
+    int configured=-1;
     (void)arg; pin(0); htid=(int)syscall(SYS_gettid); signal_sem(&ready);
     for(;;) {
         wait_sem(&h_start);
         if(atomic_load(&stop)) return NULL;
         struct sched_param param={.sched_priority=scenario ? 80 : 0};
-        PT(pthread_setschedparam(pthread_self(),scenario ? SCHED_FIFO : SCHED_OTHER,&param));
+        if(configured!=scenario || getenv("PC_REPEAT_POLICY")) {
+            PT(pthread_setschedparam(pthread_self(),scenario ? SCHED_FIFO : SCHED_OTHER,&param));
+            configured=scenario;
+        }
         h_try=ns(CLOCK_MONOTONIC);
         PT(pthread_mutex_lock(&gate));
         h_got=ns(CLOCK_MONOTONIC);
@@ -177,14 +181,14 @@ int main(int argc,char **argv)
         else if(!strcmp(argv[i],"--requests")) count=(unsigned)atoi(argv[i+1]);
         else CHECK(0);
     }
-    CHECK(strchr("BCDEFGJ",arm) && count>=100 && count<=10000);
+    CHECK(strchr("BCDEFGJV",arm) && count>=100 && count<=10000);
     setvbuf(stdout,NULL,_IOLBF,0);
     pin(1); ltid=(int)syscall(SYS_gettid); long base=task(ltid).priority; CHECK(base==20);
     for(unsigned i=0;i<PAGE_BYTES;i++) data[i]=(unsigned char)(i*47u+i/7);
     int once=-1, stats=-1;
     if(arm=='F'||arm=='G') { once=v2_ticket_fd(); stats=mapfd("lc_help_stats"); }
     struct shared_slot *slots=NULL;
-    if(arm=='J') { slots=shared_open(); stats=mapfd("lc_help_stats"); }
+    if((arm=='J'||arm=='V')) { slots=shared_open(); stats=mapfd("lc_help_stats"); }
     if(arm=='E') { once=mapfd("lc_help_once"); stats=mapfd("lc_help_stats"); }
     pthread_mutexattr_t attr; PT(pthread_mutexattr_init(&attr));
     PT(pthread_mutexattr_setprotocol(&attr,PTHREAD_PRIO_INHERIT));
@@ -198,9 +202,10 @@ int main(int argc,char **argv)
     printf("FIXTURE_START arm=%c n=%u L=%d H=%d W=%d base=%ld\n",arm,count,ltid,htid,wtid,base);
     clockid_t wc,hc; PT(pthread_getcpuclockid(w,&wc)); PT(pthread_getcpuclockid(h,&hc));
     u64 owner_ticks=0,helper_ticks=0,previous_service=250000;
-    if(arm=='G'||arm=='J') { owner_ticks=v2_start(ltid); helper_ticks=v2_start(wtid); }
+    if(arm=='G'||(arm=='J'||arm=='V')) { owner_ticks=v2_start(ltid); helper_ticks=v2_start(wtid); }
     for(unsigned mode=0;mode<2;mode++) {
         unsigned iterations=mode ? count : 8;
+        u64 accounted=0, first_hits=arm=='V' ? hits(stats) : 0;
         scenario=(int)mode; atomic_store(&measure_phase,mode);
         u64 start_cpu=ns(CLOCK_PROCESS_CPUTIME_ID), start=ns(CLOCK_MONOTONIC);
         u64 sw=ns(wc), sh=ns(hc), sl=ns(CLOCK_THREAD_CPUTIME_ID);
@@ -225,10 +230,10 @@ int main(int argc,char **argv)
                 CHECK(ns(CLOCK_MONOTONIC)<cutoff);
             } while((word&0x3fffffffU)!=(unsigned)ltid || !(word&0x80000000U) ||
                     donated!=(mode ? -81 : base) || task(htid).state!='S');
-            u64 previous=stats<0 ? 0 : hits(stats);
+            u64 previous=stats<0 || arm=='V' ? 0 : hits(stats);
             u64 before_worker=0;
             u64 generation=0;
-            if(mode && arm=='J') {
+            if(mode && (arm=='J'||arm=='V')) {
                 before_worker=ns(wc);
                 generation=shared_publish(slots,ltid,wtid,round_id,previous_service,owner_ticks,helper_ticks);
             }
@@ -250,10 +255,20 @@ int main(int argc,char **argv)
             wait_sem(&h_done);
             CHECK(task(ltid).priority==base && held==donated && expected==answer);
             CHECK(h_try<wake && wake<=w_start_ns && w_start_ns<=w_end && w_end<=h_got);
-            u64 used=stats<0 ? 0 : hits(stats)-previous;
+            u64 used=0;
+            if(arm=='V') {
+                if(generation) {
+                    struct shared_slot *slot=&slots[wtid&63];
+                    u64 state=__atomic_load_n(&slot->req.claim,__ATOMIC_ACQUIRE);
+                    CHECK(slot->helper_tid==(u32)wtid && slot->req.cookie==round_id);
+                    CHECK(state==(generation>>6) || state==(generation>>6)+1);
+                    used=state==(generation>>6)+1;
+                }
+                accounted+=used;
+            } else if(stats>=0) used=hits(stats)-previous;
             if(!mode) CHECK(!used);
-            if(mode && arm=='J' && generation) CHECK(shared_retire(slots,wtid,generation));
-            if(mode && (arm=='G'||arm=='J')) previous_service=ns(wc)-before_worker;
+            if(mode && (arm=='J'||arm=='V') && generation) CHECK(shared_retire(slots,wtid,generation));
+            if(mode && (arm=='G'||(arm=='J'||arm=='V'))) previous_service=ns(wc)-before_worker;
             if(mode && (arm=='F'||arm=='G')) v2_retire(once,wtid,round_id);
             if(mode && arm=='E') {
                 /* Expired/unused hints cannot affect the next request. Their
@@ -263,6 +278,7 @@ int main(int argc,char **argv)
             }
             printf("FIXTURE_ROW mode=%u seq=%u donate=%ld restored=%ld wait_ns=%"PRIu64" dispatch_ns=%"PRIu64" service_cpu_ns=%"PRIu64" helped=%"PRIu64" checksum=%"PRIu64" bg0=%"PRIu64" bg1=%"PRIu64"\n",mode,i,donated,base,h_got-h_try,w_start_ns-wake,w_cpu,used,answer,atomic_load(&bg[0].progress),atomic_load(&bg[1].progress));
         }
+        if(arm=='V') CHECK(hits(stats)-first_hits==accounted);
         printf("FIXTURE_MODE mode=%u n=%u cpu_ns=%"PRIu64" wall_ns=%"PRIu64,mode,iterations,ns(CLOCK_PROCESS_CPUTIME_ID)-start_cpu,ns(CLOCK_MONOTONIC)-start);
         for(unsigned j=0;j<BG;j++) printf(" bg%u_work=%"PRIu64" bg%u_cpu=%"PRIu64" bg%u_maxgap=%"PRIu64,j,atomic_load(&bg[j].progress)-start_progress[j],j,ns(bg[j].clk)-start_bg_cpu[j],j,atomic_load(&bg[j].max_gap[mode]));
         printf(" w_ns=%"PRIu64" h_ns=%"PRIu64" l_ns=%"PRIu64,ns(wc)-sw,ns(hc)-sh,ns(CLOCK_THREAD_CPUTIME_ID)-sl);

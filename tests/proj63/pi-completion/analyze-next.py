@@ -21,14 +21,16 @@ def parse(folder, tag, arm, expected):
     meta=json.loads((folder/(tag+".json")).read_text())
     verify(meta["sha"]==hashlib.sha256(raw).hexdigest() and meta["rc"]==0, "boot/hash")
     state="disabled" if arm=="B" else "enabled"
-    for mark in (f"FIXTURE_START arm={'J' if arm=='K' else arm} n=128 ", "FIXTURE_DONE", f"PC_BEFORE {state}",
+    for mark in (f"FIXTURE_START arm={'J' if arm in 'PQK' else arm} n=128 ", "FIXTURE_DONE", f"PC_BEFORE {state}",
                  f"PC_AFTER {state}", f"PC_DONE {folder.name}-{tag} {arm} disabled",
                  "reboot: Power down", expected["fixture"]+"  /fixture"):
         verify(mark in t,mark)
     if arm!="B":
-        binary="progress" if arm in "JK" else "senior" if arm=="C" else ("next" if arm in "FG" else "candidate")
+        binary="progress" if arm in "PQJKV" else "senior" if arm=="C" else ("next" if arm in "FG" else "candidate")
         verify(expected[binary]+"  /"+binary in t,"scheduler hash")
     verify("PC_FAIL" not in t and "Kernel panic" not in t,"guest status")
+    if arm in "PQJKV":
+        verify(f"FACTOR arm={arm} slow={int(arm in 'QKV')} helper={3 if arm in 'JKV' else 0}" in t,"factor setup")
     allrows=[fields(s) for s in t.splitlines() if s.startswith("FIXTURE_ROW ")]
     neg=[r for r in allrows if r["mode"]==0]
     rows=[r for r in allrows if r["mode"]==1]
@@ -36,7 +38,7 @@ def parse(folder, tag, arm, expected):
     verify(all(r["donate"]==20 and r["restored"]==20 and not r["helped"] for r in neg),"negative")
     verify([r["seq"] for r in rows]==list(range(128)), "all requests")
     verify(all(r["donate"]==-81 and r["restored"]==20 for r in rows),"real donation and restoration")
-    verify(all(r["helped"] in (0,1) and (arm in "EFGJK" or not r["helped"]) for r in rows),"bounded action")
+    verify(all(r["helped"] in (0,1) and (arm in "EFGJKV" or not r["helped"]) for r in rows),"bounded action")
     m=fields(next(s for s in t.splitlines() if s.startswith("FIXTURE_MODE mode=1 ")))
     verify(m["n"]==128 and min(m["bg0_work"],m["bg1_work"])>0,"background progress")
     waits=sorted(r["wait_ns"] for r in rows)
@@ -64,8 +66,8 @@ def main(folder,out):
         with (out/"boots.csv").open("w") as f:
             writer=csv.DictWriter(f,fieldnames=result[0]);writer.writeheader();writer.writerows(result)
     decisions={}
-    candidate="K" if any("K" in g for g in plan["groups"]) else "J" if any("J" in g for g in plan["groups"]) else "G" if any("G" in g for g in plan["groups"]) else "F"
-    for ref in ("BCGJ" if candidate=="K" else "BCG" if candidate=="J" else "BEF" if candidate=="G" else "BCDE"):
+    candidate="V" if any("V" in g for g in plan["groups"]) else "K" if any("K" in g for g in plan["groups"]) else "J" if any("J" in g for g in plan["groups"]) else "G" if any("G" in g for g in plan["groups"]) else "F"
+    for ref in ("BCK" if candidate=="V" else "BCGJ" if candidate=="K" else "BCG" if candidate=="J" else "BEF" if candidate=="G" else "BCDE"):
         pairs=[]
         for block in range(1,7):
             by={r["arm"]:r for r in result if r["block"]==block}
