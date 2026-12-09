@@ -187,3 +187,7 @@ Phase 1 已打本地冻结标签 `phase1-mutex-frozen`。Phase 2–4 的原始�
 ## Phase 3/4 当前执行记录
 
 固定阶段计划继续有效。完成服务就绪握手、Helper 对实际持锁唤醒者的快速核验、事件组合、选择性调度服务域的配对实验。三类锁功能回归独立于性能晋级决策。阶段推进与证据入口见 PROJECT_PROGRESS.md。
+
+## 当前检查点
+
+GitHub 正式分支为 main。路线 C 与六阶段验收继续有效；续接入口见 [NEXT_SESSION.md](NEXT_SESSION.md)，自治规则见 [GOAL_MODE.md](GOAL_MODE.md)。

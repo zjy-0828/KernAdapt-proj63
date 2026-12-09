@@ -1,3 +1,9 @@
+# KernAdapt-proj63 · Linux 锁优先级传递
+
+正式开发分支为 **main**。项目以原 KernAdapt 为基础，新增三类锁 PI 实验与 LockCoop 协同调度。普通 mutex、rwsem 和显式线程态 rwlock 的实现、边界及复现实验见 [阶段验收](docs/proj63/路线C第二至四阶段验收与演示.md)。真实 SQLite 场景已观测到尾延迟改善，CPU 与公平性尚未稳定通过联合门槛。
+
+[续接入口](NEXT_SESSION.md) · [研发进度](PROJECT_PROGRESS.md) · [优化待办](OPTIMIZATION_BACKLOG.md) · [长期路线](PROJECT_ROADMAP.md)
+
 <p align="center">
   <img src="docs/images/kernadapt-overview.svg" alt="KernAdapt：连接应用依赖、资源决策与 Linux 调度" width="100%">
 </p>
