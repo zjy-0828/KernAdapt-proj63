@@ -1,0 +1,49 @@
+"""Produce an independent diagnostic; leave the frozen FAST window intact."""
+from pathlib import Path
+import sys
+p=Path(__file__).with_name("fixture.c")
+s=p.read_text().replace("#include <fcntl.h>","""#include <fcntl.h>
+#include <linux/perf_event.h>
+#include <linux/futex.h>
+#include <sys/ioctl.h>
+#include <sys/resource.h>""")
+key='    puts("FIXTURE_DONE");'
+assert s.count(key)==1
+s=s.replace(key,'''    FILE *id=fopen("/sys/kernel/tracing/events/syscalls/sys_enter_futex/id","r");
+    unsigned tp=0;
+    CHECK(id && fscanf(id,"%u",&tp)==1);
+    fclose(id);
+    struct perf_event_attr ev={.type=PERF_TYPE_TRACEPOINT,.size=sizeof(ev),.config=tp,.disabled=1,
+                              .read_format=PERF_FORMAT_TOTAL_TIME_ENABLED|PERF_FORMAT_TOTAL_TIME_RUNNING};
+    int perf=syscall(SYS_perf_event_open,&ev,0,-1,-1,PERF_FLAG_FD_CLOEXEC);
+    CHECK(perf>=0);
+    unsigned dummy=0;
+    for (unsigned i=0;i<5;i++) {
+        struct rusage before,after;
+        u64 values[3],cpu0=ns(CLOCK_THREAD_CPUTIME_ID);
+        CHECK(!getrusage(RUSAGE_THREAD,&before));
+        CHECK(!ioctl(perf,PERF_EVENT_IOC_RESET,0));
+        CHECK(!ioctl(perf,PERF_EVENT_IOC_ENABLE,0));
+        u64 start=ns(CLOCK_MONOTONIC);
+        if(i==0) {
+            CHECK(syscall(SYS_futex,&dummy,FUTEX_WAKE_PRIVATE,1,NULL,NULL,0)==0);
+        } else {
+            for(unsigned n=0;n<100000;n++) {
+                PT(pthread_mutex_lock(&gate));
+                PT(pthread_mutex_unlock(&gate));
+            }
+        }
+        u64 elapsed=ns(CLOCK_MONOTONIC)-start;
+        CHECK(!ioctl(perf,PERF_EVENT_IOC_DISABLE,0));
+        CHECK(read(perf,values,sizeof(values))==sizeof(values));
+        CHECK(values[2]>0 && values[1]==values[2]);
+        CHECK(!getrusage(RUSAGE_THREAD,&after));
+        if (!i) CHECK(values[0]==1);
+        printf("FAST_PATH pass=%u futex=%llu wall_ns=%llu cpu_ns=%llu voluntary=%ld involuntary=%ld\\n",
+               i,(unsigned long long)values[0],(unsigned long long)elapsed,
+               (unsigned long long)(ns(CLOCK_THREAD_CPUTIME_ID)-cpu0),
+               after.ru_nvcsw-before.ru_nvcsw,after.ru_nivcsw-before.ru_nivcsw);
+    }
+    CHECK(!close(perf));
+'''+key)
+Path(sys.argv[1]).write_text(s)
