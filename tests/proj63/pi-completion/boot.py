@@ -20,6 +20,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("lab", "kernel", "base", "generator", "fixture", "candidate", "senior", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--progress",type=Path)
     parser.add_argument("--next",type=Path)
     parser.add_argument("--groups", nargs="+", default=["BCDE"])
     parser.add_argument("--cpus", default="0,2,4,6")
@@ -27,6 +28,7 @@ def main():
     a.out.mkdir()
     spec = a.out / "list"
     files = dict(init=HERE/"init", fixture=a.fixture, candidate=a.candidate, senior=a.senior)
+    if a.progress: files["progress"]=a.progress
     if a.next: files["next"]=a.next
     spec.write_text("".join(f"file /{name} {path.resolve()} 0755 0 0\n" for name,path in files.items()))
     image = a.out / "guest.cpio"
