@@ -1,0 +1,25 @@
+--- a/fixture.c
++++ b/fixture.c
+@@ -162,7 +162,12 @@
+ static void *background(void *arg)
+ {
+     struct bg *b=arg;
+-    pin(2); PT(pthread_getcpuclockid(pthread_self(),&b->clk)); signal_sem(&ready);
++    cpu_set_t allowed, actual;
++    CPU_ZERO(&allowed); CPU_SET(2,&allowed); CPU_SET(3,&allowed);
++    PT(pthread_setaffinity_np(pthread_self(),sizeof(allowed),&allowed));
++    PT(pthread_getaffinity_np(pthread_self(),sizeof(actual),&actual));
++    CHECK(CPU_EQUAL(&allowed,&actual));
++    PT(pthread_getcpuclockid(pthread_self(),&b->clk)); signal_sem(&ready);
+     u64 state=12345,last=ns(CLOCK_MONOTONIC);
+     unsigned previous_phase=0;
+     while(!atomic_load_explicit(&stop,memory_order_relaxed)) {
+@@ -274,7 +279,7 @@
+     prepare_pages();
+     puts("SQL_SERVICE sqlite=3.37.2 documents=64 blob_bytes=16384 expected=independent");
+     colocate=getenv("PC_COLOCATE")!=NULL;
+-    printf("PLACEMENT H=%d L=1 W=0,2 BG=2\n",colocate?1:0);
++    printf("PLACEMENT H=%d L=1 W=0,2 BG=2,3\n",colocate?1:0);
+     conditional_ack=getenv("PC_ACK")!=NULL;
+     CHECK(!sem_init(&ack.ready,0,0));
+     unsigned previous_id=0;
