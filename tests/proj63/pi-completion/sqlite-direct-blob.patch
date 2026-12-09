@@ -1,0 +1,45 @@
+--- lookup.c
++++ blob.c
+@@ -62,6 +62,7 @@
+ enum { FILE_PAGES=64 };
+ static sqlite3 *db;
+ static sqlite3_stmt *lookup;
++static sqlite3_blob *reader;
+ static unsigned char reply_bytes[PAGE_BYTES];
+ static bool owner_checksum;
+ static unsigned reply_generation;
+@@ -104,14 +105,9 @@
+ static u64 serve_page(unsigned seq)
+ {
+     unsigned char *bytes=reply_bytes;
+-    CHECK(sqlite3_bind_int(lookup,1,seq%FILE_PAGES)==SQLITE_OK);
+-    CHECK(sqlite3_step(lookup)==SQLITE_ROW);
+-    CHECK(sqlite3_column_type(lookup,0)==SQLITE_BLOB && sqlite3_column_bytes(lookup,0)==PAGE_BYTES);
+-    const void *blob=sqlite3_column_blob(lookup,0);
+-    CHECK(blob);
+-    memcpy(bytes,blob,PAGE_BYTES);
+-    CHECK(sqlite3_step(lookup)==SQLITE_DONE);
+-    CHECK(sqlite3_reset(lookup)==SQLITE_OK);
++    CHECK(sqlite3_blob_reopen(reader,seq%FILE_PAGES)==SQLITE_OK);
++    CHECK(sqlite3_blob_bytes(reader)==PAGE_BYTES);
++    CHECK(sqlite3_blob_read(reader,bytes,PAGE_BYTES,0)==SQLITE_OK);
+     reply_generation=seq;
+     if (owner_checksum && scenario) return 0;
+     return checksum_bytes(bytes,seq);
+@@ -249,6 +245,8 @@
+     owner_checksum=getenv("PC_OWNER_CHECKSUM")!=NULL;
+     printf("OWNER_CHECKSUM enabled=%d\n",owner_checksum);
+     prepare_pages();
++    CHECK(sqlite3_blob_open(db,"main","docs","payload",0,0,&reader)==SQLITE_OK);
++    puts("SQL_BLOB direct=1 readonly=1");
+     puts("SQL_SERVICE sqlite=3.37.2 documents=64 blob_bytes=16384 expected=independent");
+     colocate=getenv("PC_COLOCATE")!=NULL;
+     printf("PLACEMENT H=%d L=1 W=2 BG=2\n",colocate?1:0);
+@@ -398,6 +396,7 @@
+         PT(pthread_mutex_unlock(&gate));
+     }
+     printf("FAST count=100000 ns=%"PRIu64"\n", ns(CLOCK_MONOTONIC)-fast_start);
++    CHECK(sqlite3_blob_close(reader)==SQLITE_OK);
+     CHECK(sqlite3_finalize(lookup)==SQLITE_OK);
+     CHECK(sqlite3_close(db)==SQLITE_OK);
+     puts("FIXTURE_DONE");
