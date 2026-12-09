@@ -1,0 +1,11 @@
+--- a/fixture.c
++++ b/fixture.c
+@@ -252,7 +252,7 @@
+     puts("SQL_SERVICE sqlite=3.37.2 documents=64 blob_bytes=16384 expected=independent");
+     colocate=getenv("PC_COLOCATE")!=NULL;
+     printf("PLACEMENT H=%d L=1 W=2 BG=2\n",colocate?1:0);
+-    conditional_ack=getenv("PC_ACK")!=NULL;
++    conditional_ack=true;
+     CHECK(!sem_init(&ack.ready,0,0));
+     unsigned previous_id=0;
+     printf("HANDOFF conditional=%u owner_check=1\n",conditional_ack);
