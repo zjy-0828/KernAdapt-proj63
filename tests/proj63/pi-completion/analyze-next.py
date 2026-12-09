@@ -21,13 +21,15 @@ def parse(folder, tag, arm, expected, factorial=False):
     meta=json.loads((folder/(tag+".json")).read_text())
     verify(meta["sha"]==hashlib.sha256(raw).hexdigest() and meta["rc"]==0, "boot/hash")
     physical_arm=arm
-    arm={"S":"K","O":"B","Y":"K","Z":"J","N":"B","M":"K","A":"K","T":"K","U":"Q","R":"J"}.get(arm,arm)
+    arm={"2":"K","3":"K","4":"B","1":"K","S":"K","O":"B","Y":"K","Z":"J","N":"B","M":"K","A":"K","T":"K","U":"Q","R":"J"}.get(arm,arm)
     if physical_arm in "YZN" or "HANDOFF conditional=" in t:
         verify(f"HANDOFF conditional={int(physical_arm in 'YZN')} owner_check=1" in t,"handoff selection")
     if physical_arm=="M" or "EARLY_SNAPSHOT enabled=" in t:
         verify(f"EARLY_SNAPSHOT enabled={int(physical_arm=='M')}" in t,"snapshot timing")
     if physical_arm in "SO" or "PLACEMENT H=" in t:
         verify(f"PLACEMENT H={int(physical_arm in 'SO')} L=1 W=2 BG=2" in t,"thread placement")
+    if "PARK_EVENT enabled=" in t or physical_arm in "234":
+        verify(f"PARK_EVENT enabled={int(physical_arm in '234')}" in t,"park event")
     state="disabled" if arm in "BX" else "enabled"
     for mark in (f"FIXTURE_START arm={'J' if arm in 'PQK' else {'X':'B','W':'V'}.get(arm,arm)} n=128 ", "FIXTURE_DONE", f"PC_BEFORE {state}",
                  f"PC_AFTER {state}", f"PC_DONE {folder.name}-{tag} {physical_arm} disabled",
@@ -35,9 +37,10 @@ def parse(folder, tag, arm, expected, factorial=False):
         verify(mark in t,mark)
     if arm not in "BX":
         binary="progress" if arm in "PQJKVW" else "senior" if arm=="C" else ("next" if arm in "FG" else "candidate")
-        if physical_arm in "ATUR":
+        if physical_arm in "123ATUR":
             binary="trial"
-            verify(("LEAN_FUTEX skip_absent_rwlock=1" in t)==(physical_arm!="A"),"lean futex")
+            verify(("LEAN_FUTEX skip_absent_rwlock=1" in t)==(physical_arm not in "123A"),"lean futex")
+        if physical_arm in "13": verify("CURRENT_OWNER enabled=1" in t,"owner flag")
         verify(expected[binary]+"  /"+binary in t,"scheduler hash")
     verify("PC_FAIL" not in t and "Kernel panic" not in t,"guest status")
     if factorial and arm in "PQJKVW":
@@ -86,7 +89,7 @@ def main(folder,out):
             writer=csv.DictWriter(f,fieldnames=result[0]);writer.writeheader();writer.writerows(result)
     decisions={}
     arm_set=set("".join(plan["groups"]))
-    comparisons=[("S","BOK"),("M","BK"),("T","BAKUR"),("Y","BNKZ"),
+    comparisons=[("3","4B21"),("1","BAK"),("S","BOK"),("M","BK"),("T","BAKUR"),("Y","BNKZ"),
                  ("W","XKV"),("V","BCK"),("K","BCGJ"),("J","BCG"),("G","BEF")]
     candidate,refs=next(((arm,refs) for arm,refs in comparisons if arm in arm_set),("F","BCDE"))
     for ref in refs:

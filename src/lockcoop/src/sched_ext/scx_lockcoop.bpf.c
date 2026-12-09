@@ -4137,6 +4137,16 @@ struct {
     __type(value, struct shared_completion);
 } lc_help_shared SEC(".maps");
 
+const volatile bool current_owner_fastpath;
+static __always_inline bool completion_owner_live(struct task_struct *owner, const struct completion_slot *request)
+{
+    int prio = BPF_CORE_READ(owner, prio);
+    return BPF_CORE_READ(owner, tgid) == request->tgid &&
+        BPF_CORE_READ(owner, start_boottime) / 10000000ULL == request->owner_ticks &&
+        BPF_CORE_READ(owner, pi_top_task) && prio < 100 &&
+        prio < BPF_CORE_READ(owner, normal_prio);
+}
+
 static __always_inline bool dispatch_registered_helper(struct task_struct *p, u64 flags)
 {
     if (!(flags & SCX_ENQ_WAKEUP) || p->nr_cpus_allowed != 1 ||
@@ -4168,15 +4178,17 @@ static __always_inline bool dispatch_registered_helper(struct task_struct *p, u6
     s32 cpu = scx_bpf_task_cpu(p);
     if (cpu < 0 || !bpf_cpumask_test_cpu(cpu, p->cpus_ptr) || diag_anchor_is_idle(cpu))
         return false;
-    struct task_struct *owner = bpf_task_from_pid((s32)r.owner_tid);
-    if (!owner)
-        return false;
-    int prio = BPF_CORE_READ(owner, prio);
-    bool live = BPF_CORE_READ(owner, tgid) == r.tgid &&
-        BPF_CORE_READ(owner, start_boottime) / 10000000ULL == r.owner_ticks &&
-        BPF_CORE_READ(owner, pi_top_task) && prio < 100 &&
-        prio < BPF_CORE_READ(owner, normal_prio);
-    bpf_task_release(owner);
+    struct task_struct *current = current_owner_fastpath ? bpf_get_current_task_btf() : NULL;
+    bool live;
+    if (current && (u32)current->pid == r.owner_tid) {
+        live = completion_owner_live(current, &r);
+    } else {
+        struct task_struct *owner = bpf_task_from_pid((s32)r.owner_tid);
+        if (!owner)
+            return false;
+        live = completion_owner_live(owner, &r);
+        bpf_task_release(owner);
+    }
     if (!live || __sync_val_compare_and_swap(&slot->claim, expected, pi_helper_shared ? expected + 1 : r.cookie) != expected)
         return false;
     u64 slice = r.budget_ns;
