@@ -28,8 +28,9 @@ static int htid,wtid,ltid,scenario;
 static unsigned round_id;
 static unsigned char data[PAGE_BYTES];
 static u64 h_try,h_got,w_start_ns,w_end,w_cpu,answer;
-struct bg { _Atomic u64 progress, max_gap; clockid_t clk; };
+struct bg { _Atomic u64 progress, max_gap[2]; clockid_t clk; };
 static struct bg bg[BG];
+static atomic_uint measure_phase;
 static u64 ns(clockid_t clock)
 {
     struct timespec t;
@@ -89,13 +90,15 @@ static void *background(void *arg)
     struct bg *b=arg;
     pin(2); PT(pthread_getcpuclockid(pthread_self(),&b->clk)); signal_sem(&ready);
     u64 state=12345,last=ns(CLOCK_MONOTONIC);
+    unsigned previous_phase=0;
     while(!atomic_load_explicit(&stop,memory_order_relaxed)) {
         for(unsigned j=0;j<1024;j++) state=state*6364136223846793005ULL+1;
         __asm__ volatile("" : "+r"(state));
         u64 now=ns(CLOCK_MONOTONIC);
-        if(now-last>atomic_load_explicit(&b->max_gap,memory_order_relaxed))
-            atomic_store_explicit(&b->max_gap,now-last,memory_order_relaxed);
-        last=now;
+        unsigned phase=atomic_load_explicit(&measure_phase,memory_order_relaxed);
+        if(phase==previous_phase && now-last>atomic_load_explicit(&b->max_gap[phase],memory_order_relaxed))
+            atomic_store_explicit(&b->max_gap[phase],now-last,memory_order_relaxed);
+        previous_phase=phase; last=now;
         atomic_fetch_add_explicit(&b->progress,1,memory_order_relaxed);
     }
     return NULL;
@@ -172,7 +175,7 @@ int main(int argc,char **argv)
     clockid_t wc,hc; PT(pthread_getcpuclockid(w,&wc)); PT(pthread_getcpuclockid(h,&hc));
     for(unsigned mode=0;mode<2;mode++) {
         unsigned iterations=mode ? count : 8;
-        scenario=(int)mode;
+        scenario=(int)mode; atomic_store(&measure_phase,mode);
         u64 start_cpu=ns(CLOCK_PROCESS_CPUTIME_ID), start=ns(CLOCK_MONOTONIC);
         u64 sw=ns(wc), sh=ns(hc), sl=ns(CLOCK_THREAD_CPUTIME_ID);
         u64 start_progress[BG], start_bg_cpu[BG];
@@ -223,13 +226,21 @@ int main(int argc,char **argv)
             printf("FIXTURE_ROW mode=%u seq=%u donate=%ld restored=%ld wait_ns=%"PRIu64" dispatch_ns=%"PRIu64" service_cpu_ns=%"PRIu64" helped=%"PRIu64" checksum=%"PRIu64" bg0=%"PRIu64" bg1=%"PRIu64"\n",mode,i,donated,base,h_got-h_try,w_start_ns-wake,w_cpu,used,answer,atomic_load(&bg[0].progress),atomic_load(&bg[1].progress));
         }
         printf("FIXTURE_MODE mode=%u n=%u cpu_ns=%"PRIu64" wall_ns=%"PRIu64,mode,iterations,ns(CLOCK_PROCESS_CPUTIME_ID)-start_cpu,ns(CLOCK_MONOTONIC)-start);
-        for(unsigned j=0;j<BG;j++) printf(" bg%u_work=%"PRIu64" bg%u_cpu=%"PRIu64" bg%u_maxgap=%"PRIu64,j,atomic_load(&bg[j].progress)-start_progress[j],j,ns(bg[j].clk)-start_bg_cpu[j],j,atomic_load(&bg[j].max_gap));
+        for(unsigned j=0;j<BG;j++) printf(" bg%u_work=%"PRIu64" bg%u_cpu=%"PRIu64" bg%u_maxgap=%"PRIu64,j,atomic_load(&bg[j].progress)-start_progress[j],j,ns(bg[j].clk)-start_bg_cpu[j],j,atomic_load(&bg[j].max_gap[mode]));
         printf(" w_ns=%"PRIu64" h_ns=%"PRIu64" l_ns=%"PRIu64,ns(wc)-sw,ns(hc)-sh,ns(CLOCK_THREAD_CPUTIME_ID)-sl);
         puts("");
     }
     atomic_store(&stop,true); signal_sem(&h_start); signal_sem(&w_start);
     PT(pthread_join(h,NULL)); PT(pthread_join(w,NULL));
     for(unsigned j=0;j<BG;j++) PT(pthread_join(b[j],NULL));
+    /* All helpers and contenders have exited. Exercise the same PI mutex
+     * without contention in each guest; keep this outside the service window. */
+    u64 fast_start=ns(CLOCK_MONOTONIC);
+    for(unsigned i=0;i<100000;i++) {
+        PT(pthread_mutex_lock(&gate));
+        PT(pthread_mutex_unlock(&gate));
+    }
+    printf("FAST count=100000 ns=%"PRIu64"\n", ns(CLOCK_MONOTONIC)-fast_start);
     puts("FIXTURE_DONE");
     return 0;
 }
