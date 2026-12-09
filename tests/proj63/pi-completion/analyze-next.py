@@ -21,7 +21,7 @@ def parse(folder, tag, arm, expected, factorial=False):
     meta=json.loads((folder/(tag+".json")).read_text())
     verify(meta["sha"]==hashlib.sha256(raw).hexdigest() and meta["rc"]==0, "boot/hash")
     physical_arm=arm
-    arm={"q":"K","0":"B","9":"K","5":"B","6":"K","7":"C","2":"K","3":"K","4":"B","1":"K","S":"K","O":"B","Y":"K","Z":"J","N":"B","M":"K","A":"K","T":"K","U":"Q","R":"J"}.get(arm,arm)
+    arm={"r":"K","q":"K","0":"B","9":"K","5":"B","6":"K","7":"C","2":"K","3":"K","4":"B","1":"K","S":"K","O":"B","Y":"K","Z":"J","N":"B","M":"K","A":"K","T":"K","U":"Q","R":"J"}.get(arm,arm)
     if physical_arm in "YZN" or "HANDOFF conditional=" in t:
         verify(f"HANDOFF conditional={int(physical_arm in 'YZN')} owner_check=1" in t,"handoff selection")
     if physical_arm=="M" or "EARLY_SNAPSHOT enabled=" in t:
@@ -32,6 +32,8 @@ def parse(folder, tag, arm, expected, factorial=False):
         verify(f"PARK_EVENT enabled={int(physical_arm in '234')}" in t,"park event")
     if "SERVICE_FD enabled=" in t or physical_arm in "567":
         verify(f"SERVICE_FD enabled={int(physical_arm in '567')}" in t,"service transport")
+    if physical_arm=="r" or "PREPARE_FIELDS enabled=" in t:
+        verify(f"PREPARE_FIELDS enabled={int(physical_arm=='r')}" in t,"prepared fields selection")
     state="disabled" if arm in "BX" else "enabled"
     for mark in (f"FIXTURE_START arm={'J' if arm in 'PQK' else {'X':'B','W':'V'}.get(arm,arm)} n=128 ", "FIXTURE_DONE", f"PC_BEFORE {state}",
                  f"PC_AFTER {state}", f"PC_DONE {folder.name}-{tag} {physical_arm} disabled",
@@ -91,7 +93,7 @@ def main(folder,out):
             writer=csv.DictWriter(f,fieldnames=result[0]);writer.writeheader();writer.writerows(result)
     decisions={}
     arm_set=set("".join(plan["groups"]))
-    comparisons=[("9","0K"),("6","B5K7"),("3","4B21"),("1","BAK"),("S","BOK"),("M","BK"),("T","BAKUR"),("Y","BNKZ"),
+    comparisons=[("r","09"),("9","0K"),("6","B5K7"),("3","4B21"),("1","BAK"),("S","BOK"),("M","BK"),("T","BAKUR"),("Y","BNKZ"),
                  ("W","XKV"),("V","BCK"),("K","BCGJ"),("J","BCG"),("G","BEF")]
     candidate,refs=next(((arm,refs) for arm,refs in comparisons if arm in arm_set),("F","BCDE"))
     for ref in refs:

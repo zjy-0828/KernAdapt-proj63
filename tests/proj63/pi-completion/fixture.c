@@ -195,6 +195,8 @@ int main(int argc,char **argv)
     printf("HANDOFF conditional=%u owner_check=1\n",conditional_ack);
     bool early_snapshot=getenv("PC_EARLY_SNAPSHOT")!=NULL;
     printf("EARLY_SNAPSHOT enabled=%d\n",early_snapshot);
+    bool prepare_request=getenv("PC_PREPARE_FIELDS")!=NULL;
+    printf("PREPARE_FIELDS enabled=%d\n",prepare_request);
     guarded_checks=getenv("PC_GUARD_STAT")!=NULL;
     setvbuf(stdout,NULL,_IOLBF,0);
     pin(1); ltid=(int)syscall(SYS_gettid); long base=task(ltid).priority; CHECK(base==20);
@@ -237,6 +239,8 @@ int main(int argc,char **argv)
             u64 expected=checksum(round_id);
             u64 cutoff=ns(CLOCK_MONOTONIC)+1000000000;
             while(task(wtid).state!='S') CHECK(ns(CLOCK_MONOTONIC)<cutoff);
+            struct prepared_fields fields;
+            if(mode && prepare_request) fields=prepare_fields(previous_service);
             PT(pthread_mutex_lock(&gate));
             u64 early_hits=early_snapshot && stats>=0 ? hits(stats) : 0;
             signal_sem(&h_start);
@@ -259,7 +263,7 @@ int main(int argc,char **argv)
             u64 generation=0;
             if(mode && (arm=='J'||arm=='V')) {
                 before_worker=ns(wc);
-                generation=shared_publish(slots,ltid,wtid,round_id,previous_service,owner_ticks,helper_ticks);
+                generation=publish_fields(slots,ltid,wtid,round_id,previous_service,owner_ticks,helper_ticks,prepare_request ? &fields : NULL);
             }
             if(mode && arm=='G') {
                 before_worker=ns(wc);
