@@ -51,7 +51,7 @@ def main():
             cmd[cmd.index("-smp")+1] = "4,sockets=1,cores=4,threads=1"
             cmd[cmd.index("-m")+1] = "1536M"
             ident=a.out.name+"-"+tag
-            clock_option="" if arm in "09qrefgh" else "clocksource=hpet "
+            clock_option="" if arm in "09qrefghj" else "clocksource=hpet "
             cmd += ["-kernel",str(a.kernel),"-initrd",str(image),"-append",
                     f"console=ttyS0 rdinit=/init panic=1 oops=panic {clock_option}loglevel=4 pc.id={ident} pc.arm={arm}" + (" pc.settle=1" if a.settle_clock else "") + (" pc.repeat=1" if a.repeat_policy else "")]
             serial=a.out/(tag+".serial")
