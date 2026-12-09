@@ -131,3 +131,4 @@ summary/decision.json 保存通用冻结判读器拒绝双 CPU 测试的结果�
 
 本地续跑入口（当前 proj63-empty-dispatch 分支）：空槽快速分支是默认关闭的单项实验，先用 `python3 tests/proj63/pi-completion/stable-replay.py ~/proj63-vm-stage1/empty-dispatch-1210` 检查正式批；只按客体时钟资格整块重跑用 `flock /tmp/proj63-dec9-perf.lock python3 tests/proj63/pi-completion/stable-replay.py ~/proj63-vm-stage1/empty-dispatch-1210 tests/proj63/pi-completion/empty-dispatch-run.sh`。候选 j、同 ELF 原逻辑 f、原生 e 使用相同的取消安全 ELF，完整保留原始串口。并行候选将同一次已核验派发造成的 W 和被抢占者两份虚拟时间偏差单独及联合对照，检验是否存在真实交互。多 CPU 亲和候选 c1e3831 在空闲对照仍干预了 384/384 次，忙对照的 375 个停顿一并保留；正在捕获实际 CPU0 上的任务以核实时钟点与“空闲”判断的差异。
 空槽分支 j 的 18 靴稳定 TSC。对 f：CPU 0.970，典型 1.333，派发 1.285，慢后台 0.794，无争用 1.293；对原生 P99 改善达标 4/6。机器码证实少做操作，但不晋级。下一项转为 W 的线程级内核执行取样，定位等待窗口持续 CPU 成本。
+新候选 k 使用只读共享映射读取同一 BPF 命中计数器，与同 ELF 的 lookup 前后快照严格对照，开始、退出再次以系统调用核对。保留原有 kernel 领取和世代语义。该单项测量归类为审计成本，协同收益仍需同批原生及应用端指标。
