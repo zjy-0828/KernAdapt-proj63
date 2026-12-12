@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 /*
  * Userspace component for the scx_lockcoop scheduler.
+ * Based on OSKernel/KernAdapt (c69ae749); proj63 modifies this file. See ATTRIBUTION-PROJ63.md.
  *
  * This program loads the scx_lockcoop BPF scheduler, attaches it,
  * and provides a user interface to monitor its state, including the

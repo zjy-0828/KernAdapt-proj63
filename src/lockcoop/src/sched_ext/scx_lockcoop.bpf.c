@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 /*
  * scx_lockcoop: composed LockBoost + LockNest scheduler.
+ * Based on OSKernel/KernAdapt (c69ae749); proj63 modifies this file. See ATTRIBUTION-PROJ63.md.
  *
  * LockNest consumes advisory waiter/anchor evidence.  LockBoost consumes
  * only verified kernel-mutex owners, or a validated pthread owner-word

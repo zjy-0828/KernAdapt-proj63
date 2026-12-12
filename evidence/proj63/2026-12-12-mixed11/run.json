@@ -1,0 +1,21 @@
+{
+  "arms": [
+    "11"
+  ],
+  "pairs": 1,
+  "images": {
+    "11": {
+      "kernel": "/lab/build-11/arch/x86/boot/bzImage",
+      "initrd": "/lab/build-11/initramfs.cpio",
+      "kernel_sha256": "4121aa0cc1eb9b750536b0055bbc6408bad2960c4db3b71087d56a4f2323d96f",
+      "initrd_sha256": "7f396454bb7a6ec25efd0be02ad425b51e7f127d64f82c0298af51e790a665c6",
+      "config_sha256": "8344c9fd44514a328aff8c9718afd465abf85aebdd71b1a435166670163734ec",
+      "source_id": "8092846db7b54b3f35e61b764ad6afbdfac15830d00f3e4432914ced211cf60e"
+    }
+  },
+  "append": "console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr proj63.mixed=1",
+  "smp": "2,sockets=1,cores=2,threads=1",
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "watchdog_seconds": 60,
+  "started_utc": "2026-12-12T07:10:24.216452+00:00"
+}

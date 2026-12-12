@@ -1,5 +1,7 @@
 # 普通 mutex 与 rwsem 跨锁传递
 
+来源与改动边界见[本次交付的来源对照](../../ATTRIBUTION-PROJ63.md)：基线 KernAdapt、Linux rtmutex、两份普通锁补丁和跨锁夹具分别列示。
+
 在双 CPU 的非 PREEMPT_RT Linux v6.18 客体内，H 在 L1 的外锁 D1 上睡眠，L1 在 L2 的内锁 D2 上睡眠。D1、D2 分属普通 mutex 和普通 rwsem。双 PI 宏开启后，H 的有效优先级沿两条真实等待边传到 L2。L2 交锁后先恢复，L1 保持 H 的优先级，直至交出 D1。将两把锁的类型对调后也观测到这一顺序。
 
 ## 两种方向与四臂控制

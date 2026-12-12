@@ -1,0 +1,7 @@
+
+config PROJ63_MIXED_VM_TEST
+	bool "Boot-time mixed mutex/rwsem PI measurement"
+	depends on SMP && RT_MUTEXES && DETECT_HUNG_TASK_BLOCKER && !PREEMPT_RT
+	default n
+	help
+	  Build the gated proj63.mixed=1 fixture for disposable two-CPU guests.

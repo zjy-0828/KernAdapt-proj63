@@ -59,3 +59,7 @@ show-proj63-thread-rwlock:
 .PHONY: replay-proj63-candidate-sql
 replay-proj63-candidate-sql:
 	./tests/proj63/candidate-sql/replay.sh
+
+.PHONY: replay-proj63-mixed11
+replay-proj63-mixed11:
+	bash tests/proj63/mixed-vm/replay-mixed11.sh

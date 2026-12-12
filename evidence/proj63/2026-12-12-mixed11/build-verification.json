@@ -1,0 +1,44 @@
+{
+  "configuration": "Mixed 11",
+  "derived_outputs": {
+    ".config": {
+      "bytes": 44919,
+      "sha256": "8344c9fd44514a328aff8c9718afd465abf85aebdd71b1a435166670163734ec"
+    },
+    "System.map": {
+      "bytes": 1015546,
+      "sha256": "bb43e1db6cc55f31606c1c368a81441122e28eed3b1bdface607eb5b00e95f6e"
+    },
+    "arch/x86/boot/bzImage": {
+      "bytes": 2548736,
+      "sha256": "4121aa0cc1eb9b750536b0055bbc6408bad2960c4db3b71087d56a4f2323d96f"
+    },
+    "usr/gen_init_cpio": {
+      "bytes": 30608,
+      "sha256": "c0de73caaa9662c696f338614cdcd1387022bc528019fe39bc8446604583ad6f"
+    },
+    "vmlinux": {
+      "bytes": 14793512,
+      "sha256": "e1472b109370cdc779b77920033092c1c5996ca71b3c323a2aaa20887a4fdc7d"
+    }
+  },
+  "initramfs": {
+    "bytes": 2194944,
+    "sha256": "7f396454bb7a6ec25efd0be02ad425b51e7f127d64f82c0298af51e790a665c6"
+  },
+  "schema": "kernadapt.proj63.mixed11.build-acceptance.v1",
+  "scope": "local original Ubuntu 22.04 x86_64, functionality only",
+  "source_fixture_tree_sha256": "8092846db7b54b3f35e61b764ad6afbdfac15830d00f3e4432914ced211cf60e",
+  "verification": {
+    "clean_build": true,
+    "docker_reproduction_verified": false,
+    "independent_tree_check": true,
+    "new_performance_experiment": false,
+    "tcg_cold_boots": 1,
+    "valid_cases": [
+      "mutex_rwsem",
+      "rwsem_mutex",
+      "cancel"
+    ]
+  }
+}

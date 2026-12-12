@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 /*
  * scx_flowcausal.bpf.c
+ * Inherited from OSKernel/KernAdapt (c69ae749); this provenance annotation is not a new scheduler implementation.
  *
  * A conservative sched_ext prototype for FlowCausal.  User space identifies a
  * session--stage--cohort critical frontier and writes bounded hints into
