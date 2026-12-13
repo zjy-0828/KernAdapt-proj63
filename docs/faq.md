@@ -32,7 +32,7 @@
 
 ## 报告、PPT 和视频在哪里？
 
-[完整报告](项目文档.md)、[专题报告](../papers/README.md)、[PPT 与讲稿](../presentation/)和[配音视频](../videos/)都有独立入口。视频使用现有演示文稿配音，介绍机制与结果；实际控制流程可以运行离线演示查看。
+[完整报告](项目文档.md)、[专题报告](../papers/README.md)、[PPT 与讲稿](../archive/upstream/presentation/)和[配音视频](../archive/upstream/videos/)都有独立入口。视频使用现有演示文稿配音，介绍机制与结果；实际控制流程可以运行离线演示查看。
 
 ## 怎样报告问题或贡献平台结果？
 

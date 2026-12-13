@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="398" viewBox="0 0 1120 398" role="img" aria-labelledby="t d">
+<title id="t">跨锁撤销时，L2 还继承谁的优先级？</title><desc id="d">内层持锁者的有效优先级依次为 89、59、19、59、89</desc>
+<rect width="100%" height="100%" rx="16" fill="#f4f8fb"/>
+<g font-family="Inter,Segoe UI,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
+<text x="42" y="49" fill="#112d45" font-size="27" font-weight="700" text-anchor="start">跨锁撤销时，L2 还继承谁的优先级？</text>
+<text x="42" y="83" fill="#476176" font-size="17" font-weight="400" text-anchor="start">Mixed 11    /    H · TID 44      L1 · TID 43      L2 · TID 42</text>
+<text x="1074" y="82" fill="#476176" font-size="16" font-weight="400" text-anchor="end">内核数值越小，优先级越高</text>
+<path d="M58 262H1062" stroke="#c9d9e2" stroke-dasharray="5 5"/>
+<path d="M58 207H1062" stroke="#c9d9e2" stroke-dasharray="5 5"/>
+<path d="M58 142H1062" stroke="#c9d9e2" stroke-dasharray="5 5"/>
+<polyline fill="none" points="118,262 339,207 560,142 781,207 1002,262" stroke="#42877f" stroke-width="4"/>
+<circle cx="118" cy="262" r="26" fill="#007666"/>
+<text x="118" y="270" fill="#ffffff" font-size="23" font-weight="700" text-anchor="middle">89</text>
+<text x="118" y="326" fill="#112d45" font-size="18" font-weight="600" text-anchor="middle">L2 持有写锁</text>
+<text x="118" y="357" fill="#476176" font-size="16" font-weight="400" text-anchor="middle">base</text>
+<circle cx="339" cy="207" r="26" fill="#007666"/>
+<text x="339" y="215" fill="#ffffff" font-size="23" font-weight="700" text-anchor="middle">59</text>
+<text x="339" y="326" fill="#112d45" font-size="18" font-weight="600" text-anchor="middle">L1 等待 L2</text>
+<text x="339" y="357" fill="#476176" font-size="16" font-weight="400" text-anchor="middle">middle</text>
+<circle cx="560" cy="142" r="26" fill="#007666"/>
+<text x="560" y="150" fill="#ffffff" font-size="23" font-weight="700" text-anchor="middle">19</text>
+<text x="560" y="326" fill="#112d45" font-size="18" font-weight="600" text-anchor="middle">H 阻塞于 L1</text>
+<text x="560" y="357" fill="#476176" font-size="16" font-weight="400" text-anchor="middle">chain</text>
+<circle cx="781" cy="207" r="26" fill="#ab4c20"/>
+<text x="781" y="215" fill="#ffffff" font-size="23" font-weight="700" text-anchor="middle">59</text>
+<text x="781" y="326" fill="#ab4c20" font-size="18" font-weight="600" text-anchor="middle">H 取消，L1 仍等待</text>
+<text x="781" y="357" fill="#476176" font-size="16" font-weight="400" text-anchor="middle">cancelled</text>
+<circle cx="1002" cy="262" r="26" fill="#007666"/>
+<text x="1002" y="270" fill="#ffffff" font-size="23" font-weight="700" text-anchor="middle">89</text>
+<text x="1002" y="326" fill="#112d45" font-size="18" font-weight="600" text-anchor="middle">L2 交出写锁</text>
+<text x="1002" y="357" fill="#476176" font-size="16" font-weight="400" text-anchor="middle">transfer</text>
+</g></svg>

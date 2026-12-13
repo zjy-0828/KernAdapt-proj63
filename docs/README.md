@@ -1,5 +1,9 @@
 # KernAdapt 文档
 
+**本届 proj63**　[设计文稿](../proj63-Linux锁优先级传递.md) · [环境配置与复现](环境配置与复现.md) · [验收标准](测试与验收说明.md) · [实验边界](已知问题与适用范围.md)
+
+下方索引保留 KernAdapt 原作说明与原始应用试验。原作展示资料不属于本届赛题成果。
+
 [项目首页](../README.md) · [English documentation](README.en.md)
 
 ## 开始使用
@@ -30,13 +34,13 @@
 
 ## 演示与协作
 
-[离线演示](../demo/README.md) · [PPT、PDF 与讲稿](../presentation/) · [配音视频](../videos/) · [贡献指南](../CONTRIBUTING.md) · [维护方向](../ROADMAP.md)
+[离线演示](../demo/README.md) · [PPT、PDF 与讲稿](../archive/upstream/presentation/) · [配音视频](../archive/upstream/videos/) · [贡献指南](../CONTRIBUTING.md) · [维护方向](../ROADMAP.md)
 
 ## 项目材料
 
 | 材料 | 入口 |
 | --- | --- |
-| PPT 与对应视频 | [项目演示](../presentation/README.md) · [视频](../videos/README.md) |
+| PPT 与对应视频 | [项目演示](../archive/upstream/presentation/README.md) · [视频](../archive/upstream/videos/README.md) |
 | 作品说明书 | [90 页 PDF](作品说明书.pdf) · [章节导航](项目文档.md) |
 | 开发设计文档 | [14 页 PDF](开发设计文档.pdf) · [内容导航](开发设计文档.md) |
 

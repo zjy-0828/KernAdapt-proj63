@@ -12,6 +12,12 @@ docset.extend([base/'log/README.md',base/'tests/cooperation/README.md', base/'te
 count=0
 errors=[]
 for path in docset:
+    if path.name == "proj63-Linux锁优先级传递.md":
+        page=path.read_text()
+        anchors=re.findall(r'<a id="(sec\d+)"></a>', page)
+        sections=re.findall(r'\]\(#(sec\d+)\)', page)
+        if anchors!=sections or anchors!=[f"sec{x:02}" for x in range(2,20)]:
+            errors.append((path.name,"design TOC / section IDs"))
     for link in re.findall(r'\]\(([^)\s]+)\)',path.read_text()):
         if '://' in link or link.startswith('#') or link.startswith('mailto:'):continue
         q=(path.parent/unquote(link.split('#')[0])).resolve()

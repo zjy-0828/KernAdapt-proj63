@@ -11,3 +11,4 @@ bash tests/performance/replay-placement.sh
 python3 -B tests/regression/negative.py
 echo 'Current cold-boot evidence and historical paired designs verified.'
 python3 -B tests/regression/links.py
+python3 -B tests/regression/design_figures.py

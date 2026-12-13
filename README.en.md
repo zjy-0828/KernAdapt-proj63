@@ -1,3 +1,5 @@
+> Original KernAdapt materials. See the [proj63 entry](README.md) for the current implementation.
+
 <p align="center">
   <img src="docs/images/kernadapt-overview.svg" alt="KernAdapt: application dependencies, resource decisions, and Linux scheduling" width="100%">
 </p>
@@ -20,7 +22,7 @@ KernAdapt connects application dependencies and service objectives to resource d
 
 | Material | Contents | Links |
 | --- | --- | --- |
-| Presentation | 57 slides, speaker notes, and narrated video | [PPTX](presentation/答辩演示.pptx) · [PDF](presentation/答辩演示.pdf) · [Video](https://github.com/Lss-lmj/kernadapt-industry-2026/releases/download/oa2026-submission/KernAdapt-industry-demo.mp4) |
+| Presentation | 57 slides, speaker notes, and narrated video | [PPTX](archive/upstream/presentation/答辩演示.pptx) · [PDF](archive/upstream/presentation/答辩演示.pdf) · [Video](https://github.com/Lss-lmj/kernadapt-industry-2026/releases/download/oa2026-submission/KernAdapt-industry-demo.mp4) |
 | Project description | 90 pages of application context, mechanisms, and experiments | [PDF](docs/作品说明书.pdf) |
 | System design | 14 pages of architecture, modules, interfaces, and integration | [PDF](docs/开发设计文档.pdf) |
 
@@ -94,7 +96,7 @@ The DAYU200 adaptation uses **Linux 6.17** and its built-in **sched_ext** interf
 | Evaluate the software on your machine | [Get started](docs/quickstart.en.md) → [architecture](docs/architecture.md) |
 | Extend a mechanism or fix an issue | [Source modules](src/) → [contribution guide](CONTRIBUTING.en.md) |
 | Study or reproduce the results | [Technical reports](papers/README.md) → [data and methodology](docs/benchmarks.md) |
-| Present the project | [57-slide deck and speaker notes](presentation/) · [narrated video](videos/) |
+| Present the project | [57-slide deck and speaker notes](archive/upstream/presentation/) · [narrated video](archive/upstream/videos/) |
 
 ```text
 src/agent/        Configuration policies, execution, and persistent runtime

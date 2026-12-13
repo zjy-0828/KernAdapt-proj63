@@ -1,6 +1,6 @@
 # LockCoop：OpenHarmony / RK3568 数据库性能记录
 
-[项目首页](../../../README.md) · [DAYU200 适配手册](../../../docs/openharmony-dayu200.md) · [答辩第 14 页](../../../presentation/答辩演示.pdf#page=14)
+[项目首页](../../../README.md) · [DAYU200 适配手册](../../../docs/openharmony-dayu200.md) · [答辩第 14 页](../../../archive/upstream/presentation/答辩演示.pdf#page=14)
 
 本组记录包含 4、8、16 个并发客户端，8 种调度器，每种组合 10 轮，共 240 条。工作负载为 MariaDB / Sysbench `oltp_read_write`。下列数值由原工作簿的逐轮记录计算；硬件与负载配置来自工作簿，内核与接入方式由适配手册补充。
 
