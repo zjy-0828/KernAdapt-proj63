@@ -2427,8 +2427,13 @@ static __always_inline int observe_mutex_enter(struct mutex *lock)
 	return 0;
 }
 
+#ifdef LOCKCOOP_LOCKDEP_PROBES
+SEC("fentry/mutex_lock_nested")
+int BPF_PROG(handle_mutex_lock_enter, struct mutex *lock)
+#else
 SEC("kprobe/mutex_lock")
 int BPF_KPROBE(handle_mutex_lock_enter, struct mutex *lock)
+#endif
 {
 	return observe_mutex_enter(lock);
 }
@@ -2467,8 +2472,13 @@ static __always_inline int observe_mutex_return(void)
 	return 0;
 }
 
+#ifdef LOCKCOOP_LOCKDEP_PROBES
+SEC("fexit/mutex_lock_nested")
+int BPF_PROG(handle_mutex_lock_exit)
+#else
 SEC("kretprobe/mutex_lock")
 int BPF_KRETPROBE(handle_mutex_lock_exit)
+#endif
 {
 	return observe_mutex_return();
 }
@@ -2520,9 +2530,19 @@ int BPF_PROG(handle_mutex_unlock_btf, struct mutex *lock)
 	return observe_mutex_unlock(lock);
 }
 
+#ifdef LOCKCOOP_LOCKDEP_PROBES
+SEC("raw_tp/contention_begin")
+int handle_mutex_contended(struct bpf_raw_tracepoint_args *ctx)
+{
+	struct mutex *lock = (void *)ctx->args[0];
+
+	if (ctx->args[1] != 32) /* include/trace/events/lock.h */
+		return 0;
+#else
 SEC("kprobe/__mutex_lock_slowpath")
 int BPF_KPROBE(handle_mutex_contended, struct mutex *lock)
 {
+#endif
 	struct lock_key key = lock_kernel_mutex_key((u64)lock);
 	struct owner_info *owner;
 	u32 tid = current_tid();
@@ -2726,15 +2746,35 @@ int BPF_KRETPROBE(lc_rwsem_kill_exit, int ret)
 	sync_event_end(tid);
 	return 0;
 }
+#ifdef LOCKCOOP_LOCKDEP_PROBES
+SEC("raw_tp/contention_begin")
+int handle_rwsem_read_contended(struct bpf_raw_tracepoint_args *ctx)
+{
+	struct rw_semaphore *sem = (void *)ctx->args[0];
+
+	if (ctx->args[1] != 2) /* include/trace/events/lock.h */
+		return 0;
+#else
 SEC("kprobe/rwsem_down_read_slowpath")
 int BPF_KPROBE(handle_rwsem_read_contended, struct rw_semaphore *sem)
 {
+#endif
 	return rwsem_wait(sem, LOCK_MODE_READ);
 }
 
+#ifdef LOCKCOOP_LOCKDEP_PROBES
+SEC("raw_tp/contention_begin")
+int handle_rwsem_write_contended(struct bpf_raw_tracepoint_args *ctx)
+{
+	struct rw_semaphore *sem = (void *)ctx->args[0];
+
+	if (ctx->args[1] != 4) /* include/trace/events/lock.h */
+		return 0;
+#else
 SEC("kprobe/rwsem_down_write_slowpath")
 int BPF_KPROBE(handle_rwsem_write_contended, struct rw_semaphore *sem)
 {
+#endif
 	return rwsem_wait(sem, LOCK_MODE_WRITE);
 }
 
