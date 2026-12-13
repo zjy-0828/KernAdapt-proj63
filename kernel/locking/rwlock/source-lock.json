@@ -1,0 +1,462 @@
+{
+  "aggregate_is_git_commit": false,
+  "external_inputs": [
+    {
+      "bundled": false,
+      "expected_basename": "linux-6.18.tar.xz",
+      "local_exact_cache_readonly_verified": true,
+      "logical_role": "linux_upstream_archive",
+      "sha256": "9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b",
+      "size": 154309096,
+      "supply": "explicit caller-provided immutable cache path; not included"
+    },
+    {
+      "bundled": false,
+      "logical_role": "build_toolchain",
+      "status": "portable toolchain lock and environment validation pending"
+    }
+  ],
+  "file_count": 28,
+  "files": [
+    {
+      "origin": {
+        "archive_blob_id": "f739a065f9ee0070040b381df3b821c8c8a029ad",
+        "archive_member": "inputs/off/config",
+        "archive_path": "evidence/proj63/2026-12-07-route-stage4/inputs.tar.gz",
+        "archive_sha256": "de648565af65835ccac8b87dfe6699ba09ed1a9b8a3d6529809e06f25d205618",
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "origin_kind": "tracked_archive_member",
+        "role": "historical_config_template"
+      },
+      "path": "config/stage4-off.config",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "52162a2636460e4e85e41cc174f7588c70af9edb7e959f1ca9f3624d7ebc4ce2",
+      "size": 51519,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "128226b49b9c90b9198724bfa60b1c52b3432959",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "patches/proj63/ordinary-rwsem-pi.patch",
+        "role": "historical_ordered_patch"
+      },
+      "path": "patches/proj63/ordinary-rwsem-pi.patch",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "3b8a5e1f1034f266e92446195384919a7e722e7e558a40f2318b2d92b358a92c",
+      "size": 8044,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "82cdb1185dc8edb69f1083e4166d6cb595c74f5e",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "patches/proj63/rwlock-opt/writer-gate.patch",
+        "role": "historical_ordered_patch"
+      },
+      "path": "patches/proj63/rwlock-opt/writer-gate.patch",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "a063157812674eeaf31dd0257e6413089c11cc1a018aee9c58927ac1feee86a3",
+      "size": 7511,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "e8e60b3a1655ca9150ef4d2c3e60138fe93a6000",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "patches/proj63/rwsem-reader-fast.patch",
+        "role": "historical_ordered_patch"
+      },
+      "path": "patches/proj63/rwsem-reader-fast.patch",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "fbce965445d342cf2413adc12aa11063a7410ee346f2b3f66c4fdf9c27f2436b",
+      "size": 4514,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "85ac9ceb3adfc04e479d4e730d498c2eeeb85215",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "patches/proj63/rwsem-reader-pi.patch",
+        "role": "historical_ordered_patch"
+      },
+      "path": "patches/proj63/rwsem-reader-pi.patch",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "738db1986387034cf4c35fb0a6984c3c6ada225804a1f57fd551bbd5d9b120c6",
+      "size": 11701,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "fcc1ef7682cb5707ef928554a655528e4036768e",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "patches/proj63/rwsem-writer-progress.patch",
+        "role": "historical_ordered_patch"
+      },
+      "path": "patches/proj63/rwsem-writer-progress.patch",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "2fc30719cc8cd3f563bd85671f233e5bb76824ea66b9e69237cf328041c53d40",
+      "size": 14318,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "fac1367c57d1a464093e1b1676a5a77d4f077398",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "patches/proj63/thread-rwlock-observe.patch",
+        "role": "historical_ordered_patch"
+      },
+      "path": "patches/proj63/thread-rwlock-observe.patch",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "f5e30a14988776d641ed6b789a3aee0d80d858f493a392e650c195e9b63e1a7d",
+      "size": 3984,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "6ee4ea343b56f5410924bbd608e598021335945c",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "patches/proj63/thread-rwlock-pi.patch",
+        "role": "historical_ordered_patch"
+      },
+      "path": "patches/proj63/thread-rwlock-pi.patch",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "72ebfdc0c6cc1eb09e6d5f75a9bce3f3a23a9bddebf7dc900197a26fed34d0af",
+      "size": 3209,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "logical_origin_root": "stage1",
+        "origin_kind": "verified_local_project_artifact",
+        "origin_relative_path": "dot-typed-reader-pi-1210/thread-rwlock-reader-pi-v2.patch",
+        "original_mode": "0644",
+        "role": "production_addon"
+      },
+      "path": "patches/proj63/thread-rwlock-reader-pi-v2.patch",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "ab9e5961d0058b9979760914482c1817521cb0d85081079085e2cc11b63a2835",
+      "size": 4557,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "logical_origin_root": "release-draft",
+        "origin_kind": "verified_local_project_artifact",
+        "origin_relative_path": "STAGE4_OFFSET_RECONSTRUCTION.json",
+        "original_mode": "0644",
+        "role": "historical_provenance_only"
+      },
+      "path": "provenance/stage4/STAGE4_OFFSET_RECONSTRUCTION.json",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "2d663a29eac90eb86223d7c9f1fbd358921b9b5022feee1218a5af7aa7b44645",
+      "size": 58744,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "logical_origin_root": "release-draft",
+        "origin_kind": "verified_local_project_artifact",
+        "origin_relative_path": "STAGE4_OFFSET_RECONSTRUCTION.py",
+        "original_mode": "0644",
+        "role": "historical_provenance_only_not_executed"
+      },
+      "path": "provenance/stage4/STAGE4_OFFSET_RECONSTRUCTION.py",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "ddac0aefca468bd4dd462e33c06554bcda78582fc19ca253f577346571b60703",
+      "size": 15471,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "35015d947ed6d8c83ab3d99c5f46ea2a688ce90c",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "tests/proj63/auto-reader-compat/r3-writer-context.patch",
+        "role": "historical_ordered_patch"
+      },
+      "path": "tests/proj63/auto-reader-compat/r3-writer-context.patch",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "9a3188a46f05626d12c35f0994f4ca7e5d6f6c0ad9c230b2757623e5dbeb487a",
+      "size": 2645,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "fb1f7caf9c2b4bda9e6aa3b72f60f0bfe876e044",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "tests/proj63/auto-reader-perf-vm/fixture.c",
+        "role": "historical_installer_input"
+      },
+      "path": "tests/proj63/auto-reader-perf-vm/fixture.c",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "54e4e30d326fa31e30ae870053bc651b5dd9948da33678b9243c1587c10e3f5b",
+      "size": 11184,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "5228bc6fdc56c47d82412a3db911964c2f12cb83",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "tests/proj63/auto-reader-vm/fixture.c",
+        "role": "historical_installer_input"
+      },
+      "path": "tests/proj63/auto-reader-vm/fixture.c",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "87660730899bb5af2264dc0237f9f03d5f10a0fc4349c8418da30b7047dd9803",
+      "size": 12384,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "b36505d23d6552dbec39c5b6a23accb612898213",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "tests/proj63/route-mutex-action/fixture.c",
+        "role": "historical_installer_input"
+      },
+      "path": "tests/proj63/route-mutex-action/fixture.c",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "5e4b88f799649b89c939d0b7b5fe0551ec0d0f7723f7b9cd5d36e50d721b6bfd",
+      "size": 7081,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "a06d69cf22744b9beb449f98d9f63fc850adea30",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "tests/proj63/route-observer/proj63_route_probe.c",
+        "role": "historical_installer_input"
+      },
+      "path": "tests/proj63/route-observer/proj63_route_probe.c",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "526d2b74f062592a21d74042ada4ef6e52990865f6f82c9c191d124fa9629bdb",
+      "size": 4850,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "11edccd453d196c7a94170f6456294b5652e6fcc",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "tests/proj63/route-rwlock/install.py",
+        "role": "historical_installer_input"
+      },
+      "path": "tests/proj63/route-rwlock/install.py",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "adf09cfdf5dd65cf97a1e1aac3f5c3bb45df0d5c823e4a14de2a50f330dfe839",
+      "size": 3679,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "eaad698f55dd7d1fae5512e638fb3cac06e54723",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "tests/proj63/route-stage3/bounded_workers.py",
+        "role": "historical_installer_input"
+      },
+      "path": "tests/proj63/route-stage3/bounded_workers.py",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "c67ac3ae38f270dd4e0ccd5e575ac0363b0fe124c5a47e495f90901eee74f255",
+      "size": 1570,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "60255e20d611e7caa9c6aa9742e486b41d4bbc50",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "tests/proj63/route-stage3/cancel.c",
+        "role": "historical_installer_input"
+      },
+      "path": "tests/proj63/route-stage3/cancel.c",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "d3b9e6c5266d6befe890c3a23ed28b9fd59d5aa6f9357ad566b6850c44fac6c1",
+      "size": 4173,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "b989467fee85a0bb27b075880a89efc233199250",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "tests/proj63/route-stage3/prepare-fixtures.py",
+        "role": "historical_installer_input"
+      },
+      "path": "tests/proj63/route-stage3/prepare-fixtures.py",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "b6bcb5a800237d304710ce7bd758b65a82cd33ad35546923dde164bde902383f",
+      "size": 4560,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "c6acd0388e75a72de459f048278eab7155ac8d5c",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "tests/proj63/route-stage4/fixture.c",
+        "role": "historical_installer_input"
+      },
+      "path": "tests/proj63/route-stage4/fixture.c",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "f91ffb2491cfa4d598cbeca9d9f49df24a109293e88072ccdb596615ebdc81ec",
+      "size": 7187,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+        "object_id": "0e8ca9c34fd4a2df66d0eb905342f56650f2fa49",
+        "origin_kind": "git_blob",
+        "original_mode": "100644",
+        "path": "tests/proj63/route-stage4/install.py",
+        "role": "historical_installer_input"
+      },
+      "path": "tests/proj63/route-stage4/install.py",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "99b9d1c065970221154c582239843b0cc09de275862dcb3fb55457f08b0850f7",
+      "size": 2111,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "logical_origin_root": "stage1",
+        "origin_kind": "verified_local_project_artifact",
+        "origin_relative_path": "dot-typed-reader-hardctx-1210/README-v4-hardctx.md",
+        "original_mode": "0644",
+        "role": "scope_documentation"
+      },
+      "path": "tests/proj63/typed-reader/README-v4-hardctx.md",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "3fcb3de4e6192fb9d9451ba1b72d6f1ca884ae4a580c51154dd42945229c1ddd",
+      "size": 7818,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "logical_origin_root": "stage1",
+        "origin_kind": "verified_local_project_artifact",
+        "origin_relative_path": "dot-typed-reader-hardctx-1210/fixture-v3b-to-v4-hardctx.diff",
+        "original_mode": "0644",
+        "role": "test_only_change_provenance"
+      },
+      "path": "tests/proj63/typed-reader/fixture-v3b-to-v4-hardctx.diff",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "01df7893bdfaedd42e73dc87823e904d6d77cdb0f2d147d6753317ee3451a9ea",
+      "size": 2767,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "logical_origin_root": "stage1",
+        "origin_kind": "verified_local_project_artifact",
+        "origin_relative_path": "dot-typed-reader-hardctx-1210/fixture-v4-hardctx.c",
+        "original_mode": "0644",
+        "role": "test_only_expected_source"
+      },
+      "path": "tests/proj63/typed-reader/fixture-v4-hardctx.c",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "6396391ea3da865c05e58a9dffbf36df72b1a710369c938662959f8747d1d331",
+      "size": 16602,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "logical_origin_root": "stage1",
+        "origin_kind": "verified_local_project_artifact",
+        "origin_relative_path": "dot-typed-reader-hardctx-1210/fixture-v4-hardctx.patch",
+        "original_mode": "0644",
+        "role": "test_only_addon"
+      },
+      "path": "tests/proj63/typed-reader/fixture-v4-hardctx.patch",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "f04d410e50289290ccebd32190b55c5bb0ccc125a6e22044587050369d217cc5",
+      "size": 18391,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "logical_origin_root": "stage1",
+        "origin_kind": "verified_local_project_artifact",
+        "origin_relative_path": "dot-typed-reader-pi-1210/source-prerequisites.sha256",
+        "original_mode": "0644",
+        "role": "production_prerequisite_proof"
+      },
+      "path": "tests/proj63/typed-reader/source-prerequisites.sha256",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "19fc139cc55ae1c145f4c2fe9a0d17f270187b8ec9c568246d2e027b0589cf61",
+      "size": 833,
+      "staged_mode": "0444"
+    },
+    {
+      "origin": {
+        "logical_origin_root": "stage1",
+        "origin_kind": "verified_local_project_artifact",
+        "origin_relative_path": "dot-typed-reader-hardctx-1210/static-report.json",
+        "original_mode": "0644",
+        "role": "static_provenance"
+      },
+      "path": "tests/proj63/typed-reader/static-report.json",
+      "release_state": "local staging only; redistribution/licensing review pending",
+      "sha256": "6b01d8d00842e88b03746b10347252c2fa13b1d4a4d5391dbff716dcc6f8d211",
+      "size": 2417,
+      "staged_mode": "0444"
+    }
+  ],
+  "historical_offset_proof_artifacts": 2,
+  "historical_proof_warning": "Offset proof pair is exact historical provenance, may contain old local paths, is not a portable driver and was not executed.",
+  "historical_v5_source_aggregate": "3d7ee47c5d0167ec9f980b482be024a5b69f787ec2282ff1b833ee5fc78d8381",
+  "inherited_upstream_commit": "c69ae749f5a18ce993204f8be65c1d57e7a2da86",
+  "local_addon_artifacts": 7,
+  "main_clean_before_after": true,
+  "ordered_historical_patch_paths": [
+    "patches/proj63/ordinary-rwsem-pi.patch",
+    "patches/proj63/thread-rwlock-pi.patch",
+    "patches/proj63/rwlock-opt/writer-gate.patch",
+    "patches/proj63/rwsem-reader-pi.patch",
+    "patches/proj63/rwsem-reader-fast.patch",
+    "tests/proj63/auto-reader-compat/r3-writer-context.patch",
+    "patches/proj63/rwsem-writer-progress.patch",
+    "patches/proj63/thread-rwlock-observe.patch"
+  ],
+  "original_inputs_reverified_before_after": true,
+  "portable_build_entrypoint_status": "not implemented or verified",
+  "relative_paths_only": true,
+  "schema_version": 1,
+  "scope": "Source inputs copied only; no kernel, patch, installer, compiler, BPF, guest or benchmark execution; no clean build, Git candidate, performance, push or permission to redistribute asserted.",
+  "source_commit": "ffac872eced4a772b3ded8cf881b64a84d1b9949",
+  "source_root": "inputs",
+  "source_tree": "1014851a409073c020143740c3be8e46e85b0e9a",
+  "status": "verified_local_source_input_staging_only_no_build",
+  "total_file_bytes": 293824,
+  "tracked_config_members": 1,
+  "tracked_historical_inputs": 18
+}

@@ -1,0 +1,21 @@
+#!/bin/busybox sh
+# Single-purpose, kernel-only v3b witness guest. No host modification.
+set -u
+BB=/bin/busybox
+fail() {
+    printf 'P63RUN_FAIL stage=%s\n' "$1" >&2
+    if [ -c /dev/kmsg ]; then
+        printf '<6>P63RUN_FAIL stage=%s\n' "$1" >/dev/kmsg || :
+    fi
+    "$BB" poweroff -f
+    exit 1
+}
+"$BB" mount -t proc proc /proc || fail mount_proc
+"$BB" mount -t sysfs sysfs /sys || fail mount_sys
+"$BB" mount -t devtmpfs devtmpfs /dev || fail mount_dev
+[ -c /dev/kmsg ] || fail kmsg_device
+"$BB" taskset 1 "$BB" sh /p63-trigger || fail trigger_controller
+printf '<6>P63RUN_SHUTDOWN clean=1\n' >/dev/kmsg || fail shutdown_marker
+"$BB" poweroff -f || fail poweroff
+# poweroff returning means shutdown did not complete.
+fail poweroff_returned

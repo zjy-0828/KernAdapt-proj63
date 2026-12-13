@@ -1,0 +1,6082 @@
+diff -urN --no-dereference a/include/linux/proj63_thread_rwlock.h b/include/linux/proj63_thread_rwlock.h
+--- a/include/linux/proj63_thread_rwlock.h	1970-01-01 08:00:00.000000000 +0800
++++ b/include/linux/proj63_thread_rwlock.h	2026-12-11 02:31:38.546841589 +0800
+@@ -0,0 +1,84 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef _LINUX_PROJ63_THREAD_RWLOCK_H
++#define _LINUX_PROJ63_THREAD_RWLOCK_H
++
++#include <linux/kernel.h>
++#include <linux/rwsem.h>
++#include <linux/spinlock.h>
++
++#ifndef CONFIG_PREEMPT_RT
++/*
++ * Opt in by declaring this distinct type and migrating every user of that
++ * instance. Acquisition requires sleepable task context in both builds.
++ * For source compatibility with the native spin arm, the critical section
++ * must be bounded and non-sleeping. No recursive or nested acquisitions,
++ * IRQ/BH APIs, use of the backend by callers, or mixed backend access.
++ */
++struct proj63_thread_rwlock {
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	struct rw_semaphore backend;
++#else
++	rwlock_t backend;
++#endif
++};
++
++/* Keep the backend's per-call-site lockdep class. */
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++void proj63_thread_down_write(struct proj63_thread_rwlock *lock);
++void proj63_thread_up_read(struct proj63_thread_rwlock *lock);
++void proj63_thread_up_write(struct proj63_thread_rwlock *lock);
++#define proj63_thread_rwlock_init(lock) init_rwsem(&(lock)->backend)
++#else
++#define proj63_thread_rwlock_init(lock) rwlock_init(&(lock)->backend)
++#endif
++
++static inline void __proj63_thread_read_lock(struct proj63_thread_rwlock *lock)
++{
++	might_sleep();
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	down_read(&lock->backend);
++#else
++	read_lock(&lock->backend);
++#endif
++}
++
++static inline void __proj63_thread_read_unlock(struct proj63_thread_rwlock *lock)
++{
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	proj63_thread_up_read(lock);
++#else
++	read_unlock(&lock->backend);
++#endif
++}
++
++static inline void __proj63_thread_write_lock(struct proj63_thread_rwlock *lock)
++{
++	might_sleep();
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	proj63_thread_down_write(lock);
++#else
++	write_lock(&lock->backend);
++#endif
++}
++
++static inline void __proj63_thread_write_unlock(struct proj63_thread_rwlock *lock)
++{
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	proj63_thread_up_write(lock);
++#else
++	write_unlock(&lock->backend);
++#endif
++}
++#ifdef CONFIG_PROJ63_THREAD_RWLOCK_OBSERVE
++void proj63_thread_read_lock(struct proj63_thread_rwlock *lock);
++void proj63_thread_read_unlock(struct proj63_thread_rwlock *lock);
++void proj63_thread_write_lock(struct proj63_thread_rwlock *lock);
++void proj63_thread_write_unlock(struct proj63_thread_rwlock *lock);
++#else
++#define proj63_thread_read_lock __proj63_thread_read_lock
++#define proj63_thread_read_unlock __proj63_thread_read_unlock
++#define proj63_thread_write_lock __proj63_thread_write_lock
++#define proj63_thread_write_unlock __proj63_thread_write_unlock
++#endif
++#endif /* !CONFIG_PREEMPT_RT */
++#endif /* _LINUX_PROJ63_THREAD_RWLOCK_H */
+diff -urN --no-dereference a/include/linux/proj63_thread_rwlock_reader.h b/include/linux/proj63_thread_rwlock_reader.h
+--- a/include/linux/proj63_thread_rwlock_reader.h	1970-01-01 08:00:00.000000000 +0800
++++ b/include/linux/proj63_thread_rwlock_reader.h	2026-12-11 02:31:45.083774718 +0800
+@@ -0,0 +1,94 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef _LINUX_PROJ63_THREAD_RWLOCK_READER_H
++#define _LINUX_PROJ63_THREAD_RWLOCK_READER_H
++
++#include <linux/kernel.h>
++#include <linux/rwsem.h>
++#include <linux/spinlock.h>
++
++#ifndef CONFIG_PREEMPT_RT
++/*
++ * A separate explicitly migrated type. Every user of an instance must
++ * use this interface in sleepable task context. Keep critical sections
++ * bounded and non-sleeping for the native spin control. No recursive or
++ * nested acquisition, IRQ/BH variants, non-owner release, mixed backend
++ * access or live reinitialization. The embedded bank follows the lifetime
++ * of this lock; never copy a live instance.
++ *
++ * RWLOCK_PI=n: native spin backend. RWLOCK_PI=y: ordinary rwsem backend
++ * with writer PI and identical progress selection in both reader arms.
++ * RWLOCK_READER_PI=y adds the proven two-slot sequential reader guards;
++ * overflow or registration overlapping gate closure may remain anonymous.
++ */
++struct proj63_thread_rwlock_reader {
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	struct rw_semaphore backend;
++	struct proj63_rwsem_reader_bank bank;
++#else
++	rwlock_t backend;
++#endif
++};
++
++/* The selected and anonymous sleeping arms share the same progress policy. */
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++#define proj63_thread_rwlock_reader_init(lock) do { \
++	struct proj63_thread_rwlock_reader *__tr = (lock); \
++	init_rwsem_reader_pi(&__tr->backend, &__tr->bank); \
++} while (0)
++#else
++#define proj63_thread_rwlock_reader_init(lock) do { \
++	struct proj63_thread_rwlock_reader *__tr = (lock); \
++	proj63_init_rwsem_progress_only(&__tr->backend, &__tr->bank.progress); \
++} while (0)
++#endif
++#else
++#define proj63_thread_rwlock_reader_init(lock) do { \
++	struct proj63_thread_rwlock_reader *__tr = (lock); \
++	rwlock_init(&__tr->backend); \
++} while (0)
++#endif
++
++static inline void
++proj63_thread_reader_read_lock(struct proj63_thread_rwlock_reader *lock)
++{
++	might_sleep();
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	down_read(&lock->backend);
++#else
++	read_lock(&lock->backend);
++#endif
++}
++
++static inline void
++proj63_thread_reader_read_unlock(struct proj63_thread_rwlock_reader *lock)
++{
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	up_read(&lock->backend);
++#else
++	read_unlock(&lock->backend);
++#endif
++}
++
++static inline void
++proj63_thread_reader_write_lock(struct proj63_thread_rwlock_reader *lock)
++{
++	might_sleep();
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	down_write(&lock->backend);
++#else
++	write_lock(&lock->backend);
++#endif
++}
++
++static inline void
++proj63_thread_reader_write_unlock(struct proj63_thread_rwlock_reader *lock)
++{
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	up_write(&lock->backend);
++#else
++	write_unlock(&lock->backend);
++#endif
++}
++#endif /* !CONFIG_PREEMPT_RT */
++#endif /* _LINUX_PROJ63_THREAD_RWLOCK_READER_H */
+diff -urN --no-dereference a/include/linux/rwsem.h b/include/linux/rwsem.h
+--- a/include/linux/rwsem.h	2025-12-01 06:42:10.000000000 +0800
++++ b/include/linux/rwsem.h	2026-12-11 02:31:45.083586916 +0800
+@@ -27,7 +27,7 @@
+ # define __RWSEM_DEP_MAP_INIT(lockname)
+ #endif
+ 
+-#ifndef CONFIG_PREEMPT_RT
++#if !defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_PROJ63_RWSEM_PI)
+ 
+ #ifdef CONFIG_RWSEM_SPIN_ON_OWNER
+ #include <linux/osq_lock.h>
+@@ -144,23 +144,77 @@
+ extern bool is_rwsem_reader_owned(struct rw_semaphore *sem);
+ #endif
+ 
+-#else /* !CONFIG_PREEMPT_RT */
++#else /* rtmutex-backed rwsem */
+ 
+ #include <linux/rwbase_rt.h>
+ 
++#ifdef CONFIG_PROJ63_RWSEM_PI
++#define PROJ63_RWSEM_GRANT_BATCH 4
++#define PROJ63_RWSEM_GRANT_NS 2000000ULL
++struct proj63_queued_reader {
++	struct list_head entry;
++	struct task_struct *task;
++	ktime_t expires;
++	bool granted;
++};
++struct proj63_rwsem_progress {
++	struct list_head reader_waiters;
++	struct list_head reader_grants;
++};
++#define __PROJ63_RWSEM_FIFO_INIT(progress) .read_progress = (progress),
++#define __PROJ63_RWSEM_STATIC_PROGRESS (&(struct proj63_rwsem_progress) { })
++#else
++#define __PROJ63_RWSEM_FIFO_INIT(progress)
++#endif
++
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++struct proj63_rwsem_reader {
++	struct rt_mutex_base guard;
++	struct task_struct *task;
++	unsigned long depth;
++};
++#define PROJ63_RWSEM_READER_SLOTS 2
++struct proj63_rwsem_reader_bank {
++	struct proj63_rwsem_progress progress;
++	struct proj63_rwsem_reader slots[PROJ63_RWSEM_READER_SLOTS];
++};
++#define __PROJ63_RWSEM_READERS_INIT(side) .reader_pi = (side),
++#define __PROJ63_RWSEM_STATIC_SIDE(name)				\
++	((struct proj63_rwsem_reader[PROJ63_RWSEM_READER_SLOTS]) {	\
++		{ .guard.wait_lock = __RAW_SPIN_LOCK_INITIALIZER(name.reader_pi[0].guard.wait_lock) }, \
++		{ .guard.wait_lock = __RAW_SPIN_LOCK_INITIALIZER(name.reader_pi[1].guard.wait_lock) }, \
++	})
++#else
++#define __PROJ63_RWSEM_READERS_INIT(side)
++#endif
++
+ struct rw_semaphore {
+ 	struct rwbase_rt	rwbase;
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	struct proj63_rwsem_progress *read_progress;
++#endif
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++	struct proj63_rwsem_reader *reader_pi;
++#endif
++#if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
++	/* Set only after exclusive acquisition, never while draining readers. */
++	struct task_struct	*write_owner;
++#endif
+ #ifdef CONFIG_DEBUG_LOCK_ALLOC
+ 	struct lockdep_map	dep_map;
+ #endif
+ };
+ 
+-#define __RWSEM_INITIALIZER(name)				\
++#define __RWSEM_PI_INITIALIZER(name, side, progress)				\
+ 	{							\
+ 		.rwbase = __RWBASE_INITIALIZER(name),		\
++		__PROJ63_RWSEM_FIFO_INIT(progress)			\
++		__PROJ63_RWSEM_READERS_INIT(side)			\
+ 		__RWSEM_DEP_MAP_INIT(name)			\
+ 	}
+ 
++#define __RWSEM_INITIALIZER(name) __RWSEM_PI_INITIALIZER(name, NULL, NULL)
++
+ #define DECLARE_RWSEM(lockname) \
+ 	struct rw_semaphore lockname = __RWSEM_INITIALIZER(lockname)
+ 
+@@ -191,10 +245,25 @@
+ 
+ static __always_inline int rwsem_is_contended(struct rw_semaphore *sem)
+ {
++	#ifdef CONFIG_PROJ63_RWSEM_PI
++	/* A writer can hold the internal mutex while draining active readers.
++	 * Other sleepers queue on that mutex. Only test the root pointer.
++	 */
++	unsigned int readers = atomic_read(&sem->rwbase.readers);
++
++	return (readers > 0 && readers < WRITER_BIAS) ||
++	       READ_ONCE(sem->rwbase.rtmutex.waiters.rb_root.rb_node) != NULL;
++#else
+ 	return rw_base_is_contended(&sem->rwbase);
++#endif
+ }
+ 
+-#endif /* CONFIG_PREEMPT_RT */
++#if defined(CONFIG_PROJ63_RWSEM_PI) && defined(CONFIG_DETECT_HUNG_TASK_BLOCKER)
++struct task_struct *rwsem_owner(struct rw_semaphore *sem);
++bool is_rwsem_reader_owned(struct rw_semaphore *sem);
++#endif
++
++#endif /* rwsem backend */
+ 
+ /*
+  * The functions below are the same for all rwsem implementations including
+@@ -303,8 +372,67 @@
+ # define down_write_nest_lock(sem, nest_lock)	down_write(sem)
+ # define down_write_nested(sem, subclass)	down_write(sem)
+ # define down_write_killable_nested(sem, subclass)	down_write_killable(sem)
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++/* Transferred holds are intentionally anonymous, even without lockdep. */
++extern void down_read_non_owner(struct rw_semaphore *sem);
++extern void up_read_non_owner(struct rw_semaphore *sem);
++#else
+ # define down_read_non_owner(sem)		down_read(sem)
+ # define up_read_non_owner(sem)			up_read(sem)
+ #endif
++#endif
++
++#ifdef CONFIG_PROJ63_RWSEM_PI
++static inline void __proj63_select_rwsem_progress(struct rw_semaphore *sem,
++						  struct proj63_rwsem_progress *p)
++{
++	INIT_LIST_HEAD(&p->reader_waiters);
++	INIT_LIST_HEAD(&p->reader_grants);
++	sem->read_progress = p;
++}
++
++/* Opt in at initialization, before publication, without reader guards.
++ * The caller-owned progress object belongs to this semaphore alone and
++ * must outlive all its acquisitions, waiters and releases. Keep init_rwsem
++ * at the call site for its lockdep class; no reinitialization while live.
++ */
++#define proj63_init_rwsem_progress_only(sem, progress) do { \
++	struct rw_semaphore *__proj63_sem = (sem); \
++	init_rwsem(__proj63_sem); \
++	__proj63_select_rwsem_progress(__proj63_sem, (progress)); \
++} while (0)
++#endif
++
++/* Select only instances whose blocking read holders release in the same
++ * task. The static constructor is for file scope. Dynamic side storage
++ * belongs to this instance alone and must outlive it and all its holders.
++ */
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++#define DECLARE_RWSEM_READER_PI(name)					\
++	struct rw_semaphore name = __RWSEM_PI_INITIALIZER(name,		\
++					__PROJ63_RWSEM_STATIC_SIDE(name), __PROJ63_RWSEM_STATIC_PROGRESS)
++void __proj63_init_rwsem_reader_bank(struct rw_semaphore *sem,
++				     struct proj63_rwsem_reader_bank *bank);
++#define init_rwsem_reader_pi(sem, bank) do {				\
++	struct rw_semaphore *__reader_sem = (sem);			\
++	struct proj63_rwsem_reader_bank *__b = (bank);			\
++	init_rwsem(__reader_sem);			\
++	__proj63_init_rwsem_reader_bank(__reader_sem, __b);		\
++	__proj63_select_rwsem_progress(__reader_sem, &__b->progress);		\
++} while (0)
++#elif defined(CONFIG_PROJ63_RWSEM_PI)
++struct proj63_rwsem_reader_bank { struct proj63_rwsem_progress progress; };
++#define DECLARE_RWSEM_READER_PI(name) \
++	struct rw_semaphore name = __RWSEM_PI_INITIALIZER(name, NULL, __PROJ63_RWSEM_STATIC_PROGRESS)
++#define init_rwsem_reader_pi(sem, bank) do { \
++	struct rw_semaphore *__s = (sem); \
++	init_rwsem(__s); \
++	__proj63_select_rwsem_progress(__s, &(bank)->progress); \
++} while (0)
++#else
++struct proj63_rwsem_reader_bank { };
++#define DECLARE_RWSEM_READER_PI(name) DECLARE_RWSEM(name)
++#define init_rwsem_reader_pi(sem, bank) do { (void)(bank); init_rwsem(sem); } while (0)
++#endif
+ 
+ #endif /* _LINUX_RWSEM_H */
+diff -urN --no-dereference a/kernel/Kconfig.locks b/kernel/Kconfig.locks
+--- a/kernel/Kconfig.locks	2025-12-01 06:42:10.000000000 +0800
++++ b/kernel/Kconfig.locks	2026-12-11 02:31:49.342552882 +0800
+@@ -259,3 +259,80 @@
+ config MMIOWB
+ 	def_bool y if ARCH_HAS_MMIOWB
+ 	depends on SMP
++
++config PROJ63_RWSEM_PI
++	bool "Use writer priority inheritance for ordinary rw_semaphore"
++	depends on !PREEMPT_RT
++	select RT_MUTEXES
++	default n
++	help
++	  Use the rtmutex-backed rwbase for ordinary sleeping rw_semaphore
++	  locks on a non-RT kernel. A waiter can boost a writing owner.
++	  Active readers have no individual PI record. This changes reader
++	  admission and fairness, and does not change rwlock_t.
++
++config PROJ63_RWSEM_READER_PI
++	bool "Sequential PI for two ordinary rwsem reading owners"
++	depends on PROJ63_RWSEM_PI && !PREEMPT_RT
++	default n
++	help
++	  Enable automatic sequential priority donation for two published
++	  read owners of a selected ordinary rw_semaphore. Selection is at
++	  initialization only. Native down_read and up_read calls do not
++	  register readers. Public try-read and non-owner reads stay
++	  anonymous, and all readers count for ordinary write exclusion.
++	  The global UTS semaphore is selected. Other instances default
++	  to anonymous reads unless their initialization is changed.
++
++config PROJ63_RWSEM_VM_TEST
++	bool "Boot-time rwsem PI measurement fixture"
++	depends on SMP && RT_MUTEXES && !PREEMPT_RT
++	default n
++	help
++	  Run only upon receiving proj63.rwsem=1 in a disposable guest.
++
++config PROJ63_RWLOCK_PI
++	bool "Enable writer PI for opt-in thread-context rwlocks"
++	depends on PROJ63_RWSEM_PI && !PREEMPT_RT
++	default n
++	help
++	  Use the rtmutex-backed rw_semaphore for explicitly migrated,
++	  sleepable-context proj63_thread_rwlock instances. Waiters donate
++	  to a writing owner. Active readers have no individual PI record.
++	  Native rwlock_t and its IRQ/BH and preemption rules are unchanged.
++
++config PROJ63_RWLOCK_READER_PI
++	bool "Sequential reader PI for explicitly selected thread rwlocks"
++	depends on PROJ63_RWLOCK_PI && PROJ63_RWSEM_READER_PI && !PREEMPT_RT
++	default n
++	help
++	  Extend the separate proj63_thread_rwlock_reader type with the
++	  existing ordinary rwsem two-slot sequential reader PI backend.
++	  Its anonymous control selects the same writer-progress policy.
++	  Only explicitly migrated, sleepable-context callers may use it.
++	  Native rwlock_t, IRQ/BH and existing typed writer paths are unchanged.
++
++config PROJ63_THREAD_RWLOCK_OBSERVE
++	bool "Expose opt-in thread rwlock operation symbols for LockCoop"
++	depends on PROJ63_RWSEM_PI && !PREEMPT_RT
++	default n
++	help
++	  Export the four operations on struct proj63_thread_rwlock for typed
++	  observation. Both macro arms keep their original synchronization
++	  and calling rules. Native rwlock_t, IRQ and BH users are unchanged.
++
++config PROJ63_RWLOCK_READER_VM_TEST
++	bool "Disposable guest test for explicit thread rwlock reader PI"
++	depends on X86_64 && SMP && PROJ63_RWSEM_PI && QUEUED_RWLOCKS && !PREEMPT_RT
++	default n
++	help
++	  Build only the six-CPU typed-reader functional fixture.
++	  It runs on explicit invocation from an isolated test guest.
++
++config PROJ63_RWLOCK_VM_TEST
++	bool "Boot-time opt-in thread rwlock comparison"
++	depends on X86_64 && SMP && PROJ63_RWSEM_PI && QUEUED_RWLOCKS
++	depends on DETECT_HUNG_TASK_BLOCKER && DEBUG_SPINLOCK
++	default n
++	help
++	  Measure opt-in locks only with proj63.rwlock=1 in a four-CPU guest.
+diff -urN --no-dereference a/kernel/Kconfig.locks.orig b/kernel/Kconfig.locks.orig
+--- a/kernel/Kconfig.locks.orig	1970-01-01 08:00:00.000000000 +0800
++++ b/kernel/Kconfig.locks.orig	2026-12-11 02:31:21.372349888 +0800
+@@ -0,0 +1,310 @@
++# SPDX-License-Identifier: GPL-2.0-only
++#
++# The ARCH_INLINE foo is necessary because select ignores "depends on"
++#
++config ARCH_INLINE_SPIN_TRYLOCK
++	bool
++
++config ARCH_INLINE_SPIN_TRYLOCK_BH
++	bool
++
++config ARCH_INLINE_SPIN_LOCK
++	bool
++
++config ARCH_INLINE_SPIN_LOCK_BH
++	bool
++
++config ARCH_INLINE_SPIN_LOCK_IRQ
++	bool
++
++config ARCH_INLINE_SPIN_LOCK_IRQSAVE
++	bool
++
++config ARCH_INLINE_SPIN_UNLOCK
++	bool
++
++config ARCH_INLINE_SPIN_UNLOCK_BH
++	bool
++
++config ARCH_INLINE_SPIN_UNLOCK_IRQ
++	bool
++
++config ARCH_INLINE_SPIN_UNLOCK_IRQRESTORE
++	bool
++
++
++config ARCH_INLINE_READ_TRYLOCK
++	bool
++
++config ARCH_INLINE_READ_LOCK
++	bool
++
++config ARCH_INLINE_READ_LOCK_BH
++	bool
++
++config ARCH_INLINE_READ_LOCK_IRQ
++	bool
++
++config ARCH_INLINE_READ_LOCK_IRQSAVE
++	bool
++
++config ARCH_INLINE_READ_UNLOCK
++	bool
++
++config ARCH_INLINE_READ_UNLOCK_BH
++	bool
++
++config ARCH_INLINE_READ_UNLOCK_IRQ
++	bool
++
++config ARCH_INLINE_READ_UNLOCK_IRQRESTORE
++	bool
++
++
++config ARCH_INLINE_WRITE_TRYLOCK
++	bool
++
++config ARCH_INLINE_WRITE_LOCK
++	bool
++
++config ARCH_INLINE_WRITE_LOCK_BH
++	bool
++
++config ARCH_INLINE_WRITE_LOCK_IRQ
++	bool
++
++config ARCH_INLINE_WRITE_LOCK_IRQSAVE
++	bool
++
++config ARCH_INLINE_WRITE_UNLOCK
++	bool
++
++config ARCH_INLINE_WRITE_UNLOCK_BH
++	bool
++
++config ARCH_INLINE_WRITE_UNLOCK_IRQ
++	bool
++
++config ARCH_INLINE_WRITE_UNLOCK_IRQRESTORE
++	bool
++
++config UNINLINE_SPIN_UNLOCK
++	bool
++
++#
++# lock_* functions are inlined when:
++#   - DEBUG_SPINLOCK=n and GENERIC_LOCKBREAK=n and ARCH_INLINE_*LOCK=y
++#
++# trylock_* functions are inlined when:
++#   - DEBUG_SPINLOCK=n and ARCH_INLINE_*LOCK=y
++#
++# unlock and unlock_irq functions are inlined when:
++#   - DEBUG_SPINLOCK=n and ARCH_INLINE_*LOCK=y
++#  or
++#   - DEBUG_SPINLOCK=n and PREEMPTION=n
++#
++# unlock_bh and unlock_irqrestore functions are inlined when:
++#   - DEBUG_SPINLOCK=n and ARCH_INLINE_*LOCK=y
++#
++
++if !DEBUG_SPINLOCK
++
++config INLINE_SPIN_TRYLOCK
++	def_bool y
++	depends on ARCH_INLINE_SPIN_TRYLOCK
++
++config INLINE_SPIN_TRYLOCK_BH
++	def_bool y
++	depends on ARCH_INLINE_SPIN_TRYLOCK_BH
++
++config INLINE_SPIN_LOCK
++	def_bool y
++	depends on !GENERIC_LOCKBREAK && ARCH_INLINE_SPIN_LOCK
++
++config INLINE_SPIN_LOCK_BH
++	def_bool y
++	depends on !GENERIC_LOCKBREAK && ARCH_INLINE_SPIN_LOCK_BH
++
++config INLINE_SPIN_LOCK_IRQ
++	def_bool y
++	depends on !GENERIC_LOCKBREAK && ARCH_INLINE_SPIN_LOCK_IRQ
++
++config INLINE_SPIN_LOCK_IRQSAVE
++	def_bool y
++	depends on !GENERIC_LOCKBREAK && ARCH_INLINE_SPIN_LOCK_IRQSAVE
++
++config INLINE_SPIN_UNLOCK_BH
++	def_bool y
++	depends on ARCH_INLINE_SPIN_UNLOCK_BH
++
++config INLINE_SPIN_UNLOCK_IRQ
++	def_bool y
++	depends on !PREEMPTION || ARCH_INLINE_SPIN_UNLOCK_IRQ
++
++config INLINE_SPIN_UNLOCK_IRQRESTORE
++	def_bool y
++	depends on ARCH_INLINE_SPIN_UNLOCK_IRQRESTORE
++
++
++config INLINE_READ_TRYLOCK
++	def_bool y
++	depends on ARCH_INLINE_READ_TRYLOCK
++
++config INLINE_READ_LOCK
++	def_bool y
++	depends on !GENERIC_LOCKBREAK && ARCH_INLINE_READ_LOCK
++
++config INLINE_READ_LOCK_BH
++	def_bool y
++	depends on !GENERIC_LOCKBREAK && ARCH_INLINE_READ_LOCK_BH
++
++config INLINE_READ_LOCK_IRQ
++	def_bool y
++	depends on !GENERIC_LOCKBREAK && ARCH_INLINE_READ_LOCK_IRQ
++
++config INLINE_READ_LOCK_IRQSAVE
++	def_bool y
++	depends on !GENERIC_LOCKBREAK && ARCH_INLINE_READ_LOCK_IRQSAVE
++
++config INLINE_READ_UNLOCK
++	def_bool y
++	depends on !PREEMPTION || ARCH_INLINE_READ_UNLOCK
++
++config INLINE_READ_UNLOCK_BH
++	def_bool y
++	depends on ARCH_INLINE_READ_UNLOCK_BH
++
++config INLINE_READ_UNLOCK_IRQ
++	def_bool y
++	depends on !PREEMPTION || ARCH_INLINE_READ_UNLOCK_IRQ
++
++config INLINE_READ_UNLOCK_IRQRESTORE
++	def_bool y
++	depends on ARCH_INLINE_READ_UNLOCK_IRQRESTORE
++
++
++config INLINE_WRITE_TRYLOCK
++	def_bool y
++	depends on ARCH_INLINE_WRITE_TRYLOCK
++
++config INLINE_WRITE_LOCK
++	def_bool y
++	depends on !GENERIC_LOCKBREAK && ARCH_INLINE_WRITE_LOCK
++
++config INLINE_WRITE_LOCK_BH
++	def_bool y
++	depends on !GENERIC_LOCKBREAK && ARCH_INLINE_WRITE_LOCK_BH
++
++config INLINE_WRITE_LOCK_IRQ
++	def_bool y
++	depends on !GENERIC_LOCKBREAK && ARCH_INLINE_WRITE_LOCK_IRQ
++
++config INLINE_WRITE_LOCK_IRQSAVE
++	def_bool y
++	depends on !GENERIC_LOCKBREAK && ARCH_INLINE_WRITE_LOCK_IRQSAVE
++
++config INLINE_WRITE_UNLOCK
++	def_bool y
++	depends on !PREEMPTION || ARCH_INLINE_WRITE_UNLOCK
++
++config INLINE_WRITE_UNLOCK_BH
++	def_bool y
++	depends on ARCH_INLINE_WRITE_UNLOCK_BH
++
++config INLINE_WRITE_UNLOCK_IRQ
++	def_bool y
++	depends on !PREEMPTION || ARCH_INLINE_WRITE_UNLOCK_IRQ
++
++config INLINE_WRITE_UNLOCK_IRQRESTORE
++	def_bool y
++	depends on ARCH_INLINE_WRITE_UNLOCK_IRQRESTORE
++
++endif
++
++config ARCH_SUPPORTS_ATOMIC_RMW
++	bool
++
++config MUTEX_SPIN_ON_OWNER
++	def_bool y
++	depends on SMP && ARCH_SUPPORTS_ATOMIC_RMW
++
++config RWSEM_SPIN_ON_OWNER
++       def_bool y
++       depends on SMP && ARCH_SUPPORTS_ATOMIC_RMW
++
++config LOCK_SPIN_ON_OWNER
++       def_bool y
++       depends on MUTEX_SPIN_ON_OWNER || RWSEM_SPIN_ON_OWNER
++
++config ARCH_USE_QUEUED_SPINLOCKS
++	bool
++
++config QUEUED_SPINLOCKS
++	def_bool y if ARCH_USE_QUEUED_SPINLOCKS
++	depends on SMP
++
++config BPF_ARCH_SPINLOCK
++	bool
++
++config ARCH_USE_QUEUED_RWLOCKS
++	bool
++
++config QUEUED_RWLOCKS
++	def_bool y if ARCH_USE_QUEUED_RWLOCKS
++	depends on SMP && !PREEMPT_RT
++
++config ARCH_HAS_MMIOWB
++	bool
++
++config MMIOWB
++	def_bool y if ARCH_HAS_MMIOWB
++	depends on SMP
++
++config PROJ63_RWSEM_PI
++	bool "Use writer priority inheritance for ordinary rw_semaphore"
++	depends on !PREEMPT_RT
++	select RT_MUTEXES
++	default n
++	help
++	  Use the rtmutex-backed rwbase for ordinary sleeping rw_semaphore
++	  locks on a non-RT kernel. A waiter can boost a writing owner.
++	  Active readers have no individual PI record. This changes reader
++	  admission and fairness, and does not change rwlock_t.
++
++config PROJ63_RWSEM_READER_PI
++	bool "Sequential PI for two ordinary rwsem reading owners"
++	depends on PROJ63_RWSEM_PI && !PREEMPT_RT
++	default n
++	help
++	  Enable automatic sequential priority donation for two published
++	  read owners of a selected ordinary rw_semaphore. Selection is at
++	  initialization only. Native down_read and up_read calls do not
++	  register readers. Public try-read and non-owner reads stay
++	  anonymous, and all readers count for ordinary write exclusion.
++	  The global UTS semaphore is selected. Other instances default
++	  to anonymous reads unless their initialization is changed.
++
++config PROJ63_RWSEM_VM_TEST
++	bool "Boot-time rwsem PI measurement fixture"
++	depends on SMP && RT_MUTEXES && !PREEMPT_RT
++	default n
++	help
++	  Run only upon receiving proj63.rwsem=1 in a disposable guest.
++
++config PROJ63_RWLOCK_PI
++	bool "Enable writer PI for opt-in thread-context rwlocks"
++	depends on PROJ63_RWSEM_PI && !PREEMPT_RT
++	default n
++	help
++	  Use the rtmutex-backed rw_semaphore for explicitly migrated,
++	  sleepable-context proj63_thread_rwlock instances. Waiters donate
++	  to a writing owner. Active readers have no individual PI record.
++	  Native rwlock_t and its IRQ/BH and preemption rules are unchanged.
++
++config PROJ63_RWLOCK_VM_TEST
++	bool "Boot-time opt-in thread rwlock comparison"
++	depends on X86_64 && SMP && PROJ63_RWSEM_PI && QUEUED_RWLOCKS
++	depends on DETECT_HUNG_TASK_BLOCKER && DEBUG_SPINLOCK
++	default n
++	help
++	  Measure opt-in locks only with proj63.rwlock=1 in a four-CPU guest.
+diff -urN --no-dereference a/kernel/locking/Makefile b/kernel/locking/Makefile
+--- a/kernel/locking/Makefile	2025-12-01 06:42:10.000000000 +0800
++++ b/kernel/locking/Makefile	2026-12-11 02:31:49.342872792 +0800
+@@ -4,6 +4,10 @@
+ KCOV_INSTRUMENT		:= n
+ 
+ obj-y += mutex.o semaphore.o rwsem.o percpu-rwsem.o
++obj-$(CONFIG_PROJ63_RWSEM_VM_TEST) += proj63_rwsem_fixture.o
++obj-$(CONFIG_PROJ63_RWLOCK_VM_TEST) += proj63_rwlock_fixture.o
++obj-$(CONFIG_PROJ63_THREAD_RWLOCK_OBSERVE) += proj63_thread_observe.o
++obj-$(CONFIG_PROJ63_RWLOCK_READER_VM_TEST) += proj63_typed_reader_fixture.o
+ 
+ # Avoid recursion lockdep -> sanitizer -> ... -> lockdep & improve performance.
+ KASAN_SANITIZE_lockdep.o := n
+@@ -33,3 +37,9 @@
+ obj-$(CONFIG_LOCK_TORTURE_TEST) += locktorture.o
+ obj-$(CONFIG_WW_MUTEX_SELFTEST) += test-ww_mutex.o
+ obj-$(CONFIG_LOCK_EVENT_COUNTS) += lock_events.o
++
++obj-y += proj63_typed_function.o proj63_typed_action.o proj63_rwsem_fifo.o
++
++obj-y += proj63_rwlock_direct_perf.o
++
++obj-y += proj63_rwlock_typed_perf.o
+diff -urN --no-dereference a/kernel/locking/proj63_rwlock_direct_perf.c b/kernel/locking/proj63_rwlock_direct_perf.c
+--- a/kernel/locking/proj63_rwlock_direct_perf.c	1970-01-01 08:00:00.000000000 +0800
++++ b/kernel/locking/proj63_rwlock_direct_perf.c	2026-12-11 02:31:40.760797710 +0800
+@@ -0,0 +1,480 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Built only in disposable guests. All printk calls run after all windows. */
++#include <linux/completion.h>
++#include <linux/hrtimer.h>
++#include <linux/kthread.h>
++#include <linux/ktime.h>
++#include <linux/moduleparam.h>
++#include <linux/spinlock.h>
++#include <linux/sched/task.h>
++#include <uapi/linux/sched/types.h>
++
++static DEFINE_RWLOCK(sem);
++
++#define BATCHES 16
++#define OPS 2048
++#define WARM 8
++#define SAMPLES 1024
++#define TOTAL (WARM + SAMPLES)
++#define BINS 8
++#define WINDOW_NS 250000000ULL
++#define CAP 32768
++#define RECOVERY_NS 200000ULL
++
++struct role {
++	int id, cpu, fifo;
++	struct completion ready, done;
++};
++
++struct chunk {
++	u64 start, end;
++	u32 sum;
++};
++
++struct transaction {
++	u64 req, acq, rel;
++	u32 live, sum;
++};
++
++struct read_sample {
++	u64 held, start, pre, rel;
++	int prio;
++	u32 sum;
++};
++
++struct latency_sample {
++	struct transaction writer;
++	struct read_sample reader[2];
++	u64 gate, mstart, mend;
++	u32 msum;
++};
++
++struct reader_bin {
++	u64 first, last;
++	u32 count, overlap, sum;
++};
++
++struct admissions {
++	u64 prime, first_req, last_req, late_acq;
++	unsigned int attempted, admitted, late;
++};
++
++static const char *const cases[] = {
++	"equal", "mixed", "equal_paced", "mixed_paced"
++};
++
++struct fair_case {
++	bool paced;
++	struct admissions admission[2];
++	u64 start, cut, drain;
++	struct transaction writer[3][CAP];
++	unsigned int n[3];
++	struct reader_bin reader[2][BINS];
++};
++
++static struct chunk solo[2][BATCHES];
++static struct latency_sample latency[TOTAL];
++static struct fair_case fair[ARRAY_SIZE(cases)], *window;
++static struct role low[2], middle, high, fr[2], fw[3];
++static struct completion low_go[2], mid_go;
++static DECLARE_COMPLETION(all_done);
++static atomic_t active_readers = ATOMIC_INIT(0);
++static int gate_seq, started;
++static bool enabled;
++
++static int __init opt_in(char *value)
++{
++	enabled = value && !strcmp(value, "1");
++	return 1;
++}
++__setup("proj63.rwlock_direct_perf=", opt_in);
++
++static u32 work(u32 seed, unsigned int steps)
++{
++	while (steps--) {
++		seed = seed * 1664525U + 1013904223U;
++		asm volatile("" : "+r" (seed));
++	}
++	return seed;
++}
++
++static struct task_struct *prepare_worker(struct role *r, int id, int cpu, int fifo, int (*fn)(void *))
++{
++	struct sched_param attr = { .sched_priority = fifo };
++	struct task_struct *task;
++
++	r->id = id;
++	r->cpu = cpu;
++	r->fifo = fifo;
++	init_completion(&r->ready);
++	init_completion(&r->done);
++	task = kthread_create(fn, r, "readerbench/%d", cpu);
++	BUG_ON(IS_ERR(task));
++	kthread_bind(task, cpu);
++	BUG_ON(sched_setscheduler_nocheck(task, SCHED_FIFO, &attr));
++	return task;
++}
++
++static void launch(struct role *r, int id, int cpu, int fifo, int (*fn)(void *))
++{
++	wake_up_process(prepare_worker(r, id, cpu, fifo, fn));
++}
++
++static void check_role(struct role *r)
++{
++	BUG_ON(raw_smp_processor_id() != r->cpu ||
++	       current->policy != SCHED_FIFO || current->rt_priority != r->fifo ||
++	       cpumask_weight(current->cpus_ptr) != 1);
++}
++
++static void run_solo(bool write)
++{
++	int batch, i;
++	struct chunk warm = { };
++
++	for (batch = -1; batch < BATCHES; batch++) {
++		struct chunk *s = batch < 0 ? &warm : &solo[write][batch];
++		u32 sum = 0;
++
++		s->start = ktime_get_ns();
++		for (i = 0; i < OPS; i++) {
++			if (write) {
++				write_lock(&sem);
++				sum += work(i, 16);
++				write_unlock(&sem);
++			} else {
++				read_lock(&sem);
++				sum += work(i, 16);
++				read_unlock(&sem);
++			}
++		}
++		s->end = ktime_get_ns();
++		s->sum = sum;
++	}
++}
++
++static void await_gate(int round)
++{
++	while (smp_load_acquire(&gate_seq) != round + 1)
++		cpu_relax();
++}
++
++static int fixed_reader(void *arg)
++{
++	struct role *r = arg;
++	int n;
++
++	check_role(r);
++	for (n = 0; n < TOTAL; n++) {
++		struct read_sample *s = &latency[n].reader[r->id];
++
++		wait_for_completion(&low_go[r->id]);
++		read_lock(&sem);
++		s->held = ktime_get_ns();
++		atomic_inc(&active_readers);
++		complete(&r->ready);
++		await_gate(n);
++		s->start = ktime_get_ns();
++		s->sum = work((n - WARM) * 2 + r->id, 8192);
++		s->prio = READ_ONCE(current->prio);
++		s->pre = ktime_get_ns();
++		atomic_dec(&active_readers);
++		read_unlock(&sem);
++		s->rel = ktime_get_ns();
++		complete(&r->done);
++	}
++	return 0;
++}
++
++static int medium_thread(void *arg)
++{
++	struct role *r = arg;
++	int n;
++
++	check_role(r);
++	for (n = 0; n < TOTAL; n++) {
++		struct latency_sample *s = &latency[n];
++
++		wait_for_completion(&mid_go);
++		await_gate(n);
++		s->mstart = ktime_get_ns();
++		s->msum = work(n - WARM, 48000);
++		s->mend = ktime_get_ns();
++		complete(&r->done);
++	}
++	return 0;
++}
++
++static int fixed_writer(void *arg)
++{
++	struct role *r = arg;
++	int n, j;
++
++	check_role(r);
++	run_solo(false);
++	run_solo(true);
++	for (n = 0; n < TOTAL; n++) {
++		struct latency_sample *s = &latency[n];
++		struct transaction *w = &s->writer;
++
++		/* Stable admission order. Neither reader waits for a writer to queue. */
++		for (j = 0; j < 2; j++) {
++			complete(&low_go[j]);
++			wait_for_completion(&low[j].ready);
++		}
++		BUG_ON(atomic_read(&active_readers) != 2);
++		complete(&mid_go);
++		s->gate = ktime_get_ns();
++		smp_store_release(&gate_seq, n + 1);
++		w->live = atomic_read(&active_readers);
++		w->req = ktime_get_ns();
++		write_lock(&sem);
++		w->acq = ktime_get_ns();
++		BUG_ON(atomic_read(&active_readers));
++		w->sum = work(n - WARM, 64);
++		write_unlock(&sem);
++		w->rel = ktime_get_ns();
++		for (j = 0; j < 2; j++)
++			wait_for_completion(&low[j].done);
++		wait_for_completion(&middle.done);
++	}
++	complete(&r->done);
++	return 0;
++}
++
++/* Controller publishes a common future start after both read holders and all
++ * three writers acknowledge readiness. Readers subsequently cycle freely.
++ */
++static u64 await_window(struct fair_case *f, struct role *r)
++{
++	u64 start;
++
++	complete(&r->ready);
++	while (!(start = smp_load_acquire(&f->start)))
++		cpu_relax();
++	while (ktime_get_ns() < start)
++		cpu_relax();
++	return start;
++}
++
++static int fair_reader(void *arg)
++{
++	struct role *r = arg;
++	struct fair_case *f = window;
++	struct admissions *a = &f->admission[r->id];
++	u64 now, req, start;
++	unsigned int i = 0;
++
++	check_role(r);
++	read_lock(&sem);
++	atomic_inc(&active_readers);
++	start = await_window(f, r);
++	a->prime = now = ktime_get_ns();
++	for (;;) {
++		if (now < f->cut) {
++			struct reader_bin *bin = &f->reader[r->id][
++				div_u64(now - start, WINDOW_NS / BINS)];
++
++			if (!bin->count)
++				bin->first = now;
++			bin->last = now;
++			bin->count++;
++			bin->overlap += atomic_read(&active_readers) == 2;
++			bin->sum += work(i++ + r->id, 2048);
++		}
++		atomic_dec(&active_readers);
++		read_unlock(&sem);
++		req = ktime_get_ns();
++		if (req >= f->cut)
++			break;
++		read_lock(&sem);
++		now = ktime_get_ns();
++		atomic_inc(&active_readers);
++		if (!a->attempted++)
++			a->first_req = req;
++		a->last_req = req;
++		if (now < f->cut) {
++			a->admitted++;
++		} else {
++			a->late++;
++			a->late_acq = now;
++		}
++	}
++	complete(&r->done);
++	return 0;
++}
++
++static int fair_writer(void *arg)
++{
++	struct role *r = arg;
++	struct fair_case *f = window;
++	unsigned int n = 0;
++
++	check_role(r);
++	await_window(f, r);
++	for (;;) {
++		struct transaction *w;
++		u64 acq;
++		u32 live = atomic_read(&active_readers);
++		u64 req = ktime_get_ns();
++
++		if (req >= f->cut)
++			break;
++		write_lock(&sem);
++		acq = ktime_get_ns();
++		/* The sample cap is a failed run, never a silent truncation. */
++		BUG_ON(n >= CAP || atomic_read(&active_readers));
++		w = &f->writer[r->id][n];
++		w->acq = acq;
++		w->sum = work(n + r->id, 512);
++		write_unlock(&sem);
++		w->rel = ktime_get_ns();
++		w->req = req;
++		w->live = live;
++		n++;
++		if (f->paced) {
++			ktime_t next = ns_to_ktime(w->rel + RECOVERY_NS);
++
++			if (ktime_to_ns(next) >= f->cut)
++				break;
++			/* Absolute, interruptible by an external wake. Recheck the
++			 * clock so any such wake cannot shorten the interval.
++			 */
++			while (ktime_before(ktime_get(), next)) {
++				set_current_state(TASK_UNINTERRUPTIBLE);
++				schedule_hrtimeout(&next, HRTIMER_MODE_ABS);
++			}
++		}
++	}
++	f->n[r->id] = n;
++	complete(&r->done);
++	return 0;
++}
++
++static void run_fair(int num)
++{
++	struct fair_case *f = &fair[num];
++	struct task_struct *workers[5];
++	int i;
++	u64 start;
++
++	f->paced = num >= 2;
++	window = f;
++	for (i = 0; i < 2; i++)
++		workers[i] = prepare_worker(&fr[i], i, i + 1, 30, fair_reader);
++	for (i = 0; i < 3; i++)
++		workers[i + 2] = prepare_worker(&fw[i], i, i + 3, (num & 1) ? 60 - 10 * i : 50, fair_writer);
++	for (i = 0; i < ARRAY_SIZE(workers); i++)
++		wake_up_process(workers[i]);
++	for (i = 0; i < 2; i++)
++		wait_for_completion(&fr[i].ready);
++	for (i = 0; i < 3; i++)
++		wait_for_completion(&fw[i].ready);
++	BUG_ON(atomic_read(&active_readers) != 2);
++	start = ktime_get_ns() + 5000000;
++	f->cut = start + WINDOW_NS;
++	smp_store_release(&f->start, start);
++	for (i = 0; i < 2; i++)
++		wait_for_completion(&fr[i].done);
++	for (i = 0; i < 3; i++)
++		wait_for_completion(&fw[i].done);
++	f->drain = ktime_get_ns();
++}
++
++static void dump_samples(void)
++{
++	int c, i, j;
++
++	pr_info("P63RL_FEATURES api=%s rwlock_pi=%d rwsem_pi=%d reader_pi=%d\n",
++        "direct", IS_ENABLED(CONFIG_PROJ63_RWLOCK_PI), IS_ENABLED(CONFIG_PROJ63_RWSEM_PI),
++        IS_ENABLED(CONFIG_PROJ63_RWSEM_READER_PI));
++    pr_info("P63AP CONFIG %d %d\n", 0, IS_ENABLED(CONFIG_PROJ63_RWLOCK_PI));
++	for (c = 0; c < 2; c++)
++		for (i = 0; i < BATCHES; i++) {
++			struct chunk *s = &solo[c][i];
++
++			pr_info("P63AP S %s %d %llu %llu %d %u\n",
++				c ? "write" : "read", i, s->start, s->end, OPS, s->sum);
++		}
++	for (i = 0; i < SAMPLES; i++) {
++		struct latency_sample *s = &latency[i + WARM];
++		struct transaction *w = &s->writer;
++
++		pr_info("P63AP L %d %llu %llu %llu %llu %u %u %llu %llu %u\n",
++			i, s->gate, w->req, w->acq, w->rel, w->live, w->sum,
++			s->mstart, s->mend, s->msum);
++		for (j = 0; j < 2; j++) {
++			struct read_sample *t = &s->reader[j];
++
++			pr_info("P63AP LR %d %d %llu %llu %llu %llu %d %u\n",
++				i, j, t->held, t->start, t->pre, t->rel, t->prio, t->sum);
++		}
++	}
++	for (c = 0; c < ARRAY_SIZE(cases); c++) {
++		struct fair_case *f = &fair[c];
++		const char *name = cases[c];
++
++		pr_info("P63AP F %s %llu %llu %llu\n", name, f->start, f->cut, f->drain);
++		for (j = 0; j < 3; j++) {
++			pr_info("P63AP FN %s %d %u\n", name, j, f->n[j]);
++			for (i = 0; i < f->n[j]; i++) {
++				struct transaction *w = &f->writer[j][i];
++
++				pr_info("P63AP FW %s %d %d %llu %llu %llu %u %u\n",
++					name, j, i, w->req, w->acq, w->rel, w->live, w->sum);
++			}
++		}
++		for (j = 0; j < 2; j++) {
++			struct admissions *a = &f->admission[j];
++
++			pr_info("P63AP RA %s %d %llu %u %u %u %llu %llu %llu\n",
++				name, j, a->prime, a->attempted, a->admitted,
++				a->late, a->first_req, a->last_req, a->late_acq);
++			for (i = 0; i < BINS; i++) {
++				struct reader_bin *b = &f->reader[j][i];
++
++				pr_info("P63AP FR %s %d %d %u %u %llu %llu %u\n",
++					name, j, i, b->count, b->overlap,
++					b->first, b->last, b->sum);
++			}
++		}
++	}
++	pr_info("P63AP_DONE\n");
++}
++
++static int controller(void *arg)
++{
++	struct role *r = arg;
++	int i;
++
++	check_role(r);
++	for (i = 0; i < 2; i++) {
++		init_completion(&low_go[i]);
++		launch(&low[i], i, i + 1, i ? 15 : 10, fixed_reader);
++	}
++	init_completion(&mid_go);
++	launch(&middle, 0, 1, 45, medium_thread);
++	launch(&high, 0, 3, 80, fixed_writer);
++	wait_for_completion(&high.done);
++	for (i = 0; i < ARRAY_SIZE(cases); i++)
++		run_fair(i);
++	dump_samples();
++	complete(&all_done);
++	return 0;
++}
++
++/* PID 1 configures RT bandwidth before writing this boot-gated sysfs knob. */
++static int run(const char *value, const struct kernel_param *param)
++{
++	static struct role coordinator;
++
++	if (!enabled || !sysfs_streq(value, "1") || num_online_cpus() != 6)
++		return -EINVAL;
++	if (xchg(&started, 1))
++		return -EALREADY;
++	launch(&coordinator, 0, 0, 5, controller);
++	wait_for_completion(&all_done);
++	return 0;
++}
++static const struct kernel_param_ops run_ops = { .set = run };
++module_param_cb(run, &run_ops, NULL, 0200);
+diff -urN --no-dereference a/kernel/locking/proj63_rwlock_typed_perf.c b/kernel/locking/proj63_rwlock_typed_perf.c
+--- a/kernel/locking/proj63_rwlock_typed_perf.c	1970-01-01 08:00:00.000000000 +0800
++++ b/kernel/locking/proj63_rwlock_typed_perf.c	2026-12-11 02:31:40.761322001 +0800
+@@ -0,0 +1,481 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Built only in disposable guests. All printk calls run after all windows. */
++#include <linux/completion.h>
++#include <linux/hrtimer.h>
++#include <linux/kthread.h>
++#include <linux/ktime.h>
++#include <linux/moduleparam.h>
++#include <linux/proj63_thread_rwlock.h>
++#include <linux/sched/task.h>
++#include <uapi/linux/sched/types.h>
++
++static struct proj63_thread_rwlock sem;
++
++#define BATCHES 16
++#define OPS 2048
++#define WARM 8
++#define SAMPLES 1024
++#define TOTAL (WARM + SAMPLES)
++#define BINS 8
++#define WINDOW_NS 250000000ULL
++#define CAP 32768
++#define RECOVERY_NS 200000ULL
++
++struct role {
++	int id, cpu, fifo;
++	struct completion ready, done;
++};
++
++struct chunk {
++	u64 start, end;
++	u32 sum;
++};
++
++struct transaction {
++	u64 req, acq, rel;
++	u32 live, sum;
++};
++
++struct read_sample {
++	u64 held, start, pre, rel;
++	int prio;
++	u32 sum;
++};
++
++struct latency_sample {
++	struct transaction writer;
++	struct read_sample reader[2];
++	u64 gate, mstart, mend;
++	u32 msum;
++};
++
++struct reader_bin {
++	u64 first, last;
++	u32 count, overlap, sum;
++};
++
++struct admissions {
++	u64 prime, first_req, last_req, late_acq;
++	unsigned int attempted, admitted, late;
++};
++
++static const char *const cases[] = {
++	"equal", "mixed", "equal_paced", "mixed_paced"
++};
++
++struct fair_case {
++	bool paced;
++	struct admissions admission[2];
++	u64 start, cut, drain;
++	struct transaction writer[3][CAP];
++	unsigned int n[3];
++	struct reader_bin reader[2][BINS];
++};
++
++static struct chunk solo[2][BATCHES];
++static struct latency_sample latency[TOTAL];
++static struct fair_case fair[ARRAY_SIZE(cases)], *window;
++static struct role low[2], middle, high, fr[2], fw[3];
++static struct completion low_go[2], mid_go;
++static DECLARE_COMPLETION(all_done);
++static atomic_t active_readers = ATOMIC_INIT(0);
++static int gate_seq, started;
++static bool enabled;
++
++static int __init opt_in(char *value)
++{
++	enabled = value && !strcmp(value, "1");
++	return 1;
++}
++__setup("proj63.rwlock_typed_perf=", opt_in);
++
++static u32 work(u32 seed, unsigned int steps)
++{
++	while (steps--) {
++		seed = seed * 1664525U + 1013904223U;
++		asm volatile("" : "+r" (seed));
++	}
++	return seed;
++}
++
++static struct task_struct *prepare_worker(struct role *r, int id, int cpu, int fifo, int (*fn)(void *))
++{
++	struct sched_param attr = { .sched_priority = fifo };
++	struct task_struct *task;
++
++	r->id = id;
++	r->cpu = cpu;
++	r->fifo = fifo;
++	init_completion(&r->ready);
++	init_completion(&r->done);
++	task = kthread_create(fn, r, "readerbench/%d", cpu);
++	BUG_ON(IS_ERR(task));
++	kthread_bind(task, cpu);
++	BUG_ON(sched_setscheduler_nocheck(task, SCHED_FIFO, &attr));
++	return task;
++}
++
++static void launch(struct role *r, int id, int cpu, int fifo, int (*fn)(void *))
++{
++	wake_up_process(prepare_worker(r, id, cpu, fifo, fn));
++}
++
++static void check_role(struct role *r)
++{
++	BUG_ON(raw_smp_processor_id() != r->cpu ||
++	       current->policy != SCHED_FIFO || current->rt_priority != r->fifo ||
++	       cpumask_weight(current->cpus_ptr) != 1);
++}
++
++static void run_solo(bool write)
++{
++	int batch, i;
++	struct chunk warm = { };
++
++	for (batch = -1; batch < BATCHES; batch++) {
++		struct chunk *s = batch < 0 ? &warm : &solo[write][batch];
++		u32 sum = 0;
++
++		s->start = ktime_get_ns();
++		for (i = 0; i < OPS; i++) {
++			if (write) {
++				proj63_thread_write_lock(&sem);
++				sum += work(i, 16);
++				proj63_thread_write_unlock(&sem);
++			} else {
++				proj63_thread_read_lock(&sem);
++				sum += work(i, 16);
++				proj63_thread_read_unlock(&sem);
++			}
++		}
++		s->end = ktime_get_ns();
++		s->sum = sum;
++	}
++}
++
++static void await_gate(int round)
++{
++	while (smp_load_acquire(&gate_seq) != round + 1)
++		cpu_relax();
++}
++
++static int fixed_reader(void *arg)
++{
++	struct role *r = arg;
++	int n;
++
++	check_role(r);
++	for (n = 0; n < TOTAL; n++) {
++		struct read_sample *s = &latency[n].reader[r->id];
++
++		wait_for_completion(&low_go[r->id]);
++		proj63_thread_read_lock(&sem);
++		s->held = ktime_get_ns();
++		atomic_inc(&active_readers);
++		complete(&r->ready);
++		await_gate(n);
++		s->start = ktime_get_ns();
++		s->sum = work((n - WARM) * 2 + r->id, 8192);
++		s->prio = READ_ONCE(current->prio);
++		s->pre = ktime_get_ns();
++		atomic_dec(&active_readers);
++		proj63_thread_read_unlock(&sem);
++		s->rel = ktime_get_ns();
++		complete(&r->done);
++	}
++	return 0;
++}
++
++static int medium_thread(void *arg)
++{
++	struct role *r = arg;
++	int n;
++
++	check_role(r);
++	for (n = 0; n < TOTAL; n++) {
++		struct latency_sample *s = &latency[n];
++
++		wait_for_completion(&mid_go);
++		await_gate(n);
++		s->mstart = ktime_get_ns();
++		s->msum = work(n - WARM, 48000);
++		s->mend = ktime_get_ns();
++		complete(&r->done);
++	}
++	return 0;
++}
++
++static int fixed_writer(void *arg)
++{
++	struct role *r = arg;
++	int n, j;
++
++	check_role(r);
++	run_solo(false);
++	run_solo(true);
++	for (n = 0; n < TOTAL; n++) {
++		struct latency_sample *s = &latency[n];
++		struct transaction *w = &s->writer;
++
++		/* Stable admission order. Neither reader waits for a writer to queue. */
++		for (j = 0; j < 2; j++) {
++			complete(&low_go[j]);
++			wait_for_completion(&low[j].ready);
++		}
++		BUG_ON(atomic_read(&active_readers) != 2);
++		complete(&mid_go);
++		s->gate = ktime_get_ns();
++		smp_store_release(&gate_seq, n + 1);
++		w->live = atomic_read(&active_readers);
++		w->req = ktime_get_ns();
++		proj63_thread_write_lock(&sem);
++		w->acq = ktime_get_ns();
++		BUG_ON(atomic_read(&active_readers));
++		w->sum = work(n - WARM, 64);
++		proj63_thread_write_unlock(&sem);
++		w->rel = ktime_get_ns();
++		for (j = 0; j < 2; j++)
++			wait_for_completion(&low[j].done);
++		wait_for_completion(&middle.done);
++	}
++	complete(&r->done);
++	return 0;
++}
++
++/* Controller publishes a common future start after both read holders and all
++ * three writers acknowledge readiness. Readers subsequently cycle freely.
++ */
++static u64 await_window(struct fair_case *f, struct role *r)
++{
++	u64 start;
++
++	complete(&r->ready);
++	while (!(start = smp_load_acquire(&f->start)))
++		cpu_relax();
++	while (ktime_get_ns() < start)
++		cpu_relax();
++	return start;
++}
++
++static int fair_reader(void *arg)
++{
++	struct role *r = arg;
++	struct fair_case *f = window;
++	struct admissions *a = &f->admission[r->id];
++	u64 now, req, start;
++	unsigned int i = 0;
++
++	check_role(r);
++	proj63_thread_read_lock(&sem);
++	atomic_inc(&active_readers);
++	start = await_window(f, r);
++	a->prime = now = ktime_get_ns();
++	for (;;) {
++		if (now < f->cut) {
++			struct reader_bin *bin = &f->reader[r->id][
++				div_u64(now - start, WINDOW_NS / BINS)];
++
++			if (!bin->count)
++				bin->first = now;
++			bin->last = now;
++			bin->count++;
++			bin->overlap += atomic_read(&active_readers) == 2;
++			bin->sum += work(i++ + r->id, 2048);
++		}
++		atomic_dec(&active_readers);
++		proj63_thread_read_unlock(&sem);
++		req = ktime_get_ns();
++		if (req >= f->cut)
++			break;
++		proj63_thread_read_lock(&sem);
++		now = ktime_get_ns();
++		atomic_inc(&active_readers);
++		if (!a->attempted++)
++			a->first_req = req;
++		a->last_req = req;
++		if (now < f->cut) {
++			a->admitted++;
++		} else {
++			a->late++;
++			a->late_acq = now;
++		}
++	}
++	complete(&r->done);
++	return 0;
++}
++
++static int fair_writer(void *arg)
++{
++	struct role *r = arg;
++	struct fair_case *f = window;
++	unsigned int n = 0;
++
++	check_role(r);
++	await_window(f, r);
++	for (;;) {
++		struct transaction *w;
++		u64 acq;
++		u32 live = atomic_read(&active_readers);
++		u64 req = ktime_get_ns();
++
++		if (req >= f->cut)
++			break;
++		proj63_thread_write_lock(&sem);
++		acq = ktime_get_ns();
++		/* The sample cap is a failed run, never a silent truncation. */
++		BUG_ON(n >= CAP || atomic_read(&active_readers));
++		w = &f->writer[r->id][n];
++		w->acq = acq;
++		w->sum = work(n + r->id, 512);
++		proj63_thread_write_unlock(&sem);
++		w->rel = ktime_get_ns();
++		w->req = req;
++		w->live = live;
++		n++;
++		if (f->paced) {
++			ktime_t next = ns_to_ktime(w->rel + RECOVERY_NS);
++
++			if (ktime_to_ns(next) >= f->cut)
++				break;
++			/* Absolute, interruptible by an external wake. Recheck the
++			 * clock so any such wake cannot shorten the interval.
++			 */
++			while (ktime_before(ktime_get(), next)) {
++				set_current_state(TASK_UNINTERRUPTIBLE);
++				schedule_hrtimeout(&next, HRTIMER_MODE_ABS);
++			}
++		}
++	}
++	f->n[r->id] = n;
++	complete(&r->done);
++	return 0;
++}
++
++static void run_fair(int num)
++{
++	struct fair_case *f = &fair[num];
++	struct task_struct *workers[5];
++	int i;
++	u64 start;
++
++	f->paced = num >= 2;
++	window = f;
++	for (i = 0; i < 2; i++)
++		workers[i] = prepare_worker(&fr[i], i, i + 1, 30, fair_reader);
++	for (i = 0; i < 3; i++)
++		workers[i + 2] = prepare_worker(&fw[i], i, i + 3, (num & 1) ? 60 - 10 * i : 50, fair_writer);
++	for (i = 0; i < ARRAY_SIZE(workers); i++)
++		wake_up_process(workers[i]);
++	for (i = 0; i < 2; i++)
++		wait_for_completion(&fr[i].ready);
++	for (i = 0; i < 3; i++)
++		wait_for_completion(&fw[i].ready);
++	BUG_ON(atomic_read(&active_readers) != 2);
++	start = ktime_get_ns() + 5000000;
++	f->cut = start + WINDOW_NS;
++	smp_store_release(&f->start, start);
++	for (i = 0; i < 2; i++)
++		wait_for_completion(&fr[i].done);
++	for (i = 0; i < 3; i++)
++		wait_for_completion(&fw[i].done);
++	f->drain = ktime_get_ns();
++}
++
++static void dump_samples(void)
++{
++	int c, i, j;
++
++	pr_info("P63RL_FEATURES api=%s rwlock_pi=%d rwsem_pi=%d reader_pi=%d\n",
++        "typed", IS_ENABLED(CONFIG_PROJ63_RWLOCK_PI), IS_ENABLED(CONFIG_PROJ63_RWSEM_PI),
++        IS_ENABLED(CONFIG_PROJ63_RWSEM_READER_PI));
++    pr_info("P63AP CONFIG %d %d\n", 1, IS_ENABLED(CONFIG_PROJ63_RWLOCK_PI));
++	for (c = 0; c < 2; c++)
++		for (i = 0; i < BATCHES; i++) {
++			struct chunk *s = &solo[c][i];
++
++			pr_info("P63AP S %s %d %llu %llu %d %u\n",
++				c ? "write" : "read", i, s->start, s->end, OPS, s->sum);
++		}
++	for (i = 0; i < SAMPLES; i++) {
++		struct latency_sample *s = &latency[i + WARM];
++		struct transaction *w = &s->writer;
++
++		pr_info("P63AP L %d %llu %llu %llu %llu %u %u %llu %llu %u\n",
++			i, s->gate, w->req, w->acq, w->rel, w->live, w->sum,
++			s->mstart, s->mend, s->msum);
++		for (j = 0; j < 2; j++) {
++			struct read_sample *t = &s->reader[j];
++
++			pr_info("P63AP LR %d %d %llu %llu %llu %llu %d %u\n",
++				i, j, t->held, t->start, t->pre, t->rel, t->prio, t->sum);
++		}
++	}
++	for (c = 0; c < ARRAY_SIZE(cases); c++) {
++		struct fair_case *f = &fair[c];
++		const char *name = cases[c];
++
++		pr_info("P63AP F %s %llu %llu %llu\n", name, f->start, f->cut, f->drain);
++		for (j = 0; j < 3; j++) {
++			pr_info("P63AP FN %s %d %u\n", name, j, f->n[j]);
++			for (i = 0; i < f->n[j]; i++) {
++				struct transaction *w = &f->writer[j][i];
++
++				pr_info("P63AP FW %s %d %d %llu %llu %llu %u %u\n",
++					name, j, i, w->req, w->acq, w->rel, w->live, w->sum);
++			}
++		}
++		for (j = 0; j < 2; j++) {
++			struct admissions *a = &f->admission[j];
++
++			pr_info("P63AP RA %s %d %llu %u %u %u %llu %llu %llu\n",
++				name, j, a->prime, a->attempted, a->admitted,
++				a->late, a->first_req, a->last_req, a->late_acq);
++			for (i = 0; i < BINS; i++) {
++				struct reader_bin *b = &f->reader[j][i];
++
++				pr_info("P63AP FR %s %d %d %u %u %llu %llu %u\n",
++					name, j, i, b->count, b->overlap,
++					b->first, b->last, b->sum);
++			}
++		}
++	}
++	pr_info("P63AP_DONE\n");
++}
++
++static int controller(void *arg)
++{
++	struct role *r = arg;
++	int i;
++
++	check_role(r);
++	for (i = 0; i < 2; i++) {
++		init_completion(&low_go[i]);
++		launch(&low[i], i, i + 1, i ? 15 : 10, fixed_reader);
++	}
++	init_completion(&mid_go);
++	launch(&middle, 0, 1, 45, medium_thread);
++	launch(&high, 0, 3, 80, fixed_writer);
++	wait_for_completion(&high.done);
++	for (i = 0; i < ARRAY_SIZE(cases); i++)
++		run_fair(i);
++	dump_samples();
++	complete(&all_done);
++	return 0;
++}
++
++/* PID 1 configures RT bandwidth before writing this boot-gated sysfs knob. */
++static int run(const char *value, const struct kernel_param *param)
++{
++	static struct role coordinator;
++
++	if (!enabled || !sysfs_streq(value, "1") || num_online_cpus() != 6)
++		return -EINVAL;
++	if (xchg(&started, 1))
++		return -EALREADY;
++	proj63_thread_rwlock_init(&sem);
++	launch(&coordinator, 0, 0, 5, controller);
++	wait_for_completion(&all_done);
++	return 0;
++}
++static const struct kernel_param_ops run_ops = { .set = run };
++module_param_cb(run, &run_ops, NULL, 0200);
+diff -urN --no-dereference a/kernel/locking/proj63_rwsem_fifo.c b/kernel/locking/proj63_rwsem_fifo.c
+--- a/kernel/locking/proj63_rwsem_fifo.c	1970-01-01 08:00:00.000000000 +0800
++++ b/kernel/locking/proj63_rwsem_fifo.c	2026-12-11 02:31:40.741355214 +0800
+@@ -0,0 +1,169 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Disposable measurement fixture. Only the three roles use the lock under test. */
++#include <linux/completion.h>
++#include <linux/delay.h>
++#include <linux/kthread.h>
++#include <linux/moduleparam.h>
++#include <linux/rwsem.h>
++#include <linux/timekeeping.h>
++#include <uapi/linux/sched/types.h>
++#include "../sched/sched.h"
++
++static DECLARE_RWSEM(subject);
++static bool high_is_reader;
++static struct completion held, release_owner, writer_request, medium_running;
++static struct task_struct *owner, *waiter, *medium;
++static int go, started;
++static u64 owner_work_start, owner_before_unlock, medium_end, request_ns, acquired_ns;
++static int after_prio, after_class;
++static u32 owner_check, medium_check;
++
++enum actual_class { CLASS_OTHER, CLASS_FAIR, CLASS_EXT, CLASS_RT, CLASS_DL };
++
++static enum actual_class read_class(struct task_struct *p)
++{
++	const struct sched_class *c = READ_ONCE(p->sched_class);
++
++	if (c == &fair_sched_class)
++		return CLASS_FAIR;
++	if (c == &ext_sched_class)
++		return CLASS_EXT;
++	if (c == &rt_sched_class)
++		return CLASS_RT;
++	if (c == &dl_sched_class)
++		return CLASS_DL;
++	return CLASS_OTHER;
++}
++
++static void await_gate(struct completion *gate)
++{
++	if (!wait_for_completion_timeout(gate, 10 * HZ))
++		panic("P63ROUTE timeout at %pS", __builtin_return_address(0));
++}
++
++static noinline u32 fixed_work(unsigned int steps)
++{
++	u32 v = 7;
++
++	while (steps--) {
++		v = 1664525U * v + 1013904223U;
++		barrier_data(v);
++	}
++	return v;
++}
++
++static int low(void *unused)
++{
++	down_write(&subject);
++	complete(&held);
++	await_gate(&release_owner);
++	owner_work_start = ktime_get_ns();
++	owner_check = fixed_work(100000);
++	owner_before_unlock = ktime_get_ns();
++	up_write(&subject);
++	after_prio = READ_ONCE(current->prio);
++	after_class = read_class(current);
++	return 0;
++}
++
++static int high(void *unused)
++{
++	request_ns = ktime_get_ns();
++	complete(&writer_request);
++	if (high_is_reader) down_read(&subject); else down_write(&subject);
++	acquired_ns = ktime_get_ns();
++	if (high_is_reader) up_read(&subject); else up_write(&subject);
++	return 0;
++}
++
++static int middle(void *unused)
++{
++	u64 until = ktime_get_ns() + NSEC_PER_SEC;
++
++	complete(&medium_running);
++	while (!smp_load_acquire(&go)) {
++		if (ktime_get_ns() > until)
++			panic("P63ROUTE medium gate");
++		cpu_relax();
++	}
++	medium_check = fixed_work(2000000);
++	medium_end = ktime_get_ns();
++	return 0;
++}
++
++static struct task_struct *actor(int (*fn)(void *), const char *name, int cpu, int fifo)
++{
++	struct sched_param param = { .sched_priority = fifo };
++	struct task_struct *p = kthread_create(fn, NULL, "p63route/%s", name);
++	BUG_ON(IS_ERR(p));
++	get_task_struct(p);
++	kthread_bind(p, cpu);
++	BUG_ON(sched_setscheduler_nocheck(p, fifo ? SCHED_FIFO : SCHED_NORMAL, &param));
++	wake_up_process(p);
++	return p;
++}
++
++static void one_trial(int n)
++{
++	int before_prio, before_class, waiting_prio, waiting_class, basic, active;
++	u64 until, release;
++	pid_t oid, hid;
++
++	high_is_reader = !!(n & 1);
++	init_completion(&held);
++	init_completion(&release_owner);
++	init_completion(&writer_request);
++	init_completion(&medium_running);
++	WRITE_ONCE(go, 0);
++	medium_end = acquired_ns = owner_work_start = owner_before_unlock = 0;
++	owner = actor(low, "L", 1, 0);
++	await_gate(&held);
++	before_prio = READ_ONCE(owner->prio);
++	before_class = read_class(owner);
++	basic = READ_ONCE(owner->normal_prio);
++	oid = owner->pid;
++	waiter = actor(high, "H", 2, 80);
++	hid = waiter->pid;
++	await_gate(&writer_request);
++	until = ktime_get_ns() + 2ULL*NSEC_PER_SEC;
++	do {
++		active = !READ_ONCE(waiter->on_rq) &&
++			 (READ_ONCE(waiter->__state) & TASK_UNINTERRUPTIBLE);
++		if (active)
++			break;
++		usleep_range(20, 50);
++	} while (ktime_get_ns() < until);
++	BUG_ON(!active);
++	waiting_prio = READ_ONCE(owner->prio);
++	waiting_class = read_class(owner);
++	medium = actor(middle, "M", 1, 40);
++	await_gate(&medium_running);
++	release = ktime_get_ns();
++	complete(&release_owner);
++	smp_store_release(&go, 1);
++	BUG_ON(kthread_stop_put(owner));
++	BUG_ON(kthread_stop_put(waiter));
++	BUG_ON(kthread_stop_put(medium));
++	BUG_ON(!acquired_ns || !medium_end || !owner_before_unlock);
++	pr_info("P63RW_FIFO trial=%d pi=%d sem=%px mode=%d low=%d high=%d base=%d before=%d class_before=%d waiting=%d class_wait=%d after=%d class_after=%d ns_req=%llu ns_release=%llu ns_low=%llu ns_unlock=%llu ns_acquire=%llu ns_medium_end=%llu low_chk=%u med_chk=%u\n",
++		n, IS_ENABLED(CONFIG_PROJ63_RWSEM_PI), &subject, high_is_reader, oid, hid, basic, before_prio,
++		before_class, waiting_prio, waiting_class, after_prio, after_class, request_ns,
++		release, owner_work_start, owner_before_unlock, acquired_ns, medium_end,
++		owner_check, medium_check);
++}
++
++static int route_run(const char *v, const struct kernel_param *kp)
++{
++	int i;
++
++	if (!sysfs_streq(v, "1") || xchg(&started, 1))
++		return -EINVAL;
++	if (!cpu_online(1) || !cpu_online(2))
++		return -ENODEV;
++	for (i = 0; i < 8; i++)
++		one_trial(i);
++	pr_info("P63RW_FIFO_DONE trials=8\n");
++	return 0;
++}
++static const struct kernel_param_ops route_ops = { .set = route_run };
++module_param_cb(run, &route_ops, NULL, 0200);
+diff -urN --no-dereference a/kernel/locking/proj63_thread_observe.c b/kernel/locking/proj63_thread_observe.c
+--- a/kernel/locking/proj63_thread_observe.c	1970-01-01 08:00:00.000000000 +0800
++++ b/kernel/locking/proj63_thread_observe.c	2026-12-11 02:31:38.547545062 +0800
+@@ -0,0 +1,28 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Optional typed call boundaries. Never used by ordinary rwlock_t callers. */
++#include <linux/export.h>
++#include <linux/proj63_thread_rwlock.h>
++
++noinline void proj63_thread_read_lock(struct proj63_thread_rwlock *lock)
++{
++	__proj63_thread_read_lock(lock);
++}
++EXPORT_SYMBOL(proj63_thread_read_lock);
++
++noinline void proj63_thread_read_unlock(struct proj63_thread_rwlock *lock)
++{
++	__proj63_thread_read_unlock(lock);
++}
++EXPORT_SYMBOL(proj63_thread_read_unlock);
++
++noinline void proj63_thread_write_lock(struct proj63_thread_rwlock *lock)
++{
++	__proj63_thread_write_lock(lock);
++}
++EXPORT_SYMBOL(proj63_thread_write_lock);
++
++noinline void proj63_thread_write_unlock(struct proj63_thread_rwlock *lock)
++{
++	__proj63_thread_write_unlock(lock);
++}
++EXPORT_SYMBOL(proj63_thread_write_unlock);
+diff -urN --no-dereference a/kernel/locking/proj63_typed_action.c b/kernel/locking/proj63_typed_action.c
+--- a/kernel/locking/proj63_typed_action.c	1970-01-01 08:00:00.000000000 +0800
++++ b/kernel/locking/proj63_typed_action.c	2026-12-11 02:31:40.709985194 +0800
+@@ -0,0 +1,261 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* The lock and actors are private to this disposable measurement kernel. */
++#include <linux/completion.h>
++#include <linux/delay.h>
++#include <linux/kthread.h>
++#include <linux/moduleparam.h>
++#include <linux/proj63_thread_rwlock.h>
++#include <linux/sched/cputime.h>
++#include <linux/timekeeping.h>
++#include <uapi/linux/sched/types.h>
++#include "../sched/sched.h"
++
++#define NR_WAITERS 6
++#define NR_TRIALS 4
++#define OWNER_CPU_NS (64ULL * NSEC_PER_MSEC)
++#define TIMEOUT_NS (5ULL * NSEC_PER_SEC)
++
++static struct proj63_thread_rwlock subject;
++static inline void *action_backend(void)
++{
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++ return &subject.backend.rwbase.rtmutex;
++#else
++ return &subject.backend.raw_lock;
++#endif
++}
++static struct completion held_signal;
++static struct task_struct *owner;
++static u64 held, work_end, released, owner_cpu_start, owner_cpu_end;
++static u32 owner_hash;
++static int owner_class, owner_end_class, owner_prio, owner_end_prio;
++static int finished, started;
++
++struct actor {
++	struct task_struct *task;
++	struct completion exited;
++	int tid, cpu, class, prio;
++	u64 req, acq, rel, first_sleep;
++	u64 work_units;
++};
++static struct actor waiters[NR_WAITERS];
++static struct actor rival;
++static struct completion owner_exit;
++
++static int class_id(struct task_struct *p)
++{
++	const struct sched_class *c = READ_ONCE(p->sched_class);
++
++	if (c == &ext_sched_class)
++		return 2;
++	if (c == &fair_sched_class)
++		return 1;
++	return 0;
++}
++
++static u32 work_batch(u32 v)
++{
++	unsigned int i;
++
++	for (i = 0; i < 8192; i++) {
++		v = v * 1664525U + 1013904223U;
++		barrier_data(v);
++	}
++	return v;
++}
++
++static int run_owner(void *unused)
++{
++	u32 v = 7;
++
++	proj63_thread_write_lock(&subject);
++	held = ktime_get_ns();
++	owner_class = class_id(current);
++	owner_prio = READ_ONCE(current->prio);
++	owner_cpu_start = task_sched_runtime(current);
++	complete(&held_signal);
++	do {
++		v = work_batch(v);
++		/* Read accounting already updated by the normal scheduler tick. */
++		owner_cpu_end = READ_ONCE(current->se.sum_exec_runtime);
++		BUG_ON(ktime_get_ns() - held > TIMEOUT_NS);
++	} while (ktime_get_ns() - held < OWNER_CPU_NS);
++	owner_end_class = class_id(current);
++	owner_end_prio = READ_ONCE(current->prio);
++	owner_hash = v;
++	smp_store_release(&work_end, ktime_get_ns());
++	proj63_thread_write_unlock(&subject);
++	released = ktime_get_ns();
++	smp_store_release(&finished, 1);
++	complete(&owner_exit);
++	return 0;
++}
++
++static int run_waiter(void *arg)
++{
++	struct actor *a = arg;
++
++	a->class = class_id(current);
++	a->prio = READ_ONCE(current->prio);
++	a->cpu = raw_smp_processor_id();
++	smp_store_release(&a->req, ktime_get_ns());
++	proj63_thread_write_lock(&subject);
++	a->acq = ktime_get_ns();
++	proj63_thread_write_unlock(&subject);
++	a->rel = ktime_get_ns();
++	complete(&a->exited);
++	return 0;
++}
++
++static int run_rival(void *arg)
++{
++	struct actor *a = arg;
++	u32 v = 11;
++
++	a->class = class_id(current);
++	a->prio = READ_ONCE(current->prio);
++	a->cpu = raw_smp_processor_id();
++	a->req = ktime_get_ns();
++	while (!smp_load_acquire(&finished)) {
++		v = work_batch(v);
++		a->work_units++;
++		BUG_ON(ktime_get_ns() - a->req > TIMEOUT_NS);
++	}
++	barrier_data(v);
++	a->rel = ktime_get_ns();
++	complete(&a->exited);
++	return 0;
++}
++
++static struct task_struct *prepare(int (*fn)(void *), void *arg, int cpu,
++				   const char *role, int num)
++{
++	struct sched_param param = {};
++	struct task_struct *p;
++
++	p = kthread_create(fn, arg, "p63act/%s%d", role, num);
++	BUG_ON(IS_ERR(p));
++	get_task_struct(p);
++	kthread_bind(p, cpu);
++	set_user_nice(p, 0);
++	BUG_ON(sched_setscheduler_nocheck(p, SCHED_NORMAL, &param));
++	return p;
++}
++
++static void await_exit(struct completion *c)
++{
++	BUG_ON(!wait_for_completion_timeout(c, 10 * HZ));
++}
++
++static void run_trial(int trial)
++{
++	int i, owner_tid, max_sleep = 0, max_sleep_oncpu = 0, oncpu_samples = 0;
++	int max_issued = 0;
++	bool with_rival = trial % 2, rival_started = false;
++
++	init_completion(&held_signal);
++	init_completion(&owner_exit);
++	WRITE_ONCE(finished, 0);
++	WRITE_ONCE(work_end, 0);
++	memset(waiters, 0, sizeof(waiters));
++	for (i = 0; i < NR_WAITERS; i++) {
++		struct actor *a = &waiters[i];
++
++		init_completion(&a->exited);
++		a->task = prepare(run_waiter, a, 2 + i % 2, "W", i);
++		a->tid = a->task->pid;
++	}
++	memset(&rival, 0, sizeof(rival));
++	if (with_rival) {
++		init_completion(&rival.exited);
++		rival.task = prepare(run_rival, &rival, 1, "C", 0);
++		rival.tid = rival.task->pid;
++	}
++	owner = prepare(run_owner, NULL, 1, "L", 0);
++	owner_tid = owner->pid;
++	wake_up_process(owner);
++	await_exit(&held_signal);
++	for (i = 0; i < NR_WAITERS; i++)
++		wake_up_process(waiters[i].task);
++
++	/* CPU0 samples independently. These asynchronous snapshots document
++	 * observed sleep, not the order of the mutex's waiter list. No actor
++	 * needs a sampler acknowledgement to finish work or release the lock.
++	 */
++	while (!smp_load_acquire(&finished)) {
++		int issued = 0, asleep = 0;
++		bool on_cpu = READ_ONCE(owner->on_cpu);
++
++		for (i = 0; i < NR_WAITERS; i++) {
++			struct actor *a = &waiters[i];
++			u64 sample;
++
++			if (!smp_load_acquire(&a->req))
++				continue;
++			issued++;
++			sample = ktime_get_ns();
++			if (READ_ONCE(a->task->on_rq) ||
++			    !(READ_ONCE(a->task->__state) & TASK_UNINTERRUPTIBLE) ||
++			    smp_load_acquire(&work_end))
++				continue;
++			asleep++;
++			if (!a->first_sleep)
++				a->first_sleep = sample;
++		}
++		max_sleep = max(max_sleep, asleep);
++		max_issued = max(max_issued, issued);
++		if (on_cpu) {
++			oncpu_samples++;
++			max_sleep_oncpu = max(max_sleep_oncpu, asleep);
++		}
++		if (with_rival && issued == NR_WAITERS && !rival_started) {
++			rival_started = true;
++			wake_up_process(rival.task);
++		}
++		usleep_range(100, 200);
++	}
++
++	await_exit(&owner_exit);
++	BUG_ON(kthread_stop_put(owner));
++	for (i = 0; i < NR_WAITERS; i++) {
++		await_exit(&waiters[i].exited);
++		BUG_ON(kthread_stop_put(waiters[i].task));
++	}
++	if (with_rival) {
++		/* Also complete a late rival if the owner finished first. */
++		if (!rival_started)
++			wake_up_process(rival.task);
++		await_exit(&rival.exited);
++		BUG_ON(kthread_stop_put(rival.task));
++	}
++	pr_info("P63T_ACTION trial=%d pi=%d lock=%px backend=%px owner=%d waiters=%d held=%llu work_end=%llu released=%llu cpu_ns=%llu class=%d end_class=%d prio=%d end_prio=%d max_issued=%d max_sleep=%d max_sleep_oncpu=%d oncpu_samples=%d hash=%u rival=%d rival_start=%llu rival_end=%llu rival_batches=%llu\n",
++		trial, IS_ENABLED(CONFIG_PROJ63_RWLOCK_PI), &subject, action_backend(), owner_tid,
++		NR_WAITERS, held, work_end, released, owner_cpu_end-owner_cpu_start,
++		owner_class, owner_end_class, owner_prio, owner_end_prio, max_issued,
++		max_sleep, max_sleep_oncpu, oncpu_samples, owner_hash, rival.tid,
++		rival.req, rival.rel, rival.work_units);
++	for (i = 0; i < NR_WAITERS; i++) {
++		struct actor *a = &waiters[i];
++
++		pr_info("P63T_WAITER trial=%d slot=%d tid=%d req=%llu first_sleep=%llu acq=%llu rel=%llu cpu=%d class=%d prio=%d\n",
++			trial, i, a->tid, a->req, a->first_sleep, a->acq, a->rel,
++			a->cpu, a->class, a->prio);
++	}
++}
++
++static int run(const char *v, const struct kernel_param *kp)
++{
++	int i;
++
++	if (!sysfs_streq(v, "1") || xchg(&started, 1))
++		return -EINVAL;
++	if (raw_smp_processor_id() != 0 || !cpu_online(3))
++		return -ENODEV;
++	proj63_thread_rwlock_init(&subject);
++	for (i = 0; i < NR_TRIALS; i++)
++		run_trial(i);
++	pr_info("P63T_ACTION_DONE trials=%d\n", NR_TRIALS);
++	return 0;
++}
++static const struct kernel_param_ops run_ops = { .set = run };
++module_param_cb(run, &run_ops, NULL, 0200);
+diff -urN --no-dereference a/kernel/locking/proj63_typed_function.c b/kernel/locking/proj63_typed_function.c
+--- a/kernel/locking/proj63_typed_function.c	1970-01-01 08:00:00.000000000 +0800
++++ b/kernel/locking/proj63_typed_function.c	2026-12-11 02:31:40.709615832 +0800
+@@ -0,0 +1,134 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* All critical sections are bounded and never sleep in either macro arm. */
++#include <linux/completion.h>
++#include <linux/delay.h>
++#include <linux/kthread.h>
++#include <linux/moduleparam.h>
++#include <linux/proj63_thread_rwlock.h>
++#include <linux/sched/task.h>
++#include <linux/timer.h>
++#include <linux/ktime.h>
++#include <uapi/linux/sched/types.h>
++#include "../sched/sched.h"
++#include "rtmutex_common.h"
++#define LIMIT (5ULL*NSEC_PER_SEC)
++#define PI IS_ENABLED(CONFIG_PROJ63_RWLOCK_PI)
++static struct proj63_thread_rwlock subject, multi;
++static DEFINE_RWLOCK(raw);
++static struct task_struct *l,*h,*rs[2];
++static int held,go,hm,lo_id,hi_id,entered,rready[2],rpermit[2],rdone[2],started,lp0,lp1;
++static u64 held_ns,req_ns,unlock_ns,rel_ns,acq_ns;
++static struct completion done_l,done_h;
++static struct timer_list timer;
++static DECLARE_COMPLETION(tdone);
++static int hard,soft,disabled,hard_try,soft_try,raw_value;
++static int cls(struct task_struct *p)
++{
++ const struct sched_class *c=READ_ONCE(p->sched_class);
++ return c==&ext_sched_class?2:(c==&rt_sched_class?3:(c==&fair_sched_class?1:0));
++}
++static void idle_until(int *v) {
++ u64 t=ktime_get_ns();
++ while(!smp_load_acquire(v)){ BUG_ON(ktime_get_ns()-t>LIMIT); usleep_range(50,120); }
++}
++static void busy_until(int *v){
++ u64 t=ktime_get_ns();
++ while(!smp_load_acquire(v)){ cpu_relax(); BUG_ON(ktime_get_ns()-t>LIMIT); }
++}
++static void done(struct completion *c){BUG_ON(!wait_for_completion_timeout(c,5*HZ));}
++static struct task_struct *spawn(int (*fn)(void *),void *arg,int cpu,int fifo,const char *name){
++ struct sched_param sp={.sched_priority=fifo};struct task_struct *p=kthread_create(fn,arg,"%s",name);
++ BUG_ON(IS_ERR(p));get_task_struct(p);kthread_bind(p,cpu);
++ BUG_ON(sched_setscheduler_nocheck(p,fifo?SCHED_FIFO:SCHED_NORMAL,&sp));
++ return p;
++}
++static int low(void *arg) {
++ proj63_thread_write_lock(&subject);held_ns=ktime_get_ns();lo_id=current->pid;lp0=READ_ONCE(current->prio);
++ smp_store_release(&held,1);busy_until(&go);unlock_ns=ktime_get_ns();proj63_thread_write_unlock(&subject);
++ rel_ns=ktime_get_ns();lp1=READ_ONCE(current->prio);complete(&done_l);return 0;
++}
++static int high(void *arg) {
++ hi_id=current->pid;smp_store_release(&req_ns,ktime_get_ns());
++ if(hm)proj63_thread_read_lock(&subject);else proj63_thread_write_lock(&subject);
++ acq_ns=ktime_get_ns();
++ if(hm)proj63_thread_read_unlock(&subject);else proj63_thread_write_unlock(&subject);
++ complete(&done_h);return 0;
++}
++static void *backend(struct proj63_thread_rwlock *k){
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++ return &k->backend.rwbase.rtmutex;
++#else
++ return &k->backend.raw_lock;
++#endif
++}
++static bool queued(struct proj63_thread_rwlock *k,struct task_struct *p) {
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++ struct rt_mutex_waiter *w;unsigned long f;bool yes;
++ raw_spin_lock_irqsave(&p->pi_lock,f);w=p->pi_blocked_on;
++ yes=w&&w->task==p&&w->lock==&k->backend.rwbase.rtmutex;
++ raw_spin_unlock_irqrestore(&p->pi_lock,f);return yes;
++#else
++ return arch_spin_is_locked(&k->backend.raw_lock.wait_lock) && 
++  (atomic_read(&k->backend.raw_lock.cnts)&_QW_LOCKED);
++#endif
++}
++static void fifo(int n){
++ u64 t,stamp;int pe,cl,hs,on,rq,basic;
++ init_completion(&done_h);init_completion(&done_l);hm=n%2;held=go=0;req_ns=0;
++ l=spawn(low,NULL,1,0,"p63typed/L");h=spawn(high,NULL,2,80,"p63typed/H");
++ wake_up_process(l);idle_until(&held);wake_up_process(h);
++ t=ktime_get_ns();
++ do {if(smp_load_acquire(&req_ns)&&queued(&subject,h)&&READ_ONCE(l->prio)==(PI?19:120))break;
++  BUG_ON(ktime_get_ns()-t>LIMIT);usleep_range(40,90);
++ }while(1);
++ pe=READ_ONCE(l->prio);basic=READ_ONCE(l->normal_prio);cl=cls(l);
++ hs=READ_ONCE(h->__state);on=READ_ONCE(h->on_cpu);rq=READ_ONCE(h->on_rq);
++ stamp=ktime_get_ns();smp_store_release(&go,1);done(&done_h);done(&done_l);
++ BUG_ON(kthread_stop_put(h));BUG_ON(kthread_stop_put(l));
++ pr_info("P63T_FIFO trial=%d pi=%d read=%d lock=%px backend=%px L=%d H=%d base=%d before=%d eff=%d class=%d after=%d held=%llu req=%llu witness=%llu unlock=%llu rel=%llu acq=%llu hs=%d oncpu=%d onrq=%d\n",n,PI,hm,&subject,backend(&subject),lo_id,hi_id,basic,lp0,pe,cl,lp1,held_ns,req_ns,stamp,unlock_ns,rel_ns,acq_ns,hs,on,rq);
++}
++static int rd(void *arg){
++ int i=(long)arg;proj63_thread_read_lock(&multi);smp_store_release(&rready[i],1);busy_until(&rpermit[i]);proj63_thread_read_unlock(&multi);smp_store_release(&rdone[i],1);return 0;
++}
++static int drain(void *arg){
++ smp_store_release(&req_ns,ktime_get_ns());proj63_thread_write_lock(&multi);
++ smp_store_release(&entered,1);proj63_thread_write_unlock(&multi);complete(&done_h);return 0;
++}
++static void shared_readers(void){
++ int i,ids[2],e0,e1,wid;u64 t,both,one;bool ready;
++ init_completion(&done_h);entered=0;req_ns=0;
++ for(i=0;i<2;i++){rready[i]=rpermit[i]=rdone[i]=0;rs[i]=spawn(rd,(void *)(long)i,1+i,0,i?"p63typed/R1":"p63typed/R0");ids[i]=rs[i]->pid;wake_up_process(rs[i]);idle_until(&rready[i]);}
++ h=spawn(drain,NULL,3,80,"p63typed/drain");wid=h->pid;wake_up_process(h);t=ktime_get_ns();
++ do {
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++  ready=smp_load_acquire(&req_ns)&&rt_mutex_owner(&multi.backend.rwbase.rtmutex)==h&&atomic_read(&multi.backend.rwbase.readers)==2&&!READ_ONCE(h->on_rq)&&!READ_ONCE(h->on_cpu);
++#else
++  ready=smp_load_acquire(&req_ns)&&arch_spin_is_locked(&multi.backend.raw_lock.wait_lock)&&(atomic_read(&multi.backend.raw_lock.cnts)&_QW_WAITING);
++#endif
++  if(ready)break;BUG_ON(ktime_get_ns()-t>LIMIT);usleep_range(50,110);
++ }while(1);
++ both=ktime_get_ns();e0=READ_ONCE(rs[0]->prio);e1=READ_ONCE(rs[1]->prio);BUG_ON(entered||e0!=120||e1!=120);
++ smp_store_release(&rpermit[0],1);idle_until(&rdone[0]);BUG_ON(entered);
++ one=ktime_get_ns();smp_store_release(&rpermit[1],1);done(&done_h);idle_until(&rdone[1]);
++ for(i=0;i<2;i++)BUG_ON(kthread_stop_put(rs[i]));BUG_ON(kthread_stop_put(h));
++ pr_info("P63T_SHARED pi=%d lock=%px backend=%px R0=%d R1=%d H=%d e0=%d e1=%d req=%llu both=%llu one=%llu entered=%d\n",PI,&multi,backend(&multi),ids[0],ids[1],wid,e0,e1,req_ns,both,one,entered);
++}
++static void hard_cb(void *unused){
++ hard=!!in_hardirq();disabled=irqs_disabled();
++ read_lock(&raw);hard_try=write_trylock(&raw);BUG_ON(hard_try);read_unlock(&raw);
++ write_lock(&raw);raw_value=67;write_unlock(&raw);
++}
++static void soft_cb(struct timer_list *timer){
++ soft=!!in_serving_softirq();write_lock_bh(&raw);soft_try=read_trylock(&raw);BUG_ON(soft_try||raw_value!=67);raw_value++;write_unlock_bh(&raw);complete(&tdone);
++}
++static int run(const char *v,const struct kernel_param *kp){
++ int i;if(!sysfs_streq(v,"1")||xchg(&started,1))return -EINVAL;
++ if(raw_smp_processor_id()!=0||!cpu_online(5))return -ENODEV;
++ proj63_thread_rwlock_init(&subject);proj63_thread_rwlock_init(&multi);
++ for(i=0;i<6;i++)fifo(i);shared_readers();
++ BUG_ON(smp_call_function_single(4,hard_cb,NULL,1));timer_setup(&timer,soft_cb,0);mod_timer(&timer,jiffies+1);done(&tdone);timer_delete_sync(&timer);
++ BUG_ON(!hard||!disabled||!soft||raw_value!=68);
++ pr_info("P63T_IRQ lock=%px hard=%d disabled=%d hard_try=%d soft=%d soft_try=%d value=%d\n",&raw,hard,disabled,hard_try,soft,soft_try,raw_value);pr_info("P63T_DONE trials=6\n");return 0;
++}
++static const struct kernel_param_ops ops={.set=run};
++module_param_cb(run,&ops,NULL,0200);
+diff -urN --no-dereference a/kernel/locking/proj63_typed_reader_fixture.c b/kernel/locking/proj63_typed_reader_fixture.c
+--- a/kernel/locking/proj63_typed_reader_fixture.c	1970-01-01 08:00:00.000000000 +0800
++++ b/kernel/locking/proj63_typed_reader_fixture.c	2026-12-11 02:31:49.342985294 +0800
+@@ -0,0 +1,550 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Explicitly gated disposable six-CPU guest functional fixture, not benchmark.
++ * Production uses only the four new typed APIs. Backend/guard reads below
++ * are test-only witnesses, never alternate acquisition or release paths.
++ */
++#include <linux/atomic.h>
++#include <linux/completion.h>
++#include <linux/delay.h>
++#include <linux/interrupt.h>
++#include <linux/kthread.h>
++#include <linux/ktime.h>
++#include <linux/moduleparam.h>
++#include <linux/proj63_thread_rwlock_reader.h>
++#include <linux/proj63_thread_rwlock.h>
++#include <linux/sched/task.h>
++#include <linux/smp.h>
++#include <linux/spinlock.h>
++#include <linux/timer.h>
++#include <uapi/linux/sched/types.h>
++#include "../sched/sched.h"
++#include "rtmutex_common.h"
++
++#define LIMIT_NS (5ULL * NSEC_PER_SEC)
++#define PI_BACKEND IS_ENABLED(CONFIG_PROJ63_RWLOCK_PI)
++#define SLOT_PI IS_ENABLED(CONFIG_PROJ63_RWLOCK_READER_PI)
++#define HIGH_PRIO 19
++#define BASE_PRIO 120
++#define MAX_READERS 3
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++static_assert(PROJ63_RWSEM_READER_SLOTS == 2);
++#endif
++
++struct tr_case;
++struct tr_reader {
++	struct tr_case *c;
++	struct task_struct *task;
++	struct completion done;
++	int index, held, permit, released, pre_prio, post_prio;
++	int witness_tid, final_prio;
++};
++
++struct tr_actor_witness {
++	int tid, base, eff, class, released;
++};
++struct tr_stage_witness {
++	u64 ns;
++	int first, left, writer, entered, gate_owner, backend_count;
++	unsigned int raw_cnts;
++	int raw_wait_lock;
++	void *backend, *gate, *blocked;
++	struct tr_actor_witness actor[MAX_READERS];
++};
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++struct tr_slot_witness {
++	void *guard;
++	int reader, owner;
++	unsigned long depth;
++};
++#endif
++
++struct tr_case {
++	struct proj63_thread_rwlock_reader lock;
++	struct tr_reader r[MAX_READERS];
++	struct task_struct *writer;
++	struct completion writer_done;
++	atomic_t readers;
++	int n, attempted, entered;
++	struct tr_stage_witness stage[MAX_READERS];
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++	struct tr_slot_witness slot[PROJ63_RWSEM_READER_SLOTS];
++#endif
++};
++
++static struct tr_case two, overflow;
++static struct proj63_thread_rwlock_reader other;
++static struct proj63_thread_rwlock legacy;
++/* Strict RT-compatible lock nesting: hard IRQ uses a raw spinlock;
++ * BH uses an independent native rwlock. No typed API in either callback.
++ */
++static DEFINE_RAW_SPINLOCK(raw_hard_control);
++static DEFINE_RWLOCK(raw_soft_control);
++static DECLARE_COMPLETION(soft_done);
++static struct timer_list raw_timer;
++static int started, hard_seen, irq_off, hard_try, soft_seen, soft_try;
++static int hard_held, hard_irq_held, hard_released;
++static int raw_hard_value, raw_soft_value = 67;
++
++static void wait_flag(int *flag)
++{
++	u64 start = ktime_get_ns();
++
++	while (!smp_load_acquire(flag)) {
++		BUG_ON(ktime_get_ns() - start > LIMIT_NS);
++		usleep_range(50, 120);
++	}
++}
++
++static void busy_flag(int *flag)
++{
++	u64 start = ktime_get_ns();
++
++	/* Must not sleep while holding this typed lock in either macro arm. */
++	while (!smp_load_acquire(flag)) {
++		BUG_ON(ktime_get_ns() - start > LIMIT_NS);
++		cpu_relax();
++	}
++}
++
++static void wait_done(struct completion *done)
++{
++	BUG_ON(!wait_for_completion_timeout(done, 5 * HZ));
++}
++
++static struct task_struct *spawn(int (*fn)(void *), void *arg, int cpu,
++				int fifo, const char *name)
++{
++	struct sched_param param = { .sched_priority = fifo };
++	struct task_struct *p = kthread_create(fn, arg, "%s", name);
++
++	BUG_ON(IS_ERR(p));
++	get_task_struct(p);
++	kthread_bind(p, cpu);
++	BUG_ON(sched_setscheduler_nocheck(p, fifo ? SCHED_FIFO : SCHED_NORMAL,
++					&param));
++	return p;
++}
++
++static int reader_fn(void *arg)
++{
++	struct tr_reader *r = arg;
++	struct tr_case *c = r->c;
++
++	BUG_ON(READ_ONCE(current->normal_prio) != BASE_PRIO);
++	proj63_thread_reader_read_lock(&c->lock);
++	atomic_inc(&c->readers);
++	r->pre_prio = READ_ONCE(current->prio);
++	smp_store_release(&r->held, 1);
++	busy_flag(&r->permit);
++	atomic_dec(&c->readers);
++	proj63_thread_reader_read_unlock(&c->lock);
++	r->post_prio = READ_ONCE(current->prio);
++	smp_store_release(&r->released, 1);
++	complete(&r->done);
++	return 0;
++}
++
++static int writer_fn(void *arg)
++{
++	struct tr_case *c = arg;
++
++	BUG_ON(READ_ONCE(current->normal_prio) != HIGH_PRIO);
++	smp_store_release(&c->attempted, 1);
++	proj63_thread_reader_write_lock(&c->lock);
++	BUG_ON(atomic_read(&c->readers));
++	smp_store_release(&c->entered, 1);
++	proj63_thread_reader_write_unlock(&c->lock);
++	complete(&c->writer_done);
++	return 0;
++}
++
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++static struct rt_mutex_base *blocked_on(struct task_struct *p)
++{
++	struct rt_mutex_waiter *w;
++	struct rt_mutex_base *lock = NULL;
++	unsigned long flags;
++
++	raw_spin_lock_irqsave(&p->pi_lock, flags);
++	w = p->pi_blocked_on;
++	if (w && w->task == p)
++		lock = w->lock;
++	raw_spin_unlock_irqrestore(&p->pi_lock, flags);
++	return lock;
++}
++#endif
++
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++static bool slot_matches(struct tr_case *c, int i, struct task_struct *p)
++{
++	struct proj63_rwsem_reader *s = &c->lock.bank.slots[i];
++	unsigned long flags;
++	bool ok;
++
++	raw_spin_lock_irqsave(&s->guard.wait_lock, flags);
++	ok = READ_ONCE(s->task) == p && rt_mutex_owner(&s->guard) == p &&
++	     READ_ONCE(s->depth) == (p ? 1UL : 0UL);
++	raw_spin_unlock_irqrestore(&s->guard.wait_lock, flags);
++	return ok;
++}
++
++/* The reader is held at its test gate; capture actual identity under wait_lock.
++ * Never dereference an unexpected owner, and don't print while holding it.
++ */
++static void capture_slot(struct tr_case *c, int i)
++{
++	struct proj63_rwsem_reader *s = &c->lock.bank.slots[i];
++	struct task_struct *p = c->r[i].task;
++	struct tr_slot_witness *v = &c->slot[i];
++	unsigned long flags;
++	bool ok;
++
++	raw_spin_lock_irqsave(&s->guard.wait_lock, flags);
++	ok = READ_ONCE(s->task) == p && rt_mutex_owner(&s->guard) == p &&
++	     READ_ONCE(s->depth) == 1UL;
++	if (ok) {
++		v->guard = &s->guard;
++		v->reader = task_pid_nr(READ_ONCE(s->task));
++		v->owner = task_pid_nr(rt_mutex_owner(&s->guard));
++		v->depth = READ_ONCE(s->depth);
++	}
++	raw_spin_unlock_irqrestore(&s->guard.wait_lock, flags);
++	BUG_ON(!ok);
++}
++#endif
++
++static void check_selected_layout(struct proj63_thread_rwlock_reader *l)
++{
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	BUG_ON(l->backend.read_progress != &l->bank.progress);
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++	BUG_ON(l->backend.reader_pi != l->bank.slots);
++#else
++	BUG_ON(l->backend.reader_pi != NULL);
++#endif
++#endif
++#endif
++}
++
++/* At every witness all remaining readers are parked at a fixed busy gate.
++ * No release permission changes until the coordinator has captured it.
++ */
++static bool stage_ready(struct tr_case *c, int first)
++{
++	int i, left = c->n - first;
++
++	if (!smp_load_acquire(&c->attempted) || smp_load_acquire(&c->entered))
++		return false;
++	if (atomic_read(&c->readers) != left)
++		return false;
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	if (rt_mutex_owner(&c->lock.backend.rwbase.rtmutex) != c->writer ||
++	    atomic_read(&c->lock.backend.rwbase.readers) != left)
++		return false;
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++	if (first < PROJ63_RWSEM_READER_SLOTS) {
++		if (!slot_matches(c, first, c->r[first].task) ||
++		    blocked_on(c->writer) != &c->lock.bank.slots[first].guard ||
++		    READ_ONCE(c->r[first].task->sched_class) != &rt_sched_class)
++			return false;
++	} else
++#endif
++	if (blocked_on(c->writer))
++		return false;
++#else
++	if (!arch_spin_is_locked(&c->lock.backend.raw_lock.wait_lock) ||
++	    !(atomic_read(&c->lock.backend.raw_lock.cnts) & _QW_WAITING))
++		return false;
++#endif
++	for (i = 0; i < c->n; i++) {
++		int expected = SLOT_PI && first < 2 && i == first ?
++				HIGH_PRIO : BASE_PRIO;
++
++		if (READ_ONCE(c->r[i].task->normal_prio) != BASE_PRIO ||
++		    READ_ONCE(c->r[i].task->prio) != expected)
++			return false;
++		if (i < first &&
++		    (!smp_load_acquire(&c->r[i].released) ||
++		     READ_ONCE(c->r[i].post_prio) != BASE_PRIO))
++			return false;
++	}
++	return true;
++}
++
++/* These class numbers mirror the existing stage4 diagnostic. */
++static int tr_task_class(struct task_struct *p)
++{
++	const struct sched_class *class = READ_ONCE(p->sched_class);
++
++#ifdef CONFIG_SCHED_CLASS_EXT
++	if (class == &ext_sched_class)
++		return 2;
++#endif
++	return class == &rt_sched_class ? 3 :
++	       class == &fair_sched_class ? 1 : 0;
++}
++
++static bool capture_stage(struct tr_case *c, int first)
++{
++	struct tr_stage_witness *v = &c->stage[first];
++	int i;
++
++	if (!stage_ready(c, first))
++		return false;
++
++	v->ns = ktime_get_ns();
++	v->first = first;
++	v->left = atomic_read(&c->readers);
++	v->writer = task_pid_nr(c->writer);
++	v->entered = smp_load_acquire(&c->entered);
++	v->backend = &c->lock.backend;
++	v->gate = NULL;
++	v->blocked = NULL;
++	v->gate_owner = 0;
++	v->backend_count = -1;
++	v->raw_cnts = 0;
++	v->raw_wait_lock = 0;
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	v->gate = &c->lock.backend.rwbase.rtmutex;
++	v->blocked = blocked_on(c->writer);
++	if (rt_mutex_owner(&c->lock.backend.rwbase.rtmutex) != c->writer)
++		return false;
++	v->gate_owner = task_pid_nr(c->writer);
++	v->backend_count = atomic_read(&c->lock.backend.rwbase.readers);
++	if (v->backend_count != v->left)
++		return false;
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++	if (first < PROJ63_RWSEM_READER_SLOTS) {
++		if (v->blocked != &c->lock.bank.slots[first].guard)
++			return false;
++	} else
++#endif
++	if (v->blocked)
++		return false;
++#else
++	v->raw_cnts = (unsigned int)atomic_read(&c->lock.backend.raw_lock.cnts);
++	v->raw_wait_lock = arch_spin_is_locked(&c->lock.backend.raw_lock.wait_lock);
++	if (!v->raw_wait_lock || !(v->raw_cnts & _QW_WAITING))
++		return false;
++#endif
++	if (v->left != c->n - first || v->entered)
++		return false;
++
++	for (i = 0; i < c->n; i++) {
++		struct tr_actor_witness *a = &v->actor[i];
++		struct task_struct *p = c->r[i].task;
++		bool receiver = SLOT_PI && first < 2 && i == first;
++
++		a->tid = task_pid_nr(p);
++		a->base = READ_ONCE(p->normal_prio);
++		a->eff = READ_ONCE(p->prio);
++		a->class = tr_task_class(p);
++		a->released = smp_load_acquire(&c->r[i].released);
++		if (a->base != BASE_PRIO || a->eff != (receiver ? HIGH_PRIO : BASE_PRIO) ||
++		    (receiver && a->class != 3) || a->released != (i < first))
++			return false;
++	}
++	/* Permissions have not changed; require the same complete witness again.
++	 * This is a stable checkpoint, not a physical sleep claim.
++	 */
++	return stage_ready(c, first);
++}
++
++static void observe_stage(struct tr_case *c, int first)
++{
++	u64 start = ktime_get_ns();
++
++	while (!capture_stage(c, first)) {
++		BUG_ON(smp_load_acquire(&c->entered));
++		BUG_ON(ktime_get_ns() - start > LIMIT_NS);
++		usleep_range(50, 120);
++	}
++}
++
++/* Print the fixed-size snapshots only after every actor has finished and
++ * no test lock is held. No pointer is dereferenced from these snapshots.
++ */
++static void emit_case(struct tr_case *c)
++{
++	int first, i;
++
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct tr_slot_witness *s = &c->slot[i];
++
++		pr_info("P63TR_SLOT n=%d slot=%d reader=%d guard=%px owner=%d depth=%lu\n",
++			c->n, i, s->reader, s->guard, s->owner, s->depth);
++	}
++#endif
++	for (first = 0; first < c->n; first++) {
++		struct tr_stage_witness *v = &c->stage[first];
++
++		pr_info("P63TR_STAGE n=%d first=%d left=%d writer=%d backend=%px gate=%px blocked=%px entered=%d ns=%llu gate_owner=%d backend_count=%d raw_cnts=0x%x raw_wait_lock=%d\n",
++			c->n, v->first, v->left, v->writer, v->backend, v->gate,
++			v->blocked, v->entered, v->ns, v->gate_owner,
++			v->backend_count, v->raw_cnts, v->raw_wait_lock);
++		for (i = 0; i < c->n; i++) {
++			struct tr_actor_witness *a = &v->actor[i];
++
++			pr_info("P63TR_ACTOR n=%d first=%d index=%d tid=%d base=%d eff=%d released=%d class=%d\n",
++				c->n, first, i, a->tid, a->base, a->eff,
++				a->released, a->class);
++		}
++	}
++	for (i = 0; i < c->n; i++) {
++		struct tr_reader *r = &c->r[i];
++
++		pr_info("P63TR_READER_DONE n=%d index=%d tid=%d before=%d after=%d final=%d\n",
++			c->n, i, r->witness_tid, r->pre_prio, r->post_prio, r->final_prio);
++	}
++}
++
++static void reader_case(struct tr_case *c, int n)
++{
++	int i;
++
++	c->n = n;
++	atomic_set(&c->readers, 0);
++	init_completion(&c->writer_done);
++	proj63_thread_rwlock_reader_init(&c->lock);
++	check_selected_layout(&c->lock);
++	for (i = 0; i < n; i++) {
++		struct tr_reader *r = &c->r[i];
++		int cpu = i == 2 ? 4 : i + 1;
++
++		r->c = c;
++		r->index = i;
++		init_completion(&r->done);
++		r->task = spawn(reader_fn, r, cpu, 0, "p63tr/reader");
++		wake_up_process(r->task);
++		wait_flag(&r->held);
++		BUG_ON(r->pre_prio != BASE_PRIO);
++	}
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++)
++		capture_slot(c, i);
++#endif
++	BUG_ON(atomic_read(&c->readers) != n);
++	c->writer = spawn(writer_fn, c, 3, 80, "p63tr/writer");
++	wake_up_process(c->writer);
++	for (i = 0; i < n; i++) {
++		observe_stage(c, i);
++		smp_store_release(&c->r[i].permit, 1);
++		wait_flag(&c->r[i].released);
++		BUG_ON(c->r[i].post_prio != BASE_PRIO);
++		if (i + 1 < n)
++			BUG_ON(smp_load_acquire(&c->entered));
++	}
++	wait_done(&c->writer_done);
++	BUG_ON(!smp_load_acquire(&c->entered) || atomic_read(&c->readers));
++	for (i = 0; i < n; i++) {
++		struct tr_reader *r = &c->r[i];
++
++		wait_done(&r->done);
++		r->witness_tid = task_pid_nr(r->task);
++		r->final_prio = READ_ONCE(r->task->prio);
++		BUG_ON(r->final_prio != BASE_PRIO || r->post_prio != BASE_PRIO);
++		BUG_ON(kthread_stop_put(r->task));
++	}
++	BUG_ON(kthread_stop_put(c->writer));
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++)
++		BUG_ON(!slot_matches(c, i, NULL));
++#endif
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	BUG_ON(rwsem_is_locked(&c->lock.backend));
++	BUG_ON(!list_empty(&c->lock.bank.progress.reader_waiters) ||
++	       !list_empty(&c->lock.bank.progress.reader_grants));
++#endif
++	/* Reacquire once through the public new API; no private unlock calls. */
++	proj63_thread_reader_write_lock(&c->lock);
++	proj63_thread_reader_write_unlock(&c->lock);
++	emit_case(c);
++	pr_info("P63TR_CASE n=%d exclusive=1 drained=1 restored=%d reacquire=1\n",
++		n, n);
++}
++
++static void check_distinct(void)
++{
++	proj63_thread_rwlock_reader_init(&other);
++	check_selected_layout(&other);
++	proj63_thread_rwlock_init(&legacy);
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	BUG_ON(legacy.backend.read_progress != NULL);
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++	BUG_ON(legacy.backend.reader_pi != NULL);
++#endif
++#endif
++	proj63_thread_reader_read_lock(&other);
++	proj63_thread_reader_read_unlock(&other);
++	proj63_thread_reader_write_lock(&other);
++	proj63_thread_reader_write_unlock(&other);
++	proj63_thread_read_lock(&legacy);
++	proj63_thread_read_unlock(&legacy);
++	proj63_thread_write_lock(&legacy);
++	proj63_thread_write_unlock(&legacy);
++	pr_info("P63TR_DISTINCT legacy=%px new=%px legacy_unchanged=1 uncontended=1\n",
++		&legacy, &other);
++}
++
++static void hard_fn(void *unused)
++{
++	hard_seen = !!in_hardirq();
++	irq_off = irqs_disabled();
++	raw_spin_lock(&raw_hard_control);
++	hard_held = raw_spin_is_locked(&raw_hard_control);
++	hard_irq_held = irqs_disabled();
++	hard_try = raw_spin_trylock(&raw_hard_control);
++	BUG_ON(hard_try);
++	raw_hard_value = 67;
++	raw_spin_unlock(&raw_hard_control);
++	hard_released = !raw_spin_is_locked(&raw_hard_control);
++}
++
++static void soft_fn(struct timer_list *unused)
++{
++	soft_seen = !!in_serving_softirq();
++	write_lock_bh(&raw_soft_control);
++	soft_try = read_trylock(&raw_soft_control);
++	BUG_ON(soft_try || raw_soft_value != 67);
++	raw_soft_value++;
++	write_unlock_bh(&raw_soft_control);
++	complete(&soft_done);
++}
++
++static int run(const char *v, const struct kernel_param *kp)
++{
++	int cpu;
++
++	if (!sysfs_streq(v, "1") ||
++	    current->nr_cpus_allowed != 1 ||
++	    !cpumask_test_cpu(0, current->cpus_ptr))
++		return -EINVAL;
++	for (cpu = 0; cpu < 6; cpu++)
++		if (!cpu_online(cpu))
++			return -ENODEV;
++	if (xchg(&started, 1))
++		return -EBUSY;
++
++	pr_info("P63TR_START pi=%d slot_pi=%d cpus=6\n", PI_BACKEND, SLOT_PI);
++	check_distinct();
++	reader_case(&two, 2);
++	reader_case(&overflow, 3);
++	BUG_ON(smp_call_function_single(5, hard_fn, NULL, 1));
++	timer_setup(&raw_timer, soft_fn, 0);
++	mod_timer(&raw_timer, jiffies + 1);
++	wait_done(&soft_done);
++	timer_delete_sync(&raw_timer);
++	BUG_ON(!hard_seen || !irq_off || !hard_held || !hard_irq_held ||
++	       !hard_released || hard_try || !soft_seen ||
++	       raw_hard_value != 67 || raw_soft_value != 68);
++	pr_info("P63TR_RAW hard_kind=raw_spinlock soft_kind=native_rwlock hard=%d irq_off=%d hard_held=%d hard_irq_held=%d hard_try=%d hard_released=%d soft=%d soft_try=%d hard_value=%d soft_value=%d hard_lock=%px soft_lock=%px\n",
++		hard_seen, irq_off, hard_held, hard_irq_held, hard_try, hard_released,
++		soft_seen, soft_try, raw_hard_value, raw_soft_value,
++		&raw_hard_control, &raw_soft_control);
++	pr_info("P63TR_DONE cases=2 raw=1 legacy=1\n");
++	return 0;
++}
++static const struct kernel_param_ops ops = { .set = run };
++module_param_cb(run, &ops, NULL, 0200);
+diff -urN --no-dereference a/kernel/locking/rwbase_rt.c b/kernel/locking/rwbase_rt.c
+--- a/kernel/locking/rwbase_rt.c	2025-12-01 06:42:10.000000000 +0800
++++ b/kernel/locking/rwbase_rt.c	2026-12-11 02:31:34.214934481 +0800
+@@ -148,7 +148,7 @@
+ }
+ 
+ static void __sched __rwbase_read_unlock(struct rwbase_rt *rwb,
+-					 unsigned int state)
++					 unsigned int state, bool private_gate)
+ {
+ 	struct rt_mutex_base *rtm = &rwb->rtmutex;
+ 	struct task_struct *owner;
+@@ -161,6 +161,16 @@
+ 	 * clean up rwb->readers it needs to acquire rtm->wait_lock. The
+ 	 * worst case which can happen is a spurious wakeup.
+ 	 */
++#ifdef rwbase_take_empty
++	/* A delayed last reader can reach this lock after a new empty writer
++	 * acquired and released the gate without wait_lock. Only a writer
++	 * still draining at zero has to hold wait_lock to finish or unwind.
++	 */
++	if (atomic_read(&rwb->readers) != 0) {
++		raw_spin_unlock_irq(&rtm->wait_lock);
++		return;
++	}
++#endif
+ 	owner = rt_mutex_owner(rtm);
+ 	if (owner)
+ 		rt_mutex_wake_q_add_task(&wqh, owner, state);
+@@ -171,8 +181,8 @@
+ 	rt_mutex_wake_up_q(&wqh);
+ }
+ 
+-static __always_inline void rwbase_read_unlock(struct rwbase_rt *rwb,
+-					       unsigned int state)
++static __always_inline void rwbase_read_unlock_mode(struct rwbase_rt *rwb,
++					       unsigned int state, bool private_gate)
+ {
+ 	/*
+ 	 * rwb->readers can only hit 0 when a writer is waiting for the
+@@ -181,7 +191,13 @@
+ 	 * dec_and_test() is fully ordered, provides RELEASE.
+ 	 */
+ 	if (unlikely(atomic_dec_and_test(&rwb->readers)))
+-		__rwbase_read_unlock(rwb, state);
++		__rwbase_read_unlock(rwb, state, private_gate);
++}
++
++static __always_inline void rwbase_read_unlock(struct rwbase_rt *rwb,
++					       unsigned int state)
++{
++	rwbase_read_unlock_mode(rwb, state, false);
+ }
+ 
+ static inline void __rwbase_write_unlock(struct rwbase_rt *rwb, int bias,
+@@ -193,9 +209,17 @@
+ 	 * _release() is needed in case that reader is in fast path, pairing
+ 	 * with atomic_try_cmpxchg_acquire() in rwbase_read_trylock().
+ 	 */
++#ifdef rwbase_grant_readers
++	DEFINE_WAKE_Q(read_wake);
++
++	bias -= rwbase_grant_readers(rwb, &read_wake);
++#endif
+ 	(void)atomic_add_return_release(READER_BIAS - bias, &rwb->readers);
+ 	raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+ 	rwbase_rtmutex_unlock(rtm);
++#ifdef rwbase_grant_readers
++	wake_up_q(&read_wake);
++#endif
+ }
+ 
+ static inline void rwbase_write_unlock(struct rwbase_rt *rwb)
+@@ -234,8 +258,8 @@
+ 	return 0;
+ }
+ 
+-static int __sched rwbase_write_lock(struct rwbase_rt *rwb,
+-				     unsigned int state)
++static __always_inline int rwbase_write_lock_mode(struct rwbase_rt *rwb,
++						   unsigned int state, bool private_fast)
+ {
+ 	struct rt_mutex_base *rtm = &rwb->rtmutex;
+ 	unsigned long flags;
+@@ -244,9 +268,22 @@
+ 	if (rwbase_rtmutex_lock_state(rtm, state))
+ 		return -EINTR;
+ 
++#ifdef rwbase_take_empty
++	/* Acquire pairs with the last reader or the preceding writer. */
++	if (rwbase_take_empty(rwb))
++		return 0;
++#endif
+ 	/* Force readers into slow path */
+ 	atomic_sub(READER_BIAS, &rwb->readers);
+ 
++#ifdef rwbase_drain_reader_owners
++	if (rwbase_drain_reader_owners(rwb, state)) {
++		/* Same bias unwind and PI release as a cancelled reader drain. */
++		raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++		__rwbase_write_unlock(rwb, 0, flags);
++		return -EINTR;
++	}
++#endif
+ 	rwbase_pre_schedule();
+ 
+ 	raw_spin_lock_irqsave(&rtm->wait_lock, flags);
+@@ -256,6 +293,10 @@
+ 	rwbase_set_and_save_current_state(state);
+ 	trace_contention_begin(rwb, LCB_F_RT | LCB_F_WRITE);
+ 	for (;;) {
++#ifdef rwbase_grant_deadline
++		ktime_t deadline;
++		bool timed = rwbase_grant_deadline(rwb, &deadline);
++#endif
+ 		/* Optimized out for rwlocks */
+ 		if (rwbase_signal_pending_state(state, current)) {
+ 			rwbase_restore_current_state();
+@@ -269,7 +310,12 @@
+ 			break;
+ 
+ 		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+-		rwbase_schedule();
++#ifdef rwbase_grant_deadline
++		if (timed)
++			proj63_sleep_until(deadline);
++		else
++#endif
++			rwbase_schedule();
+ 		raw_spin_lock_irqsave(&rtm->wait_lock, flags);
+ 
+ 		set_current_state(state);
+@@ -283,6 +329,11 @@
+ 	return 0;
+ }
+ 
++static int __sched rwbase_write_lock(struct rwbase_rt *rwb, unsigned int state)
++{
++	return rwbase_write_lock_mode(rwb, state, false);
++}
++
+ static inline int rwbase_write_trylock(struct rwbase_rt *rwb)
+ {
+ 	struct rt_mutex_base *rtm = &rwb->rtmutex;
+diff -urN --no-dereference a/kernel/locking/rwbase_rt.c.orig b/kernel/locking/rwbase_rt.c.orig
+--- a/kernel/locking/rwbase_rt.c.orig	1970-01-01 08:00:00.000000000 +0800
++++ b/kernel/locking/rwbase_rt.c.orig	2026-12-11 02:31:29.949441684 +0800
+@@ -0,0 +1,322 @@
++// SPDX-License-Identifier: GPL-2.0-only
++
++/*
++ * RT-specific reader/writer semaphores and reader/writer locks
++ *
++ * down_write/write_lock()
++ *  1) Lock rtmutex
++ *  2) Remove the reader BIAS to force readers into the slow path
++ *  3) Wait until all readers have left the critical section
++ *  4) Mark it write locked
++ *
++ * up_write/write_unlock()
++ *  1) Remove the write locked marker
++ *  2) Set the reader BIAS, so readers can use the fast path again
++ *  3) Unlock rtmutex, to release blocked readers
++ *
++ * down_read/read_lock()
++ *  1) Try fast path acquisition (reader BIAS is set)
++ *  2) Take tmutex::wait_lock, which protects the writelocked flag
++ *  3) If !writelocked, acquire it for read
++ *  4) If writelocked, block on tmutex
++ *  5) unlock rtmutex, goto 1)
++ *
++ * up_read/read_unlock()
++ *  1) Try fast path release (reader count != 1)
++ *  2) Wake the writer waiting in down_write()/write_lock() #3
++ *
++ * down_read/read_lock()#3 has the consequence, that rw semaphores and rw
++ * locks on RT are not writer fair, but writers, which should be avoided in
++ * RT tasks (think mmap_sem), are subject to the rtmutex priority/DL
++ * inheritance mechanism.
++ *
++ * It's possible to make the rw primitives writer fair by keeping a list of
++ * active readers. A blocked writer would force all newly incoming readers
++ * to block on the rtmutex, but the rtmutex would have to be proxy locked
++ * for one reader after the other. We can't use multi-reader inheritance
++ * because there is no way to support that with SCHED_DEADLINE.
++ * Implementing the one by one reader boosting/handover mechanism is a
++ * major surgery for a very dubious value.
++ *
++ * The risk of writer starvation is there, but the pathological use cases
++ * which trigger it are not necessarily the typical RT workloads.
++ *
++ * Fast-path orderings:
++ * The lock/unlock of readers can run in fast paths: lock and unlock are only
++ * atomic ops, and there is no inner lock to provide ACQUIRE and RELEASE
++ * semantics of rwbase_rt. Atomic ops should thus provide _acquire()
++ * and _release() (or stronger).
++ *
++ * Common code shared between RT rw_semaphore and rwlock
++ */
++
++static __always_inline int rwbase_read_trylock(struct rwbase_rt *rwb)
++{
++	int r;
++
++	/*
++	 * Increment reader count, if sem->readers < 0, i.e. READER_BIAS is
++	 * set.
++	 */
++	for (r = atomic_read(&rwb->readers); r < 0;) {
++		if (likely(atomic_try_cmpxchg_acquire(&rwb->readers, &r, r + 1)))
++			return 1;
++	}
++	return 0;
++}
++
++static int __sched __rwbase_read_lock(struct rwbase_rt *rwb,
++				      unsigned int state)
++{
++	struct rt_mutex_base *rtm = &rwb->rtmutex;
++	DEFINE_WAKE_Q(wake_q);
++	int ret;
++
++	rwbase_pre_schedule();
++	raw_spin_lock_irq(&rtm->wait_lock);
++
++	/*
++	 * Call into the slow lock path with the rtmutex->wait_lock
++	 * held, so this can't result in the following race:
++	 *
++	 * Reader1		Reader2		Writer
++	 *			down_read()
++	 *					down_write()
++	 *					rtmutex_lock(m)
++	 *					wait()
++	 * down_read()
++	 * unlock(m->wait_lock)
++	 *			up_read()
++	 *			wake(Writer)
++	 *					lock(m->wait_lock)
++	 *					sem->writelocked=true
++	 *					unlock(m->wait_lock)
++	 *
++	 *					up_write()
++	 *					sem->writelocked=false
++	 *					rtmutex_unlock(m)
++	 *			down_read()
++	 *					down_write()
++	 *					rtmutex_lock(m)
++	 *					wait()
++	 * rtmutex_lock(m)
++	 *
++	 * That would put Reader1 behind the writer waiting on
++	 * Reader2 to call up_read(), which might be unbound.
++	 */
++
++	trace_contention_begin(rwb, LCB_F_RT | LCB_F_READ);
++
++	/*
++	 * For rwlocks this returns 0 unconditionally, so the below
++	 * !ret conditionals are optimized out.
++	 */
++	ret = rwbase_rtmutex_slowlock_locked(rtm, state, &wake_q);
++
++	/*
++	 * On success the rtmutex is held, so there can't be a writer
++	 * active. Increment the reader count and immediately drop the
++	 * rtmutex again.
++	 *
++	 * rtmutex->wait_lock has to be unlocked in any case of course.
++	 */
++	if (!ret)
++		atomic_inc(&rwb->readers);
++
++	preempt_disable();
++	raw_spin_unlock_irq(&rtm->wait_lock);
++	wake_up_q(&wake_q);
++	preempt_enable();
++
++	if (!ret)
++		rwbase_rtmutex_unlock(rtm);
++
++	trace_contention_end(rwb, ret);
++	rwbase_post_schedule();
++	return ret;
++}
++
++static __always_inline int rwbase_read_lock(struct rwbase_rt *rwb,
++					    unsigned int state)
++{
++	lockdep_assert(!current->pi_blocked_on);
++
++	if (rwbase_read_trylock(rwb))
++		return 0;
++
++	return __rwbase_read_lock(rwb, state);
++}
++
++static void __sched __rwbase_read_unlock(struct rwbase_rt *rwb,
++					 unsigned int state, bool private_gate)
++{
++	struct rt_mutex_base *rtm = &rwb->rtmutex;
++	struct task_struct *owner;
++	DEFINE_RT_WAKE_Q(wqh);
++
++	raw_spin_lock_irq(&rtm->wait_lock);
++	/*
++	 * Wake the writer, i.e. the rtmutex owner. It might release the
++	 * rtmutex concurrently in the fast path (due to a signal), but to
++	 * clean up rwb->readers it needs to acquire rtm->wait_lock. The
++	 * worst case which can happen is a spurious wakeup.
++	 */
++	owner = rt_mutex_owner(rtm);
++	if (owner)
++		rt_mutex_wake_q_add_task(&wqh, owner, state);
++
++	/* Pairs with the preempt_enable in rt_mutex_wake_up_q() */
++	preempt_disable();
++	raw_spin_unlock_irq(&rtm->wait_lock);
++	rt_mutex_wake_up_q(&wqh);
++}
++
++static __always_inline void rwbase_read_unlock_mode(struct rwbase_rt *rwb,
++					       unsigned int state, bool private_gate)
++{
++	/*
++	 * rwb->readers can only hit 0 when a writer is waiting for the
++	 * active readers to leave the critical section.
++	 *
++	 * dec_and_test() is fully ordered, provides RELEASE.
++	 */
++	if (unlikely(atomic_dec_and_test(&rwb->readers)))
++		__rwbase_read_unlock(rwb, state, private_gate);
++}
++
++static __always_inline void rwbase_read_unlock(struct rwbase_rt *rwb,
++					       unsigned int state)
++{
++	rwbase_read_unlock_mode(rwb, state, false);
++}
++
++static inline void __rwbase_write_unlock(struct rwbase_rt *rwb, int bias,
++					 unsigned long flags)
++{
++	struct rt_mutex_base *rtm = &rwb->rtmutex;
++
++	/*
++	 * _release() is needed in case that reader is in fast path, pairing
++	 * with atomic_try_cmpxchg_acquire() in rwbase_read_trylock().
++	 */
++	(void)atomic_add_return_release(READER_BIAS - bias, &rwb->readers);
++	raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++	rwbase_rtmutex_unlock(rtm);
++}
++
++static inline void rwbase_write_unlock(struct rwbase_rt *rwb)
++{
++	struct rt_mutex_base *rtm = &rwb->rtmutex;
++	unsigned long flags;
++
++	raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++	__rwbase_write_unlock(rwb, WRITER_BIAS, flags);
++}
++
++static inline void rwbase_write_downgrade(struct rwbase_rt *rwb)
++{
++	struct rt_mutex_base *rtm = &rwb->rtmutex;
++	unsigned long flags;
++
++	raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++	/* Release it and account current as reader */
++	__rwbase_write_unlock(rwb, WRITER_BIAS - 1, flags);
++}
++
++static inline bool __rwbase_write_trylock(struct rwbase_rt *rwb)
++{
++	/* Can do without CAS because we're serialized by wait_lock. */
++	lockdep_assert_held(&rwb->rtmutex.wait_lock);
++
++	/*
++	 * _acquire is needed in case the reader is in the fast path, pairing
++	 * with rwbase_read_unlock(), provides ACQUIRE.
++	 */
++	if (!atomic_read_acquire(&rwb->readers)) {
++		atomic_set(&rwb->readers, WRITER_BIAS);
++		return 1;
++	}
++
++	return 0;
++}
++
++static __always_inline int rwbase_write_lock_mode(struct rwbase_rt *rwb,
++						   unsigned int state, bool private_fast)
++{
++	struct rt_mutex_base *rtm = &rwb->rtmutex;
++	unsigned long flags;
++
++	/* Take the rtmutex as a first step */
++	if (rwbase_rtmutex_lock_state(rtm, state))
++		return -EINTR;
++
++	/* Force readers into slow path */
++	atomic_sub(READER_BIAS, &rwb->readers);
++
++#ifdef rwbase_drain_reader_owners
++	if (rwbase_drain_reader_owners(rwb, state)) {
++		/* Same bias unwind and PI release as a cancelled reader drain. */
++		raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++		__rwbase_write_unlock(rwb, 0, flags);
++		return -EINTR;
++	}
++#endif
++	rwbase_pre_schedule();
++
++	raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++	if (__rwbase_write_trylock(rwb))
++		goto out_unlock;
++
++	rwbase_set_and_save_current_state(state);
++	trace_contention_begin(rwb, LCB_F_RT | LCB_F_WRITE);
++	for (;;) {
++		/* Optimized out for rwlocks */
++		if (rwbase_signal_pending_state(state, current)) {
++			rwbase_restore_current_state();
++			__rwbase_write_unlock(rwb, 0, flags);
++			rwbase_post_schedule();
++			trace_contention_end(rwb, -EINTR);
++			return -EINTR;
++		}
++
++		if (__rwbase_write_trylock(rwb))
++			break;
++
++		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++		rwbase_schedule();
++		raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++
++		set_current_state(state);
++	}
++	rwbase_restore_current_state();
++	trace_contention_end(rwb, 0);
++
++out_unlock:
++	raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++	rwbase_post_schedule();
++	return 0;
++}
++
++static int __sched rwbase_write_lock(struct rwbase_rt *rwb, unsigned int state)
++{
++	return rwbase_write_lock_mode(rwb, state, false);
++}
++
++static inline int rwbase_write_trylock(struct rwbase_rt *rwb)
++{
++	struct rt_mutex_base *rtm = &rwb->rtmutex;
++	unsigned long flags;
++
++	if (!rwbase_rtmutex_trylock(rtm))
++		return 0;
++
++	atomic_sub(READER_BIAS, &rwb->readers);
++
++	raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++	if (__rwbase_write_trylock(rwb)) {
++		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++		return 1;
++	}
++	__rwbase_write_unlock(rwb, 0, flags);
++	return 0;
++}
+diff -urN --no-dereference a/kernel/locking/rwsem.c b/kernel/locking/rwsem.c
+--- a/kernel/locking/rwsem.c	2025-12-01 06:42:10.000000000 +0800
++++ b/kernel/locking/rwsem.c	2026-12-11 02:31:34.215253782 +0800
+@@ -30,7 +30,7 @@
+ #include <linux/hung_task.h>
+ #include <trace/events/lock.h>
+ 
+-#ifndef CONFIG_PREEMPT_RT
++#if !defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_PROJ63_RWSEM_PI)
+ #include "lock_events.h"
+ 
+ /*
+@@ -1412,11 +1412,124 @@
+ 	preempt_enable();
+ }
+ 
+-#else /* !CONFIG_PREEMPT_RT */
++#else /* rtmutex-backed rwsem */
+ 
+ #define RT_MUTEX_BUILD_MUTEX
+ #include "rtmutex.c"
+ 
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++/*
++ * A slot is internal to exactly one semaphore. Its guard protects slot
++ * reuse. Only its current reader touches depth. Never dereference task:
++ * real rtmutex ownership carries the PI lifetime and scheduler semantics.
++ */
++void __proj63_init_rwsem_reader_bank(struct rw_semaphore *sem,
++				     struct proj63_rwsem_reader_bank *bank)
++{
++	int i;
++
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		rt_mutex_base_init(&bank->slots[i].guard);
++		bank->slots[i].task = NULL;
++		bank->slots[i].depth = 0;
++	}
++	sem->reader_pi = bank->slots;
++}
++EXPORT_SYMBOL(__proj63_init_rwsem_reader_bank);
++
++static void proj63_reader_acquired(struct rw_semaphore *sem)
++{
++	int i;
++
++	if (!sem->reader_pi || !in_task())
++		return;
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct proj63_rwsem_reader *s = &sem->reader_pi[i];
++
++		if (READ_ONCE(s->task) == current) {
++			s->depth++;
++			return;
++		}
++	}
++	/* Already counted under rwbase. A caller that reaches this point
++	 * after admission closes may remain anonymous. The guard lock itself
++	 * serializes a successful claim against the writer's per-slot visit.
++	 */
++	if (unlikely(atomic_read(&sem->rwbase.readers) >= 0))
++		return;
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct proj63_rwsem_reader *s = &sem->reader_pi[i];
++
++		if (READ_ONCE(s->task) || !__rt_mutex_trylock(&s->guard))
++			continue;
++		s->depth = 1;
++		WRITE_ONCE(s->task, current);
++		return;
++	}
++}
++
++/* True means the caller must publish the physical read release before
++ * reenabling preemption. A waiter can deboost its reader in slowunlock
++ * before rwbase has observed the underlying read reference disappear.
++ */
++static bool proj63_reader_releasing(struct rw_semaphore *sem)
++{
++	int i;
++
++	if (!sem->reader_pi || !in_task())
++		return false;
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct proj63_rwsem_reader *s = &sem->reader_pi[i];
++
++		if (READ_ONCE(s->task) != current)
++			continue;
++		if (--s->depth)
++			return false;
++		WRITE_ONCE(s->task, NULL);
++		/* The same cmpxchg and slow unlock as __rt_mutex_unlock().
++		 * Only the slow path can remove an actual PI waiter. It takes
++		 * raw locks but does not sleep. Debug rtmutex always takes it.
++		 */
++		if (likely(rt_mutex_cmpxchg_release(&s->guard, current, NULL)))
++			return false;
++		preempt_disable();
++		rt_mutex_slowunlock(&s->guard);
++		return true;
++	}
++	return false;
++}
++
++static int proj63_drain_readers(struct rwbase_rt *rwb, unsigned int state)
++{
++	struct rw_semaphore *sem = container_of(rwb, struct rw_semaphore, rwbase);
++	int i;
++
++	if (!sem->reader_pi)
++		return 0;
++	/* Admission is closed and the caller owns the gate. Each actual
++	 * guard acquisition orders against a reader claim; no mask or
++	 * remote task reference is needed. A reader already counted but
++	 * still registering can arrive after this writer's slot visit.
++	 * Such a reader is covered by the final rwbase count drain.
++	 */
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct rt_mutex_base *g = &sem->reader_pi[i].guard;
++
++		if (!atomic_read(&rwb->readers))
++			break;
++		if (__rt_mutex_lock(g, state))
++			return -EINTR;
++		__rt_mutex_unlock(g);
++	}
++	return 0;
++}
++#define rwbase_drain_reader_owners(rwb, state) proj63_drain_readers(rwb, state)
++#endif
++
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++#include <linux/proj63_thread_rwlock.h>
++#endif
++
+ #define rwbase_set_and_save_current_state(state)	\
+ 	set_current_state(state)
+ 
+@@ -1447,12 +1560,241 @@
+ #define rwbase_post_schedule()				\
+ 	rt_mutex_post_schedule()
+ 
++#ifdef CONFIG_PROJ63_RWSEM_PI
++static struct proj63_rwsem_progress *proj63_progress(struct rwbase_rt *rwb)
++{
++	return container_of(rwb, struct rw_semaphore, rwbase)->read_progress;
++}
++
++static int proj63_grant_readers(struct rwbase_rt *rwb, struct wake_q_head *wake_q)
++{
++	struct proj63_rwsem_progress *p = proj63_progress(rwb);
++	struct proj63_queued_reader *r;
++	ktime_t expiry;
++	int n = 0, outstanding = 0;
++
++	lockdep_assert_held(&rwb->rtmutex.wait_lock);
++	if (!p || !p->reader_waiters.next || list_empty(&p->reader_waiters))
++		return 0;
++	list_for_each_entry(r, &p->reader_grants, entry)
++		outstanding++;
++	expiry = ktime_add_ns(ktime_get(), PROJ63_RWSEM_GRANT_NS);
++	while (n + outstanding < PROJ63_RWSEM_GRANT_BATCH && !list_empty(&p->reader_waiters)) {
++		r = list_first_entry(&p->reader_waiters, struct proj63_queued_reader, entry);
++		list_move_tail(&r->entry, &p->reader_grants);
++		r->granted = true;
++		r->expires = expiry;
++		wake_q_add(wake_q, r->task);
++		n++;
++	}
++	return n;
++}
++
++/* A grantee that has not run must not indefinitely block a writer on its
++ * CPU. Withdraw only unconsumed credits under the same lock used by readers
++ * to claim them. The underlying PI waiter and FIFO eligibility survive.
++ */
++static bool proj63_grant_deadline(struct rwbase_rt *rwb, ktime_t *deadline)
++{
++	struct proj63_rwsem_progress *p = proj63_progress(rwb);
++	struct proj63_queued_reader *r, *next;
++	LIST_HEAD(retry);
++	int expired = 0;
++	ktime_t now;
++
++	lockdep_assert_held(&rwb->rtmutex.wait_lock);
++	if (!p || !p->reader_grants.next || list_empty(&p->reader_grants))
++		return false;
++	now = ktime_get();
++	list_for_each_entry_safe(r, next, &p->reader_grants, entry) {
++		if (ktime_before(now, r->expires))
++			break;
++		r->granted = false;
++		list_move_tail(&r->entry, &retry);
++		expired++;
++	}
++	if (expired) {
++		/* Give other queued readers the next opportunity. */
++		list_splice_tail_init(&retry, &p->reader_waiters);
++		atomic_sub(expired, &rwb->readers);
++	}
++	if (list_empty(&p->reader_grants))
++		return false;
++	r = list_first_entry(&p->reader_grants, struct proj63_queued_reader, entry);
++	*deadline = r->expires;
++	return true;
++}
++
++static void proj63_sleep_until(ktime_t deadline)
++{
++	struct hrtimer_sleeper timer;
++
++	hrtimer_setup_sleeper_on_stack(&timer, CLOCK_MONOTONIC, HRTIMER_MODE_ABS);
++	hrtimer_set_expires(&timer.timer, deadline);
++	hrtimer_sleeper_start_expires(&timer, HRTIMER_MODE_ABS);
++	if (READ_ONCE(timer.task))
++		rt_mutex_schedule();
++	hrtimer_cancel(&timer.timer);
++	destroy_hrtimer_on_stack(&timer.timer);
++}
++#define rwbase_grant_deadline(rwb, deadline) proj63_grant_deadline(rwb, deadline)
++#define rwbase_grant_readers(rwb, wq) proj63_grant_readers(rwb, wq)
++#define rwbase_take_empty(rwb) \
++	(atomic_cmpxchg_acquire(&(rwb)->readers, READER_BIAS, WRITER_BIAS) == READER_BIAS)
++#endif
++
+ #include "rwbase_rt.c"
+ 
++#ifdef CONFIG_PROJ63_RWSEM_PI
++/* The rtmutex wait tree carries priority inheritance. The FIFO below selects
++ * a bounded group of readers at a writer release independently of priority.
++ * A named reader owns its counted read reference before the next writer can
++ * close admission. It can leave the PI tree without acquiring the rtmutex.
++ */
++static int __sched proj63_read_slow(struct rw_semaphore *sem, unsigned int state)
++{
++	struct rt_mutex_base *rtm = &sem->rwbase.rtmutex;
++	struct proj63_queued_reader reader = { .task = current };
++	struct rt_mutex_waiter waiter;
++	DEFINE_WAKE_Q(wake_q);
++	bool owns_gate = false;
++	int ret = 0;
++
++	rt_mutex_pre_schedule();
++	rt_mutex_init_waiter(&waiter);
++	waiter.ww_ctx = NULL;
++	raw_spin_lock_irq(&rtm->wait_lock);
++	/* A departing writer may have reopened admission before we got here. */
++	if (rwbase_read_trylock(&sem->rwbase))
++		goto out;
++	if (try_to_take_rt_mutex(rtm, current, NULL)) {
++		owns_gate = true;
++		atomic_inc(&sem->rwbase.readers);
++		goto fixup;
++	}
++
++	/* A static sidecar starts zeroed. All list access is under wait_lock. */
++	if (!sem->read_progress->reader_waiters.next) {
++		INIT_LIST_HEAD(&sem->read_progress->reader_waiters);
++		INIT_LIST_HEAD(&sem->read_progress->reader_grants);
++	}
++	list_add_tail(&reader.entry, &sem->read_progress->reader_waiters);
++	set_current_state(state);
++	trace_contention_begin(sem, LCB_F_RT | LCB_F_READ);
++	ret = task_blocks_on_rt_mutex(rtm, &waiter, current, NULL,
++				      RT_MUTEX_MIN_CHAINWALK, &wake_q);
++	while (!ret) {
++		/* If the gate is free and we are top, take it normally. This also
++		 * preserves the wakeup of the next PI waiter on gate release.
++		 */
++		if (try_to_take_rt_mutex(rtm, current, &waiter)) {
++			owns_gate = true;
++			break;
++		}
++		if (reader.granted)
++			break;
++		if (signal_pending_state(state, current)) {
++			ret = -EINTR;
++			break;
++		}
++		raw_spin_unlock_irq_wake(&rtm->wait_lock, &wake_q);
++		rt_mutex_schedule();
++		raw_spin_lock_irq(&rtm->wait_lock);
++		set_current_state(state);
++	}
++	__set_current_state(TASK_RUNNING);
++	/* Removing a credit from reader_grants commits it to this task. */
++	list_del_init(&reader.entry);
++	if (!owns_gate) {
++		/* No longer eligible for a new grant before PI cleanup drops
++		 * wait_lock for a chain walk. A published grant wins a signal.
++		 */
++		remove_waiter(rtm, &waiter);
++		if (reader.granted)
++			ret = 0;
++		rt_mutex_handle_deadlock(ret, RT_MUTEX_MIN_CHAINWALK, rtm, &waiter);
++	}
++	if (!ret && !reader.granted)
++		atomic_inc(&sem->rwbase.readers);
++	trace_contention_end(sem, ret);
++fixup:
++	fixup_rt_mutex_waiters(rtm, true);
++out:
++	raw_spin_unlock_irq_wake(&rtm->wait_lock, &wake_q);
++	if (owns_gate)
++		__rt_mutex_unlock(rtm);
++	debug_rt_mutex_free_waiter(&waiter);
++	rt_mutex_post_schedule();
++	return ret;
++}
++
++static inline void proj63_end_write(struct rw_semaphore *sem, int downgrade)
++{
++	struct rwbase_rt *rwb = &sem->rwbase;
++	unsigned long flags;
++
++	/* The failed rtmutex take marks HAS_WAITERS before the reader can
++	 * publish a FIFO node under wait_lock. A concurrent new arrival that
++	 * missed this release either takes the gate or joins a later batch.
++	 * Only the exclusive writer can change readers from WRITER_BIAS.
++	 */
++	if (likely(READ_ONCE(rwb->rtmutex.owner) == current)) {
++		atomic_set_release(&rwb->readers, READER_BIAS + downgrade);
++		__rt_mutex_unlock(&rwb->rtmutex);
++		return;
++	}
++	raw_spin_lock_irqsave(&rwb->rtmutex.wait_lock, flags);
++	__rwbase_write_unlock(rwb, WRITER_BIAS - downgrade, flags);
++}
++#endif
++
++#if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
++static inline void rwsem_note_writer(struct rw_semaphore *sem, struct task_struct *task)
++{
++	WRITE_ONCE(sem->write_owner, task);
++}
++#else
++static inline void rwsem_note_writer(struct rw_semaphore *sem, struct task_struct *task) { }
++#endif
++
++#if defined(CONFIG_PROJ63_RWSEM_PI) && defined(CONFIG_DEBUG_RWSEMS)
++#define DEBUG_RWSEMS_WARN_ON(c, sem) WARN_ON_ONCE(c)
++#else
++#define DEBUG_RWSEMS_WARN_ON(c, sem) do { } while (0)
++#endif
++
++#if defined(CONFIG_PROJ63_RWSEM_PI) && defined(CONFIG_DETECT_HUNG_TASK_BLOCKER)
++/* The rtmutex owner can be waiting for readers, without holding a write lock. */
++struct task_struct *rwsem_owner(struct rw_semaphore *sem)
++{
++	return READ_ONCE(sem->write_owner);
++}
++#endif
++
++#if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
++#ifndef CONFIG_DETECT_HUNG_TASK_BLOCKER
++static
++#endif
++bool is_rwsem_reader_owned(struct rw_semaphore *sem)
++{
++	unsigned int readers = atomic_read(&sem->rwbase.readers);
++
++	/* Either reader admission is open, or a pending writer removed its bias. */
++	return readers && readers != READER_BIAS && readers != WRITER_BIAS;
++}
++#endif
++
+ void __init_rwsem(struct rw_semaphore *sem, const char *name,
+ 		  struct lock_class_key *key)
+ {
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++	sem->reader_pi = NULL;
++#endif
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	sem->read_progress = NULL;
++#endif
+ 	init_rwbase_rt(&(sem)->rwbase);
++	rwsem_note_writer(sem, NULL);
+ 
+ #ifdef CONFIG_DEBUG_LOCK_ALLOC
+ 	debug_check_no_locks_freed((void *)sem, sizeof(*sem));
+@@ -1461,19 +1803,41 @@
+ }
+ EXPORT_SYMBOL(__init_rwsem);
+ 
++static inline int rwsem_pi_read_lock(struct rw_semaphore *sem, unsigned int state)
++{
++	int ret;
++
++	if (IS_ENABLED(CONFIG_DETECT_HUNG_TASK_BLOCKER) && state == TASK_UNINTERRUPTIBLE) {
++		if (rwbase_read_trylock(&sem->rwbase))
++			return 0;
++		hung_task_set_blocker(sem, BLOCKER_TYPE_RWSEM_READER);
++	}
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	if (sem->read_progress)
++		ret = rwbase_read_trylock(&sem->rwbase) ? 0 : proj63_read_slow(sem, state);
++	else
++		ret = rwbase_read_lock(&sem->rwbase, state);
++#else
++	ret = rwbase_read_lock(&sem->rwbase, state);
++#endif
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_clear_blocker();
++	return ret;
++}
++
+ static inline void __down_read(struct rw_semaphore *sem)
+ {
+-	rwbase_read_lock(&sem->rwbase, TASK_UNINTERRUPTIBLE);
++	rwsem_pi_read_lock(sem, TASK_UNINTERRUPTIBLE);
+ }
+ 
+ static inline int __down_read_interruptible(struct rw_semaphore *sem)
+ {
+-	return rwbase_read_lock(&sem->rwbase, TASK_INTERRUPTIBLE);
++	return rwsem_pi_read_lock(sem, TASK_INTERRUPTIBLE);
+ }
+ 
+ static inline int __down_read_killable(struct rw_semaphore *sem)
+ {
+-	return rwbase_read_lock(&sem->rwbase, TASK_KILLABLE);
++	return rwsem_pi_read_lock(sem, TASK_KILLABLE);
+ }
+ 
+ static inline int __down_read_trylock(struct rw_semaphore *sem)
+@@ -1483,50 +1847,135 @@
+ 
+ static inline void __up_read(struct rw_semaphore *sem)
+ {
++	DEBUG_RWSEMS_WARN_ON(!is_rwsem_reader_owned(sem), sem);
+ 	rwbase_read_unlock(&sem->rwbase, TASK_NORMAL);
+ }
+ 
++static inline int rwsem_pi_write_lock(struct rw_semaphore *sem, unsigned int state,
++				      bool private_fast)
++{
++	int ret;
++
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_set_blocker(sem, BLOCKER_TYPE_RWSEM_WRITER);
++	if (private_fast)
++		ret = rwbase_write_lock_mode(&sem->rwbase, state, true);
++	else
++		ret = rwbase_write_lock(&sem->rwbase, state);
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_clear_blocker();
++	if (!ret)
++		rwsem_note_writer(sem, current);
++	return ret;
++}
++
+ static inline void __sched __down_write(struct rw_semaphore *sem)
+ {
+-	rwbase_write_lock(&sem->rwbase, TASK_UNINTERRUPTIBLE);
++	rwsem_pi_write_lock(sem, TASK_UNINTERRUPTIBLE, false);
+ }
+ 
+ static inline int __sched __down_write_killable(struct rw_semaphore *sem)
+ {
+-	return rwbase_write_lock(&sem->rwbase, TASK_KILLABLE);
++	return rwsem_pi_write_lock(sem, TASK_KILLABLE, false);
+ }
+ 
+ static inline int __down_write_trylock(struct rw_semaphore *sem)
+ {
+-	return rwbase_write_trylock(&sem->rwbase);
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	if (!__rt_mutex_trylock(&sem->rwbase.rtmutex))
++		return 0;
++	if (!rwbase_take_empty(&sem->rwbase)) {
++		__rt_mutex_unlock(&sem->rwbase.rtmutex);
++		return 0;
++	}
++#else
++	if (!rwbase_write_trylock(&sem->rwbase))
++		return 0;
++#endif
++	rwsem_note_writer(sem, current);
++	return 1;
++}
++
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++static void __sched proj63_down_write_slow(struct rw_semaphore *sem)
++{
++	rwsem_pi_write_lock(sem, TASK_UNINTERRUPTIBLE, true);
++}
++
++void __sched proj63_thread_down_write(struct proj63_thread_rwlock *lock)
++{
++	struct rw_semaphore *sem = &lock->backend;
++
++	might_sleep();
++	rwsem_acquire(&sem->dep_map, 0, 0, _RET_IP_);
++	LOCK_CONTENDED(sem, __down_write_trylock, proj63_down_write_slow);
++}
++EXPORT_SYMBOL(proj63_thread_down_write);
++
++void proj63_thread_up_read(struct proj63_thread_rwlock *lock)
++{
++	struct rw_semaphore *sem = &lock->backend;
++
++	rwsem_release(&sem->dep_map, _RET_IP_);
++	DEBUG_RWSEMS_WARN_ON(!is_rwsem_reader_owned(sem), sem);
++	rwbase_read_unlock_mode(&sem->rwbase, TASK_NORMAL, true);
++}
++EXPORT_SYMBOL(proj63_thread_up_read);
++
++void proj63_thread_up_write(struct proj63_thread_rwlock *lock)
++{
++	struct rw_semaphore *sem = &lock->backend;
++
++	rwsem_release(&sem->dep_map, _RET_IP_);
++	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
++	rwsem_note_writer(sem, NULL);
++	/*
++	 * Until this release store no reader can hold this writer's lock.
++	 * Slow readers must first own its rtmutex. A fast reader acquires
++	 * this store by incrementing the reopened gate. A delayed last
++	 * reader rechecks the zero count under wait_lock before taking owner.
++	 * Keep the original PI unlock and waiter handoff.
++	 */
++	atomic_set_release(&sem->rwbase.readers, READER_BIAS);
++	rwbase_rtmutex_unlock(&sem->rwbase.rtmutex);
+ }
++EXPORT_SYMBOL(proj63_thread_up_write);
++#endif
+ 
+ static inline void __up_write(struct rw_semaphore *sem)
+ {
++	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
++	rwsem_note_writer(sem, NULL);
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	proj63_end_write(sem, 0);
++#else
+ 	rwbase_write_unlock(&sem->rwbase);
++#endif
+ }
+ 
+ static inline void __downgrade_write(struct rw_semaphore *sem)
+ {
++	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
++	rwsem_note_writer(sem, NULL);
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	proj63_end_write(sem, 1);
++#else
+ 	rwbase_write_downgrade(&sem->rwbase);
++#endif
+ }
+ 
+-/* Debug stubs for the common API */
+-#define DEBUG_RWSEMS_WARN_ON(c, sem)
+-
++/* No individual reader task is recorded by rwbase. */
+ static inline void __rwsem_set_reader_owned(struct rw_semaphore *sem,
+ 					    struct task_struct *owner)
+ {
+ }
+ 
+-static inline bool is_rwsem_reader_owned(struct rw_semaphore *sem)
+-{
+-	int count = atomic_read(&sem->rwbase.readers);
++#endif /* rwsem backend */
+ 
+-	return count < 0 && count != READER_BIAS;
+-}
+-
+-#endif /* CONFIG_PREEMPT_RT */
++#ifndef CONFIG_PROJ63_RWSEM_READER_PI
++static inline void proj63_reader_acquired(struct rw_semaphore *sem) { }
++static inline bool proj63_reader_releasing(struct rw_semaphore *sem) { return false; }
++#endif
+ 
+ /*
+  * lock for reading
+@@ -1537,6 +1986,7 @@
+ 	rwsem_acquire_read(&sem->dep_map, 0, 0, _RET_IP_);
+ 
+ 	LOCK_CONTENDED(sem, __down_read_trylock, __down_read);
++	proj63_reader_acquired(sem);
+ }
+ EXPORT_SYMBOL(down_read);
+ 
+@@ -1550,6 +2000,7 @@
+ 		return -EINTR;
+ 	}
+ 
++	proj63_reader_acquired(sem);
+ 	return 0;
+ }
+ EXPORT_SYMBOL(down_read_interruptible);
+@@ -1564,6 +2015,7 @@
+ 		return -EINTR;
+ 	}
+ 
++	proj63_reader_acquired(sem);
+ 	return 0;
+ }
+ EXPORT_SYMBOL(down_read_killable);
+@@ -1629,8 +2081,13 @@
+  */
+ void up_read(struct rw_semaphore *sem)
+ {
++	bool restore_preemption;
++
+ 	rwsem_release(&sem->dep_map, _RET_IP_);
++	restore_preemption = proj63_reader_releasing(sem);
+ 	__up_read(sem);
++	if (restore_preemption)
++		preempt_enable();
+ }
+ EXPORT_SYMBOL(up_read);
+ 
+@@ -1651,6 +2108,7 @@
+ {
+ 	lock_downgrade(&sem->dep_map, _RET_IP_);
+ 	__downgrade_write(sem);
++	proj63_reader_acquired(sem);
+ }
+ EXPORT_SYMBOL(downgrade_write);
+ 
+@@ -1661,6 +2119,7 @@
+ 	might_sleep();
+ 	rwsem_acquire_read(&sem->dep_map, subclass, 0, _RET_IP_);
+ 	LOCK_CONTENDED(sem, __down_read_trylock, __down_read);
++	proj63_reader_acquired(sem);
+ }
+ EXPORT_SYMBOL(down_read_nested);
+ 
+@@ -1674,6 +2133,7 @@
+ 		return -EINTR;
+ 	}
+ 
++	proj63_reader_acquired(sem);
+ 	return 0;
+ }
+ EXPORT_SYMBOL(down_read_killable_nested);
+@@ -1686,19 +2146,6 @@
+ }
+ EXPORT_SYMBOL(_down_write_nest_lock);
+ 
+-void down_read_non_owner(struct rw_semaphore *sem)
+-{
+-	might_sleep();
+-	__down_read(sem);
+-	/*
+-	 * The owner value for a reader-owned lock is mostly for debugging
+-	 * purpose only and is not critical to the correct functioning of
+-	 * rwsem. So it is perfectly fine to set it in a preempt-enabled
+-	 * context here.
+-	 */
+-	__rwsem_set_reader_owned(sem, NULL);
+-}
+-EXPORT_SYMBOL(down_read_non_owner);
+ 
+ void down_write_nested(struct rw_semaphore *sem, int subclass)
+ {
+@@ -1723,11 +2170,28 @@
+ }
+ EXPORT_SYMBOL(down_write_killable_nested);
+ 
++
++#endif
++
++#if defined(CONFIG_DEBUG_LOCK_ALLOC) || defined(CONFIG_PROJ63_RWSEM_READER_PI)
++void down_read_non_owner(struct rw_semaphore *sem)
++{
++	might_sleep();
++	__down_read(sem);
++	/*
++	 * The owner value for a reader-owned lock is mostly for debugging
++	 * purpose only and is not critical to the correct functioning of
++	 * rwsem. So it is perfectly fine to set it in a preempt-enabled
++	 * context here.
++	 */
++	__rwsem_set_reader_owned(sem, NULL);
++}
++EXPORT_SYMBOL(down_read_non_owner);
++
+ void up_read_non_owner(struct rw_semaphore *sem)
+ {
+ 	DEBUG_RWSEMS_WARN_ON(!is_rwsem_reader_owned(sem), sem);
+ 	__up_read(sem);
+ }
+ EXPORT_SYMBOL(up_read_non_owner);
+-
+ #endif
+diff -urN --no-dereference a/kernel/locking/rwsem.c.orig b/kernel/locking/rwsem.c.orig
+--- a/kernel/locking/rwsem.c.orig	1970-01-01 08:00:00.000000000 +0800
++++ b/kernel/locking/rwsem.c.orig	2026-12-11 02:31:29.949724545 +0800
+@@ -0,0 +1,1984 @@
++// SPDX-License-Identifier: GPL-2.0
++/* kernel/rwsem.c: R/W semaphores, public implementation
++ *
++ * Written by David Howells (dhowells@redhat.com).
++ * Derived from asm-i386/semaphore.h
++ *
++ * Writer lock-stealing by Alex Shi <alex.shi@intel.com>
++ * and Michel Lespinasse <walken@google.com>
++ *
++ * Optimistic spinning by Tim Chen <tim.c.chen@intel.com>
++ * and Davidlohr Bueso <davidlohr@hp.com>. Based on mutexes.
++ *
++ * Rwsem count bit fields re-definition and rwsem rearchitecture by
++ * Waiman Long <longman@redhat.com> and
++ * Peter Zijlstra <peterz@infradead.org>.
++ */
++
++#include <linux/types.h>
++#include <linux/kernel.h>
++#include <linux/sched.h>
++#include <linux/sched/rt.h>
++#include <linux/sched/task.h>
++#include <linux/sched/debug.h>
++#include <linux/sched/wake_q.h>
++#include <linux/sched/signal.h>
++#include <linux/sched/clock.h>
++#include <linux/export.h>
++#include <linux/rwsem.h>
++#include <linux/atomic.h>
++#include <linux/hung_task.h>
++#include <trace/events/lock.h>
++
++#if !defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_PROJ63_RWSEM_PI)
++#include "lock_events.h"
++
++/*
++ * The least significant 2 bits of the owner value has the following
++ * meanings when set.
++ *  - Bit 0: RWSEM_READER_OWNED - rwsem may be owned by readers (just a hint)
++ *  - Bit 1: RWSEM_NONSPINNABLE - Cannot spin on a reader-owned lock
++ *
++ * When the rwsem is reader-owned and a spinning writer has timed out,
++ * the nonspinnable bit will be set to disable optimistic spinning.
++
++ * When a writer acquires a rwsem, it puts its task_struct pointer
++ * into the owner field. It is cleared after an unlock.
++ *
++ * When a reader acquires a rwsem, it will also puts its task_struct
++ * pointer into the owner field with the RWSEM_READER_OWNED bit set.
++ * On unlock, the owner field will largely be left untouched. So
++ * for a free or reader-owned rwsem, the owner value may contain
++ * information about the last reader that acquires the rwsem.
++ *
++ * That information may be helpful in debugging cases where the system
++ * seems to hang on a reader owned rwsem especially if only one reader
++ * is involved. Ideally we would like to track all the readers that own
++ * a rwsem, but the overhead is simply too big.
++ *
++ * A fast path reader optimistic lock stealing is supported when the rwsem
++ * is previously owned by a writer and the following conditions are met:
++ *  - rwsem is not currently writer owned
++ *  - the handoff isn't set.
++ */
++#define RWSEM_READER_OWNED	(1UL << 0)
++#define RWSEM_NONSPINNABLE	(1UL << 1)
++#define RWSEM_OWNER_FLAGS_MASK	(RWSEM_READER_OWNED | RWSEM_NONSPINNABLE)
++
++#ifdef CONFIG_DEBUG_RWSEMS
++# define DEBUG_RWSEMS_WARN_ON(c, sem)	do {			\
++	if (!debug_locks_silent &&				\
++	    WARN_ONCE(c, "DEBUG_RWSEMS_WARN_ON(%s): count = 0x%lx, magic = 0x%lx, owner = 0x%lx, curr 0x%lx, list %sempty\n",\
++		#c, atomic_long_read(&(sem)->count),		\
++		(unsigned long) sem->magic,			\
++		atomic_long_read(&(sem)->owner), (long)current,	\
++		list_empty(&(sem)->wait_list) ? "" : "not "))	\
++			debug_locks_off();			\
++	} while (0)
++#else
++# define DEBUG_RWSEMS_WARN_ON(c, sem)
++#endif
++
++/*
++ * On 64-bit architectures, the bit definitions of the count are:
++ *
++ * Bit  0    - writer locked bit
++ * Bit  1    - waiters present bit
++ * Bit  2    - lock handoff bit
++ * Bits 3-7  - reserved
++ * Bits 8-62 - 55-bit reader count
++ * Bit  63   - read fail bit
++ *
++ * On 32-bit architectures, the bit definitions of the count are:
++ *
++ * Bit  0    - writer locked bit
++ * Bit  1    - waiters present bit
++ * Bit  2    - lock handoff bit
++ * Bits 3-7  - reserved
++ * Bits 8-30 - 23-bit reader count
++ * Bit  31   - read fail bit
++ *
++ * It is not likely that the most significant bit (read fail bit) will ever
++ * be set. This guard bit is still checked anyway in the down_read() fastpath
++ * just in case we need to use up more of the reader bits for other purpose
++ * in the future.
++ *
++ * atomic_long_fetch_add() is used to obtain reader lock, whereas
++ * atomic_long_cmpxchg() will be used to obtain writer lock.
++ *
++ * There are three places where the lock handoff bit may be set or cleared.
++ * 1) rwsem_mark_wake() for readers		-- set, clear
++ * 2) rwsem_try_write_lock() for writers	-- set, clear
++ * 3) rwsem_del_waiter()			-- clear
++ *
++ * For all the above cases, wait_lock will be held. A writer must also
++ * be the first one in the wait_list to be eligible for setting the handoff
++ * bit. So concurrent setting/clearing of handoff bit is not possible.
++ */
++#define RWSEM_WRITER_LOCKED	(1UL << 0)
++#define RWSEM_FLAG_WAITERS	(1UL << 1)
++#define RWSEM_FLAG_HANDOFF	(1UL << 2)
++#define RWSEM_FLAG_READFAIL	(1UL << (BITS_PER_LONG - 1))
++
++#define RWSEM_READER_SHIFT	8
++#define RWSEM_READER_BIAS	(1UL << RWSEM_READER_SHIFT)
++#define RWSEM_READER_MASK	(~(RWSEM_READER_BIAS - 1))
++#define RWSEM_WRITER_MASK	RWSEM_WRITER_LOCKED
++#define RWSEM_LOCK_MASK		(RWSEM_WRITER_MASK|RWSEM_READER_MASK)
++#define RWSEM_READ_FAILED_MASK	(RWSEM_WRITER_MASK|RWSEM_FLAG_WAITERS|\
++				 RWSEM_FLAG_HANDOFF|RWSEM_FLAG_READFAIL)
++
++/*
++ * All writes to owner are protected by WRITE_ONCE() to make sure that
++ * store tearing can't happen as optimistic spinners may read and use
++ * the owner value concurrently without lock. Read from owner, however,
++ * may not need READ_ONCE() as long as the pointer value is only used
++ * for comparison and isn't being dereferenced.
++ *
++ * Both rwsem_{set,clear}_owner() functions should be in the same
++ * preempt disable section as the atomic op that changes sem->count.
++ */
++static inline void rwsem_set_owner(struct rw_semaphore *sem)
++{
++	lockdep_assert_preemption_disabled();
++	atomic_long_set(&sem->owner, (long)current);
++}
++
++static inline void rwsem_clear_owner(struct rw_semaphore *sem)
++{
++	lockdep_assert_preemption_disabled();
++	atomic_long_set(&sem->owner, 0);
++}
++
++/*
++ * Test the flags in the owner field.
++ */
++static inline bool rwsem_test_oflags(struct rw_semaphore *sem, long flags)
++{
++	return atomic_long_read(&sem->owner) & flags;
++}
++
++/*
++ * The task_struct pointer of the last owning reader will be left in
++ * the owner field.
++ *
++ * Note that the owner value just indicates the task has owned the rwsem
++ * previously, it may not be the real owner or one of the real owners
++ * anymore when that field is examined, so take it with a grain of salt.
++ *
++ * The reader non-spinnable bit is preserved.
++ */
++static inline void __rwsem_set_reader_owned(struct rw_semaphore *sem,
++					    struct task_struct *owner)
++{
++	unsigned long val = (unsigned long)owner | RWSEM_READER_OWNED |
++		(atomic_long_read(&sem->owner) & RWSEM_NONSPINNABLE);
++
++	atomic_long_set(&sem->owner, val);
++}
++
++static inline void rwsem_set_reader_owned(struct rw_semaphore *sem)
++{
++	__rwsem_set_reader_owned(sem, current);
++}
++
++#if defined(CONFIG_DEBUG_RWSEMS) || defined(CONFIG_DETECT_HUNG_TASK_BLOCKER)
++/*
++ * Return just the real task structure pointer of the owner
++ */
++struct task_struct *rwsem_owner(struct rw_semaphore *sem)
++{
++	return (struct task_struct *)
++		(atomic_long_read(&sem->owner) & ~RWSEM_OWNER_FLAGS_MASK);
++}
++
++/*
++ * Return true if the rwsem is owned by a reader.
++ */
++bool is_rwsem_reader_owned(struct rw_semaphore *sem)
++{
++	/*
++	 * Check the count to see if it is write-locked.
++	 */
++	long count = atomic_long_read(&sem->count);
++
++	if (count & RWSEM_WRITER_MASK)
++		return false;
++	return rwsem_test_oflags(sem, RWSEM_READER_OWNED);
++}
++
++/*
++ * With CONFIG_DEBUG_RWSEMS or CONFIG_DETECT_HUNG_TASK_BLOCKER configured,
++ * it will make sure that the owner field of a reader-owned rwsem either
++ * points to a real reader-owner(s) or gets cleared. The only exception is
++ * when the unlock is done by up_read_non_owner().
++ */
++static inline void rwsem_clear_reader_owned(struct rw_semaphore *sem)
++{
++	unsigned long val = atomic_long_read(&sem->owner);
++
++	while ((val & ~RWSEM_OWNER_FLAGS_MASK) == (unsigned long)current) {
++		if (atomic_long_try_cmpxchg(&sem->owner, &val,
++					    val & RWSEM_OWNER_FLAGS_MASK))
++			return;
++	}
++}
++#else
++static inline void rwsem_clear_reader_owned(struct rw_semaphore *sem)
++{
++}
++#endif
++
++/*
++ * Set the RWSEM_NONSPINNABLE bits if the RWSEM_READER_OWNED flag
++ * remains set. Otherwise, the operation will be aborted.
++ */
++static inline void rwsem_set_nonspinnable(struct rw_semaphore *sem)
++{
++	unsigned long owner = atomic_long_read(&sem->owner);
++
++	do {
++		if (!(owner & RWSEM_READER_OWNED))
++			break;
++		if (owner & RWSEM_NONSPINNABLE)
++			break;
++	} while (!atomic_long_try_cmpxchg(&sem->owner, &owner,
++					  owner | RWSEM_NONSPINNABLE));
++}
++
++static inline bool rwsem_read_trylock(struct rw_semaphore *sem, long *cntp)
++{
++	*cntp = atomic_long_add_return_acquire(RWSEM_READER_BIAS, &sem->count);
++
++	if (WARN_ON_ONCE(*cntp < 0))
++		rwsem_set_nonspinnable(sem);
++
++	if (!(*cntp & RWSEM_READ_FAILED_MASK)) {
++		rwsem_set_reader_owned(sem);
++		return true;
++	}
++
++	return false;
++}
++
++static inline bool rwsem_write_trylock(struct rw_semaphore *sem)
++{
++	long tmp = RWSEM_UNLOCKED_VALUE;
++
++	if (atomic_long_try_cmpxchg_acquire(&sem->count, &tmp, RWSEM_WRITER_LOCKED)) {
++		rwsem_set_owner(sem);
++		return true;
++	}
++
++	return false;
++}
++
++/*
++ * Return the real task structure pointer of the owner and the embedded
++ * flags in the owner. pflags must be non-NULL.
++ */
++static inline struct task_struct *
++rwsem_owner_flags(struct rw_semaphore *sem, unsigned long *pflags)
++{
++	unsigned long owner = atomic_long_read(&sem->owner);
++
++	*pflags = owner & RWSEM_OWNER_FLAGS_MASK;
++	return (struct task_struct *)(owner & ~RWSEM_OWNER_FLAGS_MASK);
++}
++
++/*
++ * Guide to the rw_semaphore's count field.
++ *
++ * When the RWSEM_WRITER_LOCKED bit in count is set, the lock is owned
++ * by a writer.
++ *
++ * The lock is owned by readers when
++ * (1) the RWSEM_WRITER_LOCKED isn't set in count,
++ * (2) some of the reader bits are set in count, and
++ * (3) the owner field has RWSEM_READ_OWNED bit set.
++ *
++ * Having some reader bits set is not enough to guarantee a readers owned
++ * lock as the readers may be in the process of backing out from the count
++ * and a writer has just released the lock. So another writer may steal
++ * the lock immediately after that.
++ */
++
++/*
++ * Initialize an rwsem:
++ */
++void __init_rwsem(struct rw_semaphore *sem, const char *name,
++		  struct lock_class_key *key)
++{
++#ifdef CONFIG_DEBUG_LOCK_ALLOC
++	/*
++	 * Make sure we are not reinitializing a held semaphore:
++	 */
++	debug_check_no_locks_freed((void *)sem, sizeof(*sem));
++	lockdep_init_map_wait(&sem->dep_map, name, key, 0, LD_WAIT_SLEEP);
++#endif
++#ifdef CONFIG_DEBUG_RWSEMS
++	sem->magic = sem;
++#endif
++	atomic_long_set(&sem->count, RWSEM_UNLOCKED_VALUE);
++	raw_spin_lock_init(&sem->wait_lock);
++	INIT_LIST_HEAD(&sem->wait_list);
++	atomic_long_set(&sem->owner, 0L);
++#ifdef CONFIG_RWSEM_SPIN_ON_OWNER
++	osq_lock_init(&sem->osq);
++#endif
++}
++EXPORT_SYMBOL(__init_rwsem);
++
++enum rwsem_waiter_type {
++	RWSEM_WAITING_FOR_WRITE,
++	RWSEM_WAITING_FOR_READ
++};
++
++struct rwsem_waiter {
++	struct list_head list;
++	struct task_struct *task;
++	enum rwsem_waiter_type type;
++	unsigned long timeout;
++	bool handoff_set;
++};
++#define rwsem_first_waiter(sem) \
++	list_first_entry(&sem->wait_list, struct rwsem_waiter, list)
++
++enum rwsem_wake_type {
++	RWSEM_WAKE_ANY,		/* Wake whatever's at head of wait list */
++	RWSEM_WAKE_READERS,	/* Wake readers only */
++	RWSEM_WAKE_READ_OWNED	/* Waker thread holds the read lock */
++};
++
++/*
++ * The typical HZ value is either 250 or 1000. So set the minimum waiting
++ * time to at least 4ms or 1 jiffy (if it is higher than 4ms) in the wait
++ * queue before initiating the handoff protocol.
++ */
++#define RWSEM_WAIT_TIMEOUT	DIV_ROUND_UP(HZ, 250)
++
++/*
++ * Magic number to batch-wakeup waiting readers, even when writers are
++ * also present in the queue. This both limits the amount of work the
++ * waking thread must do and also prevents any potential counter overflow,
++ * however unlikely.
++ */
++#define MAX_READERS_WAKEUP	0x100
++
++static inline void
++rwsem_add_waiter(struct rw_semaphore *sem, struct rwsem_waiter *waiter)
++{
++	lockdep_assert_held(&sem->wait_lock);
++	list_add_tail(&waiter->list, &sem->wait_list);
++	/* caller will set RWSEM_FLAG_WAITERS */
++}
++
++/*
++ * Remove a waiter from the wait_list and clear flags.
++ *
++ * Both rwsem_mark_wake() and rwsem_try_write_lock() contain a full 'copy' of
++ * this function. Modify with care.
++ *
++ * Return: true if wait_list isn't empty and false otherwise
++ */
++static inline bool
++rwsem_del_waiter(struct rw_semaphore *sem, struct rwsem_waiter *waiter)
++{
++	lockdep_assert_held(&sem->wait_lock);
++	list_del(&waiter->list);
++	if (likely(!list_empty(&sem->wait_list)))
++		return true;
++
++	atomic_long_andnot(RWSEM_FLAG_HANDOFF | RWSEM_FLAG_WAITERS, &sem->count);
++	return false;
++}
++
++/*
++ * handle the lock release when processes blocked on it that can now run
++ * - if we come here from up_xxxx(), then the RWSEM_FLAG_WAITERS bit must
++ *   have been set.
++ * - there must be someone on the queue
++ * - the wait_lock must be held by the caller
++ * - tasks are marked for wakeup, the caller must later invoke wake_up_q()
++ *   to actually wakeup the blocked task(s) and drop the reference count,
++ *   preferably when the wait_lock is released
++ * - woken process blocks are discarded from the list after having task zeroed
++ * - writers are only marked woken if downgrading is false
++ *
++ * Implies rwsem_del_waiter() for all woken readers.
++ */
++static void rwsem_mark_wake(struct rw_semaphore *sem,
++			    enum rwsem_wake_type wake_type,
++			    struct wake_q_head *wake_q)
++{
++	struct rwsem_waiter *waiter, *tmp;
++	long oldcount, woken = 0, adjustment = 0;
++	struct list_head wlist;
++
++	lockdep_assert_held(&sem->wait_lock);
++
++	/*
++	 * Take a peek at the queue head waiter such that we can determine
++	 * the wakeup(s) to perform.
++	 */
++	waiter = rwsem_first_waiter(sem);
++
++	if (waiter->type == RWSEM_WAITING_FOR_WRITE) {
++		if (wake_type == RWSEM_WAKE_ANY) {
++			/*
++			 * Mark writer at the front of the queue for wakeup.
++			 * Until the task is actually later awoken later by
++			 * the caller, other writers are able to steal it.
++			 * Readers, on the other hand, will block as they
++			 * will notice the queued writer.
++			 */
++			wake_q_add(wake_q, waiter->task);
++			lockevent_inc(rwsem_wake_writer);
++		}
++
++		return;
++	}
++
++	/*
++	 * No reader wakeup if there are too many of them already.
++	 */
++	if (unlikely(atomic_long_read(&sem->count) < 0))
++		return;
++
++	/*
++	 * Writers might steal the lock before we grant it to the next reader.
++	 * We prefer to do the first reader grant before counting readers
++	 * so we can bail out early if a writer stole the lock.
++	 */
++	if (wake_type != RWSEM_WAKE_READ_OWNED) {
++		struct task_struct *owner;
++
++		adjustment = RWSEM_READER_BIAS;
++		oldcount = atomic_long_fetch_add(adjustment, &sem->count);
++		if (unlikely(oldcount & RWSEM_WRITER_MASK)) {
++			/*
++			 * When we've been waiting "too" long (for writers
++			 * to give up the lock), request a HANDOFF to
++			 * force the issue.
++			 */
++			if (time_after(jiffies, waiter->timeout)) {
++				if (!(oldcount & RWSEM_FLAG_HANDOFF)) {
++					adjustment -= RWSEM_FLAG_HANDOFF;
++					lockevent_inc(rwsem_rlock_handoff);
++				}
++				waiter->handoff_set = true;
++			}
++
++			atomic_long_add(-adjustment, &sem->count);
++			return;
++		}
++		/*
++		 * Set it to reader-owned to give spinners an early
++		 * indication that readers now have the lock.
++		 * The reader nonspinnable bit seen at slowpath entry of
++		 * the reader is copied over.
++		 */
++		owner = waiter->task;
++		__rwsem_set_reader_owned(sem, owner);
++	}
++
++	/*
++	 * Grant up to MAX_READERS_WAKEUP read locks to all the readers in the
++	 * queue. We know that the woken will be at least 1 as we accounted
++	 * for above. Note we increment the 'active part' of the count by the
++	 * number of readers before waking any processes up.
++	 *
++	 * This is an adaptation of the phase-fair R/W locks where at the
++	 * reader phase (first waiter is a reader), all readers are eligible
++	 * to acquire the lock at the same time irrespective of their order
++	 * in the queue. The writers acquire the lock according to their
++	 * order in the queue.
++	 *
++	 * We have to do wakeup in 2 passes to prevent the possibility that
++	 * the reader count may be decremented before it is incremented. It
++	 * is because the to-be-woken waiter may not have slept yet. So it
++	 * may see waiter->task got cleared, finish its critical section and
++	 * do an unlock before the reader count increment.
++	 *
++	 * 1) Collect the read-waiters in a separate list, count them and
++	 *    fully increment the reader count in rwsem.
++	 * 2) For each waiters in the new list, clear waiter->task and
++	 *    put them into wake_q to be woken up later.
++	 */
++	INIT_LIST_HEAD(&wlist);
++	list_for_each_entry_safe(waiter, tmp, &sem->wait_list, list) {
++		if (waiter->type == RWSEM_WAITING_FOR_WRITE)
++			continue;
++
++		woken++;
++		list_move_tail(&waiter->list, &wlist);
++
++		/*
++		 * Limit # of readers that can be woken up per wakeup call.
++		 */
++		if (unlikely(woken >= MAX_READERS_WAKEUP))
++			break;
++	}
++
++	adjustment = woken * RWSEM_READER_BIAS - adjustment;
++	lockevent_cond_inc(rwsem_wake_reader, woken);
++
++	oldcount = atomic_long_read(&sem->count);
++	if (list_empty(&sem->wait_list)) {
++		/*
++		 * Combined with list_move_tail() above, this implies
++		 * rwsem_del_waiter().
++		 */
++		adjustment -= RWSEM_FLAG_WAITERS;
++		if (oldcount & RWSEM_FLAG_HANDOFF)
++			adjustment -= RWSEM_FLAG_HANDOFF;
++	} else if (woken) {
++		/*
++		 * When we've woken a reader, we no longer need to force
++		 * writers to give up the lock and we can clear HANDOFF.
++		 */
++		if (oldcount & RWSEM_FLAG_HANDOFF)
++			adjustment -= RWSEM_FLAG_HANDOFF;
++	}
++
++	if (adjustment)
++		atomic_long_add(adjustment, &sem->count);
++
++	/* 2nd pass */
++	list_for_each_entry_safe(waiter, tmp, &wlist, list) {
++		struct task_struct *tsk;
++
++		tsk = waiter->task;
++		get_task_struct(tsk);
++
++		/*
++		 * Ensure calling get_task_struct() before setting the reader
++		 * waiter to nil such that rwsem_down_read_slowpath() cannot
++		 * race with do_exit() by always holding a reference count
++		 * to the task to wakeup.
++		 */
++		smp_store_release(&waiter->task, NULL);
++		/*
++		 * Ensure issuing the wakeup (either by us or someone else)
++		 * after setting the reader waiter to nil.
++		 */
++		wake_q_add_safe(wake_q, tsk);
++	}
++}
++
++/*
++ * Remove a waiter and try to wake up other waiters in the wait queue
++ * This function is called from the out_nolock path of both the reader and
++ * writer slowpaths with wait_lock held. It releases the wait_lock and
++ * optionally wake up waiters before it returns.
++ */
++static inline void
++rwsem_del_wake_waiter(struct rw_semaphore *sem, struct rwsem_waiter *waiter,
++		      struct wake_q_head *wake_q)
++		      __releases(&sem->wait_lock)
++{
++	bool first = rwsem_first_waiter(sem) == waiter;
++
++	wake_q_init(wake_q);
++
++	/*
++	 * If the wait_list isn't empty and the waiter to be deleted is
++	 * the first waiter, we wake up the remaining waiters as they may
++	 * be eligible to acquire or spin on the lock.
++	 */
++	if (rwsem_del_waiter(sem, waiter) && first)
++		rwsem_mark_wake(sem, RWSEM_WAKE_ANY, wake_q);
++	raw_spin_unlock_irq(&sem->wait_lock);
++	if (!wake_q_empty(wake_q))
++		wake_up_q(wake_q);
++}
++
++/*
++ * This function must be called with the sem->wait_lock held to prevent
++ * race conditions between checking the rwsem wait list and setting the
++ * sem->count accordingly.
++ *
++ * Implies rwsem_del_waiter() on success.
++ */
++static inline bool rwsem_try_write_lock(struct rw_semaphore *sem,
++					struct rwsem_waiter *waiter)
++{
++	struct rwsem_waiter *first = rwsem_first_waiter(sem);
++	long count, new;
++
++	lockdep_assert_held(&sem->wait_lock);
++
++	count = atomic_long_read(&sem->count);
++	do {
++		bool has_handoff = !!(count & RWSEM_FLAG_HANDOFF);
++
++		if (has_handoff) {
++			/*
++			 * Honor handoff bit and yield only when the first
++			 * waiter is the one that set it. Otherwisee, we
++			 * still try to acquire the rwsem.
++			 */
++			if (first->handoff_set && (waiter != first))
++				return false;
++		}
++
++		new = count;
++
++		if (count & RWSEM_LOCK_MASK) {
++			/*
++			 * A waiter (first or not) can set the handoff bit
++			 * if it is an RT task or wait in the wait queue
++			 * for too long.
++			 */
++			if (has_handoff || (!rt_or_dl_task(waiter->task) &&
++					    !time_after(jiffies, waiter->timeout)))
++				return false;
++
++			new |= RWSEM_FLAG_HANDOFF;
++		} else {
++			new |= RWSEM_WRITER_LOCKED;
++			new &= ~RWSEM_FLAG_HANDOFF;
++
++			if (list_is_singular(&sem->wait_list))
++				new &= ~RWSEM_FLAG_WAITERS;
++		}
++	} while (!atomic_long_try_cmpxchg_acquire(&sem->count, &count, new));
++
++	/*
++	 * We have either acquired the lock with handoff bit cleared or set
++	 * the handoff bit. Only the first waiter can have its handoff_set
++	 * set here to enable optimistic spinning in slowpath loop.
++	 */
++	if (new & RWSEM_FLAG_HANDOFF) {
++		first->handoff_set = true;
++		lockevent_inc(rwsem_wlock_handoff);
++		return false;
++	}
++
++	/*
++	 * Have rwsem_try_write_lock() fully imply rwsem_del_waiter() on
++	 * success.
++	 */
++	list_del(&waiter->list);
++	rwsem_set_owner(sem);
++	return true;
++}
++
++/*
++ * The rwsem_spin_on_owner() function returns the following 4 values
++ * depending on the lock owner state.
++ *   OWNER_NULL  : owner is currently NULL
++ *   OWNER_WRITER: when owner changes and is a writer
++ *   OWNER_READER: when owner changes and the new owner may be a reader.
++ *   OWNER_NONSPINNABLE:
++ *		   when optimistic spinning has to stop because either the
++ *		   owner stops running, is unknown, or its timeslice has
++ *		   been used up.
++ */
++enum owner_state {
++	OWNER_NULL		= 1 << 0,
++	OWNER_WRITER		= 1 << 1,
++	OWNER_READER		= 1 << 2,
++	OWNER_NONSPINNABLE	= 1 << 3,
++};
++
++#ifdef CONFIG_RWSEM_SPIN_ON_OWNER
++/*
++ * Try to acquire write lock before the writer has been put on wait queue.
++ */
++static inline bool rwsem_try_write_lock_unqueued(struct rw_semaphore *sem)
++{
++	long count = atomic_long_read(&sem->count);
++
++	while (!(count & (RWSEM_LOCK_MASK|RWSEM_FLAG_HANDOFF))) {
++		if (atomic_long_try_cmpxchg_acquire(&sem->count, &count,
++					count | RWSEM_WRITER_LOCKED)) {
++			rwsem_set_owner(sem);
++			lockevent_inc(rwsem_opt_lock);
++			return true;
++		}
++	}
++	return false;
++}
++
++static inline bool rwsem_can_spin_on_owner(struct rw_semaphore *sem)
++{
++	struct task_struct *owner;
++	unsigned long flags;
++	bool ret = true;
++
++	if (need_resched()) {
++		lockevent_inc(rwsem_opt_fail);
++		return false;
++	}
++
++	/*
++	 * Disable preemption is equal to the RCU read-side crital section,
++	 * thus the task_strcut structure won't go away.
++	 */
++	owner = rwsem_owner_flags(sem, &flags);
++	/*
++	 * Don't check the read-owner as the entry may be stale.
++	 */
++	if ((flags & RWSEM_NONSPINNABLE) ||
++	    (owner && !(flags & RWSEM_READER_OWNED) && !owner_on_cpu(owner)))
++		ret = false;
++
++	lockevent_cond_inc(rwsem_opt_fail, !ret);
++	return ret;
++}
++
++static inline enum owner_state
++rwsem_owner_state(struct task_struct *owner, unsigned long flags)
++{
++	if (flags & RWSEM_NONSPINNABLE)
++		return OWNER_NONSPINNABLE;
++
++	if (flags & RWSEM_READER_OWNED)
++		return OWNER_READER;
++
++	return owner ? OWNER_WRITER : OWNER_NULL;
++}
++
++static noinline enum owner_state
++rwsem_spin_on_owner(struct rw_semaphore *sem)
++{
++	struct task_struct *new, *owner;
++	unsigned long flags, new_flags;
++	enum owner_state state;
++
++	lockdep_assert_preemption_disabled();
++
++	owner = rwsem_owner_flags(sem, &flags);
++	state = rwsem_owner_state(owner, flags);
++	if (state != OWNER_WRITER)
++		return state;
++
++	for (;;) {
++		/*
++		 * When a waiting writer set the handoff flag, it may spin
++		 * on the owner as well. Once that writer acquires the lock,
++		 * we can spin on it. So we don't need to quit even when the
++		 * handoff bit is set.
++		 */
++		new = rwsem_owner_flags(sem, &new_flags);
++		if ((new != owner) || (new_flags != flags)) {
++			state = rwsem_owner_state(new, new_flags);
++			break;
++		}
++
++		/*
++		 * Ensure we emit the owner->on_cpu, dereference _after_
++		 * checking sem->owner still matches owner, if that fails,
++		 * owner might point to free()d memory, if it still matches,
++		 * our spinning context already disabled preemption which is
++		 * equal to RCU read-side crital section ensures the memory
++		 * stays valid.
++		 */
++		barrier();
++
++		if (need_resched() || !owner_on_cpu(owner)) {
++			state = OWNER_NONSPINNABLE;
++			break;
++		}
++
++		cpu_relax();
++	}
++
++	return state;
++}
++
++/*
++ * Calculate reader-owned rwsem spinning threshold for writer
++ *
++ * The more readers own the rwsem, the longer it will take for them to
++ * wind down and free the rwsem. So the empirical formula used to
++ * determine the actual spinning time limit here is:
++ *
++ *   Spinning threshold = (10 + nr_readers/2)us
++ *
++ * The limit is capped to a maximum of 25us (30 readers). This is just
++ * a heuristic and is subjected to change in the future.
++ */
++static inline u64 rwsem_rspin_threshold(struct rw_semaphore *sem)
++{
++	long count = atomic_long_read(&sem->count);
++	int readers = count >> RWSEM_READER_SHIFT;
++	u64 delta;
++
++	if (readers > 30)
++		readers = 30;
++	delta = (20 + readers) * NSEC_PER_USEC / 2;
++
++	return sched_clock() + delta;
++}
++
++static bool rwsem_optimistic_spin(struct rw_semaphore *sem)
++{
++	bool taken = false;
++	int prev_owner_state = OWNER_NULL;
++	int loop = 0;
++	u64 rspin_threshold = 0;
++
++	/* sem->wait_lock should not be held when doing optimistic spinning */
++	if (!osq_lock(&sem->osq))
++		goto done;
++
++	/*
++	 * Optimistically spin on the owner field and attempt to acquire the
++	 * lock whenever the owner changes. Spinning will be stopped when:
++	 *  1) the owning writer isn't running; or
++	 *  2) readers own the lock and spinning time has exceeded limit.
++	 */
++	for (;;) {
++		enum owner_state owner_state;
++
++		owner_state = rwsem_spin_on_owner(sem);
++		if (owner_state == OWNER_NONSPINNABLE)
++			break;
++
++		/*
++		 * Try to acquire the lock
++		 */
++		taken = rwsem_try_write_lock_unqueued(sem);
++
++		if (taken)
++			break;
++
++		/*
++		 * Time-based reader-owned rwsem optimistic spinning
++		 */
++		if (owner_state == OWNER_READER) {
++			/*
++			 * Re-initialize rspin_threshold every time when
++			 * the owner state changes from non-reader to reader.
++			 * This allows a writer to steal the lock in between
++			 * 2 reader phases and have the threshold reset at
++			 * the beginning of the 2nd reader phase.
++			 */
++			if (prev_owner_state != OWNER_READER) {
++				if (rwsem_test_oflags(sem, RWSEM_NONSPINNABLE))
++					break;
++				rspin_threshold = rwsem_rspin_threshold(sem);
++				loop = 0;
++			}
++
++			/*
++			 * Check time threshold once every 16 iterations to
++			 * avoid calling sched_clock() too frequently so
++			 * as to reduce the average latency between the times
++			 * when the lock becomes free and when the spinner
++			 * is ready to do a trylock.
++			 */
++			else if (!(++loop & 0xf) && (sched_clock() > rspin_threshold)) {
++				rwsem_set_nonspinnable(sem);
++				lockevent_inc(rwsem_opt_nospin);
++				break;
++			}
++		}
++
++		/*
++		 * An RT task cannot do optimistic spinning if it cannot
++		 * be sure the lock holder is running or live-lock may
++		 * happen if the current task and the lock holder happen
++		 * to run in the same CPU. However, aborting optimistic
++		 * spinning while a NULL owner is detected may miss some
++		 * opportunity where spinning can continue without causing
++		 * problem.
++		 *
++		 * There are 2 possible cases where an RT task may be able
++		 * to continue spinning.
++		 *
++		 * 1) The lock owner is in the process of releasing the
++		 *    lock, sem->owner is cleared but the lock has not
++		 *    been released yet.
++		 * 2) The lock was free and owner cleared, but another
++		 *    task just comes in and acquire the lock before
++		 *    we try to get it. The new owner may be a spinnable
++		 *    writer.
++		 *
++		 * To take advantage of two scenarios listed above, the RT
++		 * task is made to retry one more time to see if it can
++		 * acquire the lock or continue spinning on the new owning
++		 * writer. Of course, if the time lag is long enough or the
++		 * new owner is not a writer or spinnable, the RT task will
++		 * quit spinning.
++		 *
++		 * If the owner is a writer, the need_resched() check is
++		 * done inside rwsem_spin_on_owner(). If the owner is not
++		 * a writer, need_resched() check needs to be done here.
++		 */
++		if (owner_state != OWNER_WRITER) {
++			if (need_resched())
++				break;
++			if (rt_or_dl_task(current) &&
++			   (prev_owner_state != OWNER_WRITER))
++				break;
++		}
++		prev_owner_state = owner_state;
++
++		/*
++		 * The cpu_relax() call is a compiler barrier which forces
++		 * everything in this loop to be re-loaded. We don't need
++		 * memory barriers as we'll eventually observe the right
++		 * values at the cost of a few extra spins.
++		 */
++		cpu_relax();
++	}
++	osq_unlock(&sem->osq);
++done:
++	lockevent_cond_inc(rwsem_opt_fail, !taken);
++	return taken;
++}
++
++/*
++ * Clear the owner's RWSEM_NONSPINNABLE bit if it is set. This should
++ * only be called when the reader count reaches 0.
++ */
++static inline void clear_nonspinnable(struct rw_semaphore *sem)
++{
++	if (unlikely(rwsem_test_oflags(sem, RWSEM_NONSPINNABLE)))
++		atomic_long_andnot(RWSEM_NONSPINNABLE, &sem->owner);
++}
++
++#else
++static inline bool rwsem_can_spin_on_owner(struct rw_semaphore *sem)
++{
++	return false;
++}
++
++static inline bool rwsem_optimistic_spin(struct rw_semaphore *sem)
++{
++	return false;
++}
++
++static inline void clear_nonspinnable(struct rw_semaphore *sem) { }
++
++static inline enum owner_state
++rwsem_spin_on_owner(struct rw_semaphore *sem)
++{
++	return OWNER_NONSPINNABLE;
++}
++#endif
++
++/*
++ * Prepare to wake up waiter(s) in the wait queue by putting them into the
++ * given wake_q if the rwsem lock owner isn't a writer. If rwsem is likely
++ * reader-owned, wake up read lock waiters in queue front or wake up any
++ * front waiter otherwise.
++
++ * This is being called from both reader and writer slow paths.
++ */
++static inline void rwsem_cond_wake_waiter(struct rw_semaphore *sem, long count,
++					  struct wake_q_head *wake_q)
++{
++	enum rwsem_wake_type wake_type;
++
++	if (count & RWSEM_WRITER_MASK)
++		return;
++
++	if (count & RWSEM_READER_MASK) {
++		wake_type = RWSEM_WAKE_READERS;
++	} else {
++		wake_type = RWSEM_WAKE_ANY;
++		clear_nonspinnable(sem);
++	}
++	rwsem_mark_wake(sem, wake_type, wake_q);
++}
++
++/*
++ * Wait for the read lock to be granted
++ */
++static struct rw_semaphore __sched *
++rwsem_down_read_slowpath(struct rw_semaphore *sem, long count, unsigned int state)
++{
++	long adjustment = -RWSEM_READER_BIAS;
++	long rcnt = (count >> RWSEM_READER_SHIFT);
++	struct rwsem_waiter waiter;
++	DEFINE_WAKE_Q(wake_q);
++
++	/*
++	 * To prevent a constant stream of readers from starving a sleeping
++	 * writer, don't attempt optimistic lock stealing if the lock is
++	 * very likely owned by readers.
++	 */
++	if ((atomic_long_read(&sem->owner) & RWSEM_READER_OWNED) &&
++	    (rcnt > 1) && !(count & RWSEM_WRITER_LOCKED))
++		goto queue;
++
++	/*
++	 * Reader optimistic lock stealing.
++	 */
++	if (!(count & (RWSEM_WRITER_LOCKED | RWSEM_FLAG_HANDOFF))) {
++		rwsem_set_reader_owned(sem);
++		lockevent_inc(rwsem_rlock_steal);
++
++		/*
++		 * Wake up other readers in the wait queue if it is
++		 * the first reader.
++		 */
++		if ((rcnt == 1) && (count & RWSEM_FLAG_WAITERS)) {
++			raw_spin_lock_irq(&sem->wait_lock);
++			if (!list_empty(&sem->wait_list))
++				rwsem_mark_wake(sem, RWSEM_WAKE_READ_OWNED,
++						&wake_q);
++			raw_spin_unlock_irq(&sem->wait_lock);
++			wake_up_q(&wake_q);
++		}
++		return sem;
++	}
++
++queue:
++	waiter.task = current;
++	waiter.type = RWSEM_WAITING_FOR_READ;
++	waiter.timeout = jiffies + RWSEM_WAIT_TIMEOUT;
++	waiter.handoff_set = false;
++
++	raw_spin_lock_irq(&sem->wait_lock);
++	if (list_empty(&sem->wait_list)) {
++		/*
++		 * In case the wait queue is empty and the lock isn't owned
++		 * by a writer, this reader can exit the slowpath and return
++		 * immediately as its RWSEM_READER_BIAS has already been set
++		 * in the count.
++		 */
++		if (!(atomic_long_read(&sem->count) & RWSEM_WRITER_MASK)) {
++			/* Provide lock ACQUIRE */
++			smp_acquire__after_ctrl_dep();
++			raw_spin_unlock_irq(&sem->wait_lock);
++			rwsem_set_reader_owned(sem);
++			lockevent_inc(rwsem_rlock_fast);
++			return sem;
++		}
++		adjustment += RWSEM_FLAG_WAITERS;
++	}
++	rwsem_add_waiter(sem, &waiter);
++
++	/* we're now waiting on the lock, but no longer actively locking */
++	count = atomic_long_add_return(adjustment, &sem->count);
++
++	rwsem_cond_wake_waiter(sem, count, &wake_q);
++	raw_spin_unlock_irq(&sem->wait_lock);
++
++	if (!wake_q_empty(&wake_q))
++		wake_up_q(&wake_q);
++
++	trace_contention_begin(sem, LCB_F_READ);
++	set_current_state(state);
++
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_set_blocker(sem, BLOCKER_TYPE_RWSEM_READER);
++
++	/* wait to be given the lock */
++	for (;;) {
++		if (!smp_load_acquire(&waiter.task)) {
++			/* Matches rwsem_mark_wake()'s smp_store_release(). */
++			break;
++		}
++		if (signal_pending_state(state, current)) {
++			raw_spin_lock_irq(&sem->wait_lock);
++			if (waiter.task)
++				goto out_nolock;
++			raw_spin_unlock_irq(&sem->wait_lock);
++			/* Ordered by sem->wait_lock against rwsem_mark_wake(). */
++			break;
++		}
++		schedule_preempt_disabled();
++		lockevent_inc(rwsem_sleep_reader);
++		set_current_state(state);
++	}
++
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_clear_blocker();
++
++	__set_current_state(TASK_RUNNING);
++	lockevent_inc(rwsem_rlock);
++	trace_contention_end(sem, 0);
++	return sem;
++
++out_nolock:
++	rwsem_del_wake_waiter(sem, &waiter, &wake_q);
++	__set_current_state(TASK_RUNNING);
++	lockevent_inc(rwsem_rlock_fail);
++	trace_contention_end(sem, -EINTR);
++	return ERR_PTR(-EINTR);
++}
++
++/*
++ * Wait until we successfully acquire the write lock
++ */
++static struct rw_semaphore __sched *
++rwsem_down_write_slowpath(struct rw_semaphore *sem, int state)
++{
++	struct rwsem_waiter waiter;
++	DEFINE_WAKE_Q(wake_q);
++
++	/* do optimistic spinning and steal lock if possible */
++	if (rwsem_can_spin_on_owner(sem) && rwsem_optimistic_spin(sem)) {
++		/* rwsem_optimistic_spin() implies ACQUIRE on success */
++		return sem;
++	}
++
++	/*
++	 * Optimistic spinning failed, proceed to the slowpath
++	 * and block until we can acquire the sem.
++	 */
++	waiter.task = current;
++	waiter.type = RWSEM_WAITING_FOR_WRITE;
++	waiter.timeout = jiffies + RWSEM_WAIT_TIMEOUT;
++	waiter.handoff_set = false;
++
++	raw_spin_lock_irq(&sem->wait_lock);
++	rwsem_add_waiter(sem, &waiter);
++
++	/* we're now waiting on the lock */
++	if (rwsem_first_waiter(sem) != &waiter) {
++		rwsem_cond_wake_waiter(sem, atomic_long_read(&sem->count),
++				       &wake_q);
++		if (!wake_q_empty(&wake_q)) {
++			/*
++			 * We want to minimize wait_lock hold time especially
++			 * when a large number of readers are to be woken up.
++			 */
++			raw_spin_unlock_irq(&sem->wait_lock);
++			wake_up_q(&wake_q);
++			raw_spin_lock_irq(&sem->wait_lock);
++		}
++	} else {
++		atomic_long_or(RWSEM_FLAG_WAITERS, &sem->count);
++	}
++
++	/* wait until we successfully acquire the lock */
++	set_current_state(state);
++	trace_contention_begin(sem, LCB_F_WRITE);
++
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_set_blocker(sem, BLOCKER_TYPE_RWSEM_WRITER);
++
++	for (;;) {
++		if (rwsem_try_write_lock(sem, &waiter)) {
++			/* rwsem_try_write_lock() implies ACQUIRE on success */
++			break;
++		}
++
++		raw_spin_unlock_irq(&sem->wait_lock);
++
++		if (signal_pending_state(state, current))
++			goto out_nolock;
++
++		/*
++		 * After setting the handoff bit and failing to acquire
++		 * the lock, attempt to spin on owner to accelerate lock
++		 * transfer. If the previous owner is a on-cpu writer and it
++		 * has just released the lock, OWNER_NULL will be returned.
++		 * In this case, we attempt to acquire the lock again
++		 * without sleeping.
++		 */
++		if (waiter.handoff_set) {
++			enum owner_state owner_state;
++
++			owner_state = rwsem_spin_on_owner(sem);
++			if (owner_state == OWNER_NULL)
++				goto trylock_again;
++		}
++
++		schedule_preempt_disabled();
++		lockevent_inc(rwsem_sleep_writer);
++		set_current_state(state);
++trylock_again:
++		raw_spin_lock_irq(&sem->wait_lock);
++	}
++
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_clear_blocker();
++
++	__set_current_state(TASK_RUNNING);
++	raw_spin_unlock_irq(&sem->wait_lock);
++	lockevent_inc(rwsem_wlock);
++	trace_contention_end(sem, 0);
++	return sem;
++
++out_nolock:
++	__set_current_state(TASK_RUNNING);
++	raw_spin_lock_irq(&sem->wait_lock);
++	rwsem_del_wake_waiter(sem, &waiter, &wake_q);
++	lockevent_inc(rwsem_wlock_fail);
++	trace_contention_end(sem, -EINTR);
++	return ERR_PTR(-EINTR);
++}
++
++/*
++ * handle waking up a waiter on the semaphore
++ * - up_read/up_write has decremented the active part of count if we come here
++ */
++static struct rw_semaphore *rwsem_wake(struct rw_semaphore *sem)
++{
++	unsigned long flags;
++	DEFINE_WAKE_Q(wake_q);
++
++	raw_spin_lock_irqsave(&sem->wait_lock, flags);
++
++	if (!list_empty(&sem->wait_list))
++		rwsem_mark_wake(sem, RWSEM_WAKE_ANY, &wake_q);
++
++	raw_spin_unlock_irqrestore(&sem->wait_lock, flags);
++	wake_up_q(&wake_q);
++
++	return sem;
++}
++
++/*
++ * downgrade a write lock into a read lock
++ * - caller incremented waiting part of count and discovered it still negative
++ * - just wake up any readers at the front of the queue
++ */
++static struct rw_semaphore *rwsem_downgrade_wake(struct rw_semaphore *sem)
++{
++	unsigned long flags;
++	DEFINE_WAKE_Q(wake_q);
++
++	raw_spin_lock_irqsave(&sem->wait_lock, flags);
++
++	if (!list_empty(&sem->wait_list))
++		rwsem_mark_wake(sem, RWSEM_WAKE_READ_OWNED, &wake_q);
++
++	raw_spin_unlock_irqrestore(&sem->wait_lock, flags);
++	wake_up_q(&wake_q);
++
++	return sem;
++}
++
++/*
++ * lock for reading
++ */
++static __always_inline int __down_read_common(struct rw_semaphore *sem, int state)
++{
++	int ret = 0;
++	long count;
++
++	preempt_disable();
++	if (!rwsem_read_trylock(sem, &count)) {
++		if (IS_ERR(rwsem_down_read_slowpath(sem, count, state))) {
++			ret = -EINTR;
++			goto out;
++		}
++		DEBUG_RWSEMS_WARN_ON(!is_rwsem_reader_owned(sem), sem);
++	}
++out:
++	preempt_enable();
++	return ret;
++}
++
++static __always_inline void __down_read(struct rw_semaphore *sem)
++{
++	__down_read_common(sem, TASK_UNINTERRUPTIBLE);
++}
++
++static __always_inline int __down_read_interruptible(struct rw_semaphore *sem)
++{
++	return __down_read_common(sem, TASK_INTERRUPTIBLE);
++}
++
++static __always_inline int __down_read_killable(struct rw_semaphore *sem)
++{
++	return __down_read_common(sem, TASK_KILLABLE);
++}
++
++static inline int __down_read_trylock(struct rw_semaphore *sem)
++{
++	int ret = 0;
++	long tmp;
++
++	DEBUG_RWSEMS_WARN_ON(sem->magic != sem, sem);
++
++	preempt_disable();
++	tmp = atomic_long_read(&sem->count);
++	while (!(tmp & RWSEM_READ_FAILED_MASK)) {
++		if (atomic_long_try_cmpxchg_acquire(&sem->count, &tmp,
++						    tmp + RWSEM_READER_BIAS)) {
++			rwsem_set_reader_owned(sem);
++			ret = 1;
++			break;
++		}
++	}
++	preempt_enable();
++	return ret;
++}
++
++/*
++ * lock for writing
++ */
++static __always_inline int __down_write_common(struct rw_semaphore *sem, int state)
++{
++	int ret = 0;
++
++	preempt_disable();
++	if (unlikely(!rwsem_write_trylock(sem))) {
++		if (IS_ERR(rwsem_down_write_slowpath(sem, state)))
++			ret = -EINTR;
++	}
++	preempt_enable();
++	return ret;
++}
++
++static __always_inline void __down_write(struct rw_semaphore *sem)
++{
++	__down_write_common(sem, TASK_UNINTERRUPTIBLE);
++}
++
++static __always_inline int __down_write_killable(struct rw_semaphore *sem)
++{
++	return __down_write_common(sem, TASK_KILLABLE);
++}
++
++static inline int __down_write_trylock(struct rw_semaphore *sem)
++{
++	int ret;
++
++	preempt_disable();
++	DEBUG_RWSEMS_WARN_ON(sem->magic != sem, sem);
++	ret = rwsem_write_trylock(sem);
++	preempt_enable();
++
++	return ret;
++}
++
++/*
++ * unlock after reading
++ */
++static inline void __up_read(struct rw_semaphore *sem)
++{
++	long tmp;
++
++	DEBUG_RWSEMS_WARN_ON(sem->magic != sem, sem);
++	DEBUG_RWSEMS_WARN_ON(!is_rwsem_reader_owned(sem), sem);
++
++	preempt_disable();
++	rwsem_clear_reader_owned(sem);
++	tmp = atomic_long_add_return_release(-RWSEM_READER_BIAS, &sem->count);
++	DEBUG_RWSEMS_WARN_ON(tmp < 0, sem);
++	if (unlikely((tmp & (RWSEM_LOCK_MASK|RWSEM_FLAG_WAITERS)) ==
++		      RWSEM_FLAG_WAITERS)) {
++		clear_nonspinnable(sem);
++		rwsem_wake(sem);
++	}
++	preempt_enable();
++}
++
++/*
++ * unlock after writing
++ */
++static inline void __up_write(struct rw_semaphore *sem)
++{
++	long tmp;
++
++	DEBUG_RWSEMS_WARN_ON(sem->magic != sem, sem);
++	/*
++	 * sem->owner may differ from current if the ownership is transferred
++	 * to an anonymous writer by setting the RWSEM_NONSPINNABLE bits.
++	 */
++	DEBUG_RWSEMS_WARN_ON((rwsem_owner(sem) != current) &&
++			    !rwsem_test_oflags(sem, RWSEM_NONSPINNABLE), sem);
++
++	preempt_disable();
++	rwsem_clear_owner(sem);
++	tmp = atomic_long_fetch_add_release(-RWSEM_WRITER_LOCKED, &sem->count);
++	if (unlikely(tmp & RWSEM_FLAG_WAITERS))
++		rwsem_wake(sem);
++	preempt_enable();
++}
++
++/*
++ * downgrade write lock to read lock
++ */
++static inline void __downgrade_write(struct rw_semaphore *sem)
++{
++	long tmp;
++
++	/*
++	 * When downgrading from exclusive to shared ownership,
++	 * anything inside the write-locked region cannot leak
++	 * into the read side. In contrast, anything in the
++	 * read-locked region is ok to be re-ordered into the
++	 * write side. As such, rely on RELEASE semantics.
++	 */
++	DEBUG_RWSEMS_WARN_ON(rwsem_owner(sem) != current, sem);
++	preempt_disable();
++	tmp = atomic_long_fetch_add_release(
++		-RWSEM_WRITER_LOCKED+RWSEM_READER_BIAS, &sem->count);
++	rwsem_set_reader_owned(sem);
++	if (tmp & RWSEM_FLAG_WAITERS)
++		rwsem_downgrade_wake(sem);
++	preempt_enable();
++}
++
++#else /* rtmutex-backed rwsem */
++
++#define RT_MUTEX_BUILD_MUTEX
++#include "rtmutex.c"
++
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++/*
++ * A slot is internal to exactly one semaphore. Its guard protects slot
++ * reuse. Only its current reader touches depth. Never dereference task:
++ * real rtmutex ownership carries the PI lifetime and scheduler semantics.
++ */
++void __proj63_init_rwsem_reader_bank(struct rw_semaphore *sem,
++				     struct proj63_rwsem_reader_bank *bank)
++{
++	int i;
++
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		rt_mutex_base_init(&bank->slots[i].guard);
++		bank->slots[i].task = NULL;
++		bank->slots[i].depth = 0;
++	}
++	sem->reader_pi = bank->slots;
++}
++EXPORT_SYMBOL(__proj63_init_rwsem_reader_bank);
++
++static void proj63_reader_acquired(struct rw_semaphore *sem)
++{
++	int i;
++
++	if (!sem->reader_pi || !in_task())
++		return;
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct proj63_rwsem_reader *s = &sem->reader_pi[i];
++
++		if (READ_ONCE(s->task) == current) {
++			s->depth++;
++			return;
++		}
++	}
++	/* Already counted under rwbase. A caller that reaches this point
++	 * after admission closes may remain anonymous. The guard lock itself
++	 * serializes a successful claim against the writer's per-slot visit.
++	 */
++	if (unlikely(atomic_read(&sem->rwbase.readers) >= 0))
++		return;
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct proj63_rwsem_reader *s = &sem->reader_pi[i];
++
++		if (READ_ONCE(s->task) || !__rt_mutex_trylock(&s->guard))
++			continue;
++		s->depth = 1;
++		WRITE_ONCE(s->task, current);
++		return;
++	}
++}
++
++/* True means the caller must publish the physical read release before
++ * reenabling preemption. A waiter can deboost its reader in slowunlock
++ * before rwbase has observed the underlying read reference disappear.
++ */
++static bool proj63_reader_releasing(struct rw_semaphore *sem)
++{
++	int i;
++
++	if (!sem->reader_pi || !in_task())
++		return false;
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct proj63_rwsem_reader *s = &sem->reader_pi[i];
++
++		if (READ_ONCE(s->task) != current)
++			continue;
++		if (--s->depth)
++			return false;
++		WRITE_ONCE(s->task, NULL);
++		/* The same cmpxchg and slow unlock as __rt_mutex_unlock().
++		 * Only the slow path can remove an actual PI waiter. It takes
++		 * raw locks but does not sleep. Debug rtmutex always takes it.
++		 */
++		if (likely(rt_mutex_cmpxchg_release(&s->guard, current, NULL)))
++			return false;
++		preempt_disable();
++		rt_mutex_slowunlock(&s->guard);
++		return true;
++	}
++	return false;
++}
++
++static int proj63_drain_readers(struct rwbase_rt *rwb, unsigned int state)
++{
++	struct rw_semaphore *sem = container_of(rwb, struct rw_semaphore, rwbase);
++	int i;
++
++	if (!sem->reader_pi)
++		return 0;
++	/* Admission is closed and the caller owns the gate. Each actual
++	 * guard acquisition orders against a reader claim; no mask or
++	 * remote task reference is needed. A reader already counted but
++	 * still registering can arrive after this writer's slot visit.
++	 * Such a reader is covered by the final rwbase count drain.
++	 */
++	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
++		struct rt_mutex_base *g = &sem->reader_pi[i].guard;
++
++		if (!atomic_read(&rwb->readers))
++			break;
++		if (__rt_mutex_lock(g, state))
++			return -EINTR;
++		__rt_mutex_unlock(g);
++	}
++	return 0;
++}
++#define rwbase_drain_reader_owners(rwb, state) proj63_drain_readers(rwb, state)
++#endif
++
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++#include <linux/proj63_thread_rwlock.h>
++#endif
++
++#define rwbase_set_and_save_current_state(state)	\
++	set_current_state(state)
++
++#define rwbase_restore_current_state()			\
++	__set_current_state(TASK_RUNNING)
++
++#define rwbase_rtmutex_lock_state(rtm, state)		\
++	__rt_mutex_lock(rtm, state)
++
++#define rwbase_rtmutex_slowlock_locked(rtm, state, wq)	\
++	__rt_mutex_slowlock_locked(rtm, NULL, state, wq)
++
++#define rwbase_rtmutex_unlock(rtm)			\
++	__rt_mutex_unlock(rtm)
++
++#define rwbase_rtmutex_trylock(rtm)			\
++	__rt_mutex_trylock(rtm)
++
++#define rwbase_signal_pending_state(state, current)	\
++	signal_pending_state(state, current)
++
++#define rwbase_pre_schedule()				\
++	rt_mutex_pre_schedule()
++
++#define rwbase_schedule()				\
++	rt_mutex_schedule()
++
++#define rwbase_post_schedule()				\
++	rt_mutex_post_schedule()
++
++#include "rwbase_rt.c"
++
++#if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
++static inline void rwsem_note_writer(struct rw_semaphore *sem, struct task_struct *task)
++{
++	WRITE_ONCE(sem->write_owner, task);
++}
++#else
++static inline void rwsem_note_writer(struct rw_semaphore *sem, struct task_struct *task) { }
++#endif
++
++#if defined(CONFIG_PROJ63_RWSEM_PI) && defined(CONFIG_DEBUG_RWSEMS)
++#define DEBUG_RWSEMS_WARN_ON(c, sem) WARN_ON_ONCE(c)
++#else
++#define DEBUG_RWSEMS_WARN_ON(c, sem) do { } while (0)
++#endif
++
++#if defined(CONFIG_PROJ63_RWSEM_PI) && defined(CONFIG_DETECT_HUNG_TASK_BLOCKER)
++/* The rtmutex owner can be waiting for readers, without holding a write lock. */
++struct task_struct *rwsem_owner(struct rw_semaphore *sem)
++{
++	return READ_ONCE(sem->write_owner);
++}
++#endif
++
++#if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
++#ifndef CONFIG_DETECT_HUNG_TASK_BLOCKER
++static
++#endif
++bool is_rwsem_reader_owned(struct rw_semaphore *sem)
++{
++	unsigned int readers = atomic_read(&sem->rwbase.readers);
++
++	/* Either reader admission is open, or a pending writer removed its bias. */
++	return readers && readers != READER_BIAS && readers != WRITER_BIAS;
++}
++#endif
++
++void __init_rwsem(struct rw_semaphore *sem, const char *name,
++		  struct lock_class_key *key)
++{
++#ifdef CONFIG_PROJ63_RWSEM_READER_PI
++	sem->reader_pi = NULL;
++#endif
++	init_rwbase_rt(&(sem)->rwbase);
++	rwsem_note_writer(sem, NULL);
++
++#ifdef CONFIG_DEBUG_LOCK_ALLOC
++	debug_check_no_locks_freed((void *)sem, sizeof(*sem));
++	lockdep_init_map_wait(&sem->dep_map, name, key, 0, LD_WAIT_SLEEP);
++#endif
++}
++EXPORT_SYMBOL(__init_rwsem);
++
++static inline int rwsem_pi_read_lock(struct rw_semaphore *sem, unsigned int state)
++{
++	int ret;
++
++	if (IS_ENABLED(CONFIG_DETECT_HUNG_TASK_BLOCKER) && state == TASK_UNINTERRUPTIBLE) {
++		if (rwbase_read_trylock(&sem->rwbase))
++			return 0;
++		hung_task_set_blocker(sem, BLOCKER_TYPE_RWSEM_READER);
++	}
++	ret = rwbase_read_lock(&sem->rwbase, state);
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_clear_blocker();
++	return ret;
++}
++
++static inline void __down_read(struct rw_semaphore *sem)
++{
++	rwsem_pi_read_lock(sem, TASK_UNINTERRUPTIBLE);
++}
++
++static inline int __down_read_interruptible(struct rw_semaphore *sem)
++{
++	return rwsem_pi_read_lock(sem, TASK_INTERRUPTIBLE);
++}
++
++static inline int __down_read_killable(struct rw_semaphore *sem)
++{
++	return rwsem_pi_read_lock(sem, TASK_KILLABLE);
++}
++
++static inline int __down_read_trylock(struct rw_semaphore *sem)
++{
++	return rwbase_read_trylock(&sem->rwbase);
++}
++
++static inline void __up_read(struct rw_semaphore *sem)
++{
++	DEBUG_RWSEMS_WARN_ON(!is_rwsem_reader_owned(sem), sem);
++	rwbase_read_unlock(&sem->rwbase, TASK_NORMAL);
++}
++
++static inline int rwsem_pi_write_lock(struct rw_semaphore *sem, unsigned int state,
++				      bool private_fast)
++{
++	int ret;
++
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_set_blocker(sem, BLOCKER_TYPE_RWSEM_WRITER);
++	if (private_fast)
++		ret = rwbase_write_lock_mode(&sem->rwbase, state, true);
++	else
++		ret = rwbase_write_lock(&sem->rwbase, state);
++	if (state == TASK_UNINTERRUPTIBLE)
++		hung_task_clear_blocker();
++	if (!ret)
++		rwsem_note_writer(sem, current);
++	return ret;
++}
++
++static inline void __sched __down_write(struct rw_semaphore *sem)
++{
++	rwsem_pi_write_lock(sem, TASK_UNINTERRUPTIBLE, false);
++}
++
++static inline int __sched __down_write_killable(struct rw_semaphore *sem)
++{
++	return rwsem_pi_write_lock(sem, TASK_KILLABLE, false);
++}
++
++static inline int __down_write_trylock(struct rw_semaphore *sem)
++{
++	if (!rwbase_write_trylock(&sem->rwbase))
++		return 0;
++	rwsem_note_writer(sem, current);
++	return 1;
++}
++
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++static void __sched proj63_down_write_slow(struct rw_semaphore *sem)
++{
++	rwsem_pi_write_lock(sem, TASK_UNINTERRUPTIBLE, true);
++}
++
++void __sched proj63_thread_down_write(struct proj63_thread_rwlock *lock)
++{
++	struct rw_semaphore *sem = &lock->backend;
++
++	might_sleep();
++	rwsem_acquire(&sem->dep_map, 0, 0, _RET_IP_);
++	LOCK_CONTENDED(sem, __down_write_trylock, proj63_down_write_slow);
++}
++EXPORT_SYMBOL(proj63_thread_down_write);
++
++void proj63_thread_up_read(struct proj63_thread_rwlock *lock)
++{
++	struct rw_semaphore *sem = &lock->backend;
++
++	rwsem_release(&sem->dep_map, _RET_IP_);
++	DEBUG_RWSEMS_WARN_ON(!is_rwsem_reader_owned(sem), sem);
++	rwbase_read_unlock_mode(&sem->rwbase, TASK_NORMAL, true);
++}
++EXPORT_SYMBOL(proj63_thread_up_read);
++
++void proj63_thread_up_write(struct proj63_thread_rwlock *lock)
++{
++	struct rw_semaphore *sem = &lock->backend;
++
++	rwsem_release(&sem->dep_map, _RET_IP_);
++	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
++	rwsem_note_writer(sem, NULL);
++	/*
++	 * Until this release store no reader can hold this writer's lock.
++	 * Slow readers must first own its rtmutex. A fast reader acquires
++	 * this store by incrementing the reopened gate. A delayed last
++	 * reader rechecks the zero count under wait_lock before taking owner.
++	 * Keep the original PI unlock and waiter handoff.
++	 */
++	atomic_set_release(&sem->rwbase.readers, READER_BIAS);
++	rwbase_rtmutex_unlock(&sem->rwbase.rtmutex);
++}
++EXPORT_SYMBOL(proj63_thread_up_write);
++#endif
++
++static inline void __up_write(struct rw_semaphore *sem)
++{
++	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
++	rwsem_note_writer(sem, NULL);
++	rwbase_write_unlock(&sem->rwbase);
++}
++
++static inline void __downgrade_write(struct rw_semaphore *sem)
++{
++	DEBUG_RWSEMS_WARN_ON(READ_ONCE(sem->write_owner) != current, sem);
++	rwsem_note_writer(sem, NULL);
++	rwbase_write_downgrade(&sem->rwbase);
++}
++
++/* No individual reader task is recorded by rwbase. */
++static inline void __rwsem_set_reader_owned(struct rw_semaphore *sem,
++					    struct task_struct *owner)
++{
++}
++
++#endif /* rwsem backend */
++
++#ifndef CONFIG_PROJ63_RWSEM_READER_PI
++static inline void proj63_reader_acquired(struct rw_semaphore *sem) { }
++static inline bool proj63_reader_releasing(struct rw_semaphore *sem) { return false; }
++#endif
++
++/*
++ * lock for reading
++ */
++void __sched down_read(struct rw_semaphore *sem)
++{
++	might_sleep();
++	rwsem_acquire_read(&sem->dep_map, 0, 0, _RET_IP_);
++
++	LOCK_CONTENDED(sem, __down_read_trylock, __down_read);
++	proj63_reader_acquired(sem);
++}
++EXPORT_SYMBOL(down_read);
++
++int __sched down_read_interruptible(struct rw_semaphore *sem)
++{
++	might_sleep();
++	rwsem_acquire_read(&sem->dep_map, 0, 0, _RET_IP_);
++
++	if (LOCK_CONTENDED_RETURN(sem, __down_read_trylock, __down_read_interruptible)) {
++		rwsem_release(&sem->dep_map, _RET_IP_);
++		return -EINTR;
++	}
++
++	proj63_reader_acquired(sem);
++	return 0;
++}
++EXPORT_SYMBOL(down_read_interruptible);
++
++int __sched down_read_killable(struct rw_semaphore *sem)
++{
++	might_sleep();
++	rwsem_acquire_read(&sem->dep_map, 0, 0, _RET_IP_);
++
++	if (LOCK_CONTENDED_RETURN(sem, __down_read_trylock, __down_read_killable)) {
++		rwsem_release(&sem->dep_map, _RET_IP_);
++		return -EINTR;
++	}
++
++	proj63_reader_acquired(sem);
++	return 0;
++}
++EXPORT_SYMBOL(down_read_killable);
++
++/*
++ * trylock for reading -- returns 1 if successful, 0 if contention
++ */
++int down_read_trylock(struct rw_semaphore *sem)
++{
++	int ret = __down_read_trylock(sem);
++
++	if (ret == 1)
++		rwsem_acquire_read(&sem->dep_map, 0, 1, _RET_IP_);
++	return ret;
++}
++EXPORT_SYMBOL(down_read_trylock);
++
++/*
++ * lock for writing
++ */
++void __sched down_write(struct rw_semaphore *sem)
++{
++	might_sleep();
++	rwsem_acquire(&sem->dep_map, 0, 0, _RET_IP_);
++	LOCK_CONTENDED(sem, __down_write_trylock, __down_write);
++}
++EXPORT_SYMBOL(down_write);
++
++/*
++ * lock for writing
++ */
++int __sched down_write_killable(struct rw_semaphore *sem)
++{
++	might_sleep();
++	rwsem_acquire(&sem->dep_map, 0, 0, _RET_IP_);
++
++	if (LOCK_CONTENDED_RETURN(sem, __down_write_trylock,
++				  __down_write_killable)) {
++		rwsem_release(&sem->dep_map, _RET_IP_);
++		return -EINTR;
++	}
++
++	return 0;
++}
++EXPORT_SYMBOL(down_write_killable);
++
++/*
++ * trylock for writing -- returns 1 if successful, 0 if contention
++ */
++int down_write_trylock(struct rw_semaphore *sem)
++{
++	int ret = __down_write_trylock(sem);
++
++	if (ret == 1)
++		rwsem_acquire(&sem->dep_map, 0, 1, _RET_IP_);
++
++	return ret;
++}
++EXPORT_SYMBOL(down_write_trylock);
++
++/*
++ * release a read lock
++ */
++void up_read(struct rw_semaphore *sem)
++{
++	bool restore_preemption;
++
++	rwsem_release(&sem->dep_map, _RET_IP_);
++	restore_preemption = proj63_reader_releasing(sem);
++	__up_read(sem);
++	if (restore_preemption)
++		preempt_enable();
++}
++EXPORT_SYMBOL(up_read);
++
++/*
++ * release a write lock
++ */
++void up_write(struct rw_semaphore *sem)
++{
++	rwsem_release(&sem->dep_map, _RET_IP_);
++	__up_write(sem);
++}
++EXPORT_SYMBOL(up_write);
++
++/*
++ * downgrade write lock to read lock
++ */
++void downgrade_write(struct rw_semaphore *sem)
++{
++	lock_downgrade(&sem->dep_map, _RET_IP_);
++	__downgrade_write(sem);
++	proj63_reader_acquired(sem);
++}
++EXPORT_SYMBOL(downgrade_write);
++
++#ifdef CONFIG_DEBUG_LOCK_ALLOC
++
++void down_read_nested(struct rw_semaphore *sem, int subclass)
++{
++	might_sleep();
++	rwsem_acquire_read(&sem->dep_map, subclass, 0, _RET_IP_);
++	LOCK_CONTENDED(sem, __down_read_trylock, __down_read);
++	proj63_reader_acquired(sem);
++}
++EXPORT_SYMBOL(down_read_nested);
++
++int down_read_killable_nested(struct rw_semaphore *sem, int subclass)
++{
++	might_sleep();
++	rwsem_acquire_read(&sem->dep_map, subclass, 0, _RET_IP_);
++
++	if (LOCK_CONTENDED_RETURN(sem, __down_read_trylock, __down_read_killable)) {
++		rwsem_release(&sem->dep_map, _RET_IP_);
++		return -EINTR;
++	}
++
++	proj63_reader_acquired(sem);
++	return 0;
++}
++EXPORT_SYMBOL(down_read_killable_nested);
++
++void _down_write_nest_lock(struct rw_semaphore *sem, struct lockdep_map *nest)
++{
++	might_sleep();
++	rwsem_acquire_nest(&sem->dep_map, 0, 0, nest, _RET_IP_);
++	LOCK_CONTENDED(sem, __down_write_trylock, __down_write);
++}
++EXPORT_SYMBOL(_down_write_nest_lock);
++
++
++void down_write_nested(struct rw_semaphore *sem, int subclass)
++{
++	might_sleep();
++	rwsem_acquire(&sem->dep_map, subclass, 0, _RET_IP_);
++	LOCK_CONTENDED(sem, __down_write_trylock, __down_write);
++}
++EXPORT_SYMBOL(down_write_nested);
++
++int __sched down_write_killable_nested(struct rw_semaphore *sem, int subclass)
++{
++	might_sleep();
++	rwsem_acquire(&sem->dep_map, subclass, 0, _RET_IP_);
++
++	if (LOCK_CONTENDED_RETURN(sem, __down_write_trylock,
++				  __down_write_killable)) {
++		rwsem_release(&sem->dep_map, _RET_IP_);
++		return -EINTR;
++	}
++
++	return 0;
++}
++EXPORT_SYMBOL(down_write_killable_nested);
++
++
++#endif
++
++#if defined(CONFIG_DEBUG_LOCK_ALLOC) || defined(CONFIG_PROJ63_RWSEM_READER_PI)
++void down_read_non_owner(struct rw_semaphore *sem)
++{
++	might_sleep();
++	__down_read(sem);
++	/*
++	 * The owner value for a reader-owned lock is mostly for debugging
++	 * purpose only and is not critical to the correct functioning of
++	 * rwsem. So it is perfectly fine to set it in a preempt-enabled
++	 * context here.
++	 */
++	__rwsem_set_reader_owned(sem, NULL);
++}
++EXPORT_SYMBOL(down_read_non_owner);
++
++void up_read_non_owner(struct rw_semaphore *sem)
++{
++	DEBUG_RWSEMS_WARN_ON(!is_rwsem_reader_owned(sem), sem);
++	__up_read(sem);
++}
++EXPORT_SYMBOL(up_read_non_owner);
++#endif
+diff -urN --no-dereference a/kernel/sys.c b/kernel/sys.c
+--- a/kernel/sys.c	2025-12-01 06:42:10.000000000 +0800
++++ b/kernel/sys.c	2026-12-11 02:31:21.373361797 +0800
+@@ -1305,7 +1305,7 @@
+ 	return ksys_setsid();
+ }
+ 
+-DECLARE_RWSEM(uts_sem);
++DECLARE_RWSEM_READER_PI(uts_sem);
+ 
+ #ifdef COMPAT_UTS_MACHINE
+ #define override_architecture(name) \

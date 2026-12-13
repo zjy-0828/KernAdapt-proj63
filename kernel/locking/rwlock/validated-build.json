@@ -1,0 +1,19 @@
+{
+  "profiles": {
+    "A": {
+      "kernel_sha256": "b4d7285df8f35902b12a8bc74a67f2dca4afda18122591f37c0536e2232d689d",
+      "config_sha256": "c1e8fabe47ac0683993dba74f2b56a93405aefd03ae3904f3ca81ae510af4540"
+    },
+    "B": {
+      "kernel_sha256": "1430e1bc2f90bfe9e73df2b55d992352adc2559a2cc9427a91faf33c0f9efdeb",
+      "config_sha256": "8705fb92ad43b0f481b03f3c33de6dcd991e2ee5fc8be20775a2a8b279d975ea"
+    },
+    "C": {
+      "kernel_sha256": "7383e04e94a36bbc971a348f2aa699090ee1add55c0348e6c9ac45858ce4065b",
+      "config_sha256": "23f7c5867f5a50272601d3b4d09a78789aa21e2d18cce113a9bc591669635ece"
+    }
+  },
+  "reader_initrd_sha256": "f927702d5a3b3ee348f13a31120040c0f09fa58287869573a311f86c91a9fd10",
+  "legacy_initrd_sha256": "e0d488f3e9279adbc4d2570d70cdf75a32f7f3a920b9248dd8fce5f5c537a48f",
+  "patch_sha256": "1c95f8d6ec68e0908b0e3988bb64c893e918006e091270cdd2d8f6f7c4342d0a"
+}

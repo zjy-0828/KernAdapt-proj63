@@ -1,0 +1,89 @@
+#!/bin/busybox sh
+# One allowlisted task-context regression trigger per fresh CPU0-bound guest.
+set -uf
+BB=/bin/busybox
+abort() {
+    printf 'P63RUN_FAIL controller_stage=%s\n' "$1" >&2
+    if [ -c /dev/kmsg ]; then
+        printf '<6>P63RUN_FAIL controller_stage=%s\n' "$1" >/dev/kmsg || :
+    fi
+    exit 1
+}
+mark() {
+    # printk.devkmsg=on is required in boot cmdline; one line per record.
+    printf '<6>%s\n' "$*" >/dev/kmsg || abort kmsg_write
+}
+one_value() {
+    # Match exactly one first whitespace field and exactly one scalar value.
+    "$BB" awk -v key="$1" '$1==key { n++; if (NF!=2) bad=1; value=$2 }
+        END { if (n!=1 || bad) exit 2; print value }' "$2"
+}
+cmdline=$("$BB" cat /proc/cmdline) || abort cmdline
+id=; arm=; fixture=; ni=0; na=0; nf=0
+for item in $cmdline; do
+    case "$item" in
+        p63run.id=*) ni=$((ni+1)); id=${item#p63run.id=} ;;
+        p63run.arm=*) na=$((na+1)); arm=${item#p63run.arm=} ;;
+        p63run.fixture=*) nf=$((nf+1)); fixture=${item#p63run.fixture=} ;;
+    esac
+done
+[ "$ni" -eq 1 ] && [ "$na" -eq 1 ] && [ "$nf" -eq 1 ] || abort cmdline_identity
+case "$id" in ''|*[!A-Za-z0-9_-]*) abort bad_id;; esac
+[ "${#id}" -le 64 ] || abort bad_id_length
+case "$arm" in A|B|C) :;; *) abort bad_arm;; esac
+# A fixed allowlist, not a caller-supplied module name or pathname.
+case "$fixture" in
+    typed-action) POINT=/sys/module/proj63_typed_action/parameters/run;;
+    rwsem-fifo) POINT=/sys/module/proj63_rwsem_fifo/parameters/run;;
+    *) abort bad_fixture;;
+esac
+rel=$("$BB" uname -r) || abort release
+[ "$rel" = 6.18.0 ] || abort release_value
+environment_check() {
+    cpus=$("$BB" cat /sys/devices/system/cpu/online) || abort cpu_read
+    [ "$cpus" = 0-5 ] || abort cpu_value
+    controller=$(one_value Cpus_allowed_list: "/proc/$$/status") || abort controller_read
+    [ "$controller" = 0 ] || abort controller_value
+    panic=$("$BB" cat /proc/sys/kernel/panic_on_oops) || abort panic_read
+    [ "$panic" = 1 ] || abort panic_value
+    printk_vec=$("$BB" cat /proc/sys/kernel/printk) || abort loglevel_read
+    console_loglevel=$(printf '%s\n' "$printk_vec" | "$BB" awk 'NR==1 && NF==4 {ok=1;for(i=1;i<=4;i++) if($i !~ /^[0-9]+$/) ok=0;v=$1} END{if(NR!=1||!ok)exit 2;print v}') || abort loglevel_format
+    case "$console_loglevel" in ''|*[!0-9]*) abort loglevel_format;; esac
+    [ "$console_loglevel" -ge 7 ] || abort loglevel_value
+    devkmsg=$("$BB" cat /proc/sys/kernel/printk_devkmsg) || abort devkmsg_read
+    [ "$devkmsg" = on ] || abort devkmsg_value
+    scx=$("$BB" cat /sys/kernel/sched_ext/state) || abort scx_read
+    seq=$("$BB" cat /sys/kernel/sched_ext/enable_seq) || abort scx_seq_read
+    [ "$scx" = disabled ] && [ "$seq" = 0 ] || abort scx_value
+    rt_runtime=$("$BB" cat /proc/sys/kernel/sched_rt_runtime_us) || abort rt_runtime_read
+    rt_period=$("$BB" cat /proc/sys/kernel/sched_rt_period_us) || abort rt_period_read
+    case "$rt_period" in ''|*[!0-9]*) abort rt_period_format;; esac
+    [ "$rt_period" -gt 0 ] || abort rt_period_value
+    case "$rt_runtime" in
+        -1) :;;
+        ''|*[!0-9]*) abort rt_runtime_format;;
+        *) [ "$rt_runtime" -le "$rt_period" ] || abort rt_runtime_value;;
+    esac
+}
+lockdep_check() {
+    ld=$(one_value debug_locks: /proc/lockdep_stats) || abort lockdep_read
+    [ "$ld" = 1 ] || abort lockdep_value
+    mark "P63RUN_LOCKDEP phase=$1 debug_locks=$ld"
+}
+environment_check
+rt_runtime_before=$rt_runtime; rt_period_before=$rt_period
+[ -c /dev/kmsg ] && [ -f "$POINT" ] && [ -w "$POINT" ] || abort trigger_path
+mark "P63RUN_BOOT id=$id arm=$arm fixture=$fixture release=$rel"
+mark "P63RUN_ENV cpus=$cpus controller=$controller panic_on_oops=$panic console_loglevel=$console_loglevel devkmsg=$devkmsg scx=$scx enable_seq=$seq rt_runtime_us=$rt_runtime rt_period_us=$rt_period"
+lockdep_check before
+mark "P63RUN_TRIGGER_BEGIN fixture=$fixture path=$POINT value=1"
+# One write only. The built-in setter is synchronous.
+printf '1\n' >"$POINT"
+rc=$?
+[ "$rc" -eq 0 ] || abort sysfs_write
+mark "P63RUN_TRIGGER_END fixture=$fixture rc=$rc"
+lockdep_check after
+environment_check
+[ "$rt_runtime" = "$rt_runtime_before" ] && [ "$rt_period" = "$rt_period_before" ] || abort rt_value_changed
+mark "P63RUN_ENV_FINAL cpus=$cpus controller=$controller panic_on_oops=$panic console_loglevel=$console_loglevel devkmsg=$devkmsg scx=$scx enable_seq=$seq rt_runtime_us=$rt_runtime rt_period_us=$rt_period"
+exit 0

@@ -1,0 +1,66 @@
+--- fixture-v3b.c
++++ fixture-v4-hardctx.c
+@@ -14,6 +14,7 @@
+ #include <linux/proj63_thread_rwlock.h>
+ #include <linux/sched/task.h>
+ #include <linux/smp.h>
++#include <linux/spinlock.h>
+ #include <linux/timer.h>
+ #include <uapi/linux/sched/types.h>
+ #include "../sched/sched.h"
+@@ -73,12 +74,15 @@
+ static struct tr_case two, overflow;
+ static struct proj63_thread_rwlock_reader other;
+ static struct proj63_thread_rwlock legacy;
+-/* Separate lockdep classes: BH exclusion alone does not mask hard IRQ. */
+-static DEFINE_RWLOCK(raw_hard_control);
++/* Strict RT-compatible lock nesting: hard IRQ uses a raw spinlock;
++ * BH uses an independent native rwlock. No typed API in either callback.
++ */
++static DEFINE_RAW_SPINLOCK(raw_hard_control);
+ static DEFINE_RWLOCK(raw_soft_control);
+ static DECLARE_COMPLETION(soft_done);
+ static struct timer_list raw_timer;
+ static int started, hard_seen, irq_off, hard_try, soft_seen, soft_try;
++static int hard_held, hard_irq_held, hard_released;
+ static int raw_hard_value, raw_soft_value = 67;
+ 
+ static void wait_flag(int *flag)
+@@ -488,13 +492,14 @@
+ {
+ 	hard_seen = !!in_hardirq();
+ 	irq_off = irqs_disabled();
+-	read_lock(&raw_hard_control);
+-	hard_try = write_trylock(&raw_hard_control);
++	raw_spin_lock(&raw_hard_control);
++	hard_held = raw_spin_is_locked(&raw_hard_control);
++	hard_irq_held = irqs_disabled();
++	hard_try = raw_spin_trylock(&raw_hard_control);
+ 	BUG_ON(hard_try);
+-	read_unlock(&raw_hard_control);
+-	write_lock(&raw_hard_control);
+ 	raw_hard_value = 67;
+-	write_unlock(&raw_hard_control);
++	raw_spin_unlock(&raw_hard_control);
++	hard_released = !raw_spin_is_locked(&raw_hard_control);
+ }
+ 
+ static void soft_fn(struct timer_list *unused)
+@@ -531,11 +536,13 @@
+ 	mod_timer(&raw_timer, jiffies + 1);
+ 	wait_done(&soft_done);
+ 	timer_delete_sync(&raw_timer);
+-	BUG_ON(!hard_seen || !irq_off || !soft_seen ||
++	BUG_ON(!hard_seen || !irq_off || !hard_held || !hard_irq_held ||
++	       !hard_released || hard_try || !soft_seen ||
+ 	       raw_hard_value != 67 || raw_soft_value != 68);
+-	pr_info("P63TR_RAW hard=%d irq_off=%d hard_try=%d soft=%d soft_try=%d hard_value=%d soft_value=%d hard_lock=%px soft_lock=%px\n",
+-		hard_seen, irq_off, hard_try, soft_seen, soft_try,
+-		raw_hard_value, raw_soft_value, &raw_hard_control, &raw_soft_control);
++	pr_info("P63TR_RAW hard_kind=raw_spinlock soft_kind=native_rwlock hard=%d irq_off=%d hard_held=%d hard_irq_held=%d hard_try=%d hard_released=%d soft=%d soft_try=%d hard_value=%d soft_value=%d hard_lock=%px soft_lock=%px\n",
++		hard_seen, irq_off, hard_held, hard_irq_held, hard_try, hard_released,
++		soft_seen, soft_try, raw_hard_value, raw_soft_value,
++		&raw_hard_control, &raw_soft_control);
+ 	pr_info("P63TR_DONE cases=2 raw=1 legacy=1\n");
+ 	return 0;
+ }

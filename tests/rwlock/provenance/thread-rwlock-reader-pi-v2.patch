@@ -1,0 +1,137 @@
+--- a/kernel/Kconfig.locks
++++ b/kernel/Kconfig.locks
+@@ -301,6 +301,17 @@
+ 	  to a writing owner. Active readers have no individual PI record.
+ 	  Native rwlock_t and its IRQ/BH and preemption rules are unchanged.
+ 
++config PROJ63_RWLOCK_READER_PI
++	bool "Sequential reader PI for explicitly selected thread rwlocks"
++	depends on PROJ63_RWLOCK_PI && PROJ63_RWSEM_READER_PI && !PREEMPT_RT
++	default n
++	help
++	  Extend the separate proj63_thread_rwlock_reader type with the
++	  existing ordinary rwsem two-slot sequential reader PI backend.
++	  Its anonymous control selects the same writer-progress policy.
++	  Only explicitly migrated, sleepable-context callers may use it.
++	  Native rwlock_t, IRQ/BH and existing typed writer paths are unchanged.
++
+ config PROJ63_THREAD_RWLOCK_OBSERVE
+ 	bool "Expose opt-in thread rwlock operation symbols for LockCoop"
+ 	depends on PROJ63_RWSEM_PI && !PREEMPT_RT
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -390,6 +390,17 @@
+ 	INIT_LIST_HEAD(&p->reader_grants);
+ 	sem->read_progress = p;
+ }
++
++/* Opt in at initialization, before publication, without reader guards.
++ * The caller-owned progress object belongs to this semaphore alone and
++ * must outlive all its acquisitions, waiters and releases. Keep init_rwsem
++ * at the call site for its lockdep class; no reinitialization while live.
++ */
++#define proj63_init_rwsem_progress_only(sem, progress) do { \
++	struct rw_semaphore *__proj63_sem = (sem); \
++	init_rwsem(__proj63_sem); \
++	__proj63_select_rwsem_progress(__proj63_sem, (progress)); \
++} while (0)
+ #endif
+ 
+ /* Select only instances whose blocking read holders release in the same
+--- /dev/null
++++ b/include/linux/proj63_thread_rwlock_reader.h
+@@ -0,0 +1,94 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef _LINUX_PROJ63_THREAD_RWLOCK_READER_H
++#define _LINUX_PROJ63_THREAD_RWLOCK_READER_H
++
++#include <linux/kernel.h>
++#include <linux/rwsem.h>
++#include <linux/spinlock.h>
++
++#ifndef CONFIG_PREEMPT_RT
++/*
++ * A separate explicitly migrated type. Every user of an instance must
++ * use this interface in sleepable task context. Keep critical sections
++ * bounded and non-sleeping for the native spin control. No recursive or
++ * nested acquisition, IRQ/BH variants, non-owner release, mixed backend
++ * access or live reinitialization. The embedded bank follows the lifetime
++ * of this lock; never copy a live instance.
++ *
++ * RWLOCK_PI=n: native spin backend. RWLOCK_PI=y: ordinary rwsem backend
++ * with writer PI and identical progress selection in both reader arms.
++ * RWLOCK_READER_PI=y adds the proven two-slot sequential reader guards;
++ * overflow or registration overlapping gate closure may remain anonymous.
++ */
++struct proj63_thread_rwlock_reader {
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	struct rw_semaphore backend;
++	struct proj63_rwsem_reader_bank bank;
++#else
++	rwlock_t backend;
++#endif
++};
++
++/* The selected and anonymous sleeping arms share the same progress policy. */
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++#define proj63_thread_rwlock_reader_init(lock) do { \
++	struct proj63_thread_rwlock_reader *__tr = (lock); \
++	init_rwsem_reader_pi(&__tr->backend, &__tr->bank); \
++} while (0)
++#else
++#define proj63_thread_rwlock_reader_init(lock) do { \
++	struct proj63_thread_rwlock_reader *__tr = (lock); \
++	proj63_init_rwsem_progress_only(&__tr->backend, &__tr->bank.progress); \
++} while (0)
++#endif
++#else
++#define proj63_thread_rwlock_reader_init(lock) do { \
++	struct proj63_thread_rwlock_reader *__tr = (lock); \
++	rwlock_init(&__tr->backend); \
++} while (0)
++#endif
++
++static inline void
++proj63_thread_reader_read_lock(struct proj63_thread_rwlock_reader *lock)
++{
++	might_sleep();
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	down_read(&lock->backend);
++#else
++	read_lock(&lock->backend);
++#endif
++}
++
++static inline void
++proj63_thread_reader_read_unlock(struct proj63_thread_rwlock_reader *lock)
++{
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	up_read(&lock->backend);
++#else
++	read_unlock(&lock->backend);
++#endif
++}
++
++static inline void
++proj63_thread_reader_write_lock(struct proj63_thread_rwlock_reader *lock)
++{
++	might_sleep();
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	down_write(&lock->backend);
++#else
++	write_lock(&lock->backend);
++#endif
++}
++
++static inline void
++proj63_thread_reader_write_unlock(struct proj63_thread_rwlock_reader *lock)
++{
++#ifdef CONFIG_PROJ63_RWLOCK_PI
++	up_write(&lock->backend);
++#else
++	write_unlock(&lock->backend);
++#endif
++}
++#endif /* !CONFIG_PREEMPT_RT */
++#endif /* _LINUX_PROJ63_THREAD_RWLOCK_READER_H */

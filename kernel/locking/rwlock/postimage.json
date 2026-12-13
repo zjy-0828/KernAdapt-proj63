@@ -1,0 +1,24 @@
+{
+  "archive_sha256": "9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b",
+  "patch_sha256": "1c95f8d6ec68e0908b0e3988bb64c893e918006e091270cdd2d8f6f7c4342d0a",
+  "files": {
+    "include/linux/proj63_thread_rwlock.h": "73a55e5582c03c65dbb77c5cdf98c4e171ca8fc0346dfcb83c9af7c1990a755a",
+    "include/linux/proj63_thread_rwlock_reader.h": "e24bb4b393a7638948ad155664f6c67e5bfd92785ddc0384857c0bb57ad81ccc",
+    "include/linux/rwsem.h": "0b120df36c18c5ead1c6e590087fbe30a4cc14d4c23b026c1bf476b0bfd292b1",
+    "kernel/Kconfig.locks": "e3de6daf6bc6ec05a6f62431d75c3b9b3f304aefeaa7a2f53a3babe932927777",
+    "kernel/Kconfig.locks.orig": "ef708e3a19228b1603ea16945ec0c423622537434de86512ef2f2a53a52ce1f3",
+    "kernel/locking/Makefile": "d2b3f5fc69520febf6cd95c80c9994069b61f6178962b8405de33ee70c2ab78b",
+    "kernel/locking/proj63_rwlock_direct_perf.c": "5744a73a95add85b4569068bca3bdca19c9d550f3d8e12fc1f362154cf6b7ed6",
+    "kernel/locking/proj63_rwlock_typed_perf.c": "d7f87e4ccc16d4bcbf5a08ab3016d63fc1944d2d76a2d5477ccd26f560e06a8d",
+    "kernel/locking/proj63_rwsem_fifo.c": "686a8aa3750437bd74b46e251365e967ac1ef6392747b7eb881abd18f7deef36",
+    "kernel/locking/proj63_thread_observe.c": "fafdf5e107834453f0417d688ab171802713168d6e7fca51f40f2b70da0c272f",
+    "kernel/locking/proj63_typed_action.c": "f786601b0cacf8602cf804b0a5d53ffccb648ece9c4768bffdb24ba792a14af3",
+    "kernel/locking/proj63_typed_function.c": "f91ffb2491cfa4d598cbeca9d9f49df24a109293e88072ccdb596615ebdc81ec",
+    "kernel/locking/proj63_typed_reader_fixture.c": "6396391ea3da865c05e58a9dffbf36df72b1a710369c938662959f8747d1d331",
+    "kernel/locking/rwbase_rt.c": "5832ed8a24fa1e10d69499c753271e9048307845bad92fe7c517464dae728183",
+    "kernel/locking/rwbase_rt.c.orig": "b278a722cbb24983ba6f6ca77811d62508ba3dc982b4a198082dc1ab75fe75fe",
+    "kernel/locking/rwsem.c": "eed9eee6e033d2c0b603ead7358a690e60eec368b682c34e1eed5c047ea9e4ff",
+    "kernel/locking/rwsem.c.orig": "4396dc083cacd41da5c58464c184c8e654103a52adb9aeef466f3d875d62f9ed",
+    "kernel/sys.c": "105fed587a398d3ea7ed521cd416875c5269faa71d35b2c2727a16ef60419514"
+  }
+}

@@ -1,0 +1,1 @@
+2026-12-10 的 V3b A 配置把原生 rwlock_t 带入了 CPU5 真正的硬 IPI。严格 CONFIG_PROVE_RAW_LOCK_NESTING=y 下，lockdep 报告 Invalid wait context 并关闭检查，主控拒绝本次试验。串口 SHA256 为 2d820c587db7c662bec6bc6ef81e69b004b180c6f8956914767d5cc928f9f6f6。V5 保留同样的调试配置，硬 IRQ 用 raw_spinlock_t，软 IRQ 用原生 rwlock_t。该负例与本次功能通过证据分开保留。

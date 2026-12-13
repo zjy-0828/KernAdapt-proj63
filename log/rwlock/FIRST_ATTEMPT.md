@@ -1,0 +1,1 @@
+首轮六个客体均完成内外验证，但各配置的构建没有固定到完全相同的 Ubuntu 编译器包。A、B 的 CONFIG_CC_VERSION_TEXT 为 GCC 11.4.0-1ubuntu1~22.04.3，C 为 11.4.0-1ubuntu1~22.04.4。最初的配置摘要绑定拒绝了三次运行请求，这些请求未启动客体，修改记录的配置身份后六次客体才完成。该轮未计入正式六次结果。其独立原始记录保存在 WSL 的 /home/zhoujingyi/proj63-round1-1213/reader/work/first-evidence，原构建日志位于同目录的上一级 build.log。本目录正式证据从二次洁净构建起算，统一使用 .4 工具链。

@@ -1,0 +1,20 @@
+Linux 6.18.58.1-microsoft-standard-WSL2-scx x86_64 GNU/Linux
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0
+GNU ld (GNU Binutils for Ubuntu) 2.38
+GNU Make 4.3
+v1.25
+Python 3.10.12
+binutils	2.38-4ubuntu2.14
+bison	2:3.8.2+dfsg-1ubuntu0.22.04.1
+cpp-11	11.4.0-1ubuntu1~22.04.4
+flex	2.6.4-8build2
+gcc	4:11.2.0-1ubuntu1
+gcc-11	11.4.0-1ubuntu1~22.04.4
+libelf-dev:amd64	0.186-1ubuntu0.2
+libssl-dev:amd64	3.0.2-0ubuntu1.31
+make	4.3-4.1build1
+pahole	1.25-0ubuntu1~22.04.2
+59ff1f9a9320729c62f9acacd738d3a9b893006245902d36a6ce27682cbf08d4  /usr/bin/gcc
+13edc4fa0f76041fdd086d92acb36021b71ee3401e965129e28f9ffcfdce4d6d  /usr/lib/gcc/x86_64-linux-gnu/11/cc1
+368d3dde114da59ee3344e4b96d5cdbfc39a363f6ede0abd16921af3c7cd9c16  /usr/bin/ld
+62e941c02ed8450426ae58a394997a9d3634a0bf372055ca063d38f769573508  /usr/bin/pahole
