@@ -1,0 +1,7 @@
+python3 scripts/build.py
+Python syntax: 281 source files passed
+Built build/bin/owner_progress_bench
+Built build/bin/flowbench
+Control plane is ready. Kernel scheduler builds: docs/构建与运行.md
+python3 tests/proj63/test_bench.py
+PASS  argument validation, inherited CPU affinity and offline summary

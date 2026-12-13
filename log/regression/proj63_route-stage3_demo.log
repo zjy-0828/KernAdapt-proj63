@@ -1,0 +1,30 @@
+0 /tmp/kernadapt-rwsem-maKN2Hss/boot
+{
+  "arm": "on",
+  "FIFO": {
+    "trial": 0,
+    "public_sem": "0xffffffff81c366e0",
+    "backend": "0xffffffff81c366e8",
+    "owner": 286,
+    "waiter": 287,
+    "read_request": 0,
+    "start": 11244454428,
+    "public_return": 11258590658,
+    "donated": 11248101658,
+    "restored": 11256350378
+  },
+  "selected_reader": [
+    {
+      "case": "forward",
+      "phase": "waiting",
+      "owner": 340,
+      "waiter": 342,
+      "slot": 0,
+      "guard": "0xffffffff82021ec0",
+      "ts": 11986943588
+    }
+  ],
+  "actual_writer_slices": 226,
+  "no_new_slices_after_all_cancel_ns": 33477940
+}
+/tmp/kernadapt-rwsem-maKN2Hss/boot/serial.txt

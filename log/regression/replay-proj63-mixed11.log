@@ -1,0 +1,21 @@
+bash tests/proj63/mixed-vm/replay-mixed11.sh
+01-11.json: OK
+01-11.serial.txt: OK
+11.config: OK
+actions.csv: OK
+build-verification.json: OK
+offline-replay.json: OK
+run.json: OK
+snapshots.csv: OK
+summary.csv: OK
+1/1 boots; 3/3 scenarios
+1/1 boots; 3/3 scenarios
+rejected lost transitive donation
+rejected wrong inner mutex blocker
+rejected wrong outer reader blocker
+rejected stale high donor after cancellation
+rejected cancel returned success
+rejected inner handoff owner missing
+rejected reader acquisition missing
+rejected lost actor sequence
+Mixed 11 evidence replay passed; scratch: /tmp/tmp.9qJkn7teUr

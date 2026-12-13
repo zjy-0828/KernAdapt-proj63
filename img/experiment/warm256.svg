@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="590" viewBox="0 0 1024 590" role="img" aria-label="历史 256 KiB 暖文件六个区组等待 P99 和公平性代价">
+<rect width="1024" height="590" rx="18" fill="#f5f8fa"/><g font-family="Noto Sans CJK SC,Microsoft YaHei,sans-serif" fill="#16324c">
+<text x="44" y="54" font-size="29" font-weight="bold">暖文件 256 KiB · H 等锁 P99（毫秒）</text>
+<text x="44" y="91" font-size="18">历史 V4-U　/　每臂 128 个正例　/　每次取第 127 项</text>
+<rect x="685" y="44" width="18" height="18" fill="#627995"/><text x="712" y="60" font-size="19">原生 E</text>
+<rect x="831" y="44" width="18" height="18" fill="#087d71"/><text x="858" y="60" font-size="19">候选 U</text>
+<text x="48" y="148" font-size="18">第 1 对</text>
+<rect x="145" y="127" width="473.227" height="14" rx="3" fill="#627995"/><text x="627.227" y="141" font-size="17" fill="#627995">2.767</text>
+<rect x="145" y="147" width="167.038" height="14" rx="3" fill="#087d71"/><text x="321.038" y="161" font-size="17" fill="#087d71">0.977</text>
+<text x="48" y="206" font-size="18">第 2 对</text>
+<rect x="145" y="185" width="555.177" height="14" rx="3" fill="#627995"/><text x="709.177" y="199" font-size="17" fill="#627995">3.247</text>
+<rect x="145" y="205" width="119.568" height="14" rx="3" fill="#087d71"/><text x="273.568" y="219" font-size="17" fill="#087d71">0.699</text>
+<text x="48" y="264" font-size="18">第 3 对</text>
+<rect x="145" y="243" width="721.112" height="14" rx="3" fill="#627995"/><text x="875.112" y="257" font-size="17" fill="#627995">4.217</text>
+<rect x="145" y="263" width="91.676" height="14" rx="3" fill="#087d71"/><text x="245.676" y="277" font-size="17" fill="#087d71">0.536</text>
+<text x="48" y="322" font-size="18">第 4 对</text>
+<rect x="145" y="301" width="541.549" height="14" rx="3" fill="#627995"/><text x="695.549" y="315" font-size="17" fill="#627995">3.167</text>
+<rect x="145" y="321" width="106.81" height="14" rx="3" fill="#087d71"/><text x="260.81" y="335" font-size="17" fill="#087d71">0.625</text>
+<text x="48" y="380" font-size="18">第 5 对</text>
+<rect x="145" y="359" width="721.379" height="14" rx="3" fill="#627995"/><text x="875.379" y="373" font-size="17" fill="#627995">4.219</text>
+<rect x="145" y="379" width="96.697" height="14" rx="3" fill="#087d71"/><text x="250.697" y="393" font-size="17" fill="#087d71">0.565</text>
+<text x="48" y="438" font-size="18">第 6 对</text>
+<rect x="145" y="417" width="678.045" height="14" rx="3" fill="#627995"/><text x="832.045" y="431" font-size="17" fill="#627995">3.965</text>
+<rect x="145" y="437" width="95.723" height="14" rx="3" fill="#087d71"/><text x="249.723" y="451" font-size="17" fill="#087d71">0.560</text>
+<path d="M44 486 H980" stroke="#c5d2de"/>
+<text x="44" y="525" font-size="23" font-weight="bold">配对比中位数 0.169203　·　正例 P99 降低 83.08%</text>
+<text x="44" y="560" font-size="19" fill="#994215">负例中较慢后台线程速率仅为原生 75.54%，联合验收未通过。</text></g></svg>
