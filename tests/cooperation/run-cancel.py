@@ -11,7 +11,7 @@ here=pathlib.Path(__file__).resolve().parent
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument("kernel", type=pathlib.Path)
 parser.add_argument("output", type=pathlib.Path)
-parser.add_argument("--case", type=int, choices=(1,2), default=1)
+parser.add_argument("--case", type=int, choices=(1,2,3), default=1)
 parser.add_argument("--guest-bundle", type=pathlib.Path, default=here/"clean-c-guests.tar.xz")
 parser.add_argument("--qemu", default="qemu-system-x86_64")
 parser.add_argument("--bios")
@@ -57,4 +57,5 @@ receipt=dict(kernel_sha256=digest(args.kernel.read_bytes()),guest_sha256=digest(
 (args.output/"host.json").write_text(json.dumps(receipt,indent=2)+"\n")
 if rc:
     sys.exit(rc)
-subprocess.run([sys.executable,str(here/"validate-cancel-online.py"),str(serial)],check=True)
+validator = "validate-grant-online.py" if args.case == 3 else "validate-cancel-online.py"
+subprocess.run([sys.executable, "-B", str(here / validator), str(serial)], check=True)

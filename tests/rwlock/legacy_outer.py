@@ -61,4 +61,3 @@ def verify_outer(raw,ident,arm,fixture):
     return {'outer_pass':True,'fixture':fixture,'wrapper_lines':[i+1 for i,_ in rows],
             'actual_guest_cmdline':cmd[0][1],'powerdown_line':power[0]+1,
             'fixture_lines':len(witness),'environment_unchanged':True,**rt}
-

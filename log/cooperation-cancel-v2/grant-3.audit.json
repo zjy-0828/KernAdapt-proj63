@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "sem": "ffffffff84318760",
+  "writer": "152",
+  "readers": [
+    "150",
+    "151"
+  ],
+  "windows": [
+    [
+      5185654923,
+      5186936036
+    ],
+    [
+      5189712336,
+      5191647519
+    ]
+  ],
+  "acquired": true,
+  "restored": 2,
+  "reacquired": true,
+  "in_window_grants": 0
+}

@@ -42,3 +42,5 @@ grep 'P63M case=cancel' log/mixed/docker-11/container-boot/01-11.serial.txt
 ### 取消边界
 
 [独立 C-cancel 诊断客体](tests/cooperation/README-cancel-online.md)上，持锁读者休眠时捕获真实信号、写者 -EINTR、读者 120→19→120 和 EXT→RT→EXT。持续运行的持锁读者仍有[五秒超时](log/cooperation/cancel/diagnostic/FINDINGS.md)。原 C 没有这项触发器，未将派生测试合并计数。
+
+[另行启用的登记读者原型](log/cooperation-cancel-v2/README.md)在相同配置下修复了这组超时。LockCoop 在线时四次取消、两次不发信号获得写锁均通过。改动局限于独立派生版本，仍需验证解锁与信号竞争及并发复用。

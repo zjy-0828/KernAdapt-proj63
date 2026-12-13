@@ -8,7 +8,7 @@ for d in ('kernel','scheduler','include','img','envr','docs/交接'):
     docset.extend((base/d).rglob('*.md'))
 for name in ['原作与本届增量说明','第三方来源与许可证','测试与验收说明','AI辅助开发说明','已知问题与适用范围','环境配置与复现','参照作品与答辩素材']:
     docset.append(base/'docs'/f'{name}.md')
-docset.extend([base/'log/README.md',base/'tests/cooperation/README.md'])
+docset.extend([base/'log/README.md',base/'tests/cooperation/README.md', base/'tests/cooperation/cancel/README.md', base/'log/cooperation-cancel-v2/README.md'])
 count=0
 errors=[]
 for path in docset:

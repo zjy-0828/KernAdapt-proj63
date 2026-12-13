@@ -24,3 +24,26 @@ python3 tests/cooperation/cancel/audit.py log/cooperation/cancel/plain.serial
 bash tests/cooperation/cancel/build.sh /tmp/reader-build/linux-6.18 /tmp/reader-build/build-C/.config /tmp/cancel-diag-source /tmp/cancel-diag-build diagnostic
 bash tests/cooperation/cancel/run-plain.sh /tmp/cancel-diag-build /usr/bin/busybox /tmp/cancel-diag-plain 2
 ~~~
+
+## 独立研究原型 v2
+
+此选项先应用 strict-diagnostic.patch，然后应用 opt-in-killable-guard.patch。只有新建的私有双槽 reader bank 显式选择，且写者以 TASK_KILLABLE 在登记读者的 guard 上等待，才走此路径。没有改动通用 rtmutex.c。实际持有者和等待者仍通过 Linux 的 PI 排队、唤醒和撤销机制关联。竞争时令写者在等待循环中调度睡眠，即使选定读者继续执行。每次醒来先尝试拿锁，然后处理信号。开关位增加了槽的内存布局，依赖 Linux 6.18 私有函数；本轮不替代默认 C。
+
+~~~bash
+set -eu
+export PYTHONDONTWRITEBYTECODE=1
+r="$HOME/proj63-round1-1213/reader/final-build"
+d=$(mktemp -d "$HOME/guard-recheck.XXXXXXXX")
+bash tests/cooperation/cancel/build.sh "$r/linux-6.18" "$r/build-C/.config" "$d/source" "$d/build" prototype > "$d/build.log" 2>&1
+export QEMU_ROOT="$HOME/proj63-vm-stage1/qemu/usr"
+export LD_LIBRARY_PATH="$QEMU_ROOT/lib/x86_64-linux-gnu" QEMU_MODULE_DIR="$QEMU_ROOT/lib/x86_64-linux-gnu/qemu"
+for i in 3 1 2; do
+  bash tests/cooperation/cancel/run-plain.sh "$d/build" /usr/bin/busybox "$d/plain-$i" "$i"
+done
+for n in 1-1 2-1 2-2 1-2 3-1 3-2; do
+  python3 -B tests/cooperation/run-cancel.py "$d/build/arch/x86/boot/bzImage" "$d/live-$n" --case "${n%-*}" --qemu "$QEMU_ROOT/bin/qemu-system-x86_64" --qemu-data "$QEMU_ROOT/share/qemu" --bios "$QEMU_ROOT/share/seabios/bios-256k.bin"
+done
+make replay-cooperation
+~~~
+
+[实测范围、镜像与失败记录](../../../log/cooperation-cancel-v2/README.md)。在线成功对照还会逐槽核对真实捐赠、恢复、写者返回和实际获得，拒绝捐赠期间出现额外加片。只覆盖常规成功、持续运行和休眠两种读者取消。信号与解锁同时发生的并发顺序未穷举。

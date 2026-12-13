@@ -1,0 +1,7 @@
+/usr/bin/python3: can't open file '/home/zhoujingyi/proj63-round1-1213/contest/tests/cooperation/validate-grant-online.py': [Errno 2] No such file or directory
+Traceback (most recent call last):
+  File "/home/zhoujingyi/proj63-round1-1213/contest/tests/cooperation/run-cancel.py", line 61, in <module>
+    subprocess.run([sys.executable, "-B", str(here / validator), str(serial)], check=True)
+  File "/usr/lib/python3.10/subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '-B', '/home/zhoujingyi/proj63-round1-1213/contest/tests/cooperation/validate-grant-online.py', '/home/zhoujingyi/proj63-round1-1213/guard-confirm/grant/serial.log']' returned non-zero exit status 2.

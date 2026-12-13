@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/zhoujingyi/proj63-round1-1213/contest/tests/cooperation/cancel/audit-grant.py", line 18, in <module>
+    check(len(matches)==1,pattern)
+  File "/home/zhoujingyi/proj63-round1-1213/contest/tests/cooperation/cancel/audit.py", line 8, in check
+    raise ValueError(msg)
+ValueError: P63CAN_HELD sem=(\w+) r0=(\d+) r1=(\d+) writer=(\d+) guard=(\w+) base=120 ext=0 ns=(\d+)

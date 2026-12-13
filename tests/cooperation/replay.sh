@@ -35,3 +35,7 @@ for bad in cancel-runnable-timeout cancel-input-echo-rejected; do
         exit 1
     fi
 done
+
+(cd log/cooperation-cancel-prototype && sha256sum --check --quiet --strict SHA256SUMS)
+python3 -B tests/cooperation/replay-guard.py
+python3 -B tests/cooperation/test-guard-grant.py

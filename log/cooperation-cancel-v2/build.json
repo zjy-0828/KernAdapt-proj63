@@ -1,0 +1,23 @@
+{
+  "inputs": {
+    "tests/cooperation/cancel/proj63_cancel_fixture.c": "b8127bff1fcf63be2d41373fc97d9c9c25146ace555e53eff77ca5f439d3ceb1",
+    "tests/cooperation/cancel/strict-diagnostic.patch": "eeab8732310f1700a7c739e5bb486d48a6c3d9e9e452c0dd3777e1e69c7952de",
+    "tests/cooperation/cancel/opt-in-killable-guard.patch": "0e7c75832f3ca4885d9aa541d6fa70587b7f41c97fc51731bf7c020929484153"
+  },
+  "config": "23f7c5867f5a50272601d3b4d09a78789aa21e2d18cce113a9bc591669635ece",
+  "image": "72ae332016b8dd88a32b90975f978c306db3bb61cfbff75b867ae99847cc3fb2",
+  "outputs": {
+    "plain-1": {
+      "initramfs": "15f000893e2ce68fb57f410839236b7494aa08236ba1e84782fc723a467feb84",
+      "serial": "9da1bd6f9a50810cf3e2285fef63eb5e917fd49cecafd352d472020dde5488e2"
+    },
+    "plain-2": {
+      "initramfs": "ecfc384a92048cce30def8a5dee72a45308cfd289190e18c322ebc4f385d42a2",
+      "serial": "f4b69af84dcceccb3983dd7cede274f8bc4afb8464c9ca4151e42c2215afeb47"
+    },
+    "plain-3": {
+      "initramfs": "90812feb2442fc5e053c3098dbe88fb304a547fffd22a4a0902f9d70cb78a6ac",
+      "serial": "2c5148cb51c43212915bc0acc960da83e1311c8b1cc536744590e84b577cceff"
+    }
+  }
+}

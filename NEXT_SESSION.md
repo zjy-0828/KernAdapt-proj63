@@ -1,5 +1,12 @@
 # 额度恢复后的第一步
 
+## 2026-12-13 · 独立参赛副本
+
+当前本地分支 competition/proj63-2026，基于 GitHub main 2f27f501。进入 ~/proj63-round1-1213/contest，执行 git status -sb、git rev-parse HEAD、make verify、make test-all。评审树通过 make review-export OUT=全新绝对目录 导出，不会清除历史文件。先读 README.md、docs/交接/评审清单.md 和 docs/已知问题与适用范围.md。下方为原 main 的历史记录。
+
+V5 同源十二靴、严格调试 C 生命周期和负载、Mixed 11 容器重建及运行见 log。持续运行读者的取消超时只在单独选择的私有 rwsem 原型上得到修复。下一项先让外部审查者独立复算，再测信号与解锁同时发生及高写压公平性。历史暖读的尾延迟收益未通过整体门槛。保留 K 和长期目标，不发布，不混用实验版本。
+
+
 **续接状态（2026-12-09）**：额度检查点已备份，长期研发仍在进行。新一轮 Astra 首先读取 GOAL_MODE.md、OPTIMIZATION_BACKLOG.md 和本文件，直接执行下方的离线复算命令。正式主线 main 的已验证 GitHub 备份为 6bb55aabfea7b6f378476e1c98a1b6cccdbaa1ee；最近研究分支 proj63-sqlite-background-affinity，研究提交 b43fa0a83b8ec0fe766861988924c461d542f424。核对时 WSL 未见运行中的 QEMU 或 boot.py 实验进程，SQLite 后台 CPU2/3 的四个配对、八次启动均已有结果。下一步用现成串口复算，不必重新冷启动或重新规划。
 
 正式开发仓库 https://github.com/zjy-0828/KernAdapt-proj63 ，分支 main。本地 WSL Ubuntu-22.04 的 /home/zhoujingyi/KernAdapt-proj63-k。备份前研究提交 b43fa0a83b8ec0fe766861988924c461d542f424。用下列命令读取当前检查点完整 SHA（含本文的提交不能在自身写入自身 SHA）。

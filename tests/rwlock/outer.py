@@ -47,4 +47,3 @@ def verify_outer(raw,ident,arm):
     need(len(power)==1 and power[0]>rows[-1][0],'missing/duplicate/out-of-order powerdown')
     return {'outer_pass':True,'wrapper_lines':[i+1 for i,_ in rows],
             'actual_guest_cmdline':cmd[0][1],'powerdown_line':power[0]+1,'fixture_lines':len(fixture)}
-
