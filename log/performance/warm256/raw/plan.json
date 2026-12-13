@@ -1,0 +1,598 @@
+{
+  "admitted_groups": [
+    "eu",
+    "ue",
+    "eu",
+    "ue",
+    "eu",
+    "ue"
+  ],
+  "admitted_sizes_bytes": [
+    262144
+  ],
+  "admitted_topologies": {
+    "A": {
+      "BG0": 2,
+      "BG1": 2,
+      "H": 0,
+      "L": 1,
+      "W": 2
+    }
+  },
+  "arms": {
+    "e": "native",
+    "u": "frozen_V4"
+  },
+  "base_init_sha256": "52fda0f67a867d4212730e46ad6be6cd8b81b9982306451d3c3693ac33ba1ea5",
+  "checked": {
+    "base": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/phase4-sql.N1z0Nk/root.cpio",
+      "sha256": "d1e21a14194748a33b72da51dc02ba2376550b6176c633370463340503fea9f9"
+    },
+    "bios": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+      "sha256": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110"
+    },
+    "candidate": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/completion-sched.XKVwQk/tool/scx_lockcoop",
+      "sha256": "f66a0aaaebfa87f0666d73d10957bd5afed25f196e2962334686fcd974660d0e"
+    },
+    "failed_rebuilt_elf": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-topology-1210/origin/safe",
+      "sha256": "1f62eb45f27e11d03e60bd2750adf667c1e70dbb2d59929638b1ceae089c6465"
+    },
+    "failed_reconstruction": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-topology-1210/failed-reconstruction.json",
+      "sha256": "776b1c38807f3dee249aba39b0f5b4952a7064b3e6f2a67c429569d3447edcc7"
+    },
+    "file_payload": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-matrix-1210/payload.bin",
+      "sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a"
+    },
+    "fixture": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-matrix-1210/variant/fixture",
+      "sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7"
+    },
+    "generator": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/db/build-native/usr/gen_init_cpio",
+      "sha256": "c0de73caaa9662c696f338614cdcd1387022bc528019fe39bc8446604583ad6f"
+    },
+    "historical_fixture": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/continuation-safe-1210/fixture",
+      "sha256": "8652e21d82d633774af8a5723d4a9f9d89497c2fa33f5bdf7b99bd484724fd41"
+    },
+    "historical_image": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/continuation-safe-1210/formal/guest.cpio",
+      "sha256": "a090df34e8ce28ffa225d687ec31fd4222963e6ea6146d274be369ecab0ef613"
+    },
+    "k_btf": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/helper-shared.SPh569/tool/linked3.o",
+      "sha256": "5ae58bb0238c6b871bb5c4581372baa00f1ed7ea3832ed49f4baf1e701afa993"
+    },
+    "kernel": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+      "sha256": "7a1a5b6f0a04a92604d63508e5c8fb8a72532584c9dd00d9e651a969c351837c"
+    },
+    "matrix_build_script": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-matrix-1210/build.py",
+      "sha256": "910cee2e4f33779bb2129f5fb0816a351728590cb649a68eec248c56b525ca25"
+    },
+    "matrix_diff": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-matrix-1210/size.diff",
+      "sha256": "2d14c8258a347a898779a35fb58f6c0cdf8b84c9c3482e6a81edec479cc6da66"
+    },
+    "matrix_identity": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-matrix-1210/identity.json",
+      "sha256": "73251d9a32aff1aea56021379e0b05bfa3a5b0326db6e8af6f31eafbe77d1456"
+    },
+    "matrix_oracle": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-matrix-1210/oracle.json",
+      "sha256": "db03463fedda9cc63717d84d5b6ffb141d7611d60c9195d8b8a172b0645bf00d"
+    },
+    "matrix_oracle_header": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-matrix-1210/variant/file-oracle.h",
+      "sha256": "97f594958c6dda02ee20b874b8deaaa545dcba95e1db1629d6d40f88e92b7761"
+    },
+    "matrix_oracle_script": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-matrix-1210/oracle.py",
+      "sha256": "6304ae76ce44081903c6a21381f70c1ec5674df10c4cda0a669cf75ce76b5672"
+    },
+    "matrix_source": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-matrix-1210/variant/safe.c",
+      "sha256": "6f8e04f76b203d9ed5c599df8d059a373049f9d9583ecf1695b1a29c84eff069"
+    },
+    "next": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/helper-v2.MgClgE/tool/scx_lockcoop",
+      "sha256": "f50c4f01d98d586ba66924aabc8268056d37881b6db3d8709de310b742f4d946"
+    },
+    "progress": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/helper-shared.SPh569/tool/scx_lockcoop",
+      "sha256": "059837c28385fc4d01368c0f1aaae61afa6a1fdc805ce262f2bba0baaba90a3d"
+    },
+    "qemu": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+      "sha256": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b"
+    },
+    "senior": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/phase1-final.TBtum6/orig-tool/scx_lockcoop",
+      "sha256": "649a50d0ea028eb05ef525c7ae46d60d0bb7e8cef42b541bec94970f8fb451b9"
+    },
+    "topology_build_identity": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-topology-1210/build-identity.json",
+      "sha256": "c018d36a9677838efda7df63bfde84faa881e3f212acaebd632f0fd1bc07272e"
+    },
+    "topology_diff": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-topology-1210/topology.diff",
+      "sha256": "593e49fe8fefa0e2c461f863159fd8ea034fc09bb272eccce9de535c400ebd8d"
+    },
+    "topology_fixture": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-topology-1210/variant/fixture",
+      "sha256": "8654c206404769dee0a6709c1301f22a16df92be97ee374a082a927112aa07b0"
+    },
+    "topology_source": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-topology-1210/variant/safe.c",
+      "sha256": "4d245d14f5caf509e3695c491699c56cf5f779196d6dc0aaa20a79881c52d970"
+    },
+    "topology_source_identity": {
+      "path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-topology-1210/source-identity.json",
+      "sha256": "cd2cde47ac9b2b1be89e2ebb2041caf6a02f14cee5b05b0fa4a9a58baa2be4f8"
+    },
+    "trial": {
+      "path": "/home/zhoujingyi/KernAdapt-proj63-fair-wakeup-v4-1210/build-v2/scx_lockcoop",
+      "sha256": "5ad3515f48adac5288dbfe5dabd37a28816b12f4cd39876959cc9cf9defbca04"
+    },
+    "v4_btf": {
+      "path": "/home/zhoujingyi/KernAdapt-proj63-fair-wakeup-v4-1210/build-v2/linked3.o",
+      "sha256": "4c595fea679bbc58cb73e9bd328b4e2647121a23b7e46dfe00865815d98be9ef"
+    }
+  },
+  "clock_forcing": false,
+  "clock_health_guest_binding": {
+    "archive_bytes": 124976128,
+    "archive_sha256": "4b8d6a95775ac13196ad085724c84f4833f0a4e6476859d323a7a7086eba449f",
+    "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+    "new_wrapper_sha256": "3b7b51773b1dc6a7123134c3206e5d52f83171b187dcb0ef34506ff519fbb1b7",
+    "only_changed_member": "/init",
+    "pins": {
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/report.json": "4cbd7d41b52522ea7b3e91d4e8a3bbd8acae172c6189f0de0c52851d24d70fa9",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-hwait-characterization-1211/preregistration.json": "1997f1f431e7f01c889396fb87f5ed03d7f4764def1d0619bc9b5cfebcc0b508",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-hwait-characterization-1211/run-external-hwait.py": "56c33f2330ef2452983144038475e64e49dd08ac24985d829904d48229e6d274",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-parser-v2b-1211/audit-clock-health-v2b.py": "760936593e43a56050d96f4cbfa5d2e4623a0ab026ee9eddabffcb3566a34114",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/binding-plan.json": "9a901a976137a3cff79c3ac9701a2ff835b603dfd91345e2e5ede25accd3e171",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/list": "9e14a99f9bbfaf72786f7efcb0d4087caffb865e03b019fd5d156f4c05f0ecdc",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/pack-once.py": "09a042b658a0e2a6ad00110cd07813863b21a65883d8821ad1310191f5105eb0",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/packed-01/generator.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/packed-01/guest.cpio": "4b8d6a95775ac13196ad085724c84f4833f0a4e6476859d323a7a7086eba449f",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/packed-01/report.json": "d4a759c1fddbd54d901be60a51ae44786155368d851cba7aa654371add902bff",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/prepare-binding.py": "0063a1f1a6dea19261be86336968e7eee20cef1680aa4eb071daa551594826ea",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-parser-v1b-1211/audit-setup-health-v1b.py": "b529b2e34402ff0967bb4cb238a69bb3303e0890e3213d73fe5ebab58c6744a7",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-wrapper-v1-1211/init": "3b7b51773b1dc6a7123134c3206e5d52f83171b187dcb0ef34506ff519fbb1b7",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-wrapper-v1-1211/init.parent": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-wrapper-v1-1211/parent-to-setup.diff": "c331dd163acb8679d34923f1384c1a7a4a6a670812e5fe69a16522cc3601a0cb",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-wrapper-v1-1211/setup-preregistration.json": "ba0c1f3288d6df7ff584279e281a8a66a860012bb8ef0a49584cf8f577f20baf",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-wrapper-v1-1211/static-proof.json": "44f75fe11b7a14438045534a95dac5d9e5f693683941197ee02149e3975f8299",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-six-runner-1211/run-six-eu.py": "6ded851d2799064adc0744547e7929e6cc0e1ac93924dff47f1736c7aebb5b2c",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-wrapper-v2-1211/init": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-runner-1211/clock-health-native-e-01/01-1-e.serial": "ced5aae4653127a3c2a20a45085cabb1f887fb76b9ba7c440da79e5e3c8fa364",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-runner-1211/clock-health-native-e-01/summary.json": "1e430bc10de24ddd4ad31c9ac16634de1753e825c86f582dd585507e1837fb3a",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-runner-1211/run-native-health.py": "2d6a7222b456f72167bb4838b86975535c5a667a739a0b1cd0e671c08abf3c2b",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-phase-accounting-triplet-1211/run-phase-triplet-v1.py": "51d7c6ef3b1bc550eb3a5854eda84d1574136b43487f68682f55a3d46d9a6e66",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/guest.cpio": "0e0f13bda4d6d3ff287196bef45336a80514a14187c74dca11698f22b96b0414",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/init": "14a9e93b290f9e6bb44dd56549f39308ee2cca353cdf3a001bf8108a1bf1145b",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-matrix-1210/variant/fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-triple-1210/run-page-size-triple.py": "e0bea9f08b18d125175be1411a9d716e4f8771ec6e626e3a62e7f1c1ca2386ee"
+    },
+    "raw_member_comparison_verified": true
+  },
+  "clockevent_gate": "fixed upfront four lapic-deadline identities, healthy natural TSC and exact per-arm pre/post; no clock selection",
+  "compiled_map_abi": {
+    "completion_slot_bytes": 56,
+    "field_offsets_bits": {
+      "budget_ns": 384,
+      "claim": 320,
+      "cookie": 64,
+      "deadline_ns": 128,
+      "helper_ticks": 192,
+      "owner_ticks": 256,
+      "owner_tid": 0,
+      "tgid": 32
+    },
+    "helper_tid_offset_bits": 448,
+    "shared_entries": 64,
+    "shared_mmapable": true,
+    "shared_slot_bytes": 64,
+    "stats_entries": 1,
+    "stats_value_bytes": 8
+  },
+  "continuous_clock_stability_proven": false,
+  "cpus": "0,2,4,6",
+  "cross_family_observation": "pending valid+rejected minus direct requested recorded, equality descriptive only; no new identity",
+  "existing_parent_binding": {
+    "current_fixed_order": "efu",
+    "previous_pair_readonly_replay": [
+      {
+        "arm": "e",
+        "qualified_tsc": true,
+        "serial": "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/01-1-e.serial",
+        "sha256": "fc304b3d27270f4d1b8cbe18eacc5718431fa5e26cb68296ba71585632ffd4de"
+      },
+      {
+        "arm": "u",
+        "qualified_tsc": true,
+        "serial": "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/01-2-u.serial",
+        "sha256": "334387141fb67d9a1f45af372197bb29a9fe147579fc6a099a587c719fa22fdf"
+      }
+    ],
+    "prior_inputs": {
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/run-page-size-matrix-pairs.py": "24339c1e34381a3cd987435a6354407122b8cfc6f4fc04806acfe18767a0ef50",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/01-1-e.json": "acefbcb814bbe1654ba345258c119298c8333671324d1e313ba4188e47f3d1eb",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/01-1-e.serial": "fc304b3d27270f4d1b8cbe18eacc5718431fa5e26cb68296ba71585632ffd4de",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/01-2-u.json": "a8a46f5ee12eff6293a578071d4e4ea1cda49a580b737556bc2fbf2639f16484",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/01-2-u.serial": "334387141fb67d9a1f45af372197bb29a9fe147579fc6a099a587c719fa22fdf",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/guest.cpio": "0e0f13bda4d6d3ff287196bef45336a80514a14187c74dca11698f22b96b0414",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/independent-256k-smoke-audit.json": "8b61d79d8ca728d341145513dae3127f302488cee82ca5873dd467ce0e389428",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/init": "14a9e93b290f9e6bb44dd56549f39308ee2cca353cdf3a001bf8108a1bf1145b",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/plan.json": "162cf3c303664471f728c5f4766c52c0f76ffaf7950c08b19184a2acbb12f934",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-typed-reader-runner-hardctx-1210/run-functional-hardctx-v3.py": "66e3c705532ffa06a65f365115f454f94e234db4733b2e9ca275abf663c81af7",
+      "/usr/bin/taskset": "8157dd0973743f6961557ab4d5f625e1fd668880b0912559a6d9edf08c0dd37e"
+    },
+    "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+    "request_bytes": 262144,
+    "same_guest_path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/guest.cpio",
+    "same_guest_sha256": "0e0f13bda4d6d3ff287196bef45336a80514a14187c74dca11698f22b96b0414",
+    "scope": "old pair only binds exact guest bytes; not pooled into the new triplet",
+    "topology": "A"
+  },
+  "external_characterization_preregistration_path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-hwait-characterization-1211/preregistration.json",
+  "external_characterization_preregistration_sha256": "1997f1f431e7f01c889396fb87f5ed03d7f4764def1d0619bc9b5cfebcc0b508",
+  "external_parent_runner_sha256": "56c33f2330ef2452983144038475e64e49dd08ac24985d829904d48229e6d274",
+  "fixed_clock_domain": "tsc",
+  "fixed_clockevent_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+  "fixed_order": [
+    "eu",
+    "ue",
+    "eu",
+    "ue",
+    "eu",
+    "ue"
+  ],
+  "generated_init_sha256": "14a9e93b290f9e6bb44dd56549f39308ee2cca353cdf3a001bf8108a1bf1145b",
+  "hard_fairness_gate": "each BG positive CPU/work in each mode; per pair U maximum positive adjacent zero-increment run per BG <= corresponding E",
+  "health_parser_path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-parser-v1b-1211/audit-setup-health-v1b.py",
+  "health_parser_sha256": "b529b2e34402ff0967bb4cb238a69bb3303e0890e3213d73fe5ebab58c6744a7",
+  "historical_init_sha256": "7165bf36f317f23302ff7f3910701a631557841c41b4add7984690d73164f397",
+  "historical_serials": [
+    {
+      "affinity": null,
+      "clock": [
+        [
+          "before",
+          "tsc"
+        ],
+        [
+          "after",
+          "tsc"
+        ]
+      ],
+      "full_mode_background_progress": null,
+      "payload_sha256": null,
+      "qualified_tsc": true,
+      "request_bytes": null,
+      "requests": 136,
+      "sha": "bb555ae17ba66d9f161a9be78d61182ffb2f66b253c289ea5d06191295345c47",
+      "tag": "01-1-e",
+      "topology": null,
+      "verified_read_bytes": null
+    },
+    {
+      "affinity": null,
+      "clock": [
+        [
+          "before",
+          "tsc"
+        ],
+        [
+          "after",
+          "tsc"
+        ]
+      ],
+      "full_mode_background_progress": null,
+      "payload_sha256": null,
+      "qualified_tsc": true,
+      "request_bytes": null,
+      "requests": 136,
+      "sha": "72812bca63ed215bbbb5550cfbfc30fc47a5a907e2f4a33e19c007151832f6f9",
+      "tag": "01-2-f",
+      "topology": null,
+      "verified_read_bytes": null
+    },
+    {
+      "affinity": null,
+      "clock": [
+        [
+          "before",
+          "tsc"
+        ],
+        [
+          "after",
+          "tsc"
+        ]
+      ],
+      "full_mode_background_progress": null,
+      "payload_sha256": null,
+      "qualified_tsc": true,
+      "request_bytes": null,
+      "requests": 136,
+      "sha": "744ad39ca13326a8c4cbe372005da7c583fba819795be8fadd00ed945f88f0ce",
+      "tag": "02-1-f",
+      "topology": null,
+      "verified_read_bytes": null
+    },
+    {
+      "affinity": null,
+      "clock": [
+        [
+          "before",
+          "tsc"
+        ],
+        [
+          "after",
+          "tsc"
+        ]
+      ],
+      "full_mode_background_progress": null,
+      "payload_sha256": null,
+      "qualified_tsc": true,
+      "request_bytes": null,
+      "requests": 136,
+      "sha": "07aa842b8c432b36b151265d5b77345c0d1ba6c5b05741c36019adc47f13bf38",
+      "tag": "02-2-e",
+      "topology": null,
+      "verified_read_bytes": null
+    },
+    {
+      "affinity": null,
+      "clock": [
+        [
+          "before",
+          "tsc"
+        ],
+        [
+          "after",
+          "tsc"
+        ]
+      ],
+      "full_mode_background_progress": null,
+      "payload_sha256": null,
+      "qualified_tsc": true,
+      "request_bytes": null,
+      "requests": 136,
+      "sha": "4e2b2619e40016360169885b38731ccf61d402012e5d9d5a528660fb47562c3f",
+      "tag": "03-1-f",
+      "topology": null,
+      "verified_read_bytes": null
+    },
+    {
+      "affinity": null,
+      "clock": [
+        [
+          "before",
+          "tsc"
+        ],
+        [
+          "after",
+          "tsc"
+        ]
+      ],
+      "full_mode_background_progress": null,
+      "payload_sha256": null,
+      "qualified_tsc": true,
+      "request_bytes": null,
+      "requests": 136,
+      "sha": "061f338d12279d94915d9a7c4a69fef131c760b1cda5d82369107c775f96da43",
+      "tag": "03-2-e",
+      "topology": null,
+      "verified_read_bytes": null
+    },
+    {
+      "affinity": null,
+      "clock": [
+        [
+          "before",
+          "tsc"
+        ],
+        [
+          "after",
+          "tsc"
+        ]
+      ],
+      "full_mode_background_progress": null,
+      "payload_sha256": null,
+      "qualified_tsc": true,
+      "request_bytes": null,
+      "requests": 136,
+      "sha": "670ec10592aabf2b379db470ee8676371ab2c24124b7385a71a138c0a83a6e24",
+      "tag": "04-1-e",
+      "topology": null,
+      "verified_read_bytes": null
+    },
+    {
+      "affinity": null,
+      "clock": [
+        [
+          "before",
+          "tsc"
+        ],
+        [
+          "after",
+          "tsc"
+        ]
+      ],
+      "full_mode_background_progress": null,
+      "payload_sha256": null,
+      "qualified_tsc": true,
+      "request_bytes": null,
+      "requests": 136,
+      "sha": "30fc24092ef66f06372b3801e59de2ab3e38f2fc8b25085ddbd851f862a77c93",
+      "tag": "04-2-f",
+      "topology": null,
+      "verified_read_bytes": null
+    },
+    {
+      "affinity": null,
+      "clock": [
+        [
+          "before",
+          "tsc"
+        ],
+        [
+          "after",
+          "tsc"
+        ]
+      ],
+      "full_mode_background_progress": null,
+      "payload_sha256": null,
+      "qualified_tsc": true,
+      "request_bytes": null,
+      "requests": 136,
+      "sha": "97cd5676d826a6fc2e6d49ec71269030687991f66efa3c3df9794bde02c878e1",
+      "tag": "05-1-e",
+      "topology": null,
+      "verified_read_bytes": null
+    },
+    {
+      "affinity": null,
+      "clock": [
+        [
+          "before",
+          "tsc"
+        ],
+        [
+          "after",
+          "tsc"
+        ]
+      ],
+      "full_mode_background_progress": null,
+      "payload_sha256": null,
+      "qualified_tsc": true,
+      "request_bytes": null,
+      "requests": 136,
+      "sha": "fba5b4539fee087faea6205c7698724be14eeabc0f9e1687f585b0ea075705c4",
+      "tag": "05-2-f",
+      "topology": null,
+      "verified_read_bytes": null
+    },
+    {
+      "affinity": null,
+      "clock": [
+        [
+          "before",
+          "tsc"
+        ],
+        [
+          "after",
+          "tsc"
+        ]
+      ],
+      "full_mode_background_progress": null,
+      "payload_sha256": null,
+      "qualified_tsc": true,
+      "request_bytes": null,
+      "requests": 136,
+      "sha": "fcaf1b4604ebfa8e1f7d00ca075caccb9bb9d23c68ab5ec4f663823656bb71d0",
+      "tag": "06-1-f",
+      "topology": null,
+      "verified_read_bytes": null
+    },
+    {
+      "affinity": null,
+      "clock": [
+        [
+          "before",
+          "tsc"
+        ],
+        [
+          "after",
+          "tsc"
+        ]
+      ],
+      "full_mode_background_progress": null,
+      "payload_sha256": null,
+      "qualified_tsc": true,
+      "request_bytes": null,
+      "requests": 136,
+      "sha": "ea7e8fa8f7ee83d4da75258591994589fb93a27e8c010eca334af2f59f713f05",
+      "tag": "06-2-e",
+      "topology": null,
+      "verified_read_bytes": null
+    }
+  ],
+  "image_path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/packed-01/guest.cpio",
+  "image_reused_readonly": true,
+  "inputs": {
+    "base": "d1e21a14194748a33b72da51dc02ba2376550b6176c633370463340503fea9f9",
+    "candidate": "f66a0aaaebfa87f0666d73d10957bd5afed25f196e2962334686fcd974660d0e",
+    "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+    "image": "4b8d6a95775ac13196ad085724c84f4833f0a4e6476859d323a7a7086eba449f",
+    "init": "3b7b51773b1dc6a7123134c3206e5d52f83171b187dcb0ef34506ff519fbb1b7",
+    "kernel": "7a1a5b6f0a04a92604d63508e5c8fb8a72532584c9dd00d9e651a969c351837c",
+    "next": "f50c4f01d98d586ba66924aabc8268056d37881b6db3d8709de310b742f4d946",
+    "pc-payload": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+    "progress": "059837c28385fc4d01368c0f1aaae61afa6a1fdc805ce262f2bba0baaba90a3d",
+    "senior": "649a50d0ea028eb05ef525c7ae46d60d0bb7e8cef42b541bec94970f8fb451b9",
+    "trial": "5ad3515f48adac5288dbfe5dabd37a28816b12f4cd39876959cc9cf9defbca04"
+  },
+  "internal_accounting_integrity": "UNRESOLVED",
+  "launch_type": "fresh qemu guest only; no host BPF",
+  "legacy_full_validator_passed": false,
+  "legacy_full_validator_status": "NOT_PASSED_FOR_THIS_STUDY",
+  "lifecycle": "reviewed owned session, inherited shared lease close-only, WNOWAIT anchor",
+  "matrix_oracle_verified": {
+    "header_values": 774,
+    "historical_16KiB_digest_matches": 136,
+    "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+    "recomputed_from_payload": 768
+  },
+  "metric_domain": "new separate common uninstrumented external H-wait characterization; no historical pooling",
+  "no_pack": true,
+  "no_performance_retry": true,
+  "old_post_parser_sha256": "760936593e43a56050d96f4cbfa5d2e4623a0ab026ee9eddabffcb3566a34114",
+  "original_plan_sha256": "d0c21924c3e15d4889f9d6dff8d5df450d484a46e160734ee79a196e0a287718",
+  "p99_evaluated": false,
+  "p99_policy": "no runner P99; independent offline external H-wait only after all six fresh external pairs, mode=1 wait_ns order statistic 127/128: all 6 ratios <1 and median <=0.5",
+  "parent_runner_sha256": "5897970e98fc5565c8be3d7e4d469a2f7fa73a7b6559023bce5ce183bcc85a2c",
+  "parent_topology_init_sha256": "e4f2984838573bafb9f83d9038f638238c3257b78bf16e34cd4d9da67663a9e8",
+  "performance_promotion": false,
+  "predeclared_main": {
+    "request_bytes": 262144,
+    "topology": "A"
+  },
+  "product_qualified": false,
+  "run_id": "clock-health-eu-hwait-setup-budget-01",
+  "runner_sha256": "f1c34c11db9357598c212de3ae7ab7b613e68290eadfe317f26aeaa08400fab4",
+  "setup_policy": {
+    "all_attempts_retained": true,
+    "budget_exhaustion": "terminal observed clean rejection still retained/count reported; never invoke above budget",
+    "logical_slots": 12,
+    "max_clean_setup_rejects_per_slot": 1,
+    "max_launch_invocations": 16,
+    "max_total_retries": 4,
+    "never_replace_completed_slots": true,
+    "only_retry": "independently verified clean pure environmental setup before treatment and before fixture, same slot/arm/order",
+    "post_admission_failure": "always fatal"
+  },
+  "setup_preregistration_path": "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-wrapper-v1-1211/setup-preregistration.json",
+  "setup_preregistration_sha256": "ba0c1f3288d6df7ff584279e281a8a66a860012bb8ef0a49584cf8f577f20baf",
+  "source_commit": "4494fdace1811bc46088e0c39a7ff48148ec2a92",
+  "source_runner_sha256": "6ded851d2799064adc0744547e7929e6cc0e1ac93924dff47f1736c7aebb5b2c",
+  "status": "fresh_external_hwait_setup_budget_no_p99_computation",
+  "timeout_seconds_per_boot": 150,
+  "v4_enabled_flags": [
+    "LOCKCOOP_FAIR_RUNTIME_ACCOUNT=1",
+    "LOCKCOOP_FAIR_WAKE_RESELECT=1",
+    "LOCKCOOP_FAIR_WAKE_PENDING_CLOCK=1",
+    "LOCKCOOP_FAIR_WAKE_DEFERRED=1"
+  ],
+  "warning": "Static preflight is not guest verification."
+}

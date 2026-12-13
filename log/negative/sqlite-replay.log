@@ -1,0 +1,60 @@
+block-1-busy-on-screen/
+      2 PLACEMENT H=0 L=1 W=0,2 BG=2
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-e,busy,tsc,tsc,0,643128.1015625,327878.635146288,325775.30812463845,25491
+01-2-f,busy,tsc,tsc,128,936995.0703125,476989.6466481727,479809.5253207421,363422
+block-1-spare-on-screen/
+      2 PLACEMENT H=0 L=1 W=0,2 BG=2
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-e,spare,tsc,tsc,0,313513.359375,454228.43738186045,541508.5948356662,0
+01-2-f,spare,tsc,tsc,0,328364.828125,52297.47202836647,947365.7001920178,0
+block-2-busy-on-screen/
+      2 PLACEMENT H=0 L=1 W=0,2 BG=2
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-f,busy,tsc,tsc,128,1027696.1640625,535198.8614585988,337223.1800611908,324150
+01-2-e,busy,tsc,tsc,0,10420201.5859375,126054.26089029749,119421.03447295423,148080
+block-2-spare-on-screen/
+      2 PLACEMENT H=0 L=1 W=0,2 BG=2
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-f,spare,tsc,tsc,0,280712.203125,1020406.9829982291,0.0,0
+01-2-e,spare,tsc,tsc,0,443586.046875,383724.2045048724,351433.04809241416,0
+block-ef-busy-on-cost/
+      2 PLACEMENT H=0 L=1 W=0,2 BG=2
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-e,busy,tsc,tsc,0,904036.1953125,258258.72842816418,264179.6687343859,24005
+01-2-f,busy,tsc,tsc,128,1016869.4140625,342623.8902199079,324827.79879621125,362954
+block-ef-busy-on-proof/
+      2 PLACEMENT H=0 L=1 W=0,2 BG=2
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-e,busy,tsc,tsc,0,3859256.3125,251311.09118491894,237619.2094561414,125409
+01-2-f,busy,tsc,tsc,128,882080.34375,496647.79761507665,544443.6219246887,384460
+block-ef-busy-on-ready/
+      2 PLACEMENT H=0 L=1 W=0,2 BG=2
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-e,busy,hpet,hpet,0,1042278.015625,32994.04515215835,32556.6903648816,36375
+01-2-f,busy,tsc,tsc,128,827941.0390625,475407.1151650891,563160.4564817757,560424
+block-fe-busy-on-cost/
+      2 PLACEMENT H=0 L=1 W=0,2 BG=2
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-f,busy,tsc,tsc,128,2768558.2109375,218389.98841081868,228336.63913354021,380990
+01-2-e,busy,tsc,tsc,0,704905.296875,335308.96086230985,331226.7506639539,25716
+block-fe-busy-on-proof/
+      2 PLACEMENT H=0 L=1 W=0,2 BG=2
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-f,busy,hpet,hpet,128,2043863.4921875,51910.44008042666,43340.88885752321,237918
+01-2-e,busy,hpet,hpet,0,1164616.3515625,27431.386042173184,28900.050375186624,36505
+block-fe-busy-on-ready/
+      2 PLACEMENT H=0 L=1 W=0,2 BG=2
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-f,busy,hpet,hpet,128,8481033.7578125,26628.912451467968,23373.372662055404,515614
+01-2-e,busy,tsc,tsc,0,1133742.609375,221523.10516377253,222764.86323962788,28949
+retry-1-ef-busy-on-ready/
+      2 PLACEMENT H=0 L=1 W=0,2 BG=2
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-e,busy,tsc,tsc,0,673766.109375,367552.37476406485,367497.1618491236,28168
+01-2-f,busy,tsc,tsc,128,904948.453125,596887.1017528586,443310.6744417748,554826
+retry-1-fe-busy-on-ready/
+      2 PLACEMENT H=0 L=1 W=0,2 BG=2
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-f,busy,tsc,tsc,128,944182.7109375,602573.9071451285,422070.96766100207,457340
+01-2-e,busy,tsc,tsc,0,616593.671875,387220.68481268844,404774.68919086363,28608

@@ -1,0 +1,246 @@
+{
+  "aggregates": {
+    "fast": {
+      "equal": 0,
+      "median_decimal": "0.986334795650337",
+      "median_fraction": "601704786790/610041123403",
+      "u_gt_e": 1,
+      "u_lt_e": 5
+    },
+    "full_cpu": {
+      "equal": 0,
+      "median_decimal": "0.946135483341806",
+      "median_fraction": "50975403157940537/53877488008263276",
+      "u_gt_e": 0,
+      "u_lt_e": 6
+    },
+    "full_slowbg": {
+      "equal": 0,
+      "median_decimal": "0.969171540041949",
+      "median_fraction": "168106798513511360068069/173454121967133982247296",
+      "u_gt_e": 2,
+      "u_lt_e": 4
+    },
+    "full_wall": {
+      "equal": 0,
+      "median_decimal": "0.829816823644440",
+      "median_fraction": "3786633776222816/4563216445278183",
+      "u_gt_e": 0,
+      "u_lt_e": 6
+    },
+    "neg_bg1_gap": {
+      "equal": 0,
+      "median_decimal": "7.141513244970462",
+      "median_fraction": "3659979532619/512493558028",
+      "u_gt_e": 6,
+      "u_lt_e": 0
+    },
+    "neg_max": {
+      "equal": 0,
+      "median_decimal": "0.303307282885995",
+      "median_fraction": "1197378638815/3947741140344",
+      "u_gt_e": 0,
+      "u_lt_e": 6
+    },
+    "neg_med": {
+      "equal": 0,
+      "median_decimal": "0.905741916061624",
+      "median_fraction": "498069981229/549902761920",
+      "u_gt_e": 2,
+      "u_lt_e": 4
+    },
+    "neg_slowbg": {
+      "equal": 0,
+      "median_decimal": "0.755411805667787",
+      "median_fraction": "112837033210480465/149371551204090792",
+      "u_gt_e": 0,
+      "u_lt_e": 6
+    },
+    "pos_cpu": {
+      "equal": 0,
+      "median_decimal": "0.942873179403377",
+      "median_fraction": "751742650577930/797289250558183",
+      "u_gt_e": 1,
+      "u_lt_e": 5
+    },
+    "pos_max": {
+      "equal": 0,
+      "median_decimal": "0.161813589934546",
+      "median_fraction": "3165232814559/19560982583968",
+      "u_gt_e": 0,
+      "u_lt_e": 6
+    },
+    "pos_med": {
+      "equal": 0,
+      "median_decimal": "0.996461404385818",
+      "median_fraction": "197314720757/198015417244",
+      "u_gt_e": 3,
+      "u_lt_e": 3
+    },
+    "pos_p99": {
+      "equal": 0,
+      "median_decimal": "0.169202905221298",
+      "median_fraction": "4249540844621/25115058391362",
+      "u_gt_e": 0,
+      "u_lt_e": 6
+    },
+    "pos_slowbg": {
+      "equal": 0,
+      "median_decimal": "0.983074383276448",
+      "median_fraction": "1861261537665235469035827/1893306925018140021786740",
+      "u_gt_e": 2,
+      "u_lt_e": 4
+    },
+    "pos_wall": {
+      "equal": 0,
+      "median_decimal": "0.849454841682973",
+      "median_fraction": "1217983771894549/1433841697201269",
+      "u_gt_e": 0,
+      "u_lt_e": 6
+    }
+  },
+  "aggregation": "Per-arm positive nearest-rank P99 at 127th of 128; median of paired U/E ratios; no historical pooling; full CPU/wall means mode0+mode1 sums excluding gap; rates min actual role work/wall; exact fraction provided for medians.",
+  "arm_descriptions": {
+    "e": "native PI",
+    "u": "existing V4-u"
+  },
+  "arms": 12,
+  "clock_domain": "observed natural TSC endpoints",
+  "clockevent_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+  "continuous_proof": false,
+  "derivation": "Ordinary read-only extraction from exact source serial FIXTURE_ROW/FIXTURE_MODE/FAST and matching summary, independently compared to root/latency audited values; original unchanged.",
+  "files": [
+    {
+      "bytes": 5085,
+      "path": "README_UPDATE_DRAFT.md",
+      "sha256": "9e40edc6fafbd2227d2784cd0ed41fb2aeef47250829b6b2f31cc301e1577639"
+    },
+    {
+      "bytes": 7742,
+      "path": "background-by-mode.csv",
+      "sha256": "7c57b7d4c00932a4acdeac3b410c24255ec704b24ff44e0c3971118e1d59f1e8"
+    },
+    {
+      "bytes": 6539,
+      "path": "paired-comparison.csv",
+      "sha256": "d03d366b300358bba50d1063cac3bc653f2092af2f4da3767daa0e62a9814db4"
+    }
+  ],
+  "hard_positive_background_pairs_pass": 6,
+  "internal_accounting_integrity": "UNRESOLVED",
+  "launch_attempts": 12,
+  "main_or_remote_changed": false,
+  "pairs": 6,
+  "performance_promotion": false,
+  "product_qualified": false,
+  "raw_included": false,
+  "schema_version": 1,
+  "scope": "256KiB A fixed workload, 6 fresh complete pairs; root and first independent raw audit complete; additional full independent audit pending when drafted.",
+  "setup_rejections": 0,
+  "setup_retries": 0,
+  "source": {
+    "plan": {
+      "bytes": 26496,
+      "name": "plan.json",
+      "sha256": "90930ece0b2adacd524fd24637aa17264e053fbf37d85a42052127a78209bd66"
+    },
+    "serial_files": [
+      {
+        "arm": "e",
+        "bytes": 77369,
+        "name": "01-1-e-a1.serial",
+        "pair": 1,
+        "sha256": "460f385631c05d57b951725aee449779d5c371038d6d1906ff15b73210418433"
+      },
+      {
+        "arm": "u",
+        "bytes": 83481,
+        "name": "01-2-u-a1.serial",
+        "pair": 1,
+        "sha256": "ebe917880b4a62869690758a39dde0a220d36f6d32cc3494764f26af52470de4"
+      },
+      {
+        "arm": "e",
+        "bytes": 77376,
+        "name": "02-2-e-a1.serial",
+        "pair": 2,
+        "sha256": "b0e3b45f0187ffe8c8dac750f39a764cd9681f4585f0920980af3eefb4aa1d95"
+      },
+      {
+        "arm": "u",
+        "bytes": 83480,
+        "name": "02-1-u-a1.serial",
+        "pair": 2,
+        "sha256": "35d0b507c8ffb080975339ab452e45e5a9dfb5131a2b9a300c0aa00b8579d7c1"
+      },
+      {
+        "arm": "e",
+        "bytes": 77363,
+        "name": "03-1-e-a1.serial",
+        "pair": 3,
+        "sha256": "c8a4c9ffa13c9c3a4269995b4a584ca6298a1b79816244aaceb668b0b233370b"
+      },
+      {
+        "arm": "u",
+        "bytes": 83481,
+        "name": "03-2-u-a1.serial",
+        "pair": 3,
+        "sha256": "f1f4dc01b62b41021c64a1746fcd34540af81039108a7cefc99e714f0eeadb0a"
+      },
+      {
+        "arm": "e",
+        "bytes": 77370,
+        "name": "04-2-e-a1.serial",
+        "pair": 4,
+        "sha256": "e9e749c39148ec566c3991364a3de6f6a7f5f4f507e3af6c20f127478fa35dcb"
+      },
+      {
+        "arm": "u",
+        "bytes": 83479,
+        "name": "04-1-u-a1.serial",
+        "pair": 4,
+        "sha256": "74ece71cba7194f7234b44b5922320f927269aac6f4db0138edbc84ec3f8bb39"
+      },
+      {
+        "arm": "e",
+        "bytes": 77372,
+        "name": "05-1-e-a1.serial",
+        "pair": 5,
+        "sha256": "c3dcfdb32ce6b1b9f8493b8e70c6a345ed1b14e06db6b7f46c40b23a0c165dc5"
+      },
+      {
+        "arm": "u",
+        "bytes": 83482,
+        "name": "05-2-u-a1.serial",
+        "pair": 5,
+        "sha256": "ae9cd2151fd86e8805cd4a2360b081ae4fa98794a619526e7b8df7b9d7a7c99d"
+      },
+      {
+        "arm": "e",
+        "bytes": 77366,
+        "name": "06-2-e-a1.serial",
+        "pair": 6,
+        "sha256": "2c7b89b962470c7b1c11f2b3aacc45294f4f3129350ff18d4a101b0fef15addc"
+      },
+      {
+        "arm": "u",
+        "bytes": 83733,
+        "name": "06-1-u-a1.serial",
+        "pair": 6,
+        "sha256": "b4d15cca56f328d9e6b890eddad45453b4fce9d957595ff01fbbf8e4daa9bc88"
+      }
+    ],
+    "summary": {
+      "bytes": 358688,
+      "name": "summary.json",
+      "sha256": "738103d1cd4e0501a6f9c5f7e3ebecca5b60372d08f322b87a29b240df58bd04"
+    }
+  },
+  "source_or_binary_included": false,
+  "status": "scoped_external_hwait_characterization_draft_no_product_promotion",
+  "study_id": "clock-health-eu-hwait-setup-budget-01",
+  "summary_original_p99_evaluated": false,
+  "summary_original_status": "six_external_pairs_complete_pending_independent_hwait_p99_no_promotion",
+  "total_verified_requests": 1632,
+  "u_cross_family_unequal_count": 3
+}

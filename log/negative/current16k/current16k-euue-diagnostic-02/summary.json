@@ -1,0 +1,1152 @@
+{
+  "arms": {
+    "01-1-e-a1": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "791284"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 1220665,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2077415,
+                "positive_work_cpu_guard": true,
+                "work": 1162,
+                "work_per_wall_ns_exact": {
+                  "den": 4008021,
+                  "num": 1162
+                },
+                "zero_intervals": 1
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 2440527,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1163835,
+                "positive_work_cpu_guard": true,
+                "work": 2351,
+                "work_per_wall_ns_exact": {
+                  "den": 4008021,
+                  "num": 2351
+                },
+                "zero_intervals": 1
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "1048",
+                "bg1": "1915",
+                "checksum": "11145424768372467764",
+                "dispatch_ns": "1861367",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "22908",
+                "wait_ns": "2122165"
+              },
+              {
+                "bg0": "1534",
+                "bg1": "1915",
+                "checksum": "11784927940035870459",
+                "dispatch_ns": "63049",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "17932",
+                "wait_ns": "335491"
+              },
+              {
+                "bg0": "1596",
+                "bg1": "2024",
+                "checksum": "8923121616046317890",
+                "dispatch_ns": "29070",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "17847",
+                "wait_ns": "141493"
+              },
+              {
+                "bg0": "1596",
+                "bg1": "2178",
+                "checksum": "1332345098722908017",
+                "dispatch_ns": "28272",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "17134",
+                "wait_ns": "132786"
+              },
+              {
+                "bg0": "1656",
+                "bg1": "2228",
+                "checksum": "1283380286405664584",
+                "dispatch_ns": "27695",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "17018",
+                "wait_ns": "98928"
+              },
+              {
+                "bg0": "1715",
+                "bg1": "2289",
+                "checksum": "12271597056459413231",
+                "dispatch_ns": "27306",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "16766",
+                "wait_ns": "99463"
+              },
+              {
+                "bg0": "1787",
+                "bg1": "2336",
+                "checksum": "5628782149656942886",
+                "dispatch_ns": "27065",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "16808",
+                "wait_ns": "109037"
+              },
+              {
+                "bg0": "1836",
+                "bg1": "2381",
+                "checksum": "2052677998832633477",
+                "dispatch_ns": "27569",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "16682",
+                "wait_ns": "109689"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "1220665",
+              "bg0_maxgap": "2077415",
+              "bg0_work": "1162",
+              "bg1_cpu": "2440527",
+              "bg1_maxgap": "1163835",
+              "bg1_work": "2351",
+              "cpu_ns": "5675681",
+              "h_ns": "538154",
+              "l_ns": "1144708",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "343280",
+              "wall_ns": "4008021"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 11384152,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2367700,
+                "positive_work_cpu_guard": true,
+                "work": 10355,
+                "work_per_wall_ns_exact": {
+                  "den": 25677545,
+                  "num": 10355
+                },
+                "zero_intervals": 6
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 11498026,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2113961,
+                "positive_work_cpu_guard": true,
+                "work": 10593,
+                "work_per_wall_ns_exact": {
+                  "den": 25677545,
+                  "num": 10593
+                },
+                "zero_intervals": 7
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "11384152",
+              "bg0_maxgap": "2367700",
+              "bg0_work": "10355",
+              "bg1_cpu": "11498026",
+              "bg1_maxgap": "2113961",
+              "bg1_work": "10593",
+              "cpu_ns": "44199459",
+              "h_ns": "6191546",
+              "l_ns": "12404049",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "2796184",
+              "wall_ns": "25677545"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-current16k-screen-1212/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=current16k-euue-diagnostic-02-01-1-e-a1 pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=16384 pc.health_domain=tsc"
+      ],
+      "arm": "e",
+      "attempt": 1,
+      "attempt_outcome": "external_arm_completed",
+      "boot": true,
+      "boot_scope": "external gates only, not legacy/full internal qualification",
+      "cross_family_observation": {
+        "internal_accounting_integrity": "UNRESOLVED",
+        "legacy_full_validator_passed": false,
+        "legacy_full_validator_status": "NOT_PASSED_FOR_THIS_STUDY",
+        "scope": "native_not_applicable"
+      },
+      "elapsed_host_seconds": 6.0029931050085,
+      "ended_utc": "2026-12-12T10:14:11.309551+00:00",
+      "expected_clock_domain": "tsc",
+      "expected_clockevent_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+      "external_workload_verified": true,
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health_capture_verified": true,
+      "id": "current16k-euue-diagnostic-02-01-1-e-a1",
+      "image_sha256": "ca269ecf25c0b5ef69b96ea930af3092489e465824890e74ae78cb14256e9126",
+      "internal_accounting_integrity": "UNRESOLVED",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-current16k-screen-1212/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=current16k-euue-diagnostic-02-01-1-e-a1 pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=16384 pc.health_domain=tsc"
+      ],
+      "launch_invoked": true,
+      "legacy_full_validator_passed": false,
+      "legacy_full_validator_status": "NOT_PASSED_FOR_THIS_STUDY",
+      "legacy_workload_verified": false,
+      "lifecycle_observation": {
+        "fixture_begin_exact": true,
+        "treatment_begin_exact": true,
+        "treatment_evidence_present": true
+      },
+      "p99_evaluated": false,
+      "pair": 1,
+      "position": 1,
+      "pre_identity": {
+        "expected": "tsc",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "product_qualified": false,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 77181,
+      "session_cleanup_complete": true,
+      "setup_capture_verified": true,
+      "setup_health": {
+        "audit_sha256": "da0b9a3893b0a3cc5169ed667d539248a677bd75c395bbaf9d6b63526a398918",
+        "classification": "completed_treatment_observed",
+        "clockevent_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "continuous_clock_stability_proven": false,
+        "derived_work_identity_note": "legacy work_audit.serial_sha256 on independently verified setup-scoped derived view, not full raw",
+        "derived_work_serial_sha256": "4bd0832d131b329478d2ad3b31f662aa6ec05368e797b125915da190f066b080",
+        "full_raw_serial_sha256": "8c48dc996350a6edbdc9d647f6bf91b5bddb0a3657b20d418e39f1f617c709af",
+        "observed_domain": "tsc",
+        "reason": "healthy_tsc_expected_events",
+        "status": "setup_work_health_qualified"
+      },
+      "sha": "8c48dc996350a6edbdc9d647f6bf91b5bddb0a3657b20d418e39f1f617c709af",
+      "slot": "01-1-e",
+      "started_utc": "2026-12-12T10:14:05.306310+00:00",
+      "tag": "01-1-e-a1",
+      "timeout": false,
+      "verified": {
+        "affinity": [
+          {
+            "BG0": "2",
+            "BG0_tid": "117",
+            "BG1": "2",
+            "BG1_tid": "118",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "before"
+          },
+          {
+            "BG0": "2",
+            "BG0_tid": "117",
+            "BG1": "2",
+            "BG1_tid": "118",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "after"
+          }
+        ],
+        "clock": [
+          [
+            "before",
+            "tsc"
+          ],
+          [
+            "after",
+            "tsc"
+          ]
+        ],
+        "external_arm_extras": {
+          "BG_monotone_rows": true,
+          "V4_telemetry": {},
+          "negative_helpers": 0,
+          "positive_helper_witnesses": 0,
+          "unique_FAST": true
+        },
+        "full_mode_background_progress": true,
+        "internal_accounting_integrity": "UNRESOLVED",
+        "legacy_full_validator_passed": false,
+        "legacy_full_validator_status": "NOT_PASSED_FOR_THIS_STUDY",
+        "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+        "product_qualified": false,
+        "qualified_tsc": true,
+        "request_bytes": 16384,
+        "requests": 136,
+        "topology": "A",
+        "verified_read_bytes": 2228224
+      },
+      "wrapper_sha256": "67fefb8479d8010cad2fb0adbf4d7953781995ab7a1d675e26e9cbd07d9140cb"
+    }
+  },
+  "attempts": {
+    "01-1-e-a1": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "791284"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 1220665,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2077415,
+                "positive_work_cpu_guard": true,
+                "work": 1162,
+                "work_per_wall_ns_exact": {
+                  "den": 4008021,
+                  "num": 1162
+                },
+                "zero_intervals": 1
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 2440527,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1163835,
+                "positive_work_cpu_guard": true,
+                "work": 2351,
+                "work_per_wall_ns_exact": {
+                  "den": 4008021,
+                  "num": 2351
+                },
+                "zero_intervals": 1
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "1048",
+                "bg1": "1915",
+                "checksum": "11145424768372467764",
+                "dispatch_ns": "1861367",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "22908",
+                "wait_ns": "2122165"
+              },
+              {
+                "bg0": "1534",
+                "bg1": "1915",
+                "checksum": "11784927940035870459",
+                "dispatch_ns": "63049",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "17932",
+                "wait_ns": "335491"
+              },
+              {
+                "bg0": "1596",
+                "bg1": "2024",
+                "checksum": "8923121616046317890",
+                "dispatch_ns": "29070",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "17847",
+                "wait_ns": "141493"
+              },
+              {
+                "bg0": "1596",
+                "bg1": "2178",
+                "checksum": "1332345098722908017",
+                "dispatch_ns": "28272",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "17134",
+                "wait_ns": "132786"
+              },
+              {
+                "bg0": "1656",
+                "bg1": "2228",
+                "checksum": "1283380286405664584",
+                "dispatch_ns": "27695",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "17018",
+                "wait_ns": "98928"
+              },
+              {
+                "bg0": "1715",
+                "bg1": "2289",
+                "checksum": "12271597056459413231",
+                "dispatch_ns": "27306",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "16766",
+                "wait_ns": "99463"
+              },
+              {
+                "bg0": "1787",
+                "bg1": "2336",
+                "checksum": "5628782149656942886",
+                "dispatch_ns": "27065",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "16808",
+                "wait_ns": "109037"
+              },
+              {
+                "bg0": "1836",
+                "bg1": "2381",
+                "checksum": "2052677998832633477",
+                "dispatch_ns": "27569",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "16682",
+                "wait_ns": "109689"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "1220665",
+              "bg0_maxgap": "2077415",
+              "bg0_work": "1162",
+              "bg1_cpu": "2440527",
+              "bg1_maxgap": "1163835",
+              "bg1_work": "2351",
+              "cpu_ns": "5675681",
+              "h_ns": "538154",
+              "l_ns": "1144708",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "343280",
+              "wall_ns": "4008021"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 11384152,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2367700,
+                "positive_work_cpu_guard": true,
+                "work": 10355,
+                "work_per_wall_ns_exact": {
+                  "den": 25677545,
+                  "num": 10355
+                },
+                "zero_intervals": 6
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 11498026,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2113961,
+                "positive_work_cpu_guard": true,
+                "work": 10593,
+                "work_per_wall_ns_exact": {
+                  "den": 25677545,
+                  "num": 10593
+                },
+                "zero_intervals": 7
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "11384152",
+              "bg0_maxgap": "2367700",
+              "bg0_work": "10355",
+              "bg1_cpu": "11498026",
+              "bg1_maxgap": "2113961",
+              "bg1_work": "10593",
+              "cpu_ns": "44199459",
+              "h_ns": "6191546",
+              "l_ns": "12404049",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "2796184",
+              "wall_ns": "25677545"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-current16k-screen-1212/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=current16k-euue-diagnostic-02-01-1-e-a1 pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=16384 pc.health_domain=tsc"
+      ],
+      "arm": "e",
+      "attempt": 1,
+      "attempt_outcome": "external_arm_completed",
+      "boot": true,
+      "boot_scope": "external gates only, not legacy/full internal qualification",
+      "cross_family_observation": {
+        "internal_accounting_integrity": "UNRESOLVED",
+        "legacy_full_validator_passed": false,
+        "legacy_full_validator_status": "NOT_PASSED_FOR_THIS_STUDY",
+        "scope": "native_not_applicable"
+      },
+      "elapsed_host_seconds": 6.0029931050085,
+      "ended_utc": "2026-12-12T10:14:11.309551+00:00",
+      "expected_clock_domain": "tsc",
+      "expected_clockevent_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+      "external_workload_verified": true,
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health_capture_verified": true,
+      "id": "current16k-euue-diagnostic-02-01-1-e-a1",
+      "image_sha256": "ca269ecf25c0b5ef69b96ea930af3092489e465824890e74ae78cb14256e9126",
+      "internal_accounting_integrity": "UNRESOLVED",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-current16k-screen-1212/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=current16k-euue-diagnostic-02-01-1-e-a1 pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=16384 pc.health_domain=tsc"
+      ],
+      "launch_invoked": true,
+      "legacy_full_validator_passed": false,
+      "legacy_full_validator_status": "NOT_PASSED_FOR_THIS_STUDY",
+      "legacy_workload_verified": false,
+      "lifecycle_observation": {
+        "fixture_begin_exact": true,
+        "treatment_begin_exact": true,
+        "treatment_evidence_present": true
+      },
+      "p99_evaluated": false,
+      "pair": 1,
+      "position": 1,
+      "pre_identity": {
+        "expected": "tsc",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "product_qualified": false,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 77181,
+      "session_cleanup_complete": true,
+      "setup_capture_verified": true,
+      "setup_health": {
+        "audit_sha256": "da0b9a3893b0a3cc5169ed667d539248a677bd75c395bbaf9d6b63526a398918",
+        "classification": "completed_treatment_observed",
+        "clockevent_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "continuous_clock_stability_proven": false,
+        "derived_work_identity_note": "legacy work_audit.serial_sha256 on independently verified setup-scoped derived view, not full raw",
+        "derived_work_serial_sha256": "4bd0832d131b329478d2ad3b31f662aa6ec05368e797b125915da190f066b080",
+        "full_raw_serial_sha256": "8c48dc996350a6edbdc9d647f6bf91b5bddb0a3657b20d418e39f1f617c709af",
+        "observed_domain": "tsc",
+        "reason": "healthy_tsc_expected_events",
+        "status": "setup_work_health_qualified"
+      },
+      "sha": "8c48dc996350a6edbdc9d647f6bf91b5bddb0a3657b20d418e39f1f617c709af",
+      "slot": "01-1-e",
+      "started_utc": "2026-12-12T10:14:05.306310+00:00",
+      "tag": "01-1-e-a1",
+      "timeout": false,
+      "verified": {
+        "affinity": [
+          {
+            "BG0": "2",
+            "BG0_tid": "117",
+            "BG1": "2",
+            "BG1_tid": "118",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "before"
+          },
+          {
+            "BG0": "2",
+            "BG0_tid": "117",
+            "BG1": "2",
+            "BG1_tid": "118",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "after"
+          }
+        ],
+        "clock": [
+          [
+            "before",
+            "tsc"
+          ],
+          [
+            "after",
+            "tsc"
+          ]
+        ],
+        "external_arm_extras": {
+          "BG_monotone_rows": true,
+          "V4_telemetry": {},
+          "negative_helpers": 0,
+          "positive_helper_witnesses": 0,
+          "unique_FAST": true
+        },
+        "full_mode_background_progress": true,
+        "internal_accounting_integrity": "UNRESOLVED",
+        "legacy_full_validator_passed": false,
+        "legacy_full_validator_status": "NOT_PASSED_FOR_THIS_STUDY",
+        "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+        "product_qualified": false,
+        "qualified_tsc": true,
+        "request_bytes": 16384,
+        "requests": 136,
+        "topology": "A",
+        "verified_read_bytes": 2228224
+      },
+      "wrapper_sha256": "67fefb8479d8010cad2fb0adbf4d7953781995ab7a1d675e26e9cbd07d9140cb"
+    },
+    "01-2-u-a1": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "762083"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 2996375,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 916453,
+                "positive_work_cpu_guard": true,
+                "work": 2877,
+                "work_per_wall_ns_exact": {
+                  "den": 4997530,
+                  "num": 2877
+                },
+                "zero_intervals": 0
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 1595866,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 21102321,
+                "positive_work_cpu_guard": true,
+                "work": 1539,
+                "work_per_wall_ns_exact": {
+                  "den": 4997530,
+                  "num": 1539
+                },
+                "zero_intervals": 1
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "20445",
+                "bg1": "20143",
+                "checksum": "11145424768372467764",
+                "dispatch_ns": "767754",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "24998",
+                "wait_ns": "955239"
+              },
+              {
+                "bg0": "20795",
+                "bg1": "20293",
+                "checksum": "11784927940035870459",
+                "dispatch_ns": "77722",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "19125",
+                "wait_ns": "376602"
+              },
+              {
+                "bg0": "21014",
+                "bg1": "20369",
+                "checksum": "8923121616046317890",
+                "dispatch_ns": "64073",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "19146",
+                "wait_ns": "156203"
+              },
+              {
+                "bg0": "21138",
+                "bg1": "21104",
+                "checksum": "1332345098722908017",
+                "dispatch_ns": "705067",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "17771",
+                "wait_ns": "841565"
+              },
+              {
+                "bg0": "21422",
+                "bg1": "21104",
+                "checksum": "1283380286405664584",
+                "dispatch_ns": "73134",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "18357",
+                "wait_ns": "275330"
+              },
+              {
+                "bg0": "21519",
+                "bg1": "21166",
+                "checksum": "12271597056459413231",
+                "dispatch_ns": "69451",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "18740",
+                "wait_ns": "149317"
+              },
+              {
+                "bg0": "21648",
+                "bg1": "21371",
+                "checksum": "5628782149656942886",
+                "dispatch_ns": "192661",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "17899",
+                "wait_ns": "301255"
+              },
+              {
+                "bg0": "22469",
+                "bg1": "21465",
+                "checksum": "2052677998832633477",
+                "dispatch_ns": "790791",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "18111",
+                "wait_ns": "895750"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "2996375",
+              "bg0_maxgap": "916453",
+              "bg0_work": "2877",
+              "bg1_cpu": "1595866",
+              "bg1_maxgap": "21102321",
+              "bg1_work": "1539",
+              "cpu_ns": "8584010",
+              "h_ns": "1594388",
+              "l_ns": "2027240",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "406162",
+              "wall_ns": "4997530"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 7427576,
+                "longest_consecutive_zero_intervals": 6,
+                "maxgap_ns": 410863,
+                "positive_work_cpu_guard": true,
+                "work": 8060,
+                "work_per_wall_ns_exact": {
+                  "den": 22007826,
+                  "num": 8060
+                },
+                "zero_intervals": 11
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 8091871,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 473492,
+                "positive_work_cpu_guard": true,
+                "work": 8764,
+                "work_per_wall_ns_exact": {
+                  "den": 22007826,
+                  "num": 8764
+                },
+                "zero_intervals": 4
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "7427576",
+              "bg0_maxgap": "410863",
+              "bg0_work": "8060",
+              "bg1_cpu": "8091871",
+              "bg1_maxgap": "473492",
+              "bg1_work": "8764",
+              "cpu_ns": "44403399",
+              "h_ns": "6558870",
+              "l_ns": "15930941",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "6489327",
+              "wall_ns": "22007826"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-current16k-screen-1212/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=current16k-euue-diagnostic-02-01-2-u-a1 pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=16384 pc.health_domain=tsc"
+      ],
+      "arm": "u",
+      "attempt": 1,
+      "attempt_outcome": "fatal",
+      "boot": false,
+      "boot_scope": "external gates only, not legacy/full internal qualification",
+      "cross_family_observation_error": "RuntimeError: missing/ambiguous observational total ORDINARY_FAIR_TOTAL",
+      "elapsed_host_seconds": 6.871352427988313,
+      "ended_utc": "2026-12-12T10:14:19.058926+00:00",
+      "error": "ValueError: unverified setup/health/transport/parser is fatal",
+      "expected_clock_domain": "tsc",
+      "expected_clockevent_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+      "external_workload_error": "ValueError: kernel/guest fault in full raw console",
+      "external_workload_verified": false,
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health_capture_verified": false,
+      "id": "current16k-euue-diagnostic-02-01-2-u-a1",
+      "image_sha256": "ca269ecf25c0b5ef69b96ea930af3092489e465824890e74ae78cb14256e9126",
+      "internal_accounting_integrity": "UNRESOLVED",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-current16k-screen-1212/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=current16k-euue-diagnostic-02-01-2-u-a1 pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=16384 pc.health_domain=tsc"
+      ],
+      "launch_invoked": true,
+      "legacy_full_validator_passed": false,
+      "legacy_full_validator_status": "NOT_PASSED_FOR_THIS_STUDY",
+      "legacy_workload_verified": false,
+      "lifecycle_observation": {
+        "fixture_begin_exact": true,
+        "treatment_begin_exact": true,
+        "treatment_evidence_present": true
+      },
+      "p99_evaluated": false,
+      "pair": 1,
+      "position": 2,
+      "pre_identity": {
+        "expected": "tsc",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "product_qualified": false,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 86108,
+      "session_cleanup_complete": true,
+      "setup_capture_verified": false,
+      "setup_health_error": "RuntimeError: independent setup/work health parser rejected",
+      "sha": "e6b552b9db6d9f0b28ee911654ad03559056234c5a7cb690aecdf7cac24155c7",
+      "slot": "01-2-u",
+      "started_utc": "2026-12-12T10:14:12.187314+00:00",
+      "tag": "01-2-u-a1",
+      "timeout": false,
+      "wrapper_sha256": "67fefb8479d8010cad2fb0adbf4d7953781995ab7a1d675e26e9cbd07d9140cb"
+    }
+  },
+  "completed_slots": {
+    "01-1-e": "01-1-e-a1"
+  },
+  "error": "ValueError: stop on first gate, including environmental rejection: 01-2-u",
+  "internal_accounting_integrity": "UNRESOLVED",
+  "launch_invocations": 2,
+  "order": [
+    "eu",
+    "ue"
+  ],
+  "p99_evaluated": false,
+  "pairs": [],
+  "performance_promotion": false,
+  "product_qualified": false,
+  "replacements_allowed": 0,
+  "scope": "16KiB diagnostic ONLY, do not promote or combine with later confirmatory trials",
+  "status": "incomplete_raw_retained"
+}

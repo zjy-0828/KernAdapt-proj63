@@ -1,0 +1,163 @@
+PC_START block-fe-busy-on-affinity-01-2-e e
+bd45216000ef2b14b1c2d361059dcd64c0cdc363fd664acf588766693c350aa6  /fixture
+CLOCK_SETTLE initial tsc-early
+CLOCK_AVAILABLE tsc hpet 
+GUEST_CLOCK before tsc
+PC_BEFORE disabled
+cpu  1 0 9 1671 0 0 0 0 0 0
+cpu  12 0 12 1676 0 0 0 0 0 0
+GUEST_CLOCK after tsc
+PC_AFTER disabled
+OWNER_CHECKSUM enabled=1
+SQL_SERVICE sqlite=3.37.2 documents=64 blob_bytes=16384 expected=independent
+PLACEMENT H=0 L=1 W=0,2 BG=2,3
+HANDOFF conditional=0 owner_check=1
+EARLY_SNAPSHOT enabled=0
+PREPARE_FIELDS enabled=0
+H_ATTEMPT_EVENT active=1
+FIXTURE_START arm=B n=128 L=73 H=75 W=76 base=20
+FIXTURE_ROW mode=0 seq=0 donate=20 restored=20 wait_ns=440373 dispatch_ns=40452 service_cpu_ns=44447 helped=0 checksum=11145424768372467764 bg0=2965 bg1=2673 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=0 seq=1 donate=20 restored=20 wait_ns=374566 dispatch_ns=53770 service_cpu_ns=21653 helped=0 checksum=11784927940035870459 bg0=3451 bg1=3079 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=0 seq=2 donate=20 restored=20 wait_ns=294801 dispatch_ns=61433 service_cpu_ns=21187 helped=0 checksum=8923121616046317890 bg0=3795 bg1=3340 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=0 seq=3 donate=20 restored=20 wait_ns=131896 dispatch_ns=39312 service_cpu_ns=22012 helped=0 checksum=1332345098722908017 bg0=4009 bg1=3473 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=0 seq=4 donate=20 restored=20 wait_ns=222439 dispatch_ns=96208 service_cpu_ns=18560 helped=0 checksum=1283380286405664584 bg0=4255 bg1=3642 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=0 seq=5 donate=20 restored=20 wait_ns=131005 dispatch_ns=31214 service_cpu_ns=18538 helped=0 checksum=12271597056459413231 bg0=4464 bg1=3786 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=0 seq=6 donate=20 restored=20 wait_ns=179848 dispatch_ns=57198 service_cpu_ns=21165 helped=0 checksum=5628782149656942886 bg0=4725 bg1=3982 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=0 seq=7 donate=20 restored=20 wait_ns=152084 dispatch_ns=57242 service_cpu_ns=18983 helped=0 checksum=2052677998832633477 bg0=4949 bg1=4159 cpu_begin=2 cpu_end=2
+PROOF mode=0 guarded=1 polls=8 reads=8
+FIXTURE_MODE mode=0 n=8 cpu_ns=11631595 wall_ns=3783244 bg0_work=3559 bg0_cpu=3784873 bg0_maxgap=52934 bg1_work=2981 bg1_cpu=3299641 bg1_maxgap=130377 w_ns=486089 h_ns=384551 l_ns=1081019
+FIXTURE_ROW mode=1 seq=0 donate=-81 restored=20 wait_ns=182573 dispatch_ns=31128 service_cpu_ns=2507 helped=0 checksum=1243939743713320196 bg0=5190 bg1=4369 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=1 donate=-81 restored=20 wait_ns=119349 dispatch_ns=31171 service_cpu_ns=3734 helped=0 checksum=10866810138529776651 bg0=5416 bg1=4558 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=2 donate=-81 restored=20 wait_ns=119077 dispatch_ns=30954 service_cpu_ns=3234 helped=0 checksum=4791718671692791762 bg0=5614 bg1=4718 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=3 donate=-81 restored=20 wait_ns=152247 dispatch_ns=33483 service_cpu_ns=3408 helped=0 checksum=11094688918000420769 bg0=5830 bg1=4907 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=4 donate=-81 restored=20 wait_ns=132699 dispatch_ns=30466 service_cpu_ns=3679 helped=0 checksum=12379469722918885176 bg0=6037 bg1=5083 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=5 donate=-81 restored=20 wait_ns=154298 dispatch_ns=57535 service_cpu_ns=3397 helped=0 checksum=14722216424761784095 bg0=6246 bg1=5278 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=6 donate=-81 restored=20 wait_ns=118611 dispatch_ns=31052 service_cpu_ns=3376 helped=0 checksum=3695218213049317718 bg0=6441 bg1=5435 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=7 donate=-81 restored=20 wait_ns=161309 dispatch_ns=38899 service_cpu_ns=6795 helped=0 checksum=18199121441641247285 bg0=6700 bg1=5630 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=8 donate=-81 restored=20 wait_ns=137735 dispatch_ns=32474 service_cpu_ns=3755 helped=0 checksum=5820023217321106828 bg0=6931 bg1=5823 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=9 donate=-81 restored=20 wait_ns=163274 dispatch_ns=32680 service_cpu_ns=3657 helped=0 checksum=599679775259997011 bg0=7180 bg1=6030 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=10 donate=-81 restored=20 wait_ns=118068 dispatch_ns=31074 service_cpu_ns=3625 helped=0 checksum=5999801163940534538 bg0=7407 bg1=6220 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=11 donate=-81 restored=20 wait_ns=153658 dispatch_ns=39192 service_cpu_ns=3561 helped=0 checksum=1510895196692892025 bg0=7640 bg1=6414 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=12 donate=-81 restored=20 wait_ns=121433 dispatch_ns=30889 service_cpu_ns=3484 helped=0 checksum=7444846499635990944 bg0=7869 bg1=6607 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=13 donate=-81 restored=20 wait_ns=144996 dispatch_ns=32419 service_cpu_ns=3647 helped=0 checksum=7054255159974436999 bg0=8054 bg1=6803 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=14 donate=-81 restored=20 wait_ns=126914 dispatch_ns=31150 service_cpu_ns=4124 helped=0 checksum=15284385709004610062 bg0=8289 bg1=7000 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=15 donate=-81 restored=20 wait_ns=118828 dispatch_ns=30423 service_cpu_ns=3973 helped=0 checksum=15713410310325436877 bg0=8514 bg1=7157 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=16 donate=-81 restored=20 wait_ns=147515 dispatch_ns=38552 service_cpu_ns=7174 helped=0 checksum=12718243103715424596 bg0=8747 bg1=7357 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=17 donate=-81 restored=20 wait_ns=169505 dispatch_ns=54984 service_cpu_ns=4363 helped=0 checksum=1468375095133376603 bg0=8994 bg1=7581 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=18 donate=-81 restored=20 wait_ns=119425 dispatch_ns=30900 service_cpu_ns=3636 helped=0 checksum=3075199700034513186 bg0=9190 bg1=7739 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=19 donate=-81 restored=20 wait_ns=127174 dispatch_ns=31019 service_cpu_ns=4319 helped=0 checksum=18199182215908711825 bg0=9448 bg1=7959 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=20 donate=-81 restored=20 wait_ns=124407 dispatch_ns=31009 service_cpu_ns=5079 helped=0 checksum=13989151369654476584 bg0=9655 bg1=8127 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=21 donate=-81 restored=20 wait_ns=209348 dispatch_ns=30803 service_cpu_ns=3756 helped=0 checksum=4213177484673061455 bg0=9943 bg1=8388 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=22 donate=-81 restored=20 wait_ns=134750 dispatch_ns=31931 service_cpu_ns=5568 helped=0 checksum=3828971167909370118 bg0=10155 bg1=8560 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=23 donate=-81 restored=20 wait_ns=156295 dispatch_ns=59381 service_cpu_ns=4472 helped=0 checksum=4449195027759573413 bg0=10387 bg1=8754 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=24 donate=-81 restored=20 wait_ns=118882 dispatch_ns=30313 service_cpu_ns=4135 helped=0 checksum=15087328299862105308 bg0=10582 bg1=8910 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=25 donate=-81 restored=20 wait_ns=201751 dispatch_ns=42264 service_cpu_ns=9790 helped=0 checksum=9594146816293470627 bg0=10831 bg1=9092 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=26 donate=-81 restored=20 wait_ns=130474 dispatch_ns=32213 service_cpu_ns=4200 helped=0 checksum=6714435805533117402 bg0=11051 bg1=9274 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=27 donate=-81 restored=20 wait_ns=169374 dispatch_ns=31291 service_cpu_ns=4168 helped=0 checksum=252360604092893609 bg0=11298 bg1=9481 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=28 donate=-81 restored=20 wait_ns=120565 dispatch_ns=31747 service_cpu_ns=4309 helped=0 checksum=14945277714327887312 bg0=11497 bg1=9641 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=29 donate=-81 restored=20 wait_ns=175995 dispatch_ns=38682 service_cpu_ns=6588 helped=0 checksum=12764187674381630711 bg0=11708 bg1=9793 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=30 donate=-81 restored=20 wait_ns=121801 dispatch_ns=31138 service_cpu_ns=4265 helped=0 checksum=4839858445948529342 bg0=11909 bg1=9954 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=31 donate=-81 restored=20 wait_ns=126957 dispatch_ns=31367 service_cpu_ns=4070 helped=0 checksum=3112877377666573565 bg0=12118 bg1=10152 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=32 donate=-81 restored=20 wait_ns=121954 dispatch_ns=31768 service_cpu_ns=3582 helped=0 checksum=15828233890813418532 bg0=12321 bg1=10318 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=33 donate=-81 restored=20 wait_ns=151726 dispatch_ns=56743 service_cpu_ns=3409 helped=0 checksum=2259885539924665579 bg0=12550 bg1=10510 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=34 donate=-81 restored=20 wait_ns=163383 dispatch_ns=31193 service_cpu_ns=45879 helped=0 checksum=4315798150391127346 bg0=12780 bg1=10686 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=35 donate=-81 restored=20 wait_ns=143054 dispatch_ns=33027 service_cpu_ns=5807 helped=0 checksum=16137955326541947073 bg0=13003 bg1=10867 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=36 donate=-81 restored=20 wait_ns=125688 dispatch_ns=38226 service_cpu_ns=3961 helped=0 checksum=14619512797078017304 bg0=13221 bg1=11046 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=37 donate=-81 restored=20 wait_ns=119620 dispatch_ns=31291 service_cpu_ns=3647 helped=0 checksum=17561058755581838207 bg0=13419 bg1=11206 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=38 donate=-81 restored=20 wait_ns=140666 dispatch_ns=32127 service_cpu_ns=3625 helped=0 checksum=8808329462091904822 bg0=13639 bg1=11388 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=39 donate=-81 restored=20 wait_ns=154146 dispatch_ns=31030 service_cpu_ns=3766 helped=0 checksum=1607815296428701781 bg0=13872 bg1=11583 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=40 donate=-81 restored=20 wait_ns=127044 dispatch_ns=30553 service_cpu_ns=3625 helped=0 checksum=14074003807011816684 bg0=14065 bg1=11750 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=41 donate=-81 restored=20 wait_ns=147385 dispatch_ns=30488 service_cpu_ns=3679 helped=0 checksum=15134481799865462579 bg0=14295 bg1=11942 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=42 donate=-81 restored=20 wait_ns=119002 dispatch_ns=31389 service_cpu_ns=3386 helped=0 checksum=10123704086121315242 bg0=14491 bg1=12101 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=43 donate=-81 restored=20 wait_ns=138571 dispatch_ns=65339 service_cpu_ns=3636 helped=0 checksum=14482957703350266841 bg0=14678 bg1=12277 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=44 donate=-81 restored=20 wait_ns=167920 dispatch_ns=38346 service_cpu_ns=7272 helped=0 checksum=8440019940981121088 bg0=14928 bg1=12463 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=45 donate=-81 restored=20 wait_ns=139091 dispatch_ns=31388 service_cpu_ns=4689 helped=0 checksum=8831633627472162087 bg0=15167 bg1=12641 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=46 donate=-81 restored=20 wait_ns=129692 dispatch_ns=35491 service_cpu_ns=7598 helped=0 checksum=15383491308966562350 bg0=15375 bg1=12801 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=47 donate=-81 restored=20 wait_ns=200817 dispatch_ns=61801 service_cpu_ns=4505 helped=0 checksum=8887881482860137261 bg0=15607 bg1=12981 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=48 donate=-81 restored=20 wait_ns=138549 dispatch_ns=31107 service_cpu_ns=3626 helped=0 checksum=3179510870863156468 bg0=15824 bg1=13160 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=49 donate=-81 restored=20 wait_ns=119067 dispatch_ns=31009 service_cpu_ns=3484 helped=0 checksum=3153813183815705531 bg0=16019 bg1=13317 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=50 donate=-81 restored=20 wait_ns=152648 dispatch_ns=57090 service_cpu_ns=3451 helped=0 checksum=18264904563172272642 bg0=16236 bg1=13507 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=51 donate=-81 restored=20 wait_ns=142739 dispatch_ns=44945 service_cpu_ns=3766 helped=0 checksum=15915026722651319857 bg0=16455 bg1=13675 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=52 donate=-81 restored=20 wait_ns=119685 dispatch_ns=31910 service_cpu_ns=3691 helped=0 checksum=14596126473288232968 bg0=16640 bg1=13830 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=53 donate=-81 restored=20 wait_ns=146418 dispatch_ns=32073 service_cpu_ns=3463 helped=0 checksum=667986394360091951 bg0=16861 bg1=13999 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=54 donate=-81 restored=20 wait_ns=186719 dispatch_ns=66576 service_cpu_ns=7185 helped=0 checksum=10038315354744537958 bg0=17126 bg1=14214 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=55 donate=-81 restored=20 wait_ns=164675 dispatch_ns=31693 service_cpu_ns=4483 helped=0 checksum=6076528504897355333 bg0=17369 bg1=14418 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=56 donate=-81 restored=20 wait_ns=148339 dispatch_ns=32029 service_cpu_ns=3864 helped=0 checksum=5101351072604273596 bg0=17573 bg1=14581 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=57 donate=-81 restored=20 wait_ns=164446 dispatch_ns=32572 service_cpu_ns=3495 helped=0 checksum=9653301863251517571 bg0=17814 bg1=14785 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=58 donate=-81 restored=20 wait_ns=139428 dispatch_ns=38867 service_cpu_ns=7500 helped=0 checksum=6195080529811476346 bg0=18046 bg1=14950 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=59 donate=-81 restored=20 wait_ns=130365 dispatch_ns=38378 service_cpu_ns=7283 helped=0 checksum=10224408245533624713 bg0=18241 bg1=15106 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=60 donate=-81 restored=20 wait_ns=144530 dispatch_ns=30976 service_cpu_ns=3951 helped=0 checksum=5744748699145399920 bg0=18429 bg1=15263 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=61 donate=-81 restored=20 wait_ns=121205 dispatch_ns=32463 service_cpu_ns=4005 helped=0 checksum=11822438670024742295 bg0=18654 bg1=15449 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=62 donate=-81 restored=20 wait_ns=119089 dispatch_ns=30987 service_cpu_ns=3321 helped=0 checksum=16512215018997874782 bg0=18876 bg1=15621 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=63 donate=-81 restored=20 wait_ns=183006 dispatch_ns=80209 service_cpu_ns=7164 helped=0 checksum=11550909273553580381 bg0=19155 bg1=15849 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=64 donate=-81 restored=20 wait_ns=185079 dispatch_ns=31204 service_cpu_ns=4667 helped=0 checksum=17942892499596557252 bg0=19361 bg1=16023 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=65 donate=-81 restored=20 wait_ns=122855 dispatch_ns=30878 service_cpu_ns=3886 helped=0 checksum=14517209863823980747 bg0=19592 bg1=16215 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=66 donate=-81 restored=20 wait_ns=120163 dispatch_ns=31258 service_cpu_ns=3831 helped=0 checksum=7877294547162375826 bg0=19790 bg1=16375 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=67 donate=-81 restored=20 wait_ns=117710 dispatch_ns=30878 service_cpu_ns=3549 helped=0 checksum=10986805595911230689 bg0=19982 bg1=16529 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=68 donate=-81 restored=20 wait_ns=125916 dispatch_ns=30835 service_cpu_ns=4113 helped=0 checksum=11506399265599154040 bg0=20184 bg1=16693 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=69 donate=-81 restored=20 wait_ns=181378 dispatch_ns=53910 service_cpu_ns=4190 helped=0 checksum=8647043534633907807 bg0=20402 bg1=16889 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=70 donate=-81 restored=20 wait_ns=119978 dispatch_ns=31519 service_cpu_ns=4233 helped=0 checksum=11651862102382160662 bg0=20598 bg1=17048 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=71 donate=-81 restored=20 wait_ns=128042 dispatch_ns=30846 service_cpu_ns=4450 helped=0 checksum=13395122193000241653 bg0=20801 bg1=17212 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=72 donate=-81 restored=20 wait_ns=181801 dispatch_ns=50426 service_cpu_ns=7283 helped=0 checksum=2745645180207445324 bg0=21074 bg1=17423 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=73 donate=-81 restored=20 wait_ns=174247 dispatch_ns=33884 service_cpu_ns=6979 helped=0 checksum=4065981302380899987 bg0=21303 bg1=17605 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=74 donate=-81 restored=20 wait_ns=119522 dispatch_ns=31540 service_cpu_ns=3570 helped=0 checksum=13169496739783570122 bg0=21500 bg1=17764 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=75 donate=-81 restored=20 wait_ns=157902 dispatch_ns=62853 service_cpu_ns=3854 helped=0 checksum=8333054833739504185 bg0=21733 bg1=17959 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=76 donate=-81 restored=20 wait_ns=118090 dispatch_ns=30379 service_cpu_ns=3821 helped=0 checksum=11241694706116231904 bg0=21927 bg1=18115 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=77 donate=-81 restored=20 wait_ns=117373 dispatch_ns=31084 service_cpu_ns=3560 helped=0 checksum=17785906133420245191 bg0=22120 bg1=18270 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=78 donate=-81 restored=20 wait_ns=136541 dispatch_ns=57177 service_cpu_ns=3712 helped=0 checksum=2717884960688986574 bg0=22302 bg1=18436 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=79 donate=-81 restored=20 wait_ns=118307 dispatch_ns=30618 service_cpu_ns=3615 helped=0 checksum=13080495828082029965 bg0=22497 bg1=18594 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=80 donate=-81 restored=20 wait_ns=131038 dispatch_ns=30488 service_cpu_ns=3625 helped=0 checksum=13195655995489520532 bg0=22701 bg1=18763 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=81 donate=-81 restored=20 wait_ns=118632 dispatch_ns=30943 service_cpu_ns=3343 helped=0 checksum=5228774025993219611 bg0=22898 bg1=18923 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=82 donate=-81 restored=20 wait_ns=118405 dispatch_ns=30803 service_cpu_ns=3614 helped=0 checksum=10920942590049545698 bg0=23100 bg1=19078 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=83 donate=-81 restored=20 wait_ns=133611 dispatch_ns=31790 service_cpu_ns=6741 helped=0 checksum=3858097097767728081 bg0=23337 bg1=19268 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=84 donate=-81 restored=20 wait_ns=151411 dispatch_ns=53639 service_cpu_ns=4569 helped=0 checksum=13699678896785193192 bg0=23581 bg1=19472 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=85 donate=-81 restored=20 wait_ns=155460 dispatch_ns=30792 service_cpu_ns=3549 helped=0 checksum=6415367262552342927 bg0=23817 bg1=19670 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=86 donate=-81 restored=20 wait_ns=138994 dispatch_ns=31041 service_cpu_ns=4450 helped=0 checksum=396966620940090182 bg0=24012 bg1=19828 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=87 donate=-81 restored=20 wait_ns=141219 dispatch_ns=49482 service_cpu_ns=4656 helped=0 checksum=104237331340711525 bg0=24214 bg1=19985 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=88 donate=-81 restored=20 wait_ns=150727 dispatch_ns=30737 service_cpu_ns=4124 helped=0 checksum=14920788734187541404 bg0=24429 bg1=20174 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=89 donate=-81 restored=20 wait_ns=165543 dispatch_ns=38965 service_cpu_ns=7088 helped=0 checksum=9594636398159100643 bg0=24672 bg1=20357 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=90 donate=-81 restored=20 wait_ns=156838 dispatch_ns=34406 service_cpu_ns=3831 helped=0 checksum=11967772916064382490 bg0=24905 bg1=20552 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=91 donate=-81 restored=20 wait_ns=182301 dispatch_ns=33038 service_cpu_ns=3940 helped=0 checksum=10548686309606954857 bg0=25126 bg1=20717 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=92 donate=-81 restored=20 wait_ns=170068 dispatch_ns=39800 service_cpu_ns=10973 helped=0 checksum=1827144332929464464 bg0=25394 bg1=20925 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=93 donate=-81 restored=20 wait_ns=120629 dispatch_ns=31182 service_cpu_ns=3820 helped=0 checksum=10947996194876804407 bg0=25593 bg1=21085 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=94 donate=-81 restored=20 wait_ns=117992 dispatch_ns=30227 service_cpu_ns=3897 helped=0 checksum=16998107259261679358 bg0=25785 bg1=21239 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=95 donate=-81 restored=20 wait_ns=126707 dispatch_ns=31389 service_cpu_ns=3875 helped=0 checksum=13182894752572181437 bg0=26016 bg1=21430 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=96 donate=-81 restored=20 wait_ns=119522 dispatch_ns=31420 service_cpu_ns=4504 helped=0 checksum=4959744146864877924 bg0=26244 bg1=21619 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=97 donate=-81 restored=20 wait_ns=130246 dispatch_ns=30922 service_cpu_ns=4201 helped=0 checksum=11275335812303051819 bg0=26451 bg1=21793 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=98 donate=-81 restored=20 wait_ns=118871 dispatch_ns=30683 service_cpu_ns=4417 helped=0 checksum=17981990238394034162 bg0=26612 bg1=21952 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=99 donate=-81 restored=20 wait_ns=157316 dispatch_ns=62072 service_cpu_ns=3669 helped=0 checksum=12086234131764611585 bg0=26845 bg1=22146 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=100 donate=-81 restored=20 wait_ns=175929 dispatch_ns=30834 service_cpu_ns=3777 helped=0 checksum=6846455851333936088 bg0=27077 bg1=22351 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=101 donate=-81 restored=20 wait_ns=157836 dispatch_ns=38368 service_cpu_ns=8140 helped=0 checksum=10723704785979382591 bg0=27313 bg1=22523 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=102 donate=-81 restored=20 wait_ns=136314 dispatch_ns=32376 service_cpu_ns=4732 helped=0 checksum=3709778914892720246 bg0=27544 bg1=22715 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=103 donate=-81 restored=20 wait_ns=157837 dispatch_ns=31084 service_cpu_ns=3983 helped=0 checksum=11709782169987310485 bg0=27780 bg1=22913 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=104 donate=-81 restored=20 wait_ns=165489 dispatch_ns=69463 service_cpu_ns=3972 helped=0 checksum=17589468309990328236 bg0=28002 bg1=23092 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=105 donate=-81 restored=20 wait_ns=118491 dispatch_ns=31096 service_cpu_ns=3875 helped=0 checksum=15535417578801939955 bg0=28197 bg1=23249 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=106 donate=-81 restored=20 wait_ns=118339 dispatch_ns=30890 service_cpu_ns=3463 helped=0 checksum=18143711387488047594 bg0=28389 bg1=23404 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=107 donate=-81 restored=20 wait_ns=117742 dispatch_ns=30998 service_cpu_ns=3452 helped=0 checksum=12662140514208589849 bg0=28586 bg1=23574 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=108 donate=-81 restored=20 wait_ns=120228 dispatch_ns=30868 service_cpu_ns=3962 helped=0 checksum=10651659650888312320 bg0=28789 bg1=23739 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=109 donate=-81 restored=20 wait_ns=115767 dispatch_ns=30650 service_cpu_ns=3810 helped=0 checksum=2672135917013742823 bg0=28975 bg1=23915 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=110 donate=-81 restored=20 wait_ns=119522 dispatch_ns=31280 service_cpu_ns=4211 helped=0 checksum=9723266903451313774 bg0=29171 bg1=24073 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=111 donate=-81 restored=20 wait_ns=184471 dispatch_ns=67195 service_cpu_ns=6936 helped=0 checksum=16630885954664697581 bg0=29430 bg1=24269 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=112 donate=-81 restored=20 wait_ns=129095 dispatch_ns=32257 service_cpu_ns=4048 helped=0 checksum=5061168322709749172 bg0=29651 bg1=24451 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=113 donate=-81 restored=20 wait_ns=132829 dispatch_ns=30682 service_cpu_ns=4027 helped=0 checksum=15684228897906706299 bg0=29839 bg1=24600 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=114 donate=-81 restored=20 wait_ns=140655 dispatch_ns=35437 service_cpu_ns=3581 helped=0 checksum=7441294127890405826 bg0=30055 bg1=24779 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=115 donate=-81 restored=20 wait_ns=146006 dispatch_ns=30368 service_cpu_ns=3712 helped=0 checksum=1641676500201001457 bg0=30271 bg1=24966 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=116 donate=-81 restored=20 wait_ns=119305 dispatch_ns=30737 service_cpu_ns=3864 helped=0 checksum=11392723707962960840 bg0=30459 bg1=25125 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=117 donate=-81 restored=20 wait_ns=118741 dispatch_ns=30194 service_cpu_ns=4493 helped=0 checksum=17565097225201771631 bg0=30644 bg1=25283 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=118 donate=-81 restored=20 wait_ns=178187 dispatch_ns=31649 service_cpu_ns=3766 helped=0 checksum=15921462756351351718 bg0=30883 bg1=25493 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=119 donate=-81 restored=20 wait_ns=131168 dispatch_ns=37998 service_cpu_ns=6881 helped=0 checksum=8224442616776860933 bg0=31102 bg1=25653 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=120 donate=-81 restored=20 wait_ns=121194 dispatch_ns=31323 service_cpu_ns=4776 helped=0 checksum=6991218369597347964 bg0=31301 bg1=25800 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=121 donate=-81 restored=20 wait_ns=175040 dispatch_ns=40408 service_cpu_ns=7077 helped=0 checksum=8432009458353825347 bg0=31559 bg1=26007 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=122 donate=-81 restored=20 wait_ns=150782 dispatch_ns=30965 service_cpu_ns=3756 helped=0 checksum=2065900224046555834 bg0=31769 bg1=26171 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=123 donate=-81 restored=20 wait_ns=119056 dispatch_ns=31215 service_cpu_ns=3712 helped=0 checksum=7073658368272417609 bg0=31963 bg1=26327 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=124 donate=-81 restored=20 wait_ns=128357 dispatch_ns=31421 service_cpu_ns=3636 helped=0 checksum=8340405839126693424 bg0=32187 bg1=26513 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=125 donate=-81 restored=20 wait_ns=149132 dispatch_ns=30780 service_cpu_ns=3788 helped=0 checksum=12178987293419368919 bg0=32415 bg1=26704 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=126 donate=-81 restored=20 wait_ns=117797 dispatch_ns=30477 service_cpu_ns=3930 helped=0 checksum=11590962879557587486 bg0=32608 bg1=26860 cpu_begin=2 cpu_end=2
+FIXTURE_ROW mode=1 seq=127 donate=-81 restored=20 wait_ns=155481 dispatch_ns=36121 service_cpu_ns=3604 helped=0 checksum=12560078345080590365 bg0=32822 bg1=27053 cpu_begin=2 cpu_end=2
+PROOF mode=1 guarded=1 polls=128 reads=128
+FIXTURE_MODE mode=1 n=128 cpu_ns=102146574 wall_ns=29346871 bg0_work=27869 bg0_cpu=29348110 bg0_maxgap=92269 bg1_work=22907 bg1_cpu=25229374 bg1_maxgap=97055 w_ns=4119746 h_ns=5288234 l_ns=14404308
+DONOR_BUSY enabled=1 cpu=0 policy=OTHER batches=24845
+FAST count=100000 ns=1108404
+FIXTURE_DONE
+PC_DONE block-fe-busy-on-affinity-01-2-e e disabled
+[    4.774876] reboot: Power down

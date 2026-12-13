@@ -1,4 +1,5 @@
 """Validate service identity and per-arm placement before comparing SQLite timings."""
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -6,10 +7,17 @@ import re
 import subprocess
 import sys
 
-folder=Path(sys.argv[1])
-load=sys.argv[2]
-if load not in ("busy","spare"):
-    raise ValueError(load)
+def placement_matches(serial, expected_bg):
+    records = [line.split() for line in serial.splitlines() if line.startswith("PLACEMENT ")]
+    return records == [["PLACEMENT", "H=0", "L=1", "W=0,2", f"BG={expected_bg}"]]
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("folder", type=Path)
+parser.add_argument("load", choices=("busy", "spare"))
+parser.add_argument("--bg", choices=("2", "2,3"), default="2", help="expected background CPU list")
+args = parser.parse_args()
+folder, load = args.folder, args.load
 subprocess.run([sys.executable,str(Path(__file__).with_name("sqlite-result-audit.py")),str(folder)],check=True,stdout=subprocess.DEVNULL)
 plan=json.loads((folder/"plan.json").read_text())
 writer=csv.writer(sys.stdout)
@@ -21,7 +29,7 @@ for i,group in enumerate(plan["groups"],1):
         t=raw.decode()
         state="disabled" if arm=="e" else "enabled"
         if (arm not in ("e","f") or f"PC_BEFORE {state}" not in t or
-                f"PC_AFTER {state}" not in t or "PLACEMENT H=0 L=1 W=0,2 BG=2" not in t):
+                f"PC_AFTER {state}" not in t or not placement_matches(t, args.bg)):
             raise ValueError(f"{tag}: scheduling state or placement")
         if arm=="f" and ("RQ_BACKLOG_GATE enabled=1" not in t or plan["inputs"]["progress"]+"  /progress" not in t):
             raise ValueError(f"{tag}: pressure gate or loaded scheduler")

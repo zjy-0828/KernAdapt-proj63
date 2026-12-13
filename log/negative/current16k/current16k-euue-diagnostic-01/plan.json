@@ -1,0 +1,159 @@
+{
+  "cpus": "0,2,4,6",
+  "current_inputs": {
+    "base": "d1e21a14194748a33b72da51dc02ba2376550b6176c633370463340503fea9f9",
+    "candidate": "f66a0aaaebfa87f0666d73d10957bd5afed25f196e2962334686fcd974660d0e",
+    "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+    "image": "ca269ecf25c0b5ef69b96ea930af3092489e465824890e74ae78cb14256e9126",
+    "init": "67fefb8479d8010cad2fb0adbf4d7953781995ab7a1d675e26e9cbd07d9140cb",
+    "kernel": "7a1a5b6f0a04a92604d63508e5c8fb8a72532584c9dd00d9e651a969c351837c",
+    "next": "f50c4f01d98d586ba66924aabc8268056d37881b6db3d8709de310b742f4d946",
+    "pc-payload": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+    "progress": "059837c28385fc4d01368c0f1aaae61afa6a1fdc805ce262f2bba0baaba90a3d",
+    "senior": "649a50d0ea028eb05ef525c7ae46d60d0bb7e8cef42b541bec94970f8fb451b9",
+    "trial": "5ad3515f48adac5288dbfe5dabd37a28816b12f4cd39876959cc9cf9defbca04"
+  },
+  "derived_image_proof": {
+    "base_prefix_equal": true,
+    "bytes": 124976128,
+    "guard_length": 75,
+    "guard_offset": 93772129,
+    "init_offset": 93759092,
+    "init_size": 20215,
+    "new_init_sha256": "67fefb8479d8010cad2fb0adbf4d7953781995ab7a1d675e26e9cbd07d9140cb",
+    "new_sha256": "ca269ecf25c0b5ef69b96ea930af3092489e465824890e74ae78cb14256e9126",
+    "no_vm": true,
+    "noninit_records_and_all_padding_identical": true,
+    "old_base_prefix_sha256": "d1e21a14194748a33b72da51dc02ba2376550b6176c633370463340503fea9f9",
+    "old_init_sha256": "3b7b51773b1dc6a7123134c3206e5d52f83171b187dcb0ef34506ff519fbb1b7",
+    "old_sha256": "4b8d6a95775ac13196ad085724c84f4833f0a4e6476859d323a7a7086eba449f",
+    "outside_guard_equal": true,
+    "overlay_base": 93758976,
+    "overlay_magic": "070701",
+    "overlay_names": [
+      "init",
+      "fixture",
+      "candidate",
+      "senior",
+      "progress",
+      "next",
+      "trial",
+      "pc-payload",
+      "TRAILER!!!"
+    ]
+  },
+  "expected_clock": "tsc",
+  "expected_clockevents": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+  "fixed_pair_order": [
+    "eu",
+    "ue"
+  ],
+  "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "internal_accounting_integrity": "UNRESOLVED",
+  "no_retry": true,
+  "old_256_parent_runner_sha256": "f1c34c11db9357598c212de3ae7ab7b613e68290eadfe317f26aeaa08400fab4",
+  "old_256_plan_sha256": "90930ece0b2adacd524fd24637aa17264e053fbf37d85a42052127a78209bd66",
+  "oracle": {
+    "header_values": 774,
+    "historical_16KiB_digest_matches": 136,
+    "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+    "recomputed_from_payload": 768
+  },
+  "p99_evaluated": false,
+  "performance_promotion": false,
+  "prereg": {
+    "allowed_acceleration": "KVM only; no TCG",
+    "arm_identity": {
+      "e": "native",
+      "u": "frozen V4 5ad3515f48adac5288dbfe5dabd37a28816b12f4cd39876959cc9cf9defbca04"
+    },
+    "bytes_per_request": 16384,
+    "expected_clock": "natural healthy tsc; four lapic-deadline, old setup/work raw health parser, no forcing",
+    "guest_read_bytes_per_arm": 2228224,
+    "hard_gates": [
+      "4 clean serial boots in declared order; no retries even for pretreatment environmental rejection; stop first observed arm/pair gate failure",
+      "natural clock preloader and work captured endpoints and retained logs verified by immutable setup & post parsers; a logged change/fault disqualifies, not continuous stability proof",
+      "136 independent exact matrix checks and PI restores per arm; native helper 0, U positive 128 and negative 0; one 100000-operation FAST window",
+      "each BG separately nonzero CPU and work in both modes; monotone counter series; pair U positive longest zero-run <= paired E for each BG",
+      "old per-family V4 invariants unchanged; unverified across-family numerical relation always UNRESOLVED (not application/product/overall validation)"
+    ],
+    "max_launches": 4,
+    "metrics": [
+      "nearest-rank positive H-lock wait P99 127/128; p50, max; native seconds/units and all individual pair E/U values; descriptive only",
+      "separately disclose each positive process CPU/request, both-mode sum CPU/136 and wall; include per-role CPU, FAST, slow-BG throughput, gaps, zero-runs, negative controls",
+      "all attempted/excluded arms retained; do not compute aggregate P99 on an incomplete study; no promotion, no pooling with historic/posthoc or later confirmatory arms"
+    ],
+    "name": "current16k-euue-diagnostic-01",
+    "next": "If later approved, separate preregister a fresh 6-pair confirmatory batch; never count this diagnostic in those six.",
+    "pair_order": [
+      "eu",
+      "ue"
+    ],
+    "payload_bytes": 16777216,
+    "replacements": 0,
+    "rows": {
+      "negative": 8,
+      "positive": 128
+    },
+    "schema": 1,
+    "scope": "16KiB controlled warm POSIX pread/checksum external diagnostic: same frozen V4-U candidate as the 256KiB study vs native E, NOT the Mixed11 functional build",
+    "slot_stride_bytes": 262144,
+    "slots": 64,
+    "source_receipts": {
+      "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "kernel": "7a1a5b6f0a04a92604d63508e5c8fb8a72532584c9dd00d9e651a969c351837c",
+      "new_init": "67fefb8479d8010cad2fb0adbf4d7953781995ab7a1d675e26e9cbd07d9140cb",
+      "old_256_plan": "90930ece0b2adacd524fd24637aa17264e053fbf37d85a42052127a78209bd66",
+      "oracle": "db03463fedda9cc63717d84d5b6ffb141d7611d60c9195d8b8a172b0645bf00d",
+      "parent_runner": "f1c34c11db9357598c212de3ae7ab7b613e68290eadfe317f26aeaa08400fab4",
+      "payload": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a"
+    },
+    "storage": "D >=70 GiB plus one image-sized margin, Ubuntu >= max(50 GiB,10%) plus one image-sized margin; no deletion. Image and output stay inside dedicated Ubuntu directory.",
+    "topology": "A H0 L1 W2 BG0=2 BG1=2; host mask 0,2,4,6"
+  },
+  "prereg_sha256": "1fa3d8a4ccb2bc63ebaf7283cdc991d4060131b2a03a0a07c79e4f2e171a57e8",
+  "product_qualified": false,
+  "request_bytes": 16384,
+  "run_id": "current16k-euue-diagnostic-01",
+  "runner_sha256": "a3665fd8e76408d69d48bc322380ff8c2e4f7a3af536478843815795644a461a",
+  "scope": "fresh four-slot 16KiB descriptive A screen only; not 256KiB, not Mixed11",
+  "sealed_receipt_sha256": "a6f84c649fd64446f89572cb2bf1f33f0ca7f3185031e61927b9bd69e726f41b",
+  "separate_frozen_256_receipts": {
+    "archive_bytes": 124976128,
+    "archive_sha256": "4b8d6a95775ac13196ad085724c84f4833f0a4e6476859d323a7a7086eba449f",
+    "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+    "new_wrapper_sha256": "3b7b51773b1dc6a7123134c3206e5d52f83171b187dcb0ef34506ff519fbb1b7",
+    "only_changed_member": "/init",
+    "pins": {
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/report.json": "4cbd7d41b52522ea7b3e91d4e8a3bbd8acae172c6189f0de0c52851d24d70fa9",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-hwait-characterization-1211/preregistration.json": "1997f1f431e7f01c889396fb87f5ed03d7f4764def1d0619bc9b5cfebcc0b508",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-hwait-characterization-1211/run-external-hwait.py": "56c33f2330ef2452983144038475e64e49dd08ac24985d829904d48229e6d274",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-parser-v2b-1211/audit-clock-health-v2b.py": "760936593e43a56050d96f4cbfa5d2e4623a0ab026ee9eddabffcb3566a34114",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/binding-plan.json": "9a901a976137a3cff79c3ac9701a2ff835b603dfd91345e2e5ede25accd3e171",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/list": "9e14a99f9bbfaf72786f7efcb0d4087caffb865e03b019fd5d156f4c05f0ecdc",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/pack-once.py": "09a042b658a0e2a6ad00110cd07813863b21a65883d8821ad1310191f5105eb0",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/packed-01/generator.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/packed-01/guest.cpio": "4b8d6a95775ac13196ad085724c84f4833f0a4e6476859d323a7a7086eba449f",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/packed-01/report.json": "d4a759c1fddbd54d901be60a51ae44786155368d851cba7aa654371add902bff",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-guest-v1-1211/prepare-binding.py": "0063a1f1a6dea19261be86336968e7eee20cef1680aa4eb071daa551594826ea",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-parser-v1b-1211/audit-setup-health-v1b.py": "b529b2e34402ff0967bb4cb238a69bb3303e0890e3213d73fe5ebab58c6744a7",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-wrapper-v1-1211/init": "3b7b51773b1dc6a7123134c3206e5d52f83171b187dcb0ef34506ff519fbb1b7",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-wrapper-v1-1211/init.parent": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-wrapper-v1-1211/parent-to-setup.diff": "c331dd163acb8679d34923f1384c1a7a4a6a670812e5fe69a16522cc3601a0cb",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-wrapper-v1-1211/setup-preregistration.json": "ba0c1f3288d6df7ff584279e281a8a66a860012bb8ef0a49584cf8f577f20baf",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-wrapper-v1-1211/static-proof.json": "44f75fe11b7a14438045534a95dac5d9e5f693683941197ee02149e3975f8299",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-six-runner-1211/run-six-eu.py": "6ded851d2799064adc0744547e7929e6cc0e1ac93924dff47f1736c7aebb5b2c",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-wrapper-v2-1211/init": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-runner-1211/clock-health-native-e-01/01-1-e.serial": "ced5aae4653127a3c2a20a45085cabb1f887fb76b9ba7c440da79e5e3c8fa364",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-runner-1211/clock-health-native-e-01/summary.json": "1e430bc10de24ddd4ad31c9ac16634de1753e825c86f582dd585507e1837fb3a",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-runner-1211/run-native-health.py": "2d6a7222b456f72167bb4838b86975535c5a667a739a0b1cd0e671c08abf3c2b",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-phase-accounting-triplet-1211/run-phase-triplet-v1.py": "51d7c6ef3b1bc550eb3a5854eda84d1574136b43487f68682f55a3d46d9a6e66",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/guest.cpio": "0e0f13bda4d6d3ff287196bef45336a80514a14187c74dca11698f22b96b0414",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-repro-1210/size256-a-smoke-eu-01/init": "14a9e93b290f9e6bb44dd56549f39308ee2cca353cdf3a001bf8108a1bf1145b",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-matrix-1210/variant/fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "/home/zhoujingyi/proj63-vm-stage1/dot-page-size-triple-1210/run-page-size-triple.py": "e0bea9f08b18d125175be1411a9d716e4f8771ec6e626e3a62e7f1c1ca2386ee"
+    },
+    "raw_member_comparison_verified": true
+  }
+}
