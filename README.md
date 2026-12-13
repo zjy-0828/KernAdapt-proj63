@@ -1,11 +1,16 @@
-# proj63 · Linux 锁优先级传递
+[![新疆大学校徽与中英文校名 · Xinjiang University](img/xinjiang-university.png)](img/xinjiang-university.svg)
 
-> **作品**　KernAdapt<br>
-> **赛事**　2026 年全国大学生计算机系统能力大赛 · 操作系统设计赛 · 西北区域赛 · 功能挑战<br>
-> **成员**　周璟逸　李睿林　程杨旭辉<br>
-> **验证平台**　Linux 6.18 · x86_64 QEMU · 非 PREEMPT_RT
+# proj63-Linux 锁优先级传递
 
-[项目设计文稿](proj63-Linux锁优先级传递.md)　·　[配置与复现](docs/环境配置与复现.md)　·　[测试记录](log/README.md)　·　[实现边界](docs/已知问题与适用范围.md)　·　[来源说明](NOTICE.md)
+> - **赛题**　`Linux 锁优先级传递`
+> - **队名**　`-xju-`
+> - **成员**　`周璟逸`、`李睿林`、`程杨旭辉`
+> - **学校**　`新疆大学`
+> - **作品**　`KernAdapt`
+
+2026 年全国大学生计算机系统能力大赛 · `操作系统设计赛` · 西北区域赛 · 功能挑战
+
+[**`项目设计文档`**](proj63-Linux锁优先级传递.md) · [复现手册](docs/环境配置与复现.md) · [测试记录](log/README.md) · [适用范围](docs/已知问题与适用范围.md) · [来源](NOTICE.md)
 
 ## 项目描述
 
@@ -18,6 +23,8 @@
 [原始快照](log/mixed/docker-11/container-boot/snapshots.csv) · [串口记录](log/mixed/docker-11/container-boot/01-11.serial.txt) · [测试程序](tests/proj63/mixed-vm/fixture.c)
 
 ## 实现内容与完成情况
+
+验证平台为 Linux 6.18，运行于 x86_64 QEMU，未启用 `PREEMPT_RT`。
 
 | 功能 | 状态 | 复核入口 |
 |---|---|---|

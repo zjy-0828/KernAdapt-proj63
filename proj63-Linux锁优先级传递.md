@@ -1,8 +1,14 @@
-# proj63 · Linux 锁优先级传递
+[![新疆大学校徽与中英文校名 · Xinjiang University](img/xinjiang-university.png)](img/xinjiang-university.svg)
 
-**KernAdapt　｜　2026 年操作系统设计赛西北区域赛　｜　功能挑战**
+# proj63-Linux 锁优先级传递
 
-**成员**　周璟逸　李睿林　程杨旭辉
+- **赛题**　`Linux 锁优先级传递`
+- **队名**　`-xju-`
+- **成员**　`周璟逸`、`李睿林`、`程杨旭辉`
+- **学校**　`新疆大学`
+- **作品**　`KernAdapt`
+
+2026 年全国大学生计算机系统能力大赛 · `操作系统设计赛` · 西北区域赛 · 功能挑战
 
 [项目首页](README.md) · [复现手册](docs/环境配置与复现.md) · [代码及数据来源](ATTRIBUTION-PROJ63.md) · [AI 辅助范围](docs/AI辅助开发说明.md)
 
@@ -382,7 +388,7 @@ Mixed 11 表示普通 mutex 和 rwsem 写者 PI 两项同时开启。其输入�
 
 - **KernAdapt 原作**　保留 LockCoop、LockBoost、LockNest、FlowCausal、资源控制面及实验体系。对照基线为 `c69ae749`。[原作与本届增量](docs/原作与本届增量说明.md)区分原作、此前开发与本轮修改。
 - **Linux**　沿用 rtmutex、rwbase、调度器及其现有优先级传播机制。本项目增加编译开关、普通锁接入、读者登记、观测适配和相应实验。涉及不同许可证的部分按各自文件核实，见[第三方来源](docs/第三方来源与许可证.md)。
-- **AI 辅助**　Codex 参与过代码实现、夹具和验证器开发、运行与复算。本设计稿由 AI 根据源码和实测记录起草，需由队员根据实际工作审阅、补充和修订。[参与范围](docs/AI辅助开发说明.md)与[原始署名](NOTICE.md)独立保留。
+- **AI 辅助**　Codex 参与过代码实现、夹具和验证器开发、运行与复算。本设计文档由 AI 根据源码和实测记录起草，需由队员根据实际工作审阅、补充和修订。[参与范围](docs/AI辅助开发说明.md)与[原始署名](NOTICE.md)独立保留。
 
 <a id="sec17"></a>
 
@@ -400,7 +406,7 @@ Mixed 11 表示普通 mutex 和 rwsem 写者 PI 两项同时开启。其输入�
 2. [KernAdapt 源码与原作](https://gitcode.com/qq_51183872/KernAdapt)及[引用信息](CITATION.cff)。
 3. [Linux 6.18 源码包](https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.tar.xz)与 [rtmutex 设计说明](https://docs.kernel.org/locking/rt-mutex-design.html)。
 4. [Linux 锁类型与上下文约束](https://docs.kernel.org/locking/locktypes.html)。
-5. [PriChain 参考仓库](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/tree/74f8f597ff8665265832a959b5d7253a46af9684)，参照其文稿组织、源码索引与可复现实验呈现。
+5. [PriChain 参考仓库](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/tree/74f8f597ff8665265832a959b5d7253a46af9684)，参照其文档组织、源码索引与可复现实验呈现。
 
 <a id="sec19"></a>
 

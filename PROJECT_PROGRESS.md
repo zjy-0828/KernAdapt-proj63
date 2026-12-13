@@ -2,7 +2,7 @@
 
 ## 2026-12-13 · 独立参赛副本
 
-当前本地分支 competition/proj63-2026，基于 GitHub main 2f27f501。进入 ~/proj63-round1-1213/contest，执行 git status -sb、git rev-parse HEAD、make verify、make test-all。评审树通过 make review-export OUT=全新绝对目录 导出，不会清除历史文件。先读 README.md、docs/交接/评审清单.md 和 docs/已知问题与适用范围.md。下方为原 main 的历史记录。
+GitHub 唯一默认分支与本地参赛分支均为 `proj63-KernAdapt`。参赛副本从原 `main` 的 `2f27f501` 继续开发，分支更名时的提交为 `6355a5dd`。进入 ~/proj63-round1-1213/contest，执行 git status -sb、git rev-parse HEAD、make verify、make test-all。评审树通过 make review-export OUT=全新绝对目录 导出，不会清除历史文件。先读 README.md、docs/交接/评审清单.md 和 docs/已知问题与适用范围.md。下方旧版记录中的 `main` 仅指当时的分支，续接以本节为准。
 
 V5 同源十二靴、严格调试 C 生命周期和负载、Mixed 11 容器重建及运行见 log。持续运行读者的取消超时只在单独选择的私有 rwsem 原型上得到修复。下一项先让外部审查者独立复算，再测信号与解锁同时发生及高写压公平性。历史暖读的尾延迟收益未通过整体门槛。保留 K 和长期目标，不发布，不混用实验版本。
 
