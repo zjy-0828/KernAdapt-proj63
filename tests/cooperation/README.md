@@ -14,7 +14,7 @@
 
 ## 构建与兼容性
 
-build-clean-c-loader.sh 使用已有 clean-C BTF 生成的 vmlinux.h、项目 sched_ext 头文件、bpftool 和 libbpf.a。参数依次为项目根、Linux 6.18 源码根、包含 include 的 sched_ext 输入目录、已有 sched_ext build 目录、新输出目录。常规源码构建默认走原 kprobe 分支。此专用构建脚本传入 -DLOCKCOOP_LOCKDEP_PROBES，改选 fentry/fexit mutex_lock_nested。传入环境 LOCKCOOP_PROBE_ABI=legacy 可用该脚本编译原入口。两种编译结果的目标 ELF 节见 log/cooperation 下的 sections 记录。当前未用新编译的 legacy loader 冷启历史内核。
+build-clean-c-loader.sh 使用已有 clean-C BTF 生成的 vmlinux.h、项目 sched_ext 头文件、bpftool 和 libbpf.a。参数依次为项目根、Linux 6.18 源码根、包含 include 的 sched_ext 输入目录、已有 sched_ext build 目录、新输出目录。常规源码构建默认走原 kprobe 分支。此专用构建脚本传入 -DLOCKCOOP_LOCKDEP_PROBES，改选 fentry/fexit mutex_lock_nested。传入环境 LOCKCOOP_PROBE_ABI=legacy 可用该脚本编译原入口。两种编译结果的目标 ELF 节见 log/cooperation 下的 sections 记录。[普通 mutex 的四模式试验](README-legacy-matrix.md)使用新编译的 legacy loader 与历史内核冷启，单列场景和启动记录。
 
 在 6.18 mutex.c 中，32 对应进入睡眠的 MUTEX，33 对应 MUTEX|SPIN。适配只收取前者。rwsem.c 普通睡眠 READ 和 WRITE 分别为 2、4。RT|READ、rtmutex 竞争及其他组合进入独立 PI 观察器的身份核对。原始 begin 可能重复，通用计数不能直接代表唯一等待关系。下列 PI 窗口以锁对象、guard、owner、waiter、内核阶段和时间共同匹配。
 
@@ -26,4 +26,4 @@ build-clean-c-loader.sh 使用已有 clean-C BTF 生成的 vmlinux.h、项目 sc
 
 ## 失败证据
 
-original-clean-c.serial 记录最初普通 mutex_lock 的 ENOENT。candidate-kprobe.serial 保存尝试 kretprobe 后出现的 NULL RIP。candidate-fentry.serial 记录缺 tracefs，candidate-tracefs.serial 记录找不到 liblockcoop_sync.so。workload-typed-only.serial 说明旧 typed API 不覆盖新 reader 接口的内联 rwsem，实际捐赠观察为零。workload-rwsem-mttcg.serial 保存多线程 TCG 中的挂载期 panic；仅单线程 TCG 通过了当前真实负载，未证明多线程 TCG 下的稳定性。两批试验均未评估性能、取消路径和完整四模式矩阵。
+original-clean-c.serial 记录最初普通 mutex_lock 的 ENOENT。candidate-kprobe.serial 保存尝试 kretprobe 后出现的 NULL RIP。candidate-fentry.serial 记录缺 tracefs，candidate-tracefs.serial 记录找不到 liblockcoop_sync.so。workload-typed-only.serial 说明旧 typed API 不覆盖新 reader 接口的内联 rwsem，实际捐赠观察为零。workload-rwsem-mttcg.serial 保存多线程 TCG 中的挂载期 panic；仅单线程 TCG 通过了当前真实负载，未证明多线程 TCG 下的稳定性。这两批 clean C 试验均未评估性能、取消路径和完整四模式矩阵。独立的[诊断取消](README-cancel-online.md)和[显式等待原型](../../log/cooperation-cancel-v2/README.md)按各自镜像分别计数。
