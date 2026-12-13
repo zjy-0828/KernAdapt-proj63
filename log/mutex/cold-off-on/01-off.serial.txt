@@ -1,0 +1,320 @@
+[    0.000000] Linux version 6.18.0 (proj63@guestlab) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+[    0.000000] Command line: console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr proj63.lock=native proj63.chain=1
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x0000000017fdffff] usable
+[    0.000000] BIOS-e820: [mem 0x0000000017fe0000-0x0000000017ffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] tsc: Fast TSC calibration using PIT
+[    0.000000] tsc: Detected 2303.335 MHz processor
+[    0.003124] last_pfn = 0x17fe0 max_arch_pfn = 0x10000000000
+[    0.003164] x86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.
+[    0.003345] x86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  
+[    0.004799] Using GB pages for direct mapping
+[    0.007594] RAMDISK: [mem 0x17dc8000-0x17fdffff]
+[    0.007682] ACPI: Early table checksum verification disabled
+[    0.008105] ACPI: RSDP 0x00000000000F59E0 000014 (v00 BOCHS )
+[    0.008463] ACPI: RSDT 0x0000000017FE18F7 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.009058] ACPI: FACP 0x0000000017FE17A3 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.009714] ACPI: DSDT 0x0000000017FE0040 001763 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.009785] ACPI: FACS 0x0000000017FE0000 000040
+[    0.009817] ACPI: APIC 0x0000000017FE1817 000080 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.009829] ACPI: HPET 0x0000000017FE1897 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.009841] ACPI: WAET 0x0000000017FE18CF 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.009906] ACPI: Reserving FACP table memory at [mem 0x17fe17a3-0x17fe1816]
+[    0.009923] ACPI: Reserving DSDT table memory at [mem 0x17fe0040-0x17fe17a2]
+[    0.009929] ACPI: Reserving FACS table memory at [mem 0x17fe0000-0x17fe003f]
+[    0.009933] ACPI: Reserving APIC table memory at [mem 0x17fe1817-0x17fe1896]
+[    0.009936] ACPI: Reserving HPET table memory at [mem 0x17fe1897-0x17fe18ce]
+[    0.009940] ACPI: Reserving WAET table memory at [mem 0x17fe18cf-0x17fe18f6]
+[    0.013433] Zone ranges:
+[    0.013469]   DMA32    [mem 0x0000000000001000-0x0000000017fdffff]
+[    0.013570]   Normal   empty
+[    0.013681] Movable zone start for each node
+[    0.013726] Early memory node ranges
+[    0.013767]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.013985]   node   0: [mem 0x0000000000100000-0x0000000017fdffff]
+[    0.014121] Initmem setup node 0 [mem 0x0000000000001000-0x0000000017fdffff]
+[    0.017032] On node 0, zone DMA32: 1 pages in unavailable ranges
+[    0.022138] On node 0, zone DMA32: 97 pages in unavailable ranges
+[    0.022192] On node 0, zone DMA32: 32 pages in unavailable ranges
+[    0.023253] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.023881] IOAPIC[0]: apic_id 0, version 32, address 0xfec00000, GSI 0-23
+[    0.023987] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.024195] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.024225] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.024290] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.024295] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.024453] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.024487] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.024727] CPU topo: Max. logical packages:   1
+[    0.024739] CPU topo: Max. logical dies:       1
+[    0.024747] CPU topo: Max. dies per package:   1
+[    0.024790] CPU topo: Max. threads per core:   1
+[    0.024956] CPU topo: Num. cores per package:     2
+[    0.024969] CPU topo: Num. threads per package:   2
+[    0.024975] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.025418] [mem 0x18000000-0xfffbffff] available for PCI devices
+[    0.025553] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.028085] setup_percpu: NR_CPUS:2 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.030578] percpu: Embedded 45 pages/cpu s153176 r0 d31144 u1048576
+[    0.032392] Kernel command line: console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr proj63.lock=native proj63.chain=1
+[    0.034771] Unknown kernel command line parameters "nokaslr", will be passed to user space.
+[    0.039224] random: crng init done
+[    0.039373] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.039788] Dentry cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.039960] Inode-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.041827] Built 1 zonelists, mobility grouping on.  Total pages: 98174
+[    0.042104] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.048810] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.063056] Running RCU self tests
+[    0.063076] Running RCU synchronous self tests
+[    0.063253] rcu: Preemptible hierarchical RCU implementation.
+[    0.063263] rcu: 	RCU lockdep checking is enabled.
+[    0.063386] 	Trampoline variant of Tasks RCU enabled.
+[    0.063392] 	Tracing variant of Tasks RCU enabled.
+[    0.063446] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.064579] Running RCU synchronous self tests
+[    0.064806] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.064820] RCU Tasks Trace: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.071260] NR_IRQS: 4352, nr_irqs: 56, preallocated irqs: 16
+[    0.079823] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.091052] printk: legacy console [ttyS0] enabled
+[    0.105797] Lock dependency validator: Copyright (c) 2006 Red Hat, Inc., Ingo Molnar
+[    0.106141] ... MAX_LOCKDEP_SUBCLASSES:  8
+[    0.106301] ... MAX_LOCK_DEPTH:          48
+[    0.106432] ... MAX_LOCKDEP_KEYS:        8192
+[    0.106558] ... CLASSHASH_SIZE:          4096
+[    0.106682] ... MAX_LOCKDEP_ENTRIES:     32768
+[    0.106843] ... MAX_LOCKDEP_CHAINS:      65536
+[    0.106981] ... CHAINHASH_SIZE:          32768
+[    0.107110]  memory used by lock dependency info: 6429 kB
+[    0.107261]  memory used for stack traces: 4224 kB
+[    0.107396]  per task-struct memory footprint: 1920 bytes
+[    0.107871] ACPI: Core revision 20250807
+[    0.112035] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.113723] APIC: Switch to symmetric I/O mode setup
+[    0.123972] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.131022] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x213383bed2c, max_idle_ns: 440795300138 ns
+[    0.133288] Calibrating delay loop (skipped), value calculated using timer frequency.. 4606.67 BogoMIPS (lpj=2303335)
+[    0.138815] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.143535] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.146609] mitigations: Enabled attack vectors: SMT mitigations: off
+[    0.148188] Spectre V2 : Vulnerable
+[    0.148566] Spectre V1 : Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers
+[    0.154391] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.159284] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.159717] x86/fpu: Supporting XSAVE feature 0x008: 'MPX bounds registers'
+[    0.160135] x86/fpu: Supporting XSAVE feature 0x010: 'MPX CSR'
+[    0.160776] x86/fpu: xstate_offset[3]:  960, xstate_sizes[3]:   64
+[    0.161464] x86/fpu: xstate_offset[4]: 1024, xstate_sizes[4]:   64
+[    0.161850] x86/fpu: Enabled xstate features 0x1b, context size is 1088 bytes, using 'standard' format.
+[    0.190778] Freeing SMP alternatives memory: 12K
+[    0.191516] pid_max: default: 32768 minimum: 301
+[    0.200400] Mount-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    0.200849] Mountpoint-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    0.224897] Running RCU synchronous self tests
+[    0.225441] Running RCU synchronous self tests
+[    0.450977] smpboot: CPU0: AMD QEMU TCG CPU version 2.5+ (family: 0xf, model: 0x6b, stepping: 0x1)
+[    0.468445] Performance Events: PMU not available due to virtualization, using software events only.
+[    0.469691] signal: max sigframe size: 1616
+[    0.471347] rcu: Hierarchical SRCU implementation.
+[    0.471491] rcu: 	Max phase no-delay instances is 400.
+[    0.476212] smp: Bringing up secondary CPUs ...
+[    0.484335] smpboot: x86: Booting SMP configuration:
+[    0.484596] .... node  #0, CPUs:      #1
+[    0.561195] smp: Brought up 1 node, 2 CPUs
+[    0.561823] smpboot: Total of 2 processors activated (9218.78 BogoMIPS)
+[    0.574775] Memory: 357016K/392696K available (5005K kernel code, 964K rwdata, 1012K rodata, 808K init, 11220K bss, 33656K reserved, 0K cma-reserved)
+[    0.583872] devtmpfs: initialized
+[    0.592783] Running RCU synchronous self tests
+[    0.593618] Running RCU synchronous self tests
+[    0.595217] Running RCU Tasks wait API self tests
+[    0.598844] Running RCU Tasks Trace wait API self tests
+[    0.612532] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.613512] futex hash table entries: 512 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).
+[    0.620127] PCI: Using configuration type 1 for base access
+[    0.630298] ACPI: Added _OSI(Module Device)
+[    0.630491] ACPI: Added _OSI(Processor Device)
+[    0.630601] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.632260] Callback from call_rcu_tasks_trace() invoked.
+[    0.649334] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.671269] ACPI: Interpreter enabled
+[    0.671964] ACPI: PM: (supports S0 S5)
+[    0.672203] ACPI: Using IOAPIC for interrupt routing
+[    0.672878] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.673149] PCI: Using E820 reservations for host bridge windows
+[    0.676487] ACPI: Enabled 2 GPEs in block 00 to 0F
+[    0.752971] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.753673] acpi PNP0A03:00: _OSC: OS supports [Segments HPX-Type3]
+[    0.754144] acpi PNP0A03:00: PCIe port services disabled; not requesting _OSC control
+[    0.760970] PCI host bridge to bus 0000:00
+[    0.761358] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    0.761867] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    0.762174] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    0.762653] pci_bus 0000:00: root bus resource [mem 0x18000000-0xfebfffff window]
+[    0.763126] pci_bus 0000:00: root bus resource [mem 0x100000000-0x17fffffff window]
+[    0.763429] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.766331] pci 0000:00:00.0: [8086:1237] type 00 class 0x060000 conventional PCI endpoint
+[    0.774863] pci 0000:00:01.0: [8086:7000] type 00 class 0x060100 conventional PCI endpoint
+[    0.780439] pci 0000:00:01.1: [8086:7010] type 00 class 0x010180 conventional PCI endpoint
+[    0.782952] pci 0000:00:01.1: BAR 4 [io  0xc000-0xc00f]
+[    0.783280] pci 0000:00:01.1: BAR 0 [io  0x01f0-0x01f7]: legacy IDE quirk
+[    0.784269] pci 0000:00:01.1: BAR 1 [io  0x03f6]: legacy IDE quirk
+[    0.785217] pci 0000:00:01.1: BAR 2 [io  0x0170-0x0177]: legacy IDE quirk
+[    0.786203] pci 0000:00:01.1: BAR 3 [io  0x0376]: legacy IDE quirk
+[    0.788947] pci 0000:00:01.3: [8086:7113] type 00 class 0x068000 conventional PCI endpoint
+[    0.797466] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    0.799572] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    0.800576] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    0.802172] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    0.802623] ACPI: PCI: Interrupt link LNKS configured for IRQ 9
+[    0.808632] PCI: Using ACPI for IRQ routing
+[    0.808783] Callback from call_rcu_tasks() invoked.
+[    0.813889] clocksource: Switched to clocksource tsc-early
+[    0.817684] ACPI: Failed to create genetlink family for ACPI event
+[    0.818512] pnp: PnP ACPI init
+[    0.824954] pnp: PnP ACPI: found 5 devices
+[    0.837332] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    0.837940] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    0.838199] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    0.838582] pci_bus 0000:00: resource 7 [mem 0x18000000-0xfebfffff window]
+[    0.839044] pci_bus 0000:00: resource 8 [mem 0x100000000-0x17fffffff window]
+[    0.847492] Unpacking initramfs...
+[    0.853553] workingset: timestamp_bits=62 max_order=17 bucket_order=0
+[    0.855550] Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
+[    0.860480] serial8250: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    0.871663] IPI shorthand broadcast: enabled
+[    0.874651] Freeing initrd memory: 2144K
+[    0.926178] sched_clock: Marking stable (888759977, 36542521)->(950906426, -25603928)
+[    0.926890] P63 start mode=native rt=0 scx=0 proxy=0 pi_config=0 chain_protocol=1 cpus=2 critical_iters=250000 medium_iters=12000000
+[    0.927234] P63 begin case=uncontended lock_id=1
+[    0.931594] P63 event case=uncontended lock_id=1 role=L tid=36 cpu=1 name=attempt ns=892315821 base=79 eff=79 value=0
+[    0.932246] P63 event case=uncontended lock_id=1 role=L tid=36 cpu=1 name=held ns=892432044 base=79 eff=79 value=0
+[    0.933108] P63 event case=uncontended lock_id=1 role=L tid=36 cpu=1 name=work_start ns=892509247 base=79 eff=79 value=0
+[    0.933755] P63 event case=uncontended lock_id=1 role=L tid=36 cpu=1 name=before_unlock ns=893720111 base=79 eff=79 value=-1029382895
+[    0.934195] P63 event case=uncontended lock_id=1 role=L tid=36 cpu=1 name=after_unlock ns=893743121 base=79 eff=79 value=0
+[    0.934601] P63 event case=uncontended lock_id=1 role=L tid=36 cpu=1 name=try_acquired ns=893769257 base=79 eff=79 value=0
+[    0.935048] P63 end case=uncontended violations=0 in_lock=0
+[    0.935252] P63 begin case=inversion lock_id=1
+[    0.960606] P63 event case=inversion lock_id=1 role=L tid=37 cpu=1 name=attempt ns=900778246 base=79 eff=79 value=0
+[    0.961088] P63 event case=inversion lock_id=1 role=L tid=37 cpu=1 name=held ns=900786625 base=79 eff=79 value=0
+[    0.961559] P63 event case=inversion lock_id=1 role=H tid=39 cpu=1 name=attempt ns=903071443 base=19 eff=19 value=0
+[    0.962099] P63 event case=inversion lock_id=1 role=H tid=39 cpu=1 name=blocked ns=904045042 base=19 eff=19 value=2
+[    0.962914] P63 event case=inversion lock_id=1 role=L tid=37 cpu=1 name=after_H_blocked ns=904059716 base=79 eff=79 value=39
+[    0.963308] P63 event case=inversion lock_id=1 role=L tid=37 cpu=1 name=gates_open ns=904302115 base=79 eff=79 value=0
+[    0.963736] P63 event case=inversion lock_id=1 role=M tid=38 cpu=1 name=work_start ns=904563171 base=49 eff=49 value=0
+[    0.964578] P63 event case=inversion lock_id=1 role=M tid=38 cpu=1 name=work_end ns=922774233 base=49 eff=49 value=-1847323903
+[    0.965105] P63 event case=inversion lock_id=1 role=L tid=37 cpu=1 name=work_start ns=923161736 base=79 eff=79 value=0
+[    0.965433] P63 event case=inversion lock_id=1 role=L tid=37 cpu=1 name=before_unlock ns=923652427 base=79 eff=79 value=-1029382895
+[    0.965947] P63 event case=inversion lock_id=1 role=H tid=39 cpu=1 name=acquired ns=923760238 base=19 eff=19 value=0
+[    0.966194] P63 event case=inversion lock_id=1 role=L tid=37 cpu=1 name=after_unlock ns=923910585 base=79 eff=79 value=0
+[    0.966575] P63 end case=inversion violations=0 in_lock=0
+[    0.966836] P63 begin case=multiple lock_id=1
+[    0.971151] P63 event case=multiple lock_id=1 role=L tid=40 cpu=1 name=attempt ns=932004701 base=79 eff=79 value=0
+[    0.971908] P63 event case=multiple lock_id=1 role=L tid=40 cpu=1 name=held ns=932014470 base=79 eff=79 value=0
+[    0.972176] P63 event case=multiple lock_id=1 role=H tid=41 cpu=1 name=attempt ns=932818234 base=19 eff=19 value=0
+[    0.972549] P63 event case=multiple lock_id=1 role=H tid=41 cpu=1 name=blocked ns=932880350 base=19 eff=19 value=2
+[    0.972941] P63 event case=multiple lock_id=1 role=L tid=40 cpu=1 name=after_H_blocked ns=932881349 base=79 eff=79 value=41
+[    0.973224] P63 event case=multiple lock_id=1 role=W tid=42 cpu=1 name=attempt ns=933666742 base=39 eff=39 value=0
+[    0.973536] P63 event case=multiple lock_id=1 role=W tid=42 cpu=1 name=blocked ns=933724647 base=39 eff=39 value=2
+[    0.973890] P63 event case=multiple lock_id=1 role=L tid=40 cpu=1 name=after_W_blocked ns=933725733 base=79 eff=79 value=42
+[    0.974171] P63 event case=multiple lock_id=1 role=L tid=40 cpu=1 name=work_start ns=933815233 base=79 eff=79 value=0
+[    0.974541] P63 event case=multiple lock_id=1 role=L tid=40 cpu=1 name=before_unlock ns=934098811 base=79 eff=79 value=-1029382895
+[    0.975075] P63 event case=multiple lock_id=1 role=H tid=41 cpu=1 name=acquired ns=934215675 base=19 eff=19 value=0
+[    0.975431] P63 event case=multiple lock_id=1 role=W tid=42 cpu=1 name=acquired ns=934443475 base=39 eff=39 value=0
+[    0.975854] P63 event case=multiple lock_id=1 role=L tid=40 cpu=1 name=after_unlock ns=934523370 base=79 eff=79 value=0
+[    0.976217] P63 end case=multiple violations=0 in_lock=0
+[    0.976549] P63 begin case=cancel lock_id=1
+[    0.981286] P63 event case=cancel lock_id=1 role=L tid=43 cpu=1 name=attempt ns=940597454 base=79 eff=79 value=0
+[    0.981820] P63 event case=cancel lock_id=1 role=L tid=43 cpu=1 name=held ns=940603532 base=79 eff=79 value=0
+[    0.982080] P63 event case=cancel lock_id=1 role=W tid=44 cpu=1 name=attempt ns=941634184 base=39 eff=39 value=0
+[    0.982378] P63 event case=cancel lock_id=1 role=W tid=44 cpu=1 name=blocked ns=941882363 base=39 eff=39 value=1
+[    0.982665] P63 event case=cancel lock_id=1 role=L tid=43 cpu=1 name=after_W_blocked ns=941883698 base=79 eff=79 value=44
+[    0.983229] P63 event case=cancel lock_id=1 role=H tid=45 cpu=1 name=attempt ns=942572286 base=19 eff=19 value=0
+[    0.984054] P63 event case=cancel lock_id=1 role=H tid=45 cpu=1 name=blocked ns=942647883 base=19 eff=19 value=1
+[    0.984302] P63 event case=cancel lock_id=1 role=L tid=43 cpu=1 name=after_H_blocked ns=942649087 base=79 eff=79 value=45
+[    0.984615] P63 event case=cancel lock_id=1 role=H tid=45 cpu=1 name=signal ns=942681084 base=19 eff=19 value=10
+[    0.985061] P63 event case=cancel lock_id=1 role=H tid=45 cpu=1 name=interrupted ns=943546682 base=19 eff=19 value=-4
+[    0.985380] P63 event case=cancel lock_id=1 role=L tid=43 cpu=1 name=after_H_exit ns=943672961 base=79 eff=79 value=45
+[    0.985630] P63 event case=cancel lock_id=1 role=W tid=44 cpu=1 name=signal ns=943680917 base=39 eff=39 value=10
+[    0.986257] P63 event case=cancel lock_id=1 role=W tid=44 cpu=1 name=interrupted ns=944001544 base=39 eff=39 value=-4
+[    0.987438] P63 event case=cancel lock_id=1 role=L tid=43 cpu=1 name=after_W_exit ns=944094415 base=79 eff=79 value=44
+[    0.987732] P63 event case=cancel lock_id=1 role=L tid=43 cpu=1 name=work_start ns=944294191 base=79 eff=79 value=0
+[    0.988281] P63 event case=cancel lock_id=1 role=L tid=43 cpu=1 name=before_unlock ns=944628456 base=79 eff=79 value=-1029382895
+[    0.988720] P63 event case=cancel lock_id=1 role=L tid=43 cpu=1 name=after_unlock ns=944632830 base=79 eff=79 value=0
+[    0.989098] P63 end case=cancel violations=0 in_lock=0
+[    0.989247] P63 begin case=fatal lock_id=1
+[    0.994086] P63 event case=fatal lock_id=1 role=L tid=46 cpu=1 name=attempt ns=953739289 base=79 eff=79 value=0
+[    0.994787] P63 event case=fatal lock_id=1 role=L tid=46 cpu=1 name=held ns=953747636 base=79 eff=79 value=0
+[    0.995695] P63 event case=fatal lock_id=1 role=H tid=47 cpu=1 name=attempt ns=955035366 base=19 eff=19 value=0
+[    0.996198] P63 event case=fatal lock_id=1 role=H tid=47 cpu=1 name=blocked ns=956054773 base=19 eff=19 value=258
+[    0.996677] P63 event case=fatal lock_id=1 role=L tid=46 cpu=1 name=after_H_blocked ns=956056662 base=79 eff=79 value=47
+[    0.997536] P63 event case=fatal lock_id=1 role=H tid=47 cpu=1 name=signal ns=956087009 base=19 eff=19 value=9
+[    0.998085] P63 event case=fatal lock_id=1 role=H tid=47 cpu=1 name=interrupted ns=956482398 base=19 eff=19 value=-4
+[    0.998732] P63 event case=fatal lock_id=1 role=L tid=46 cpu=1 name=after_H_exit ns=956660091 base=79 eff=79 value=47
+[    0.999577] P63 event case=fatal lock_id=1 role=L tid=46 cpu=1 name=work_start ns=956853719 base=79 eff=79 value=0
+[    1.000342] P63 event case=fatal lock_id=1 role=L tid=46 cpu=1 name=before_unlock ns=957407687 base=79 eff=79 value=-1029382895
+[    1.001109] P63 event case=fatal lock_id=1 role=L tid=46 cpu=1 name=after_unlock ns=957412821 base=79 eff=79 value=0
+[    1.001863] P63 end case=fatal violations=0 in_lock=0
+[    1.002195] P63 begin case=chain_release lock_id=3
+[    1.007235] P63 event case=chain_release lock_id=4 role=L2 tid=48 cpu=1 name=held_B ns=967051573 base=89 eff=89 value=0
+[    1.007667] P63 event case=chain_release lock_id=3 role=L1 tid=49 cpu=1 name=held_A ns=967845997 base=79 eff=79 value=0
+[    1.008100] P63 event case=chain_release lock_id=4 role=L1 tid=49 cpu=1 name=attempt_B ns=967852574 base=79 eff=79 value=48
+[    1.008699] P63 event case=chain_release lock_id=4 role=L1 tid=49 cpu=1 name=blocked_B ns=967966892 base=79 eff=79 value=2
+[    1.009174] P63 event case=chain_release lock_id=4 role=L2 tid=48 cpu=1 name=first_donation ns=967972644 base=89 eff=89 value=49
+[    1.009589] P63 event case=chain_release lock_id=3 role=H tid=50 cpu=1 name=attempt_A ns=968584828 base=19 eff=19 value=49
+[    1.010296] P63 event case=chain_release lock_id=3 role=H tid=50 cpu=1 name=blocked_A ns=968912720 base=19 eff=19 value=2
+[    1.011262] P63 event case=chain_release lock_id=4 role=L1 tid=49 cpu=1 name=chain_wait_B ns=968924648 base=79 eff=79 value=2
+[    1.012090] P63 event case=chain_release lock_id=3 role=L1 tid=49 cpu=1 name=full_chain ns=968929011 base=79 eff=79 value=50
+[    1.012436] P63 event case=chain_release lock_id=4 role=L2 tid=48 cpu=1 name=full_chain ns=968932919 base=89 eff=89 value=49
+[    1.012809] P63 event case=chain_release lock_id=4 role=L2 tid=48 cpu=1 name=before_B_unlock ns=969309299 base=89 eff=89 value=0
+[    1.013119] P63 event case=chain_release lock_id=4 role=L1 tid=49 cpu=1 name=acquired_B ns=969459017 base=79 eff=79 value=0
+[    1.013523] P63 event case=chain_release lock_id=4 role=L2 tid=48 cpu=1 name=after_B_unlock ns=969654255 base=89 eff=89 value=0
+[    1.013915] P63 event case=chain_release lock_id=3 role=H tid=50 cpu=1 name=still_waiting_A ns=969940888 base=19 eff=19 value=2
+[    1.014214] P63 event case=chain_release lock_id=4 role=L2 tid=48 cpu=1 name=post_B_release ns=969950407 base=89 eff=89 value=49
+[    1.014682] P63 event case=chain_release lock_id=3 role=L1 tid=49 cpu=1 name=post_B_release ns=969957028 base=79 eff=79 value=50
+[    1.015539] P63 event case=chain_release lock_id=4 role=L1 tid=49 cpu=1 name=after_B_unlock ns=970050626 base=79 eff=79 value=0
+[    1.015824] P63 event case=chain_release lock_id=3 role=L1 tid=49 cpu=1 name=before_A_unlock ns=970055294 base=79 eff=79 value=0
+[    1.016583] P63 event case=chain_release lock_id=3 role=H tid=50 cpu=1 name=acquired_A ns=970103257 base=19 eff=19 value=0
+[    1.017163] P63 event case=chain_release lock_id=3 role=L1 tid=49 cpu=1 name=after_A_unlock ns=970358999 base=79 eff=79 value=0
+[    1.018124] P63 end case=chain_release violations=0 in_lock=0
+[    1.018306] P63 begin case=chain_cancel lock_id=3
+[    1.022460] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=held_B ns=982483664 base=89 eff=89 value=0
+[    1.022828] P63 event case=chain_cancel lock_id=3 role=L1 tid=52 cpu=1 name=held_A ns=983125364 base=79 eff=79 value=0
+[    1.023158] P63 event case=chain_cancel lock_id=4 role=L1 tid=52 cpu=1 name=attempt_B ns=983126905 base=79 eff=79 value=51
+[    1.023569] P63 event case=chain_cancel lock_id=4 role=L1 tid=52 cpu=1 name=blocked_B ns=983316255 base=79 eff=79 value=2
+[    1.024144] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=first_donation ns=983318762 base=89 eff=89 value=52
+[    1.025407] P63 event case=chain_cancel lock_id=3 role=H tid=53 cpu=1 name=attempt_A ns=984362087 base=19 eff=19 value=52
+[    1.025661] P63 event case=chain_cancel lock_id=3 role=H tid=53 cpu=1 name=blocked_A ns=984446843 base=19 eff=19 value=1
+[    1.026036] P63 event case=chain_cancel lock_id=4 role=L1 tid=52 cpu=1 name=chain_wait_B ns=984450490 base=79 eff=79 value=2
+[    1.026932] P63 event case=chain_cancel lock_id=3 role=L1 tid=52 cpu=1 name=full_chain ns=984451272 base=79 eff=79 value=53
+[    1.027285] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=full_chain ns=984452162 base=89 eff=89 value=52
+[    1.027631] P63 event case=chain_cancel lock_id=3 role=H tid=53 cpu=1 name=signal ns=984468931 base=19 eff=19 value=10
+[    1.028254] P63 event case=chain_cancel lock_id=3 role=H tid=53 cpu=1 name=interrupted ns=984703651 base=19 eff=19 value=-4
+[    1.028613] P63 event case=chain_cancel lock_id=4 role=L1 tid=52 cpu=1 name=still_waiting_B ns=985047245 base=79 eff=79 value=2
+[    1.029081] P63 event case=chain_cancel lock_id=3 role=L1 tid=52 cpu=1 name=after_cancel ns=985052378 base=79 eff=79 value=53
+[    1.029432] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=after_cancel ns=985056427 base=89 eff=89 value=52
+[    1.029749] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=before_B_unlock ns=985262319 base=89 eff=89 value=0
+[    1.030825] P63 event case=chain_cancel lock_id=4 role=L1 tid=52 cpu=1 name=acquired_B ns=985288108 base=79 eff=79 value=0
+[    1.031118] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=after_B_unlock ns=985341726 base=89 eff=89 value=0
+[    1.031539] P63 event case=chain_cancel lock_id=4 role=L2 tid=51 cpu=1 name=post_B_release ns=985453531 base=89 eff=89 value=52
+[    1.032036] P63 event case=chain_cancel lock_id=3 role=L1 tid=52 cpu=1 name=post_B_release ns=985468694 base=79 eff=79 value=0
+[    1.032325] P63 event case=chain_cancel lock_id=4 role=L1 tid=52 cpu=1 name=after_B_unlock ns=985614390 base=79 eff=79 value=0
+[    1.032993] P63 event case=chain_cancel lock_id=3 role=L1 tid=52 cpu=1 name=before_A_unlock ns=985615453 base=79 eff=79 value=0
+[    1.033475] P63 event case=chain_cancel lock_id=3 role=L1 tid=52 cpu=1 name=after_A_unlock ns=985616940 base=79 eff=79 value=0
+[    1.034085] P63 end case=chain_cancel violations=0 in_lock=0
+[    1.034845] P63 complete
+[    1.210546] Freeing unused kernel image (initmem) memory: 808K
+[    1.211512] Write protecting the kernel read-only data: 8192k
+[    1.223315] Freeing unused kernel image (text/rodata gap) memory: 1136K
+[    1.229219] Freeing unused kernel image (rodata/data gap) memory: 1036K
+[    1.229675] Run /init as init process
+P63_GUEST release=6.18.0 online=0-1 sched_ext=absent
+P63_POWEROFF
+[    1.573197] ACPI: PM: Preparing to enter system sleep state S5
+[    1.574952] reboot: Power down

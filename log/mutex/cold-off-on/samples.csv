@@ -1,0 +1,15 @@
+pair,group,variant,mode,case,lock_id,L_tid,L_held_prio,L_after_unlock_prio,wait_ns,L_before_unlock_prio,valid,errors,H_tid,M_tid,L_after_H_blocked_prio,H_attempt_ns,H_acquire_ns,gate_ns,gate_to_H_ns,M_start_ns,M_end_ns,W_tid,L_after_W_blocked_prio,L_after_H_exit_prio,L_after_W_exit_prio,lock_A,lock_B,L2_tid,L1_tid,L2_first_donation_prio,L1_full_chain_prio,L2_full_chain_prio,L2_post_B_release_prio,L1_post_B_release_prio,L1_after_A_unlock_prio,L1_after_cancel_prio,L2_after_cancel_prio
+1,off,off,native,uncontended,1,36,79,79,116223,79,1,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,off,off,native,inversion,1,37,79,79,20688795,79,1,,39,38,79,903071443,923760238,904302115,19458123,904563171,922774233,,,,,,,,,,,,,,,,
+1,off,off,native,multiple,1,40,79,79,1397441,79,1,,41,,79,932818234,934215675,,,,,42,79,,,,,,,,,,,,,,
+1,off,off,native,cancel,1,43,79,79,,79,1,,45,,79,,,,,,,44,79,79,79,,,,,,,,,,,,
+1,off,off,native,fatal,1,46,79,79,,79,1,,47,,79,,,,,,,,,79,,,,,,,,,,,,,
+1,off,off,native,chain_release,,,,,,,1,,50,,,,,,,,,,,,,3,4,48,49,89,79,89,89,79,79,,
+1,off,off,native,chain_cancel,,,,,,,1,,53,,,,,,,,,,,,,3,4,51,52,89,79,89,89,79,79,79,89
+1,on,on,native,uncontended,1,36,79,79,208437,79,1,,,,,,,,,,,,,,,,,,,,,,,,,,
+1,on,on,native,inversion,1,37,79,79,1860265,19,1,,39,38,19,1137783648,1139643913,1138408993,1234920,1139931801,1155755449,,,,,,,,,,,,,,,,
+1,on,on,native,multiple,1,40,79,79,2075335,19,1,,41,,19,1168707664,1170782999,,,,,42,19,,,,,,,,,,,,,,
+1,on,on,native,cancel,1,43,79,79,,79,1,,45,,19,,,,,,,44,39,39,79,,,,,,,,,,,,
+1,on,on,native,fatal,1,46,79,79,,79,1,,47,,19,,,,,,,,,79,,,,,,,,,,,,,
+1,on,on,native,chain_release,,,,,,,1,,50,,,,,,,,,,,,,3,4,48,49,79,19,19,89,19,79,,
+1,on,on,native,chain_cancel,,,,,,,1,,53,,,,,,,,,,,,,3,4,51,52,79,19,19,89,79,79,79,79

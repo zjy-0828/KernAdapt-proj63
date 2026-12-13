@@ -1,0 +1,61 @@
+gcc-11_11.4.0-1ubuntu1~22.04.3_amd64.deb: OK
+cpp-11_11.4.0-1ubuntu1~22.04.3_amd64.deb: OK
+libgcc-11-dev_11.4.0-1ubuntu1~22.04.3_amd64.deb: OK
+gcc-11-base_11.4.0-1ubuntu1~22.04.3_amd64.deb: OK
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0
+            environment-variable.
+
+Sending build context to Docker daemon   33.1MB
+Step 1/15 : ARG BASE_IMAGE=ubuntu:22.04
+Step 2/15 : FROM ${BASE_IMAGE}
+ ---> 764756b6e4ff
+Step 3/15 : ARG DEBIAN_FRONTEND=noninteractive
+ ---> Using cache
+ ---> 81f325211baf
+Step 4/15 : RUN apt-get update && apt-get install -y --no-install-recommends     bash gcc gcc-11 build-essential binutils bison flex bc dwarves libelf-dev     libssl-dev zlib1g-dev pkg-config coreutils findutils diffutils gawk grep sed     file patch tar xz-utils gzip perl python3 python3.10 ca-certificates     && rm -rf /var/lib/apt/lists/*
+ ---> Using cache
+ ---> a057d3c54a0e
+Step 5/15 : COPY toolchain/ /opt/proj63-tools/
+ ---> 2079b6ea51e4
+Step 6/15 : RUN cd /opt/proj63-tools && sha256sum --strict -c jammy-gcc11.sha256 &&     for p in *.deb; do dpkg-deb -x "$p" / || exit 1; done
+ ---> Running in 261eeb073eec
+gcc-11_11.4.0-1ubuntu1~22.04.3_amd64.deb: OK
+cpp-11_11.4.0-1ubuntu1~22.04.3_amd64.deb: OK
+libgcc-11-dev_11.4.0-1ubuntu1~22.04.3_amd64.deb: OK
+gcc-11-base_11.4.0-1ubuntu1~22.04.3_amd64.deb: OK
+ ---> Removed intermediate container 261eeb073eec
+ ---> b8fc6c998288
+Step 7/15 : WORKDIR /opt/proj63
+ ---> Running in cbbdb461693b
+ ---> Removed intermediate container cbbdb461693b
+ ---> 1ca9d570e071
+Step 8/15 : COPY patches/proj63/ordinary-mutex-pi.patch patches/proj63/ordinary-rwsem-pi.patch ./patches/proj63/
+ ---> 647da799fa47
+Step 9/15 : COPY tests/proj63/mixed-vm/ ./tests/proj63/mixed-vm/
+ ---> 57beb180c4dd
+Step 10/15 : COPY tests/proj63/mutex-vm/guest-init tests/proj63/mutex-vm/guest.config tests/proj63/mutex-vm/analyze.py tests/proj63/mutex-vm/run.py tests/proj63/mutex-vm/chain_checks.py ./tests/proj63/mutex-vm/
+ ---> 69d4128761b2
+Step 11/15 : COPY docker/mixed11/ ./docker/mixed11/
+ ---> 652179bc6ffc
+Step 12/15 : COPY evidence/proj63/2026-12-12-mixed11/ ./evidence/proj63/2026-12-12-mixed11/
+ ---> f2b937ac69c7
+Step 13/15 : RUN mkdir -p /mixed-source /inputs /job /b3in && touch /inputs/linux-6.18.tar.xz /b3in/busybox && cp tests/proj63/mutex-vm/guest-init /b3in/guest-init
+ ---> Running in f37360dcfad1
+ ---> Removed intermediate container f37360dcfad1
+ ---> f298224bfc3f
+Step 14/15 : ENV PYTHONDONTWRITEBYTECODE=1 LC_ALL=C LANG=C TZ=UTC0
+ ---> Running in 552b46ed9a96
+ ---> Removed intermediate container 552b46ed9a96
+ ---> 3d44ff37afaf
+Step 15/15 : ENTRYPOINT ["/bin/bash","/opt/proj63/docker/mixed11/entry.sh"]
+ ---> Running in d74eac0d44a8
+ ---> Removed intermediate container d74eac0d44a8
+ ---> daa338296917
+Successfully built daa338296917
+Successfully tagged kernadapt-mixed11:local
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
