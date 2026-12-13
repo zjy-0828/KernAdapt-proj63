@@ -29,18 +29,18 @@
 - [OpenHarmony / RK3568 性能数据](../tests/lockcoop/openharmony-rk3568/)：240 条数据库记录、全部基线、环境说明与统计图。
 - [DAYU200 适配与运行手册](openharmony-dayu200.md)：OpenHarmony 6.0.0.1、Linux 6.17、板级支持、ABI 与锁事件采集。
 - [测试与实验说明](../tests/README.md)：检查入口、逐轮结果和实验协议。
-- [技术报告索引](../papers/README.md)：KernAdapt、LockCoop、FlowCausal 专题资料。
+- [原作与增量说明](原作与本届增量说明.md)列出专题资料的版本及查找方法。
 - [作品说明书](项目文档.md)：90 页 PDF 的章节导航。
 
 ## 演示与协作
 
-[离线演示](../demo/README.md) · [PPT、PDF 与讲稿](../archive/upstream/presentation/) · [配音视频](../archive/upstream/videos/) · [贡献指南](../CONTRIBUTING.md) · [维护方向](../ROADMAP.md)
+[离线演示](../demo/README.md) · [本届复现说明](环境配置与复现.md) · [项目署名及来源](../NOTICE.md)
 
 ## 项目材料
 
 | 材料 | 入口 |
 | --- | --- |
-| PPT 与对应视频 | [项目演示](../archive/upstream/presentation/README.md) · [视频](../archive/upstream/videos/README.md) |
+| 原作演示资料 | [历史版本和材料位置](原作与本届增量说明.md) |
 | 作品说明书 | [90 页 PDF](作品说明书.pdf) · [章节导航](项目文档.md) |
 | 开发设计文档 | [14 页 PDF](开发设计文档.pdf) · [内容导航](开发设计文档.md) |
 

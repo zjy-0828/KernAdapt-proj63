@@ -9,6 +9,11 @@ for d in ('kernel','scheduler','include','img','envr','docs/交接'):
 for name in ['原作与本届增量说明','第三方来源与许可证','测试与验收说明','AI辅助开发说明','已知问题与适用范围','环境配置与复现','参照作品与答辩素材']:
     docset.append(base/'docs'/f'{name}.md')
 docset.extend([base/'log/README.md',base/'tests/cooperation/README.md', base/'tests/cooperation/cancel/README.md', base/'log/cooperation-cancel-v2/README.md'])
+# These guides are included even when the export leaves original slides and video behind.
+docset.extend(base/'docs'/name for name in (
+    'README.md', 'README.en.md', 'faq.md', 'openharmony.md',
+    '源码与文档对应关系.md', '项目文档.md'))
+docset.append(base/'tests/lockcoop/openharmony-rk3568/README.md')
 count=0
 errors=[]
 for path in docset:
