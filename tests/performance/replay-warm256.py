@@ -7,6 +7,12 @@ from statistics import median
 
 base = Path(__file__).resolve().parents[2] / "log/performance/warm256"
 source = json.loads((base / "evidence-manifest.json").read_text())["source"]
+expected = {(i, arm) for i in range(1,7) for arm in ("e","u")}
+keys = [(item["pair"], item["arm"]) for item in source["serial_files"]]
+if len(keys) != 12 or set(keys) != expected:
+    raise ValueError("need exactly six complete, unique E/U pairs")
+if len({item["name"] for item in source["serial_files"]}) != 12:
+    raise ValueError("serial input reused")
 pairs = {}
 for item in [source["plan"], source["summary"], *source["serial_files"]]:
     data = (base / "raw" / item["name"]).read_bytes()

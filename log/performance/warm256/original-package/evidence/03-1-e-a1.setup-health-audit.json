@@ -1,0 +1,94 @@
+{
+  "arm": "e",
+  "clockevent_names": [
+    "lapic-deadline",
+    "lapic-deadline",
+    "lapic-deadline",
+    "lapic-deadline"
+  ],
+  "clockevent_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+  "continuous_proof": false,
+  "eligibility": "work_health_qualified",
+  "fixture_started": true,
+  "id": "clock-health-eu-hwait-setup-budget-01-03-1-e-a1",
+  "observed_domain": "tsc",
+  "performance_claim": false,
+  "reason": "healthy_tsc_expected_events",
+  "scope": "observed_endpoints_retained_health_logs_only",
+  "serial_sha256": "c8a4c9ffa13c9c3a4269995b4a584ca6298a1b79816244aaceb668b0b233370b",
+  "setup_snapshot": {
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "transport": "exact",
+      "wire_bytes": 0
+    },
+    "stdout": {
+      "bytes": 16088,
+      "sha256": "5a1da8c7c28f8712574f7dd8ed765b9122f24f3ef6aee84ec383536c7df3f5aa",
+      "transport": "uniform_crlf_to_lf",
+      "wire_bytes": 16314
+    }
+  },
+  "setup_to_work_retained_prefix": true,
+  "status": "setup_work_health_qualified",
+  "treatment_started": true,
+  "work_audit": {
+    "arm": "e",
+    "clock_after": "tsc",
+    "clock_before": "tsc",
+    "clockevent_names": [
+      "lapic-deadline",
+      "lapic-deadline",
+      "lapic-deadline",
+      "lapic-deadline"
+    ],
+    "clockevent_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+    "continuous_proof": false,
+    "domain_expected": "tsc",
+    "domain_observed": "tsc",
+    "meaning": "Matched observed endpoints and shared clockevent vector, byte-verified retained log prefix; absence of recorded anomaly is not uninterrupted clock proof or full runtime-log completeness.",
+    "performance_claim": false,
+    "pre_observed_clock_switches": [
+      "tsc-early",
+      "tsc"
+    ],
+    "resolved_early_pit_fallback_count": 1,
+    "retained_exact_prefix": true,
+    "retained_suffix_bytes": 0,
+    "scope": "observed_endpoints_retained_health_logs_only",
+    "serial_sha256": "8f82f50adf66e7375485870421b888869c9d59b31bbe34eaff7b02e0a5497549",
+    "snapshots": {
+      "after": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "transport": "exact",
+          "wire_bytes": 0
+        },
+        "stdout": {
+          "bytes": 16088,
+          "sha256": "5a1da8c7c28f8712574f7dd8ed765b9122f24f3ef6aee84ec383536c7df3f5aa",
+          "transport": "uniform_crlf_to_lf",
+          "wire_bytes": 16314
+        }
+      },
+      "before": {
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "transport": "exact",
+          "wire_bytes": 0
+        },
+        "stdout": {
+          "bytes": 16088,
+          "sha256": "5a1da8c7c28f8712574f7dd8ed765b9122f24f3ef6aee84ec383536c7df3f5aa",
+          "transport": "uniform_crlf_to_lf",
+          "wire_bytes": 16314
+        }
+      }
+    },
+    "status": "clock_observation_qualified_endpoints_only"
+  },
+  "work_filtered_serial_sha256": "8f82f50adf66e7375485870421b888869c9d59b31bbe34eaff7b02e0a5497549"
+}

@@ -1,0 +1,3846 @@
+{
+  "arms": {
+    "01-1-e": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "914282"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 2970977,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2179391,
+                "positive_work_cpu_guard": true,
+                "work": 2440,
+                "work_per_wall_ns_exact": {
+                  "den": 9689435,
+                  "num": 2440
+                },
+                "zero_intervals": 1
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 3604464,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 2414563,
+                "positive_work_cpu_guard": true,
+                "work": 2859,
+                "work_per_wall_ns_exact": {
+                  "den": 9689435,
+                  "num": 2859
+                },
+                "zero_intervals": 0
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "1619",
+                "bg1": "1374",
+                "checksum": "1265422019812753079",
+                "dispatch_ns": "39795",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "379882",
+                "wait_ns": "658579"
+              },
+              {
+                "bg0": "1767",
+                "bg1": "1463",
+                "checksum": "16144586054008409942",
+                "dispatch_ns": "39057",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "310016",
+                "wait_ns": "499239"
+              },
+              {
+                "bg0": "1858",
+                "bg1": "1750",
+                "checksum": "8052934865898877905",
+                "dispatch_ns": "43138",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "339143",
+                "wait_ns": "630914"
+              },
+              {
+                "bg0": "3519",
+                "bg1": "3061",
+                "checksum": "11774379376517582440",
+                "dispatch_ns": "3264825",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "312652",
+                "wait_ns": "3789602"
+              },
+              {
+                "bg0": "3519",
+                "bg1": "3365",
+                "checksum": "1243178888079838099",
+                "dispatch_ns": "43506",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "363093",
+                "wait_ns": "600279"
+              },
+              {
+                "bg0": "3768",
+                "bg1": "3526",
+                "checksum": "15650813834191663618",
+                "dispatch_ns": "47177",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "312937",
+                "wait_ns": "639689"
+              },
+              {
+                "bg0": "3887",
+                "bg1": "3701",
+                "checksum": "2954985957801282637",
+                "dispatch_ns": "38740",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "358569",
+                "wait_ns": "555017"
+              },
+              {
+                "bg0": "4054",
+                "bg1": "3842",
+                "checksum": "48977715145286660",
+                "dispatch_ns": "40396",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "313401",
+                "wait_ns": "522820"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "2970977",
+              "bg0_maxgap": "2179391",
+              "bg0_work": "2440",
+              "bg1_cpu": "3604464",
+              "bg1_maxgap": "2414563",
+              "bg1_work": "2859",
+              "cpu_ns": "12621206",
+              "h_ns": "1090933",
+              "l_ns": "1938502",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "3114164",
+              "wall_ns": "9689435"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 47705771,
+                "longest_consecutive_zero_intervals": 2,
+                "maxgap_ns": 3141108,
+                "positive_work_cpu_guard": true,
+                "work": 38237,
+                "work_per_wall_ns_exact": {
+                  "den": 101846273,
+                  "num": 38237
+                },
+                "zero_intervals": 6
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 47654697,
+                "longest_consecutive_zero_intervals": 2,
+                "maxgap_ns": 3202474,
+                "positive_work_cpu_guard": true,
+                "work": 38431,
+                "work_per_wall_ns_exact": {
+                  "den": 101846273,
+                  "num": 38431
+                },
+                "zero_intervals": 8
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "47705771",
+              "bg0_maxgap": "3141108",
+              "bg0_work": "38237",
+              "bg1_cpu": "47654697",
+              "bg1_maxgap": "3202474",
+              "bg1_work": "38431",
+              "cpu_ns": "177336980",
+              "h_ns": "11343159",
+              "l_ns": "64659547",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "6487552",
+              "wall_ns": "101846273"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-01-1-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=auto"
+      ],
+      "arm": "e",
+      "boot": true,
+      "elapsed_host_seconds": 6.035767730005318,
+      "ended_utc": "2026-12-11T14:43:27.830504+00:00",
+      "expected_clock_domain": "auto",
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health": {
+        "audit_sha256": "13820345f07e3ca197dea7b2e1f9e6fffbaa77e93a54b82a53ed801ebe8f77e1",
+        "continuous_clock_stability_proven": false,
+        "status": "clock_observation_qualified_endpoints_only"
+      },
+      "health_capture_verified": true,
+      "id": "clock-health-eu-six-balanced-01-01-1-e",
+      "image_sha256": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-01-1-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=auto"
+      ],
+      "legacy_workload_verified": true,
+      "p99_evaluated": false,
+      "pair": 1,
+      "position": 1,
+      "pre_identity": {
+        "expected": "auto",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 59188,
+      "session_cleanup_complete": true,
+      "sha": "be6a845ffbd7299db5d75ec4dd912db75555aea870a41c29f61fd64199b488cb",
+      "started_utc": "2026-12-11T14:43:21.794438+00:00",
+      "tag": "01-1-e",
+      "timeout": false,
+      "verified": {
+        "affinity": [
+          {
+            "BG0": "2",
+            "BG0_tid": "93",
+            "BG1": "2",
+            "BG1_tid": "94",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "before"
+          },
+          {
+            "BG0": "2",
+            "BG0_tid": "93",
+            "BG1": "2",
+            "BG1_tid": "94",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "after"
+          }
+        ],
+        "clock": [
+          [
+            "before",
+            "tsc"
+          ],
+          [
+            "after",
+            "tsc"
+          ]
+        ],
+        "full_mode_background_progress": true,
+        "legacy_arm_extras": {
+          "BG_monotone_rows": true,
+          "V4_telemetry": {},
+          "negative_helpers": 0,
+          "positive_helper_witnesses": 0,
+          "unique_FAST": true
+        },
+        "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+        "qualified_tsc": true,
+        "request_bytes": 262144,
+        "requests": 136,
+        "topology": "A",
+        "verified_read_bytes": 35651584
+      },
+      "wrapper_sha256": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc"
+    },
+    "01-2-u": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "936338"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 1839355,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 1445328,
+                "positive_work_cpu_guard": true,
+                "work": 1405,
+                "work_per_wall_ns_exact": {
+                  "den": 6967389,
+                  "num": 1405
+                },
+                "zero_intervals": 0
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 1897261,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 20846531,
+                "positive_work_cpu_guard": true,
+                "work": 1402,
+                "work_per_wall_ns_exact": {
+                  "den": 6967389,
+                  "num": 1402
+                },
+                "zero_intervals": 0
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "16160",
+                "bg1": "16184",
+                "checksum": "1265422019812753079",
+                "dispatch_ns": "82293",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "398607",
+                "wait_ns": "667945"
+              },
+              {
+                "bg0": "16330",
+                "bg1": "16317",
+                "checksum": "16144586054008409942",
+                "dispatch_ns": "80676",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "323596",
+                "wait_ns": "581147"
+              },
+              {
+                "bg0": "16458",
+                "bg1": "16577",
+                "checksum": "8052934865898877905",
+                "dispatch_ns": "134045",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "336685",
+                "wait_ns": "718622"
+              },
+              {
+                "bg0": "16696",
+                "bg1": "16760",
+                "checksum": "11774379376517582440",
+                "dispatch_ns": "100789",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "350970",
+                "wait_ns": "657221"
+              },
+              {
+                "bg0": "16925",
+                "bg1": "16983",
+                "checksum": "1243178888079838099",
+                "dispatch_ns": "147293",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "364960",
+                "wait_ns": "794478"
+              },
+              {
+                "bg0": "17169",
+                "bg1": "17202",
+                "checksum": "15650813834191663618",
+                "dispatch_ns": "179793",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "323575",
+                "wait_ns": "770090"
+              },
+              {
+                "bg0": "17302",
+                "bg1": "17337",
+                "checksum": "2954985957801282637",
+                "dispatch_ns": "84377",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "350047",
+                "wait_ns": "608781"
+              },
+              {
+                "bg0": "17412",
+                "bg1": "17452",
+                "checksum": "48977715145286660",
+                "dispatch_ns": "89376",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "322956",
+                "wait_ns": "598188"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "1839355",
+              "bg0_maxgap": "1445328",
+              "bg0_work": "1405",
+              "bg1_cpu": "1897261",
+              "bg1_maxgap": "20846531",
+              "bg1_work": "1402",
+              "cpu_ns": "13383620",
+              "h_ns": "2823710",
+              "l_ns": "3622630",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "3231544",
+              "wall_ns": "6967389"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 38785500,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1602850,
+                "positive_work_cpu_guard": true,
+                "work": 31912,
+                "work_per_wall_ns_exact": {
+                  "den": 91602395,
+                  "num": 31912
+                },
+                "zero_intervals": 2
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 38666462,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1451938,
+                "positive_work_cpu_guard": true,
+                "work": 31826,
+                "work_per_wall_ns_exact": {
+                  "den": 91602395,
+                  "num": 31826
+                },
+                "zero_intervals": 2
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "38785500",
+              "bg0_maxgap": "1602850",
+              "bg0_work": "31912",
+              "bg1_cpu": "38666462",
+              "bg1_maxgap": "1451938",
+              "bg1_work": "31826",
+              "cpu_ns": "178222614",
+              "h_ns": "13829992",
+              "l_ns": "73323524",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "14146270",
+              "wall_ns": "91602395"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-01-2-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "arm": "u",
+      "boot": true,
+      "elapsed_host_seconds": 6.6361908779945225,
+      "ended_utc": "2026-12-11T14:43:34.871443+00:00",
+      "expected_clock_domain": "tsc",
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health": {
+        "audit_sha256": "42b0882d888ff922644f0eb2292975b8d1da4ebeffe5f84b578e18c9fa68fd4a",
+        "continuous_clock_stability_proven": false,
+        "status": "clock_observation_qualified_endpoints_only"
+      },
+      "health_capture_verified": true,
+      "id": "clock-health-eu-six-balanced-01-01-2-u",
+      "image_sha256": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-01-2-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "legacy_workload_verified": true,
+      "p99_evaluated": false,
+      "pair": 1,
+      "position": 2,
+      "pre_identity": {
+        "expected": "tsc",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 65298,
+      "session_cleanup_complete": true,
+      "sha": "c0bab9e4b5f16f83b77d28acdc066eff815726b1e7f80588c18f80a9f3b41694",
+      "started_utc": "2026-12-11T14:43:28.235020+00:00",
+      "tag": "01-2-u",
+      "timeout": false,
+      "verified": {
+        "affinity": [
+          {
+            "BG0": "2",
+            "BG0_tid": "111",
+            "BG1": "2",
+            "BG1_tid": "112",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "before"
+          },
+          {
+            "BG0": "2",
+            "BG0_tid": "111",
+            "BG1": "2",
+            "BG1_tid": "112",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "after"
+          }
+        ],
+        "clock": [
+          [
+            "before",
+            "tsc"
+          ],
+          [
+            "after",
+            "tsc"
+          ]
+        ],
+        "full_mode_background_progress": true,
+        "legacy_arm_extras": {
+          "BG_monotone_rows": true,
+          "V4_telemetry": {
+            "ORDINARY_DEFERRED_TOTAL": {
+              "acted": 0,
+              "acted_interval_stopped": 0,
+              "canceled_stop": 0,
+              "checked": 0,
+              "duplicate": 0,
+              "ineligible": 0,
+              "marked": 0,
+              "noadvantage": 0,
+              "queue_miss": 0,
+              "unpinned": 0
+            },
+            "ORDINARY_FAIR_TOTAL": {
+              "accounted": 700,
+              "fallback": 0,
+              "ineligible": 167,
+              "noadvantage": 0,
+              "nointerval": 0,
+              "overlap": 0,
+              "requested": 8,
+              "requested_interval_stopped": 8,
+              "seen": 175
+            },
+            "ORDINARY_PENDING_CLOCK_TOTAL": {
+              "base_under_exec": 8,
+              "flipped": 8,
+              "near_expiry": 0,
+              "rejected": 0,
+              "valid": 8
+            }
+          },
+          "negative_helpers": 0,
+          "positive_helper_witnesses": 128,
+          "unique_FAST": true
+        },
+        "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+        "qualified_tsc": true,
+        "request_bytes": 262144,
+        "requests": 136,
+        "topology": "A",
+        "verified_read_bytes": 35651584
+      },
+      "wrapper_sha256": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc"
+    },
+    "02-1-u": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "976806"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 1759518,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2317651,
+                "positive_work_cpu_guard": true,
+                "work": 1315,
+                "work_per_wall_ns_exact": {
+                  "den": 7438630,
+                  "num": 1315
+                },
+                "zero_intervals": 1
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 2360647,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 21089630,
+                "positive_work_cpu_guard": true,
+                "work": 1722,
+                "work_per_wall_ns_exact": {
+                  "den": 7438630,
+                  "num": 1722
+                },
+                "zero_intervals": 1
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "16771",
+                "bg1": "16407",
+                "checksum": "1265422019812753079",
+                "dispatch_ns": "93576",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "399911",
+                "wait_ns": "732996"
+              },
+              {
+                "bg0": "17032",
+                "bg1": "16538",
+                "checksum": "16144586054008409942",
+                "dispatch_ns": "80910",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "321948",
+                "wait_ns": "857141"
+              },
+              {
+                "bg0": "17242",
+                "bg1": "16707",
+                "checksum": "8052934865898877905",
+                "dispatch_ns": "119723",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "322730",
+                "wait_ns": "633129"
+              },
+              {
+                "bg0": "17242",
+                "bg1": "17097",
+                "checksum": "11774379376517582440",
+                "dispatch_ns": "76004",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "322947",
+                "wait_ns": "603269"
+              },
+              {
+                "bg0": "17482",
+                "bg1": "17346",
+                "checksum": "1243178888079838099",
+                "dispatch_ns": "136460",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "370454",
+                "wait_ns": "806444"
+              },
+              {
+                "bg0": "17727",
+                "bg1": "17346",
+                "checksum": "15650813834191663618",
+                "dispatch_ns": "78381",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "323315",
+                "wait_ns": "573649"
+              },
+              {
+                "bg0": "17894",
+                "bg1": "17611",
+                "checksum": "2954985957801282637",
+                "dispatch_ns": "86607",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "364159",
+                "wait_ns": "662700"
+              },
+              {
+                "bg0": "18076",
+                "bg1": "17819",
+                "checksum": "48977715145286660",
+                "dispatch_ns": "184066",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "322393",
+                "wait_ns": "750926"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "1759518",
+              "bg0_maxgap": "2317651",
+              "bg0_work": "1315",
+              "bg1_cpu": "2360647",
+              "bg1_maxgap": "21089630",
+              "bg1_work": "1722",
+              "cpu_ns": "13983412",
+              "h_ns": "2606819",
+              "l_ns": "4047251",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "3320831",
+              "wall_ns": "7438630"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 38495009,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1452108,
+                "positive_work_cpu_guard": true,
+                "work": 31892,
+                "work_per_wall_ns_exact": {
+                  "den": 88315366,
+                  "num": 31892
+                },
+                "zero_intervals": 1
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 38548221,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1758491,
+                "positive_work_cpu_guard": true,
+                "work": 31479,
+                "work_per_wall_ns_exact": {
+                  "den": 88315366,
+                  "num": 31479
+                },
+                "zero_intervals": 4
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "38495009",
+              "bg0_maxgap": "1452108",
+              "bg0_work": "31892",
+              "bg1_cpu": "38548221",
+              "bg1_maxgap": "1758491",
+              "bg1_work": "31479",
+              "cpu_ns": "174001533",
+              "h_ns": "13243917",
+              "l_ns": "72902840",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "11269531",
+              "wall_ns": "88315366"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-02-1-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "arm": "u",
+      "boot": true,
+      "elapsed_host_seconds": 6.838919936999446,
+      "ended_utc": "2026-12-11T14:43:42.119036+00:00",
+      "expected_clock_domain": "tsc",
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health": {
+        "audit_sha256": "797c87e2a6450ccf731fab72a5c7339b8d388aeefd271e6f0f3543b4a1bd1e7d",
+        "continuous_clock_stability_proven": false,
+        "status": "clock_observation_qualified_endpoints_only"
+      },
+      "health_capture_verified": true,
+      "id": "clock-health-eu-six-balanced-01-02-1-u",
+      "image_sha256": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-02-1-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "legacy_workload_verified": true,
+      "p99_evaluated": false,
+      "pair": 2,
+      "position": 1,
+      "pre_identity": {
+        "expected": "tsc",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 65298,
+      "session_cleanup_complete": true,
+      "sha": "c7fa3542095c7962ac571cde92acd5a757fb1e07af3b2abaa76ba1df839748ba",
+      "started_utc": "2026-12-11T14:43:35.279882+00:00",
+      "tag": "02-1-u",
+      "timeout": false,
+      "verified": {
+        "affinity": [
+          {
+            "BG0": "2",
+            "BG0_tid": "111",
+            "BG1": "2",
+            "BG1_tid": "112",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "before"
+          },
+          {
+            "BG0": "2",
+            "BG0_tid": "111",
+            "BG1": "2",
+            "BG1_tid": "112",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "after"
+          }
+        ],
+        "clock": [
+          [
+            "before",
+            "tsc"
+          ],
+          [
+            "after",
+            "tsc"
+          ]
+        ],
+        "full_mode_background_progress": true,
+        "legacy_arm_extras": {
+          "BG_monotone_rows": true,
+          "V4_telemetry": {
+            "ORDINARY_DEFERRED_TOTAL": {
+              "acted": 0,
+              "acted_interval_stopped": 0,
+              "canceled_stop": 0,
+              "checked": 0,
+              "duplicate": 0,
+              "ineligible": 0,
+              "marked": 0,
+              "noadvantage": 0,
+              "queue_miss": 0,
+              "unpinned": 0
+            },
+            "ORDINARY_FAIR_TOTAL": {
+              "accounted": 784,
+              "fallback": 0,
+              "ineligible": 163,
+              "noadvantage": 0,
+              "nointerval": 0,
+              "overlap": 0,
+              "requested": 8,
+              "requested_interval_stopped": 8,
+              "seen": 171
+            },
+            "ORDINARY_PENDING_CLOCK_TOTAL": {
+              "base_under_exec": 4,
+              "flipped": 4,
+              "near_expiry": 0,
+              "rejected": 0,
+              "valid": 8
+            }
+          },
+          "negative_helpers": 0,
+          "positive_helper_witnesses": 128,
+          "unique_FAST": true
+        },
+        "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+        "qualified_tsc": true,
+        "request_bytes": 262144,
+        "requests": 136,
+        "topology": "A",
+        "verified_read_bytes": 35651584
+      },
+      "wrapper_sha256": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc"
+    },
+    "02-2-e": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "941878"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 3430014,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 2132658,
+                "positive_work_cpu_guard": true,
+                "work": 2694,
+                "work_per_wall_ns_exact": {
+                  "den": 10273205,
+                  "num": 2694
+                },
+                "zero_intervals": 0
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 3702228,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 2418171,
+                "positive_work_cpu_guard": true,
+                "work": 2836,
+                "work_per_wall_ns_exact": {
+                  "den": 10273205,
+                  "num": 2836
+                },
+                "zero_intervals": 0
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "1705",
+                "bg1": "1667",
+                "checksum": "1265422019812753079",
+                "dispatch_ns": "62626",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "391782",
+                "wait_ns": "629428"
+              },
+              {
+                "bg0": "1809",
+                "bg1": "1921",
+                "checksum": "16144586054008409942",
+                "dispatch_ns": "43429",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "322556",
+                "wait_ns": "615264"
+              },
+              {
+                "bg0": "2058",
+                "bg1": "2074",
+                "checksum": "8052934865898877905",
+                "dispatch_ns": "37869",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "321851",
+                "wait_ns": "638057"
+              },
+              {
+                "bg0": "2147",
+                "bg1": "2300",
+                "checksum": "11774379376517582440",
+                "dispatch_ns": "47843",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "349723",
+                "wait_ns": "608833"
+              },
+              {
+                "bg0": "3725",
+                "bg1": "3715",
+                "checksum": "1243178888079838099",
+                "dispatch_ns": "3308324",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "335830",
+                "wait_ns": "3930975"
+              },
+              {
+                "bg0": "3887",
+                "bg1": "3916",
+                "checksum": "15650813834191663618",
+                "dispatch_ns": "57308",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "321775",
+                "wait_ns": "550233"
+              },
+              {
+                "bg0": "3976",
+                "bg1": "4151",
+                "checksum": "2954985957801282637",
+                "dispatch_ns": "44137",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "349082",
+                "wait_ns": "625894"
+              },
+              {
+                "bg0": "4212",
+                "bg1": "4311",
+                "checksum": "48977715145286660",
+                "dispatch_ns": "66446",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "349289",
+                "wait_ns": "651862"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "3430014",
+              "bg0_maxgap": "2132658",
+              "bg0_work": "2694",
+              "bg1_cpu": "3702228",
+              "bg1_maxgap": "2418171",
+              "bg1_work": "2836",
+              "cpu_ns": "13460240",
+              "h_ns": "1081578",
+              "l_ns": "2326160",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "3141061",
+              "wall_ns": "10273205"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 48133113,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2876389,
+                "positive_work_cpu_guard": true,
+                "work": 37363,
+                "work_per_wall_ns_exact": {
+                  "den": 103077209,
+                  "num": 37363
+                },
+                "zero_intervals": 11
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 48470290,
+                "longest_consecutive_zero_intervals": 2,
+                "maxgap_ns": 3854281,
+                "positive_work_cpu_guard": true,
+                "work": 37740,
+                "work_per_wall_ns_exact": {
+                  "den": 103077209,
+                  "num": 37740
+                },
+                "zero_intervals": 9
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "48133113",
+              "bg0_maxgap": "2876389",
+              "bg0_work": "37363",
+              "bg1_cpu": "48470290",
+              "bg1_maxgap": "3854281",
+              "bg1_work": "37740",
+              "cpu_ns": "180468898",
+              "h_ns": "11085161",
+              "l_ns": "66764674",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "6475655",
+              "wall_ns": "103077209"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-02-2-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "arm": "e",
+      "boot": true,
+      "elapsed_host_seconds": 5.813155918003758,
+      "ended_utc": "2026-12-11T14:43:48.363825+00:00",
+      "expected_clock_domain": "tsc",
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health": {
+        "audit_sha256": "33cf211c66e8bf720d4edd24f0bec043a6de15be4f0ebdb68bcf6d443a124e98",
+        "continuous_clock_stability_proven": false,
+        "status": "clock_observation_qualified_endpoints_only"
+      },
+      "health_capture_verified": true,
+      "id": "clock-health-eu-six-balanced-01-02-2-e",
+      "image_sha256": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-02-2-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "legacy_workload_verified": true,
+      "p99_evaluated": false,
+      "pair": 2,
+      "position": 2,
+      "pre_identity": {
+        "expected": "tsc",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 59182,
+      "session_cleanup_complete": true,
+      "sha": "5c5a354f7a086f9dc0b2b29a524765d0209498c652be2d91176d1dba5a07c762",
+      "started_utc": "2026-12-11T14:43:42.550330+00:00",
+      "tag": "02-2-e",
+      "timeout": false,
+      "verified": {
+        "affinity": [
+          {
+            "BG0": "2",
+            "BG0_tid": "93",
+            "BG1": "2",
+            "BG1_tid": "94",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "before"
+          },
+          {
+            "BG0": "2",
+            "BG0_tid": "93",
+            "BG1": "2",
+            "BG1_tid": "94",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "after"
+          }
+        ],
+        "clock": [
+          [
+            "before",
+            "tsc"
+          ],
+          [
+            "after",
+            "tsc"
+          ]
+        ],
+        "full_mode_background_progress": true,
+        "legacy_arm_extras": {
+          "BG_monotone_rows": true,
+          "V4_telemetry": {},
+          "negative_helpers": 0,
+          "positive_helper_witnesses": 0,
+          "unique_FAST": true
+        },
+        "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+        "qualified_tsc": true,
+        "request_bytes": 262144,
+        "requests": 136,
+        "topology": "A",
+        "verified_read_bytes": 35651584
+      },
+      "wrapper_sha256": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc"
+    },
+    "03-1-e": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "942069"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 3205397,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2146530,
+                "positive_work_cpu_guard": true,
+                "work": 2383,
+                "work_per_wall_ns_exact": {
+                  "den": 9699285,
+                  "num": 2383
+                },
+                "zero_intervals": 1
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 3307137,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 2400021,
+                "positive_work_cpu_guard": true,
+                "work": 2584,
+                "work_per_wall_ns_exact": {
+                  "den": 9699285,
+                  "num": 2584
+                },
+                "zero_intervals": 0
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "1718",
+                "bg1": "1826",
+                "checksum": "1265422019812753079",
+                "dispatch_ns": "62642",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "412555",
+                "wait_ns": "644316"
+              },
+              {
+                "bg0": "1806",
+                "bg1": "1982",
+                "checksum": "16144586054008409942",
+                "dispatch_ns": "40305",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "321523",
+                "wait_ns": "523350"
+              },
+              {
+                "bg0": "2036",
+                "bg1": "2100",
+                "checksum": "8052934865898877905",
+                "dispatch_ns": "44885",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "351349",
+                "wait_ns": "645933"
+              },
+              {
+                "bg0": "2218",
+                "bg1": "2318",
+                "checksum": "11774379376517582440",
+                "dispatch_ns": "49368",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "387536",
+                "wait_ns": "655572"
+              },
+              {
+                "bg0": "3728",
+                "bg1": "3560",
+                "checksum": "1243178888079838099",
+                "dispatch_ns": "3172819",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "322315",
+                "wait_ns": "3659868"
+              },
+              {
+                "bg0": "3728",
+                "bg1": "3824",
+                "checksum": "15650813834191663618",
+                "dispatch_ns": "48804",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "350069",
+                "wait_ns": "556019"
+              },
+              {
+                "bg0": "3877",
+                "bg1": "3913",
+                "checksum": "2954985957801282637",
+                "dispatch_ns": "44364",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "321924",
+                "wait_ns": "523654"
+              },
+              {
+                "bg0": "3935",
+                "bg1": "4206",
+                "checksum": "48977715145286660",
+                "dispatch_ns": "35627",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "321935",
+                "wait_ns": "581299"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "3205397",
+              "bg0_maxgap": "2146530",
+              "bg0_work": "2383",
+              "bg1_cpu": "3307137",
+              "bg1_maxgap": "2400021",
+              "bg1_work": "2584",
+              "cpu_ns": "12358169",
+              "h_ns": "955883",
+              "l_ns": "1969243",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "3191646",
+              "wall_ns": "9699285"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 50428323,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2620419,
+                "positive_work_cpu_guard": true,
+                "work": 39370,
+                "work_per_wall_ns_exact": {
+                  "den": 106587547,
+                  "num": 39370
+                },
+                "zero_intervals": 4
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 49760752,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 3103794,
+                "positive_work_cpu_guard": true,
+                "work": 38424,
+                "work_per_wall_ns_exact": {
+                  "den": 106587547,
+                  "num": 38424
+                },
+                "zero_intervals": 5
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "50428323",
+              "bg0_maxgap": "2620419",
+              "bg0_work": "39370",
+              "bg1_cpu": "49760752",
+              "bg1_maxgap": "3103794",
+              "bg1_work": "38424",
+              "cpu_ns": "186415165",
+              "h_ns": "11745171",
+              "l_ns": "68522344",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "6399507",
+              "wall_ns": "106587547"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-03-1-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "arm": "e",
+      "boot": true,
+      "elapsed_host_seconds": 5.799085100006778,
+      "ended_utc": "2026-12-11T14:43:52.344031+00:00",
+      "expected_clock_domain": "tsc",
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health": {
+        "audit_sha256": "e0838bae8d0d82d02876f1df6eafc99a6703b5134a8e13b38f5c479f4760a0d3",
+        "continuous_clock_stability_proven": false,
+        "status": "clock_observation_qualified_endpoints_only"
+      },
+      "health_capture_verified": true,
+      "id": "clock-health-eu-six-balanced-01-03-1-e",
+      "image_sha256": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-03-1-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "legacy_workload_verified": true,
+      "p99_evaluated": false,
+      "pair": 3,
+      "position": 1,
+      "pre_identity": {
+        "expected": "tsc",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 59175,
+      "session_cleanup_complete": true,
+      "sha": "b67b3c8defc60664d523984844bd55729342796ad9f6fc9e3bdd1a025bb14386",
+      "started_utc": "2026-12-11T14:43:48.769425+00:00",
+      "tag": "03-1-e",
+      "timeout": false,
+      "verified": {
+        "affinity": [
+          {
+            "BG0": "2",
+            "BG0_tid": "93",
+            "BG1": "2",
+            "BG1_tid": "94",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "before"
+          },
+          {
+            "BG0": "2",
+            "BG0_tid": "93",
+            "BG1": "2",
+            "BG1_tid": "94",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "after"
+          }
+        ],
+        "clock": [
+          [
+            "before",
+            "tsc"
+          ],
+          [
+            "after",
+            "tsc"
+          ]
+        ],
+        "full_mode_background_progress": true,
+        "legacy_arm_extras": {
+          "BG_monotone_rows": true,
+          "V4_telemetry": {},
+          "negative_helpers": 0,
+          "positive_helper_witnesses": 0,
+          "unique_FAST": true
+        },
+        "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+        "qualified_tsc": true,
+        "request_bytes": 262144,
+        "requests": 136,
+        "topology": "A",
+        "verified_read_bytes": 35651584
+      },
+      "wrapper_sha256": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc"
+    },
+    "03-2-u": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "959667"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 2351101,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 1523211,
+                "positive_work_cpu_guard": true,
+                "work": 1836,
+                "work_per_wall_ns_exact": {
+                  "den": 7709778,
+                  "num": 1836
+                },
+                "zero_intervals": 0
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 2216253,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 21094397,
+                "positive_work_cpu_guard": true,
+                "work": 1665,
+                "work_per_wall_ns_exact": {
+                  "den": 7709778,
+                  "num": 1665
+                },
+                "zero_intervals": 0
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "17038",
+                "bg1": "16792",
+                "checksum": "1265422019812753079",
+                "dispatch_ns": "92665",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "387408",
+                "wait_ns": "820781"
+              },
+              {
+                "bg0": "17285",
+                "bg1": "17061",
+                "checksum": "16144586054008409942",
+                "dispatch_ns": "157337",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "338912",
+                "wait_ns": "768162"
+              },
+              {
+                "bg0": "17535",
+                "bg1": "17340",
+                "checksum": "8052934865898877905",
+                "dispatch_ns": "150733",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "349473",
+                "wait_ns": "717854"
+              },
+              {
+                "bg0": "17696",
+                "bg1": "17489",
+                "checksum": "11774379376517582440",
+                "dispatch_ns": "79271",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "337208",
+                "wait_ns": "607144"
+              },
+              {
+                "bg0": "17935",
+                "bg1": "17655",
+                "checksum": "1243178888079838099",
+                "dispatch_ns": "87922",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "322566",
+                "wait_ns": "716334"
+              },
+              {
+                "bg0": "18097",
+                "bg1": "18005",
+                "checksum": "15650813834191663618",
+                "dispatch_ns": "84204",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "323749",
+                "wait_ns": "696765"
+              },
+              {
+                "bg0": "18383",
+                "bg1": "18191",
+                "checksum": "2954985957801282637",
+                "dispatch_ns": "88464",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "322198",
+                "wait_ns": "671725"
+              },
+              {
+                "bg0": "18539",
+                "bg1": "18286",
+                "checksum": "48977715145286660",
+                "dispatch_ns": "79667",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "336122",
+                "wait_ns": "591102"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "2351101",
+              "bg0_maxgap": "1523211",
+              "bg0_work": "1836",
+              "bg1_cpu": "2216253",
+              "bg1_maxgap": "21094397",
+              "bg1_work": "1665",
+              "cpu_ns": "14667707",
+              "h_ns": "3233938",
+              "l_ns": "3778759",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "3144106",
+              "wall_ns": "7709778"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 38967133,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1680733,
+                "positive_work_cpu_guard": true,
+                "work": 31998,
+                "work_per_wall_ns_exact": {
+                  "den": 92021096,
+                  "num": 31998
+                },
+                "zero_intervals": 4
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 38769413,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1825220,
+                "positive_work_cpu_guard": true,
+                "work": 32063,
+                "work_per_wall_ns_exact": {
+                  "den": 92021096,
+                  "num": 32063
+                },
+                "zero_intervals": 4
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "38967133",
+              "bg0_maxgap": "1680733",
+              "bg0_work": "31998",
+              "bg1_cpu": "38769413",
+              "bg1_maxgap": "1825220",
+              "bg1_work": "32063",
+              "cpu_ns": "178943913",
+              "h_ns": "13431744",
+              "l_ns": "74006828",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "14280519",
+              "wall_ns": "92021096"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-03-2-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "arm": "u",
+      "boot": true,
+      "elapsed_host_seconds": 7.027693019001163,
+      "ended_utc": "2026-12-11T14:43:59.780100+00:00",
+      "expected_clock_domain": "tsc",
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health": {
+        "audit_sha256": "d515f410d0123bdaebd2a5452809c472e0d35540f5c4778015c424afc0b34394",
+        "continuous_clock_stability_proven": false,
+        "status": "clock_observation_qualified_endpoints_only"
+      },
+      "health_capture_verified": true,
+      "id": "clock-health-eu-six-balanced-01-03-2-u",
+      "image_sha256": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-03-2-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "legacy_workload_verified": true,
+      "p99_evaluated": false,
+      "pair": 3,
+      "position": 2,
+      "pre_identity": {
+        "expected": "tsc",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 65298,
+      "session_cleanup_complete": true,
+      "sha": "fb69116969f6397f80c7ef1dd33b46dfb24160b154478850b241e2a25866a7dc",
+      "started_utc": "2026-12-11T14:43:52.752057+00:00",
+      "tag": "03-2-u",
+      "timeout": false,
+      "verified": {
+        "affinity": [
+          {
+            "BG0": "2",
+            "BG0_tid": "111",
+            "BG1": "2",
+            "BG1_tid": "112",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "before"
+          },
+          {
+            "BG0": "2",
+            "BG0_tid": "111",
+            "BG1": "2",
+            "BG1_tid": "112",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "after"
+          }
+        ],
+        "clock": [
+          [
+            "before",
+            "tsc"
+          ],
+          [
+            "after",
+            "tsc"
+          ]
+        ],
+        "full_mode_background_progress": true,
+        "legacy_arm_extras": {
+          "BG_monotone_rows": true,
+          "V4_telemetry": {
+            "ORDINARY_DEFERRED_TOTAL": {
+              "acted": 0,
+              "acted_interval_stopped": 0,
+              "canceled_stop": 0,
+              "checked": 0,
+              "duplicate": 0,
+              "ineligible": 0,
+              "marked": 0,
+              "noadvantage": 0,
+              "queue_miss": 0,
+              "unpinned": 0
+            },
+            "ORDINARY_FAIR_TOTAL": {
+              "accounted": 774,
+              "fallback": 0,
+              "ineligible": 165,
+              "noadvantage": 0,
+              "nointerval": 0,
+              "overlap": 0,
+              "requested": 8,
+              "requested_interval_stopped": 8,
+              "seen": 173
+            },
+            "ORDINARY_PENDING_CLOCK_TOTAL": {
+              "base_under_exec": 5,
+              "flipped": 5,
+              "near_expiry": 0,
+              "rejected": 0,
+              "valid": 8
+            }
+          },
+          "negative_helpers": 0,
+          "positive_helper_witnesses": 128,
+          "unique_FAST": true
+        },
+        "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+        "qualified_tsc": true,
+        "request_bytes": 262144,
+        "requests": 136,
+        "topology": "A",
+        "verified_read_bytes": 35651584
+      },
+      "wrapper_sha256": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc"
+    },
+    "04-1-u": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "938318"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 1618669,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2839887,
+                "positive_work_cpu_guard": true,
+                "work": 1233,
+                "work_per_wall_ns_exact": {
+                  "den": 7034742,
+                  "num": 1233
+                },
+                "zero_intervals": 1
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 2141270,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 21073388,
+                "positive_work_cpu_guard": true,
+                "work": 1625,
+                "work_per_wall_ns_exact": {
+                  "den": 7034742,
+                  "num": 1625
+                },
+                "zero_intervals": 1
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "16769",
+                "bg1": "16328",
+                "checksum": "1265422019812753079",
+                "dispatch_ns": "98211",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "420013",
+                "wait_ns": "765916"
+              },
+              {
+                "bg0": "16769",
+                "bg1": "16838",
+                "checksum": "16144586054008409942",
+                "dispatch_ns": "86305",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "335494",
+                "wait_ns": "716736"
+              },
+              {
+                "bg0": "16929",
+                "bg1": "17091",
+                "checksum": "8052934865898877905",
+                "dispatch_ns": "142463",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "323543",
+                "wait_ns": "639533"
+              },
+              {
+                "bg0": "17221",
+                "bg1": "17091",
+                "checksum": "11774379376517582440",
+                "dispatch_ns": "79543",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "322251",
+                "wait_ns": "574778"
+              },
+              {
+                "bg0": "17344",
+                "bg1": "17251",
+                "checksum": "1243178888079838099",
+                "dispatch_ns": "90745",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "357223",
+                "wait_ns": "630535"
+              },
+              {
+                "bg0": "17594",
+                "bg1": "17379",
+                "checksum": "15650813834191663618",
+                "dispatch_ns": "81931",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "391673",
+                "wait_ns": "691035"
+              },
+              {
+                "bg0": "17800",
+                "bg1": "17504",
+                "checksum": "2954985957801282637",
+                "dispatch_ns": "150213",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "351265",
+                "wait_ns": "671400"
+              },
+              {
+                "bg0": "17996",
+                "bg1": "17628",
+                "checksum": "48977715145286660",
+                "dispatch_ns": "83493",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "322306",
+                "wait_ns": "702790"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "1618669",
+              "bg0_maxgap": "2839887",
+              "bg0_work": "1233",
+              "bg1_cpu": "2141270",
+              "bg1_maxgap": "21073388",
+              "bg1_work": "1625",
+              "cpu_ns": "13002479",
+              "h_ns": "2519145",
+              "l_ns": "3532221",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "3275368",
+              "wall_ns": "7034742"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 38166455,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1569027,
+                "positive_work_cpu_guard": true,
+                "work": 31369,
+                "work_per_wall_ns_exact": {
+                  "den": 87728547,
+                  "num": 31369
+                },
+                "zero_intervals": 4
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 38072515,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1741550,
+                "positive_work_cpu_guard": true,
+                "work": 31352,
+                "work_per_wall_ns_exact": {
+                  "den": 87728547,
+                  "num": 31352
+                },
+                "zero_intervals": 4
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "38166455",
+              "bg0_maxgap": "1569027",
+              "bg0_work": "31369",
+              "bg1_cpu": "38072515",
+              "bg1_maxgap": "1741550",
+              "bg1_work": "31352",
+              "cpu_ns": "172675042",
+              "h_ns": "12897791",
+              "l_ns": "72573100",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "11490405",
+              "wall_ns": "87728547"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-04-1-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "arm": "u",
+      "boot": true,
+      "elapsed_host_seconds": 6.867498626001179,
+      "ended_utc": "2026-12-11T14:44:07.087872+00:00",
+      "expected_clock_domain": "tsc",
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health": {
+        "audit_sha256": "3bd970bc70aa1aef7b0f2d54bb4873186b41def75bbae21566aa6f33d842c66b",
+        "continuous_clock_stability_proven": false,
+        "status": "clock_observation_qualified_endpoints_only"
+      },
+      "health_capture_verified": true,
+      "id": "clock-health-eu-six-balanced-01-04-1-u",
+      "image_sha256": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-04-1-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "legacy_workload_verified": true,
+      "p99_evaluated": false,
+      "pair": 4,
+      "position": 1,
+      "pre_identity": {
+        "expected": "tsc",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 65298,
+      "session_cleanup_complete": true,
+      "sha": "36dcbd5c652164f15e65bcd04b0b4d841781d00efee2005a2a151bd1c97c4a43",
+      "started_utc": "2026-12-11T14:44:00.220076+00:00",
+      "tag": "04-1-u",
+      "timeout": false,
+      "verified": {
+        "affinity": [
+          {
+            "BG0": "2",
+            "BG0_tid": "111",
+            "BG1": "2",
+            "BG1_tid": "112",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "before"
+          },
+          {
+            "BG0": "2",
+            "BG0_tid": "111",
+            "BG1": "2",
+            "BG1_tid": "112",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "after"
+          }
+        ],
+        "clock": [
+          [
+            "before",
+            "tsc"
+          ],
+          [
+            "after",
+            "tsc"
+          ]
+        ],
+        "full_mode_background_progress": true,
+        "legacy_arm_extras": {
+          "BG_monotone_rows": true,
+          "V4_telemetry": {
+            "ORDINARY_DEFERRED_TOTAL": {
+              "acted": 0,
+              "acted_interval_stopped": 0,
+              "canceled_stop": 0,
+              "checked": 0,
+              "duplicate": 0,
+              "ineligible": 0,
+              "marked": 0,
+              "noadvantage": 0,
+              "queue_miss": 0,
+              "unpinned": 0
+            },
+            "ORDINARY_FAIR_TOTAL": {
+              "accounted": 787,
+              "fallback": 0,
+              "ineligible": 166,
+              "noadvantage": 0,
+              "nointerval": 0,
+              "overlap": 0,
+              "requested": 8,
+              "requested_interval_stopped": 8,
+              "seen": 174
+            },
+            "ORDINARY_PENDING_CLOCK_TOTAL": {
+              "base_under_exec": 7,
+              "flipped": 7,
+              "near_expiry": 0,
+              "rejected": 0,
+              "valid": 8
+            }
+          },
+          "negative_helpers": 0,
+          "positive_helper_witnesses": 128,
+          "unique_FAST": true
+        },
+        "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+        "qualified_tsc": true,
+        "request_bytes": 262144,
+        "requests": 136,
+        "topology": "A",
+        "verified_read_bytes": 35651584
+      },
+      "wrapper_sha256": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc"
+    },
+    "04-2-e": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "930276"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 3098046,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 2425920,
+                "positive_work_cpu_guard": true,
+                "work": 2493,
+                "work_per_wall_ns_exact": {
+                  "den": 10182195,
+                  "num": 2493
+                },
+                "zero_intervals": 0
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 3714343,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 2398362,
+                "positive_work_cpu_guard": true,
+                "work": 2924,
+                "work_per_wall_ns_exact": {
+                  "den": 10182195,
+                  "num": 2924
+                },
+                "zero_intervals": 0
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "1586",
+                "bg1": "1465",
+                "checksum": "1265422019812753079",
+                "dispatch_ns": "40006",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "419698",
+                "wait_ns": "651401"
+              },
+              {
+                "bg0": "1742",
+                "bg1": "1555",
+                "checksum": "16144586054008409942",
+                "dispatch_ns": "40126",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "341724",
+                "wait_ns": "542944"
+              },
+              {
+                "bg0": "1829",
+                "bg1": "1708",
+                "checksum": "8052934865898877905",
+                "dispatch_ns": "44055",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "357581",
+                "wait_ns": "557727"
+              },
+              {
+                "bg0": "2019",
+                "bg1": "1797",
+                "checksum": "11774379376517582440",
+                "dispatch_ns": "44044",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "344741",
+                "wait_ns": "581709"
+              },
+              {
+                "bg0": "3613",
+                "bg1": "3382",
+                "checksum": "1243178888079838099",
+                "dispatch_ns": "3653808",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "344709",
+                "wait_ns": "4174372"
+              },
+              {
+                "bg0": "3742",
+                "bg1": "3709",
+                "checksum": "15650813834191663618",
+                "dispatch_ns": "44641",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "358851",
+                "wait_ns": "690166"
+              },
+              {
+                "bg0": "3937",
+                "bg1": "3861",
+                "checksum": "2954985957801282637",
+                "dispatch_ns": "47958",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "425125",
+                "wait_ns": "727204"
+              },
+              {
+                "bg0": "4079",
+                "bg1": "4021",
+                "checksum": "48977715145286660",
+                "dispatch_ns": "70496",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "353978",
+                "wait_ns": "594674"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "3098046",
+              "bg0_maxgap": "2425920",
+              "bg0_work": "2493",
+              "bg1_cpu": "3714343",
+              "bg1_maxgap": "2398362",
+              "bg1_work": "2924",
+              "cpu_ns": "12748213",
+              "h_ns": "859733",
+              "l_ns": "1823127",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "3370425",
+              "wall_ns": "10182195"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 50081697,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 3156224,
+                "positive_work_cpu_guard": true,
+                "work": 39420,
+                "work_per_wall_ns_exact": {
+                  "den": 106448997,
+                  "num": 39420
+                },
+                "zero_intervals": 3
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 49780098,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 3097646,
+                "positive_work_cpu_guard": true,
+                "work": 38905,
+                "work_per_wall_ns_exact": {
+                  "den": 106448997,
+                  "num": 38905
+                },
+                "zero_intervals": 4
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "50081697",
+              "bg0_maxgap": "3156224",
+              "bg0_work": "39420",
+              "bg1_cpu": "49780098",
+              "bg1_maxgap": "3097646",
+              "bg1_work": "38905",
+              "cpu_ns": "185779561",
+              "h_ns": "11922809",
+              "l_ns": "67862389",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "6588768",
+              "wall_ns": "106448997"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-04-2-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "arm": "e",
+      "boot": true,
+      "elapsed_host_seconds": 5.894714441004908,
+      "ended_utc": "2026-12-11T14:44:13.393286+00:00",
+      "expected_clock_domain": "tsc",
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health": {
+        "audit_sha256": "3c30341d695917d1eda9c6d8035e0413d6ee5f3e14be3376f17686d82dea5919",
+        "continuous_clock_stability_proven": false,
+        "status": "clock_observation_qualified_endpoints_only"
+      },
+      "health_capture_verified": true,
+      "id": "clock-health-eu-six-balanced-01-04-2-e",
+      "image_sha256": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-04-2-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "legacy_workload_verified": true,
+      "p99_evaluated": false,
+      "pair": 4,
+      "position": 2,
+      "pre_identity": {
+        "expected": "tsc",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 59178,
+      "session_cleanup_complete": true,
+      "sha": "6b2d371ac14cd464ce524f85b59da8018182db2919bb03739aef46cf7ab17fc6",
+      "started_utc": "2026-12-11T14:44:07.498311+00:00",
+      "tag": "04-2-e",
+      "timeout": false,
+      "verified": {
+        "affinity": [
+          {
+            "BG0": "2",
+            "BG0_tid": "94",
+            "BG1": "2",
+            "BG1_tid": "95",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "before"
+          },
+          {
+            "BG0": "2",
+            "BG0_tid": "94",
+            "BG1": "2",
+            "BG1_tid": "95",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "after"
+          }
+        ],
+        "clock": [
+          [
+            "before",
+            "tsc"
+          ],
+          [
+            "after",
+            "tsc"
+          ]
+        ],
+        "full_mode_background_progress": true,
+        "legacy_arm_extras": {
+          "BG_monotone_rows": true,
+          "V4_telemetry": {},
+          "negative_helpers": 0,
+          "positive_helper_witnesses": 0,
+          "unique_FAST": true
+        },
+        "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+        "qualified_tsc": true,
+        "request_bytes": 262144,
+        "requests": 136,
+        "topology": "A",
+        "verified_read_bytes": 35651584
+      },
+      "wrapper_sha256": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc"
+    },
+    "05-1-e": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "992275"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 2896125,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 2052909,
+                "positive_work_cpu_guard": true,
+                "work": 2285,
+                "work_per_wall_ns_exact": {
+                  "den": 9222283,
+                  "num": 2285
+                },
+                "zero_intervals": 1
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 3144246,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 2428833,
+                "positive_work_cpu_guard": true,
+                "work": 2497,
+                "work_per_wall_ns_exact": {
+                  "den": 9222283,
+                  "num": 2497
+                },
+                "zero_intervals": 0
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "1547",
+                "bg1": "1500",
+                "checksum": "1265422019812753079",
+                "dispatch_ns": "40248",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "383870",
+                "wait_ns": "586643"
+              },
+              {
+                "bg0": "1703",
+                "bg1": "1589",
+                "checksum": "16144586054008409942",
+                "dispatch_ns": "44697",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "350994",
+                "wait_ns": "556621"
+              },
+              {
+                "bg0": "1780",
+                "bg1": "1733",
+                "checksum": "8052934865898877905",
+                "dispatch_ns": "47617",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "350289",
+                "wait_ns": "524721"
+              },
+              {
+                "bg0": "1931",
+                "bg1": "1821",
+                "checksum": "11774379376517582440",
+                "dispatch_ns": "38587",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "321178",
+                "wait_ns": "513162"
+              },
+              {
+                "bg0": "2008",
+                "bg1": "1977",
+                "checksum": "1243178888079838099",
+                "dispatch_ns": "57690",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "351482",
+                "wait_ns": "574649"
+              },
+              {
+                "bg0": "3628",
+                "bg1": "3277",
+                "checksum": "15650813834191663618",
+                "dispatch_ns": "3305505",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "337177",
+                "wait_ns": "3867492"
+              },
+              {
+                "bg0": "3628",
+                "bg1": "3649",
+                "checksum": "2954985957801282637",
+                "dispatch_ns": "44577",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "364854",
+                "wait_ns": "694119"
+              },
+              {
+                "bg0": "3827",
+                "bg1": "3739",
+                "checksum": "48977715145286660",
+                "dispatch_ns": "44100",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "323077",
+                "wait_ns": "551926"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "2896125",
+              "bg0_maxgap": "2052909",
+              "bg0_work": "2285",
+              "bg1_cpu": "3144246",
+              "bg1_maxgap": "2428833",
+              "bg1_work": "2497",
+              "cpu_ns": "11307543",
+              "h_ns": "816178",
+              "l_ns": "1502441",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "3182910",
+              "wall_ns": "9222283"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 49446667,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 3667947,
+                "positive_work_cpu_guard": true,
+                "work": 38668,
+                "work_per_wall_ns_exact": {
+                  "den": 105054785,
+                  "num": 38668
+                },
+                "zero_intervals": 5
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 49305865,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 3049340,
+                "positive_work_cpu_guard": true,
+                "work": 38582,
+                "work_per_wall_ns_exact": {
+                  "den": 105054785,
+                  "num": 38582
+                },
+                "zero_intervals": 4
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "49446667",
+              "bg0_maxgap": "3667947",
+              "bg0_work": "38668",
+              "bg1_cpu": "49305865",
+              "bg1_maxgap": "3049340",
+              "bg1_work": "38582",
+              "cpu_ns": "183459253",
+              "h_ns": "12270383",
+              "l_ns": "66485676",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "6303999",
+              "wall_ns": "105054785"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-05-1-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "arm": "e",
+      "boot": true,
+      "elapsed_host_seconds": 5.895743558008689,
+      "ended_utc": "2026-12-11T14:44:19.694735+00:00",
+      "expected_clock_domain": "tsc",
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health": {
+        "audit_sha256": "e92670415fcd052a6763f872a5440fd5ef75881af42673fb3a2b1e340d0380c8",
+        "continuous_clock_stability_proven": false,
+        "status": "clock_observation_qualified_endpoints_only"
+      },
+      "health_capture_verified": true,
+      "id": "clock-health-eu-six-balanced-01-05-1-e",
+      "image_sha256": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-05-1-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "legacy_workload_verified": true,
+      "p99_evaluated": false,
+      "pair": 5,
+      "position": 1,
+      "pre_identity": {
+        "expected": "tsc",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 59169,
+      "session_cleanup_complete": true,
+      "sha": "3f8ed63ed1242e75c1c02ce33253d639576a90dde993876a980632e8b3bfb1ed",
+      "started_utc": "2026-12-11T14:44:13.798715+00:00",
+      "tag": "05-1-e",
+      "timeout": false,
+      "verified": {
+        "affinity": [
+          {
+            "BG0": "2",
+            "BG0_tid": "94",
+            "BG1": "2",
+            "BG1_tid": "95",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "before"
+          },
+          {
+            "BG0": "2",
+            "BG0_tid": "94",
+            "BG1": "2",
+            "BG1_tid": "95",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "after"
+          }
+        ],
+        "clock": [
+          [
+            "before",
+            "tsc"
+          ],
+          [
+            "after",
+            "tsc"
+          ]
+        ],
+        "full_mode_background_progress": true,
+        "legacy_arm_extras": {
+          "BG_monotone_rows": true,
+          "V4_telemetry": {},
+          "negative_helpers": 0,
+          "positive_helper_witnesses": 0,
+          "unique_FAST": true
+        },
+        "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+        "qualified_tsc": true,
+        "request_bytes": 262144,
+        "requests": 136,
+        "topology": "A",
+        "verified_read_bytes": 35651584
+      },
+      "wrapper_sha256": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc"
+    },
+    "05-2-u": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "953752"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 2182845,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1950376,
+                "positive_work_cpu_guard": true,
+                "work": 1693,
+                "work_per_wall_ns_exact": {
+                  "den": 7636765,
+                  "num": 1693
+                },
+                "zero_intervals": 1
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 2191831,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 21064625,
+                "positive_work_cpu_guard": true,
+                "work": 1650,
+                "work_per_wall_ns_exact": {
+                  "den": 7636765,
+                  "num": 1650
+                },
+                "zero_intervals": 1
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "17033",
+                "bg1": "17320",
+                "checksum": "1265422019812753079",
+                "dispatch_ns": "791154",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "387560",
+                "wait_ns": "1428272"
+              },
+              {
+                "bg0": "17401",
+                "bg1": "17320",
+                "checksum": "16144586054008409942",
+                "dispatch_ns": "86260",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "349223",
+                "wait_ns": "683143"
+              },
+              {
+                "bg0": "17599",
+                "bg1": "17481",
+                "checksum": "8052934865898877905",
+                "dispatch_ns": "124998",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "350157",
+                "wait_ns": "657386"
+              },
+              {
+                "bg0": "17913",
+                "bg1": "17608",
+                "checksum": "11774379376517582440",
+                "dispatch_ns": "82212",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "371724",
+                "wait_ns": "725516"
+              },
+              {
+                "bg0": "18148",
+                "bg1": "17747",
+                "checksum": "1243178888079838099",
+                "dispatch_ns": "150906",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "350211",
+                "wait_ns": "686203"
+              },
+              {
+                "bg0": "18148",
+                "bg1": "18021",
+                "checksum": "15650813834191663618",
+                "dispatch_ns": "83949",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "332888",
+                "wait_ns": "609641"
+              },
+              {
+                "bg0": "18351",
+                "bg1": "18180",
+                "checksum": "2954985957801282637",
+                "dispatch_ns": "79401",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "322317",
+                "wait_ns": "603107"
+              },
+              {
+                "bg0": "18468",
+                "bg1": "18308",
+                "checksum": "48977715145286660",
+                "dispatch_ns": "74170",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "352903",
+                "wait_ns": "597929"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "2182845",
+              "bg0_maxgap": "1950376",
+              "bg0_work": "1693",
+              "bg1_cpu": "2191831",
+              "bg1_maxgap": "21064625",
+              "bg1_work": "1650",
+              "cpu_ns": "13831388",
+              "h_ns": "2623603",
+              "l_ns": "3657471",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "3263358",
+              "wall_ns": "7636765"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 37988490,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1151032,
+                "positive_work_cpu_guard": true,
+                "work": 31456,
+                "work_per_wall_ns_exact": {
+                  "den": 87452132,
+                  "num": 31456
+                },
+                "zero_intervals": 1
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 38373806,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 1341876,
+                "positive_work_cpu_guard": true,
+                "work": 31259,
+                "work_per_wall_ns_exact": {
+                  "den": 87452132,
+                  "num": 31259
+                },
+                "zero_intervals": 1
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "37988490",
+              "bg0_maxgap": "1151032",
+              "bg0_work": "31456",
+              "bg1_cpu": "38373806",
+              "bg1_maxgap": "1341876",
+              "bg1_work": "31259",
+              "cpu_ns": "172390535",
+              "h_ns": "13298906",
+              "l_ns": "71850495",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "11091005",
+              "wall_ns": "87452132"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-05-2-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "arm": "u",
+      "boot": false,
+      "elapsed_host_seconds": 6.898129006003728,
+      "ended_utc": "2026-12-11T14:44:24.496003+00:00",
+      "error": "RuntimeError: arm rejected on domain/vector, health, function or hard BG guard",
+      "expected_clock_domain": "tsc",
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health": {
+        "audit_sha256": "8823609a2faf15d1784334334d30d50020681d74c7243824fca17545d0ab394b",
+        "continuous_clock_stability_proven": false,
+        "status": "clock_observation_qualified_endpoints_only"
+      },
+      "health_capture_verified": true,
+      "id": "clock-health-eu-six-balanced-01-05-2-u",
+      "image_sha256": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-six-balanced-01-05-2-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=tsc"
+      ],
+      "legacy_error": "RuntimeError: V4 pending counts",
+      "legacy_workload_verified": false,
+      "p99_evaluated": false,
+      "pair": 5,
+      "position": 2,
+      "pre_identity": {
+        "expected": "tsc",
+        "observed_clock": "tsc",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 65300,
+      "session_cleanup_complete": true,
+      "sha": "880ab6965695ded209ae34e8442dce875f3d62d7365e3e69bc4768b00d9583a6",
+      "started_utc": "2026-12-11T14:44:20.100454+00:00",
+      "tag": "05-2-u",
+      "timeout": false,
+      "wrapper_sha256": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc"
+    }
+  },
+  "cancelled_signal": null,
+  "continuous_clock_stability_proven": false,
+  "domain_selected_from_tag": "01-1-e",
+  "error": "RuntimeError: arm 05-2-u rejected; no replacement, retain raw",
+  "frozen_clock_domain": "tsc",
+  "frozen_clockevent_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+  "order": [
+    "eu",
+    "ue",
+    "eu",
+    "ue",
+    "eu",
+    "ue"
+  ],
+  "p99_evaluated": false,
+  "pairs": [
+    {
+      "hard_fairness": {
+        "guards": {
+          "bg0": {
+            "e_longest_zero": 2,
+            "pass": true,
+            "u_longest_zero": 1
+          },
+          "bg1": {
+            "e_longest_zero": 2,
+            "pass": true,
+            "u_longest_zero": 1
+          }
+        },
+        "pass": true,
+        "scope": "127 positive adjacent intervals only, no cross-mode or P99"
+      },
+      "order": "eu",
+      "pair": 1,
+      "tags": [
+        "01-1-e",
+        "01-2-u"
+      ]
+    },
+    {
+      "hard_fairness": {
+        "guards": {
+          "bg0": {
+            "e_longest_zero": 1,
+            "pass": true,
+            "u_longest_zero": 1
+          },
+          "bg1": {
+            "e_longest_zero": 2,
+            "pass": true,
+            "u_longest_zero": 1
+          }
+        },
+        "pass": true,
+        "scope": "127 positive adjacent intervals only, no cross-mode or P99"
+      },
+      "order": "ue",
+      "pair": 2,
+      "tags": [
+        "02-1-u",
+        "02-2-e"
+      ]
+    },
+    {
+      "hard_fairness": {
+        "guards": {
+          "bg0": {
+            "e_longest_zero": 1,
+            "pass": true,
+            "u_longest_zero": 1
+          },
+          "bg1": {
+            "e_longest_zero": 1,
+            "pass": true,
+            "u_longest_zero": 1
+          }
+        },
+        "pass": true,
+        "scope": "127 positive adjacent intervals only, no cross-mode or P99"
+      },
+      "order": "eu",
+      "pair": 3,
+      "tags": [
+        "03-1-e",
+        "03-2-u"
+      ]
+    },
+    {
+      "hard_fairness": {
+        "guards": {
+          "bg0": {
+            "e_longest_zero": 1,
+            "pass": true,
+            "u_longest_zero": 1
+          },
+          "bg1": {
+            "e_longest_zero": 1,
+            "pass": true,
+            "u_longest_zero": 1
+          }
+        },
+        "pass": true,
+        "scope": "127 positive adjacent intervals only, no cross-mode or P99"
+      },
+      "order": "ue",
+      "pair": 4,
+      "tags": [
+        "04-1-u",
+        "04-2-e"
+      ]
+    }
+  ],
+  "performance_promotion": false,
+  "scope": "predeclared six E/U pairs, no historical pooling or automatic performance",
+  "status": "rejected_partial"
+}

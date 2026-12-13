@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "/usr/bin/python3.10",
+    "-B",
+    "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-parser-v1b-1211/audit-setup-health-v1b.py",
+    "--serial",
+    "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-setup-budget-runner-1211/clock-health-eu-hwait-setup-budget-01/06-1-u-a1.serial",
+    "--arm",
+    "u",
+    "--expected-id",
+    "clock-health-eu-hwait-setup-budget-01-06-1-u-a1",
+    "--legacy-parser",
+    "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-parser-v2b-1211/audit-clock-health-v2b.py",
+    "--expected-domain",
+    "tsc"
+  ],
+  "elapsed_seconds": 0.05079849800677039,
+  "error": null,
+  "full_raw_serial_sha256": "b4d15cca56f328d9e6b890eddad45453b4fce9d957595ff01fbbf8e4daa9bc88",
+  "legacy_parser_sha256": "760936593e43a56050d96f4cbfa5d2e4623a0ab026ee9eddabffcb3566a34114",
+  "parser_sha256": "b529b2e34402ff0967bb4cb238a69bb3303e0890e3213d73fe5ebab58c6744a7",
+  "returncode": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "719008606c208400ff3608d9438af2493a8de108830a6d6e1d3abca2c0b8cb79"
+}

@@ -63,3 +63,5 @@ replay-proj63-candidate-sql:
 .PHONY: replay-proj63-mixed11
 replay-proj63-mixed11:
 	bash tests/proj63/mixed-vm/replay-mixed11.sh
+
+include envr/targets.mk

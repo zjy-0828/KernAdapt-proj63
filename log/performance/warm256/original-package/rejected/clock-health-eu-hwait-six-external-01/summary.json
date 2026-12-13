@@ -1,0 +1,406 @@
+{
+  "arms": {
+    "01-1-e": {
+      "adverse_and_fairness": {
+        "fast": {
+          "count": "100000",
+          "ns": "798100"
+        },
+        "full_raw_is_authoritative": true,
+        "hard_bg_progress_pass": true,
+        "modes": {
+          "0": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 5043618,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 3263730,
+                "positive_work_cpu_guard": true,
+                "work": 439,
+                "work_per_wall_ns_exact": {
+                  "den": 12497760,
+                  "num": 439
+                },
+                "zero_intervals": 1
+              },
+              "bg1": {
+                "adjacent_intervals": 7,
+                "cpu_ns": 4596212,
+                "longest_consecutive_zero_intervals": 0,
+                "maxgap_ns": 3215640,
+                "positive_work_cpu_guard": true,
+                "work": 409,
+                "work_per_wall_ns_exact": {
+                  "den": 12497760,
+                  "num": 409
+                },
+                "zero_intervals": 0
+              }
+            },
+            "negative_rows": [
+              {
+                "bg0": "182",
+                "bg1": "157",
+                "checksum": "1265422019812753079",
+                "dispatch_ns": "74280",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "0",
+                "service_cpu_ns": "356648",
+                "wait_ns": "717890"
+              },
+              {
+                "bg0": "202",
+                "bg1": "169",
+                "checksum": "16144586054008409942",
+                "dispatch_ns": "73310",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "1",
+                "service_cpu_ns": "274463",
+                "wait_ns": "516930"
+              },
+              {
+                "bg0": "224",
+                "bg1": "200",
+                "checksum": "8052934865898877905",
+                "dispatch_ns": "71290",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "2",
+                "service_cpu_ns": "272183",
+                "wait_ns": "763350"
+              },
+              {
+                "bg0": "246",
+                "bg1": "212",
+                "checksum": "11774379376517582440",
+                "dispatch_ns": "100840",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "3",
+                "service_cpu_ns": "270121",
+                "wait_ns": "588380"
+              },
+              {
+                "bg0": "367",
+                "bg1": "329",
+                "checksum": "1243178888079838099",
+                "dispatch_ns": "2297070",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "4",
+                "service_cpu_ns": "271478",
+                "wait_ns": "2810430"
+              },
+              {
+                "bg0": "367",
+                "bg1": "384",
+                "checksum": "15650813834191663618",
+                "dispatch_ns": "63670",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "5",
+                "service_cpu_ns": "332318",
+                "wait_ns": "704540"
+              },
+              {
+                "bg0": "382",
+                "bg1": "404",
+                "checksum": "2954985957801282637",
+                "dispatch_ns": "76050",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "6",
+                "service_cpu_ns": "306991",
+                "wait_ns": "607230"
+              },
+              {
+                "bg0": "621",
+                "bg1": "527",
+                "checksum": "48977715145286660",
+                "dispatch_ns": "3558980",
+                "donate": "20",
+                "helped": "0",
+                "mode": "0",
+                "restored": "20",
+                "seq": "7",
+                "service_cpu_ns": "278761",
+                "wait_ns": "4148650"
+              }
+            ],
+            "original_mode_fields": {
+              "bg0_cpu": "5043618",
+              "bg0_maxgap": "3263730",
+              "bg0_work": "439",
+              "bg1_cpu": "4596212",
+              "bg1_maxgap": "3215640",
+              "bg1_work": "409",
+              "cpu_ns": "16047713",
+              "h_ns": "1381594",
+              "l_ns": "2352907",
+              "mode": "0",
+              "n": "8",
+              "w_ns": "2875896",
+              "wall_ns": "12497760"
+            }
+          },
+          "1": {
+            "background": {
+              "bg0": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 48623456,
+                "longest_consecutive_zero_intervals": 1,
+                "maxgap_ns": 3420690,
+                "positive_work_cpu_guard": true,
+                "work": 4176,
+                "work_per_wall_ns_exact": {
+                  "den": 107138650,
+                  "num": 4176
+                },
+                "zero_intervals": 7
+              },
+              "bg1": {
+                "adjacent_intervals": 127,
+                "cpu_ns": 49786845,
+                "longest_consecutive_zero_intervals": 2,
+                "maxgap_ns": 3699480,
+                "positive_work_cpu_guard": true,
+                "work": 4275,
+                "work_per_wall_ns_exact": {
+                  "den": 107138650,
+                  "num": 4275
+                },
+                "zero_intervals": 6
+              }
+            },
+            "original_mode_fields": {
+              "bg0_cpu": "48623456",
+              "bg0_maxgap": "3420690",
+              "bg0_work": "4176",
+              "bg1_cpu": "49786845",
+              "bg1_maxgap": "3699480",
+              "bg1_work": "4275",
+              "cpu_ns": "187776185",
+              "h_ns": "15869429",
+              "l_ns": "65150865",
+              "mode": "1",
+              "n": "128",
+              "w_ns": "8735723",
+              "wall_ns": "107138650"
+            }
+          }
+        },
+        "p99_evaluated": false
+      },
+      "argv": [
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-hwait-six-external-01-01-1-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=auto"
+      ],
+      "arm": "e",
+      "boot": false,
+      "boot_scope": "external gates only, not legacy/full internal qualification",
+      "cross_family_observation": {
+        "internal_accounting_integrity": "UNRESOLVED",
+        "legacy_full_validator_passed": false,
+        "legacy_full_validator_status": "NOT_PASSED_FOR_THIS_STUDY",
+        "scope": "native_not_applicable"
+      },
+      "elapsed_host_seconds": 6.1869486549985595,
+      "ended_utc": "2026-12-11T15:24:36.939739+00:00",
+      "error": "RuntimeError: arm rejected on domain/vector, health, external function/per-family observation or hard BG guard",
+      "expected_clock_domain": "auto",
+      "external_workload_verified": true,
+      "fixture_sha256": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+      "health_capture_verified": false,
+      "health_error": "RuntimeError: independent retained-log health parser rejected",
+      "id": "clock-health-eu-hwait-six-external-01-01-1-e",
+      "image_sha256": "5c47eda8ff52bb887980da99cfa1c7952cc7f2f1989339df470db71a00107d35",
+      "internal_accounting_integrity": "UNRESOLVED",
+      "launch_argv": [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-vm-stage1/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-vm-stage1/http-epoll.jyRXpu/frozen-inputs/kernels/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-vm-stage1/dot-page-clock-health-eu-guest-v2-1211/packed-01/guest.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic loglevel=4 pc.id=clock-health-eu-hwait-six-external-01-01-1-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=262144 pc.health_domain=auto"
+      ],
+      "legacy_full_validator_passed": false,
+      "legacy_full_validator_status": "NOT_PASSED_FOR_THIS_STUDY",
+      "legacy_workload_verified": false,
+      "p99_evaluated": false,
+      "pair": 1,
+      "position": 1,
+      "pre_identity": {
+        "expected": "auto",
+        "observed_clock": "hpet",
+        "observed_event_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+        "ready_exact": true,
+        "source": "pre-work marker only"
+      },
+      "pre_identity_verified": true,
+      "product_qualified": false,
+      "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+      "rc": 0,
+      "serial_bytes": 61227,
+      "session_cleanup_complete": true,
+      "sha": "6f19dc7776fb65e806e613025bc82a03aed1a9d578870e9dcc99a415a8429841",
+      "started_utc": "2026-12-11T15:24:30.752524+00:00",
+      "tag": "01-1-e",
+      "timeout": false,
+      "verified": {
+        "affinity": [
+          {
+            "BG0": "2",
+            "BG0_tid": "96",
+            "BG1": "2",
+            "BG1_tid": "97",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "before"
+          },
+          {
+            "BG0": "2",
+            "BG0_tid": "96",
+            "BG1": "2",
+            "BG1_tid": "97",
+            "H": "0",
+            "L": "1",
+            "W": "2",
+            "preset": "A",
+            "stage": "after"
+          }
+        ],
+        "clock": [
+          [
+            "before",
+            "hpet"
+          ],
+          [
+            "after",
+            "hpet"
+          ]
+        ],
+        "external_arm_extras": {
+          "BG_monotone_rows": true,
+          "V4_telemetry": {},
+          "negative_helpers": 0,
+          "positive_helper_witnesses": 0,
+          "unique_FAST": true
+        },
+        "full_mode_background_progress": true,
+        "internal_accounting_integrity": "UNRESOLVED",
+        "legacy_full_validator_passed": false,
+        "legacy_full_validator_status": "NOT_PASSED_FOR_THIS_STUDY",
+        "payload_sha256": "5fc06d20c2daaa5f4f4bbc37733e37dcc242b291a8c6fbfa0a5ab968ae61a31a",
+        "product_qualified": false,
+        "qualified_tsc": false,
+        "request_bytes": 262144,
+        "requests": 136,
+        "topology": "A",
+        "verified_read_bytes": 35651584
+      },
+      "wrapper_sha256": "971d37df4f1078d8ba4bb1730c1a2db88694d0daefc3c4b4700def644b4167bc"
+    }
+  },
+  "cancelled_signal": null,
+  "continuous_clock_stability_proven": false,
+  "domain_selected_from_tag": "01-1-e",
+  "error": "RuntimeError: arm 01-1-e rejected; no replacement, retain raw",
+  "external_characterization_complete": false,
+  "frozen_clock_domain": "hpet",
+  "frozen_clockevent_vector": "0:lapic-deadline,1:lapic-deadline,2:lapic-deadline,3:lapic-deadline",
+  "internal_accounting_integrity": "UNRESOLVED",
+  "legacy_full_validator_passed": false,
+  "legacy_full_validator_status": "NOT_PASSED_FOR_THIS_STUDY",
+  "order": [
+    "eu",
+    "ue",
+    "eu",
+    "ue",
+    "eu",
+    "ue"
+  ],
+  "p99_evaluated": false,
+  "pairs": [],
+  "performance_promotion": false,
+  "product_qualified": false,
+  "scope": "separate predeclared six fresh E/U external H-wait pairs, no historical pooling or automatic performance",
+  "status": "rejected_partial_external"
+}
