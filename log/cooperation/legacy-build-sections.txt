@@ -1,0 +1,6 @@
+  [25] kprobe/mutex_lock PROGBITS        0000000000000000 0115a0 000408 00  AX  0   0  8
+  [26] .relkprobe/mutex_lock REL             0000000000000000 224708 0000f0 10   I 125  25  8
+  [29] kretprobe/mutex_lock PROGBITS        0000000000000000 011db0 000708 00  AX  0   0  8
+  [30] .relkretprobe/mutex_lock REL             0000000000000000 2248e8 000150 10   I 125  29  8
+  [37] kprobe/__mutex_lock_slowpath PROGBITS        0000000000000000 0174c0 003868 00  AX  0   0  8
+  [38] .relkprobe/__mutex_lock_slowpath REL             0000000000000000 225ca8 000c90 10   I 125  37  8

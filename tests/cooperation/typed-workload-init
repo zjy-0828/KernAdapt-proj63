@@ -1,0 +1,36 @@
+#!/bin/busybox sh
+set -eu
+b=/bin/busybox
+trap 'echo WORKLOAD_ABORT; /bin/busybox poweroff -f' EXIT
+$b mount -t proc proc /proc
+$b mount -t sysfs sysfs /sys
+$b mount -t tracefs tracefs /sys/kernel/tracing
+state=/sys/kernel/sched_ext/state
+ops=/sys/kernel/sched_ext/root/ops
+point=/sys/module/proj63_typed_reader_fixture/parameters/run
+$b grep -E 'debug_locks:[[:space:]]+1$' /proc/lockdep_stats
+test "$($b cat "$state")" = disabled
+/bin/scx_lockcoop --rwsem-pi-trace --sync-path-profile full --boost-profile short --stats-only >/run/loader.out 2>/run/loader.err &
+pid=$!
+for i in $($b seq 1 250); do
+  test "$($b cat "$state")" != enabled || break
+  kill -0 "$pid" || { $b cat /run/loader.err; exit 1; }
+  $b sleep 0.05
+done
+test "$($b cat "$state")" = enabled
+test "$($b cat "$ops")" = lockcoop
+echo WORKLOAD_BEGIN pid=$pid
+$b taskset 1 "$b" sh -c 'echo 1 > "$1"' sh "$point"
+echo WORKLOAD_TRIGGER_RETURN
+$b sleep 1
+kill -0 "$pid"
+test "$($b cat "$state")" = enabled
+test "$($b cat "$ops")" = lockcoop
+kill -INT "$pid"
+wait "$pid"
+$b cat /run/loader.out /run/loader.err
+test "$($b cat "$state")" = disabled
+$b grep -E 'debug_locks:[[:space:]]+1$' /proc/lockdep_stats
+echo WORKLOAD_FINISH pid=$pid
+trap - EXIT
+$b poweroff -f

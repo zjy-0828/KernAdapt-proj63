@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "kernel_fixture_cases": 2,
+  "windows": [
+    {
+      "readers": 2,
+      "slot": 0,
+      "owner": "206",
+      "waiter": "208",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c820",
+      "donate_ns": 10280705965,
+      "restore_ns": 10285036315,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 2,
+      "slot": 1,
+      "owner": "207",
+      "waiter": "208",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c888",
+      "donate_ns": 10290951195,
+      "restore_ns": 10297708595,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 0,
+      "owner": "209",
+      "waiter": "212",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c2c0",
+      "donate_ns": 10314907475,
+      "restore_ns": 10315700235,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 1,
+      "owner": "210",
+      "waiter": "212",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c328",
+      "donate_ns": 10316981955,
+      "restore_ns": 10317961435,
+      "outside_slice_ns": []
+    }
+  ],
+  "cancellation": "unverified",
+  "sha256": "2e5e05326761bb5c0763f95e6df3a524214992025ae46439bf6d74d50f7ae514"
+}

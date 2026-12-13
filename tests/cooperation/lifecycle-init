@@ -1,0 +1,91 @@
+#!/bin/busybox sh
+# Standalone local guest, never invoke on the host.
+set -u
+BB=/bin/busybox
+PATH=/bin
+LANG=C
+LC_ALL=C
+export PATH LANG LC_ALL
+ID=clean-c-lockcoop-lifecycle-1212-01
+OUT=/run/p63lc-loader.stdout
+ERR=/run/p63lc-loader.stderr
+LOGMAX=131072
+
+shutdown_guest() {
+    "$BB" poweroff -f
+    exit 1
+}
+fail() {
+    printf 'P63LC_FAIL stage=%s\n' "$1"
+    shutdown_guest
+}
+digest_path() {
+    _1_PATH_CHECK=$1
+    dl=$("$BB" sha256sum "$1") || return 1
+    set -- $dl
+    [ "$#" = 2 ] && [ "$2" = "$_1_PATH_CHECK" ] || return 1
+    case "$1" in ''|*[!0-9a-f]*) return 1;; esac
+    [ "${#1}" = 64 ] || return 1
+    printf '%s\n' "$1"
+}
+emit() {
+    ef=$1
+    en=$2
+    if [ ! -f "$ef" ]; then printf 'P63LC_STREAM_MISSING stream=%s\n' "$en"; return 1; fi
+    eb=$("$BB" wc -c < "$ef") || return 1
+    set -- $eb
+    [ "$#" = 1 ] || return 1
+    case "$1" in ''|*[!0-9]*) return 1;; esac
+    eb=$1
+    eh=$(digest_path "$ef") || return 1
+    if [ "$eb" -gt "$LOGMAX" ]; then
+        printf 'P63LC_STREAM_OVERSIZE stream=%s bytes=%s sha256=%s\n' "$en" "$eb" "$eh"
+        return 1
+    fi
+    printf 'P63LC_STREAM_BEGIN stream=%s bytes=%s sha256=%s\n' "$en" "$eb" "$eh"
+    "$BB" cat "$ef" || return 1
+    printf '\nP63LC_STREAM_END stream=%s\n' "$en"
+}
+
+# Before any mount, reject execution outside the one isolated guest PID 1.
+[ "$$" = 1 ] || exit 125
+[ -d /proc ] && [ -d /sys ] && [ -d /run ] || fail archive_directories
+"$BB" mount -t proc proc /proc || fail mount_proc
+"$BB" mount -t sysfs sysfs /sys || fail mount_sysfs
+"$BB" mount -t tracefs tracefs /sys/kernel/tracing || fail mount_tracefs
+cm=$("$BB" cat /proc/cmdline) || fail cmdline_read
+set -f
+found=0
+for arg in $cm; do
+    case "$arg" in
+        p63lc.id="$ID") found=$((found + 1));;
+        p63lc.*|p63run.*|pc.*) fail disallowed_run_argument;;
+    esac
+done
+[ "$found" = 1 ] || fail run_id
+release=$("$BB" uname -r) || fail uname
+cpus=$("$BB" cat /sys/devices/system/cpu/online) || fail cpus
+[ "$release" = '6.18.0' ] && [ "$cpus" = '0-5' ] || fail guest_identity
+[ -r /sys/kernel/btf/vmlinux ] && [ -s /sys/kernel/btf/vmlinux ] || fail guest_btf
+[ -r /proc/lockdep_stats ] || fail guest_lockdep
+busy=$(digest_path /bin/busybox) || fail busybox_digest
+elf=$(digest_path /bin/scx_lockcoop) || fail loader_digest
+sup=$(digest_path /bin/p63lc-supervisor) || fail supervisor_digest
+[ "$busy" = b3c1009e1b5c927e537487c80639cdf404f69e3eb49371d9be5d841672be3ff9 ] || fail busybox_identity
+[ "$elf" = 558608d12266bf33020535478ae9e3924f8ae26086e15a0ac27337d69b2c0680 ] || fail loader_identity
+[ ! -e /p63-trigger ] && [ ! -e /fixture ] && [ ! -e /trial ] || fail archive_scope
+printf 'P63LC_BOOT id=%s release=%s cpus=%s busybox_sha256=%s loader_sha256=%s supervisor_sha256=%s\n' \
+    "$ID" "$release" "$cpus" "$busy" "$elf" "$sup"
+printf 'P63LC_GUEST_MOUNTS proc=/proc sysfs=/sys\n'
+/bin/p63lc-supervisor
+supervisor_rc=$?
+logs=1
+emit "$OUT" stdout || logs=0
+emit "$ERR" stderr || logs=0
+[ "$supervisor_rc" = 0 ] || fail supervisor_exit
+[ "$logs" = 1 ] || fail diagnostics_missing_or_oversize
+normal=$("$BB" awk '$0=="EXIT: unregistered from user space" {n++} END {print n+0}' "$OUT" "$ERR") || fail unregister_read
+[ "$normal" = 1 ] || fail unregister_witness
+printf 'P63LC_DONE id=%s supervisor_rc=0 unregister_witness=1\n' "$ID"
+printf 'P63LC_SHUTDOWN clean=1\n'
+shutdown_guest

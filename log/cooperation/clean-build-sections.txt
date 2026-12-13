@@ -1,0 +1,6 @@
+  [ 3] raw_tp/contention_begin PROGBITS        0000000000000000 000040 013380 00  AX  0   0  8
+  [ 4] .relraw_tp/contention_begin REL             0000000000000000 222418 0039d0 10   I 119   3  8
+  [25] fentry/mutex_lock_nested PROGBITS        0000000000000000 019488 000408 00  AX  0   0  8
+  [26] .relfentry/mutex_lock_nested REL             0000000000000000 2268a8 0000f0 10   I 119  25  8
+  [29] fexit/mutex_lock_nested PROGBITS        0000000000000000 019c98 000708 00  AX  0   0  8
+  [30] .relfexit/mutex_lock_nested REL             0000000000000000 226a88 000150 10   I 119  29  8

@@ -43,3 +43,8 @@ build-rwlock:
 test-all: verify replay-mutex replay-rwsem replay-rwlock replay-mixed test-proj63
 review-export:
 	@python3 -B envr/scripts/review_export.py "$$OUT"
+
+.PHONY: replay-cooperation
+replay-cooperation:
+	@bash tests/cooperation/replay.sh
+test-all: replay-cooperation

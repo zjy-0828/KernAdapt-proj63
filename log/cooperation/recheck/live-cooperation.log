@@ -1,0 +1,58 @@
+Guest output: /tmp/proj63-coop.WqmbetU0
+{"clean_powerdown": true, "crlf_pairs_normalized": 261, "host_exit_evaluated": false, "marker_count": 18, "observer_or_pi_claim": false, "owned_pid": 86, "performance_claim": false, "run_id": "clean-c-lockcoop-lifecycle-1212-01", "sched_ext_states": ["disabled:0", "enabled:1:lockcoop", "enabled:1:lockcoop", "disabled:1"], "scope": "serial-only guest lifecycle; host exit/lease/provenance require separate verification", "serial_bytes": 19189, "serial_sha256": "5410ac53dfaf349e665c5e2e47045dd19b96ecfd7fb34ab9b707ab85b39d2132", "start_ticks": 541, "status": "ordinary_lockcoop_lifecycle_serial_pass", "stderr_bytes": 35, "stderr_sha256": "ba477c065323f9e25e1360dfc10d4854f9f0060a3143b4300ce27ca462bb51ac", "stdout_bytes": 740, "stdout_sha256": "8b9b8fed96c9550d7c425f9138b00993e26fbbd41c8aca1711540358fffc6c9a", "whole_product_claim": false}
+{
+  "status": "PASS",
+  "kernel_fixture_cases": 2,
+  "windows": [
+    {
+      "readers": 2,
+      "slot": 0,
+      "owner": "196",
+      "waiter": "198",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c820",
+      "donate_ns": 16968814844,
+      "restore_ns": 16973101824,
+      "outside_slice_ns": [
+        16967618791
+      ]
+    },
+    {
+      "readers": 2,
+      "slot": 1,
+      "owner": "197",
+      "waiter": "198",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c888",
+      "donate_ns": 16977585558,
+      "restore_ns": 16978406642,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 0,
+      "owner": "199",
+      "waiter": "202",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c2c0",
+      "donate_ns": 17019680367,
+      "restore_ns": 17020042832,
+      "outside_slice_ns": [
+        17019513695
+      ]
+    },
+    {
+      "readers": 3,
+      "slot": 1,
+      "owner": "200",
+      "waiter": "202",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c328",
+      "donate_ns": 17020865870,
+      "restore_ns": 17021463506,
+      "outside_slice_ns": []
+    }
+  ],
+  "cancellation": "unverified",
+  "sha256": "52f9c3e13a8c6e54ea3f80aced086e940c237613760f6d873469a3558db96d6f"
+}

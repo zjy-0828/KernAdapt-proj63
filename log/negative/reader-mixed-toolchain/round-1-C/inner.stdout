@@ -1,0 +1,84 @@
+{
+  "scope": "v4-hardctx kernel fixture functional witness only; no performance/latency claim",
+  "fixture_witness_pass": true,
+  "runner_qualification": "not evaluated by this parser",
+  "arm": "C",
+  "serial_sha256": "ec4cc382c7674829862009c4f60706fad0469396e6237d5d961ab9ea29a96287",
+  "marker_counts": {
+    "START": 1,
+    "DISTINCT": 1,
+    "SLOT": 4,
+    "STAGE": 5,
+    "ACTOR": 13,
+    "READER_DONE": 5,
+    "CASE": 2,
+    "RAW": 1,
+    "DONE": 1
+  },
+  "cases": [
+    {
+      "n": 2,
+      "readers": [
+        89,
+        90
+      ],
+      "writer": 91,
+      "sequential_receiver_indices": [
+        0,
+        1
+      ],
+      "anonymous_final_reader": false,
+      "restored": 2,
+      "exclusive": true,
+      "drained": true,
+      "reacquired": true
+    },
+    {
+      "n": 3,
+      "readers": [
+        92,
+        93,
+        94
+      ],
+      "writer": 95,
+      "sequential_receiver_indices": [
+        0,
+        1
+      ],
+      "anonymous_final_reader": true,
+      "restored": 3,
+      "exclusive": true,
+      "drained": true,
+      "reacquired": true
+    }
+  ],
+  "hard_irq_control": {
+    "lock_kind": "raw_spinlock_t",
+    "hardirq": true,
+    "irq_disabled_before_and_held": true,
+    "held": true,
+    "failed_exclusive_try": true,
+    "released": true,
+    "value": 67
+  },
+  "soft_irq_control": {
+    "lock_kind": "rwlock_t",
+    "native": true,
+    "softirq": true,
+    "failed_read_try_under_write": true,
+    "value": 68
+  },
+  "native_rwlock_hardirq_verified": false,
+  "typed_lock_irq_or_bh_verified": false,
+  "legacy_uncontended_only": true,
+  "external_runner_must_validate": "actual config/image/CPU0 trigger/6CPU, sched_ext disabled, entire raw console, exit/timeout; separate old contended/lockdep/adapter regression",
+  "checked_source_sha256": {
+    "provenance/fixture-v4-hardctx.c": "6396391ea3da865c05e58a9dffbf36df72b1a710369c938662959f8747d1d331",
+    "provenance/README-v4-hardctx.md": "3fcb3de4e6192fb9d9451ba1b72d6f1ca884ae4a580c51154dd42945229c1ddd",
+    "provenance/fixture-v4-hardctx.patch": "f04d410e50289290ccebd32190b55c5bb0ccc125a6e22044587050369d217cc5",
+    "provenance/fixture-v3b-to-v4-hardctx.diff": "01df7893bdfaedd42e73dc87823e904d6d77cdb0f2d147d6753317ee3451a9ea",
+    "provenance/thread-rwlock-reader-pi-v2.patch": "ab9e5961d0058b9979760914482c1817521cb0d85081079085e2cc11b63a2835",
+    "provenance/v2/audit_typed_reader.py": "67d0caffa4cc5d0dc368dceb4002cc68e486d52f56ac1b9db7b6c442a01744ea",
+    "provenance/v2/test_synthetic.py": "486b449fb54e3e716800343e04e0fb2513871280cef0ee9ac4db830653682123"
+  }
+}
