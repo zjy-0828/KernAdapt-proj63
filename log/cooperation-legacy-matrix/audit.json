@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "cases": {
+    "plain": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ],
+    "coop": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ],
+    "pi": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ],
+    "both": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ]
+  },
+  "scope": "one fresh functional block on historical kernel images; no performance comparison"
+}

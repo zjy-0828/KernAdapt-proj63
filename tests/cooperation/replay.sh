@@ -21,3 +21,17 @@ for file in workload-typed-only workload-rwsem-mttcg; do
         echo "Unexpected workload success: $file" >&2; exit 1
     fi
 done
+
+python3 -B tests/regression/coop_witness.py
+(cd log/cooperation-legacy-matrix && sha256sum --check --quiet --strict SHA256SUMS)
+python3 -B tests/cooperation/validate-legacy-matrix.py . log/cooperation-legacy-matrix
+python3 -B tests/cooperation/cancel/audit.py log/cooperation/cancel/plain.serial
+(cd log/cooperation && sha256sum --check --strict --quiet -c CANCEL-SHA256SUMS)
+python3 -B tests/cooperation/validate-cancel-online.py log/cooperation/cancel-sleep-pass.serial
+python3 -B tests/cooperation/cancel/audit.py log/cooperation/cancel-sleep-pass.serial --ext 1
+for bad in cancel-runnable-timeout cancel-input-echo-rejected; do
+    if python3 -B tests/cooperation/validate-cancel-online.py "log/cooperation/$bad.serial"; then
+        echo "unexpected acceptance: $bad" >&2
+        exit 1
+    fi
+done

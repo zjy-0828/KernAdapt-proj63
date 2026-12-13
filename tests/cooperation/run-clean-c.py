@@ -45,7 +45,7 @@ cmd += ["-machine", "pc", "-accel", "tcg,thread=single", "-cpu", "max",
         "-serial", "stdio", "-no-reboot", "-kernel", str(a.kernel), "-initrd", str(initrd),
         "-append", "console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic p63lc.id=clean-c-lockcoop-lifecycle-1212-01"]
 with serial.open("wb") as f:
-    rc = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, timeout=180).returncode
+    rc = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, timeout=180).returncode
 receipt = dict(kernel_sha256=kernel_sha, initrd_sha256=expected, qemu_rc=rc, argv=cmd,
                serial_sha256=digest(serial.read_bytes()))
 (a.output / "host.json").write_text(json.dumps(receipt, indent=2)+"\n")

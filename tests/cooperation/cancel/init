@@ -1,0 +1,12 @@
+#!/bin/busybox sh
+bb=/bin/busybox
+"$bb" mount -t proc proc /proc || exit 1
+"$bb" mount -t sysfs sysfs /sys || exit 1
+"$bb" mount -t devtmpfs devtmpfs /dev || exit 1
+point=/sys/module/proj63_cancel_fixture/parameters/run
+state() { "$bb" cat /proc/lockdep_stats | "$bb" grep 'debug_locks:'; }
+printf '<6>P63CBOOT phase=start scx=%s lockdep=%s\n' "$("$bb" cat /sys/kernel/sched_ext/state)" "$(state)" >/dev/kmsg
+"$bb" taskset 1 "$bb" sh -c 'echo 1 > "$1"' sh "$point"
+rc=$?
+printf '<6>P63CBOOT phase=end rc=%d scx=%s lockdep=%s\n' "$rc" "$("$bb" cat /sys/kernel/sched_ext/state)" "$(state)" >/dev/kmsg
+"$bb" poweroff -f
