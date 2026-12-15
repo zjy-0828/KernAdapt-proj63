@@ -1,0 +1,252 @@
+{
+  "source": "zjy-0828/KernAdapt-proj63",
+  "revision": "2b35893a962987959c99762af96886c0fe455393",
+  "files": [
+    {
+      "id": 0,
+      "path": "README.md",
+      "git_blob": "2340012a402719c79a96eaf3d4a44c7d23a190ef",
+      "sha256": "60b92b3e8e7f80d66ec4a4756b45cc53895cd969b59c449e2f80eba111203cea"
+    },
+    {
+      "id": 1,
+      "path": "proj63-Linux锁优先级传递.md",
+      "git_blob": "f20e7322b658ce1912d95bd866aa46c1cfd88078",
+      "sha256": "5646bd7cac32d7d9f8bde356d4f502275bd5e1436b577c9440ceed63c3df2211"
+    },
+    {
+      "id": 2,
+      "path": "log/mixed/docker-11/container-boot/01-11.serial.txt",
+      "git_blob": "c5478e9efde3506aab1aa1119f5afba23d402f35",
+      "sha256": "314042bcf2a93e0a49edc17038919d9cd6373353a53073f5d9d056c5a280b207"
+    },
+    {
+      "id": 4,
+      "path": "kernel/configs/README.md",
+      "git_blob": "72d97daa62269ff5af4ee8c56d71d960180821bb",
+      "sha256": "bf068238efb42f5ceb14f13fac3b6780a0082fc7d90a162ae80b1d271a5096db"
+    },
+    {
+      "id": 5,
+      "path": "log/negative/README.md",
+      "git_blob": "c49dd15cb5ca13d8c66e674605b10f13363d2926",
+      "sha256": "b1af566512a9940b96845938c1f7b21d1cf0c4eecbc9783b67ea5d0ba246e1b5"
+    },
+    {
+      "id": 6,
+      "path": "docs/已知问题与适用范围.md",
+      "git_blob": "88b15933d46cfc4e40361eec70130172adaf8319",
+      "sha256": "29930ee2d9ee118118c91b7ab964cf2081a58d8e1789ff76c9d002ac022c1e3c"
+    },
+    {
+      "id": 7,
+      "path": "docs/proj63/三类锁兼容公平性与性能独立复验.md",
+      "git_blob": "2c0625e3654317e2e0c9cf6c390438c0f8a9390f",
+      "sha256": "a9b8ac0db73f5d79c5b842e47a8d60cdaf67eeee0496ad48cbba9a67e42a11e5"
+    },
+    {
+      "id": 8,
+      "path": "NOTICE.md",
+      "git_blob": "b4b4a25d44f217b131132139c04e3b885a6ae12c",
+      "sha256": "17b10def093c86618593e88cec833d6a3074aa67040457569de2b8393f28b506"
+    },
+    {
+      "id": 9,
+      "path": "docs/项目简介.md",
+      "git_blob": "b8ac04ae496bb49fabf09581364efb58a835f45e",
+      "sha256": "f61bbab33f1295d8493d95f56c0b8fecdab37647f6dea42c66e50d7401106463"
+    },
+    {
+      "id": 10,
+      "path": "docs/环境配置与复现.md",
+      "git_blob": "b07ef300b2d1a0953bed2358a41e5ba6e26f0906",
+      "sha256": "c160a46980ff8882a6f1e1e813adc62cb918ad2bf0a75795f852a49b717407e2"
+    },
+    {
+      "id": 11,
+      "path": "evidence/proj63/2026-12-06-route-review/official/live-topic.json",
+      "git_blob": "0b8148526a17e7f2cd35ebf0f87700a1500c01b2",
+      "sha256": "20497ead4650b86c2f5792c17df375a61bf4f9e6b46d35c4f8c25c018d373dbe"
+    },
+    {
+      "id": 12,
+      "path": "docs/AI辅助开发说明.md",
+      "git_blob": "e2a5c1731987baf6c3e5422fe50e4e4f6facf75f",
+      "sha256": "f9babc82e910621395f6dca291eb71c5632ee342e150aa917ced5498e81d8bd9"
+    },
+    {
+      "id": 13,
+      "path": "docs/第三方来源与许可证.md",
+      "git_blob": "db2c2422420e69c079d16adddc1627bf936f030e",
+      "sha256": "d3be7f4bc0ce763a84111bcbf05f0a49b67f2bbdfeea74f655aa0581d13e78a1"
+    },
+    {
+      "id": 14,
+      "path": "envr/targets.mk",
+      "git_blob": "113dbfa1cfc337cef41750a08eab39eb8bb2e9bc",
+      "sha256": "b347f128f0cafcd6fcd2edaa5e439202228313a706b41075d651cd15366931d9"
+    },
+    {
+      "id": 15,
+      "path": "log/cooperation/cancel/diagnostic/FINDINGS.md",
+      "git_blob": "65cf1b0009ce51cd1ec9f1f6557093ff910eb3df",
+      "sha256": "6773f6c2dde1c80616fd31400b4bc0b2d1b599bb5290082a0401cece3645285d"
+    },
+    {
+      "id": 16,
+      "path": "log/cooperation-cancel-v2/README.md",
+      "git_blob": "490c5cd57febe0589c766c8910e33788b5952470",
+      "sha256": "b9f7ec5ccfdc6454ec47eda341f05ab16244a6db99b50af921aa0172465ad318"
+    },
+    {
+      "id": 17,
+      "path": "log/cooperation/current-c-workload.json",
+      "git_blob": "8c4e52b3e4ea1c331a1b5ee5ff135383efb6b204",
+      "sha256": "d60a63088a2652649f5a0f07e6b8fce5eab98eeff0c1fa74ae1eab7d61f38a87"
+    },
+    {
+      "id": 18,
+      "path": "kernel/locking/rwlock/README.md",
+      "git_blob": "eac1144add20f376eb3153379eca32ad1a710731",
+      "sha256": "82aeef1af1d9a6bbdc73280226966892681d0dd73c707e98524816528d8a1b8f"
+    },
+    {
+      "id": 19,
+      "path": "docs/proj63/PriChain对照与指标核验.md",
+      "git_blob": "186ce52b1c610618710ed1e167306b940306f5ac",
+      "sha256": "5490af11efde821b121a546df47918cfc26a29ebe33859d22320d619863b7e7f"
+    },
+    {
+      "id": 20,
+      "path": "docs/原作与本届增量说明.md",
+      "git_blob": "47b321c8a1cbfbb92506883e64c80d58dd7f9002",
+      "sha256": "190fff472ba6c2700d8b822431be9dad3e5eb61714188ad6d16d582974205775"
+    },
+    {
+      "id": 21,
+      "path": "docs/交接/评审清单.md",
+      "git_blob": "8c0defaa2382d94abc11a417d72f206ffd56c932",
+      "sha256": "dcfe1cdb3249f5ea0e9c86f384997324cda1947459ee20cf46a211be66bf4d99"
+    },
+    {
+      "id": 24,
+      "path": "ATTRIBUTION-PROJ63.md",
+      "git_blob": "af64cdd191a4bf26f3231e00d51f8dd51eb1526d",
+      "sha256": "8ca8b0812b378fe968375bf5a00baa4222dd348e222d0155f8da8c7365ff91c5"
+    },
+    {
+      "id": 25,
+      "path": "log/README.md",
+      "git_blob": "301776ed9f2f52c316eb1bb8c903965070c6a871",
+      "sha256": "4ea05c71a7039c52c7a6db655cea133f40cc69cf62a711fedeb5dd832fea617b"
+    },
+    {
+      "id": 26,
+      "path": "evidence/proj63/2026-12-06-mutex-chain/samples.csv",
+      "git_blob": "8bb5a73a73096fc92a24980c3c157aa4157de345",
+      "sha256": "a04b58f711dfdb35c5b650dc25322a859ec3ec70f97fb815aec7190ceda8286e"
+    },
+    {
+      "id": 27,
+      "path": "evidence/proj63/2026-12-06-mutex-chain/summary.csv",
+      "git_blob": "1bffb670f0d8a7472e916dcc6e82418cf525963f",
+      "sha256": "d7ce37ff329f5759b5af19bd026563182be23d18ce7a8b5340d5970a2322244d"
+    },
+    {
+      "id": 28,
+      "path": "evidence/proj63/2026-12-06-stage2/samples.csv",
+      "git_blob": "a8203f6b3351d32937b837dd9a791af4ab7a7222",
+      "sha256": "583434458ff264d25b29204b46df43ed657f594a25f37e323e39a8289058a4f3"
+    },
+    {
+      "id": 29,
+      "path": "evidence/proj63/2026-12-06-stage2/summary.csv",
+      "git_blob": "97969a5436dcf9e742fd9a876fee10bdebbf06c9",
+      "sha256": "aef65920de43e5e9e4bfbb97672f2f15a07bbb490f2944464dd7c1e9dc0bb6c7"
+    },
+    {
+      "id": 30,
+      "path": "evidence/proj63/2026-12-06-stage1/measurement/summary.csv",
+      "git_blob": "63861dda609c44851ecaf5a9bd4f6beb6b1c38ea",
+      "sha256": "72f2d54ec1616b143e6d9e9018450d8dc74082d745780051b857ad75ce2c2e08"
+    },
+    {
+      "id": 31,
+      "path": "evidence/proj63/2026-12-06-mutex-chain/01-on.chain.log",
+      "git_blob": "8e5704a279c47bdd22344670bf20a19dc541891e",
+      "sha256": "e48799016353c78dfcd6a64130318206ad31fdec2a0c547501b51e06508b085c"
+    },
+    {
+      "id": 32,
+      "path": "evidence/proj63/2026-12-06-mutex-chain/01-off.chain.log",
+      "git_blob": "56e68cc6a30054ae5d1f8b0328024c3741195645",
+      "sha256": "b1530ec79d38a7c812ce02f181c993bf14579452c5a3ff87cf46ea1d080d1734"
+    },
+    {
+      "id": 34,
+      "path": "Makefile",
+      "git_blob": "44a6482fdc02dd306aca0a6d6c4040add7de1bcd",
+      "sha256": "85867c2fd40fe0abc3c05fddca0e076b862c89fa29595c7bbc34c67810edb045"
+    },
+    {
+      "id": 35,
+      "path": "docs/proj63/路线C阶段三-普通rwsem独立审查.md",
+      "git_blob": "17ecd8beb93223f7d0fc6d86fcb3645c5fa81374",
+      "sha256": "cc2f83e25f42a72d13455c6608131b3265e11bc6aa5b1445980d90964ab70bda"
+    },
+    {
+      "id": 36,
+      "path": "evidence/proj63/2026-12-07-route-db/REPORT.md",
+      "git_blob": "4290c6ebc896b9625f5342c1f5490f40a1b63157",
+      "sha256": "b7f00c9c67b517b3ff7b351a268fcde5f2cbc896efb63480e9c1b0bb7a73095b"
+    },
+    {
+      "id": 38,
+      "path": "kernel/patches/README.md",
+      "git_blob": "3507ba5b3cd0331a15f065cacdaf9e8f598ca91c",
+      "sha256": "21170df4827c8d0a5e37e678d0d37a1858c87c02a65e4b37fb6ac1370d48bfb5"
+    },
+    {
+      "id": 43,
+      "path": "kernel/locking/rwlock/A.config",
+      "git_blob": "4a4a8b46dd44d97ad9bef8e7a9dea689a6d82177",
+      "sha256": "c1e8fabe47ac0683993dba74f2b56a93405aefd03ae3904f3ca81ae510af4540"
+    },
+    {
+      "id": 44,
+      "path": "kernel/locking/rwlock/B.config",
+      "git_blob": "c818e10292c6dce2935175c9162a5ec00995d1a4",
+      "sha256": "8705fb92ad43b0f481b03f3c33de6dcd991e2ee5fc8be20775a2a8b279d975ea"
+    },
+    {
+      "id": 45,
+      "path": "kernel/locking/rwlock/C.config",
+      "git_blob": "6e656bb20a4ba1752d377770e21a657077f55ab6",
+      "sha256": "23f7c5867f5a50272601d3b4d09a78789aa21e2d18cce113a9bc591669635ece"
+    },
+    {
+      "id": 46,
+      "path": "log/mixed/docker-11/measurement/01-11.serial.txt",
+      "git_blob": "dbfbc7fc74d7dc17d9bba39b683624a774001e18",
+      "sha256": "5bc598892cc465d232774ad48c61f617865921a998dd40b5481198f616d42d70"
+    },
+    {
+      "id": 47,
+      "path": "log/rwlock/round-1-C/guest.serial",
+      "git_blob": "eb434c44686281f7e3d16306b25ccc3b8fa52d92",
+      "sha256": "b64ab74d99895fbafbcc068b221f5920a395370e60fab20ddfe4465589ee946f"
+    },
+    {
+      "id": 48,
+      "path": "log/mixed/docker-11/measurement/01-11.json",
+      "git_blob": "46bb2fa64f927e47c11aed7de0a864b28aca7f7e",
+      "sha256": "99fb32dfe724c89cef2562c36783bea660cdc94d2ff964c758a99a3d3f5843dc"
+    },
+    {
+      "id": 49,
+      "path": "log/mixed/docker-11/container-boot/01-11.json",
+      "git_blob": "e1eacd5c2d4445c2c2b697610e4ff449c9b9f768",
+      "sha256": "d472df5aae48211b8ead561ca802bb23897318ad542c6f2742b64a22ddde6047"
+    }
+  ]
+}

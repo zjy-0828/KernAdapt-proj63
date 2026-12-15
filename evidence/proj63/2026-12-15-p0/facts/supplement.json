@@ -1,0 +1,356 @@
+{
+ "raw_locators": "d9a9684d80d7513e0252e85adcbd009a1ee42e0b5dcfe8f4af6d56ff4a7f4d18",
+ "facts": "aac58ba8f29e3c0bcc3d680d56dd79c7b1c16ac72fec03adb917ba7ec72cd53a",
+ "git_revision": "2b35893a962987959c99762af96886c0fe455393",
+ "draw": {
+  "ids": [
+   "F03",
+   "F09",
+   "F21",
+   "F02",
+   "F19",
+   "F14",
+   "F05",
+   "F12",
+   "F06",
+   "F13"
+  ],
+  "seed": "8d5f72d5345982f1dbfb7845488e902f460b2ad0052bc9504af64c9d525a9472",
+  "initial": {
+   "full": 9,
+   "partial": [
+    "F05"
+   ],
+   "conflict": 0,
+   "missing": 0
+  },
+  "revised": {
+   "full": 10,
+   "partial": [],
+   "conflict": 0,
+   "missing": 0
+  },
+  "replacement": 0,
+  "external_human_signoff": false,
+  "source": "主协调者转录：独立模型先记录原件观察，再开旧版结论核对，修订后原样本复核。未附独立观察原件或第三方签名，非 30 条全数语义盲审。"
+ },
+ "warm256": {
+  "protocol": "历史 V4 U / 原生 PI E，拓扑 A，256 KiB 暖读，EU/UE 交替 6 组，12 靴。每靴先取 128 个正例 H 等锁时间升序第 127 位，再取 6 个配对比中位数。正例进程 CPU 同分母 128；双窗 CPU 之和不含窗间。8 个负例的慢后台为 min(work0,work1)/wall。原 BG1 间隔大于所有 U 负窗长度，不是窗内停顿。原运行器未评 P99，属后验复算。",
+  "source": "warm256.json",
+  "sha256": "6de9ccd8448fdbde5bdfcbdbd9a57691ca30a7ae48933e94553c9c0b3b6b215d",
+  "git_manifest": "log/SHA256SUMS",
+  "manifest_sha256": "06e1c0c8ead4621dee017fc385a2c56feba9f4271496fecfa2eb902c35111f72",
+  "units": "每项 [U/E 比值, U 更小的配对数]；吞吐更小有害。",
+  "pairs": 6,
+  "results": {
+   "p99": [
+    "0.169203",
+    6
+   ],
+   "cpu_per_request": [
+    "0.942873",
+    5
+   ],
+   "combined_cpu": [
+    "0.946135",
+    6
+   ],
+   "slow_bg_rate_neg": [
+    "0.755412",
+    6
+   ],
+   "raw_bg1_gap_neg": [
+    "7.141513",
+    0
+   ]
+  },
+  "requested_vs_pending_valid_mismatch": [
+   3,
+   4,
+   5
+  ],
+  "in_window_gap": false,
+  "global_gain": false
+ },
+ "n16": {
+  "size_bytes": 16384,
+  "admissible_timing_pairs": 0,
+  "performance": false,
+  "compat": [
+   {
+    "path": "proj63-latency-1214/deliver/n16_compat/e.serial",
+    "sha256": "9b5f4078585101090e5f4767b1904392890e1683abe6372f28dee34842d78127",
+    "arm": "e",
+    "negative_line": 484,
+    "bg0_work": 254,
+    "bg0_cpu_ns": 2393426,
+    "max_unchanged_positive_bg0_transitions": 2,
+    "out_of": 127
+   },
+   {
+    "path": "proj63-latency-1214/deliver/n16_compat/u.serial",
+    "sha256": "d2e8c68944adbc160bf1a61c2b652a9c2bc7b119963e83d09dd3c00751fbc427",
+    "arm": "u",
+    "negative_line": 485,
+    "bg0_work": 0,
+    "bg0_cpu_ns": 0,
+    "max_unchanged_positive_bg0_transitions": 59,
+    "out_of": 127
+   }
+  ],
+  "order_c": [
+   {
+    "path": "proj63-latency-1214/deliver/n16_order_c_run/execution/n16-order1-a0-e/serial",
+    "sha256": "986de175919a525ef40af433bb01ead02eb6688a17dbad6bed922df1a06c713a",
+    "tag": "a0-e",
+    "receipt": {
+     "path": "proj63-latency-1214/deliver/n16_order_c_run/execution/n16-order1-a0-e/receipt.json",
+     "sha256": "7800fd33e6bec998bfc4ae8fdf5b586cc56bd663c59f06d58cacceff9f3b8f35"
+    },
+    "completed": true
+   },
+   {
+    "path": "proj63-latency-1214/deliver/n16_order_c_run/execution/n16-order1-a0-u/serial",
+    "sha256": "9b5bbc309416b948279147a3041fa1c9fd5e01ca189008e75b58d73aeb3fa771",
+    "tag": "a0-u",
+    "receipt": {
+     "path": "proj63-latency-1214/deliver/n16_order_c_run/execution/n16-order1-a0-u/receipt.json",
+     "sha256": "b2e2ce5c6fc5e278b999ecdaa69ba2f988f62469b971c6be1fa987ed66889048"
+    },
+    "completed": true
+   },
+   {
+    "path": "proj63-latency-1214/deliver/n16_order_c_run/execution/n16-order1-a1-e/serial",
+    "sha256": "7561c1044d50cf7686b65eba1ffd7bfd07a30b986599268de1821c9ca58e3f70",
+    "tag": "a1-e",
+    "receipt": {
+     "path": "proj63-latency-1214/deliver/n16_order_c_run/execution/n16-order1-a1-e/receipt.json",
+     "sha256": "70140f8132a21732496f3387b6df7f838df50cf8bd3f3211548a652eed98e97c"
+    },
+    "completed": true
+   },
+   {
+    "path": "proj63-latency-1214/deliver/n16_order_c_run/execution/n16-order1-a1-u/serial",
+    "sha256": "149b28ac6071226055420a63c92ab562c8d05b8912c0142684916b55b403f1ff",
+    "tag": "a1-u",
+    "receipt": {
+     "path": "proj63-latency-1214/deliver/n16_order_c_run/execution/n16-order1-a1-u/first_error.json",
+     "sha256": "3f5fa7dcacd6420f2418d0ae87b2469eb154b92bf384105e190fdc9ef9c03f9b"
+    },
+    "completed": false
+   }
+  ],
+  "stop_lines": [
+   849,
+   852,
+   853,
+   856,
+   858
+  ],
+  "manifests": [
+   {
+    "path": "proj63-latency-1214/deliver/n16_compat/SHA256SUMS",
+    "sha256": "d090eba110237bda165afe26002e3126c1fe03704f392cb1c144168bcd984d94",
+    "entries": 10
+   },
+   {
+    "path": "proj63-latency-1214/deliver/n16_order_c_run/SHA256SUMS",
+    "sha256": "fdc5f226d3312741999687045100a213baa739f862c49f5d09618f5f510381b8",
+    "entries": 20
+   }
+  ],
+  "scope": "两批额外诊断，不与 F29 历史两批相加。兼容初验 U 在 包含 8 个负例的窗口内 BG0 工作和 CPU 均零；正例计数平台不能当作停顿时长。ORDER-C 完成 3/4，最后一靴虽正常退出，但健康门槛失败，当前时源仍为 HPET，未形成 A1 对。不可报告 P99 或方向。"
+ },
+ "p0": {
+  "manifests": [
+   {
+    "path": "proj63-resume/cold-five.KGWxA2Lf/SHA256SUMS",
+    "sha256": "df57566ece1f4c8ee70df67457bbc014674df7705fc2d10aa30674eaa132ad73",
+    "entries": 20
+   },
+   {
+    "path": "proj63-resume/cold-five-guest1/SHA256SUMS",
+    "sha256": "6a56462803e14285669a1a7e9dd5eb0988b61c968717f16814a69e544e0ec623",
+    "entries": 22
+   }
+  ],
+  "inputs": [
+   {
+    "path": "proj63-resume/cold-five.KGWxA2Lf/retained/bzImage",
+    "sha256": "3d26942176f26bd1905b2645a33a847a2e1d33a132b79e0bac975d6a04088f68"
+   },
+   {
+    "path": "proj63-resume/cold-five.KGWxA2Lf/verify/both.config",
+    "sha256": "4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3"
+   },
+   {
+    "path": "proj63-resume/cold-five.KGWxA2Lf/retained/gen_init_cpio",
+    "sha256": "b7fecd25c9c75bb7ec21e82fd28c1e0ae5cf7b11915991e666bd4bb510b00cc5"
+   }
+  ],
+  "kit": {
+   "path": "proj63-handoff-1215/user/KernAdapt-proj63-P0-功能复现包.zip",
+   "sha256": "760cba1d2d49dc06cd0e677f0fb708ff49c12a31fa478f3f7a00b6bc53d5272d"
+  },
+  "kit_manifest": "6966ba6988d88921a106f2bf2264cd02196e39a2f84f2917f02ea81af4b466fb",
+  "kit_members": 14,
+  "external_patches": [
+   "ordinary-mutex-pi.patch",
+   "ordinary-mutex-typed-slowpath.patch"
+  ],
+  "boots": [
+   {
+    "mode": "rwsem",
+    "uuid": "2189c8fa-3aa7-4c7a-89cb-985f10813bf7",
+    "vcpu": 2,
+    "serial": {
+     "path": "proj63-resume/cold-five-guest1/evidence/rwsem/serial.txt",
+     "sha256": "da9abac8da1f7ceafbfb86a48332a51d563418ebd1166e4514c3a54b88240a35"
+    },
+    "receipt": {
+     "path": "proj63-resume/cold-five-guest1/evidence/rwsem/receipt.txt",
+     "sha256": "7be9dadcb98d602d4c581fd6a362d4c3c331128b374f3af1d17d1133523e10a5"
+    },
+    "location": [
+     217,
+     302
+    ],
+    "cases": [
+     "writer_reader",
+     "writer_writer",
+     "cancel",
+     "readers",
+     "downgrade",
+     "nonowner"
+    ]
+   },
+   {
+    "mode": "rwlock",
+    "uuid": "d6918382-775f-4b99-9738-029525e3aeb6",
+    "vcpu": 4,
+    "serial": {
+     "path": "proj63-resume/cold-five-guest1/evidence/rwlock/serial.txt",
+     "sha256": "418c01bd515eb6857836ad57ebd05b93684b2ef7a135b15c341e2abb19b0a5b5"
+    },
+    "receipt": {
+     "path": "proj63-resume/cold-five-guest1/evidence/rwlock/receipt.txt",
+     "sha256": "106cbb717e6db71eb6862c14a078a56363506b71c87baeeaeec22a2edc4fc56b"
+    },
+    "location": [
+     222,
+     255
+    ],
+    "cases": [
+     "writer_reader",
+     "writer_writer",
+     "readers_writer"
+    ]
+   },
+   {
+    "mode": "cboot",
+    "uuid": "41b20ae6-ecfb-41ef-a5e6-56c2cd979bb5",
+    "vcpu": 6,
+    "serial": {
+     "path": "proj63-resume/cold-five-guest1/evidence/cboot/serial.txt",
+     "sha256": "9eca5f2209486e88d6a2c8671f62ca8009e76fe1f3be4874211907d326d29f28"
+    },
+    "receipt": {
+     "path": "proj63-resume/cold-five-guest1/evidence/cboot/receipt.txt",
+     "sha256": "aa2e4ab5a2b75cfa1facf848925353e52af3b350d13acf71e95d2fa9f8dea0f2"
+    },
+    "location": [
+     223,
+     258
+    ],
+    "cases": [
+     2,
+     3
+    ]
+   }
+  ],
+  "guest_cases": 11,
+  "hosts": 1,
+  "performance": false,
+  "scope": "同一云机、一个五补丁配置、三次 TCG 启动。rwsem 6、显式线程态锁 3、双槽 2；11 个功能子例不是 Mixed 11，也不是 11 个任务。仅 C 直接检查 SCX 前后关闭。未证透明原生锁、完整矩阵、异机或队友复验。"
+ },
+ "stage3": {
+  "manifest": {
+   "path": "proj63-latency-1214/deliver/blind/SHA256SUMS",
+   "sha256": "77a48ebf51f8a5ecf0450de477ff8960ebd03b29a4b9ec06e2129ffabb10e9ff",
+   "entries": 13
+  },
+  "review": {
+   "path": "proj63-resume/performance-independent-review.md",
+   "sha256": "66546423a356e75a5d7c80019e9fb8f31b87ce46f4eef31a3c6eb48e73c6815a"
+  },
+  "boots": {
+   "path": "proj63-latency-1214/deliver/blind/boots.csv",
+   "sha256": "7625900b6678e0bd4eac528bebd77f740ed544bd4d7da3bf3e9f57ec72c683f5"
+  },
+  "solo": {
+   "path": "proj63-latency-1214/deliver/blind/solo.csv",
+   "sha256": "3a46558789d4adf40e2b5900d6a74844abe6b2b0518485ceb076c7d7754f9ac6"
+  },
+  "columns": "每项为[6 配对比值中位数, 分子更小的组数]；吞吐更小不利。低优写者 W2 为 250ms 窗内零获得的靴数。",
+  "s3_ft_on_over_native": {
+   "h_ns_p50": [
+    "0.7269",
+    6
+   ],
+   "h_ns_p95": [
+    "0.9241",
+    5
+   ],
+   "h_ns_p99": [
+    "0.9500",
+    4
+   ],
+   "solo_read_ops_s": [
+    "0.7599",
+    6
+   ],
+   "solo_write_ops_s": [
+    "0.9316",
+    4
+   ],
+   "w2_zero_windows_by_arm": {
+    "on": 4,
+    "native": 0
+   }
+  },
+  "s3_a_adapter_off_over_on": {
+   "h_ns_p50": [
+    "0.3611",
+    6
+   ],
+   "h_ns_p95": [
+    "0.6751",
+    6
+   ],
+   "h_ns_p99": [
+    "0.7285",
+    6
+   ],
+   "solo_read_ops_s": [
+    "118.8686",
+    0
+   ],
+   "solo_write_ops_s": [
+    "210.8608",
+    0
+   ],
+   "w2_zero_windows_by_arm": {
+    "off": 1,
+    "on": 2
+   }
+  },
+  "scope": "只从留存逐靴表核对 18+12 份计划、36 条 on 内核的定量工作总耗时、配对比和零进展窗，未再取 30 份原串口；与 F24、F25 旧报告分开。前批 native 带适配器不是原生 PI。后批固定 on 内核切换整个适配器，不保证功能等价。两批均为 TCG 归档输入，存在时钟告警，不能当现版、因果或真机收益。"
+ },
+ "limits": {
+  "full_archive_replays": 0,
+  "full_matrix": false,
+  "transparent_rwlock_t_pi": false,
+  "current_version_speedup": false,
+  "independent_machine": false
+ }
+}

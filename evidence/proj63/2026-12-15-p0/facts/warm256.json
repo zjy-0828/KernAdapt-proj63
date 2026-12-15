@@ -1,0 +1,351 @@
+[
+ {
+  "path": "log/performance/warm256/raw/01-1-e-a1.serial",
+  "sha256": "460f385631c05d57b951725aee449779d5c371038d6d1906ff15b73210418433",
+  "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "checksum_vector": "aadd2affd53216601f10ccd26a4e5b2ebb8b2dfddd56a6c7c204f285bb754499",
+  "requests": [
+   286,
+   424
+  ],
+  "windows": [
+   295,
+   426
+  ],
+  "metrics": {
+   "p99_ns": 2767412,
+   "cpu_ns_pos": 147734122,
+   "cpu_ns_both": 164246655,
+   "bg_work_neg": 4939,
+   "wall_ns_neg": 13352524,
+   "bg1_gap_ns_neg": 2920136
+  }
+ },
+ {
+  "path": "log/performance/warm256/raw/01-2-u-a1.serial",
+  "sha256": "ebe917880b4a62869690758a39dde0a220d36f6d32cc3494764f26af52470de4",
+  "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "checksum_vector": "aadd2affd53216601f10ccd26a4e5b2ebb8b2dfddd56a6c7c204f285bb754499",
+  "requests": [
+   288,
+   426
+  ],
+  "windows": [
+   297,
+   428
+  ],
+  "metrics": {
+   "p99_ns": 976832,
+   "cpu_ns_pos": 148902736,
+   "cpu_ns_both": 160672739,
+   "bg_work_neg": 1410,
+   "wall_ns_neg": 6264291,
+   "bg1_gap_ns_neg": 21066665
+  },
+  "accounting_lines": [
+   499,
+   501,
+   500
+  ],
+  "accounting": [
+   8,
+   0,
+   8,
+   0
+  ]
+ },
+ {
+  "path": "log/performance/warm256/raw/02-1-u-a1.serial",
+  "sha256": "35d0b507c8ffb080975339ab452e45e5a9dfb5131a2b9a300c0aa00b8579d7c1",
+  "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "checksum_vector": "aadd2affd53216601f10ccd26a4e5b2ebb8b2dfddd56a6c7c204f285bb754499",
+  "requests": [
+   288,
+   426
+  ],
+  "windows": [
+   297,
+   428
+  ],
+  "metrics": {
+   "p99_ns": 699226,
+   "cpu_ns_pos": 144004604,
+   "cpu_ns_both": 156091685,
+   "bg_work_neg": 1297,
+   "wall_ns_neg": 6229993,
+   "bg1_gap_ns_neg": 21065548
+  },
+  "accounting_lines": [
+   499,
+   501,
+   500
+  ],
+  "accounting": [
+   8,
+   0,
+   8,
+   0
+  ]
+ },
+ {
+  "path": "log/performance/warm256/raw/02-2-e-a1.serial",
+  "sha256": "b0e3b45f0187ffe8c8dac750f39a764cd9681f4585f0920980af3eefb4aa1d95",
+  "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "checksum_vector": "aadd2affd53216601f10ccd26a4e5b2ebb8b2dfddd56a6c7c204f285bb754499",
+  "requests": [
+   286,
+   424
+  ],
+  "windows": [
+   295,
+   426
+  ],
+  "metrics": {
+   "p99_ns": 3246649,
+   "cpu_ns_pos": 155146549,
+   "cpu_ns_both": 167413218,
+   "bg_work_neg": 2881,
+   "wall_ns_neg": 8956588,
+   "bg1_gap_ns_neg": 2950826
+  }
+ },
+ {
+  "path": "log/performance/warm256/raw/03-1-e-a1.serial",
+  "sha256": "c8a4c9ffa13c9c3a4269995b4a584ca6298a1b79816244aaceb668b0b233370b",
+  "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "checksum_vector": "aadd2affd53216601f10ccd26a4e5b2ebb8b2dfddd56a6c7c204f285bb754499",
+  "requests": [
+   286,
+   424
+  ],
+  "windows": [
+   295,
+   426
+  ],
+  "metrics": {
+   "p99_ns": 4217030,
+   "cpu_ns_pos": 149029343,
+   "cpu_ns_both": 160911691,
+   "bg_work_neg": 3184,
+   "wall_ns_neg": 9439245,
+   "bg1_gap_ns_neg": 2364942
+  }
+ },
+ {
+  "path": "log/performance/warm256/raw/03-2-u-a1.serial",
+  "sha256": "f1f4dc01b62b41021c64a1746fcd34540af81039108a7cefc99e714f0eeadb0a",
+  "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "checksum_vector": "aadd2affd53216601f10ccd26a4e5b2ebb8b2dfddd56a6c7c204f285bb754499",
+  "requests": [
+   288,
+   426
+  ],
+  "windows": [
+   297,
+   428
+  ],
+  "metrics": {
+   "p99_ns": 536117,
+   "cpu_ns_pos": 142704832,
+   "cpu_ns_both": 154458689,
+   "bg_work_neg": 1760,
+   "wall_ns_neg": 6656040,
+   "bg1_gap_ns_neg": 21060861
+  },
+  "accounting_lines": [
+   499,
+   501,
+   500
+  ],
+  "accounting": [
+   7,
+   1,
+   8,
+   0
+  ]
+ },
+ {
+  "path": "log/performance/warm256/raw/04-1-u-a1.serial",
+  "sha256": "74ece71cba7194f7234b44b5922320f927269aac6f4db0138edbc84ec3f8bb39",
+  "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "checksum_vector": "aadd2affd53216601f10ccd26a4e5b2ebb8b2dfddd56a6c7c204f285bb754499",
+  "requests": [
+   288,
+   426
+  ],
+  "windows": [
+   297,
+   428
+  ],
+  "metrics": {
+   "p99_ns": 624619,
+   "cpu_ns_pos": 140701509,
+   "cpu_ns_both": 152252746,
+   "bg_work_neg": 1607,
+   "wall_ns_neg": 6457564,
+   "bg1_gap_ns_neg": 21060765
+  },
+  "accounting_lines": [
+   499,
+   501,
+   500
+  ],
+  "accounting": [
+   7,
+   1,
+   8,
+   0
+  ]
+ },
+ {
+  "path": "log/performance/warm256/raw/04-2-e-a1.serial",
+  "sha256": "e9e749c39148ec566c3991364a3de6f6a7f5f4f507e3af6c20f127478fa35dcb",
+  "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "checksum_vector": "aadd2affd53216601f10ccd26a4e5b2ebb8b2dfddd56a6c7c204f285bb754499",
+  "requests": [
+   286,
+   424
+  ],
+  "windows": [
+   295,
+   426
+  ],
+  "metrics": {
+   "p99_ns": 3166953,
+   "cpu_ns_pos": 153334256,
+   "cpu_ns_both": 170157569,
+   "bg_work_neg": 3935,
+   "wall_ns_neg": 13706393,
+   "bg1_gap_ns_neg": 3398944
+  }
+ },
+ {
+  "path": "log/performance/warm256/raw/05-1-e-a1.serial",
+  "sha256": "c3dcfdb32ce6b1b9f8493b8e70c6a345ed1b14e06db6b7f46c40b23a0c165dc5",
+  "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "checksum_vector": "aadd2affd53216601f10ccd26a4e5b2ebb8b2dfddd56a6c7c204f285bb754499",
+  "requests": [
+   286,
+   424
+  ],
+  "windows": [
+   295,
+   426
+  ],
+  "metrics": {
+   "p99_ns": 4218589,
+   "cpu_ns_pos": 161842461,
+   "cpu_ns_both": 178408996,
+   "bg_work_neg": 3869,
+   "wall_ns_neg": 13616786,
+   "bg1_gap_ns_neg": 3379179
+  }
+ },
+ {
+  "path": "log/performance/warm256/raw/05-2-u-a1.serial",
+  "sha256": "ae9cd2151fd86e8805cd4a2360b081ae4fa98794a619526e7b8df7b9d7a7c99d",
+  "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "checksum_vector": "aadd2affd53216601f10ccd26a4e5b2ebb8b2dfddd56a6c7c204f285bb754499",
+  "requests": [
+   288,
+   426
+  ],
+  "windows": [
+   297,
+   428
+  ],
+  "metrics": {
+   "p99_ns": 565477,
+   "cpu_ns_pos": 142019275,
+   "cpu_ns_both": 154655510,
+   "bg_work_neg": 1875,
+   "wall_ns_neg": 7054312,
+   "bg1_gap_ns_neg": 21066983
+  },
+  "accounting_lines": [
+   499,
+   501,
+   500
+  ],
+  "accounting": [
+   7,
+   1,
+   8,
+   0
+  ]
+ },
+ {
+  "path": "log/performance/warm256/raw/06-1-u-a1.serial",
+  "sha256": "b4d15cca56f328d9e6b890eddad45453b4fce9d957595ff01fbbf8e4daa9bc88",
+  "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "checksum_vector": "aadd2affd53216601f10ccd26a4e5b2ebb8b2dfddd56a6c7c204f285bb754499",
+  "requests": [
+   289,
+   427
+  ],
+  "windows": [
+   298,
+   429
+  ],
+  "metrics": {
+   "p99_ns": 559786,
+   "cpu_ns_pos": 143432938,
+   "cpu_ns_both": 156839722,
+   "bg_work_neg": 1660,
+   "wall_ns_neg": 6965974,
+   "bg1_gap_ns_neg": 21093323
+  },
+  "accounting_lines": [
+   500,
+   502,
+   501
+  ],
+  "accounting": [
+   8,
+   0,
+   8,
+   0
+  ]
+ },
+ {
+  "path": "log/performance/warm256/raw/06-2-e-a1.serial",
+  "sha256": "2c7b89b962470c7b1c11f2b3aacc45294f4f3129350ff18d4a101b0fef15addc",
+  "fixture": "c3cda44a01a35c375c535733056a80e801ae7611cbfb83dd738c02ebbe824dc7",
+  "checksum_vector": "aadd2affd53216601f10ccd26a4e5b2ebb8b2dfddd56a6c7c204f285bb754499",
+  "requests": [
+   286,
+   424
+  ],
+  "windows": [
+   295,
+   426
+  ],
+  "metrics": {
+   "p99_ns": 3965177,
+   "cpu_ns_pos": 148912078,
+   "cpu_ns_both": 159713761,
+   "bg_work_neg": 2914,
+   "wall_ns_neg": 8888977,
+   "bg1_gap_ns_neg": 2952526
+  }
+ },
+ {
+  "path": "log/performance/warm256/raw/plan.json",
+  "sha256": "90930ece0b2adacd524fd24637aa17264e053fbf37d85a42052127a78209bd66",
+  "orders": [
+   "eu",
+   "ue",
+   "eu",
+   "ue",
+   "eu",
+   "ue"
+  ],
+  "size": 262144
+ },
+ {
+  "path": "log/performance/warm256/raw/summary.json",
+  "sha256": "738103d1cd4e0501a6f9c5f7e3ebecca5b60372d08f322b87a29b240df58bd04",
+  "p99_evaluated": false,
+  "product_qualified": false
+ }
+]

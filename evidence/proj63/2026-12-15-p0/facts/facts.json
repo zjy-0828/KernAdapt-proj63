@@ -1,0 +1,403 @@
+{
+ "revision": "2b35893a962987959c99762af96886c0fe455393",
+ "join": "F01–F30 → raw-locators.json / locators / ID；源路径相对同一固定版。摘录哈希按含换行的闭区间。",
+ "raw_locator_sha256": "d9a9684d80d7513e0252e85adcbd009a1ee42e0b5dcfe8f4af6d56ff4a7f4d18",
+ "scope": "这是旧版声明校正，不是重新测量。保留原抽样；初审 F05 只支持设计层，F13/14 均非独立主机，F28 不解释为窗内阻塞。",
+ "claims": {
+  "F01": {
+   "claim": "题面目标包含 mutex、rwsem、rwlock 的优先级继承及宏开关；题面未直接裁定迁移型接口。",
+   "level": "题面",
+   "scope": "2026 西北 proj63；1 份题面快照，非赛方答复",
+   "units": "题面条款",
+   "comparison": "3 类锁及编译宏；无性能对照",
+   "denominator": "1 份快照"
+  },
+  "F02": {
+   "claim": "x86_64 QEMU、Linux 6.18 非 RT 是仓库验证环境，不能代替指定架构资格。",
+   "level": "文档",
+   "scope": "1 个开发环境；未据此确认正式平台",
+   "units": "版本",
+   "comparison": "开发环境与正式平台资格分开",
+   "denominator": "1 套开发环境"
+  },
+  "F03": {
+   "claim": "原作对照 c69ae749；开发起点 2f27f501；原调度器、控制面和原实验不能作为本届原创。",
+   "level": "来源",
+   "scope": "2 个历史基线，非个人工作量",
+   "units": "Git 版本",
+   "comparison": "原作对照与开发起点",
+   "denominator": "2 个版本"
+  },
+  "F04": {
+   "claim": "5.30×、4.14× 属 OSKernel 原作的 256 线程数据库吞吐，基准为同机 scx_simple。",
+   "level": "文档",
+   "scope": "两台平台、各自基准，非锁 PI 对照",
+   "units": "吞吐倍数",
+   "comparison": "各平台对同机 scx_simple",
+   "denominator": "2 平台，各 256 线程"
+  },
+  "F05": {
+   "claim": "按设计，PROJ63_MUTEX_PI 是编译选项；这里比较宏关/开，不是 stock 与 patched。",
+   "level": "设计",
+   "scope": "设计和配置说明，不证明特定构建、实际运行或批次同源。",
+   "units": "配置状态",
+   "comparison": "宏关/开，非 stock 对 patched",
+   "denominator": "两种选项状态，无运行批次分母"
+  },
+  "F06": {
+   "claim": "V5 A 的 RWLOCK_PI 关闭，RWLOCK_READER_PI 未生成；RWSEM_READER_PI 开启。",
+   "level": "配置",
+   "scope": "A 一份配置，非未打补丁内核",
+   "units": "配置状态",
+   "comparison": "V5 A",
+   "denominator": "1 份 .config"
+  },
+  "F07": {
+   "claim": "V5 B 的 RWLOCK_PI 开启，RWLOCK_READER_PI 未启用；相对 A 同时改变后端和进展控制。",
+   "level": "配置",
+   "scope": "B 对 A；不能只归因于换后端",
+   "units": "配置状态",
+   "comparison": "V5 B 对 A，后端和进展控制均变",
+   "denominator": "2 份配置"
+  },
+  "F08": {
+   "claim": "V5 C 的 RWLOCK_READER_PI 开启；B/C 同为可睡眠后端，以 C 对 B 看两槽增量。",
+   "level": "配置",
+   "scope": "B 与 C 各一份，非三锁统一镜像",
+   "units": "配置状态",
+   "comparison": "V5 C 对 B",
+   "denominator": "2 份配置"
+  },
+  "F09": {
+   "claim": "同一把锁的调用方须完整迁移。未实现原生非 RT rwlock_t 的普遍透明 PI。",
+   "level": "边界",
+   "scope": "旧类型与 reader 类型分开；仅线程态",
+   "units": "接口类型",
+   "comparison": "显式线程态与非 RT 原生",
+   "denominator": "接口边界，无性能分母"
+  },
+  "F10": {
+   "claim": "C 首轮双读者 TID 90、91 依次从 120 提升到 19，随后恢复；写者此前未进入。",
+   "level": "原串口",
+   "scope": "1 次启动内 n=2，2 个持有者；有效优先级",
+   "units": "TID、有效优先级",
+   "comparison": "同一批 C 前后",
+   "denominator": "1 靴中的 2 个读者"
+  },
+  "F11": {
+   "claim": "C 首轮第三匿名读者仍持有后端读权时，left=1、entered=0，三名读者都完成后重获成功。",
+   "level": "原串口",
+   "scope": "同一启动内 n=3；2 登记、1 匿名",
+   "units": "读者个数、进入标志",
+   "comparison": "同一批 C 的 n=3",
+   "denominator": "同一靴中 2 登记+1 匿名"
+  },
+  "F12": {
+   "claim": "C 首轮真实硬中断对照是 raw_spinlock，软中断是 native_rwlock；该轮 scx 关闭。",
+   "level": "原串口",
+   "scope": "1 次启动，2 个兼容对照，非中断 PI",
+   "units": "上下文、开关状态",
+   "comparison": "硬中断/软中断对照，不是 PI 实例",
+   "denominator": "1 靴 2 对照"
+  },
+  "F13": {
+   "claim": "Mixed 11 在容器内启动 QEMU 一次，两个方向及取消各一次，三项 violations=0。",
+   "level": "复核",
+   "scope": "container-boot；1 靴 3 子例，两份记录不代表两台独立主机。",
+   "units": "violations 次数",
+   "comparison": "Mixed 11 容器内，仅功能",
+   "denominator": "1 靴 3 子例",
+   "extra_source": {
+    "path": "log/mixed/docker-11/container-boot/01-11.json",
+    "sha256": "d472df5aae48211b8ead561ca802bb23897318ad542c6f2742b64a22ddde6047",
+    "lines": "6"
+   }
+  },
+  "F14": {
+   "claim": "Mixed 11 在宿主侧启动 QEMU 一次，两个方向及取消各一次，三项 violations=0。",
+   "level": "复核",
+   "scope": "measurement；1 靴 3 子例，两份记录不代表两台独立主机。",
+   "units": "violations 次数",
+   "comparison": "Mixed 11 宿主侧，仅功能",
+   "denominator": "1 靴 3 子例",
+   "extra_source": {
+    "path": "log/mixed/docker-11/measurement/01-11.json",
+    "sha256": "99fb32dfe724c89cef2562c36783bea660cdc94d2ff964c758a99a3d3f5843dc",
+    "lines": "6"
+   }
+  },
+  "F15": {
+   "claim": "两份 Mixed 串口的 L2 有效值均为 89→59→19→59→89。H 取消时 blh 清零，bl1 仍在。",
+   "level": "复核",
+   "scope": "两次历史启动各 1 取消例；非三次独立冷启",
+   "units": "有效优先级、阻塞标志",
+   "comparison": "两份 Mixed 11 的取消前后",
+   "denominator": "两份历史串口各 1 例"
+  },
+  "F16": {
+   "claim": "C 联调有 4 个捐赠窗口；第一个额外加片时间 15488539367 ns 早于捐赠起点 15490187157 ns。",
+   "level": "观测表",
+   "scope": "2 个夹具用例、4 窗口，取消标记 unverified",
+   "units": "ns",
+   "comparison": "额外加片与捐赠窗口，非因果",
+   "denominator": "2 用例 4 窗"
+  },
+  "F17": {
+   "claim": "诊断 C：持续运行读者场景的写者出现 5 秒超时，休眠读者对照成功；根因未唯一定位。",
+   "level": "诊断",
+   "scope": "同镜像 2 次启动；1 失败、1 成功",
+   "units": "秒、成败",
+   "comparison": "C 运行中与休眠读者",
+   "denominator": "各 1 靴"
+  },
+  "F18": {
+   "claim": "私有 v2 原型在线取消 4 次、无信号对照 2 次通过；不能写成正式 C 已修复。",
+   "level": "文档",
+   "scope": "v2 单线程 TCG，4+2 个在线样本",
+   "units": "通过次数",
+   "comparison": "v2 原型有信号与无信号",
+   "denominator": "4+2；非正式 C"
+  },
+  "F19": {
+   "claim": "历史 mutex-chain，280 行均有效。反转 H 等锁中位数 14.608863→1.4030505 ms。",
+   "level": "复算",
+   "scope": "20 对×2 臂×7 场景；本指标每臂 20，宏关→开",
+   "units": "ms（原始 ns）",
+   "comparison": "mutex-chain inversion 宏关→开",
+   "denominator": "每臂 20；共 280 行非 280 次反转"
+  },
+  "F20": {
+   "claim": "同批 multiple 等待中位数 2.0623815→1.5082895 ms。",
+   "level": "复算",
+   "scope": "每臂 20；宏关→开，非 inversion",
+   "units": "ms（原始 ns）",
+   "comparison": "mutex-chain multiple 宏关→开",
+   "denominator": "每臂 20"
+  },
+  "F21": {
+   "claim": "同批 uncontended 等待中位数 0.135100→0.148056 ms。",
+   "level": "复算",
+   "scope": "每臂 20；宏关→开，不是无代价",
+   "units": "ms（原始 ns）",
+   "comparison": "mutex-chain uncontended 宏关→开",
+   "denominator": "每臂 20"
+  },
+  "F22": {
+   "claim": "历史 stage2，200 行均有效。反转 H 等锁中位数 14.6958075→1.434365 ms。",
+   "level": "复算",
+   "scope": "20 对×2 臂×5 场景；本指标每臂 20，宏关→开",
+   "units": "ms（原始 ns）",
+   "comparison": "stage2 inversion 宏关→开",
+   "denominator": "每臂 20；共 200 行非 200 次反转"
+  },
+  "F23": {
+   "claim": "历史 stage1 的 11.7467515→0.923737 ms 是 gate 放行至 H 获锁；同一表中 request 等待是 12.637541→1.932224 ms。",
+   "level": "摘要",
+   "scope": "各 20；native→rtmutex，非补丁胜出",
+   "units": "ms",
+   "comparison": "stage1 native→rtmutex；gate 与 request 分报",
+   "denominator": "每臂 20"
+  },
+  "F24": {
+   "claim": "历史普通 rwsem 开读者 PI 后，单读吞吐相对写者 PI −21.86%，H P99 相对原生 +1.03%。",
+   "level": "报告",
+   "scope": "6 区组，两个指标的分母不同",
+   "units": "吞吐与 H P99 相对变化 %",
+   "comparison": "单读对写者 PI，P99 对原生",
+   "denominator": "6 区组"
+  },
+  "F25": {
+   "claim": "历史混优饱和时两种 PI 配置各 4/6 窗零获，原生 0/6；停压后才获锁。",
+   "level": "报告",
+   "scope": "每窗 250 ms；不能推出永久饥饿",
+   "units": "零获窗数、ms",
+   "comparison": "两种 PI 各对原生",
+   "denominator": "每臂 6 窗，各 250 ms"
+  },
+  "F26": {
+   "claim": "旧显式线程态 rwlock 独立批争用写锁 P99 +37.7%，单线程吞吐 −58.2%。",
+   "level": "报告",
+   "scope": "10 区组；宏开对宏关；两种负载，非 V5",
+   "units": "P99、吞吐相对变化 %",
+   "comparison": "旧显式线程态锁宏开对关，非 V5",
+   "denominator": "10 区组，两种负载"
+  },
+  "F27": {
+   "claim": "MariaDB 单客体 Unix socket，PI 与 LockCoop 双开对原生 TPS −14.06%、P99 +16.66%、逐靴最大值 +241.29%。",
+   "level": "报告",
+   "scope": "6 个配对区组；全试验 36 靴、54098 笔事务",
+   "units": "TPS、P99、逐靴最大值相对变化 %",
+   "comparison": "单客体 Unix socket 双开对原生",
+   "denominator": "6 配对区组；全试验 36 靴，54098 事务"
+  },
+  "F28": {
+   "claim": "历史 256 KiB 暖读：正例 H 等锁 P99 的 U/E 中位比 0.169203；负例慢后台速率比 0.755412，BG1 原始最大间隔比 7.141513，全部 U 间隔都长于负窗，不是窗内阻塞倍数。3/6 靴 requested 与 pending valid 不同。",
+   "level": "报告",
+   "scope": "256 KiB、U/E，6 对；分窗口，不作全局收益",
+   "units": "U/E 倍数",
+   "comparison": "历史 256 KiB 暖读；正/负窗分报",
+   "denominator": "6 对，每臂每靴 128 正+8 负"
+  },
+  "F29": {
+   "claim": "16 KiB 两批均停止，完整配对 0，未计算 P99，不外推 256 KiB。",
+   "level": "报告",
+   "scope": "2 次诊断，非 0 时延或无提升",
+   "units": "可比对数",
+   "comparison": "旧 16 KiB 诊断，不并入后续两批",
+   "denominator": "2 批，0 对"
+  },
+  "F30": {
+   "claim": "replay-mixed 回放；demo-mixed 用已有镜像新启；build-kernel 指 Mixed，build-rwlock 指 V5。",
+   "level": "入口",
+   "scope": "4 个入口含义不同；test-all 依赖 test-proj63 及 build",
+   "units": "构建/运行入口",
+   "comparison": "回放、新启、Mixed 构建、V5 构建",
+   "denominator": "4 个命令，无性能分母"
+  }
+ },
+ "history": {
+  "historical_stats": {
+   "mutex-chain": {
+    "v3": "mutex-chain-v3.txt",
+    "sha256": "c659285527161166d31e393211479213cd39fb512c99841b9272df8fc8b06b91",
+    "wait_ns_median": {
+     "uncontended": [
+      "135100.0",
+      "148056.0"
+     ],
+     "inversion": [
+      "14608863.0",
+      "1403050.5"
+     ],
+     "multiple": [
+      "2062381.5",
+      "1508289.5"
+     ]
+    }
+   },
+   "stage2": {
+    "v3": "stage2-v3.txt",
+    "sha256": "7979eaf3025c59fe48df568f1c0395cfa4ac54fa67a373372b1d75700eba911e",
+    "wait_ns_median": {
+     "uncontended": [
+      "160278.5",
+      "161189.5"
+     ],
+     "inversion": [
+      "14695807.5",
+      "1434365.0"
+     ],
+     "multiple": [
+      "1720842.5",
+      "1385343.0"
+     ]
+    }
+   }
+  },
+  "graphs": [
+   {
+    "arm": "off",
+    "case": "chain_release",
+    "log": "evidence/proj63/2026-12-06-mutex-chain/01-off.chain.log",
+    "sha256": "b1530ec79d38a7c812ce02f181c993bf14579452c5a3ff87cf46ea1d080d1734",
+    "first_last": [
+     2,
+     21
+    ],
+    "events": 20,
+    "outputs": {
+     "chain_release-off.events.md": "d7d13271f13a21d1301cac36e4fd6d257ffff8b46245f2fdeaae3692c3a9a2d2",
+     "chain_release-off.mmd": "09687eb47bd7ff97d7e950524df0e2add3adb3c3c934c736b119bd415efae8e0"
+    }
+   },
+   {
+    "arm": "off",
+    "case": "chain_cancel",
+    "log": "evidence/proj63/2026-12-06-mutex-chain/01-off.chain.log",
+    "sha256": "b1530ec79d38a7c812ce02f181c993bf14579452c5a3ff87cf46ea1d080d1734",
+    "first_last": [
+     24,
+     46
+    ],
+    "events": 23,
+    "outputs": {
+     "chain_cancel-off.events.md": "b648499c5316d22a4ab78f5c5312035d0e6bdaf80a6468c334db3934c0287880",
+     "chain_cancel-off.mmd": "86404d4e082a8023356cfd9c919067f6cf3e3fd6bedd22b4f79347f9f9b89075"
+    }
+   },
+   {
+    "arm": "on",
+    "case": "chain_release",
+    "log": "evidence/proj63/2026-12-06-mutex-chain/01-on.chain.log",
+    "sha256": "e48799016353c78dfcd6a64130318206ad31fdec2a0c547501b51e06508b085c",
+    "first_last": [
+     2,
+     21
+    ],
+    "events": 20,
+    "outputs": {
+     "chain_release-on.events.md": "9d0d66762db950c657916729e2b7aabbb7f1b7fb41b0ef45e8c02a9f5ab3ba49",
+     "chain_release-on.mmd": "456845fc01d9665f8cefbb019737cfac69ca4a96dfc54177f00af916127ea1ed"
+    }
+   },
+   {
+    "arm": "on",
+    "case": "chain_cancel",
+    "log": "evidence/proj63/2026-12-06-mutex-chain/01-on.chain.log",
+    "sha256": "e48799016353c78dfcd6a64130318206ad31fdec2a0c547501b51e06508b085c",
+    "first_last": [
+     24,
+     46
+    ],
+    "events": 23,
+    "outputs": {
+     "chain_cancel-on.events.md": "efb6f8ba81981affac9414e0bcde4917c6f0eb07a9cce2c9c93ea7252fbf0e31",
+     "chain_cancel-on.mmd": "c62ff0b7d470605c07c440dacdd443cd1598e60f9e7063cc4d36cff89825a164"
+    }
+   }
+  ],
+  "corrections": {
+   "path": "corrections.md",
+   "sha256": "7bb821202e53f3b49b932008e6a3d371b16ca8bac001f01fbfe6e1453ee03f2c",
+   "wording_lines": {
+    "深01": 7,
+    "深02": 8,
+    "深03": 9,
+    "深04": 10,
+    "深05": 11,
+    "深06": 12,
+    "深07": 13,
+    "深08": 14,
+    "深09": 15,
+    "深10": 16,
+    "深11": 17,
+    "深12": 18,
+    "深13": 19,
+    "深14": 20,
+    "深15": 21,
+    "内01": 22,
+    "内02": 23,
+    "内03": 24,
+    "内04": 25,
+    "内05": 26,
+    "内06": 27,
+    "内07": 28,
+    "内08": 29,
+    "内09": 30,
+    "内10": 31
+   },
+   "conflicts_line": 33
+  },
+  "archive": {
+   "path": "archive-103.md",
+   "sha256": "05b005e21369eda840eace05f831e79ff3628b2c4ece8d64734379e4afc7f20d",
+   "entries": 103,
+   "archive_only": 101,
+   "partial_rows": [
+    11,
+    26
+   ],
+   "full_replay_verified": 0
+  }
+ }
+}

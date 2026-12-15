@@ -1,0 +1,622 @@
+[
+  {
+    "id": "F01",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "题面目标包含 mutex、rwsem、rwlock 的优先级继承及宏开关；题面未直接裁定迁移型接口。",
+    "scope": "2026 西北 proj63；1 份题面快照，非赛方答复",
+    "evidence_level": "题面",
+    "sources": [
+      {
+        "id": 11,
+        "path": "evidence/proj63/2026-12-06-route-review/official/live-topic.json",
+        "git_blob": "0b8148526a17e7f2cd35ebf0f87700a1500c01b2",
+        "sha256": "20497ead4650b86c2f5792c17df375a61bf4f9e6b46d35c4f8c25c018d373dbe",
+        "lines": "1"
+      }
+    ]
+  },
+  {
+    "id": "F02",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "x86_64 QEMU、Linux 6.18 非 RT 是仓库验证环境，不能代替指定架构资格。",
+    "scope": "1 个开发环境；未据此确认正式平台",
+    "evidence_level": "文档",
+    "sources": [
+      {
+        "id": 0,
+        "path": "README.md",
+        "git_blob": "2340012a402719c79a96eaf3d4a44c7d23a190ef",
+        "sha256": "60b92b3e8e7f80d66ec4a4756b45cc53895cd969b59c449e2f80eba111203cea",
+        "lines": "16"
+      },
+      {
+        "id": 6,
+        "path": "docs/已知问题与适用范围.md",
+        "git_blob": "88b15933d46cfc4e40361eec70130172adaf8319",
+        "sha256": "29930ee2d9ee118118c91b7ab964cf2081a58d8e1789ff76c9d002ac022c1e3c",
+        "lines": "7"
+      }
+    ]
+  },
+  {
+    "id": "F03",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "原作对照 c69ae749；开发起点 2f27f501；原调度器、控制面和原实验不能作为本届原创。",
+    "scope": "2 个历史基线，非个人工作量",
+    "evidence_level": "来源",
+    "sources": [
+      {
+        "id": 8,
+        "path": "NOTICE.md",
+        "git_blob": "b4b4a25d44f217b131132139c04e3b885a6ae12c",
+        "sha256": "17b10def093c86618593e88cec833d6a3074aa67040457569de2b8393f28b506",
+        "lines": "3-5"
+      },
+      {
+        "id": 20,
+        "path": "docs/原作与本届增量说明.md",
+        "git_blob": "47b321c8a1cbfbb92506883e64c80d58dd7f9002",
+        "sha256": "190fff472ba6c2700d8b822431be9dad3e5eb61714188ad6d16d582974205775",
+        "lines": "3-6"
+      }
+    ]
+  },
+  {
+    "id": "F04",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "5.30×、4.14× 属 OSKernel 原作的 256 线程数据库吞吐，基准为同机 scx_simple。",
+    "scope": "两台平台、各自基准，非锁 PI 对照",
+    "evidence_level": "文档",
+    "sources": [
+      {
+        "id": 9,
+        "path": "docs/项目简介.md",
+        "git_blob": "b8ac04ae496bb49fabf09581364efb58a835f45e",
+        "sha256": "f61bbab33f1295d8493d95f56c0b8fecdab37647f6dea42c66e50d7401106463",
+        "lines": "11-25"
+      }
+    ]
+  },
+  {
+    "id": "F05",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "普通 mutex 随编译宏切换到 rtmutex 后端，不能在同一镜像通过 boot 参数切换这个宏。",
+    "scope": "同批宏关与宏开；非 stock 与 patched 比较",
+    "evidence_level": "设计",
+    "sources": [
+      {
+        "id": 1,
+        "path": "proj63-Linux锁优先级传递.md",
+        "git_blob": "f20e7322b658ce1912d95bd866aa46c1cfd88078",
+        "sha256": "5646bd7cac32d7d9f8bde356d4f502275bd5e1436b577c9440ceed63c3df2211",
+        "lines": "127-129"
+      },
+      {
+        "id": 4,
+        "path": "kernel/configs/README.md",
+        "git_blob": "72d97daa62269ff5af4ee8c56d71d960180821bb",
+        "sha256": "bf068238efb42f5ceb14f13fac3b6780a0082fc7d90a162ae80b1d271a5096db",
+        "lines": "3"
+      }
+    ]
+  },
+  {
+    "id": "F06",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "V5 A 的 RWLOCK_PI 关闭，RWLOCK_READER_PI 未生成；RWSEM_READER_PI 开启。",
+    "scope": "A 一份配置，非未打补丁内核",
+    "evidence_level": "配置",
+    "sources": [
+      {
+        "id": 43,
+        "path": "kernel/locking/rwlock/A.config",
+        "git_blob": "4a4a8b46dd44d97ad9bef8e7a9dea689a6d82177",
+        "sha256": "c1e8fabe47ac0683993dba74f2b56a93405aefd03ae3904f3ca81ae510af4540",
+        "lines": "699-704"
+      }
+    ]
+  },
+  {
+    "id": "F07",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "V5 B 的 RWLOCK_PI 开启，RWLOCK_READER_PI 未启用；相对 A 同时改变后端和进展控制。",
+    "scope": "B 对 A；不能只归因于换后端",
+    "evidence_level": "配置",
+    "sources": [
+      {
+        "id": 44,
+        "path": "kernel/locking/rwlock/B.config",
+        "git_blob": "c818e10292c6dce2935175c9162a5ec00995d1a4",
+        "sha256": "8705fb92ad43b0f481b03f3c33de6dcd991e2ee5fc8be20775a2a8b279d975ea",
+        "lines": "699-705"
+      },
+      {
+        "id": 18,
+        "path": "kernel/locking/rwlock/README.md",
+        "git_blob": "eac1144add20f376eb3153379eca32ad1a710731",
+        "sha256": "82aeef1af1d9a6bbdc73280226966892681d0dd73c707e98524816528d8a1b8f",
+        "lines": "5"
+      }
+    ]
+  },
+  {
+    "id": "F08",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "V5 C 的 RWLOCK_READER_PI 开启；B/C 同为可睡眠后端，以 C 对 B 看两槽增量。",
+    "scope": "B 与 C 各一份，非三锁统一镜像",
+    "evidence_level": "配置",
+    "sources": [
+      {
+        "id": 45,
+        "path": "kernel/locking/rwlock/C.config",
+        "git_blob": "6e656bb20a4ba1752d377770e21a657077f55ab6",
+        "sha256": "23f7c5867f5a50272601d3b4d09a78789aa21e2d18cce113a9bc591669635ece",
+        "lines": "699-705"
+      },
+      {
+        "id": 44,
+        "path": "kernel/locking/rwlock/B.config",
+        "git_blob": "c818e10292c6dce2935175c9162a5ec00995d1a4",
+        "sha256": "8705fb92ad43b0f481b03f3c33de6dcd991e2ee5fc8be20775a2a8b279d975ea",
+        "lines": "699-705"
+      },
+      {
+        "id": 18,
+        "path": "kernel/locking/rwlock/README.md",
+        "git_blob": "eac1144add20f376eb3153379eca32ad1a710731",
+        "sha256": "82aeef1af1d9a6bbdc73280226966892681d0dd73c707e98524816528d8a1b8f",
+        "lines": "5-7"
+      }
+    ]
+  },
+  {
+    "id": "F09",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "同一把锁的调用方须完整迁移。未实现原生非 RT rwlock_t 的普遍透明 PI。",
+    "scope": "旧类型与 reader 类型分开；仅线程态",
+    "evidence_level": "边界",
+    "sources": [
+      {
+        "id": 18,
+        "path": "kernel/locking/rwlock/README.md",
+        "git_blob": "eac1144add20f376eb3153379eca32ad1a710731",
+        "sha256": "82aeef1af1d9a6bbdc73280226966892681d0dd73c707e98524816528d8a1b8f",
+        "lines": "5-7"
+      },
+      {
+        "id": 1,
+        "path": "proj63-Linux锁优先级传递.md",
+        "git_blob": "f20e7322b658ce1912d95bd866aa46c1cfd88078",
+        "sha256": "5646bd7cac32d7d9f8bde356d4f502275bd5e1436b577c9440ceed63c3df2211",
+        "lines": "167-169"
+      }
+    ]
+  },
+  {
+    "id": "F10",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "C 首轮双读者 TID 90、91 依次从 120 提升到 19，随后恢复；写者此前未进入。",
+    "scope": "1 次启动内 n=2，2 个持有者；有效优先级",
+    "evidence_level": "原串口",
+    "sources": [
+      {
+        "id": 47,
+        "path": "log/rwlock/round-1-C/guest.serial",
+        "git_blob": "eb434c44686281f7e3d16306b25ccc3b8fa52d92",
+        "sha256": "b64ab74d99895fbafbcc068b221f5920a395370e60fab20ddfe4465589ee946f",
+        "lines": "241-251"
+      }
+    ]
+  },
+  {
+    "id": "F11",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "C 首轮第三匿名读者仍持有后端读权时，left=1、entered=0，三名读者都完成后重获成功。",
+    "scope": "同一启动内 n=3；2 登记、1 匿名",
+    "evidence_level": "原串口",
+    "sources": [
+      {
+        "id": 47,
+        "path": "log/rwlock/round-1-C/guest.serial",
+        "git_blob": "eb434c44686281f7e3d16306b25ccc3b8fa52d92",
+        "sha256": "b64ab74d99895fbafbcc068b221f5920a395370e60fab20ddfe4465589ee946f",
+        "lines": "252-269"
+      }
+    ]
+  },
+  {
+    "id": "F12",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "C 首轮真实硬中断对照是 raw_spinlock，软中断是 native_rwlock；该轮 scx 关闭。",
+    "scope": "1 次启动，2 个兼容对照，非中断 PI",
+    "evidence_level": "原串口",
+    "sources": [
+      {
+        "id": 47,
+        "path": "log/rwlock/round-1-C/guest.serial",
+        "git_blob": "eb434c44686281f7e3d16306b25ccc3b8fa52d92",
+        "sha256": "b64ab74d99895fbafbcc068b221f5920a395370e60fab20ddfe4465589ee946f",
+        "lines": "270-274"
+      }
+    ]
+  },
+  {
+    "id": "F13",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "Mixed 11 容器内一次启动，两个方向及取消各一次，三项 violations=0。",
+    "scope": "container-boot；1 靴 3 子例",
+    "evidence_level": "复核",
+    "sources": [
+      {
+        "id": 2,
+        "path": "log/mixed/docker-11/container-boot/01-11.serial.txt",
+        "git_blob": "c5478e9efde3506aab1aa1119f5afba23d402f35",
+        "sha256": "314042bcf2a93e0a49edc17038919d9cd6373353a53073f5d9d056c5a280b207",
+        "lines": "219-270"
+      },
+      {
+        "id": 49,
+        "path": "log/mixed/docker-11/container-boot/01-11.json",
+        "git_blob": "e1eacd5c2d4445c2c2b697610e4ff449c9b9f768",
+        "sha256": "d472df5aae48211b8ead561ca802bb23897318ad542c6f2742b64a22ddde6047",
+        "lines": "36-37"
+      }
+    ]
+  },
+  {
+    "id": "F14",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "Mixed 11 宿主侧一次启动，两个方向及取消各一次，三项 violations=0。",
+    "scope": "measurement；1 靴 3 子例",
+    "evidence_level": "复核",
+    "sources": [
+      {
+        "id": 46,
+        "path": "log/mixed/docker-11/measurement/01-11.serial.txt",
+        "git_blob": "dbfbc7fc74d7dc17d9bba39b683624a774001e18",
+        "sha256": "5bc598892cc465d232774ad48c61f617865921a998dd40b5481198f616d42d70",
+        "lines": "219-270"
+      },
+      {
+        "id": 48,
+        "path": "log/mixed/docker-11/measurement/01-11.json",
+        "git_blob": "46bb2fa64f927e47c11aed7de0a864b28aca7f7e",
+        "sha256": "99fb32dfe724c89cef2562c36783bea660cdc94d2ff964c758a99a3d3f5843dc",
+        "lines": "40-41"
+      },
+      {
+        "id": 25,
+        "path": "log/README.md",
+        "git_blob": "301776ed9f2f52c316eb1bb8c903965070c6a871",
+        "sha256": "4ea05c71a7039c52c7a6db655cea133f40cc69cf62a711fedeb5dd832fea617b",
+        "lines": "10"
+      }
+    ]
+  },
+  {
+    "id": "F15",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "两份 Mixed 串口的 L2 有效值均为 89→59→19→59→89。H 取消时 blh 清零，bl1 仍在。",
+    "scope": "两次历史启动各 1 取消例；非三次独立冷启",
+    "evidence_level": "复核",
+    "sources": [
+      {
+        "id": 2,
+        "path": "log/mixed/docker-11/container-boot/01-11.serial.txt",
+        "git_blob": "c5478e9efde3506aab1aa1119f5afba23d402f35",
+        "sha256": "314042bcf2a93e0a49edc17038919d9cd6373353a53073f5d9d056c5a280b207",
+        "lines": "249-259"
+      },
+      {
+        "id": 46,
+        "path": "log/mixed/docker-11/measurement/01-11.serial.txt",
+        "git_blob": "dbfbc7fc74d7dc17d9bba39b683624a774001e18",
+        "sha256": "5bc598892cc465d232774ad48c61f617865921a998dd40b5481198f616d42d70",
+        "lines": "249-259"
+      }
+    ]
+  },
+  {
+    "id": "F16",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "C 联调有 4 个捐赠窗口；第一个额外加片时间 15488539367 ns 早于捐赠起点 15490187157 ns。",
+    "scope": "2 个夹具用例、4 窗口，取消标记 unverified",
+    "evidence_level": "观测表",
+    "sources": [
+      {
+        "id": 17,
+        "path": "log/cooperation/current-c-workload.json",
+        "git_blob": "8c4e52b3e4ea1c331a1b5ee5ff135383efb6b204",
+        "sha256": "d60a63088a2652649f5a0f07e6b8fce5eab98eeff0c1fa74ae1eab7d61f38a87",
+        "lines": "2-53"
+      }
+    ]
+  },
+  {
+    "id": "F17",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "诊断 C：持续运行读者场景的写者出现 5 秒超时，休眠读者对照成功；根因未唯一定位。",
+    "scope": "同镜像 2 次启动；1 失败、1 成功",
+    "evidence_level": "诊断",
+    "sources": [
+      {
+        "id": 15,
+        "path": "log/cooperation/cancel/diagnostic/FINDINGS.md",
+        "git_blob": "65cf1b0009ce51cd1ec9f1f6557093ff910eb3df",
+        "sha256": "6773f6c2dde1c80616fd31400b4bc0b2d1b599bb5290082a0401cece3645285d",
+        "lines": "1-7"
+      }
+    ]
+  },
+  {
+    "id": "F18",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "私有 v2 原型在线取消 4 次、无信号对照 2 次通过；不能写成正式 C 已修复。",
+    "scope": "v2 单线程 TCG，4+2 个在线样本",
+    "evidence_level": "文档",
+    "sources": [
+      {
+        "id": 16,
+        "path": "log/cooperation-cancel-v2/README.md",
+        "git_blob": "490c5cd57febe0589c766c8910e33788b5952470",
+        "sha256": "b9f7ec5ccfdc6454ec47eda341f05ab16244a6db99b50af921aa0172465ad318",
+        "lines": "3-14"
+      }
+    ]
+  },
+  {
+    "id": "F19",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "历史 mutex-chain，280 行均有效。反转 H 等锁中位数 14.608863→1.4030505 ms。",
+    "scope": "20 对×2 臂×7 场景；本指标每臂 20，宏关→开",
+    "evidence_level": "复算",
+    "sources": [
+      {
+        "id": 26,
+        "path": "evidence/proj63/2026-12-06-mutex-chain/samples.csv",
+        "git_blob": "8bb5a73a73096fc92a24980c3c157aa4157de345",
+        "sha256": "a04b58f711dfdb35c5b650dc25322a859ec3ec70f97fb815aec7190ceda8286e",
+        "lines": "2-281"
+      },
+      {
+        "id": 27,
+        "path": "evidence/proj63/2026-12-06-mutex-chain/summary.csv",
+        "git_blob": "1bffb670f0d8a7472e916dcc6e82418cf525963f",
+        "sha256": "d7ce37ff329f5759b5af19bd026563182be23d18ce7a8b5340d5970a2322244d",
+        "lines": "3-10"
+      }
+    ]
+  },
+  {
+    "id": "F20",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "同批 multiple 等待中位数 2.0623815→1.5082895 ms。",
+    "scope": "每臂 20；宏关→开，非 inversion",
+    "evidence_level": "复算",
+    "sources": [
+      {
+        "id": 26,
+        "path": "evidence/proj63/2026-12-06-mutex-chain/samples.csv",
+        "git_blob": "8bb5a73a73096fc92a24980c3c157aa4157de345",
+        "sha256": "a04b58f711dfdb35c5b650dc25322a859ec3ec70f97fb815aec7190ceda8286e",
+        "lines": "2-281"
+      },
+      {
+        "id": 27,
+        "path": "evidence/proj63/2026-12-06-mutex-chain/summary.csv",
+        "git_blob": "1bffb670f0d8a7472e916dcc6e82418cf525963f",
+        "sha256": "d7ce37ff329f5759b5af19bd026563182be23d18ce7a8b5340d5970a2322244d",
+        "lines": "4-11"
+      }
+    ]
+  },
+  {
+    "id": "F21",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "同批 uncontended 等待中位数 0.135100→0.148056 ms。",
+    "scope": "每臂 20；宏关→开，不是无代价",
+    "evidence_level": "复算",
+    "sources": [
+      {
+        "id": 26,
+        "path": "evidence/proj63/2026-12-06-mutex-chain/samples.csv",
+        "git_blob": "8bb5a73a73096fc92a24980c3c157aa4157de345",
+        "sha256": "a04b58f711dfdb35c5b650dc25322a859ec3ec70f97fb815aec7190ceda8286e",
+        "lines": "2-281"
+      },
+      {
+        "id": 27,
+        "path": "evidence/proj63/2026-12-06-mutex-chain/summary.csv",
+        "git_blob": "1bffb670f0d8a7472e916dcc6e82418cf525963f",
+        "sha256": "d7ce37ff329f5759b5af19bd026563182be23d18ce7a8b5340d5970a2322244d",
+        "lines": "2-9"
+      }
+    ]
+  },
+  {
+    "id": "F22",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "历史 stage2，200 行均有效。反转 H 等锁中位数 14.6958075→1.434365 ms。",
+    "scope": "20 对×2 臂×5 场景；本指标每臂 20，宏关→开",
+    "evidence_level": "复算",
+    "sources": [
+      {
+        "id": 28,
+        "path": "evidence/proj63/2026-12-06-stage2/samples.csv",
+        "git_blob": "a8203f6b3351d32937b837dd9a791af4ab7a7222",
+        "sha256": "583434458ff264d25b29204b46df43ed657f594a25f37e323e39a8289058a4f3",
+        "lines": "2-201"
+      },
+      {
+        "id": 29,
+        "path": "evidence/proj63/2026-12-06-stage2/summary.csv",
+        "git_blob": "97969a5436dcf9e742fd9a876fee10bdebbf06c9",
+        "sha256": "aef65920de43e5e9e4bfbb97672f2f15a07bbb490f2944464dd7c1e9dc0bb6c7",
+        "lines": "3-8"
+      }
+    ]
+  },
+  {
+    "id": "F23",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "历史 stage1 的 11.7467515→0.923737 ms 是 gate 放行至 H 获锁；同一表中 request 等待是 12.637541→1.932224 ms。",
+    "scope": "各 20；native→rtmutex，非补丁胜出",
+    "evidence_level": "摘要",
+    "sources": [
+      {
+        "id": 30,
+        "path": "evidence/proj63/2026-12-06-stage1/measurement/summary.csv",
+        "git_blob": "63861dda609c44851ecaf5a9bd4f6beb6b1c38ea",
+        "sha256": "72f2d54ec1616b143e6d9e9018450d8dc74082d745780051b857ad75ce2c2e08",
+        "lines": "3-8"
+      }
+    ]
+  },
+  {
+    "id": "F24",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "历史普通 rwsem 开读者 PI 后，单读吞吐相对写者 PI −21.86%，H P99 相对原生 +1.03%。",
+    "scope": "6 区组，两个指标的分母不同",
+    "evidence_level": "报告",
+    "sources": [
+      {
+        "id": 35,
+        "path": "docs/proj63/路线C阶段三-普通rwsem独立审查.md",
+        "git_blob": "17ecd8beb93223f7d0fc6d86fcb3645c5fa81374",
+        "sha256": "cc2f83e25f42a72d13455c6608131b3265e11bc6aa5b1445980d90964ab70bda",
+        "lines": "33"
+      }
+    ]
+  },
+  {
+    "id": "F25",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "历史混优饱和时两种 PI 配置各 4/6 窗零获，原生 0/6；停压后才获锁。",
+    "scope": "每窗 250 ms；不能推出永久饥饿",
+    "evidence_level": "报告",
+    "sources": [
+      {
+        "id": 35,
+        "path": "docs/proj63/路线C阶段三-普通rwsem独立审查.md",
+        "git_blob": "17ecd8beb93223f7d0fc6d86fcb3645c5fa81374",
+        "sha256": "cc2f83e25f42a72d13455c6608131b3265e11bc6aa5b1445980d90964ab70bda",
+        "lines": "34"
+      },
+      {
+        "id": 1,
+        "path": "proj63-Linux锁优先级传递.md",
+        "git_blob": "f20e7322b658ce1912d95bd866aa46c1cfd88078",
+        "sha256": "5646bd7cac32d7d9f8bde356d4f502275bd5e1436b577c9440ceed63c3df2211",
+        "lines": "327"
+      }
+    ]
+  },
+  {
+    "id": "F26",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "旧显式线程态 rwlock 独立批争用写锁 P99 +37.7%，单线程吞吐 −58.2%。",
+    "scope": "10 区组；宏开对宏关；两种负载，非 V5",
+    "evidence_level": "报告",
+    "sources": [
+      {
+        "id": 7,
+        "path": "docs/proj63/三类锁兼容公平性与性能独立复验.md",
+        "git_blob": "2c0625e3654317e2e0c9cf6c390438c0f8a9390f",
+        "sha256": "a9b8ac0db73f5d79c5b842e47a8d60cdaf67eeee0496ad48cbba9a67e42a11e5",
+        "lines": "30-43"
+      }
+    ]
+  },
+  {
+    "id": "F27",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "MariaDB 单客体 Unix socket，PI 与 LockCoop 双开对原生 TPS −14.06%、P99 +16.66%、逐靴最大值 +241.29%。",
+    "scope": "6 个配对区组；全试验 36 靴、54098 笔事务",
+    "evidence_level": "报告",
+    "sources": [
+      {
+        "id": 36,
+        "path": "evidence/proj63/2026-12-07-route-db/REPORT.md",
+        "git_blob": "4290c6ebc896b9625f5342c1f5490f40a1b63157",
+        "sha256": "b7f00c9c67b517b3ff7b351a268fcde5f2cbc896efb63480e9c1b0bb7a73095b",
+        "lines": "3-5"
+      },
+      {
+        "id": 36,
+        "path": "evidence/proj63/2026-12-07-route-db/REPORT.md",
+        "git_blob": "4290c6ebc896b9625f5342c1f5490f40a1b63157",
+        "sha256": "b7f00c9c67b517b3ff7b351a268fcde5f2cbc896efb63480e9c1b0bb7a73095b",
+        "lines": "29"
+      }
+    ]
+  },
+  {
+    "id": "F28",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "历史暖读 H 正例等待 P99 比 0.169203；负例慢后台速率比 0.755412、BG1 最大间隔比 7.141513；3/6 候选靴计数不等。",
+    "scope": "256 KiB、U/E，6 对；分窗口，不作全局收益",
+    "evidence_level": "报告",
+    "sources": [
+      {
+        "id": 1,
+        "path": "proj63-Linux锁优先级传递.md",
+        "git_blob": "f20e7322b658ce1912d95bd866aa46c1cfd88078",
+        "sha256": "5646bd7cac32d7d9f8bde356d4f502275bd5e1436b577c9440ceed63c3df2211",
+        "lines": "330-345"
+      },
+      {
+        "id": 5,
+        "path": "log/negative/README.md",
+        "git_blob": "c49dd15cb5ca13d8c66e674605b10f13363d2926",
+        "sha256": "b1af566512a9940b96845938c1f7b21d1cf0c4eecbc9783b67ea5d0ba246e1b5",
+        "lines": "7"
+      }
+    ]
+  },
+  {
+    "id": "F29",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "16 KiB 两批均停止，完整配对 0，未计算 P99，不外推 256 KiB。",
+    "scope": "2 次诊断，非 0 时延或无提升",
+    "evidence_level": "报告",
+    "sources": [
+      {
+        "id": 5,
+        "path": "log/negative/README.md",
+        "git_blob": "c49dd15cb5ca13d8c66e674605b10f13363d2926",
+        "sha256": "b1af566512a9940b96845938c1f7b21d1cf0c4eecbc9783b67ea5d0ba246e1b5",
+        "lines": "6"
+      }
+    ]
+  },
+  {
+    "id": "F30",
+    "revision": "2b35893a962987959c99762af96886c0fe455393",
+    "claim": "replay-mixed 回放；demo-mixed 用已有镜像新启；build-kernel 指 Mixed，build-rwlock 指 V5。",
+    "scope": "4 个入口含义不同；test-all 依赖 test-proj63 及 build",
+    "evidence_level": "入口",
+    "sources": [
+      {
+        "id": 14,
+        "path": "envr/targets.mk",
+        "git_blob": "113dbfa1cfc337cef41750a08eab39eb8bb2e9bc",
+        "sha256": "b347f128f0cafcd6fcd2edaa5e439202228313a706b41075d651cd15366931d9",
+        "lines": "25-43"
+      },
+      {
+        "id": 34,
+        "path": "Makefile",
+        "git_blob": "44a6482fdc02dd306aca0a6d6c4040add7de1bcd",
+        "sha256": "85867c2fd40fe0abc3c05fddca0e076b862c89fa29595c7bbc34c67810edb045",
+        "lines": "25-26"
+      },
+      {
+        "id": 10,
+        "path": "docs/环境配置与复现.md",
+        "git_blob": "b07ef300b2d1a0953bed2358a41e5ba6e26f0906",
+        "sha256": "c160a46980ff8882a6f1e1e813adc62cb918ad2bf0a75795f852a49b717407e2",
+        "lines": "35-38"
+      }
+    ]
+  }
+]

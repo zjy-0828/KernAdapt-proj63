@@ -1,0 +1,27 @@
+group case         metric                  published   recomputed  ok
+off   inversion    wait_ns_median         14695807.5   14695807.5  OK
+off   inversion    wait_ns_p95              18492889     18492889  OK
+off   inversion    wait_ns_max              28480670     28480670  OK
+off   inversion    gate_to_H_ns_median    13859251.5   13859251.5  OK
+off   inversion    gate_to_H_ns_p95         16977755     16977755  OK
+off   inversion    gate_to_H_ns_max         27253764     27253764  OK
+off   multiple     wait_ns_median          1720842.5    1720842.5  OK
+off   multiple     wait_ns_p95               3096602      3096602  OK
+off   multiple     wait_ns_max               3318158      3318158  OK
+off   uncontended  wait_ns_median           160278.5     160278.5  OK
+off   uncontended  wait_ns_p95                284119       284119  OK
+off   uncontended  wait_ns_max                344500       344500  OK
+on    inversion    wait_ns_median          1434365.0    1434365.0  OK
+on    inversion    wait_ns_p95               2809886      2809886  OK
+on    inversion    wait_ns_max               3512963      3512963  OK
+on    inversion    gate_to_H_ns_median      810180.5     810180.5  OK
+on    inversion    gate_to_H_ns_p95          1691426      1691426  OK
+on    inversion    gate_to_H_ns_max          2468500      2468500  OK
+on    multiple     wait_ns_median          1385343.0    1385343.0  OK
+on    multiple     wait_ns_p95               3518566      3518566  OK
+on    multiple     wait_ns_max               3531511      3531511  OK
+on    uncontended  wait_ns_median           161189.5     161189.5  OK
+on    uncontended  wait_ns_p95                324481       324481  OK
+on    uncontended  wait_ns_max                445335       445335  OK
+
+all published statistics reproduced from proj63-claims/sources/checkout/evidence/proj63/2026-12-06-stage2/samples.csv

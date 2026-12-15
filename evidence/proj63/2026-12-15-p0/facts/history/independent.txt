@@ -1,0 +1,25 @@
+Pinned file hashes OK: 41
+mutex-chain 280 rows; 14 summary groups; 24 quantile/max values OK
+mutex-chain off uncontended wait_ns 20 135100.0 319175 540813
+mutex-chain off inversion wait_ns 20 14608863.0 19505467 21187514
+mutex-chain off inversion gate_to_H_ns 20 13943023.0 18657424 19918969
+mutex-chain off multiple wait_ns 20 2062381.5 3875331 4136043
+mutex-chain on uncontended wait_ns 20 148056.0 324860 387743
+mutex-chain on inversion wait_ns 20 1403050.5 2106716 2421452
+mutex-chain on inversion gate_to_H_ns 20 879728.5 1244691 1693053
+mutex-chain on multiple wait_ns 20 1508289.5 2317875 3483644
+mutex-chain rejected missing/duplicate/timestamp mutations: 3/3
+stage2 200 rows; 10 summary groups; 24 quantile/max values OK
+stage2 off uncontended wait_ns 20 160278.5 284119 344500
+stage2 off inversion wait_ns 20 14695807.5 18492889 28480670
+stage2 off inversion gate_to_H_ns 20 13859251.5 16977755 27253764
+stage2 off multiple wait_ns 20 1720842.5 3096602 3318158
+stage2 on uncontended wait_ns 20 161189.5 324481 445335
+stage2 on inversion wait_ns 20 1434365.0 2809886 3512963
+stage2 on inversion gate_to_H_ns 20 810180.5 1691426 2468500
+stage2 on multiple wait_ns 20 1385343.0 3518566 3531511
+stage2 rejected missing/duplicate/timestamp mutations: 3/3
+Mixed11 container-boot [89, 59, 19, 59, 89]
+rejected e2 mutation
+Mixed11 measurement [89, 59, 19, 59, 89]
+rejected e2 mutation

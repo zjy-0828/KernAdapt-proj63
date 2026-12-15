@@ -1,0 +1,481 @@
+{
+ "revision": "2b35893a962987959c99762af96886c0fe455393",
+ "board_sha256": "1f8f83765aa196cca8a43606ec0624e8797e96ab011c6c802a2390480d61fb6f",
+ "claims_sha256": "542ecba9b4abf6df046e119f96c12e6dc3c0debeec30e3ac1bc8c5bc96696af7",
+ "seed": "8d5f72d5345982f1dbfb7845488e902f460b2ad0052bc9504af64c9d525a9472",
+ "draw_rule": "seed=SHA256(board bytes || 0x00 || LF-joined IDs in order without final LF); first 10 IDs sorted by SHA256(ASCII(seed_hex + \":\" + ID)); no redraw or replacement.",
+ "draw": [
+  "F03",
+  "F09",
+  "F21",
+  "F02",
+  "F19",
+  "F14",
+  "F05",
+  "F12",
+  "F06",
+  "F13"
+ ],
+ "locators": {
+  "F01": [
+   {
+    "id": 11,
+    "path": "evidence/proj63/2026-12-06-route-review/official/live-topic.json",
+    "git_blob": "0b8148526a17e7f2cd35ebf0f87700a1500c01b2",
+    "sha256": "20497ead4650b86c2f5792c17df375a61bf4f9e6b46d35c4f8c25c018d373dbe",
+    "lines": "1",
+    "excerpt_sha256": "20497ead4650b86c2f5792c17df375a61bf4f9e6b46d35c4f8c25c018d373dbe"
+   }
+  ],
+  "F02": [
+   {
+    "id": 0,
+    "path": "README.md",
+    "git_blob": "2340012a402719c79a96eaf3d4a44c7d23a190ef",
+    "sha256": "60b92b3e8e7f80d66ec4a4756b45cc53895cd969b59c449e2f80eba111203cea",
+    "lines": "16",
+    "excerpt_sha256": "935637693c8c4674e5cf0a25674a9dcb36740500cd972ea27716fcbe4a949c48"
+   },
+   {
+    "id": 6,
+    "path": "docs/已知问题与适用范围.md",
+    "git_blob": "88b15933d46cfc4e40361eec70130172adaf8319",
+    "sha256": "29930ee2d9ee118118c91b7ab964cf2081a58d8e1789ff76c9d002ac022c1e3c",
+    "lines": "7",
+    "excerpt_sha256": "ff859ea63b7d95d18574e68e6f387e7836988c656a0ecad31bd8c8715a6fbf12"
+   }
+  ],
+  "F03": [
+   {
+    "id": 8,
+    "path": "NOTICE.md",
+    "git_blob": "b4b4a25d44f217b131132139c04e3b885a6ae12c",
+    "sha256": "17b10def093c86618593e88cec833d6a3074aa67040457569de2b8393f28b506",
+    "lines": "3-5",
+    "excerpt_sha256": "4395fb6c095c591de3113fccb9c5839595de53a1e0205d6d48459192ae5e8043"
+   },
+   {
+    "id": 20,
+    "path": "docs/原作与本届增量说明.md",
+    "git_blob": "47b321c8a1cbfbb92506883e64c80d58dd7f9002",
+    "sha256": "190fff472ba6c2700d8b822431be9dad3e5eb61714188ad6d16d582974205775",
+    "lines": "3-6",
+    "excerpt_sha256": "cfc352538281eb40d80867b9c99c98379dfeea7718ba0727ce41d7fa0f59e164"
+   }
+  ],
+  "F04": [
+   {
+    "id": 9,
+    "path": "docs/项目简介.md",
+    "git_blob": "b8ac04ae496bb49fabf09581364efb58a835f45e",
+    "sha256": "f61bbab33f1295d8493d95f56c0b8fecdab37647f6dea42c66e50d7401106463",
+    "lines": "11-25",
+    "excerpt_sha256": "7cf53db2772c948c0d489586ca1a020f0c1874502b7a5ef5c8dcc855cd2c2261"
+   }
+  ],
+  "F05": [
+   {
+    "id": 1,
+    "path": "proj63-Linux锁优先级传递.md",
+    "git_blob": "f20e7322b658ce1912d95bd866aa46c1cfd88078",
+    "sha256": "5646bd7cac32d7d9f8bde356d4f502275bd5e1436b577c9440ceed63c3df2211",
+    "lines": "127-129",
+    "excerpt_sha256": "3e47a18c6effc827830b7ece4d5c45fa958aea66469d5bde093e78eab4166b53"
+   },
+   {
+    "id": 4,
+    "path": "kernel/configs/README.md",
+    "git_blob": "72d97daa62269ff5af4ee8c56d71d960180821bb",
+    "sha256": "bf068238efb42f5ceb14f13fac3b6780a0082fc7d90a162ae80b1d271a5096db",
+    "lines": "3",
+    "excerpt_sha256": "113b1509d91f3e608541defd22d47cea3e2575d70da380816041c0fe56e76077"
+   }
+  ],
+  "F06": [
+   {
+    "id": 43,
+    "path": "kernel/locking/rwlock/A.config",
+    "git_blob": "4a4a8b46dd44d97ad9bef8e7a9dea689a6d82177",
+    "sha256": "c1e8fabe47ac0683993dba74f2b56a93405aefd03ae3904f3ca81ae510af4540",
+    "lines": "699-704",
+    "excerpt_sha256": "6a7b95b784983689c097158617ecb269c0e07a7709134c88d58b068b15bf1d45"
+   }
+  ],
+  "F07": [
+   {
+    "id": 44,
+    "path": "kernel/locking/rwlock/B.config",
+    "git_blob": "c818e10292c6dce2935175c9162a5ec00995d1a4",
+    "sha256": "8705fb92ad43b0f481b03f3c33de6dcd991e2ee5fc8be20775a2a8b279d975ea",
+    "lines": "699-705",
+    "excerpt_sha256": "dfe91f026a307f7c50fa478a57ccf504756e936cf5552ba1a2ccc6b39ffc41ed"
+   },
+   {
+    "id": 18,
+    "path": "kernel/locking/rwlock/README.md",
+    "git_blob": "eac1144add20f376eb3153379eca32ad1a710731",
+    "sha256": "82aeef1af1d9a6bbdc73280226966892681d0dd73c707e98524816528d8a1b8f",
+    "lines": "5",
+    "excerpt_sha256": "6d97d9ceeee1478bfdc1dd9d41d0e8a3ef44bc7f33726410781187fa496466e2"
+   }
+  ],
+  "F08": [
+   {
+    "id": 45,
+    "path": "kernel/locking/rwlock/C.config",
+    "git_blob": "6e656bb20a4ba1752d377770e21a657077f55ab6",
+    "sha256": "23f7c5867f5a50272601d3b4d09a78789aa21e2d18cce113a9bc591669635ece",
+    "lines": "699-705",
+    "excerpt_sha256": "3f4ec2c34fdc24d03b0b084873367fc7469ce14eb389fda43d5284cd08e0de9d"
+   },
+   {
+    "id": 44,
+    "path": "kernel/locking/rwlock/B.config",
+    "git_blob": "c818e10292c6dce2935175c9162a5ec00995d1a4",
+    "sha256": "8705fb92ad43b0f481b03f3c33de6dcd991e2ee5fc8be20775a2a8b279d975ea",
+    "lines": "699-705",
+    "excerpt_sha256": "dfe91f026a307f7c50fa478a57ccf504756e936cf5552ba1a2ccc6b39ffc41ed"
+   },
+   {
+    "id": 18,
+    "path": "kernel/locking/rwlock/README.md",
+    "git_blob": "eac1144add20f376eb3153379eca32ad1a710731",
+    "sha256": "82aeef1af1d9a6bbdc73280226966892681d0dd73c707e98524816528d8a1b8f",
+    "lines": "5-7",
+    "excerpt_sha256": "63d3c678161f0f0d310f239a8b9c8d6505715664e295476c2b2a18dd4cad5f98"
+   }
+  ],
+  "F09": [
+   {
+    "id": 18,
+    "path": "kernel/locking/rwlock/README.md",
+    "git_blob": "eac1144add20f376eb3153379eca32ad1a710731",
+    "sha256": "82aeef1af1d9a6bbdc73280226966892681d0dd73c707e98524816528d8a1b8f",
+    "lines": "5-7",
+    "excerpt_sha256": "63d3c678161f0f0d310f239a8b9c8d6505715664e295476c2b2a18dd4cad5f98"
+   },
+   {
+    "id": 1,
+    "path": "proj63-Linux锁优先级传递.md",
+    "git_blob": "f20e7322b658ce1912d95bd866aa46c1cfd88078",
+    "sha256": "5646bd7cac32d7d9f8bde356d4f502275bd5e1436b577c9440ceed63c3df2211",
+    "lines": "167-169",
+    "excerpt_sha256": "d5270ac113cc5176793a381dde80a864722608920f6ee205c4d4d52b6c1ae738"
+   }
+  ],
+  "F10": [
+   {
+    "id": 47,
+    "path": "log/rwlock/round-1-C/guest.serial",
+    "git_blob": "eb434c44686281f7e3d16306b25ccc3b8fa52d92",
+    "sha256": "b64ab74d99895fbafbcc068b221f5920a395370e60fab20ddfe4465589ee946f",
+    "lines": "241-251",
+    "excerpt_sha256": "f509de9039d17941ba27dcec73f85912e3b45bd887ee15759fbd5533c99e67b7"
+   }
+  ],
+  "F11": [
+   {
+    "id": 47,
+    "path": "log/rwlock/round-1-C/guest.serial",
+    "git_blob": "eb434c44686281f7e3d16306b25ccc3b8fa52d92",
+    "sha256": "b64ab74d99895fbafbcc068b221f5920a395370e60fab20ddfe4465589ee946f",
+    "lines": "252-269",
+    "excerpt_sha256": "ca425af021db67028c8171b702e97b19414f90e124c644af92406a059834de56"
+   }
+  ],
+  "F12": [
+   {
+    "id": 47,
+    "path": "log/rwlock/round-1-C/guest.serial",
+    "git_blob": "eb434c44686281f7e3d16306b25ccc3b8fa52d92",
+    "sha256": "b64ab74d99895fbafbcc068b221f5920a395370e60fab20ddfe4465589ee946f",
+    "lines": "270-274",
+    "excerpt_sha256": "ef9419a0755ff806c98246885753b4bf7c9c73949f1d7c9cbd39c53dc50ca754"
+   }
+  ],
+  "F13": [
+   {
+    "id": 2,
+    "path": "log/mixed/docker-11/container-boot/01-11.serial.txt",
+    "git_blob": "c5478e9efde3506aab1aa1119f5afba23d402f35",
+    "sha256": "314042bcf2a93e0a49edc17038919d9cd6373353a53073f5d9d056c5a280b207",
+    "lines": "219-270",
+    "excerpt_sha256": "7dd978a7a2610a41fcab73d7966cba0988845f2bb08ed4693fe678ab600fa2fa"
+   },
+   {
+    "id": 49,
+    "path": "log/mixed/docker-11/container-boot/01-11.json",
+    "git_blob": "e1eacd5c2d4445c2c2b697610e4ff449c9b9f768",
+    "sha256": "d472df5aae48211b8ead561ca802bb23897318ad542c6f2742b64a22ddde6047",
+    "lines": "36-37",
+    "excerpt_sha256": "160b5eae8ffdbc7ec37516f6dc79bc2198c4260293a3854ea3d81fdedca64735"
+   }
+  ],
+  "F14": [
+   {
+    "id": 46,
+    "path": "log/mixed/docker-11/measurement/01-11.serial.txt",
+    "git_blob": "dbfbc7fc74d7dc17d9bba39b683624a774001e18",
+    "sha256": "5bc598892cc465d232774ad48c61f617865921a998dd40b5481198f616d42d70",
+    "lines": "219-270",
+    "excerpt_sha256": "2d08aac63c6d8604360ec947d9a7cfbdf1296ea1d4ce9336def6092e7f6359eb"
+   },
+   {
+    "id": 48,
+    "path": "log/mixed/docker-11/measurement/01-11.json",
+    "git_blob": "46bb2fa64f927e47c11aed7de0a864b28aca7f7e",
+    "sha256": "99fb32dfe724c89cef2562c36783bea660cdc94d2ff964c758a99a3d3f5843dc",
+    "lines": "40-41",
+    "excerpt_sha256": "160b5eae8ffdbc7ec37516f6dc79bc2198c4260293a3854ea3d81fdedca64735"
+   },
+   {
+    "id": 25,
+    "path": "log/README.md",
+    "git_blob": "301776ed9f2f52c316eb1bb8c903965070c6a871",
+    "sha256": "4ea05c71a7039c52c7a6db655cea133f40cc69cf62a711fedeb5dd832fea617b",
+    "lines": "10",
+    "excerpt_sha256": "74c25ce63330675da13f8080c5e572cc8ff5de5c415b514b49a07f957c3e5cc3"
+   }
+  ],
+  "F15": [
+   {
+    "id": 2,
+    "path": "log/mixed/docker-11/container-boot/01-11.serial.txt",
+    "git_blob": "c5478e9efde3506aab1aa1119f5afba23d402f35",
+    "sha256": "314042bcf2a93e0a49edc17038919d9cd6373353a53073f5d9d056c5a280b207",
+    "lines": "249-259",
+    "excerpt_sha256": "bd2b51c49e419b33cf28c37f6f1cdee8190463dd620e0b5a8ec8700a56d70a59"
+   },
+   {
+    "id": 46,
+    "path": "log/mixed/docker-11/measurement/01-11.serial.txt",
+    "git_blob": "dbfbc7fc74d7dc17d9bba39b683624a774001e18",
+    "sha256": "5bc598892cc465d232774ad48c61f617865921a998dd40b5481198f616d42d70",
+    "lines": "249-259",
+    "excerpt_sha256": "9b388c15c743228e2c17ac7d0e18a7e27124195c6363bc9e11615881205ca092"
+   }
+  ],
+  "F16": [
+   {
+    "id": 17,
+    "path": "log/cooperation/current-c-workload.json",
+    "git_blob": "8c4e52b3e4ea1c331a1b5ee5ff135383efb6b204",
+    "sha256": "d60a63088a2652649f5a0f07e6b8fce5eab98eeff0c1fa74ae1eab7d61f38a87",
+    "lines": "2-53",
+    "excerpt_sha256": "b3b981dc46bfaa1fef9440dc3660a5c8b64988e14dfd4654b3d1532da519d89e"
+   }
+  ],
+  "F17": [
+   {
+    "id": 15,
+    "path": "log/cooperation/cancel/diagnostic/FINDINGS.md",
+    "git_blob": "65cf1b0009ce51cd1ec9f1f6557093ff910eb3df",
+    "sha256": "6773f6c2dde1c80616fd31400b4bc0b2d1b599bb5290082a0401cece3645285d",
+    "lines": "1-7",
+    "excerpt_sha256": "6773f6c2dde1c80616fd31400b4bc0b2d1b599bb5290082a0401cece3645285d"
+   }
+  ],
+  "F18": [
+   {
+    "id": 16,
+    "path": "log/cooperation-cancel-v2/README.md",
+    "git_blob": "490c5cd57febe0589c766c8910e33788b5952470",
+    "sha256": "b9f7ec5ccfdc6454ec47eda341f05ab16244a6db99b50af921aa0172465ad318",
+    "lines": "3-14",
+    "excerpt_sha256": "386a730e2fa81a4366d9293f77f45de38919d8be690ec5af89b56ff19f7cca82"
+   }
+  ],
+  "F19": [
+   {
+    "id": 26,
+    "path": "evidence/proj63/2026-12-06-mutex-chain/samples.csv",
+    "git_blob": "8bb5a73a73096fc92a24980c3c157aa4157de345",
+    "sha256": "a04b58f711dfdb35c5b650dc25322a859ec3ec70f97fb815aec7190ceda8286e",
+    "lines": "2-281",
+    "excerpt_sha256": "960a6f5a6a6a86496910ec05cfc76b026399b2685f902eee6d1cf21ddab9036a"
+   },
+   {
+    "id": 27,
+    "path": "evidence/proj63/2026-12-06-mutex-chain/summary.csv",
+    "git_blob": "1bffb670f0d8a7472e916dcc6e82418cf525963f",
+    "sha256": "d7ce37ff329f5759b5af19bd026563182be23d18ce7a8b5340d5970a2322244d",
+    "lines": "3-10",
+    "excerpt_sha256": "f67c840a6009ac39177e249cef89442d265ad528ddd0034c89d9985740c93abd"
+   }
+  ],
+  "F20": [
+   {
+    "id": 26,
+    "path": "evidence/proj63/2026-12-06-mutex-chain/samples.csv",
+    "git_blob": "8bb5a73a73096fc92a24980c3c157aa4157de345",
+    "sha256": "a04b58f711dfdb35c5b650dc25322a859ec3ec70f97fb815aec7190ceda8286e",
+    "lines": "2-281",
+    "excerpt_sha256": "960a6f5a6a6a86496910ec05cfc76b026399b2685f902eee6d1cf21ddab9036a"
+   },
+   {
+    "id": 27,
+    "path": "evidence/proj63/2026-12-06-mutex-chain/summary.csv",
+    "git_blob": "1bffb670f0d8a7472e916dcc6e82418cf525963f",
+    "sha256": "d7ce37ff329f5759b5af19bd026563182be23d18ce7a8b5340d5970a2322244d",
+    "lines": "4-11",
+    "excerpt_sha256": "7a8d4d3790fa053caed6b017696253dab3ecd29e8c333d63ad2ac519d4ce07ba"
+   }
+  ],
+  "F21": [
+   {
+    "id": 26,
+    "path": "evidence/proj63/2026-12-06-mutex-chain/samples.csv",
+    "git_blob": "8bb5a73a73096fc92a24980c3c157aa4157de345",
+    "sha256": "a04b58f711dfdb35c5b650dc25322a859ec3ec70f97fb815aec7190ceda8286e",
+    "lines": "2-281",
+    "excerpt_sha256": "960a6f5a6a6a86496910ec05cfc76b026399b2685f902eee6d1cf21ddab9036a"
+   },
+   {
+    "id": 27,
+    "path": "evidence/proj63/2026-12-06-mutex-chain/summary.csv",
+    "git_blob": "1bffb670f0d8a7472e916dcc6e82418cf525963f",
+    "sha256": "d7ce37ff329f5759b5af19bd026563182be23d18ce7a8b5340d5970a2322244d",
+    "lines": "2-9",
+    "excerpt_sha256": "7b87efb6fc0518bc958d9102b41997c838e1a5088683e42ed1296016241f83fc"
+   }
+  ],
+  "F22": [
+   {
+    "id": 28,
+    "path": "evidence/proj63/2026-12-06-stage2/samples.csv",
+    "git_blob": "a8203f6b3351d32937b837dd9a791af4ab7a7222",
+    "sha256": "583434458ff264d25b29204b46df43ed657f594a25f37e323e39a8289058a4f3",
+    "lines": "2-201",
+    "excerpt_sha256": "e6061d4ae5df62a7eac3e715fc556d5984391feeb60cfde94ff713a42505d9ad"
+   },
+   {
+    "id": 29,
+    "path": "evidence/proj63/2026-12-06-stage2/summary.csv",
+    "git_blob": "97969a5436dcf9e742fd9a876fee10bdebbf06c9",
+    "sha256": "aef65920de43e5e9e4bfbb97672f2f15a07bbb490f2944464dd7c1e9dc0bb6c7",
+    "lines": "3-8",
+    "excerpt_sha256": "77c6a4d8105e5ca0f21bdc65e410d85f82ed4f2df8db050476284738ae8ea5b8"
+   }
+  ],
+  "F23": [
+   {
+    "id": 30,
+    "path": "evidence/proj63/2026-12-06-stage1/measurement/summary.csv",
+    "git_blob": "63861dda609c44851ecaf5a9bd4f6beb6b1c38ea",
+    "sha256": "72f2d54ec1616b143e6d9e9018450d8dc74082d745780051b857ad75ce2c2e08",
+    "lines": "3-8",
+    "excerpt_sha256": "45090956d7c6f1bc7423bb40e515e22eee0e5bcbd1709240e8edefec5e3ddc8c"
+   }
+  ],
+  "F24": [
+   {
+    "id": 35,
+    "path": "docs/proj63/路线C阶段三-普通rwsem独立审查.md",
+    "git_blob": "17ecd8beb93223f7d0fc6d86fcb3645c5fa81374",
+    "sha256": "cc2f83e25f42a72d13455c6608131b3265e11bc6aa5b1445980d90964ab70bda",
+    "lines": "33",
+    "excerpt_sha256": "9d97c133a7a2ec7dfa8bd45a3c238efec8ac3f00ebda4d003c8aa579b3dfd70e"
+   }
+  ],
+  "F25": [
+   {
+    "id": 35,
+    "path": "docs/proj63/路线C阶段三-普通rwsem独立审查.md",
+    "git_blob": "17ecd8beb93223f7d0fc6d86fcb3645c5fa81374",
+    "sha256": "cc2f83e25f42a72d13455c6608131b3265e11bc6aa5b1445980d90964ab70bda",
+    "lines": "34",
+    "excerpt_sha256": "b99208ac01969357f00bdb77d03b9f0ffd65bcde694ffb13b0e32cea6d4b29d6"
+   },
+   {
+    "id": 1,
+    "path": "proj63-Linux锁优先级传递.md",
+    "git_blob": "f20e7322b658ce1912d95bd866aa46c1cfd88078",
+    "sha256": "5646bd7cac32d7d9f8bde356d4f502275bd5e1436b577c9440ceed63c3df2211",
+    "lines": "327",
+    "excerpt_sha256": "2e9d8d452e713681e85ccee91754cdcfea463e1254bcf91d326b8d337909b7d3"
+   }
+  ],
+  "F26": [
+   {
+    "id": 7,
+    "path": "docs/proj63/三类锁兼容公平性与性能独立复验.md",
+    "git_blob": "2c0625e3654317e2e0c9cf6c390438c0f8a9390f",
+    "sha256": "a9b8ac0db73f5d79c5b842e47a8d60cdaf67eeee0496ad48cbba9a67e42a11e5",
+    "lines": "30-43",
+    "excerpt_sha256": "ea17fb73037bf06063a10f34034d0019a052f7a99723ff203e7e3983c340d08e"
+   }
+  ],
+  "F27": [
+   {
+    "id": 36,
+    "path": "evidence/proj63/2026-12-07-route-db/REPORT.md",
+    "git_blob": "4290c6ebc896b9625f5342c1f5490f40a1b63157",
+    "sha256": "b7f00c9c67b517b3ff7b351a268fcde5f2cbc896efb63480e9c1b0bb7a73095b",
+    "lines": "3-5",
+    "excerpt_sha256": "1b250648ec6f68fcb23381e9f437f5a6b86a1f5df855db03de8214a68d0a32f4"
+   },
+   {
+    "id": 36,
+    "path": "evidence/proj63/2026-12-07-route-db/REPORT.md",
+    "git_blob": "4290c6ebc896b9625f5342c1f5490f40a1b63157",
+    "sha256": "b7f00c9c67b517b3ff7b351a268fcde5f2cbc896efb63480e9c1b0bb7a73095b",
+    "lines": "29",
+    "excerpt_sha256": "82a4dbdfa7cb87421f4edc681d7ce16bde3cd01cada1a51fec370018eb548702"
+   }
+  ],
+  "F28": [
+   {
+    "id": 1,
+    "path": "proj63-Linux锁优先级传递.md",
+    "git_blob": "f20e7322b658ce1912d95bd866aa46c1cfd88078",
+    "sha256": "5646bd7cac32d7d9f8bde356d4f502275bd5e1436b577c9440ceed63c3df2211",
+    "lines": "330-345",
+    "excerpt_sha256": "eb68597a66a9ac8add1fb175d0341eb2b10a4d94f12ecd75e11b1450144d37a7"
+   },
+   {
+    "id": 5,
+    "path": "log/negative/README.md",
+    "git_blob": "c49dd15cb5ca13d8c66e674605b10f13363d2926",
+    "sha256": "b1af566512a9940b96845938c1f7b21d1cf0c4eecbc9783b67ea5d0ba246e1b5",
+    "lines": "7",
+    "excerpt_sha256": "7fe4abf59802aa985310319aa0bc5950cddbc27565c12057e0eb802f978a8912"
+   }
+  ],
+  "F29": [
+   {
+    "id": 5,
+    "path": "log/negative/README.md",
+    "git_blob": "c49dd15cb5ca13d8c66e674605b10f13363d2926",
+    "sha256": "b1af566512a9940b96845938c1f7b21d1cf0c4eecbc9783b67ea5d0ba246e1b5",
+    "lines": "6",
+    "excerpt_sha256": "accc728c81ea1812acbee72a6898c7f14420bb69b08f63ec087e0e6396b0aefa"
+   }
+  ],
+  "F30": [
+   {
+    "id": 14,
+    "path": "envr/targets.mk",
+    "git_blob": "113dbfa1cfc337cef41750a08eab39eb8bb2e9bc",
+    "sha256": "b347f128f0cafcd6fcd2edaa5e439202228313a706b41075d651cd15366931d9",
+    "lines": "25-43",
+    "excerpt_sha256": "d3d8264f333ddad5d6b7beabc56efb13b6872bcf0e7e81acff226481ddc163d3"
+   },
+   {
+    "id": 34,
+    "path": "Makefile",
+    "git_blob": "44a6482fdc02dd306aca0a6d6c4040add7de1bcd",
+    "sha256": "85867c2fd40fe0abc3c05fddca0e076b862c89fa29595c7bbc34c67810edb045",
+    "lines": "25-26",
+    "excerpt_sha256": "cc10677ac6844b4279daedc0db65d21e36d49c610a127c0d29be9bc067284756"
+   },
+   {
+    "id": 10,
+    "path": "docs/环境配置与复现.md",
+    "git_blob": "b07ef300b2d1a0953bed2358a41e5ba6e26f0906",
+    "sha256": "c160a46980ff8882a6f1e1e813adc62cb918ad2bf0a75795f852a49b717407e2",
+    "lines": "35-38",
+    "excerpt_sha256": "e74ae0eb4d726ac9039708403caf0dd448b9c320a634fe8f1dfcffc59e5176a4"
+   }
+  ]
+ }
+}
