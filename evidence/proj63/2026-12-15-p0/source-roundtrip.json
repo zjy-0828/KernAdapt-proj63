@@ -1,0 +1,205 @@
+{
+  "base": "2b35893a962987959c99762af96886c0fe455393",
+  "kit": "6966ba6988d88921a106f2bf2264cd02196e39a2f84f2917f02ea81af4b466fb",
+  "linux_tar_sha256": null,
+  "check": "sparse-17-only",
+  "kernel_built": false,
+  "guests": 0,
+  "patch": "GNU patch 2.7.6",
+  "series": {
+    "ordinary-mutex-pi.patch": "d27f76e997432e9b7a57a24d2fd056064aae4df7cb724ba943128ae33fa50311",
+    "ordinary-mutex-typed-slowpath.patch": "4c05f77f758e63713f02395d5f11c59787b3be9d4eb78cfac1d4a56e82dc0866",
+    "linux-6.18-v5-clean.patch": "d817e76f2bdefdf73e3a3cc98e50c16023229691763c3a5ea0c4f584c1db12a1",
+    "0004-isolate-legacy-fixtures.patch": "a58b6962e85e1477ff75b910bbda33bcffe56dc57a44f9648c4b8294a08deae8",
+    "0005-restore-vm-fixtures.patch": "5df6db68bb5861b47053154f274fc6f976c7496bfff0df3d6f549ca98eaf1538"
+  },
+  "steps": [
+    {
+      "name": "ordinary-mutex-pi.patch",
+      "reverse": false,
+      "exit": 0,
+      "output": [
+        "patching file init/Kconfig",
+        "patching file include/linux/mutex.h",
+        "patching file include/linux/mutex_types.h",
+        "patching file include/linux/ww_mutex.h",
+        "patching file kernel/locking/mutex.c",
+        "patching file kernel/locking/Makefile",
+        "patching file kernel/locking/rtmutex.c",
+        "patching file kernel/locking/mutex-debug.c",
+        "patching file kernel/locking/rtmutex_api.c",
+        "patching file include/linux/sched.h",
+        "patching file kernel/locking/mutex.h",
+        "patching file kernel/locking/rtmutex_common.h"
+      ]
+    },
+    {
+      "name": "ordinary-mutex-typed-slowpath.patch",
+      "reverse": false,
+      "exit": 0,
+      "output": [
+        "patching file kernel/locking/rtmutex_api.c"
+      ]
+    },
+    {
+      "name": "linux-6.18-v5-clean.patch",
+      "reverse": false,
+      "exit": 0,
+      "output": [
+        "patching file include/linux/proj63_thread_rwlock.h",
+        "patching file include/linux/proj63_thread_rwlock_reader.h",
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/Kconfig.locks",
+        "patching file kernel/locking/Makefile",
+        "Hunk #2 succeeded at 38 (offset 1 line).",
+        "patching file kernel/locking/proj63_rwlock_direct_perf.c",
+        "patching file kernel/locking/proj63_rwlock_typed_perf.c",
+        "patching file kernel/locking/proj63_rwsem_fifo.c",
+        "patching file kernel/locking/proj63_thread_observe.c",
+        "patching file kernel/locking/proj63_typed_action.c",
+        "patching file kernel/locking/proj63_typed_function.c",
+        "patching file kernel/locking/proj63_typed_reader_fixture.c",
+        "patching file kernel/locking/rwbase_rt.c",
+        "patching file kernel/locking/rwsem.c",
+        "patching file kernel/sys.c"
+      ]
+    },
+    {
+      "name": "0004-isolate-legacy-fixtures.patch",
+      "reverse": false,
+      "exit": 0,
+      "output": [
+        "patching file kernel/Kconfig.locks",
+        "patching file kernel/locking/Makefile",
+        "patching file kernel/locking/proj63_typed_function.c"
+      ]
+    },
+    {
+      "name": "0005-restore-vm-fixtures.patch",
+      "reverse": false,
+      "exit": 0,
+      "output": [
+        "patching file kernel/locking/proj63_rwsem_fixture.c",
+        "patching file kernel/locking/proj63_rwlock_fixture.c"
+      ]
+    },
+    {
+      "name": "0005-restore-vm-fixtures.patch",
+      "reverse": true,
+      "exit": 0,
+      "output": [
+        "patching file kernel/locking/proj63_rwsem_fixture.c",
+        "patching file kernel/locking/proj63_rwlock_fixture.c"
+      ]
+    },
+    {
+      "name": "0004-isolate-legacy-fixtures.patch",
+      "reverse": true,
+      "exit": 0,
+      "output": [
+        "patching file kernel/Kconfig.locks",
+        "patching file kernel/locking/Makefile",
+        "patching file kernel/locking/proj63_typed_function.c"
+      ]
+    },
+    {
+      "name": "linux-6.18-v5-clean.patch",
+      "reverse": true,
+      "exit": 0,
+      "output": [
+        "patching file include/linux/proj63_thread_rwlock.h",
+        "patching file include/linux/proj63_thread_rwlock_reader.h",
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/Kconfig.locks",
+        "patching file kernel/locking/Makefile",
+        "Hunk #2 succeeded at 34 (offset 1 line).",
+        "patching file kernel/locking/proj63_rwlock_direct_perf.c",
+        "patching file kernel/locking/proj63_rwlock_typed_perf.c",
+        "patching file kernel/locking/proj63_rwsem_fifo.c",
+        "patching file kernel/locking/proj63_thread_observe.c",
+        "patching file kernel/locking/proj63_typed_action.c",
+        "patching file kernel/locking/proj63_typed_function.c",
+        "patching file kernel/locking/proj63_typed_reader_fixture.c",
+        "patching file kernel/locking/rwbase_rt.c",
+        "patching file kernel/locking/rwsem.c",
+        "patching file kernel/sys.c"
+      ]
+    },
+    {
+      "name": "ordinary-mutex-typed-slowpath.patch",
+      "reverse": true,
+      "exit": 0,
+      "output": [
+        "patching file kernel/locking/rtmutex_api.c"
+      ]
+    },
+    {
+      "name": "ordinary-mutex-pi.patch",
+      "reverse": true,
+      "exit": 0,
+      "output": [
+        "patching file init/Kconfig",
+        "patching file include/linux/mutex.h",
+        "patching file include/linux/mutex_types.h",
+        "patching file include/linux/ww_mutex.h",
+        "patching file kernel/locking/mutex.c",
+        "patching file kernel/locking/Makefile",
+        "patching file kernel/locking/rtmutex.c",
+        "patching file kernel/locking/mutex-debug.c",
+        "patching file kernel/locking/rtmutex_api.c",
+        "patching file include/linux/sched.h",
+        "patching file kernel/locking/mutex.h",
+        "patching file kernel/locking/rtmutex_common.h"
+      ]
+    }
+  ],
+  "postimage": {
+    "include/linux/mutex.h": "e1066b9692204189b0aad41c1b89e11447ef693457ffec6e7315eabb7b6b5a41",
+    "include/linux/mutex_types.h": "f16978838c0c2a474405b9327d29c901a7bdf7e20d1c46f7aed841c78440e76a",
+    "include/linux/proj63_thread_rwlock.h": "73a55e5582c03c65dbb77c5cdf98c4e171ca8fc0346dfcb83c9af7c1990a755a",
+    "include/linux/proj63_thread_rwlock_reader.h": "e24bb4b393a7638948ad155664f6c67e5bfd92785ddc0384857c0bb57ad81ccc",
+    "include/linux/rwsem.h": "0b120df36c18c5ead1c6e590087fbe30a4cc14d4c23b026c1bf476b0bfd292b1",
+    "include/linux/sched.h": "2c93b3947ff3960edcf16116ec12a6fe8e8ed3337c83279d47089a7d46bdaa99",
+    "include/linux/ww_mutex.h": "64c9999ebb7d628598cb04b3d95afdfcc197329b18e1992d8317223e4849ff14",
+    "init/Kconfig": "641462bf3f6263a1c2da6a9ae49022929706c5953093fbd565de06ffdb331c4b",
+    "kernel/Kconfig.locks": "bbf827569c627b40cdd76209312c35a19cef07fada106279c041c633e93a2da3",
+    "kernel/locking/Makefile": "96f13d0e239703ef3e3be5cba235ff6d919814e268c6a8ef45f19f8d66485163",
+    "kernel/locking/mutex-debug.c": "dab82ff4de4fab44188b9e081f8a99a90fcb489691c602c900c875354591c982",
+    "kernel/locking/mutex.c": "f810f576d5726c3f3dae75d4ce28a59f5c2e76afc053400f590b5ca881cc15f6",
+    "kernel/locking/mutex.h": "0924e2cea78aa027eb5ace064d8b81654fa3500f0d6e6bd15718f2cd8375d171",
+    "kernel/locking/proj63_rwlock_direct_perf.c": "5744a73a95add85b4569068bca3bdca19c9d550f3d8e12fc1f362154cf6b7ed6",
+    "kernel/locking/proj63_rwlock_typed_perf.c": "d7f87e4ccc16d4bcbf5a08ab3016d63fc1944d2d76a2d5477ccd26f560e06a8d",
+    "kernel/locking/proj63_rwsem_fifo.c": "686a8aa3750437bd74b46e251365e967ac1ef6392747b7eb881abd18f7deef36",
+    "kernel/locking/proj63_thread_observe.c": "fafdf5e107834453f0417d688ab171802713168d6e7fca51f40f2b70da0c272f",
+    "kernel/locking/proj63_typed_action.c": "f786601b0cacf8602cf804b0a5d53ffccb648ece9c4768bffdb24ba792a14af3",
+    "kernel/locking/proj63_typed_function.c": "a9dca246f66997433b2c0f9552d8aea74a234e1d61087d9ef193d5a195f7fde4",
+    "kernel/locking/proj63_typed_reader_fixture.c": "6396391ea3da865c05e58a9dffbf36df72b1a710369c938662959f8747d1d331",
+    "kernel/locking/rtmutex.c": "6e1f8a712d725d97bd139df64a23c0f8391a43db858e9f11e7fc93840b2ef787",
+    "kernel/locking/rtmutex_api.c": "363db3f9691f6e1ffd99ec261a1a9e03c9bba78271a14f097c0493ee272199db",
+    "kernel/locking/rtmutex_common.h": "8fdc7d22b5fb62e0ff160d0e35772a07c5e8a2f680f94d5e64e657670096557b",
+    "kernel/locking/rwbase_rt.c": "5832ed8a24fa1e10d69499c753271e9048307845bad92fe7c517464dae728183",
+    "kernel/locking/rwsem.c": "eed9eee6e033d2c0b603ead7358a690e60eec368b682c34e1eed5c047ea9e4ff",
+    "kernel/sys.c": "105fed587a398d3ea7ed521cd416875c5269faa71d35b2c2727a16ef60419514",
+    "kernel/locking/proj63_rwsem_fixture.c": "1a8352103228be2af86b230cd11039f3a115d4bf7ac952fe8e3dea093f2e2521",
+    "kernel/locking/proj63_rwlock_fixture.c": "fa0c6854196eecb5237bf96f6afaf2dd4e5d4732cc4596280dfb8dcd98e9d2cf"
+  },
+  "restored": {
+    "include/linux/mutex.h": "0a2d01622c134acf57bcf8381e44821b5c058b51ea983eaf304f5085cd51b3e9",
+    "include/linux/mutex_types.h": "c96488bb111b8b470c993b1ee25456c4e0bb81395df0810fe67c24b65f67f5ab",
+    "include/linux/rwsem.h": "80dea70d8d59bdc46cf194c695e7b0f7fcce9d9fc7634c61a5f04b4a83ff00a3",
+    "include/linux/sched.h": "7b710eff26f2e1811f693c704f472450e84b4027f9e31c66213260dfd565c0d5",
+    "include/linux/ww_mutex.h": "a4216cd4c28faab0ca2e8dd1a421565b98241ad4a639020190812d299107dbb1",
+    "init/Kconfig": "d7f3917c8f59207d0da1d57ab4a62b2b4ad6ee1caa7715c10c5a6a5e276bdc35",
+    "kernel/Kconfig.locks": "d6c04b384d96b7a51c89eb1cd034995b764fed475656de15980af64efd16af68",
+    "kernel/locking/Makefile": "2a65f237452ffa65e8b594e62c5effdc512af4b4a90da64fb711f9a145f8f604",
+    "kernel/locking/mutex-debug.c": "cf71fbaa5f27b121db303c0a891c7c7ce54b633c9d559fb0263042b20ccd6fe1",
+    "kernel/locking/mutex.c": "087ad9ad25b50d203fe585d885b28a4d074ae50f728ed4672d0d15991cc53fde",
+    "kernel/locking/mutex.h": "c7fddd27e40d00436354eef2bdcd0d76b865a841aef2376093e56f88e394004f",
+    "kernel/locking/rtmutex.c": "283f203dd3d8fc9d5c2fba93b28bd484578f10ad01a0f31355bc3d552bac80de",
+    "kernel/locking/rtmutex_api.c": "942b426acbe30c2cbdaa9854892196a6589b328dda4d207ce0ff855a1153d6e5",
+    "kernel/locking/rtmutex_common.h": "7be68a74e15a7f0557c01e66f028d3da830a28b6649207f8a3bf4e0e1d16fdcd",
+    "kernel/locking/rwbase_rt.c": "e0f7a03d52771736dba148e36392f682c03279773241cabf6e73b4658eba0bca",
+    "kernel/locking/rwsem.c": "5d030b8ab20d775f3e3cf92d307b56e8309d0a6d9c9a4d626af91a3ccd53ea65",
+    "kernel/sys.c": "0b656f8809d781b7e684a1a4c4144d925684c69e9f6050c41c6374c5206d2c8d"
+  }
+}
