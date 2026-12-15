@@ -1,1 +1,5 @@
 * -text
+# Frozen patch context and trailing empty lines belong to the indexed original bytes.
+/*.patch -whitespace
+/guest.py whitespace=-blank-at-eof
+/rebuild.py whitespace=-blank-at-eof

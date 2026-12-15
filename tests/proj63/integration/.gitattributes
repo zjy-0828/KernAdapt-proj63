@@ -2,3 +2,5 @@
 /rwsem-gate/** -text -whitespace
 /models/** -text
 /warm.py -text
+# Original archived program has a final blank line in its SHA-256.
+/models/recheck_group.py whitespace=-blank-at-eof

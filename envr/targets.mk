@@ -7,6 +7,8 @@ export LC_ALL := C.UTF-8
         docker-build build-kernel docker-demo build-rwlock test-all review-export
 
 help:
+	@echo 'Dot offline | replay-p0 replay-p0-history replay-rwsem-abba test-p0 verify-dot'
+	@echo 'P0 Linux | check-p0 build-p0 preflight-p0 demo-p0 replay-p0-local | see README'
 	@echo 'Level 1 | make check-env verify | replay-mutex replay-rwsem replay-rwlock replay-mixed | test-all'
 	@echo 'Level 2 | demo-mutex MUTEX_LAB=... | demo-rwsem | demo-rwlock READER_BUILD=...'
 	@echo '          demo-mixed WORK=... | demo-cooperation | optional QEMU_LAB=...'
@@ -48,3 +50,44 @@ review-export:
 replay-cooperation:
 	@bash tests/cooperation/replay.sh
 test-all: replay-cooperation
+
+# P0 is an additional candidate. Nothing in the offline chain starts a guest.
+PYTHON ?= python3
+DOT_REFERENCE ?= .
+P0_TEST := tests/proj63/integration
+P0_KIT := kernel/patches/p0-1215
+P0_PY = $(PYTHON) -X utf8 -IB
+
+.PHONY: replay-p0 replay-p0-history replay-rwsem-abba test-p0 verify-dot
+replay-p0:
+	@$(P0_PY) $(P0_TEST)/demo.py replay-cold
+replay-p0-history:
+	@$(P0_PY) $(P0_TEST)/demo.py replay-history
+replay-rwsem-abba:
+	@$(P0_PY) $(P0_TEST)/demo.py replay-rwsem-abba
+test-p0:
+	@$(P0_PY) $(P0_TEST)/source.py
+	@$(P0_PY) $(P0_TEST)/negative.py
+	@$(P0_PY) $(P0_TEST)/models/check.py
+	@$(P0_PY) $(P0_TEST)/diagnostics.py
+verify-dot: replay-p0-history replay-rwsem-abba test-p0
+	@$(P0_PY) $(P0_TEST)/facts.py --reference "$(DOT_REFERENCE)"
+
+# Require explicit inputs for the optional Linux x86_64 operations.
+.PHONY: check-p0 build-p0 preflight-p0 demo-p0 replay-p0-local
+check-p0:
+	$(if $(strip $(LINUX)),,$(error pass LINUX=/path/to/linux-6.18.tar.xz))
+	@$(P0_PY) $(P0_TEST)/source.py --linux "$$LINUX"
+build-p0:
+	$(if $(strip $(LINUX)),,$(error pass LINUX=/path/to/linux-6.18.tar.xz))
+	$(if $(strip $(P0_BUILD)),,$(error pass P0_BUILD=/new/build/path))
+	@$(P0_PY) $(P0_TEST)/source.py
+	@$(P0_PY) $(P0_KIT)/rebuild.py build . "$$LINUX" "$$P0_BUILD"
+preflight-p0: override P0_ACTION := preflight-p0
+demo-p0: override P0_ACTION := live-p0
+replay-p0-local: override P0_ACTION := replay-p0
+preflight-p0 demo-p0 replay-p0-local:
+	$(if $(strip $(P0_BUILD)),,$(error pass P0_BUILD=/path/to/build))
+	$(if $(strip $(P0_OUT)),,$(error pass P0_OUT=/path/to/guest/results))
+	$(if $(strip $(IMAGE_SHA)),,$(error pass IMAGE_SHA=verified_bzImage_sha256))
+	@$(P0_PY) $(P0_TEST)/demo.py $(P0_ACTION) "$$P0_BUILD" "$$P0_OUT" "$$IMAGE_SHA"
