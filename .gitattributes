@@ -6,3 +6,13 @@
 *.svg text
 *.md text
 *.cff text
+
+# These P0 source inputs are compared byte-for-byte with the frozen SHA-256 manifests.
+/patches/proj63/ordinary-mutex-pi.patch -text
+/patches/proj63/ordinary-mutex-typed-slowpath.patch -text
+/kernel/locking/rwlock/linux-6.18-v5.patch -text
+/tests/proj63/rwsem-vm/fixture.c -text
+/tests/proj63/rwlock-vm/fixture.c -text
+# The two archived V5 documents are also inputs to the legacy validators.
+/tests/rwlock/legacy/PLAN.md text eol=lf
+/tests/rwlock/provenance/README-v4-hardctx.md text eol=lf

@@ -119,6 +119,78 @@ def history(repo, facts, raw):
     print("Baseline only | 480 CSV rows, 48 statistics, 4 graphs, 25 wording entries; 103 directories listed")
 
 
+
+def baseline_regression(repo, manifest):
+    """Use exact Git inputs, including recorded links. Never rewrite a checkout or infer current results."""
+    pins = {line[66:]: line[:64] for line in manifest.decode().splitlines()}
+    need(len(pins) == 490, "original log coverage")
+    # The original-package evidence/ contains relative links. Read targets only from this same Git tree.
+    prefix = "log/performance/warm256/original-package/evidence/"
+    listing = read_git(repo, "ls-tree", "-rz", BASE, "--", prefix)
+    links = {item.split(b"\t", 1)[1].decode() for item in listing.split(b"\0") if item.startswith(b"120000 ")}
+    need(len(links) == 14 and links <= pins.keys(), "original warm256 links")
+    raw = blobs(repo, pins)
+    for name, digest_pin in pins.items():
+        buf = raw[name]
+        if name in links:
+            leaf = name.removeprefix(prefix)
+            need("/" not in leaf and buf == ("../../raw/" + leaf).encode(), "unexpected target: " + name)
+            buf = raw["log/performance/warm256/raw/" + leaf]
+        need(digest(buf) == digest_pin, name)
+    print("Baseline Git bytes only | 490 inputs, including 14 recorded warm256 links")
+
+    # Replay legacy checks against just their sealed inputs, independent of Git checkout line endings.
+    with tempfile.TemporaryDirectory(prefix="proj63-old-") as folder:
+        tmp = Path(folder).resolve()
+        selected = ("tests/rwlock/", "log/rwlock/", "kernel/locking/rwlock/",
+                    "log/cooperation/recheck/", "log/negative/sqlite-affinity/")
+        extra = blobs(repo, ["tests/proj63/pi-completion/" + name for name in
+                             ("rq-sqlite-audit.py", "sqlite-result-audit.py")])
+        for name in ("validate-lifecycle.py", "validate-reader-workload.py"):
+            key = "tests/cooperation/" + name
+            extra[key] = raw[key]
+        for path, data in {**{k: v for k, v in raw.items() if k.startswith(selected)}, **extra}.items():
+            dest = tmp / path
+            need(dest.resolve().is_relative_to(tmp), path)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+
+        def check(*args, reject=None):
+            p = subprocess.run([sys.executable, "-X", "utf8", "-B", "-E", "-s", *args], cwd=tmp,
+                               env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1"),
+                               capture_output=True, timeout=30)
+            ok = p.returncode == 0 if reject is None else p.returncode != 0 and reject in p.stderr
+            need(ok, str(args[0]) + ": " + p.stderr.decode("utf-8", "replace")[-480:])
+            return p.stdout.decode("utf-8").replace("\r\r\n", "\r\n").splitlines()
+
+        runs = check("tests/rwlock/replay_legacy.py", "log/rwlock")
+        need(len(runs) == 12 and len({s.split()[1] for s in runs}) == 12, "V5 archived boots")
+        check("tests/rwlock/test_replay.py", "log/rwlock")
+        image = stored(tmp / "kernel/locking/rwlock/validated-build.json")["profiles"]["C"]["kernel_sha256"]
+        for mode, validator in (("lifecycle", "validate-lifecycle"), ("workload", "validate-reader-workload")):
+            original = tmp / "log/cooperation/recheck" / mode
+            host, serial = stored(original / "host.json"), original / "serial.log"
+            need(host["kernel_sha256"] == image and host["qemu_rc"] == 0
+                 and digest(serial.read_bytes()) == host["serial_sha256"], "historical C: " + mode)
+            # Call the pure parser on authenticated bytes. The Linux live file loader remains unchanged.
+            parse = runpy.run_path(str(tmp / f"tests/cooperation/{validator}.py"))["audit"]
+            result = parse(serial.read_bytes() if mode == "lifecycle" else serial)
+            need(result == stored(original / "audit.json"), "historical C result: " + mode)
+        print("Baseline V5 | 12 archived boots, paired C digest mutation rejected | old C lifecycle + workload")
+
+        sqlite = tmp / "log/negative/sqlite-affinity"
+        for order in ("ef", "fe"):
+            for load in ("busy", "spare"):
+                block = sqlite / f"block-{order}-{load}-on-affinity"
+                need(stored(block / "plan.json")["groups"] == [order], "SQLite order")
+                args = ("tests/proj63/pi-completion/rq-sqlite-audit.py", block, load)
+                rows = list(csv.DictReader(check(*args, "--bg", "2,3")))
+                need([row["tag"] for row in rows] == [f"01-{i}-{arm}" for i, arm in enumerate(order, 1)]
+                     and all(row["load"] == load for row in rows), "SQLite placement")
+                check(*args, reject=b"scheduling state or placement")
+        print("Baseline SQLite | 4 blocks, 8 archived boots | CPU 2,3 accepted, CPU 2 alone rejected")
+
+
 def verify(repo):
     loc = stored(FACTS / "raw-locators.json")
     facts = stored(FACTS / "facts.json")
@@ -144,7 +216,9 @@ def verify(repo):
     print("Git", BASE, "| 30 claims, 50 line ranges in 33 files, original sample confirmed")
     history(repo, facts, raw)
     warm = runpy.run_path(str(HERE / "warm.py"))
-    pins = warm["keys"](blobs(repo, ["log/SHA256SUMS"])["log/SHA256SUMS"])
+    manifest = blobs(repo, ["log/SHA256SUMS"])["log/SHA256SUMS"]
+    pins = warm["keys"](manifest)
+    baseline_regression(repo, manifest)
     material = blobs(repo, pins)
     parsed = [warm["parse"](p, material[p], h) for p, h in sorted(pins.items())]
     need(parsed == stored(FACTS / "warm256.json"), "historical warm256 raw data")

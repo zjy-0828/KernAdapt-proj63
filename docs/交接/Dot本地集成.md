@@ -4,7 +4,7 @@
 
 ## 从干净 checkout 开始
 
-仓库根目录需要 Python 3.10+ 和 GNU Make。使用完整 Git 历史、保持原始换行和 Linux 符号链接。旧实验含绝对路径，离线检查无需访问原机器。以下命令不需要网络、root、QEMU、Docker 或已编译内核。
+仓库根目录需要 Python 3.10+ 和 GNU Make。使用完整 Git 历史、保持原始换行和 Linux 符号链接。建议使用 `git -c core.autocrlf=false clone` 进行新检出。旧实验含绝对路径，离线检查无需访问原机器。以下命令不需要网络、root、QEMU、Docker 或已编译内核。
 
 ~~~bash
 git rev-parse HEAD
@@ -21,6 +21,10 @@ make verify-dot
 | `make replay-p0-history` | 先读[旧 WSL 记录](../../evidence/proj63/2026-12-15-p0/wsl/)，再读云端三次启动。旧 mutex 没有客体 UUID。独立 Mixed 11 中 L2 的有效优先级依次为 89、59、19、59、89。 |
 | `make test-p0` | [检查脚本](../../tests/proj63/integration/)核对输入、反例、读者模型和诊断记录。预期先拒绝 24、17、6、3 组负例，再独立检查三槽归档。诊断中保留的失败会明确显示。 |
 | `make verify-dot` | 组合历史、ABBA 和 `test-p0`，核对 258 份交接原件，并从固定 Git 基线复算历史数据。末行含 `0.169203 0.942873 0.755412`。这一步需要 Git。 |
+
+`verify-dot` 对当前目录中的交接原件做字节校验。随后从明确的历史提交读取 `log/SHA256SUMS` 列出的 490 项，按 Git 中记录的 14 个链接核对目标字节。临时目录中用原始脚本复读 V5 共 12 次启动并拒绝错误 C 镜像，核对旧 C 的生命周期和负载收据，再检查 SQLite 四个区组共八次 CPU 放置。只校验各自历史提交的记录，无法据此判断当前镜像的状态。
+
+Windows 的换行转换与符号链接占位符会影响旧目录的直接校验。这里调用旧生命周期解析器读取已核对的字节，保留 Linux 现场加载器的文件检查。`verify-dot` 不包含旧 Linux 命令的全套环境验证。完整的 `make verify` 和 `make test-all` 仍按[Linux 复现手册](../环境配置与复现.md)执行。
 
 只要复读三次启动，可直接执行 `python3 -X utf8 -IB tests/proj63/integration/demo.py replay-cold`。Windows 已安装 MinGW Make 和 Python 的环境可用 `mingw32-make verify-dot PYTHON=python`。完整构建和启动限 Linux。
 
