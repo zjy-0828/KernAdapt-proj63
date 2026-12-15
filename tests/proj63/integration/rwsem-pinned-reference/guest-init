@@ -1,0 +1,7 @@
+#!/bin/busybox sh
+set -eu
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t sysfs sysfs /sys
+echo "P63_GUEST release=$(/bin/busybox uname -r) online=$(/bin/busybox cat /sys/devices/system/cpu/online) sched_ext=$(/bin/busybox cat /sys/kernel/sched_ext/state 2>/dev/null || echo absent)"
+echo P63_POWEROFF
+exec /bin/busybox poweroff -f
