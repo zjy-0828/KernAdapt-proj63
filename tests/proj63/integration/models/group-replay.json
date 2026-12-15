@@ -1,0 +1,17 @@
+{
+  "archive": "1df63325f90df1fdc0f81a6f34bf80762096716a87c8a1542b8936cf5d6ac384",
+  "distinct_archived_serials": 20,
+  "scope": "archival replay only",
+  "counts": {
+    "EDEADLK": 180,
+    "on:sequence": 10,
+    "ENOSPC": 20,
+    "EINTR": 40,
+    "on:cancel_first": 10,
+    "on:cancel_second": 10,
+    "off:sequence": 10,
+    "off:cancel_first": 10,
+    "off:cancel_second": 10
+  },
+  "negative_mutations_rejected": 5
+}
