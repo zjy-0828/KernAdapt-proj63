@@ -1,0 +1,31 @@
+{
+  "mode": "rwsem",
+  "uuid": "2189c8fa-3aa7-4c7a-89cb-985f10813bf7",
+  "cases": [
+    "writer_reader",
+    "writer_writer",
+    "cancel",
+    "readers",
+    "downgrade",
+    "nonowner"
+  ],
+  "events": 79,
+  "writer_PI": [
+    79,
+    19,
+    79
+  ],
+  "cancel": [
+    79,
+    39,
+    19,
+    39,
+    79
+  ],
+  "ordinary_readers_unchanged": [
+    79,
+    59
+  ],
+  "native_contracts": 0,
+  "performance": false
+}

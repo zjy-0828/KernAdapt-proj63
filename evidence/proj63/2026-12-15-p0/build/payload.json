@@ -1,0 +1,29 @@
+{
+  "facts": {
+    "x86_protocol": "0x20f",
+    "offset": 17059,
+    "gzip_bytes": 5055371,
+    "gzip_sha256": "72e1fb80b85283830305314b7179472279200f942eae01cf17ad367b4b49eb61",
+    "unpacked_bytes": 19134840,
+    "unpacked_sha256": "f76522655ff5247ed78822a971cb4282a8dce23a444dcdd18d9ddb28dd38d55b",
+    "markers": [
+      "P63RW_BEGIN pi=%d",
+      "P63TL_BEGIN pi=%d control=%d",
+      "P63TR_START pi=%d slot_pi=%d cpus=6"
+    ]
+  },
+  "identical_to_build_tree_gzip": true,
+  "identical_to_stripped_elf_plus_relocs": true,
+  "raw_bytes": 19134840,
+  "relocation_bytes": 0,
+  "linked_text_symbols": [
+    "__proj63_init_rwsem_reader_bank",
+    "mutex_lock_nested",
+    "proj63_thread_down_write",
+    "proj63_thread_read_lock",
+    "proj63_thread_read_unlock",
+    "proj63_thread_write_lock",
+    "proj63_thread_write_unlock",
+    "ww_mutex_lock"
+  ]
+}

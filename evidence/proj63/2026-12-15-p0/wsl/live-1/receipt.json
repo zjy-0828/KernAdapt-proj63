@@ -1,0 +1,115 @@
+{
+  "identity": "2b35893a962987959c99762af96886c0fe455393",
+  "profile": "mixed11-tcg-uuid-v1",
+  "build": "/home/REDACTED/proj63-round1-1213/docker-build-1/job/build-11",
+  "uuid": "aa6ba818-2361-443c-985c-2cca7b30d730",
+  "prepared_utc": "2026-12-14T15:36:38.022077+00:00",
+  "status": "pass",
+  "scope": "new boot of prebuilt bytes, not rebuild or timing",
+  "artifacts": {
+    ".config": "8344c9fd44514a328aff8c9718afd465abf85aebdd71b1a435166670163734ec",
+    "arch/x86/boot/bzImage": "4121aa0cc1eb9b750536b0055bbc6408bad2960c4db3b71087d56a4f2323d96f",
+    "usr/gen_init_cpio": "c0de73caaa9662c696f338614cdcd1387022bc528019fe39bc8446604583ad6f",
+    "initramfs.cpio": "7f396454bb7a6ec25efd0be02ad425b51e7f127d64f82c0298af51e790a665c6"
+  },
+  "observed_only": {
+    "vmlinux": "e1472b109370cdc779b77920033092c1c5996ca71b3c323a2aaa20887a4fdc7d",
+    "../../image.id": "e0198071c41f29280539451345450dfdcac86fb717c8e7f4f28d5c190998a66a",
+    "../../packages.tsv": "8b448c578817ea0e0159af2f03153868e2c4cb4e19e093b093ef73488df6aee9",
+    "../../prepare.log": "07e672df6065e0cd349e9c4f61d5cb2425c3d20ecb7163d362a3c8dc17a6baf2",
+    "../../build.log": "a7083ad57cc829f8f400682943f48a83dfe6b11636cd6c602863d52c08618624"
+  },
+  "qemu": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)",
+  "qemu_sha256": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+  "bios_sha256": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+  "command": [
+    "/home/REDACTED/proj63-runtime/qemu/usr/bin/qemu-system-x86_64",
+    "-L",
+    "/home/REDACTED/proj63-runtime/qemu/usr/share/qemu",
+    "-bios",
+    "/home/REDACTED/proj63-runtime/qemu/usr/share/seabios/bios-256k.bin",
+    "-machine",
+    "pc",
+    "-accel",
+    "tcg",
+    "-cpu",
+    "max",
+    "-smp",
+    "2,sockets=1,cores=2,threads=1",
+    "-m",
+    "384M",
+    "-nodefaults",
+    "-no-user-config",
+    "-nic",
+    "none",
+    "-display",
+    "none",
+    "-monitor",
+    "none",
+    "-serial",
+    "stdio",
+    "-no-reboot",
+    "-uuid",
+    "aa6ba818-2361-443c-985c-2cca7b30d730",
+    "-kernel",
+    "/home/REDACTED/proj63-round1-1213/docker-build-1/job/build-11/arch/x86/boot/bzImage",
+    "-initrd",
+    "/home/REDACTED/proj63-round1-1213/docker-build-1/job/build-11/initramfs.cpio",
+    "-append",
+    "console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr proj63.mixed=1 proj63.audit=aa6ba818-2361-443c-985c-2cca7b30d730"
+  ],
+  "started_utc": "2026-12-14T15:36:38.205579+00:00",
+  "returncode": 0,
+  "serial_sha256": "1299a686ef914e236349f86733c74e1d50bb1be8da9862dbb127d29a13402c62",
+  "result": {
+    "cases": [
+      "mutex_rwsem",
+      "rwsem_mutex",
+      "cancel"
+    ],
+    "cancellation_phase_e2_line": [
+      [
+        "base",
+        89,
+        249
+      ],
+      [
+        "middle",
+        59,
+        251
+      ],
+      [
+        "chain",
+        19,
+        253
+      ],
+      [
+        "cancelled",
+        59,
+        255
+      ],
+      [
+        "transfer",
+        89,
+        259
+      ],
+      [
+        "outer_only",
+        89,
+        262
+      ],
+      [
+        "released",
+        89,
+        265
+      ],
+      [
+        "idle",
+        89,
+        266
+      ]
+    ]
+  },
+  "finished_utc": "2026-12-14T15:36:40.231756+00:00",
+  "elapsed_s": 2.2097
+}

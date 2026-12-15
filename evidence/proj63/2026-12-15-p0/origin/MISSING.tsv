@@ -1,0 +1,15 @@
+项目	状态
+候选 Git commit、候选分支、统一 bundle	不存在；仅基线固定 SHA 与各隔离候选差分
+#14 WW O2 对象原件	已清理；仅留构建日志及原摘要
+#14 O3 M0 中间树	已按确认单独清理；保留原日志和观察记录
+#14 O3 M1 / 两组实际开机	未发生
+#19 原 FIFO/inode 身份	非可移植元数据；不得伪造
+#20–26 历史样本全量	打包的是此次云端可读留存原件，未保证固定提交引用中的全部历史原件；参阅事实索引和 AUDIT.md
+#31 独立预检 stdout/stderr	此处未找到，不补跑
+
+proj63-resume-1215/rwsem-abba-once/control/01-off.fifo	非普通文件未复制：FIFO/链接/设备
+proj63-resume-1215/rwsem-abba-once/control/02-on.fifo	非普通文件未复制：FIFO/链接/设备
+proj63-resume-1215/rwsem-abba-once/control/03-on.fifo	非普通文件未复制：FIFO/链接/设备
+proj63-resume-1215/rwsem-abba-once/control/04-off.fifo	非普通文件未复制：FIFO/链接/设备
+proj63-resume-1215/rwsem-abba-once/control/probe.pipe	非普通文件未复制：FIFO/链接/设备
+proj63-resume-1215/rwsem-probe.7a1ad4bc-ad55-4e1d-9f1e-0ec24638c997/probe.pipe	非普通文件未复制：FIFO/链接/设备

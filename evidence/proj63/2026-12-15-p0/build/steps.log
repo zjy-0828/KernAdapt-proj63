@@ -1,0 +1,59 @@
+tests/proj63/rwsem-vm/build.sh: OK
+tests/proj63/rwsem-vm/fixture.c: OK
+tests/proj63/rwlock-vm/build.sh: OK
+tests/proj63/rwlock-vm/fixture.c: OK
+source archive, five patch pins, four auxiliary files, seed, target, routes and tools pinned; no prior objects
+repo=2b35893a962987959c99762af96886c0fe455393
+      Avail
+18090905600
+patching file init/Kconfig
+patching file include/linux/mutex.h
+patching file include/linux/mutex_types.h
+patching file include/linux/ww_mutex.h
+patching file kernel/locking/mutex.c
+patching file kernel/locking/Makefile
+patching file kernel/locking/rtmutex.c
+patching file kernel/locking/mutex-debug.c
+patching file kernel/locking/rtmutex_api.c
+patching file include/linux/sched.h
+patching file kernel/locking/mutex.h
+patching file kernel/locking/rtmutex_common.h
+patching file kernel/locking/rtmutex_api.c
+patching file include/linux/proj63_thread_rwlock.h
+patching file include/linux/proj63_thread_rwlock_reader.h
+patching file include/linux/rwsem.h
+patching file kernel/Kconfig.locks
+patching file kernel/locking/Makefile
+Hunk #2 succeeded at 38 (offset 1 line).
+patching file kernel/locking/proj63_rwlock_direct_perf.c
+patching file kernel/locking/proj63_rwlock_typed_perf.c
+patching file kernel/locking/proj63_rwsem_fifo.c
+patching file kernel/locking/proj63_thread_observe.c
+patching file kernel/locking/proj63_typed_action.c
+patching file kernel/locking/proj63_typed_function.c
+patching file kernel/locking/proj63_typed_reader_fixture.c
+patching file kernel/locking/rwbase_rt.c
+patching file kernel/locking/rwsem.c
+patching file kernel/sys.c
+patching file kernel/Kconfig.locks
+patching file kernel/locking/Makefile
+patching file kernel/locking/proj63_typed_function.c
+candidate postimage: 26 OK
+checking file kernel/locking/proj63_rwsem_fixture.c
+checking file kernel/locking/proj63_rwlock_fixture.c
+patching file kernel/locking/proj63_rwsem_fixture.c
+patching file kernel/locking/proj63_rwlock_fixture.c
+POSTIMAGE_OK: base 26 + fixtures 2 (exact historical blobs)
+PASS reject changed candidate
+PASS apply 0005
+PASS reject repetition
+PASS 28 exact postimages
+PASS reverse 0005 restores old postimages
+five-patch postimage pre-build 28/28 ok
+own O= previously nonexistent, empty after creation; no source-tree object or bzImage
+five-patch postimage post-build 28/28 ok
+Kernel: arch/x86/boot/bzImage is ready  (#1)
+3179020	/workspace/scratch/a82f62f07e41/proj63-resume/cold-five.KGWxA2Lf/work
+adb19ea9140c6cad814c6e4886118e2a5e2a399f1f34d29b3f5dfaa4b1b03a2f  /workspace/scratch/a82f62f07e41/proj63-resume/cold-five.KGWxA2Lf/verify/full.log
+2026-12-14T20:13:07Z
+COLD_FIVE_PASS

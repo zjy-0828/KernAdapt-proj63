@@ -1,0 +1,364 @@
+{
+  "admission": {
+    "b_freeze": "c0c92ccb60b198e072fa5476fa56a4ebc57355cfe27e3f21d5353489b6f70c83",
+    "b_visibility": "5f38b604d456d9a8bb0ac004df6fa97bf4156776f898d1432bee96105b433d02",
+    "commands": [
+      [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-round1-1213/n16-frozen-1215/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-round1-1213/n16-order1b-check/guest-order.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic clocksource=hpet loglevel=4 pc.id=n16-order1-a0-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=16384 pc.health_domain=hpet pc.bg_order=01"
+      ],
+      [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-round1-1213/n16-frozen-1215/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-round1-1213/n16-order1b-check/guest-order.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic clocksource=hpet loglevel=4 pc.id=n16-order1-a0-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=16384 pc.health_domain=hpet pc.bg_order=01"
+      ],
+      [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-round1-1213/n16-frozen-1215/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-round1-1213/n16-order1b-check/guest-order.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic clocksource=hpet loglevel=4 pc.id=n16-order1-a1-e pc.arm=e pc.settle=1 pc.bg_topology=A pc.file_bytes=16384 pc.health_domain=hpet pc.bg_order=10"
+      ],
+      [
+        "/usr/bin/taskset",
+        "-c",
+        "0,2,4,6",
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/bin/qemu-system-x86_64",
+        "-L",
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/share/qemu",
+        "-bios",
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/share/seabios/bios-256k.bin",
+        "-machine",
+        "pc",
+        "-accel",
+        "kvm",
+        "-cpu",
+        "host",
+        "-smp",
+        "4,sockets=1,cores=4,threads=1",
+        "-m",
+        "1536M",
+        "-nodefaults",
+        "-no-user-config",
+        "-nic",
+        "none",
+        "-display",
+        "none",
+        "-monitor",
+        "none",
+        "-serial",
+        "stdio",
+        "-no-reboot",
+        "-kernel",
+        "/home/zhoujingyi/proj63-round1-1213/n16-frozen-1215/slow-pi",
+        "-initrd",
+        "/home/zhoujingyi/proj63-round1-1213/n16-order1b-check/guest-order.cpio",
+        "-append",
+        "console=ttyS0 rdinit=/init panic=1 oops=panic clocksource=hpet loglevel=4 pc.id=n16-order1-a1-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=16384 pc.health_domain=hpet pc.bg_order=10"
+      ]
+    ],
+    "control": "f7000cf15559ae407ea7ebb62e066f578fd1e699681733da0a8410365adbd3d0",
+    "donor": [
+      "/home/zhoujingyi/proj63-round1-1213/n16-frozen-1215/guest.cpio",
+      "48bb8ecec3741beb2b09ffd633d19b13f49b9f499d4e40e5fa8677e8a837e876",
+      2096,
+      98061,
+      114275328,
+      1797273336468588260,
+      1797273336668589498
+    ],
+    "entry": {
+      "begin": {
+        "boot": 4129393762,
+        "mono": 4129392299,
+        "utc": 1797277014424439039
+      },
+      "boot": "a4f8338e-24e3-40d6-83b8-9ab4fe19ca04",
+      "code": {
+        "deadline_b.py": "9c6abd5b4f7b3da07f58c74a6084f96d7478c45260baae629e44eabd654fc067",
+        "guard_c.py": "a0078ef8d363013404ece7ddb37bda1431cb1feae7fb3b8a93e1481aff35eb98",
+        "live_c.py": "794d76d22e6321672b46b930be3f711db386b7c0a8207e3a3d2d7b23fbf8ccbc"
+      },
+      "pid1": 107,
+      "supervisor": 555
+    },
+    "hz": 100,
+    "kernel": "a4f8338e-24e3-40d6-83b8-9ab4fe19ca04",
+    "locks": [
+      [
+        2096,
+        97204
+      ],
+      [
+        2096,
+        97534
+      ],
+      [
+        2096,
+        97526
+      ],
+      [
+        2096,
+        98046
+      ]
+    ],
+    "nonce": "df0d59b6bf1b98946368fb146f5e57cf",
+    "original_freeze": "3b27a099d16f0220032470c62707bdb055577a6312de9199ac1928bfb14120d5",
+    "original_stop": "53788b1b3565e56d4d5017ee4dcc08636130206da746fce2e4b0ad55e01a366e",
+    "parent_epoch": "0e424f73-3230-4283-a01f-0323af3c663f",
+    "pid1": 107,
+    "plan": "f3242420ed22e0ba5823e0363d0001050802500598b6f9d6dcc2d9880ef20dd9",
+    "pre": {
+      "allocated": 114860032,
+      "allocation": {
+        "B": 114302976,
+        "C": 45056,
+        "signed": 512000
+      },
+      "cores": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "d_free": 325937123328,
+      "kernel": "a4f8338e-24e3-40d6-83b8-9ab4fe19ca04",
+      "kvm": 12,
+      "mask": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "paths": {
+        "bios": [
+          "/home/zhoujingyi/proj63-runtime/qemu/usr/share/seabios/bios-256k.bin",
+          "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+          2096,
+          4071314,
+          262144,
+          1638698302000000000,
+          1797164903506386570
+        ],
+        "image": [
+          "/home/zhoujingyi/proj63-round1-1213/n16-order1b-check/guest-order.cpio",
+          "3252a2d70706bd8fddb838c66a4fa80ca4238efe72558d51085f49e68cfcf15a",
+          2096,
+          98091,
+          114275840,
+          1797275082445166727,
+          1797275082477166715
+        ],
+        "kernel": [
+          "/home/zhoujingyi/proj63-round1-1213/n16-frozen-1215/slow-pi",
+          "7a1a5b6f0a04a92604d63508e5c8fb8a72532584c9dd00d9e651a969c351837c",
+          2096,
+          41907,
+          4768768,
+          1797273336035242857,
+          1797273336668589498
+        ],
+        "qemu": [
+          "/home/zhoujingyi/proj63-runtime/qemu/usr/bin/qemu-system-x86_64",
+          "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+          2096,
+          4070947,
+          15801984,
+          1782719942000000000,
+          1797164903273664231
+        ],
+        "taskset": [
+          "/usr/bin/taskset",
+          "8157dd0973743f6961557ab4d5f625e1fd668880b0912559a6d9edf08c0dd37e",
+          2096,
+          36003,
+          22912,
+          1787161392000000000,
+          1791877058466953645
+        ]
+      },
+      "pid1": 107,
+      "ubuntu_free": 921994092544,
+      "ubuntu_total": 1081101176832,
+      "utc": "2026-12-14T19:36:55.408106+00:00"
+    },
+    "prior": "97c48c76f8e05009fb5ed40958b9cc139d6ff412ac0a8606eb68aaee82e216de",
+    "prior_stop": "ebcfb26f565b6b10ac09b3b9dd25f6e5596108f6a9cfc8efbbd808e281bbd79d",
+    "runtime": {
+      "lib": "/home/zhoujingyi/proj63-runtime/qemu/usr/lib/x86_64-linux-gnu",
+      "module": "/home/zhoujingyi/proj63-runtime/qemu/usr/lib/x86_64-linux-gnu/qemu",
+      "version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)"
+    },
+    "schema": "N16-ORDER-1C",
+    "scope": "diagnostic_only",
+    "sealed": {
+      "boot": 5114337675,
+      "mono": 5114334519,
+      "utc": 1797277015409380858
+    },
+    "starts": 0,
+    "worker": [
+      632,
+      416
+    ]
+  },
+  "anchor": "6bbb58b21cbd242d066fc0c927861249b5c2ea1a347be1f91e3a4a92c9e998fe",
+  "controller_sha": "794d76d22e6321672b46b930be3f711db386b7c0a8207e3a3d2d7b23fbf8ccbc",
+  "entry": {
+    "begin": {
+      "boot": 4129393762,
+      "mono": 4129392299,
+      "utc": 1797277014424439039
+    },
+    "boot": "a4f8338e-24e3-40d6-83b8-9ab4fe19ca04",
+    "code": {
+      "deadline_b.py": "9c6abd5b4f7b3da07f58c74a6084f96d7478c45260baae629e44eabd654fc067",
+      "guard_c.py": "a0078ef8d363013404ece7ddb37bda1431cb1feae7fb3b8a93e1481aff35eb98",
+      "live_c.py": "794d76d22e6321672b46b930be3f711db386b7c0a8207e3a3d2d7b23fbf8ccbc"
+    },
+    "pid1": 107,
+    "supervisor": 555
+  },
+  "freeze": "c0c92ccb60b198e072fa5476fa56a4ebc57355cfe27e3f21d5353489b6f70c83",
+  "hz": 100,
+  "kernel": "a4f8338e-24e3-40d6-83b8-9ab4fe19ca04",
+  "locks": [
+    [
+      2096,
+      97204
+    ],
+    [
+      2096,
+      97534
+    ],
+    [
+      2096,
+      97526
+    ],
+    [
+      2096,
+      98046
+    ]
+  ],
+  "nonce": "df0d59b6bf1b98946368fb146f5e57cf",
+  "open": {
+    "boot": 5133634844,
+    "mono": 5133632820,
+    "utc": 1797277015428678488
+  },
+  "pid": 632,
+  "pid1": 107,
+  "scope": "LIVE_SINGLE_CONTROLLER",
+  "signed": "f7000cf15559ae407ea7ebb62e066f578fd1e699681733da0a8410365adbd3d0",
+  "start": 416,
+  "supervision_sha": "9c6abd5b4f7b3da07f58c74a6084f96d7478c45260baae629e44eabd654fc067",
+  "verifier_sha": "a0078ef8d363013404ece7ddb37bda1431cb1feae7fb3b8a93e1481aff35eb98",
+  "visibility": "5f38b604d456d9a8bb0ac004df6fa97bf4156776f898d1432bee96105b433d02"
+}

@@ -1,0 +1,49 @@
+{
+  "adapter": {
+    "donated": 1450,
+    "failed": 0,
+    "generations": 76100,
+    "lost": 0,
+    "pressure_fault": 0,
+    "replaced": 44,
+    "restored": 1406,
+    "skip_class": 0,
+    "skip_match": 0,
+    "stale": 0
+  },
+  "arm": "on",
+  "benchmark_clock": "hpet",
+  "block": 1,
+  "boost_seen": true,
+  "clock_switches_before_payload": [
+    "hpet"
+  ],
+  "config": "1 1",
+  "kvm_device": true,
+  "kvm_vcpus": 6,
+  "kvm_vm": true,
+  "labels": "KVM only, archived Stage3 native/on; both lockcoop enabled",
+  "original_decoder": true,
+  "p50": 204840,
+  "p95": 379990,
+  "p99": 518990,
+  "paced": [
+    49,
+    50,
+    18560590,
+    31
+  ],
+  "read": 13097.669873446683,
+  "rt": 1014,
+  "serial": "ca0971552497cbdb917f8f80dfc4013d36368ec7cab92c1ab57de00d0f7022e9",
+  "stem": "01-2-on",
+  "tsc_warning": true,
+  "w2": [
+    1,
+    2,
+    251301320,
+    446
+  ],
+  "write": 13173.248083936232,
+  "writer_cap_hit": false
+}

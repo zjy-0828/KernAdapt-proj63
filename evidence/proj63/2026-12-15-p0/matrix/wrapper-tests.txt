@@ -1,0 +1,3 @@
+PASS original replay exit=0
+PASS reject rehashed rwsem witness mismatch exit=1
+PASS reject rehashed rwlock native contract / pulse exit=1

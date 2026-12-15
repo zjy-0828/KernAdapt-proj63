@@ -1,0 +1,98 @@
+{
+  "block": 5,
+  "counts": {
+    "donated": 1399,
+    "failed": 0,
+    "generations": 76670,
+    "lost": 0,
+    "pressure_fault": 0,
+    "replaced": 10,
+    "restored": 1389,
+    "skip_class": 0,
+    "skip_match": 0,
+    "stale": 0
+  },
+  "links": {
+    "handle_down_read_enter": [
+      "kprobe/down_read",
+      12,
+      5,
+      16915,
+      0,
+      0,
+      0,
+      0
+    ],
+    "handle_down_read_exit": [
+      "kretprobe/down_read",
+      13,
+      6,
+      16915,
+      0,
+      0,
+      0,
+      0
+    ],
+    "handle_down_write_enter": [
+      "kprobe/down_write",
+      14,
+      7,
+      16921,
+      0,
+      0,
+      0,
+      0
+    ],
+    "handle_down_write_exit": [
+      "kretprobe/down_write",
+      15,
+      8,
+      16921,
+      0,
+      0,
+      0,
+      0
+    ],
+    "handle_up_read": [
+      "kprobe/up_read",
+      18,
+      11,
+      17392,
+      0,
+      0,
+      0,
+      0
+    ],
+    "handle_up_write": [
+      "kprobe/up_write",
+      19,
+      12,
+      17394,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "mode": "on",
+  "p99": 1394150,
+  "paced": [
+    34,
+    35,
+    34239180,
+    34
+  ],
+  "read": 36175.852887573405,
+  "rt": 1000,
+  "serial": "956ca86a08aa4af4a76156313db437152a99cd4adc480667af355078a9a1d4a5",
+  "stem": "05-2-candidate",
+  "transport": "candidate",
+  "tsc_warning": true,
+  "w2": [
+    0,
+    1,
+    250828840,
+    326
+  ],
+  "write": 32141.82643692297
+}

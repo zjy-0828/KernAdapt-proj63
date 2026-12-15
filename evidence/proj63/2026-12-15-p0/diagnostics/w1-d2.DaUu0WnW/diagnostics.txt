@@ -1,0 +1,13 @@
+/workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/sched/ext.c:4399:9: warning: function 'scx_vexit' might be a candidate for 'gnu_printf' format attribute [-Wsuggest-attribute=format]
+/workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/sched/ext.c:6215:27: warning: function '__bstr_format' might be a candidate for 'gnu_printf' format attribute [-Wsuggest-attribute=format]
+Warning: /workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/time/tick-oneshot.c:23 function parameter 'expires' not described in 'tick_program_event'
+Warning: /workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/time/tick-oneshot.c:23 function parameter 'force' not described in 'tick_program_event'
+Warning: /workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/time/tick-oneshot.c:63 function parameter 'newdev' not described in 'tick_setup_oneshot'
+Warning: /workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/time/tick-oneshot.c:63 function parameter 'handler' not described in 'tick_setup_oneshot'
+Warning: /workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/time/tick-oneshot.c:63 function parameter 'next_event' not described in 'tick_setup_oneshot'
+Warning: /workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/time/tick-oneshot.c:73 function parameter 'handler' not described in 'tick_switch_to_oneshot'
+/workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/bpf/helpers.c:1069:9: warning: function '____bpf_snprintf' might be a candidate for 'gnu_printf' format attribute [-Wsuggest-attribute=format]
+/workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/trace/bpf_trace.c:377:9: warning: function '____bpf_trace_printk' might be a candidate for 'gnu_printf' format attribute [-Wsuggest-attribute=format]
+/workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/trace/bpf_trace.c:433:9: warning: function '____bpf_trace_vprintk' might be a candidate for 'gnu_printf' format attribute [-Wsuggest-attribute=format]
+/workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/trace/bpf_trace.c:475:9: warning: function '____bpf_seq_printf' might be a candidate for 'gnu_printf' format attribute [-Wsuggest-attribute=format]
+/workspace/scratch/a82f62f07e41/proj63-resume-1215/w1-d2.DaUu0WnW/work/linux-6.18/kernel/bpf/stream.c:384:9: warning: function 'bpf_stream_vprintk_impl' might be a candidate for 'gnu_printf' format attribute [-Wsuggest-attribute=format]

@@ -1,0 +1,484 @@
+{
+  "anchor": "6bbb58b21cbd242d066fc0c927861249b5c2ea1a347be1f91e3a4a92c9e998fe",
+  "birth": {
+    "exe": "/home/zhoujingyi/proj63-runtime/qemu/usr/bin/qemu-system-x86_64",
+    "kernel": "a4f8338e-24e3-40d6-83b8-9ab4fe19ca04",
+    "pid": 656,
+    "ppid": 632,
+    "start": 1285,
+    "stderr": [
+      2096,
+      98545
+    ],
+    "stdout": [
+      2096,
+      98545
+    ]
+  },
+  "birth_after": {
+    "exe": "/home/zhoujingyi/proj63-runtime/qemu/usr/bin/qemu-system-x86_64",
+    "kernel": "a4f8338e-24e3-40d6-83b8-9ab4fe19ca04",
+    "pid": 656,
+    "ppid": 632,
+    "start": 1285,
+    "stderr": [
+      2096,
+      98545
+    ],
+    "stdout": [
+      2096,
+      98545
+    ]
+  },
+  "bytes": 96990,
+  "content": {
+    "arm": "u",
+    "bg": [
+      {
+        "adjacent_intervals": [
+          7,
+          127
+        ],
+        "created": 1,
+        "longest_equal": [
+          0,
+          1
+        ],
+        "policy": 0,
+        "priority": 20,
+        "ready": 1,
+        "start_cpu": 20427737,
+        "start_work": 1937,
+        "state": "R",
+        "tid": 108,
+        "window_work": [
+          156,
+          1808
+        ],
+        "zero_window_cpu": [
+          false,
+          false
+        ]
+      },
+      {
+        "adjacent_intervals": [
+          7,
+          127
+        ],
+        "created": 2,
+        "longest_equal": [
+          0,
+          1
+        ],
+        "policy": 0,
+        "priority": 20,
+        "ready": 2,
+        "start_cpu": 21010710,
+        "start_work": 2037,
+        "state": "R",
+        "tid": 109,
+        "window_work": [
+          100,
+          1830
+        ],
+        "zero_window_cpu": [
+          false,
+          false
+        ]
+      }
+    ],
+    "cohort": "A0",
+    "content": "SINGLE_SERIAL_SUBCHECK_ONLY",
+    "fairness_rejections": [],
+    "helper_semantics": "per-request lc_help_stats[0] delta; not owner-validation count",
+    "host_verified": false,
+    "index": 1,
+    "maxgap_ns_not_progress": [
+      [
+        21184400,
+        1486410
+      ],
+      [
+        931480,
+        937100
+      ]
+    ],
+    "order": "01",
+    "owner_layout_totals": {
+      "mm_mismatch": 0,
+      "task_miss": 0,
+      "validated": 0,
+      "word_reject": 550
+    },
+    "pair_rejections": [],
+    "pair_status": "PAIR_SERIAL_SUBCHECK_ONLY",
+    "performance": false,
+    "polls_equal_reads": [
+      18,
+      352
+    ],
+    "positive_zero_runs": [
+      1,
+      1
+    ],
+    "rows": 136,
+    "sha256": "9b5bbc309416b948279147a3041fa1c9fd5e01ca189008e75b58d73aeb3fa771"
+  },
+  "controller": [
+    632,
+    416
+  ],
+  "durations": {
+    "boot_ns": 8137066053,
+    "group_ns": 15432676116,
+    "process_ns": 7328380077
+  },
+  "exclusive_scans": 36,
+  "exit": 0,
+  "freeze": "c0c92ccb60b198e072fa5476fa56a4ebc57355cfe27e3f21d5353489b6f70c83",
+  "index": 1,
+  "kernel": "a4f8338e-24e3-40d6-83b8-9ab4fe19ca04",
+  "locks": [
+    [
+      2096,
+      97204
+    ],
+    [
+      2096,
+      97534
+    ],
+    [
+      2096,
+      97526
+    ],
+    [
+      2096,
+      98046
+    ]
+  ],
+  "name": "n16-order1-a0-u",
+  "nonce": "df0d59b6bf1b98946368fb146f5e57cf",
+  "pid1": 107,
+  "post": {
+    "allocated": 115105792,
+    "allocation": {
+      "B": 114302976,
+      "C": 290816,
+      "signed": 512000
+    },
+    "cores": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "d_free": 325936230400,
+    "kernel": "a4f8338e-24e3-40d6-83b8-9ab4fe19ca04",
+    "kvm": 12,
+    "mask": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "paths": {
+      "bios": [
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/share/seabios/bios-256k.bin",
+        "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+        2096,
+        4071314,
+        262144,
+        1638698302000000000,
+        1797164903506386570
+      ],
+      "image": [
+        "/home/zhoujingyi/proj63-round1-1213/n16-order1b-check/guest-order.cpio",
+        "3252a2d70706bd8fddb838c66a4fa80ca4238efe72558d51085f49e68cfcf15a",
+        2096,
+        98091,
+        114275840,
+        1797275082445166727,
+        1797275082477166715
+      ],
+      "kernel": [
+        "/home/zhoujingyi/proj63-round1-1213/n16-frozen-1215/slow-pi",
+        "7a1a5b6f0a04a92604d63508e5c8fb8a72532584c9dd00d9e651a969c351837c",
+        2096,
+        41907,
+        4768768,
+        1797273336035242857,
+        1797273336668589498
+      ],
+      "qemu": [
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/bin/qemu-system-x86_64",
+        "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+        2096,
+        4070947,
+        15801984,
+        1782719942000000000,
+        1797164903273664231
+      ],
+      "taskset": [
+        "/usr/bin/taskset",
+        "8157dd0973743f6961557ab4d5f625e1fd668880b0912559a6d9edf08c0dd37e",
+        2096,
+        36003,
+        22912,
+        1787161392000000000,
+        1791877058466953645
+      ]
+    },
+    "pid1": 107,
+    "ubuntu_free": 921993842688,
+    "ubuntu_total": 1081101176832,
+    "utc": "2026-12-14T19:37:10.846837+00:00"
+  },
+  "pre": {
+    "allocated": 115003392,
+    "allocation": {
+      "B": 114302976,
+      "C": 188416,
+      "signed": 512000
+    },
+    "cores": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "d_free": 325935747072,
+    "kernel": "a4f8338e-24e3-40d6-83b8-9ab4fe19ca04",
+    "kvm": 12,
+    "mask": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "paths": {
+      "bios": [
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/share/seabios/bios-256k.bin",
+        "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+        2096,
+        4071314,
+        262144,
+        1638698302000000000,
+        1797164903506386570
+      ],
+      "image": [
+        "/home/zhoujingyi/proj63-round1-1213/n16-order1b-check/guest-order.cpio",
+        "3252a2d70706bd8fddb838c66a4fa80ca4238efe72558d51085f49e68cfcf15a",
+        2096,
+        98091,
+        114275840,
+        1797275082445166727,
+        1797275082477166715
+      ],
+      "kernel": [
+        "/home/zhoujingyi/proj63-round1-1213/n16-frozen-1215/slow-pi",
+        "7a1a5b6f0a04a92604d63508e5c8fb8a72532584c9dd00d9e651a969c351837c",
+        2096,
+        41907,
+        4768768,
+        1797273336035242857,
+        1797273336668589498
+      ],
+      "qemu": [
+        "/home/zhoujingyi/proj63-runtime/qemu/usr/bin/qemu-system-x86_64",
+        "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+        2096,
+        4070947,
+        15801984,
+        1782719942000000000,
+        1797164903273664231
+      ],
+      "taskset": [
+        "/usr/bin/taskset",
+        "8157dd0973743f6961557ab4d5f625e1fd668880b0912559a6d9edf08c0dd37e",
+        2096,
+        36003,
+        22912,
+        1787161392000000000,
+        1791877058466953645
+      ]
+    },
+    "pid1": 107,
+    "ubuntu_free": 921993945088,
+    "ubuntu_total": 1081101176832,
+    "utc": "2026-12-14T19:37:03.108927+00:00"
+  },
+  "prev": "7800fd33e6bec998bfc4ae8fdf5b586cc56bd663c59f06d58cacceff9f3b8f35",
+  "serial_file": [
+    2096,
+    98545
+  ],
+  "serial_sha": "9b5bbc309416b948279147a3041fa1c9fd5e01ca189008e75b58d73aeb3fa771",
+  "timeline": {
+    "after_exit": {
+      "boot": 20180826582,
+      "mono": 20180824307,
+      "utc": 1797277030475870426
+    },
+    "done": {
+      "boot": 20570159078,
+      "mono": 20570158096,
+      "utc": 1797277030865202331
+    },
+    "live": {
+      "boot": 12860603402,
+      "mono": 12860602260,
+      "utc": 1797277023155647196
+    },
+    "pre": {
+      "boot": 12433092814,
+      "mono": 12433092043,
+      "utc": 1797277022728135787
+    },
+    "seen": {
+      "boot": 12938079428,
+      "mono": 12938078457,
+      "utc": 1797277023233122692
+    },
+    "spawn": {
+      "boot": 12852445552,
+      "mono": 12852444230,
+      "utc": 1797277023147488756
+    }
+  },
+  "witness": {
+    "affinity": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "argv": [
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/bin/qemu-system-x86_64",
+      "-L",
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/share/qemu",
+      "-bios",
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/share/seabios/bios-256k.bin",
+      "-machine",
+      "pc",
+      "-accel",
+      "kvm",
+      "-cpu",
+      "host",
+      "-smp",
+      "4,sockets=1,cores=4,threads=1",
+      "-m",
+      "1536M",
+      "-nodefaults",
+      "-no-user-config",
+      "-nic",
+      "none",
+      "-display",
+      "none",
+      "-monitor",
+      "none",
+      "-serial",
+      "stdio",
+      "-no-reboot",
+      "-kernel",
+      "/home/zhoujingyi/proj63-round1-1213/n16-frozen-1215/slow-pi",
+      "-initrd",
+      "/home/zhoujingyi/proj63-round1-1213/n16-order1b-check/guest-order.cpio",
+      "-append",
+      "console=ttyS0 rdinit=/init panic=1 oops=panic clocksource=hpet loglevel=4 pc.id=n16-order1-a0-u pc.arm=u pc.settle=1 pc.bg_topology=A pc.file_bytes=16384 pc.health_domain=hpet pc.bg_order=01"
+    ],
+    "bios": [
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/share/seabios/bios-256k.bin",
+      "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      2096,
+      4071314,
+      262144,
+      1638698302000000000,
+      1797164903506386570
+    ],
+    "exe": "/home/zhoujingyi/proj63-runtime/qemu/usr/bin/qemu-system-x86_64",
+    "kvm": [
+      "/dev/kvm",
+      "anon_inode:kvm-vcpu:0",
+      "anon_inode:kvm-vcpu:1",
+      "anon_inode:kvm-vcpu:2",
+      "anon_inode:kvm-vcpu:3",
+      "anon_inode:kvm-vm"
+    ],
+    "objects": {
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/bin/qemu-system-x86_64": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/lib/x86_64-linux-gnu/libdaxctl.so.1.6.0": "8a90eba007e52a59331625f6e3fb232b754b3b598b6ddfc6917e920506134831",
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/lib/x86_64-linux-gnu/libfdt-1.6.1.so": "8f81bbab4cf1d269cd3a35602f0f7bedf4e2fbb9c0ea7d4fe217063302857be6",
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/lib/x86_64-linux-gnu/libibverbs.so.1.14.39.0": "b146f9c3dbbcd51fe67461bef2674b57c9daeda3e890ff5eb965391b2482bbd1",
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/lib/x86_64-linux-gnu/libndctl.so.6.20.1": "0d6f808b26fb065146d8688097198b5f81e058ad4dd29c3d9e3ef4623940fee8",
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/lib/x86_64-linux-gnu/libnl-route-3.so.200.26.0": "e461e1f3d8b51b449bef767fb819e2c620257527a50e64497c30471d44c21180",
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/lib/x86_64-linux-gnu/libpmem.so.1.0.0": "837de6fa6f05dcf6e06653055f66b9dea28c0f32b7860e139651f7b5f7ea4697",
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/lib/x86_64-linux-gnu/librdmacm.so.1.3.39.0": "a13b17f217647c4106986243b2dfb70c8fb5e07f22c4caef0399f1db161fae35",
+      "/home/zhoujingyi/proj63-runtime/qemu/usr/lib/x86_64-linux-gnu/libslirp.so.0.3.1": "7c6181972a895bcbd36607bfb5e7e25b6f0f94cb464c09feba5aed99b01d6138",
+      "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "f2e3050a5df4f9888b4140f6031712250b4d5650a3374fa31029a3150cff50a7",
+      "/usr/lib/x86_64-linux-gnu/libaio.so.1.0.1": "9230aa3b63b95b47171d8771b1cdd93f4abab2a86bbb7904c24d5784cdba2c05",
+      "/usr/lib/x86_64-linux-gnu/libblkid.so.1.1.0": "0aa92efdef9d9419f49b784c9377e3fa09c6e4247162ff8b581934b891fcfa0f",
+      "/usr/lib/x86_64-linux-gnu/libc.so.6": "fd9f181227edf8dbfa188b23bb67266f54af7682955073d019144609f41a6536",
+      "/usr/lib/x86_64-linux-gnu/libcrypto.so.3": "338c34b423a37327ae73cf312e77e8407b78c8e66f0bcdbf49a4c0e2d8986818",
+      "/usr/lib/x86_64-linux-gnu/libffi.so.8.1.0": "247da4d5d34a91cadcdd6282be4c4644fcb8af001334d2b8a82ecda435418cbf",
+      "/usr/lib/x86_64-linux-gnu/libfuse3.so.3.10.5": "7f402e726457e11bd688637883242f52cf7c3827017ec631802e3d93af00e5bd",
+      "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1": "0a6525adbd6149e3a2f116cf4b97d340fec43d7dc8bbce7bb9432c29f4b43ebe",
+      "/usr/lib/x86_64-linux-gnu/libgio-2.0.so.0.7200.4": "b63a477916c1f95de4b2c80bb4f5940a59ebc5860793d93b271448e90edbfe52",
+      "/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.7200.4": "86acf2c843bcfaf5e8c24ab959737960c797da53b41658dc8ec6f257c786048c",
+      "/usr/lib/x86_64-linux-gnu/libgmodule-2.0.so.0.7200.4": "1019fc28ced6829f22b446a091ecb5b76b9fa3b3c458bc6ea936c1d328302cb5",
+      "/usr/lib/x86_64-linux-gnu/libgmp.so.10.4.1": "4dc20a901c6951e678e216e959da2534bcef7053e6efdf1492509baf142282b0",
+      "/usr/lib/x86_64-linux-gnu/libgnutls.so.30.31.0": "dcadda7f0f82c54ca157b6ca0a5fdc8e1128db4d778109c8e197e2f84c2ac9ba",
+      "/usr/lib/x86_64-linux-gnu/libgobject-2.0.so.0.7200.4": "05a94d6be0a50dba15a579f3ad1f5c6ec12c8d303f3b715a665fd27824ca523e",
+      "/usr/lib/x86_64-linux-gnu/libhogweed.so.6.4": "47d56894948545036bd49aed718393bf6edb93fce222874dad30b59f085ad9ee",
+      "/usr/lib/x86_64-linux-gnu/libidn2.so.0.3.7": "1420c60a18189fb2e7bb4b8da1409564b0c1c46c59df5bbb0c23339bb961403a",
+      "/usr/lib/x86_64-linux-gnu/libjpeg.so.8.2.2": "2cfbcf67051b3efd1bf634af7d0b65a47dda98ff61ba793a87415ed554731344",
+      "/usr/lib/x86_64-linux-gnu/libkmod.so.2.3.7": "3ab4e0f281bb924900c20f6fbfda6f88bcaedb60de36b4c4d341bf2b9b505159",
+      "/usr/lib/x86_64-linux-gnu/liblzma.so.5.2.5": "3147e2cb512d17a4064d34f61e69591b6473543db2ec63cd797f766cd3b09037",
+      "/usr/lib/x86_64-linux-gnu/libm.so.6": "5bbeccf498b31c0713a88328f042c34edc2a0f4763d9641d577c97ce7a5c969c",
+      "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b6e4a8ddc851b58e7f8c93945f875439d2a14a8809efde17b028c4e2db6af328",
+      "/usr/lib/x86_64-linux-gnu/libnettle.so.8.4": "2d3bda6cfa2d477cd91b8178843d19e081b911a124f04b4be06b6e32c9fabc73",
+      "/usr/lib/x86_64-linux-gnu/libnl-3.so.200.26.0": "458dd70122be79952cd517f469e3714ee6a972c0d96cd67954b1e37fb4830b27",
+      "/usr/lib/x86_64-linux-gnu/libnuma.so.1.0.0": "3582bce922d99959ee3eb6b7d686c0b99e14c2135616ad4d9d608b2118a7e78c",
+      "/usr/lib/x86_64-linux-gnu/libp11-kit.so.0.3.0": "883ecfef9c8d3a2f17a1b8a3116e9e32d272f1c43e2088bf7837b98d2c50f5e2",
+      "/usr/lib/x86_64-linux-gnu/libpcre.so.3.13.3": "baae995e98223eee1afe6c640f21bdbba91b9c170584ce766418b59810d98a93",
+      "/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.10.4": "28626d3b1bfcc7305496b30e621068f67d8707d88d0193cc536983c748c8cbbc",
+      "/usr/lib/x86_64-linux-gnu/libpixman-1.so.0.40.0": "f6b5d0cabb6fd4b1007edbfdff4a0601f6631aa66595a89aa4f0128958661dd0",
+      "/usr/lib/x86_64-linux-gnu/libpng16.so.16.37.0": "0c55d5776d3382cb7859ff48fcf813e0c3b27f33c46f9364633748830246c723",
+      "/usr/lib/x86_64-linux-gnu/libsasl2.so.2.0.25": "3a42c679fc02937b46f87ccbac5c8155c26ce81935f9be32d8bf40511de6bfcd",
+      "/usr/lib/x86_64-linux-gnu/libseccomp.so.2.5.3": "0a10b36f83b58889352ef9de563fddeb80ba649d6a7108f32f31cfb08693e2a3",
+      "/usr/lib/x86_64-linux-gnu/libselinux.so.1": "624eb1e6a7510e0983e9caa1bbf3e1966acb64fd6d3ad4db94528addbe1e7224",
+      "/usr/lib/x86_64-linux-gnu/libtasn1.so.6.6.2": "f198a1272ca6a071b313646ae65fc1942628df8caebe07e4c377b15b68903358",
+      "/usr/lib/x86_64-linux-gnu/libudev.so.1.7.2": "08b989e58a49b85468db9be8f5f915d756ae70865a291bb524bc87d9fedf6dda",
+      "/usr/lib/x86_64-linux-gnu/libunistring.so.2.2.0": "9c28d59500f186fc28bf7e77e9b1a71129f66731c52ac1e974b9acd1a760911a",
+      "/usr/lib/x86_64-linux-gnu/liburing.so.2.1.0": "22b5ca2610e5e657c07806d0efd6e5a0bbe936a2b838995a70f1880ab3a519d8",
+      "/usr/lib/x86_64-linux-gnu/libuuid.so.1.3.0": "4472cf91dbc01395761fb45d0f4b25f6241406fe54cbf540c13755a3706a7b17",
+      "/usr/lib/x86_64-linux-gnu/libz.so.1.2.11": "64c206f0146cc58bbddc4f22054436f4ff278f5a554aa3ce6921ddf7e9133370",
+      "/usr/lib/x86_64-linux-gnu/libzstd.so.1.4.8": "5df4f4df42d76270bb6981fabc7c1fdccd8ad28a23d84d67f73203fb3f537667"
+    },
+    "pid": 656,
+    "utc": "2026-12-14T19:37:03.208621+00:00"
+  }
+}

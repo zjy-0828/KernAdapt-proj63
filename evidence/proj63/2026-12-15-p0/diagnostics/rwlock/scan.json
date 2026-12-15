@@ -1,0 +1,109 @@
+{
+  "files": 57555,
+  "input_digest": "bc9f9887f3135cc6fec00fe9149ccbd935d8c6c74fe8cb270e3ac8079db1cd62",
+  "expressions": 3919,
+  "tags": {
+    "irq-or-bh:exclude": 1986,
+    "init": 255,
+    "context-unknown": 766,
+    "unlock": 895,
+    "needs-contract": 17
+  },
+  "forms": {
+    "plain": 3886,
+    "guard": 16,
+    "scoped": 17
+  },
+  "api": {
+    "read_lock_irqsave": 115,
+    "read_unlock_irqrestore": 122,
+    "write_lock_irqsave": 153,
+    "write_unlock_irqrestore": 168,
+    "rwlock_init": 146,
+    "write_lock": 363,
+    "read_lock": 403,
+    "write_unlock": 423,
+    "read_unlock": 472,
+    "DEFINE_RWLOCK": 87,
+    "read_lock_irq": 22,
+    "read_unlock_irq": 31,
+    "read_trylock": 5,
+    "write_lock_bh": 276,
+    "write_unlock_bh": 344,
+    "read_lock_bh": 217,
+    "read_unlock_bh": 273,
+    "write_lock_irq": 127,
+    "write_unlock_irq": 136,
+    "__RW_LOCK_UNLOCKED": 22,
+    "write_trylock": 8,
+    "write_lock_nested": 4,
+    "write_trylock_irqsave": 2
+  },
+  "refs": {
+    "s_cred_lock": [
+      "fs/udf/inode.c:1491",
+      "fs/udf/inode.c:1517",
+      "fs/udf/super.c:663",
+      "fs/udf/super.c:670",
+      "fs/udf/super.c:2180",
+      "fs/udf/udf_sb.h:136"
+    ],
+    "adfs_map_lock": [
+      "fs/adfs/map.c:48",
+      "fs/adfs/map.c:238",
+      "fs/adfs/map.c:240"
+    ],
+    "binfmt_lock": [
+      "fs/exec.c:89",
+      "fs/exec.c:93",
+      "fs/exec.c:96",
+      "fs/exec.c:103",
+      "fs/exec.c:105",
+      "fs/exec.c:1664",
+      "fs/exec.c:1668",
+      "fs/exec.c:1672",
+      "fs/exec.c:1675",
+      "fs/exec.c:1679"
+    ],
+    "driver_name_lock": [
+      "kernel/dma/debug.c:133",
+      "kernel/dma/debug.c:206",
+      "kernel/dma/debug.c:215",
+      "kernel/dma/debug.c:733",
+      "kernel/dma/debug.c:735",
+      "kernel/dma/debug.c:760",
+      "kernel/dma/debug.c:799"
+    ],
+    "kernfs_rename_lock": [
+      "fs/kernfs/dir.c:230",
+      "fs/kernfs/dir.c:301",
+      "fs/kernfs/dir.c:304",
+      "fs/kernfs/dir.c:997",
+      "fs/kernfs/dir.c:1795",
+      "fs/kernfs/dir.c:1803",
+      "fs/kernfs/kernfs-internal.h:55",
+      "fs/kernfs/kernfs-internal.h:114"
+    ],
+    "page_offline_rwsem": [
+      "mm/util.c:1102",
+      "mm/util.c:1106",
+      "mm/util.c:1111",
+      "mm/util.c:1116",
+      "mm/util.c:1122"
+    ],
+    "umhelper_sem": [
+      "kernel/umh.c:37",
+      "kernel/umh.c:214",
+      "kernel/umh.c:224",
+      "kernel/umh.c:232",
+      "kernel/umh.c:246",
+      "kernel/umh.c:253",
+      "kernel/umh.c:259",
+      "kernel/umh.c:268",
+      "kernel/umh.c:281",
+      "kernel/umh.c:284",
+      "kernel/umh.c:300",
+      "kernel/umh.c:302"
+    ]
+  }
+}

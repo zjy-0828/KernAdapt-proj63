@@ -1,0 +1,9 @@
+input linux-6.18-v5.patch 1c95f8d6ec68e0908b0e3988bb64c893e918006e091270cdd2d8f6f7c4342d0a
+input udf-cred-opt-in.patch b4859615340d6d88f289972e87e6557d799411a78e6a3eab9e9f645faf467068
+C.config 23f7c5867f5a50272601d3b4d09a78789aa21e2d18cce113a9bc591669635ece
+default PASS 15 UDF objects + rwsem.o config 9ad5fea33eae84b4de9e1be3fdcc07c485d574bfd340ba5ec7e0f22a095d74b8 undefined symbols (non-exclusive) ['__init_rwsem', '__rwlock_init', '_raw_read_lock', '_raw_write_lock', 'down_read', 'down_write', 'up_read', 'up_write']
+default super.o b7636c2e7e95eb65dcf545772cce478a79ee9407c3ad7eba414effd08a2b9e4a
+default inode.o 72f07bf7bbea9dbeb7a0a0c9c4573da5a72bba943d188b5da2b1ed02c4de83fa
+opt-in PASS 15 UDF objects + rwsem.o config f6349c4c0e50fb52b09c34cb7fa8a37ba3d9c85aa48b03b04eac60e88cdb7131 undefined symbols (non-exclusive) ['__init_rwsem', '__proj63_init_rwsem_reader_bank', 'down_read', 'down_write', 'up_read', 'up_write']
+opt-in super.o a619ad2fa6f107fa2621092acb966a8faba0f5e284790377ce086c2b284ccfea
+opt-in inode.o 2cd79c1eabf2f1fd702cfa5d87bb875d58bf2944ed229793e04e061506b65bf9

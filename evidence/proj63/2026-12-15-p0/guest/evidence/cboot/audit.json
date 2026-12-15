@@ -1,0 +1,75 @@
+{
+  "scope": "v4-hardctx kernel fixture functional witness only; no performance/latency claim",
+  "fixture_witness_pass": true,
+  "runner_qualification": "not evaluated by this parser",
+  "arm": "C",
+  "serial_sha256": "9eca5f2209486e88d6a2c8671f62ca8009e76fe1f3be4874211907d326d29f28",
+  "marker_counts": {
+    "START": 1,
+    "DISTINCT": 1,
+    "SLOT": 4,
+    "STAGE": 5,
+    "ACTOR": 13,
+    "READER_DONE": 5,
+    "CASE": 2,
+    "RAW": 1,
+    "DONE": 1
+  },
+  "cases": [
+    {
+      "n": 2,
+      "readers": [
+        73,
+        74
+      ],
+      "writer": 75,
+      "sequential_receiver_indices": [
+        0,
+        1
+      ],
+      "anonymous_final_reader": false,
+      "restored": 2,
+      "exclusive": true,
+      "drained": true,
+      "reacquired": true
+    },
+    {
+      "n": 3,
+      "readers": [
+        76,
+        77,
+        78
+      ],
+      "writer": 79,
+      "sequential_receiver_indices": [
+        0,
+        1
+      ],
+      "anonymous_final_reader": true,
+      "restored": 3,
+      "exclusive": true,
+      "drained": true,
+      "reacquired": true
+    }
+  ],
+  "hard_irq_control": {
+    "lock_kind": "raw_spinlock_t",
+    "hardirq": true,
+    "irq_disabled_before_and_held": true,
+    "held": true,
+    "failed_exclusive_try": true,
+    "released": true,
+    "value": 67
+  },
+  "soft_irq_control": {
+    "lock_kind": "rwlock_t",
+    "native": true,
+    "softirq": true,
+    "failed_read_try_under_write": true,
+    "value": 68
+  },
+  "native_rwlock_hardirq_verified": false,
+  "typed_lock_irq_or_bh_verified": false,
+  "legacy_uncontended_only": true,
+  "external_runner_must_validate": "actual config/image/CPU0 trigger/6CPU, sched_ext disabled, entire raw console, exit/timeout; separate old contended/lockdep/adapter regression"
+}

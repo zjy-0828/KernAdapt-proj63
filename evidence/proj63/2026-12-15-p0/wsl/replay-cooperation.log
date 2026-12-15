@@ -1,0 +1,184 @@
+{"guest_executed": false, "negative_count": 20, "positive_count": 3, "status": "synthetic_only_pass"}
+{"clean_powerdown": true, "crlf_pairs_normalized": 249, "host_exit_evaluated": false, "marker_count": 18, "observer_or_pi_claim": false, "owned_pid": 85, "performance_claim": false, "run_id": "clean-c-lockcoop-lifecycle-1212-01", "sched_ext_states": ["disabled:0", "enabled:1:lockcoop", "enabled:1:lockcoop", "disabled:1"], "scope": "serial-only guest lifecycle; host exit/lease/provenance require separate verification", "serial_bytes": 17999, "serial_sha256": "3fac4e9a40473b4d8ffcf3b91e69d8c3d0b463bddad64a56dd1557b9d2f72acf", "start_ticks": 247, "status": "ordinary_lockcoop_lifecycle_serial_pass", "stderr_bytes": 35, "stderr_sha256": "ba477c065323f9e25e1360dfc10d4854f9f0060a3143b4300ce27ca462bb51ac", "stdout_bytes": 789, "stdout_sha256": "0c504cc18fea7bda5d82190ad03dc31898d295f71c00af3229e1253185cda44c", "whole_product_claim": false}
+{"clean_powerdown": true, "crlf_pairs_normalized": 261, "host_exit_evaluated": false, "marker_count": 18, "observer_or_pi_claim": false, "owned_pid": 83, "performance_claim": false, "run_id": "clean-c-lockcoop-lifecycle-1212-01", "sched_ext_states": ["disabled:0", "enabled:1:lockcoop", "enabled:1:lockcoop", "disabled:1"], "scope": "serial-only guest lifecycle; host exit/lease/provenance require separate verification", "serial_bytes": 19175, "serial_sha256": "0116ac987cb4035fae7ca0936e33d79d5361c2a1f1d05282466148da2a58a766", "start_ticks": 392, "status": "ordinary_lockcoop_lifecycle_serial_pass", "stderr_bytes": 35, "stderr_sha256": "ba477c065323f9e25e1360dfc10d4854f9f0060a3143b4300ce27ca462bb51ac", "stdout_bytes": 789, "stdout_sha256": "66fa5b99c77145c67d9b42eaa4ebba64801d42be349c4fcaa9eb7a33626744d8", "whole_product_claim": false}
+{
+  "status": "PASS",
+  "kernel_fixture_cases": 2,
+  "windows": [
+    {
+      "readers": 2,
+      "slot": 0,
+      "owner": "206",
+      "waiter": "208",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c820",
+      "donate_ns": 10280705965,
+      "restore_ns": 10285036315,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 2,
+      "slot": 1,
+      "owner": "207",
+      "waiter": "208",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c888",
+      "donate_ns": 10290951195,
+      "restore_ns": 10297708595,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 0,
+      "owner": "209",
+      "waiter": "212",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c2c0",
+      "donate_ns": 10314907475,
+      "restore_ns": 10315700235,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 1,
+      "owner": "210",
+      "waiter": "212",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c328",
+      "donate_ns": 10316981955,
+      "restore_ns": 10317961435,
+      "outside_slice_ns": []
+    }
+  ],
+  "cancellation": "unverified",
+  "sha256": "2e5e05326761bb5c0763f95e6df3a524214992025ae46439bf6d74d50f7ae514"
+}
+{
+  "status": "PASS",
+  "kernel_fixture_cases": 2,
+  "windows": [
+    {
+      "readers": 2,
+      "slot": 0,
+      "owner": "181",
+      "waiter": "183",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c820",
+      "donate_ns": 15490187157,
+      "restore_ns": 15494701037,
+      "outside_slice_ns": [
+        15488539367
+      ]
+    },
+    {
+      "readers": 2,
+      "slot": 1,
+      "owner": "182",
+      "waiter": "183",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c888",
+      "donate_ns": 15498601847,
+      "restore_ns": 15499748847,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 0,
+      "owner": "184",
+      "waiter": "187",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c2c0",
+      "donate_ns": 15543549147,
+      "restore_ns": 15544304207,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 1,
+      "owner": "185",
+      "waiter": "187",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c328",
+      "donate_ns": 15546077597,
+      "restore_ns": 15547814767,
+      "outside_slice_ns": []
+    }
+  ],
+  "cancellation": "unverified",
+  "sha256": "bf15ed237187ffe39c97a957a4bd0ea03f3018f3024ada7cc8f47c9c6b42be1e"
+}
+{"status": "serial_rejected", "reason": "loader error or abnormal exit"}
+{"status": "serial_rejected", "reason": "kernel failure warning"}
+{"status": "serial_rejected", "reason": "loader error or abnormal exit"}
+{"status": "serial_rejected", "reason": "loader error or abnormal exit"}
+{"status": "FAIL", "reason": "PI counters: expected one, got 0"}
+{"status": "FAIL", "reason": "fault"}
+matching host and guest lifecycle
+matching host and guest workload
+positive control 181 15488539367 15490187157 15494701037
+rejected extra slice during PI
+rejected lost
+{
+  "status": "PASS",
+  "cases": {
+    "plain": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ],
+    "coop": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ],
+    "pi": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ],
+    "both": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ]
+  },
+  "scope": "one fresh functional block on historical kernel images; no performance comparison"
+}
+PASS ext=0 selected=81 writer=83 rc=-4 priorities=120,19,120
+{
+  "status": "PASS",
+  "object": "ffffffff84318760",
+  "guard": "ffffffff84318680",
+  "owner": "154",
+  "writer": "156",
+  "donate_ns": 5723037147,
+  "signal_ns": 5755757329,
+  "restore_ns": 5758808423,
+  "return_code": -4,
+  "in_window_grants": 0
+}
+PASS ext=1 selected=154 writer=156 rc=-4 priorities=120,19,120
+{"status": "FAIL", "reason": "fault"}
+{"status": "FAIL", "reason": "fault"}
+Registered guards only: prototype v1 online 4/4; v2 online 4/4, plain 3/3 twice, online grants 2/2; rejected unsupported v1 trigger
+Guard online grant validator: rejected all 8 in-memory controls

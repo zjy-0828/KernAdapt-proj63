@@ -1,0 +1,79 @@
+{
+  "scope": "same cloud; one fresh build; targeted functionality only",
+  "started": "2026-12-14T20:15:13.225291+00:00",
+  "kernel": "3d26942176f26bd1905b2645a33a847a2e1d33a132b79e0bac975d6a04088f68",
+  "config": "4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3",
+  "gen": "b7fecd25c9c75bb7ec21e82fd28c1e0ae5cf7b11915991e666bd4bb510b00cc5",
+  "performance": false,
+  "independent_machine": false,
+  "attempted": [
+    "rwsem",
+    "rwlock",
+    "cboot"
+  ],
+  "passed": [
+    {
+      "mode": "rwsem",
+      "vcpus": 2,
+      "uuid": "2189c8fa-3aa7-4c7a-89cb-985f10813bf7",
+      "verified_utc": "2026-12-14T20:15:16.760221+00:00",
+      "serial": "da9abac8da1f7ceafbfb86a48332a51d563418ebd1166e4514c3a54b88240a35",
+      "serial_bytes": 25436,
+      "receipt": "7be9dadcb98d602d4c581fd6a362d4c3c331128b374f3af1d17d1133523e10a5",
+      "initrd": "27715248a6e3fd95cd7a302aa0f41480a5e09cff6af47df5cc8e00847a38f8db",
+      "case_count": 6,
+      "exit": 0,
+      "new_kernel_and_generator_postcheck": true
+    },
+    {
+      "mode": "rwlock",
+      "vcpus": 4,
+      "uuid": "d6918382-775f-4b99-9738-029525e3aeb6",
+      "verified_utc": "2026-12-14T20:15:19.969802+00:00",
+      "serial": "418c01bd515eb6857836ad57ebd05b93684b2ef7a135b15c341e2abb19b0a5b5",
+      "serial_bytes": 19765,
+      "receipt": "106cbb717e6db71eb6862c14a078a56363506b71c87baeeaeec22a2edc4fc56b",
+      "initrd": "c8eb7279d017d19fafa188d36875a302c7209c6fed9024ccad74afe3e3179ca4",
+      "case_count": 3,
+      "exit": 0,
+      "new_kernel_and_generator_postcheck": true
+    },
+    {
+      "mode": "cboot",
+      "vcpus": 6,
+      "uuid": "41b20ae6-ecfb-41ef-a5e6-56c2cd979bb5",
+      "verified_utc": "2026-12-14T20:15:24.582060+00:00",
+      "serial": "9eca5f2209486e88d6a2c8671f62ca8009e76fe1f3be4874211907d326d29f28",
+      "serial_bytes": 20085,
+      "receipt": "aa2e4ab5a2b75cfa1facf848925353e52af3b350d13acf71e95d2fa9f8dea0f2",
+      "initrd": "9978afff6985f8ad225c2f2c5764ef010b0788856535f6bc0cd710729e885fef",
+      "case_count": 2,
+      "exit": 0,
+      "new_kernel_and_generator_postcheck": true
+    }
+  ],
+  "preinit": {
+    "rwsem": {
+      "source_sha": "4e074911eff54b2dbe02b707e157e340cccacd913653ea8d396ae942bb57a346",
+      "init_sha": "b371dfe162f71adbdfd01cd75a68fb5f9f49f479b60d7a2c5c37ee3be5ed97af",
+      "initrd_bytes": 759296,
+      "initrd_sha": "27715248a6e3fd95cd7a302aa0f41480a5e09cff6af47df5cc8e00847a38f8db"
+    },
+    "rwlock": {
+      "source_sha": "4e074911eff54b2dbe02b707e157e340cccacd913653ea8d396ae942bb57a346",
+      "init_sha": "70a67ef8985d36ee2f8e58350ec946a3b49efcc67119bf9038dd4203d77c8142",
+      "initrd_bytes": 794624,
+      "initrd_sha": "c8eb7279d017d19fafa188d36875a302c7209c6fed9024ccad74afe3e3179ca4"
+    },
+    "cboot": {
+      "source_sha": "b1de1f8fdb3d9d9952d91e0f95f0dc2b41e226e99f6ccf2eb0cd9734f4897681",
+      "init_sha": "be6bbba76bab0e316c9607f17b6043fe11509219c9ff28c1573ed0284c9b4289",
+      "initrd_bytes": 926208,
+      "initrd_sha": "9978afff6985f8ad225c2f2c5764ef010b0788856535f6bc0cd710729e885fef"
+    }
+  },
+  "sampled_bytes": 2109440,
+  "status": "PASS",
+  "ended": "2026-12-14T20:15:24.612465+00:00",
+  "retained_bytes_before_summary": 221184
+}

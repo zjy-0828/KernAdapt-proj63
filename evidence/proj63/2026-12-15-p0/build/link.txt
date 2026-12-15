@@ -1,0 +1,11 @@
+2026-12-14T20:10:09Z
+candidate=out/routes.json:candidate + optional/postimage.json ; empty O= ; only 111
+config=both:4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3
+command=make -C SOURCE O=OUT -j4 bzImage
+2026-12-14T20:13:06Z
+duration_seconds=177
+make_or_timeout_exit=0
+actual_final_config=4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3
+3d26942176f26bd1905b2645a33a847a2e1d33a132b79e0bac975d6a04088f68  arch/x86/boot/bzImage
+143fdde899c29eeb8762e41e1fa0ebdd9ac8d0473fc452a356f38f5221ddee9c  vmlinux
+b7fecd25c9c75bb7ec21e82fd28c1e0ae5cf7b11915991e666bd4bb510b00cc5  usr/gen_init_cpio

@@ -1,0 +1,4 @@
+Linux 6.18: perl scripts/checkpatch.pl --no-tree --no-signoff --show-types --patch 0004-isolate-legacy-fixtures.patch
+      3 WARNING:AVOID_BUG
+      1 WARNING:COMMIT_MESSAGE
+total: 0 errors, 4 warnings, 55 lines checked

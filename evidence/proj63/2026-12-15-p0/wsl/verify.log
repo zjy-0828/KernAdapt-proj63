@@ -1,0 +1,39 @@
+2/2 valid boots, 14/14 valid cases
+1/1 boots; 3/3 scenarios
+1/1 boots; 3/3 scenarios
+rwsem PI snapshots 14
+FIFO witnesses 8 reader PI snapshots 14
+1 2767412 976832 0.3529767161521306
+2 3246649 699226 0.21536852305253817
+3 4217030 536117 0.12713141713480813
+4 3166953 624619 0.19723027149439856
+5 4218589 565477 0.1340441081129259
+6 3965177 559786 0.1411755389481983
+Paired median 0.16920290522129844 reduction percent 83.07970947787015
+block-ef-busy-on-affinity
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-e,busy,tsc,tsc,0,848612.921875,944188.524772832,735452.8250929173,25846
+01-2-f,busy,tsc,tsc,126,2199307.1015625,953084.5455702347,952239.9119779179,307853
+Default CPU2 protocol rejects the CPU2,3 recording
+block-ef-spare-on-affinity
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-e,spare,hpet,hpet,0,874325.921875,77457.42915104199,62944.708220781395,0
+01-2-f,spare,tsc,tsc,0,664175.4375,853565.7725292294,901067.261895132,0
+Default CPU2 protocol rejects the CPU2,3 recording
+block-fe-busy-on-affinity
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-f,busy,tsc,tsc,123,4053261.875,702019.2522503566,707744.8396696429,466538
+01-2-e,busy,tsc,tsc,0,798020.109375,949641.2752146558,780560.2171352442,24845
+Default CPU2 protocol rejects the CPU2,3 recording
+block-fe-spare-on-affinity
+tag,load,clock_before,clock_after,hits,cpu_per_request_ns,bg0_rate,bg1_rate,donor_batches
+01-1-f,spare,tsc,tsc,0,1056663.7109375,713151.6738222587,619715.4533305502,0
+01-2-e,spare,tsc,tsc,0,2033903.9453125,343268.81272918364,345357.69027042924,0
+Default CPU2 protocol rejects the CPU2,3 recording
+rejected six complete
+rejected six complete
+rejected four SQLite blocks
+Current cold-boot evidence and historical paired designs verified.
+navigation: 39 documents, 355 local links
+Matched img/mechanism/mixed-cancel.svg
+Matched img/experiment/mutex-wait.svg

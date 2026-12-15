@@ -1,0 +1,15 @@
+2026-12-14T20:15:17Z
+QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+uuid=d6918382-775f-4b99-9738-029525e3aeb6
+case=rwlock
+3d26942176f26bd1905b2645a33a847a2e1d33a132b79e0bac975d6a04088f68  bzImage
+4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3  .config
+b7fecd25c9c75bb7ec21e82fd28c1e0ae5cf7b11915991e666bd4bb510b00cc5  gen_init_cpio
+c8eb7279d017d19fafa188d36875a302c7209c6fed9024ccad74afe3e3179ca4  init.cpio
+4e074911eff54b2dbe02b707e157e340cccacd913653ea8d396ae942bb57a346  init.c
+d3c1a558ad220e77a4412048c8d96b44f8c2b41c7ad2a4ecfe522a4b122fe067  qemu-system-x86_64
+fc6d2ea888862e6b26d53fb877ab712324726eb8f44eb6baf076c64a31f1c3fb  bios-256k.bin
+f517ea0b78b83516f2847ef6c25a3ce4baca20f877ebd747d801797b6936d916  boot.sh
+QEMUROOT/usr/bin/qemu-system-x86_64 -L QEMUROOT/usr/share/qemu -bios QEMUROOT/usr/share/seabios/bios-256k.bin -accel tcg\,thread=multi -machine pc -cpu max -smp 4 -m 512 -nodefaults -no-user-config -nic none -display none -monitor none -serial stdio -no-reboot -uuid d6918382-775f-4b99-9738-029525e3aeb6 -kernel BUILD/arch/x86/boot/bzImage -initrd INITDIR/init.cpio -append console=ttyS0\,115200\ loglevel=7\ rdinit=/init\ panic=1\ oops=panic\ nokaslr\ proj63.audit=d6918382-775f-4b99-9738-029525e3aeb6\ proj63.rwlock=1 
+exit=0
+418c01bd515eb6857836ad57ebd05b93684b2ef7a135b15c341e2abb19b0a5b5  serial.txt

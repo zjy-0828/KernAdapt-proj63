@@ -1,0 +1,8 @@
+2026-12-15T03:24:46Z
+candidate=out/routes.json:candidate + optional/postimage.json ; empty O= ; only 111
+config=both:4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3
+command=make -C SOURCE O=OUT -j4 W=1 CFLAGS_build_policy.o=-Wno-error=suggest-attribute=format bzImage
+2026-12-15T03:28:09Z
+duration_seconds=203
+make_or_timeout_exit=2
+actual_final_config=4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3

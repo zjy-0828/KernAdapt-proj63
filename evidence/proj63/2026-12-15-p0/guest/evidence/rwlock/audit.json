@@ -1,0 +1,22 @@
+{
+  "mode": "rwlock",
+  "uuid": "d6918382-775f-4b99-9738-029525e3aeb6",
+  "cases": [
+    "writer_reader",
+    "writer_writer",
+    "readers_writer"
+  ],
+  "events": 22,
+  "writer_PI": [
+    79,
+    19,
+    79
+  ],
+  "cancel": null,
+  "ordinary_readers_unchanged": [
+    79,
+    59
+  ],
+  "native_contracts": 6,
+  "performance": false
+}

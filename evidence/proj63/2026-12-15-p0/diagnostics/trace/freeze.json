@@ -1,0 +1,134 @@
+{
+  "archive_initrd": "6e4025ddf2732ef0891fd02fdbed8920b1a8ab1e4b4abbdfb695573ff1a9d423",
+  "archive_loader": "564c551d69fca0ab10dd527b5367a736f6861a538e960a4c1124f66022033aa9",
+  "arms": {
+    "original": {
+      "bpf_source": "a4b502a00195dc8d4a2b28b31ce7b0c44ebf6639f76270548d69b6b0914f167d",
+      "initrd": "264253118b116bbc7f51480529ba8f15d618eb7360e65de176b56d8209d894c8",
+      "linked": "4363265c745450c7166e9f63d977bbc413f822e2020edce3a92dbda413a0f9db",
+      "loader": "7a6abddcea0da004e87722193d843709faf74b248e41a8223a7b7bf84c92194e",
+      "loader_source": "d81e9de23eccbf235f30f1d092ab59dfb7a6197b68cf57a245e878a1f73921ca"
+    },
+    "trampoline": {
+      "bpf_source": "aa505a1c1aab6b7135e3901775f2b42ebb7bb72d2220ffd2d05365f0a5fa16d8",
+      "initrd": "e53b67e1fd6e91ecec3b8364cc3e18b4a07e735d2ababdddca6701e9bd2412ab",
+      "linked": "d5744e94fe8d0c7d7ee968ba98a26d0f7b5bea6adc471ac594a515df87cdd341",
+      "loader": "44aaf4d71790fb2e4a212d98481957a5f0dd4dd7b69b75ccbcd7a648f763daaa",
+      "loader_source": "d81e9de23eccbf235f30f1d092ab59dfb7a6197b68cf57a245e878a1f73921ca"
+    }
+  },
+  "base": "2b35893a962987959c99762af96886c0fe455393",
+  "changes": {
+    "kprobe/down_read": {
+      "after": "2bdaa1f25a55028407da6e716438064747b9c9183796ba8a9e68cfe6724833d1",
+      "before": "e6722eb5fdce841fd762e18fe37dd0949dcd8b9576de370cbbb37c2111b8908e",
+      "bytes": 1008,
+      "changed_bytes": [
+        2
+      ],
+      "fn": "handle_down_read_enter",
+      "section": "fentry/down_read"
+    },
+    "kprobe/down_write": {
+      "after": "0344e845b03831e7a60679d671bb7919253ac522d7ab5d6994cef95938a15dfe",
+      "before": "a0034553f7d4848795f70d0eee0c5898376690223a1f9f0702afcc7f54781bbe",
+      "bytes": 1008,
+      "changed_bytes": [
+        2
+      ],
+      "fn": "handle_down_write_enter",
+      "section": "fentry/down_write"
+    },
+    "kprobe/up_read": {
+      "after": "b8bf62b0d55d0fefc5c4bbb43adc4ac504b37ce2f19834fe6b9fa826bd36926a",
+      "before": "4da6e4b4da5fba752c1231b377902cdab36ca1b803ac76e0d54519cb8bda5c81",
+      "bytes": 16480,
+      "changed_bytes": [
+        2
+      ],
+      "fn": "handle_up_read",
+      "section": "fentry/up_read"
+    },
+    "kprobe/up_write": {
+      "after": "b8bf62b0d55d0fefc5c4bbb43adc4ac504b37ce2f19834fe6b9fa826bd36926a",
+      "before": "4da6e4b4da5fba752c1231b377902cdab36ca1b803ac76e0d54519cb8bda5c81",
+      "bytes": 16480,
+      "changed_bytes": [
+        2
+      ],
+      "fn": "handle_up_write",
+      "section": "fentry/up_write"
+    },
+    "kretprobe/down_read": {
+      "after": "b1c408e6ef87ae21f34f395df982541e355d70dd3eb697e00efe133f9076feed",
+      "before": "b1c408e6ef87ae21f34f395df982541e355d70dd3eb697e00efe133f9076feed",
+      "bytes": 12944,
+      "changed_bytes": [],
+      "fn": "handle_down_read_exit",
+      "section": "fexit/down_read"
+    },
+    "kretprobe/down_write": {
+      "after": "03967ad490f8bc79f043acc741e658c2ad1f656da74f90c1250281892c55fa17",
+      "before": "03967ad490f8bc79f043acc741e658c2ad1f656da74f90c1250281892c55fa17",
+      "bytes": 13344,
+      "changed_bytes": [],
+      "fn": "handle_down_write_exit",
+      "section": "fexit/down_write"
+    }
+  },
+  "claim": "two independent trace-only diagnostic gates, frozen on, no timing, original auditor unchanged, gate on same generation charged edge upper bound <= sample lower bound <= decision <= grant. No automatic replacement.",
+  "diagnostic_sha": "1da0b7040f63611d2cbbf8ce7baf3ba49c7bfec2e0fa72e54913f81ead246742",
+  "frozen": "6d9e5c84b6a4c859364b3981f53af5f7ba1098dcb66eeee639f5a546c0eec4e9",
+  "initrd_members": {
+    "bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bin/busybox": "b3c1009e1b5c927e537487c80639cdf404f69e3eb49371d9be5d841672be3ff9",
+    "bin/owner_progress_bench": "15f96b0ac40aeaaffa7b9db6f0307ddf735a93819cd789f45f72401926a3d64a",
+    "bin/route_enroll": "954cfbabc1e3bea93c9c024521090c584ba7044cb6174a2792bb2825da4c3948",
+    "bin/scx_lockcoop": "564c551d69fca0ab10dd527b5367a736f6861a538e960a4c1124f66022033aa9",
+    "dev": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev/console": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev/null": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dev/urandom": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "init": "744b66774850a1fafd086880b6e94c9126ca6d9e479d7418c8e80d633d431259",
+    "lib": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lib/x86_64-linux-gnu": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lib/x86_64-linux-gnu/libc.so.6": "4ebb1967c395ca547dcfeaeeab7a2819724604a331aede44e8a749a7e1a4628e",
+    "lib/x86_64-linux-gnu/libelf.so.1": "5f3e97757ff258c6c66fe3037604503aa9169811bd8e973bc45922f6b3d7ee30",
+    "lib/x86_64-linux-gnu/libz.so.1": "64c206f0146cc58bbddc4f22054436f4ff278f5a554aa3ce6921ddf7e9133370",
+    "lib64": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lib64/ld-linux-x86-64.so.2": "a87fec14aeedb537d0b2a80c6a3308b82e774d86541dff4654a75ab1fd22df0a",
+    "proc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sys": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tmp": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "initrd_only_delta": "bin/scx_lockcoop",
+  "kernel": {
+    "config": "e7ed7f7c7ac8c415458fd19d76a7aa539f66f449dcf6ea7499100dffa0409878",
+    "kernel": "bec72aab6fc17af3f274cada88371fe3c2d373d410d1e47288a48ab615fa8388",
+    "release": "6.18.0"
+  },
+  "mask": "12,14,16,18,20,22",
+  "order_delta_sha": "61191c1bdf701d50175918cae7494a29fd46f120695000c35ef2f4f789ea73da",
+  "plan": [
+    {
+      "arm": "on",
+      "block": 0,
+      "mode": "trace",
+      "stem": "gate-original",
+      "suite": "functional",
+      "transport": "original"
+    },
+    {
+      "arm": "on",
+      "block": 0,
+      "mode": "trace",
+      "stem": "gate-trampoline",
+      "suite": "functional",
+      "transport": "trampoline"
+    }
+  ],
+  "run_id": "s3-trace-order-1215",
+  "source_sha": "30529294ab0f5018dd2bd3393cd7fa12a4eeadff527a901f74ee6e61faf64b4a",
+  "when": "2026-12-14T17:32:24.191776+00:00"
+}

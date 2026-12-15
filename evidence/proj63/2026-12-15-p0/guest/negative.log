@@ -1,0 +1,71 @@
+[
+  {
+    "mode": "rwsem",
+    "uuid": "2189c8fa-3aa7-4c7a-89cb-985f10813bf7",
+    "cases": [
+      "writer_reader",
+      "writer_writer",
+      "cancel",
+      "readers",
+      "downgrade",
+      "nonowner"
+    ],
+    "events": 79,
+    "writer_PI": [
+      79,
+      19,
+      79
+    ],
+    "cancel": [
+      79,
+      39,
+      19,
+      39,
+      79
+    ],
+    "ordinary_readers_unchanged": [
+      79,
+      59
+    ],
+    "native_contracts": 0,
+    "performance": false
+  },
+  {
+    "mode": "rwlock",
+    "uuid": "d6918382-775f-4b99-9738-029525e3aeb6",
+    "cases": [
+      "writer_reader",
+      "writer_writer",
+      "readers_writer"
+    ],
+    "events": 22,
+    "writer_PI": [
+      79,
+      19,
+      79
+    ],
+    "cancel": null,
+    "ordinary_readers_unchanged": [
+      79,
+      59
+    ],
+    "native_contracts": 6,
+    "performance": false
+  }
+]
+PASS reject rwsem wrong nonce
+PASS reject rwsem kernel warning
+PASS reject rwsem truncated
+PASS reject rwsem bad count
+PASS reject rwsem missing row
+PASS reject rwsem absent writer boost
+PASS reject rwsem duplicate row
+PASS reject rwsem stale cancellation
+PASS reject rwlock wrong nonce
+PASS reject rwlock kernel warning
+PASS reject rwlock truncated
+PASS reject rwlock bad count
+PASS reject rwlock missing row
+PASS reject rwlock absent writer boost
+PASS reject rwlock duplicate row
+PASS reject rwlock broken IRQ restoration

@@ -1,0 +1,51 @@
+{
+  "accepted": [
+    "e"
+  ],
+  "attempted": [
+    "e",
+    "u"
+  ],
+  "end": "2026-12-14T18:39:02.172178+00:00",
+  "entry": {
+    "allocated": 119074816,
+    "cores": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "d_free": 326096642048,
+    "kvm": 12,
+    "mask": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "ubuntu_free": 922110349312,
+    "utc": "2026-12-14T18:38:47.915367+00:00"
+  },
+  "failure": "ValueError: no progress bg0_work",
+  "freeze_sha256": "174ac26c6776bb32001e5e3a77f2339406a0e69e3d9cbcd82e9966296fc6e964",
+  "own_alloc_pre_receipt": 119287808,
+  "performance": false,
+  "seconds_group": 300,
+  "seconds_per_boot": 150,
+  "serial_bytes_cap": 2097152,
+  "start": "2026-12-14T18:38:47.766159+00:00",
+  "status": "REJECTED",
+  "version": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)"
+}

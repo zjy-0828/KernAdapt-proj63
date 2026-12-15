@@ -1,0 +1,14 @@
+2026-12-14T20:15:20Z
+QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)
+3d26942176f26bd1905b2645a33a847a2e1d33a132b79e0bac975d6a04088f68  /workspace/scratch/a82f62f07e41/proj63-resume/cold-five.KGWxA2Lf/retained/bzImage
+4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3  /workspace/scratch/a82f62f07e41/proj63-resume/cold-five.KGWxA2Lf/verify/both.config
+b7fecd25c9c75bb7ec21e82fd28c1e0ae5cf7b11915991e666bd4bb510b00cc5  /workspace/scratch/a82f62f07e41/proj63-resume/cold-five.KGWxA2Lf/retained/gen_init_cpio
+9978afff6985f8ad225c2f2c5764ef010b0788856535f6bc0cd710729e885fef  /workspace/scratch/a82f62f07e41/proj63-resume/cold-five-guest1/tmpvvdgqlu4/tmp.3GpUglao2Z/init.cpio
+b1de1f8fdb3d9d9952d91e0f95f0dc2b41e226e99f6ccf2eb0cd9734f4897681  /workspace/scratch/a82f62f07e41/proj63-resume/cboot_v2/init.c
+41a445efa2a31779bd8fff4260d38249f6d27c68bba598982bde664c6fd9c975  /workspace/scratch/a82f62f07e41/proj63-resume/cboot_v2/audit_typed_reader.py
+d3c1a558ad220e77a4412048c8d96b44f8c2b41c7ad2a4ecfe522a4b122fe067  /workspace/scratch/a82f62f07e41/proj63-resume/qemu/qemu-root/usr/bin/qemu-system-x86_64
+fc6d2ea888862e6b26d53fb877ab712324726eb8f44eb6baf076c64a31f1c3fb  /workspace/scratch/a82f62f07e41/proj63-resume/qemu/qemu-root/usr/share/seabios/bios-256k.bin
+uuid=41b20ae6-ecfb-41ef-a5e6-56c2cd979bb5
+/workspace/scratch/a82f62f07e41/proj63-resume/qemu/qemu-root/usr/bin/qemu-system-x86_64 -L /workspace/scratch/a82f62f07e41/proj63-resume/qemu/qemu-root/usr/share/qemu -bios /workspace/scratch/a82f62f07e41/proj63-resume/qemu/qemu-root/usr/share/seabios/bios-256k.bin -accel tcg\,thread=single -machine pc -cpu max -smp 6 -m 512 -nodefaults -no-user-config -nic none -display none -monitor none -serial stdio -no-reboot -uuid 41b20ae6-ecfb-41ef-a5e6-56c2cd979bb5 -kernel /workspace/scratch/a82f62f07e41/proj63-resume/cold-five.KGWxA2Lf/retained/bzImage -initrd /workspace/scratch/a82f62f07e41/proj63-resume/cold-five-guest1/tmpvvdgqlu4/tmp.3GpUglao2Z/init.cpio -append console=ttyS0\,115200\ loglevel=7\ rdinit=/init\ panic=1\ oops=panic\ nokaslr\ proj63.audit=41b20ae6-ecfb-41ef-a5e6-56c2cd979bb5 
+exit=0
+9eca5f2209486e88d6a2c8671f62ca8009e76fe1f3be4874211907d326d29f28  /workspace/scratch/a82f62f07e41/proj63-resume/cold-five-guest1/evidence/cboot/serial.txt

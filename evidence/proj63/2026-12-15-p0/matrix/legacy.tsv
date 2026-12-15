@@ -1,0 +1,5 @@
+case	result	config_sha256	legacy_count	reader_fixture	reader_PI	backend_PI	mutex_PI
+A	PASS	61dbc769f757b2d15b7f82e3e984016488df3b408a1b9fc631badbd2cb94cc90	5	1	0	0	0
+B	PASS	cc86a289fcbb59223bd582afad152a823d5959d699452af68f0c8e06c992c751	5	1	0	1	0
+C	PASS	061672ac2e3d561c1b85ff919032fa03231e808dfa1e2ca38dc632cc034ebed1	5	1	1	1	0
+C-mutex	PASS	22787869856561da0910e24e576c4d92c402aa4f7d1416041953b96b5cbfaca6	5	1	1	1	1

@@ -1,0 +1,40 @@
+{
+  "attempts": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "committed": [
+    {
+      "boot": 12433025737,
+      "mono": 12433024395,
+      "utc": 1797277022728068961
+    },
+    {
+      "boot": 20649565590,
+      "mono": 20649562784,
+      "utc": 1797277030944609474
+    },
+    {
+      "boot": 27714316703,
+      "mono": 27714314179,
+      "utc": 1797277038009360768
+    }
+  ],
+  "completed": [
+    0,
+    1,
+    2
+  ],
+  "end": {
+    "boot": 34652785531,
+    "mono": 34652784099,
+    "utc": 1797277044947828675
+  },
+  "failure": "ValueError: health",
+  "host_verified": false,
+  "performance": false,
+  "scope": "REAL_LAUNCH_ATTEMPT",
+  "status": "STOP"
+}

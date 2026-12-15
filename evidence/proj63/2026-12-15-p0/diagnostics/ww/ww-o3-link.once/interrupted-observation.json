@@ -1,0 +1,411 @@
+{
+  "after": {
+    "active_job_group": 0,
+    "current_same_pid_namespace_as_init": true,
+    "filesystem_type": "ext4",
+    "job_fifo_only": {
+      "inode": 956215,
+      "mode": "0o600",
+      "nlink": 1
+    },
+    "new_boot_utc": "2026-12-15T06:00:22+00:00",
+    "now_mono": 340.519,
+    "old_last_wall_minus_new_boot_s": -524.633,
+    "old_mono_last": 1187.997,
+    "previous_boot_est": "2026-12-15T05:31:49.373484+00:00",
+    "proc_permission_denied": 0,
+    "proc_transient": 0,
+    "scope": "PID/cwd/exe/fd observations cover current namespace only. The old boot has a distinct monotonic epoch; no claim of inspecting other namespaces.",
+    "submount_or_external_bind_hits": 0,
+    "visible_other_uid_excluded": 0,
+    "visible_same_uid": 3,
+    "workspace_cwd_exe_or_fd_hits": 0
+  },
+  "before": {
+    "active_job_group": 0,
+    "current_same_pid_namespace_as_init": true,
+    "filesystem_type": "ext4",
+    "job_fifo_only": {
+      "inode": 956215,
+      "mode": "0o600",
+      "nlink": 1
+    },
+    "new_boot_utc": "2026-12-15T06:00:22+00:00",
+    "now_mono": 332.265,
+    "old_last_wall_minus_new_boot_s": -524.633,
+    "old_mono_last": 1187.997,
+    "previous_boot_est": "2026-12-15T05:31:49.373484+00:00",
+    "proc_permission_denied": 0,
+    "proc_transient": 0,
+    "scope": "PID/cwd/exe/fd observations cover current namespace only. The old boot has a distinct monotonic epoch; no claim of inspecting other namespaces.",
+    "submount_or_external_bind_hits": 0,
+    "visible_other_uid_excluded": 0,
+    "visible_same_uid": 3,
+    "workspace_cwd_exe_or_fd_hits": 0
+  },
+  "completed_phases": [
+    {
+      "arm": "pre",
+      "diag": 0,
+      "ms": 9405,
+      "phase": "first-four",
+      "rc": 0,
+      "sha": "17e7e907699db2270940df1366ca24c9268feaef1774fd0360d3aba345e19591"
+    },
+    {
+      "arm": "pre",
+      "diag": 0,
+      "ms": 9489,
+      "phase": "fifth",
+      "rc": 0,
+      "sha": "fa2646911248655d5b4b09282d22414d5797003e30299d4927095cd3236abf1c"
+    },
+    {
+      "arm": "M0",
+      "diag": 0,
+      "ms": 12600,
+      "phase": "olddefconfig",
+      "rc": 0,
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "arm": "M0",
+      "diag": 0,
+      "ms": 14396,
+      "phase": "syncconfig",
+      "rc": 0,
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "arm": "M0",
+      "diag": 0,
+      "ms": 17819,
+      "phase": "tools/objtool",
+      "rc": 0,
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "arm": "M0",
+      "diag": 0,
+      "ms": 19924,
+      "phase": "tools/bpf/resolve_btfids",
+      "rc": 0,
+      "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "fixture": {
+    "markers": [
+      "p63ww",
+      "P63WW1 BEGIN",
+      "P63WW1 CASE",
+      "P63WW1 FAIL",
+      "P63WW1 END"
+    ],
+    "source_bound": true,
+    "symbol": {
+      "proj63_ww_smoke": [
+        {
+          "bind": 0,
+          "executable": true,
+          "kind": 2,
+          "n": 893,
+          "section": ".init.text",
+          "va": 1264
+        }
+      ]
+    }
+  },
+  "interruption": "exec-server transport disconnected; failed to resume exec-server session: recovery timed out after 45s",
+  "journal": {
+    "bytes": 46803,
+    "last": {
+      "arm": "M0",
+      "event": "heartbeat",
+      "free_min": 14747488256,
+      "i": 128,
+      "ms": 205018,
+      "phase": "bzImage",
+      "pid": 2405,
+      "prev": "55edc740c6b66526eb92b7b65d57fdc103f44ccc1680dcfff67e9f680c8dc846",
+      "state": [
+        "verified",
+        "verified",
+        "present",
+        "present",
+        "present",
+        "missing"
+      ],
+      "utc": "2026-12-15T05:51:37.367+00:00"
+    },
+    "linked_records": 129,
+    "metadata": {
+      "KBUILD_BUILD_HOST": "isolated",
+      "KBUILD_BUILD_TIMESTAMP": "2025-12-01 00:00:00 UTC",
+      "KBUILD_BUILD_USER": "team",
+      "KBUILD_BUILD_VERSION": "1",
+      "LC_ALL": "C",
+      "TZ": "UTC"
+    },
+    "root": [
+      65040,
+      918186,
+      1000
+    ],
+    "script": "9822e6560dbac9252f9c592943ec34369a0e9908368dfb7b36784e4294486b64",
+    "sha": "520e66bb9dc222624e9223a76acaea40b5aabb861e78dd19dcafe25f511510e1",
+    "work": [
+      65040,
+      918188,
+      1000
+    ]
+  },
+  "observed_M0_files": {
+    "System.map": {
+      "bytes": 1715986,
+      "sha": "b7e10d7bf9bc78864764746f6698b2c8564fcdfa4bbb062591f087b3b662a315"
+    },
+    "arch/x86/boot/bzImage": null,
+    "arch/x86/boot/compressed/vmlinux.bin": {
+      "bytes": 19122552,
+      "sha": "cee558fbeb30b06d1a015e904edc0b9e6ce565a51bc945c2c6612f1265e90be6"
+    },
+    "arch/x86/boot/compressed/vmlinux.bin.gz": {
+      "bytes": 3670016,
+      "sha": "32122a373c7458617def38fdf4082537dade07789a7ac62d0460806371783ef0"
+    },
+    "init/.proj63_ww_smoke.o.cmd": {
+      "bytes": 66208,
+      "sha": "6de6a918a922115ab3d7240ca4eab1b000453cc2601ef61ee6f9ef7739e0e8d3"
+    },
+    "init/built-in.a": {
+      "bytes": 658,
+      "sha": "4130f284433a4426a07cd4a1f6735810dcf3e0cb5c4564ca6ccd47cac21754ff"
+    },
+    "init/proj63_ww_smoke.o": {
+      "bytes": 93448,
+      "sha": "16d2e9279d44b17085779997288524de28516bfa797ebc684c089770d745c197"
+    },
+    "kernel/config_data.gz": {
+      "bytes": 12676,
+      "sha": "6fd6c48dd756ed3bb7c4fa375bf367542753a54567d276b7ef8c4e35c4d7062c"
+    },
+    "kernel/locking/built-in.a": {
+      "bytes": 1018,
+      "sha": "fb7b4986e10fdb9dbb69e69a9e8633109e6eb00c7b1119f261f643a53d172698"
+    },
+    "kernel/locking/mutex.o": {
+      "bytes": 1177832,
+      "sha": "981b3f2d122360a081cf8f90a2130c55577fb1475551a96c161fe256b5c4dafe"
+    },
+    "tools/bpf/resolve_btfids/resolve_btfids": {
+      "bytes": 901232,
+      "sha": "fd96c85b5c6619db724771c114906f74c9b6a9dec00ab1d8f076cccaa9fd4ee9"
+    },
+    "tools/objtool/objtool": {
+      "bytes": 990608,
+      "sha": "90e7a2787397e6009a7e1b96fe9f086795f077a996bc05be50ec8600fa382cae"
+    },
+    "vmlinux": {
+      "bytes": 148538976,
+      "sha": "3fceb67eda0bda18997d025720dca64c67990a0132d29872b891bd3161e4c3e9"
+    },
+    "vmlinux.o": {
+      "bytes": 358988304,
+      "sha": "8cb28e351819311645abb5232e7db38c57f15b277c5079b017c4debee1fbbf53"
+    }
+  },
+  "observed_M0_views": {
+    ".config": "db5065c2c6da8850bb8c22b62c50d66f951bf2f12efa2846968b47190b42e358",
+    "include/config/auto.conf": "1678424319f7526f79cdde47464592aa80f4e92ad126cb1af8415e1b2c34ec59",
+    "include/generated/autoconf.h": "fdf948ec7c28dfa296757ce66e4d9fe66791b9738739155591a82f16c2fe5235"
+  },
+  "observed_sources": {
+    "Makefile": "7c7b468f076ebba026d7bc843c35aece91eb36369ba69768378ff767bb34ec56",
+    "arch/x86/boot/compressed/Makefile": "a55d021a17516be50a481368200f681f28280b4245e7691fd57062b22a3bfd35",
+    "include/asm-generic/vmlinux.lds.h": "cc0afcfb942eabaf4ccaad99c33d6ef897f04db8ee5c6cd95a4a65387a1c9c30",
+    "include/linux/init.h": "d932beb0f7ac42f6e77e0b1f7caf58c54e72184fa08dff510f4ecd0cff7dcd35",
+    "include/linux/mutex.h": "e1066b9692204189b0aad41c1b89e11447ef693457ffec6e7315eabb7b6b5a41",
+    "include/linux/mutex_types.h": "f16978838c0c2a474405b9327d29c901a7bdf7e20d1c46f7aed841c78440e76a",
+    "include/linux/proj63_thread_rwlock.h": "73a55e5582c03c65dbb77c5cdf98c4e171ca8fc0346dfcb83c9af7c1990a755a",
+    "include/linux/proj63_thread_rwlock_reader.h": "e24bb4b393a7638948ad155664f6c67e5bfd92785ddc0384857c0bb57ad81ccc",
+    "include/linux/rwsem.h": "0b120df36c18c5ead1c6e590087fbe30a4cc14d4c23b026c1bf476b0bfd292b1",
+    "include/linux/sched.h": "2c93b3947ff3960edcf16116ec12a6fe8e8ed3337c83279d47089a7d46bdaa99",
+    "include/linux/ww_mutex.h": "64c9999ebb7d628598cb04b3d95afdfcc197329b18e1992d8317223e4849ff14",
+    "init/Kconfig": "641462bf3f6263a1c2da6a9ae49022929706c5953093fbd565de06ffdb331c4b",
+    "init/Makefile": "586036d205fef274659dd54ad9ab843600730a1befffbfd35c1b1d4752f453cf",
+    "init/proj63_ww_smoke.c": "4f11cc11a4a2e23e623c28b52a6319a1e2e03194691879e62e6ccdcf57e0587d",
+    "kernel/Kconfig.locks": "bbf827569c627b40cdd76209312c35a19cef07fada106279c041c633e93a2da3",
+    "kernel/Makefile": "e8f15d7edc4a1176c07ee85589b6b5f736d9962708142892fc4aeb64f2173412",
+    "kernel/configs.c": "c355fb8c6968035fe662aa6105d4cbfb68ff39528b2b1a6b8178c13d5b38bd8a",
+    "kernel/locking/Makefile": "96f13d0e239703ef3e3be5cba235ff6d919814e268c6a8ef45f19f8d66485163",
+    "kernel/locking/mutex-debug.c": "dab82ff4de4fab44188b9e081f8a99a90fcb489691c602c900c875354591c982",
+    "kernel/locking/mutex.c": "f810f576d5726c3f3dae75d4ce28a59f5c2e76afc053400f590b5ca881cc15f6",
+    "kernel/locking/mutex.h": "0924e2cea78aa027eb5ace064d8b81654fa3500f0d6e6bd15718f2cd8375d171",
+    "kernel/locking/proj63_rwlock_direct_perf.c": "5744a73a95add85b4569068bca3bdca19c9d550f3d8e12fc1f362154cf6b7ed6",
+    "kernel/locking/proj63_rwlock_fixture.c": "fa0c6854196eecb5237bf96f6afaf2dd4e5d4732cc4596280dfb8dcd98e9d2cf",
+    "kernel/locking/proj63_rwlock_typed_perf.c": "d7f87e4ccc16d4bcbf5a08ab3016d63fc1944d2d76a2d5477ccd26f560e06a8d",
+    "kernel/locking/proj63_rwsem_fifo.c": "686a8aa3750437bd74b46e251365e967ac1ef6392747b7eb881abd18f7deef36",
+    "kernel/locking/proj63_rwsem_fixture.c": "1a8352103228be2af86b230cd11039f3a115d4bf7ac952fe8e3dea093f2e2521",
+    "kernel/locking/proj63_thread_observe.c": "fafdf5e107834453f0417d688ab171802713168d6e7fca51f40f2b70da0c272f",
+    "kernel/locking/proj63_typed_action.c": "f786601b0cacf8602cf804b0a5d53ffccb648ece9c4768bffdb24ba792a14af3",
+    "kernel/locking/proj63_typed_function.c": "a9dca246f66997433b2c0f9552d8aea74a234e1d61087d9ef193d5a195f7fde4",
+    "kernel/locking/proj63_typed_reader_fixture.c": "6396391ea3da865c05e58a9dffbf36df72b1a710369c938662959f8747d1d331",
+    "kernel/locking/rtmutex.c": "6e1f8a712d725d97bd139df64a23c0f8391a43db858e9f11e7fc93840b2ef787",
+    "kernel/locking/rtmutex_api.c": "363db3f9691f6e1ffd99ec261a1a9e03c9bba78271a14f097c0493ee272199db",
+    "kernel/locking/rtmutex_common.h": "8fdc7d22b5fb62e0ff160d0e35772a07c5e8a2f680f94d5e64e657670096557b",
+    "kernel/locking/rwbase_rt.c": "5832ed8a24fa1e10d69499c753271e9048307845bad92fe7c517464dae728183",
+    "kernel/locking/rwsem.c": "eed9eee6e033d2c0b603ead7358a690e60eec368b682c34e1eed5c047ea9e4ff",
+    "kernel/locking/test-ww_mutex.c": "68cea6e85de0574ec1fd60ef0115c6338b2ae7bb631f454ae7cc375ac75cc894",
+    "kernel/locking/ww_rt_mutex.c": "bf6b3bdb36f8a9f5df272a3b0283d4c57892c8dd97476f55fe7e335ba222ed4e",
+    "kernel/sys.c": "105fed587a398d3ea7ed521cd416875c5269faa71d35b2c2727a16ef60419514"
+  },
+  "observed_utc": "2026-12-15T06:06:03.406561+00:00",
+  "observed_vmlinux": {
+    "embedded_gzip_matches_existing_config_data_gz": true,
+    "markers": [
+      "p63ww",
+      "P63WW1 BEGIN",
+      "P63WW1 CASE",
+      "P63WW1 FAIL",
+      "P63WW1 END"
+    ],
+    "prel32_slots": [
+      {
+        "le32": "f896f3ff",
+        "signed": -813320,
+        "slot": 18446744071595648824,
+        "target": 18446744071594835504
+      }
+    ],
+    "scope": "Intermediate vmlinux at observation only; no bzImage, no payload equivalence, no proof of execution or final make/link status.",
+    "symbols": {
+      "__initcall7_start": {
+        "bind": 1,
+        "executable": false,
+        "kind": 0,
+        "n": 0,
+        "section": ".init.data",
+        "va": 18446744071595648540
+      },
+      "__initcall_end": {
+        "bind": 1,
+        "executable": false,
+        "kind": 0,
+        "n": 0,
+        "section": ".init.data",
+        "va": 18446744071595648840
+      },
+      "_mutex_trylock_nest_lock": {
+        "bind": 1,
+        "executable": true,
+        "kind": 2,
+        "n": 218,
+        "section": ".text",
+        "va": 18446744071586262992
+      },
+      "kernel_config_data": {
+        "bind": 1,
+        "executable": false,
+        "kind": 0,
+        "n": 0,
+        "section": ".rodata",
+        "va": 18446744071587316072
+      },
+      "kernel_config_data_end": {
+        "bind": 1,
+        "executable": false,
+        "kind": 0,
+        "n": 0,
+        "section": ".rodata",
+        "va": 18446744071587328748
+      },
+      "mutex_lock_nested": {
+        "bind": 1,
+        "executable": true,
+        "kind": 2,
+        "n": 23,
+        "section": ".text",
+        "va": 18446744071586269680
+      },
+      "mutex_unlock": {
+        "bind": 1,
+        "executable": true,
+        "kind": 2,
+        "n": 14,
+        "section": ".text",
+        "va": 18446744071586262848
+      },
+      "proj63_ww_smoke": {
+        "bind": 0,
+        "executable": true,
+        "kind": 2,
+        "n": 893,
+        "section": ".init.text",
+        "va": 18446744071594835504
+      },
+      "ww_mutex_lock": {
+        "bind": 1,
+        "executable": true,
+        "kind": 2,
+        "n": 131,
+        "section": ".text",
+        "va": 18446744071586275424
+      },
+      "ww_mutex_trylock": {
+        "bind": 1,
+        "executable": true,
+        "kind": 2,
+        "n": 662,
+        "section": ".text",
+        "va": 18446744071581849392
+      },
+      "ww_mutex_unlock": {
+        "bind": 1,
+        "executable": true,
+        "kind": 2,
+        "n": 121,
+        "section": ".text",
+        "va": 18446744071586262864
+      }
+    },
+    "table_sha": "9fb81a55d604f27709139815e03da609d8c058ebc99404e7fedda2dfa01ff3c5"
+  },
+  "pinned_linux_archive": "9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b",
+  "pinned_patches": {
+    "optional/0005-restore-vm-fixtures.patch": "5df6db68bb5861b47053154f274fc6f976c7496bfff0df3d6f549ca98eaf1538",
+    "out/0004-isolate-legacy-fixtures.patch": "a58b6962e85e1477ff75b910bbda33bcffe56dc57a44f9648c4b8294a08deae8",
+    "out/linux-6.18-v5-clean.patch": "d817e76f2bdefdf73e3a3cc98e50c16023229691763c3a5ea0c4f584c1db12a1",
+    "repo/patches/proj63/ordinary-mutex-pi.patch": "d27f76e997432e9b7a57a24d2fd056064aae4df7cb724ba943128ae33fa50311",
+    "repo/patches/proj63/ordinary-mutex-typed-slowpath.patch": "4c05f77f758e63713f02395d5f11c59787b3be9d4eb78cfac1d4a56e82dc0866"
+  },
+  "scope": "O3-L post-interruption observation of an unfinished build. No make exit or full-process success, no accepted M0 or M1. No cleanup performed: all original files and journal retained.",
+  "source_and_tool_manifests": {
+    "inputs.sha256": "5dc7f6a94c01425d28c29cf6ddb1bbb6fe9e211228cd30dda6fea7ddb1713b24",
+    "postimage.sha256": "1d03a3dcb7f1298a4a504050cbc22a0d9904c3635166033136abd1cfea28a5cd",
+    "toolchain.txt": "d6cff18e73e912754830db472a7e56b6ec3a0fbe425cbe58656bdf07bd0d5167"
+  },
+  "status": "INTERRUPTED_M0_BZIMAGE_UNVERIFIED_NO_M1_NO_PAIR",
+  "status_by_arm": {
+    "M0_bzImage_exit": null,
+    "M0_bzImage_observed": false,
+    "M0_compiler_result_unknown": true,
+    "M1_began": false,
+    "M1_evidence": "No M1 events or M1 output directory; serialized driver interrupted during M0.",
+    "accepted": false,
+    "guest_run": false,
+    "pair_present": false,
+    "pending_members": 0
+  },
+  "tree": {
+    "counts": {
+      "allocated": 3195707392,
+      "dirs": 6524,
+      "internal_links": 86,
+      "owned_gmake_fifo": 1,
+      "regular": 95284,
+      "size": 2988551191
+    },
+    "metadata_sha256": "19eef78c8578056db287b414e408cedf48d8dc0c6cd511d43d7f92a3db2c7837"
+  },
+  "work_name": "work.9ded72a5c1124d7f8283e0ff7735c6dc"
+}

@@ -1,0 +1,7 @@
+proj63_typed_function.c:28:13: error: ‘ext_sched_class’ undeclared (first use in this function); did you mean ‘rt_sched_class’?
+proj63_typed_function.c:108:3: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+proj63_typed_function.c:113:2: error: this ‘for’ clause does not guard... [-Werror=misleading-indentation]
+proj63_typed_function.c:128:2: error: this ‘for’ clause does not guard... [-Werror=misleading-indentation]
+proj63_typed_function.c:29:1: error: control reaches end of non-void function [-Werror=return-type]
+proj63_typed_action.c:49:19: error: ‘ext_sched_class’ undeclared (first use in this function); did you mean ‘rt_sched_class’?
+proj63_rwsem_fifo.c:29:19: error: ‘ext_sched_class’ undeclared (first use in this function); did you mean ‘rt_sched_class’?

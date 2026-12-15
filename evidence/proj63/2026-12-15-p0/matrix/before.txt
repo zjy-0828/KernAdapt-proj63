@@ -1,0 +1,3 @@
+exit=2
+make[5]: *** No rule to make target 'kernel/locking/proj63_rwsem_fixture.o', needed by 'kernel/locking/built-in.a'.
+make[5]: *** No rule to make target 'kernel/locking/proj63_rwlock_fixture.o', needed by 'kernel/locking/built-in.a'.

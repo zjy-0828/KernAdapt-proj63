@@ -1,0 +1,33 @@
+{
+  "protocol": "cloud-cboot-v2",
+  "started_utc": "2026-12-14T20:15:20Z",
+  "uuid": "41b20ae6-ecfb-41ef-a5e6-56c2cd979bb5",
+  "bzImage": "3d26942176f26bd1905b2645a33a847a2e1d33a132b79e0bac975d6a04088f68",
+  "config": "4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3",
+  "initrd": "9978afff6985f8ad225c2f2c5764ef010b0788856535f6bc0cd710729e885fef",
+  "serial": "9eca5f2209486e88d6a2c8671f62ca8009e76fe1f3be4874211907d326d29f28",
+  "smp_line": 140,
+  "cmdline_line": 66,
+  "trigger_lines": [
+    222,
+    259
+  ],
+  "env_lines": [
+    221,
+    260
+  ],
+  "powerdown_line": 263,
+  "observed_clock_switches": [
+    "tsc-early",
+    "tsc"
+  ],
+  "host_exit": 0,
+  "console_faults_found": false,
+  "config_prove_locking": true,
+  "inner_cases": 2,
+  "explicit_cpu0_runtime_lockdep_scx_before_after": true,
+  "strict_cloud_outer": true,
+  "missing": [],
+  "original_v5_wrapper_qualified": false,
+  "performance_qualified": false
+}

@@ -1,0 +1,8 @@
+2026-12-15T03:20:16Z
+candidate=out/routes.json:candidate + optional/postimage.json ; empty O= ; only 111
+config=both:4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3
+command=make -C SOURCE O=OUT -j4 W=1 bzImage
+2026-12-15T03:21:39Z
+duration_seconds=83
+make_or_timeout_exit=2
+actual_final_config=4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3
