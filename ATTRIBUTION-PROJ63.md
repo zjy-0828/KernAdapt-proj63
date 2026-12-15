@@ -12,3 +12,23 @@
 ## 分发材料
 
 根 [LICENSE](LICENSE) 是原 KernAdapt 对其适用原创控制面和文档的 MIT 许可，不替代内核、同步观测库及其他有单独版权头组件的许可。原作演示、论文和实验记录应继续标作原作成果。对于实际随包分发的 Linux、BusyBox、QEMU 或历史应用二进制，逐项核对版本、许可文本及相应源码和构建材料；未完成核对的二进制不要新增到发布包，不能把一份根 LICENSE 当作全包授权。
+
+<a id="p0-origin"></a>
+
+## 2026-12-15：P0 定向复验路线与分发边界
+
+本节补充一条独立的功能候选路线，输入取自 `2b35893a962987959c99762af96886c0fe455393` 和队内候选。上文的普通 rwsem 与 Mixed 路线仍作历史对照，**不要把两条补丁序列叠加**。基线归属见[原作与本届增量](docs/原作与本届增量说明.md)，职责和复核范围见[AI 辅助开发说明](docs/AI辅助开发说明.md)。
+
+| 顺序 | 来源或实际修改 | SHA-256 前 16 位 |
+|---|---|---|
+| 1 | 固定提交中的 [ordinary-mutex-pi.patch](patches/proj63/ordinary-mutex-pi.patch)，按原字节提取 | `d27f76e997432e9b` |
+| 2 | 同提交 [ordinary-mutex-typed-slowpath.patch](patches/proj63/ordinary-mutex-typed-slowpath.patch) | `4c05f77f758e6371` |
+| 3 | 从 [V5](kernel/locking/rwlock/linux-6.18-v5.patch) 仅去掉三个 `.orig` 备份段，余下 15 段按原序保留 | `d817e76f2bdefdf7` |
+| 4 | 本轮候选 `0004`：旧夹具改由默认关闭的 `PROJ63_LEGACY_VM_TESTS` 控制，整理测试代码的控制流 | `a58b6962e85e1477` |
+| 5 | 本轮候选 `0005`：从同提交恢复 [rwsem](tests/proj63/rwsem-vm/fixture.c) 与 [rwlock](tests/proj63/rwlock-vm/fixture.c) 测试源，逐字节一致，保留 GPL-2.0-only 头，不计作新算法 | `5df6db68bb5861b4` |
+
+本地集成保留[原功能包目录](kernel/patches/p0-1215/)和[逐文件来源](evidence/proj63/2026-12-15-p0/origin/files.tsv)。原功能包仅随附第 3–5 片，前两片从获授权的本地 Git 对象提取。包内 `patches.sha256` 记录五片全值；`both.config` 为本次测试配置，不等于生产默认值。复验 ZIP 的 SHA-256 为 `760cba1d2d49dc06cd0e677f0fb708ff49c12a31fa478f3f7a00b6bc53d5272d`，解压后 `SHA256SUMS` 本身应为 `6966ba6988d88921a106f2bf2264cd02196e39a2f84f2917f02ea81af4b466fb`。这不是正式发布物。
+
+学长提供的 v3 `SERIES` 原件摘要以 `fa6efd4a827e2222` 开头。对列出的 10 个差分逐片做 `git apply --numstat`，累计 **+1260 / −127**，39 次路径记录、21 个不同路径。这里不采用旧说明里的 −427。该统计不证明补丁能连续应用，也不等于净增量、个人贡献或本候选采用了 v3 全套实现。
+
+**公开前待核。** 复验包的 `plain/init.c`、`reader/init.c`、`rebuild.py`、`guest.py`、`plain_events.py`、`reader_events.py` 未见 SPDX 声明；须核对其来源和适用授权，不自行指定许可证。若要补文件头，应另立版本并更新受影响的摘要、构建与复验记录，不覆盖已测原件。按[第三方清单](docs/第三方来源与许可证.md)核实 Linux、调度和观测组件、工具、预制二进制、BusyBox、MariaDB、sysbench、原作演示及校徽等实际分发项的版本、许可、对应源码、构建方式和授权；保留原始版权，在设计文档与对应源码头双向注明。未核清的项目不作为获准公开的材料。

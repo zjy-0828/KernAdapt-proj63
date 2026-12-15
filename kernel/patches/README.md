@@ -1,5 +1,7 @@
 # 补丁与基线
 
+[P0 五片候选](p0-1215/)可用 `make replay-p0` 先核对原件。请按[仓内构建说明](../../docs/交接/Dot本地集成.md)从仓库根目录操作。该目录中的原包说明采用独立解压时的相对路径。请勿与下表中的其他路线叠加。
+
 | 目标 | 顺序 |
 |---|---|
 | mutex 双锁回归 | [ordinary-mutex-pi](../../patches/proj63/ordinary-mutex-pi.patch) → [fixture-build](../../tests/proj63/mutex-vm/fixture-build.patch) → 安装 proj63_fixture.c |

@@ -18,11 +18,15 @@ LockCoop 跟踪同一把锁上的等待、捐赠和恢复，检查持锁者已�
 - **互斥锁（mutex）**　支持双锁传递、等待取消和逐级恢复。关闭和开启继承各冷启动一次，[14 个场景](log/mutex/cold-off-on/)全部通过。
 - **读写信号量（rwsem）**　[读写时序](log/rwsem/cold-on/serial.txt)验证了写者和两名登记读者的继承。持续写竞争下，低优先级写者仍可能长时间等待。
 - **线程态读写锁（rwlock）**　未登记的读者仍会阻止写者提前进入。[V5 测试](log/rwlock/)包含 6 次双读者或三读者启动，以及 6 次兼容回归。
-- **跨锁传递**　mutex 与 rwsem 支持双向传递和撤销。[跨锁实验](log/mixed/docker-11/)在容器内和宿主机的 QEMU 上各通过 3 次。
+- **跨锁传递**　mutex 与 rwsem 支持双向传递和撤销。[跨锁实验](log/mixed/docker-11/)在容器内和宿主机各启动 1 次 QEMU，每次均通过 3 个子用例（两个方向和一次取消）。
 - **内核开关**　每组实验提供独立的[内核配置](kernel/configs/README.md)和补丁顺序。Mixed 11 内核已在 Docker 中独立重建。
 - **协同调度**　[单线程 TCG 测试](log/cooperation/current-c-workload.json)记录了 4 次捐赠和 4 次恢复。捐赠期间，LockBoost 未向同一持锁者追加时间片。
 
-**适用范围**　线程态读写锁需要调用方显式迁移。原生自旋型 `rwlock_t` 的中断路径保持不变。另有一项独立的 [rwsem 写者取消实验](log/cooperation-cancel-v2/README.md)，结果单独统计。
+**适用范围**　线程态读写锁需要调用方显式迁移。未给原生自旋型 `rwlock_t` 透明增加 PI，也不改变中断路径。另有一项独立的 [rwsem 写者取消实验](log/cooperation-cancel-v2/README.md)，结果单独统计。
+
+**[五补丁候选的功能记录](docs/交接/Dot本地集成.md)（2026-12-15）**　同一云端 Linux 主机从空构建目录生成一套[新镜像](evidence/proj63/2026-12-15-p0/build/link.txt)。用该镜像[三次冷启动](evidence/proj63/2026-12-15-p0/guest/status.json)，普通 rwsem 6/6、显式线程态读写锁 3/3、双槽读者场景 2/2。这 11 个功能用例与 Mixed 11 分属不同实验。队友异机、联合 LockCoop 回归和当前版性能仍待验证。
+
+**原作与本届结果分开。** 原作报告的 ARM64 5.30×、x86 4.14×以同机 scx_simple 为对照，不是本届锁 PI 的性能倍数；见[原作简介](docs/项目简介.md)。
 
 ### 跨锁取消时，谁还在等锁？
 
@@ -34,16 +38,25 @@ LockCoop 跟踪同一把锁上的等待、捐赠和恢复，检查持锁者已�
 
 ### 性能对照
 
-在历史的 [20 对 mutex 优先级反转实验](evidence/proj63/2026-12-06-mutex-chain/summary.csv)中，开启继承后，H 等锁时间的中位数从 **14.609 ms** 降至 **1.403 ms**。这组数据衡量内核继承的效果。LockCoop 在暖读负载上的尾延迟改善仍未通过后台公平性和动作计数的联合验收，详见[未达标实验](log/negative/README.md)。
+在历史的 [20 对 mutex 优先级反转实验](evidence/proj63/2026-12-06-mutex-chain/summary.csv)中，从补丁宏关切换到宏开后，H 等锁时间的中位数从 **14.609 ms** 降至 **1.403 ms**。这是同一补丁下普通 mutex 的开关对照，不是与原生 PI 的性能比较。历史 V4 的 256 KiB 暖读拓扑 A 中，6 对 U/E 的高优先级锁等待 P99 比值中位数为 0.169203，负例较慢后台线程速率比为 0.755412。当前 16 KiB 有效配对为零。尚无证据支持整体优于原生 PI，详见[复算与限制](docs/交接/Dot本地集成.md)及[未达标实验](log/negative/README.md)。
 
 ### 快速复现
 
-在 Linux 仓库根目录执行以下命令，使用已保存的串口数据复算跨锁取消过程。
+从仓库根目录开始。先准备 Python 3.10+ 和 GNU Make。以下两条命令只读留存数据，无需镜像、QEMU 或 Docker。
+
+~~~bash
+make replay-p0
+make replay-rwsem-abba
+~~~
+
+首条输出云端 3 次启动的 UUID、6/3/2 个场景和优先级行号。第二条输出独立的普通 rwsem 宏关、开、开、关四次启动，共 24 个功能用例、316 个事件。取得含基线历史的完整 Git 仓库后，运行 `make verify-dot` 可核对原件、反例、模型和历史指标。失败时按[本地集成与复验指南](docs/交接/Dot本地集成.md)定位。
+
+在 Linux 上另行复算跨锁取消。下方取证路径与 `make replay-mixed` 使用同一批串口。
 
 ~~~bash
 make check-env
 make replay-mixed
-grep 'P63M case=cancel' log/mixed/docker-11/container-boot/01-11.serial.txt
+grep 'P63M case=cancel' evidence/proj63/2026-12-12-mixed11/01-11.serial.txt
 ~~~
 
 依次检查 `chain`、`cancelled`、`transfer` 三个阶段的 `e2` 字段，预期为 19、59、89。
@@ -57,7 +70,7 @@ make verify
 make test-all
 ~~~
 
-现场实验需要准备内核和 QEMU 环境。按[复现手册](docs/环境配置与复现.md)设置路径后，可运行 `make demo-cooperation`。独立构建还需准备 Linux 6.18 源码包和静态 BusyBox，再依次构建 Docker 镜像、Mixed 11 内核和测试客体。
+现场实验需要准备内核和 QEMU 环境。按[复现手册](docs/环境配置与复现.md)设置路径后，使用 `make demo-mixed` 启动跨锁实验；`make demo-cooperation` 用于单独的调度联调。独立构建还需准备 Linux 6.18 源码包和静态 BusyBox，再依次构建 Docker 镜像、Mixed 11 内核和测试客体。
 
 </details>
 
@@ -109,12 +122,15 @@ KernAdapt-proj63/
 
 ## 演示视频
 
+本届视频待录制并核验链接。原作演示不作为本届视频。
+
 ## 其他说明
 
 本项目参加 2026 年全国大学生计算机系统能力大赛操作系统设计赛西北区域赛功能挑战，选题为 [proj63](https://os.educg.net/#/sList?TYPE=26OS_XB)。项目基于 [KernAdapt 原作](https://gitcode.com/qq_51183872/KernAdapt)，保留 LockCoop、LockBoost、LockNest、FlowCausal 和资源控制面。
 
 | 资料 | 内容 |
 | --- | --- |
+| [Dot 本地集成与复验](docs/交接/Dot本地集成.md) | P0 五片构建、三批回放、失败样本和后续验收 |
 | [测试记录](log/README.md) | 各次启动的串口输出、配置和校验清单 |
 | [适用范围](docs/已知问题与适用范围.md) | 三类锁的支持边界、未达标场景和待验证平台 |
 | [验收清单](docs/交接/评审清单.md) | 独立复核的步骤与通过条件 |
