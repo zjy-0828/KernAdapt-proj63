@@ -1,0 +1,65 @@
+--- a/kernel/Kconfig.locks
++++ b/kernel/Kconfig.locks
+@@ -336,3 +336,13 @@
+ 	default n
+ 	help
+ 	  Measure opt-in locks only with proj63.rwlock=1 in a four-CPU guest.
++
++config PROJ63_LEGACY_VM_TESTS
++	bool "Legacy proj63 guest diagnostics"
++	depends on X86_64 && SMP && QUEUED_RWLOCKS && !PREEMPT_RT
++	depends on SCHED_CLASS_EXT && PROJ63_RWSEM_PI
++	help
++	  Build the legacy thread-lock and FIFO guest diagnostics that
++	  inspect ext_sched_class. Run them in disposable guests only,
++	  never as part of a normal host kernel. Leave this off to test
++	  native locks without optional scheduling-class dependencies.
+--- a/kernel/locking/Makefile
++++ b/kernel/locking/Makefile
+@@ -39,8 +39,8 @@
+ obj-$(CONFIG_WW_MUTEX_SELFTEST) += test-ww_mutex.o
+ obj-$(CONFIG_LOCK_EVENT_COUNTS) += lock_events.o
+ 
+-obj-y += proj63_typed_function.o proj63_typed_action.o proj63_rwsem_fifo.o
+-
+-obj-y += proj63_rwlock_direct_perf.o
+-
+-obj-y += proj63_rwlock_typed_perf.o
++obj-$(CONFIG_PROJ63_LEGACY_VM_TESTS) += proj63_typed_function.o
++obj-$(CONFIG_PROJ63_LEGACY_VM_TESTS) += proj63_typed_action.o
++obj-$(CONFIG_PROJ63_LEGACY_VM_TESTS) += proj63_rwsem_fifo.o
++obj-$(CONFIG_PROJ63_LEGACY_VM_TESTS) += proj63_rwlock_direct_perf.o
++obj-$(CONFIG_PROJ63_LEGACY_VM_TESTS) += proj63_rwlock_typed_perf.o
+--- a/kernel/locking/proj63_typed_function.c
++++ b/kernel/locking/proj63_typed_function.c
+@@ -105,12 +105,17 @@
+ #else
+   ready=smp_load_acquire(&req_ns)&&arch_spin_is_locked(&multi.backend.raw_lock.wait_lock)&&(atomic_read(&multi.backend.raw_lock.cnts)&_QW_WAITING);
+ #endif
+-  if(ready)break;BUG_ON(ktime_get_ns()-t>LIMIT);usleep_range(50,110);
++	if (ready)
++		break;
++	BUG_ON(ktime_get_ns() - t > LIMIT);
++	usleep_range(50, 110);
+  }while(1);
+  both=ktime_get_ns();e0=READ_ONCE(rs[0]->prio);e1=READ_ONCE(rs[1]->prio);BUG_ON(entered||e0!=120||e1!=120);
+  smp_store_release(&rpermit[0],1);idle_until(&rdone[0]);BUG_ON(entered);
+  one=ktime_get_ns();smp_store_release(&rpermit[1],1);done(&done_h);idle_until(&rdone[1]);
+- for(i=0;i<2;i++)BUG_ON(kthread_stop_put(rs[i]));BUG_ON(kthread_stop_put(h));
++	for (i = 0; i < 2; i++)
++		BUG_ON(kthread_stop_put(rs[i]));
++	BUG_ON(kthread_stop_put(h));
+  pr_info("P63T_SHARED pi=%d lock=%px backend=%px R0=%d R1=%d H=%d e0=%d e1=%d req=%llu both=%llu one=%llu entered=%d\n",PI,&multi,backend(&multi),ids[0],ids[1],wid,e0,e1,req_ns,both,one,entered);
+ }
+ static void hard_cb(void *unused){
+@@ -125,7 +130,9 @@
+  int i;if(!sysfs_streq(v,"1")||xchg(&started,1))return -EINVAL;
+  if(raw_smp_processor_id()!=0||!cpu_online(5))return -ENODEV;
+  proj63_thread_rwlock_init(&subject);proj63_thread_rwlock_init(&multi);
+- for(i=0;i<6;i++)fifo(i);shared_readers();
++	for (i = 0; i < 6; i++)
++		fifo(i);
++	shared_readers();
+  BUG_ON(smp_call_function_single(4,hard_cb,NULL,1));timer_setup(&timer,soft_cb,0);mod_timer(&timer,jiffies+1);done(&tdone);timer_delete_sync(&timer);
+  BUG_ON(!hard||!disabled||!soft||raw_value!=68);
+  pr_info("P63T_IRQ lock=%px hard=%d disabled=%d hard_try=%d soft=%d soft_try=%d value=%d\n",&raw,hard,disabled,hard_try,soft,soft_try,raw_value);pr_info("P63T_DONE trials=6\n");return 0;
