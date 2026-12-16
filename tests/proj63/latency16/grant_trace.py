@@ -43,7 +43,7 @@ def capture(boot):
     check(len(records)==log.count('P63GR '),boot)
     for fields in records:
         i,who,phase,count,t,prio,delay,niv=map(int,fields)
-        check(0<=i<n and who in (0,1) and 0<=phase<4 and count>=1,fields)
+        check(0<=i<n and who in (0,1) and 0<=phase<5 and count>=1,fields)
         role='lh'[who]
         k=f'{role}{phase}'
         row=rows[i]
@@ -53,7 +53,11 @@ def capture(boot):
         for k in 'lh':
             have=[k+str(j) in row for j in range(3)]
             check(all(have) or not any(have), (row['index'],k))
+            if k+'4' in row:
+                lo,hi=(row['end'],row['released']) if k=='l' else (row['got'],row['h_done'])
+                check(lo<=row[k+'4']<=hi, (row['index'],k,'grant'))
             if all(have):
+                check(k+'4' in row and row[k+'4']<=row[k+'0'], (row['index'],k,'wake'))
                 a,b,c=[row[k+str(j)] for j in range(3)]
                 lo,hi=(row['end'],row['released']) if k=='l' else (row['got'],row['h_done'])
                 check(lo<=a<=b<=c<=hi, (row['index'],k,a,b,c))
@@ -62,8 +66,8 @@ def capture(boot):
                 row[k+'_delay']=row[k+'1delay']-row[k+'0delay']
         if 'h3' in row:
             check(row['end']<=row['h3']<=row['got'],row['index'])
-            if 'l0' in row:
-                row['expiry_from_grant']=row['h3']-row['l0']
+            if 'l4' in row:
+                row['expiry_from_grant']=row['h3']-row['l4']
     return rows
 
 
@@ -86,6 +90,9 @@ def main(boots,out):
     summaries=[]
     for (label,i,w),v in cases.items():
         info=dict(boot=label,id=i,loops=w,n=len(v),x_first=sum(r['x_first'] for r in v),
+                  l_credits=sum(r.get('l4n',0) for r in v),
+                  h_credits=sum(r.get('h4n',0) for r in v),
+                  h_regrant_no_local_wake=sum('h3' in r and 'h4' in r and 'h0' not in r for r in v),
                   l_batches=sum('l0' in r for r in v), h_batches=sum('h0' in r for r in v),
                   l_off=sum(r.get('l_niv',0)>0 for r in v),
                   h_expire=sum('h3' in r for r in v),

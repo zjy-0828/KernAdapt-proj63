@@ -25,6 +25,11 @@ def probe(files):
     tag = b"\t\tatomic_sub(expired, &rwb->readers);\n"
     sem = _replace(sem, tag, tag + b"\t\tp63_grant_event(rwb, 3);\n")
 
+    # An issued credit need not insert a fresh wake_q node. An earlier
+    # writer can still hold the same task on its pending queue.
+    tag = b"\t\twake_q_add(wake_q, r->task);\n"
+    sem = _replace(sem, tag, tag + b"\t\tp63_grant_event(rwb, 4);\n")
+
     # rwbase_rt.c is also included outside the rwsem translation unit.
     guard = b"#if defined(CONFIG_PROJ63_RWSEM_PI) && defined(rwbase_grant_readers)\n"
     tag = b"\tDEFINE_WAKE_Q(read_wake);\n"

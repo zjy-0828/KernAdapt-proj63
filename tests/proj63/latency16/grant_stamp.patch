@@ -9,9 +9,9 @@
 + * No printing, allocation, waiting, tracing or locks in the callback.
 + */
 +struct grant_stamp {
-+	u64 t[4], delay[4], niv[4];
-+	int prio[4];
-+	unsigned int seen[4];
++	u64 t[5], delay[5], niv[5];
++	int prio[5];
++	unsigned int seen[5];
 +};
 +static struct grant_stamp gs[1024][2];
 +void p63_grant_event(struct rwbase_rt *rwb, unsigned int phase);
@@ -30,7 +30,7 @@
 +	else
 +		return;
 +	r = READ_ONCE(row);
-+	if (!r || r - data >= ARRAY_SIZE(gs) || phase >= 4)
++	if (!r || r - data >= ARRAY_SIZE(gs) || phase >= 5)
 +		return;
 +	s = &gs[r - data][who];
 +	if (s->seen[phase]++ == 0) {
@@ -50,7 +50,7 @@
 +		for (who = 0; who < 2; ++who) {
 +			struct grant_stamp *s = &gs[j][who];
 +
-+			for (phase = 0; phase < 4; ++phase) {
++			for (phase = 0; phase < 5; ++phase) {
 +				if (s->seen[phase])
 +					pr_info("P63GR idx=%u role=%u phase=%u n=%u t=%llu prio=%d delay=%llu niv=%llu\n",
 +						j, who, phase, s->seen[phase], s->t[phase],
