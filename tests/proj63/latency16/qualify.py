@@ -81,7 +81,8 @@ def load_batch(root, stats, screen):
                  and p.name.split('-')[0].isdigit()} == set(names), f'{root}: incomplete boots')
     checked = index(stats/'checked.csv', ('block', 'arm', 'id', 'loops'))
     results, signatures, dumps = {}, {}, set()
-    prev = plan['prepared_ns']
+    suffix = '_mono_ns' if 'prepared_mono_ns' in plan else '_ns'
+    prev = plan['prepared'+suffix]
     env = cases = None
     for name, outcome, stored in zip(names, outcomes, audit['boots']):
         p = root/name
@@ -94,9 +95,10 @@ def load_batch(root, stats, screen):
                 and meta['sha256'][image] == plan['sha256'][arm]
                 and meta['timeout'] == plan['timeout']
                 and [h for f, h in meta['sha256'].items() if Path(f).name == 'boot.py'] == [plan['launcher']]
-                and prev < meta['start_ns'] < read(p/'result.json')['end_ns'] <= outcome['end_ns'],
+                and meta.get('host_boot') == plan.get('host_boot')
+                and prev < meta['start'+suffix] < read(p/'result.json')['end'+suffix] <= outcome['end'+suffix],
                 f'{p}: command, identity or chronology')
-        prev = outcome['end_ns']
+        prev = outcome['end'+suffix]
         report = replay(p)
         require(Path(stored['path']).name == name and report['sha256'] == stored['sha256'],
                 f'{p}: archived boot mismatch')
@@ -212,7 +214,9 @@ def qualify(root, stats, gaps, pre_root, expected=None):
     screened = load_batch(pre_root, gaps.parent, True)
     pre = precheck(screened, gaps)
     run = load_batch(root, stats, False)
-    require(screened['end'] < run['plan']['prepared_ns'] and not screened['dumps'] & run['dumps'],
+    prepared = 'prepared_mono_ns' if 'prepared_mono_ns' in run['plan'] else 'prepared_ns'
+    require(screened['plan'].get('host_boot') == run['plan'].get('host_boot')
+            and screened['end'] < run['plan'][prepared] and not screened['dumps'] & run['dumps'],
             'screen must precede plan and contain independent cold boots')
     require(run['env'] == screened['env'] and run['cases'] <= screened['cases']
             and run['plan']['protocol'] == screened['plan']['protocol'],

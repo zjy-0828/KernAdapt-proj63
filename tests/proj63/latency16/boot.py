@@ -145,7 +145,9 @@ def run(args, out):
                     "console=ttyS0,115200 loglevel=7 panic=-1 " + args.params])
     save(out / "identity.json", dict(command=cmd, env=env, cwd=str(out),
          host=list(os.uname()), timeout=args.timeout, self_test=args.self_test,
-         sha256={str(p): digest(p) for p in files}, start_ns=time.time_ns()))
+         sha256={str(p): digest(p) for p in files}, start_ns=time.time_ns(),
+         start_mono_ns=time.monotonic_ns(),
+         host_boot=digest(Path('/proc/sys/kernel/random/boot_id'))))
     with (out / "stderr.log").open("wb") as err, (out / "qmp.jsonl").open("wb", buffering=0) as log:
         vm = subprocess.Popen(cmd, cwd=out, env={**os.environ, **env}, bufsize=0,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err)
@@ -182,6 +184,7 @@ def main():
         raise
     finally:
         result["end_ns"] = time.time_ns()
+        result["end_mono_ns"] = time.monotonic_ns()
         save(out / "result.json", result)
 
 

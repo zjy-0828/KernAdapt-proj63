@@ -203,8 +203,9 @@ def replay(path, diagnostic=False):
     raw = {name: (path/name).read_bytes() for name in FILES}
     meta, result = [json.loads(raw[name]) for name in FILES[:2]]
     cmd, cwd = meta['command'], meta['cwd']
+    suffix = '_mono_ns' if 'start_mono_ns' in meta else '_ns'
     check(result['ok'] and not meta['self_test'] and not result['self_test'] and
-          result['end_ns'] > meta['start_ns'] and Path(cwd).name == path.name, 'boot identity')
+          result['end'+suffix] > meta['start'+suffix] and Path(cwd).name == path.name, 'boot identity')
     check(cmd[-4] == '-kernel' and cmd[-2] == '-append' and
           all(re.fullmatch('[0-9a-f]{64}', meta['sha256'][f]) for f in
               (cmd[0], cmd[cmd.index('-bios')+1], cmd[-3])), 'image identity')
@@ -217,7 +218,7 @@ def replay(path, diagnostic=False):
         probes = {'check':'CHECK PASS', 'guard':'GUARD PASS', 'assistcheck':'ASSIST PASS',
                   'admit':'ADMIT PASS', 'mixedcheck':'MIXED PASS', 'release':'REL PASS',
                   'fair':'FAIR DONE', 'tiers':'TIERS DONE', 'chaincheck':'CHAIN PASS',
-                  'peercheck':'PEER PASS'}
+                  'peercheck':'PEER PASS', 'wakecheck':'WAKE PASS'}
         for k, done in probes.items():
             opt = 'p63.' + k + '=1'
             if opt in words:

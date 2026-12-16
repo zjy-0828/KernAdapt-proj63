@@ -123,8 +123,20 @@ def audit(screen, run, dest):
          and s['order'] == [arms, arms[::-1]], 'screen mismatch')
     template = [[arms[(j+i)%4] for i in (0,1,3,2)] for j in range(4)]
     need(r['order'] == [''.join(x) for x in template]*3, 'order')
-    need(json.loads((screen/'outcomes.jsonl').read_text().splitlines()[-1])['end_ns']
-         < r['prepared_ns'], 'screen chronology')
+    ns = '_mono_ns' if 'prepared_mono_ns' in r else '_ns'
+    need(s.get('host_boot') == r.get('host_boot') and
+         json.loads((screen/'outcomes.jsonl').read_text().splitlines()[-1])['end'+ns]
+         < r['prepared'+ns], 'screen chronology')
+    if ns == '_mono_ns':
+        for root,plan in [(screen,s),(run,r)]:
+            previous=plan['prepared_mono_ns']
+            for line in (root/'outcomes.jsonl').read_text().splitlines():
+                v=json.loads(line)
+                boot=root/v['name']
+                meta=read(boot/'identity.json')
+                need(meta['host_boot']==plan['host_boot'] and previous < meta['start_mono_ns']
+                     < read(boot/'result.json')['end_mono_ns'] <= v['end_mono_ns'],boot)
+                previous=v['end_mono_ns']
     seen = set()
     pre = batch(screen,s,seen)
     raw = batch(run,r,seen)

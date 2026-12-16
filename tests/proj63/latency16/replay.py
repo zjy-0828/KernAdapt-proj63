@@ -14,7 +14,8 @@ def cross(path, dest):
     if plan['order']!=order(arms,count):
         raise ValueError('unbalanced or unexpected plan')
     dest.mkdir(exist_ok=True,parents=True)
-    previous=0
+    suffix='_mono_ns' if 'prepared_mono_ns' in plan else '_ns'
+    previous=plan['prepared'+suffix]
     audit=[]
     rows=[]
     rejects=[]
@@ -27,9 +28,10 @@ def cross(path, dest):
                 cmd=meta['command']
                 if (cmd[-3]!=plan['images'][arm] or meta['sha256'][cmd[-3]]!=plan['sha256'][arm]
                     or cmd[-1]!='console=ttyS0,115200 loglevel=7 panic=-1 '+plan['params']
-                    or meta['start_ns']<=previous or meta['timeout']!=plan['timeout']):
+                    or not previous < meta['start'+suffix] < result['end'+suffix]
+                    or meta.get('host_boot')!=plan.get('host_boot') or meta['timeout']!=plan['timeout']):
                     raise ValueError('image/parameter/order mismatch')
-                previous=result['end_ns']
+                previous=result['end'+suffix]
                 report=replay(boot)
                 audit.append(report)
                 summary=capture(boot)

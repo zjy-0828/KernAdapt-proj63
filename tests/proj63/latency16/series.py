@@ -45,7 +45,8 @@ def run(args):
     base.mkdir(parents=True,exist_ok=False)
     plan=dict(images={k:str(p) for k,p in images.items()},sha256=digest,params=args.params,
               order=seq,timeout=args.timeout,source=sha(Path(__file__)),launcher=sha(HERE/'boot.py'),
-              protocol=sha(HERE/'PROTOCOL.md'),prepared_ns=time.time_ns())
+              protocol=sha(HERE/'PROTOCOL.md'),prepared_ns=time.time_ns(),
+              prepared_mono_ns=time.monotonic_ns(),host_boot=sha(Path('/proc/sys/kernel/random/boot_id')))
     (base/'plan.json').write_text(json.dumps(plan,indent=2)+'\n')
     failed=0
     for number,cycle in enumerate(seq,1):
@@ -58,7 +59,7 @@ def run(args):
                  args.params,'--timeout',str(args.timeout)]
             rc=subprocess.call(cmd)
             with (base/'outcomes.jsonl').open('a') as f:
-                print(json.dumps(dict(name=name,rc=rc,end_ns=time.time_ns())),file=f)
+                print(json.dumps(dict(name=name,rc=rc,end_ns=time.time_ns(),end_mono_ns=time.monotonic_ns())),file=f)
             if rc:
                 failed+=1
                 if failed>=2:

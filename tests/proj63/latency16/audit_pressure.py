@@ -37,7 +37,8 @@ assert t['patches']=={**d['patches'],**added}
 assert all(sha(patches/name)==h for name,h in t['patches'].items())
 assert {k for k in d['output'] if d['output'][k]!=t['output'][k]}==({'kernel/locking/rwsem.c','include/linux/rwsem.h'} if '30' in args.added else {'kernel/locking/rwsem.c'})
 assert d['release_probe']==t['release_probe'] and d['us']==t['us']
-prev=plan['prepared_ns']
+suffix='_mono_ns' if 'prepared_mono_ns' in plan else '_ns'
+prev=plan['prepared'+suffix]
 hashes=set()
 identities=[]
 allrows=[]
@@ -54,8 +55,9 @@ for boot,out in zip(boots,outcomes):
  meta=read(p/'identity.json')
  resp=read(p/'result.json')
  assert meta['command'][-4:]==['-kernel',str(images[a]),'-append','console=ttyS0,115200 loglevel=7 panic=-1 p63.tiers=1 p63.n=8 p63.u=16 p63.warm=2 p63.mask=0x2']
- assert prev<meta['start_ns']<resp['end_ns']<=out['end_ns']
- prev=out['end_ns']
+ assert meta.get('host_boot')==plan.get('host_boot')
+ assert prev<meta['start'+suffix]<resp['end'+suffix]<=out['end'+suffix]
+ prev=out['end'+suffix]
  assert meta['cwd']==str(p) and meta['timeout']==80 and meta['sha256'][str(images[a])]==plan['sha256'][a]
  runtime={k:v for k,v in meta['sha256'].items() if k!=str(images[a])}
  if boot==boots[0]:
