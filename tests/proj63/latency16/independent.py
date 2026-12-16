@@ -186,7 +186,7 @@ def get(path):
         return list(csv.DictReader(f))
 
 
-def compare(dest, stats):
+def compare_levels(dest, stats):
     def key(x):
         return x['base'],x['test'],int(x['id']),int(x['loops'])
     def equal(a,b):
@@ -228,6 +228,13 @@ def compare(dest, stats):
             expected['median_of_max' if k=='max' else k] = median(int(x[k]) for x in items)
         need(all(float(row[k]) == v for k,v in expected.items()), row)
     print(len(levels), 'levels match including global maxima')
+    return cells
+
+
+def compare(dest, stats):
+    def key(x):
+        return x['base'],x['test'],int(x['id']),int(x['loops'])
+    cells = compare_levels(dest, stats)
     checked = get(stats/'checked.csv')
     lookup = {(x['boot'],x['id'],x['loops']):x for x in checked}
     need(len(lookup)==len(checked)==len(cells),'checked count')

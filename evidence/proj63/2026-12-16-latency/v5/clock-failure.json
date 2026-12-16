@@ -1,0 +1,470 @@
+{
+  "formal_ready": false,
+  "original_error": [
+    {
+      "boot": "04-L",
+      "error": "image/parameter/order mismatch"
+    }
+  ],
+  "chronology": [
+    {
+      "series": "v512",
+      "boot": "03-N",
+      "launcher_end_ns": 1797437372920371284,
+      "outcome_ns": 1797437372304102716,
+      "backwards_ns": 616268568,
+      "next_start_ns": 1797437372347530642,
+      "apparent_overlap_ns": 572840642
+    }
+  ],
+  "per_boot": [
+    {
+      "name": "v5-check",
+      "boot": "01-N",
+      "digest": "9fb890df11d372c7baee97d7598a415d05de9c8cfba742a60b074e6d724100b8",
+      "strata": 27,
+      "rows": 43536,
+      "F": 12073
+    },
+    {
+      "name": "v5-check",
+      "boot": "01-B",
+      "digest": "c8584d391dbd4d16d1f306dcc8cbf267af199ec15a549a7a432fd6326c1f80f2",
+      "strata": 27,
+      "rows": 43536,
+      "F": 1533
+    },
+    {
+      "name": "v5-check",
+      "boot": "01-P",
+      "digest": "67e34dbbe4f19110032d890af21bde83b06372f6569964e49b56fca23f8d9f2a",
+      "strata": 27,
+      "rows": 43536,
+      "F": 671
+    },
+    {
+      "name": "v5-check",
+      "boot": "01-L",
+      "digest": "50a3386bee62e617dab4f7d395d3238c75f4427a4c101301d6b1084cedff4738",
+      "strata": 27,
+      "rows": 43536,
+      "F": 371
+    },
+    {
+      "name": "v5-check",
+      "boot": "02-L",
+      "digest": "c0179094bb757ee569655db4469af980e54e9bfe236eab1af1a476f2e7b197e2",
+      "strata": 27,
+      "rows": 43536,
+      "F": 2224
+    },
+    {
+      "name": "v5-check",
+      "boot": "02-P",
+      "digest": "4c9ebe9a8b178b78f60e4e5c5f653acac4ed35073a315ea5ca843b1c5f1bbe12",
+      "strata": 27,
+      "rows": 43536,
+      "F": 1783
+    },
+    {
+      "name": "v5-check",
+      "boot": "02-B",
+      "digest": "0c811880b35ee524b5dd217f6634250c7fa87ee51a5ebf17e273ad06d97dc887",
+      "strata": 27,
+      "rows": 43536,
+      "F": 1472
+    },
+    {
+      "name": "v5-check",
+      "boot": "02-N",
+      "digest": "3e8fa68223b599073def2be44c29f60a1053942cdb7b354018cf83728d745e18",
+      "strata": 27,
+      "rows": 43536,
+      "F": 681
+    },
+    {
+      "name": "v512",
+      "boot": "01-N",
+      "digest": "45c2254cff368dc6c83f01970508fcd9abf28d134c11f76de1dd5484b7ffd0a5",
+      "strata": 27,
+      "rows": 43536,
+      "F": 12664
+    },
+    {
+      "name": "v512",
+      "boot": "01-B",
+      "digest": "61a55ca6a47e9d81a6691a73c345c0865364eebe8c4168e75dd4970e527dcd61",
+      "strata": 27,
+      "rows": 43536,
+      "F": 2033
+    },
+    {
+      "name": "v512",
+      "boot": "01-L",
+      "digest": "91508e362e66672b69ae9c31626249e3c4cd54d0996c4748caea499cbd2ade5b",
+      "strata": 27,
+      "rows": 43536,
+      "F": 15309
+    },
+    {
+      "name": "v512",
+      "boot": "01-P",
+      "digest": "6bfcdc3d0c20ad32f11af5c87e717267e7b0726a37c5c799c263bae9bc839cdb",
+      "strata": 27,
+      "rows": 43536,
+      "F": 1563
+    },
+    {
+      "name": "v512",
+      "boot": "02-B",
+      "digest": "14bc1a802fa2686501160ab23792c36d7dfc694d1d21b0a4fcd11bfd9e0ba2c3",
+      "strata": 27,
+      "rows": 43536,
+      "F": 321
+    },
+    {
+      "name": "v512",
+      "boot": "02-P",
+      "digest": "03392dba0c2a025d9263fa7ff7a4c8a4b1df72ba06147388b0cbd8f93f6fa1ae",
+      "strata": 27,
+      "rows": 43536,
+      "F": 771
+    },
+    {
+      "name": "v512",
+      "boot": "02-N",
+      "digest": "b898df661203682687ddbc2f90771b6955d88c4b06e745bf23970406b48289d9",
+      "strata": 27,
+      "rows": 43536,
+      "F": 532
+    },
+    {
+      "name": "v512",
+      "boot": "02-L",
+      "digest": "a42535dbc67e36b67623b948ddb5bbaf7d1b5af03f4e4a793243e5deca64ecaf",
+      "strata": 27,
+      "rows": 43536,
+      "F": 1133
+    },
+    {
+      "name": "v512",
+      "boot": "03-P",
+      "digest": "5e4d00343fbb6e2447bd5f67588ae576c571f9b316dc0bd7d9748d1473ebcaa3",
+      "strata": 27,
+      "rows": 43536,
+      "F": 180
+    },
+    {
+      "name": "v512",
+      "boot": "03-L",
+      "digest": "367b5b01bd8292948b7fd3ab48b08ce879158edbf8d667d8d197b9104b079a0b",
+      "strata": 27,
+      "rows": 43536,
+      "F": 240
+    },
+    {
+      "name": "v512",
+      "boot": "03-B",
+      "digest": "2a5ef0583298c0b70106162ad64e0d9fc325d7be904b4448e92a3f420c89445f",
+      "strata": 27,
+      "rows": 43536,
+      "F": 401
+    },
+    {
+      "name": "v512",
+      "boot": "03-N",
+      "digest": "895961b2c4295e84758ee69e4d2e6cb82ac07463e19a29b512f54c1b21af3eea",
+      "strata": 27,
+      "rows": 43536,
+      "F": 291
+    },
+    {
+      "name": "v512",
+      "boot": "04-L",
+      "digest": "5d6d80aac7684e464eeb1d6b2202ee3934eb4ac60aaea9932a87407556c2a001",
+      "strata": 27,
+      "rows": 43536,
+      "F": 331
+    },
+    {
+      "name": "v512",
+      "boot": "04-N",
+      "digest": "f2ac183a826ba015c514f021ea11f9a0370530137efa3086382e5907c1a69ac2",
+      "strata": 27,
+      "rows": 43536,
+      "F": 591
+    },
+    {
+      "name": "v512",
+      "boot": "04-P",
+      "digest": "8e4e33a8a1cb16220d32d0f5b8aac9fb1bac986abf00d5572be3ef094c4862ab",
+      "strata": 27,
+      "rows": 43536,
+      "F": 281
+    },
+    {
+      "name": "v512",
+      "boot": "04-B",
+      "digest": "a5fc460b46ecdfebafd2ae48eb0e999112c116e14ca44599053605883f3c2002",
+      "strata": 27,
+      "rows": 43536,
+      "F": 1102
+    },
+    {
+      "name": "v512",
+      "boot": "05-N",
+      "digest": "491e1f2224dbcbdd5d196cfc2487d934bce3ca9c6fe41ef7bb33f20fa4911836",
+      "strata": 27,
+      "rows": 43536,
+      "F": 411
+    },
+    {
+      "name": "v512",
+      "boot": "05-B",
+      "digest": "3331b6664ba7b00845a48c1478c7ae0e84baf82fa20a75e8ec017e3311c46154",
+      "strata": 27,
+      "rows": 43536,
+      "F": 441
+    },
+    {
+      "name": "v512",
+      "boot": "05-L",
+      "digest": "dd76791d48dbc8fd05ff4f7dfb15e704363a646fd470d91c538a4645f770bb16",
+      "strata": 27,
+      "rows": 43536,
+      "F": 711
+    },
+    {
+      "name": "v512",
+      "boot": "05-P",
+      "digest": "9ce26dd1a89217f125e71f8769939e367e0a4b83a4b955b8712d435189bc4e43",
+      "strata": 27,
+      "rows": 43536,
+      "F": 260
+    },
+    {
+      "name": "v512",
+      "boot": "06-B",
+      "digest": "5bd456fbbd3049c7dadf97ef2c3d90305ccb786da9d3241c28e4e9d5caa9be91",
+      "strata": 27,
+      "rows": 43536,
+      "F": 12263
+    },
+    {
+      "name": "v512",
+      "boot": "06-P",
+      "digest": "0b83867ca05c3e9567065c4a640ea4c12e501f023502c3c6c89dd3a888095e3d",
+      "strata": 27,
+      "rows": 43536,
+      "F": 721
+    },
+    {
+      "name": "v512",
+      "boot": "06-N",
+      "digest": "81cc876a104ba99cbdcb495c00a8b475e1171fc32a2d5963f3248b03c3761d2c",
+      "strata": 27,
+      "rows": 43536,
+      "F": 201
+    },
+    {
+      "name": "v512",
+      "boot": "06-L",
+      "digest": "99abd206e47409d1a778edd0dc531ee1cd2be7f0f23e77089b23c3d18ee36418",
+      "strata": 27,
+      "rows": 43536,
+      "F": 2264
+    },
+    {
+      "name": "v512",
+      "boot": "07-P",
+      "digest": "d676bd0bb1e9b82a9d2832efa049a4a9eb798d959e6dfb731843ce55f24ee4b4",
+      "strata": 27,
+      "rows": 43536,
+      "F": 430
+    },
+    {
+      "name": "v512",
+      "boot": "07-L",
+      "digest": "b086349bf10131734834aed1b7eef76d78b605ce185183facca8bf6774c017ce",
+      "strata": 27,
+      "rows": 43536,
+      "F": 1833
+    },
+    {
+      "name": "v512",
+      "boot": "07-B",
+      "digest": "e1e83208aede21128f9c654f82a70d221bfeda85430f55ae8c6b1643f86d62a7",
+      "strata": 27,
+      "rows": 43536,
+      "F": 772
+    },
+    {
+      "name": "v512",
+      "boot": "07-N",
+      "digest": "e4122d3ca9c5e1711bebbabde1713981c1f94e3b11a99353b2c2ddb655266e8a",
+      "strata": 27,
+      "rows": 43536,
+      "F": 301
+    },
+    {
+      "name": "v512",
+      "boot": "08-L",
+      "digest": "79461ebcebc9e40da5bd23b432f8d31130ba115ad6352919dc84cc5b7b17b24a",
+      "strata": 27,
+      "rows": 43536,
+      "F": 1282
+    },
+    {
+      "name": "v512",
+      "boot": "08-N",
+      "digest": "8fb72761739b75f16d3376570981f12d79e5704abce7e6f86e0543a22f3ffe2e",
+      "strata": 27,
+      "rows": 43536,
+      "F": 12092
+    },
+    {
+      "name": "v512",
+      "boot": "08-P",
+      "digest": "8cefc8118da374d633e4e4f4bd86bb911cf4a999229a8f56978e540b69a5e856",
+      "strata": 27,
+      "rows": 43536,
+      "F": 381
+    },
+    {
+      "name": "v512",
+      "boot": "08-B",
+      "digest": "b61655c0d58e2cf09fe012001553a4cf4ef4963ad4160ea6ed7841fe689b2b9a",
+      "strata": 27,
+      "rows": 43536,
+      "F": 12193
+    },
+    {
+      "name": "v512",
+      "boot": "09-N",
+      "digest": "f8acea1d3ef6120d8db149466a794a9576bacf3d73f9b410e248c0447b02d5e3",
+      "strata": 27,
+      "rows": 43536,
+      "F": 1392
+    },
+    {
+      "name": "v512",
+      "boot": "09-B",
+      "digest": "805c5ec4297519d6bd8649cc8e070f31030c1bb87915d1dcbc5a6c0f4e2f8c75",
+      "strata": 27,
+      "rows": 43536,
+      "F": 12252
+    },
+    {
+      "name": "v512",
+      "boot": "09-L",
+      "digest": "5017438698f004047999e9c7c893f4e758348628d0122300dad7a303671b6f5f",
+      "strata": 27,
+      "rows": 43536,
+      "F": 431
+    },
+    {
+      "name": "v512",
+      "boot": "09-P",
+      "digest": "1eb9e9c4701e0b459299a4f16fc3a79690b44a453ebc2d59360578d89d0c7d3c",
+      "strata": 27,
+      "rows": 43536,
+      "F": 2095
+    },
+    {
+      "name": "v512",
+      "boot": "10-B",
+      "digest": "ee6dc134d6872a1fcae6312d4bf8c8f06c9291277b705b7767e8ebfcc8824137",
+      "strata": 27,
+      "rows": 43536,
+      "F": 1954
+    },
+    {
+      "name": "v512",
+      "boot": "10-P",
+      "digest": "f42eca367c3b248254ff6d720f61df909f81b418643ef2821f3bed2ba47b586a",
+      "strata": 27,
+      "rows": 43536,
+      "F": 2064
+    },
+    {
+      "name": "v512",
+      "boot": "10-N",
+      "digest": "1e5dca9a1e129b9d470db5e7b071b673cab179817b2f9b72c2f1c6a264263936",
+      "strata": 27,
+      "rows": 43536,
+      "F": 18074
+    },
+    {
+      "name": "v512",
+      "boot": "10-L",
+      "digest": "22cc4757d6ac0aa5f8fed397aad8828d6e8cbad550aa17c33bab5f055b891c45",
+      "strata": 27,
+      "rows": 43536,
+      "F": 17063
+    },
+    {
+      "name": "v512",
+      "boot": "11-P",
+      "digest": "fc6823a2a1134a22a2c71e0ae119a66641d634b3d4b0a32a8efe304ee3e8b266",
+      "strata": 27,
+      "rows": 43536,
+      "F": 1303
+    },
+    {
+      "name": "v512",
+      "boot": "11-L",
+      "digest": "7c77dedf54ab1cda2818c32dab03d617d260fde64c645aa096c081f2462b0232",
+      "strata": 27,
+      "rows": 43536,
+      "F": 14237
+    },
+    {
+      "name": "v512",
+      "boot": "11-B",
+      "digest": "521b722445364cacf583df82165bf3b2e2849b5135f346ec4d294ab5458256dd",
+      "strata": 27,
+      "rows": 43536,
+      "F": 491
+    },
+    {
+      "name": "v512",
+      "boot": "11-N",
+      "digest": "a24d627e2bda22c6f3002f3db09cc2cfde719a40affff187b161969bde87f616",
+      "strata": 27,
+      "rows": 43536,
+      "F": 1995
+    },
+    {
+      "name": "v512",
+      "boot": "12-L",
+      "digest": "588ba914562318152a64e63f242d3eba9631cd5163517acae1976a3e66819f33",
+      "strata": 27,
+      "rows": 43536,
+      "F": 11943
+    },
+    {
+      "name": "v512",
+      "boot": "12-N",
+      "digest": "75cf1b0ae5f31b702b49f072fc09ea0230e30b3f67483ca8ff0eb5bb3b38adb6",
+      "strata": 27,
+      "rows": 43536,
+      "F": 371
+    },
+    {
+      "name": "v512",
+      "boot": "12-P",
+      "digest": "ce7c18e8901e352b9c6c5f504582ed9ea040d45e720e9371b7d391125f3cedbf",
+      "strata": 27,
+      "rows": 43536,
+      "F": 411
+    },
+    {
+      "name": "v512",
+      "boot": "12-B",
+      "digest": "7a5bee01dcaa8a17e95623595578cfbbc2590769564efe235b836df1c63661c3",
+      "strata": 27,
+      "rows": 43536,
+      "F": 11272
+    }
+  ]
+}
