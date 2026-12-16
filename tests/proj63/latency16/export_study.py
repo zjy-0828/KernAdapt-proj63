@@ -1,0 +1,120 @@
+"""Create the local report tables from a complete, separately checked trial."""
+import argparse
+import contextlib
+import csv
+from hashlib import sha256
+import io
+import json
+from pathlib import Path
+
+from candidate import LAB, ROOT
+from comparison import CASES
+from independent import compare
+from stats import pairs, METRICS
+
+
+def read(path):
+    with path.open() as f:
+        return list(csv.DictReader(f))
+
+
+def export(dest, rows):
+    with dest.open('w') as f:
+        w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n')
+        w.writeheader()
+        w.writerows(rows)
+
+
+def require(value, label):
+    if not value:
+        raise ValueError(label)
+
+
+def times(r):
+    return ' / '.join(f"{float(r[m])/1000:.3f}" for m in METRICS)
+
+
+def run(name):
+    run = LAB/(name+'12')
+    stat = LAB/(name+'12-stats')
+    pre = LAB/(name+'-check-stats')
+    ind = LAB/('independent-'+name)
+    dst = ROOT/'evidence/proj63/2026-12-16-latency'/name
+    dst.mkdir(exist_ok=True,parents=True)
+    q=json.loads((stat/'qualification.json').read_text())
+    require(q['complete'] and q['run']['blocks']==12,'incomplete')
+    require(sha256((stat/'paired.csv').read_bytes()).hexdigest()==q['paired_sha256'],'changed pairs')
+    audit=io.StringIO()
+    with contextlib.redirect_stdout(audit):
+        compare(ind,stat)
+    (dst/'review.txt').write_text(audit.getvalue())
+    print(audit.getvalue(),end='')
+    hashes=[]
+    for phase,src in [('run',stat),('screen',pre)]:
+        info=json.loads((src/'audit.json').read_text())
+        require(info['plan']==q[phase]['plan'] and not info['failures'],phase)
+        for boot in info['boots']:
+            base=Path(boot['path']).name
+            for f,h in boot['sha256'].items():
+                hashes.append(f"{h}  {name}{'12' if phase=='run' else '-check'}/{base}/{f}")
+        for f in ('plan.json','outcomes.jsonl'):
+            source=LAB/(name+('12' if phase=='run' else '-check'))/f
+            hashes.append(f'{sha256(source.read_bytes()).hexdigest()}  {source.relative_to(LAB)}')
+            (dst/(phase+'-'+f)).write_bytes(source.read_bytes())
+    (dst/'raw.sha256').write_text('\n'.join(hashes)+'\n')
+    for src in (stat/'levels.csv',stat/'paired.csv',stat/'boots.csv',stat/'checked.csv',
+                pre/'gaps.csv',ind/'timing.csv',stat/'images.json'):
+        (dst/src.name).write_text(src.read_text())
+    levels=read(stat/'levels.csv')
+    bykey={(int(x['id']),int(x['loops']),x['arm']):x for x in levels}
+    gate={(x['id'],x['loops'],x['base'],x['test']):x for x in q['comparisons']}
+    blocks=read(stat/'checked.csv')
+    arms=list(q['run']['plan']['images'])
+    fmt=['# 全场景时延与配对降幅','',
+         '各项依次为 P50、P95、P99 和全部请求最大值，单位为 µs。每次冷启动独立取最近秩，再对 12 次结果取中位数。最后一项取所有观测的最大值。每臂每档争用 12,288 次，无竞争 120,000 次。预热均保留在原始记录中。','',
+         '同区组内以基准为分母，降幅为正表示等待缩短。每个箭头对应一项独立对照。＊表示至少一项门槛未通过，按全量描述，不筛选区组。','',
+         '[逐次试验汇总](boots.csv) · [逐项复核](checked.csv) · [预检差异](gaps.csv) · [分辨率与稳定性未过组号](timing.csv) · [配对变化、四分位距、改善次数和最坏值](paired.csv) · [独立复核](review.txt)','',
+         '下列原始数据位于同一工作区。原始 CSV 汇总在提交时统一为 LF，原文件及其校验记录保持不变。','',
+         ' · '.join('[%s](../../../../results/dec16/%s)'%(k,v) for k,v in
+             [('预检',name+'-check/'),('冷启动原件',run.name+'/'),('原始时戳 CSV.gz',stat.name+'/timestamps.csv.gz'),
+              ('资格明细',stat.name+'/qualification.json'),('独立复算',ind.name+'/')]),'']
+    for l in sorted({int(row['loops']) for row in levels}):
+        fmt+=['## '+('每名持有者执行 {:,} 次递推'.format(l) if l else '无竞争'), '']
+        ids=sorted({i for (i,w,a) in bykey if w==l})
+        fmt+=['| ID | 竞争场景 | '+' | '.join(arms)+' |','|---:|---|'+'---:|'*len(arms)]
+        for i in ids:
+            fmt+=['| '+str(i)+' | '+' '.join(CASES[i])+' | '+' | '.join(times(bykey[i,l,a]) for a in arms)+' |']
+        fmt+=['','### 配对降幅 P50 / P99','']
+        cs=list(dict.fromkeys((a,b) for i,w,a,b in gate if w==l))
+        fmt+=['| ID | '+' | '.join(a+' → '+b for a,b in cs)+' |','|---:|'+'---:|'*len(cs)]
+        for i in ids:
+            cells=[]
+            for a,b in cs:
+                g=gate[i,l,a,b]
+                val=[g['metrics'][m]['all_planned']['median_pct'] for m in ('p50','p99')]
+                cells.append(' / '.join(f'{x:+.2f}%' for x in val)+('' if g['formal_ready'] else '＊'))
+            fmt+=['| '+str(i)+' | '+' | '.join(cells)+' |']
+        fmt+=['']
+    (dst/'all.md').write_text('\n'.join(fmt))
+    # RT in the N kernel, matched across cold blocks. Distinct case positions.
+    rt=[]
+    lookup={(int(x['id']),int(x['loops']),x['arm'],int(x['block'])):x for x in blocks}
+    for i,j in ((0,21),(1,22),(4,23)):
+        for l in sorted({w for k,w,a in bykey if k==i and (j,w,'N') in bykey}):
+            for a in arms:
+                group=[{label:{m:int(lookup[case,l,arm,b][m]) for m in METRICS}
+                       for label,case,arm in [('rt',j,'N'),('mu',i,a)]} for b in range(1,13)]
+                for m in METRICS:
+                    rt.append(dict(id=i,rt_id=j,loops=l,base='N.rt_mutex',test=a+'.mutex',
+                                   metric=m,**pairs(group,'rt','mu',m)))
+    if rt:
+        export(dst/'rt_reference.csv',rt)
+    print('over both gates',sum(e['formal_ready'] for e in gate.values()),'of',len(gate))
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('study')
+    args=p.parse_args()
+    require(args.study.replace('-','').isalnum(),'study')
+    run(args.study)

@@ -68,7 +68,7 @@ def report(root, target, loops, ids, dest, title, note, pilot=False):
             row.append(' / '.join(f'{metric(i,a,k):.2f}' for k in ('p50','p99')))
         for b in 'NP':
             row.append(' / '.join(shift(i,b,k) for k in ('p50','p99')))
-        markdown.append('| '+' | '.join(row)+' |')
+        markdown.append('| '+' | '.join(row).replace('*','＊')+' |')
     legend=('预检数据，未进入正式汇总。' if pilot else
             '星号表示该对照未全部通过完整性、稳定性或读钟门槛。')
     markdown+=['',f'单位为 µs，各列依次为 P50 / P99。{count} 个区组全部纳入。{legend}降幅为区组配对变化的中位数。']
