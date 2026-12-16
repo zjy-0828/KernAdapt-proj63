@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
-/* KernAdapt, AI-assisted disposable #36 diagnostic, linked into kernel/locking. The count case
+/* KernAdapt, AI-assisted #36/#39 diagnostic in kernel/locking. The count case
  * deliberately widens an exit window. Its times are not latency samples.
  */
 #include <linux/completion.h>
@@ -39,6 +39,8 @@ static DECLARE_COMPLETION(release_low);
 static atomic_t occupancy, wake_events[3], fault;
 static DECLARE_COMPLETION(retire_high);
 static bool enabled, cancel_enabled, run_exit, window_open, window_done;
+static bool idle_enabled, idle_round;
+static DECLARE_COMPLETION(preempted);
 static int scenario;
 static unsigned int stage;
 
@@ -59,6 +61,13 @@ static int __init wake_cancel_select(char *arg)
 	return 1;
 }
 __setup("p63.wakecancel=", wake_cancel_select);
+
+static int __init wake_idle_select(char *arg)
+{
+	idle_enabled = !strcmp(arg, "1");
+	return 1;
+}
+__setup("p63.wakeidle=", wake_idle_select);
 
 static void await_event(struct completion *event)
 {
@@ -172,6 +181,24 @@ void p63_wake_event(struct rw_semaphore *sem, unsigned int phase)
 	record_fault(9);
 }
 
+/*
+ * The selected service requires non-sleeping read sections. Park H by
+ * preempting L on CPU 1 even after PI, without blocking L on a completion.
+ * CPU 0 releases both tasks once H has really switched out.
+ */
+static int preempt_reader(void *arg)
+{
+	u64 limit = ktime_get_ns() + 1000000000ULL;
+
+	CHECK(raw_smp_processor_id() == 1 && current->normal_prio == 9);
+	complete(&preempted);
+	while (!smp_load_acquire(&run_exit)) {
+		CHECK(ktime_get_ns() < limit);
+		cpu_relax();
+	}
+	return 0;
+}
+
 static int wake_worker(void *arg)
 {
 	struct wake_actor *a = arg;
@@ -189,8 +216,9 @@ static int wake_worker(void *arg)
 		else
 			down_read(&subject);
 		CHECK(!atomic_cmpxchg(&occupancy, 0, 1));
+		switches = current->nvcsw;
 		complete(&held);
-		if (scenario == SPIN_TO_COUNT) {
+		if (scenario == SPIN_TO_COUNT || idle_round) {
 			until = jiffies + 5 * HZ;
 			while (!smp_load_acquire(&run_exit)) {
 				CHECK(time_before(jiffies, until));
@@ -201,6 +229,8 @@ static int wake_worker(void *arg)
 		}
 		CHECK(atomic_cmpxchg(&occupancy, 1, 0) == 1);
 		up_read(&subject);
+		if (idle_round)
+			CHECK(current->nvcsw == switches);
 	} else {
 		if (scenario >= KILL_BEFORE) {
 			allow_signal(SIGKILL);
@@ -299,6 +329,7 @@ static void wait_for_path(void)
 
 static void run_case(int which)
 {
+	struct task_struct *blocker = NULL;
 	int i;
 
 	scenario = which;
@@ -311,6 +342,16 @@ static void run_case(int which)
 	atomic_set(&fault, 0);
 	for (i = 0; i < 3; i++)
 		atomic_set(&wake_events[i], 0);
+	if (idle_round && which != SPIN_TO_COUNT) {
+		struct sched_param param = { .sched_priority = 90 };
+
+		reinit_completion(&preempted);
+		blocker = kthread_create(preempt_reader, NULL, "p63wake/preempt");
+		CHECK(!IS_ERR(blocker));
+		get_task_struct(blocker);
+		kthread_bind(blocker, 1);
+		CHECK(!sched_setscheduler_nocheck(blocker, SCHED_FIFO, &param));
+	}
 	prepare(LOW_READER);
 	prepare(HIGH_WRITER);
 	complete(&actors[LOW_READER].start);
@@ -319,12 +360,16 @@ static void run_case(int which)
 	CHECK(!!bank.slots[0].task == (which != ANONYMOUS));
 	if (which != ANONYMOUS)
 		CHECK(bank.slots[0].task == actors[LOW_READER].task);
+	if (blocker) {
+		wake_up_process(blocker);
+		await_event(&preempted);
+	}
 	stage = 1;
 	complete(&actors[HIGH_WRITER].start);
 	wait_for_path();
 	CHECK(!READ_ONCE(actors[HIGH_WRITER].task->wake_q.next));
 	stage = 2;
-	if (which == SPIN_TO_COUNT)
+	if (which == SPIN_TO_COUNT || idle_round)
 		smp_store_release(&run_exit, true);
 	else
 		complete(&release_low);
@@ -356,6 +401,8 @@ static void run_case(int which)
 	CHECK(actors[HIGH_WRITER].sleeps > 0);
 	for (i = 0; i < NROLES; i++)
 		CHECK(!kthread_stop_put(actors[i].task));
+	if (blocker)
+		CHECK(!kthread_stop_put(blocker));
 	stage = 3;
 	CHECK(!atomic_read(&occupancy));
 	CHECK(!bank.progress.sleeping_for_count && !atomic64_read(&bank.progress.writer_expires));
@@ -385,7 +432,7 @@ static int __init wake_check_init(void)
 	cpumask_t saved;
 	int i;
 
-	if (!enabled)
+	if (!enabled && !idle_enabled)
 		return 0;
 	CHECK(num_online_cpus() == 6);
 	for (i = 0; i < 6; i++)
@@ -396,12 +443,30 @@ static int __init wake_check_init(void)
 	run_case(PARK_GUARD);
 	run_case(SPIN_TO_COUNT);
 	run_case(ANONYMOUS);
-	if (cancel_enabled) {
+	if (cancel_enabled || idle_enabled) {
 		run_case(KILL_BEFORE);
 		run_case(KILL_AFTER);
 		pr_info("P63WAKECANCEL PASS\n");
 	}
+	if (idle_enabled) {
+#ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
+		CHECK(!bank.progress.assist);
+		CHECK(!proj63_rwsem_assist_start(&subject, &bank, 2));
+		CHECK(bank.progress.assist);
+		idle_round = true;
+		pr_info("P63WAKEIDLE BEGIN cpu=2\n");
+		for (i = PARK_GUARD; i <= KILL_AFTER; i++)
+			run_case(i);
+		idle_round = false;
+		CHECK(!proj63_rwsem_assist_stop(&subject, &bank));
+		CHECK(!bank.progress.assist);
+#else
+		panic("P63WAKEIDLE requires selected rwsem assist");
+#endif
+	}
 	CHECK(!set_cpus_allowed_ptr(current, &saved));
+	if (idle_enabled)
+		pr_info("P63WAKEIDLE PASS jobs=0 cases=5\n");
 	pr_info("P63WAKE PASS\n");
 	return 0;
 }

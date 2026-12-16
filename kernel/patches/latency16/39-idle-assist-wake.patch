@@ -1,0 +1,51 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1474,6 +1474,10 @@
+ 
+ static inline void __up_read(struct rw_semaphore *sem);
+ 
++#ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
++static inline bool proj63_assist_idle(struct proj63_rwsem_progress *p);
++#endif
++
+ /*
+  * Only batch the two wakeups when a real gate owner is queued on
+  * this last reader's private guard. No nesting between either wait
+@@ -1492,14 +1496,14 @@
+ 
+ 	if (IS_ENABLED(CONFIG_DEBUG_RT_MUTEXES) || IS_ENABLED(CONFIG_DEBUG_RWSEMS) ||
+ 	    IS_ENABLED(CONFIG_DEBUG_LOCK_ALLOC) || irqs_disabled() ||
+-	    !sem->read_progress || sem->read_progress->assist ||
+-	    atomic_read(&rwb->readers) != 1)
++	    !sem->read_progress || atomic_read(&rwb->readers) != 1)
+ 		return false;
+ 
+ 	raw_spin_lock_irqsave(&guard->wait_lock, flags);
+ 	if (rt_mutex_owner(guard) != current || !rt_mutex_has_waiters(guard) ||
+ 	    rt_mutex_top_waiter(guard)->task != rt_mutex_owner(&rwb->rtmutex) ||
+-	    atomic_read(&rwb->readers) != 1) {
++	    atomic_read(&rwb->readers) != 1 ||
++	    !proj63_assist_idle(sem->read_progress)) {
+ 		raw_spin_unlock_irqrestore(&guard->wait_lock, flags);
+ 		return false;
+ 	}
+@@ -1647,6 +1651,19 @@
+ 	bool ready;
+ 	u64 jobs;
+ };
++
++/*
++ * Start and stop require external quiescence. The gate owner clears
++ * ready before queueing on guard 0, serialized here by guard->wait_lock.
++ * The helper rearms only after releasing guard 1 and the previous join.
++ * This filter never replaces the direct gate-owner waiter check.
++ */
++static inline bool proj63_assist_idle(struct proj63_rwsem_progress *p)
++{
++	struct proj63_guard_assist *a = p->assist;
++
++	return !a || smp_load_acquire(&a->ready);
++}
+ 
+ static int proj63_assist_main(void *arg)
+ {

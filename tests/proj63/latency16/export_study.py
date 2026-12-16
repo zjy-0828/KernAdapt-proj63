@@ -78,6 +78,8 @@ def run(name):
          ' · '.join('[%s](../../../../results/dec16/%s)'%(k,v) for k,v in
              [('预检',name+'-check/'),('冷启动原件',run.name+'/'),('原始时戳 CSV.gz',stat.name+'/timestamps.csv.gz'),
               ('资格明细',stat.name+'/qualification.json'),('独立复算',ind.name+'/')]),'']
+    if name=='idleassist':
+        fmt+=['本批两名持有者均为读者。L 和 Q 都显式启用 CPU2 服务，Q 仅增量应用 39，在服务空闲时尝试合并交接。N 和 P 保持原样。','']
     if name=='aged':
         fmt+=['本批在两种锁的混合竞争中加入 M0。A 组额外选择 37 和 38，显式允许一名等待已久且未获得配额的低优先级读者向严格更高的写者让行一次。正常 F 组不启用。','']
     if name=='extra':
