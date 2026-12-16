@@ -7,7 +7,7 @@ export LC_ALL := C.UTF-8
         docker-build build-kernel docker-demo build-rwlock test-all review-export
 
 help:
-	@echo 'Dec 16 | replay-kvm-1216 verify-kvm-1216 (offline) | preflight-chain-1216 (no boot)'
+	@echo 'Dec 16 | replay-kvm-1216 verify-kvm-1216 (offline) | check-kvm-inputs-1216 preflight-chain-1216 (no boot)'
 	@echo 'Dot offline | replay-p0 replay-p0-history replay-rwsem-abba test-p0 verify-dot'
 	@echo 'P0 Linux | check-p0 build-p0 preflight-p0 demo-p0 replay-p0-local | see README'
 	@echo 'Level 1 | make check-env verify | replay-mutex replay-rwsem replay-rwlock replay-mixed | test-all'
@@ -104,3 +104,10 @@ verify-kvm-1216: replay-kvm-1216
 
 preflight-chain-1216:
 	@$(P0_PY) $(P0_TEST)/live-chain-release.py --preflight $${CHAIN_LAB:+--lab="$$CHAIN_LAB"} $${QEMU_ROOT:+--qemu-root="$$QEMU_ROOT"}
+
+# Research inputs live outside the default checkout. No patch touches LINUX_TREE.
+.PHONY: check-kvm-inputs-1216
+check-kvm-inputs-1216:
+	$(if $(strip $(LINUX_TREE)),,$(error pass LINUX_TREE=/path/to/linux-6.18))
+	$(if $(strip $(RESEARCH_INPUTS)),,$(error pass RESEARCH_INPUTS=/path/to/fixture-inputs.zip))
+	@$(P0_PY) $(P0_TEST)/prepare_kvm.py --tree "$$LINUX_TREE" --research "$$RESEARCH_INPUTS"
