@@ -1,0 +1,29 @@
+diff --git a/kernel/locking/rwbase_rt.c b/kernel/locking/rwbase_rt.c
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -211,10 +211,22 @@
+ 	 */
+ #ifdef rwbase_grant_readers
+ 	DEFINE_WAKE_Q(read_wake);
+-
+-	bias -= rwbase_grant_readers(rwb, &read_wake);
+-#endif
++	int granted = rwbase_grant_readers(rwb, &read_wake);
++
++	/*
++	 * Only an exclusive writer can reopen WRITER_BIAS. Admission is
++	 * closed and wait_lock serializes grant publication with claims.
++	 * Cancellation may still race reader exits, so retain the RMW
++	 * for that path and for downgrade.
++	 */
++	if (bias == WRITER_BIAS)
++		atomic_set_release(&rwb->readers, READER_BIAS + granted);
++	else
++		(void)atomic_add_return_release(READER_BIAS - (bias - granted),
++						&rwb->readers);
++#else
+ 	(void)atomic_add_return_release(READER_BIAS - bias, &rwb->readers);
++#endif
+ 	raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+ 	rwbase_rtmutex_unlock(rtm);
+ #ifdef rwbase_grant_readers

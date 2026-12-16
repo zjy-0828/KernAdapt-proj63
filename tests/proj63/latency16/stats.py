@@ -24,7 +24,8 @@ EXTENDED = Struct('<57Q')
 NAMES = ('mutex/solo mutex/inversion mutex/multi mutex/chain mutex/owner '
          'rwsem/solo rwsem/ww rwsem/rw rwsem/wr rwsem/w2 rwsem/mixed rwsem/inversion rwsem/inv2 '
          'rwlock/solo rwlock/ww rwlock/rw rwlock/wr rwlock/w2 rwlock/mixed rwlock/inversion rwlock/inv2 '
-         'rt_mutex/solo rt_mutex/inversion rt_mutex/owner').split()
+         'rt_mutex/solo rt_mutex/inversion rt_mutex/owner '
+         'rwsem/w2_m0 rwsem/w2_m1 rwlock/w2_m0 rwlock/w2_m1').split()
 METRICS = ('p50', 'p95', 'p99', 'max')
 
 

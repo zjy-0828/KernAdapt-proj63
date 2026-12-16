@@ -1,0 +1,71 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1499,13 +1499,58 @@
+ 	return false;
+ }
+ 
++/*
++ * KernAdapt, inspired by Dot's RPF1 preempted-first experiment. P0 has
++ * no registration lock or live bitmap. Sample real guard owners under
++ * RCU, using slot tags only for identity, never as task references.
++ * A stale hint can only permute visits, not grant or skip a guard.
++ */
++static bool proj63_second_reader_first(struct rw_semaphore *sem, unsigned int state)
++{
++#if defined(CONFIG_SMP) && PROJ63_RWSEM_READER_SLOTS == 2
++	struct proj63_rwsem_reader *slots = sem->reader_pi;
++	struct task_struct *a, *b;
++	int policy, prio;
++	bool reverse = false;
++
++	if (state != TASK_UNINTERRUPTIBLE || atomic_read(&sem->rwbase.readers) != 2)
++		return false;
++	policy = READ_ONCE(current->policy);
++	prio = READ_ONCE(current->prio);
++	if ((policy != SCHED_FIFO && policy != SCHED_RR) || !rt_prio(prio))
++		return false;
++
++	rcu_read_lock();
++	a = rt_mutex_owner(&slots[0].guard);
++	b = rt_mutex_owner(&slots[1].guard);
++	if (!a || !b || a == b || a == current || b == current ||
++	    READ_ONCE(slots[0].task) != a || READ_ONCE(slots[1].task) != b)
++		goto out;
++
++	barrier();
++	reverse = prio < READ_ONCE(a->prio) && prio < READ_ONCE(b->prio) &&
++		  task_is_running(a) && owner_on_cpu(a) &&
++		  !READ_ONCE(b->on_cpu) && task_is_running(b) &&
++		  sched_task_on_rq(b) &&
++		  rt_mutex_owner(&slots[0].guard) == a &&
++		  rt_mutex_owner(&slots[1].guard) == b &&
++		  atomic_read(&sem->rwbase.readers) == 2;
++out:
++	rcu_read_unlock();
++	return reverse;
++#else
++	return false;
++#endif
++}
++
+ static int proj63_drain_readers(struct rwbase_rt *rwb, unsigned int state)
+ {
+ 	struct rw_semaphore *sem = container_of(rwb, struct rw_semaphore, rwbase);
+-	int i;
++	int first, i;
+ 
+ 	if (!sem->reader_pi)
+ 		return 0;
++	first = proj63_second_reader_first(sem, state);
+ 	/* Admission is closed and the caller owns the gate. Each actual
+ 	 * guard acquisition orders against a reader claim; no mask or
+ 	 * remote task reference is needed. A reader already counted but
+@@ -1513,7 +1558,7 @@
+ 	 * Such a reader is covered by the final rwbase count drain.
+ 	 */
+ 	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
+-		struct rt_mutex_base *g = &sem->reader_pi[i].guard;
++		struct rt_mutex_base *g = &sem->reader_pi[i ^ first].guard;
+ 
+ 		if (!atomic_read(&rwb->readers))
+ 			break;

@@ -1,0 +1,21 @@
+--- a/p63bench.c
++++ b/p63bench.c
+@@ -78,7 +78,7 @@
+ 
+ static atomic_t inside = ATOMIC_INIT(0);
+ enum role { L0, L1, X, M0, M1, H, ROLES };
+-static const int cpus[] = {1,2,4,1,2,3};
++static const int cpus[] = {1,2,4,1,2,1};
+ static const int priorities[] = {10,10,20,40,40,80};
+ struct worker {
+ 	struct completion run, ready, done;
+@@ -409,6 +409,9 @@
+ 	if (!n)
+ 		return 0;
+ 	BUG_ON(num_online_cpus() != 6 || n > 4096 || u > 20000 || warm > 256);
++	/* No native spin holder may share its CPU with a polling waiter. */
++	BUG_ON(mask & ~0xe0001fU);
++	pr_info("P63LOCAL hcpu=1 mutex_only=1\n");
+ 	mutex_init(&primary);
+ 	mutex_init(&bridge);
+ 	rt_mutex_init(&reference);

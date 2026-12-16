@@ -1,0 +1,26 @@
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -224,6 +224,23 @@
+ 	else
+ 		(void)atomic_add_return_release(READER_BIAS - (bias - granted),
+ 						&rwb->readers);
++
++	/* In the exclusive, no-reader-grant case the rtmutex is already
++	 * serialized by this wait_lock. Use the normal PI deboost and wake
++	 * sequence without dropping and reacquiring it. Do not touch rwb
++	 * after waking a successor. An empty tree still needs the regular
++	 * cmpxchg/retry protocol; grant, cancel and downgrade stay intact.
++	 */
++	if (bias == WRITER_BIAS && !granted && rt_mutex_has_waiters(rtm) &&
++	    rt_mutex_owner(rtm) == current) {
++		DEFINE_RT_WAKE_Q(wqh);
++
++		debug_rt_mutex_unlock(rtm);
++		mark_wakeup_next_waiter(&wqh, rtm);
++		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++		rt_mutex_wake_up_q(&wqh);
++		return;
++	}
+ #else
+ 	(void)atomic_add_return_release(READER_BIAS - bias, &rwb->readers);
+ #endif

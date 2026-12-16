@@ -1,0 +1,28 @@
+diff --git a/kernel/locking/rwbase_rt.c b/kernel/locking/rwbase_rt.c
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -284,6 +284,24 @@
+ 		return -EINTR;
+ 	}
+ #endif
++
++#if defined(rwbase_take_empty) && defined(rwbase_drain_reader_owners)
++	/*
++	 * Admission is closed and guard waits have finished. Zero is
++	 * only a hint: keep the acquire and ownership transition under
++	 * wait_lock, paired with the delayed last reader's recheck.
++	 */
++	if (!private_fast && state == TASK_UNINTERRUPTIBLE &&
++	    !atomic_read(&rwb->readers)) {
++		bool held;
++
++		raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++		held = __rwbase_write_trylock(rwb);
++		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++		if (held)
++			return 0;
++	}
++#endif
+ 	rwbase_pre_schedule();
+ 
+ 	raw_spin_lock_irqsave(&rtm->wait_lock, flags);

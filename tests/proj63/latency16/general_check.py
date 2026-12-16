@@ -14,8 +14,8 @@ import sys
 from verify_version import layout, extension, actor_ids, distributions, FILES, checksum, clocks, digest, monitor, check
 
 MODES = ('SOLO INV MULTI CHAIN WW ' +
-         'SOLO WW READ_W W_READ TWO MIX INV INV2 ' * 2 + 'SOLO INV WW').split()
-FAMILIES = ['mutex']*5 + ['rwsem']*8 + ['rwlock']*8 + ['rt_mutex']*3
+         'SOLO WW READ_W W_READ TWO MIX INV INV2 ' * 2 + 'SOLO INV WW INV2 INV2 INV2 INV2').split()
+FAMILIES = ['mutex']*5 + ['rwsem']*8 + ['rwlock']*8 + ['rt_mutex']*3 + ['rwsem']*2 + ['rwlock']*2
 DEFAULT = dict(n=0, u=10000, mask=0xffffff, short=32000, long=320000, med=1500000, warm=32)
 
 
@@ -150,7 +150,7 @@ def stage_stats(records, spec, cfg, actors, state, floor):
             expect(not any(x[24:29]) and not x[39], 'unused.X')
         for j in range(2):
             ms, me, sm, cpu = x[29+j:37:2]
-            if not medium or j >= holders:
+            if not medium or j >= holders or (i >= 24 and j != i % 2):
                 expect(not (ms or me or sm or cpu), 'unused.M')
                 continue
             expect(x[8+8*(holders-1)] < ms < me, f'M{j}.order')

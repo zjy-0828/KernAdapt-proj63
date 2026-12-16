@@ -1,0 +1,200 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1681,8 +1681,66 @@
+ 	}
+ }
+ 
++/*
++ * KernAdapt: a boosted remote owner can still be waiting for its
++ * reschedule IPI. Only the already enqueued top FIFO/RR waiter can give
++ * it one brief opportunity to run. There is no speculative grant and
++ * no remote task reference outlives the RCU section. Never spin on a
++ * local, sleeping or deboosted owner. The time/iteration bounds apply
++ * only to this extra poll, not to the stock on-CPU optimistic spin.
++ */
++static void proj63_wait_remote(struct rt_mutex_base *lock,
++			       struct rt_mutex_waiter *waiter,
++			       struct wake_q_head *wake_q)
++{
++#if defined(CONFIG_SMP) && (defined(CONFIG_PROJ63_MUTEX_PI) || defined(CONFIG_PROJ63_RWSEM_PI))
++	struct task_struct *owner;
++	unsigned int left = 2048, policy = READ_ONCE(current->policy);
++	int cpu, prio = READ_ONCE(current->prio);
++	u64 until;
++
++	lockdep_assert_held(&lock->wait_lock);
++	if (IS_ENABLED(CONFIG_DEBUG_RT_MUTEXES) || IS_ENABLED(CONFIG_DEBUG_LOCK_ALLOC) ||
++	    (policy != SCHED_FIFO && policy != SCHED_RR) ||
++	    !rt_prio(prio) || !rt_mutex_has_waiters(lock) ||
++	    rt_mutex_top_waiter(lock) != waiter)
++		return;
++
++	/* With a queued waiter, wait_lock serializes owner changes. */
++	owner = rt_mutex_owner(lock);
++	if (!owner || READ_ONCE(owner->on_cpu) || !task_is_running(owner) ||
++	    task_cpu(owner) == raw_smp_processor_id() ||
++	    READ_ONCE(owner->normal_prio) <= prio ||
++	    READ_ONCE(owner->prio) != prio)
++		return;
++
++	raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
++	rcu_read_lock();
++	until = ktime_get_ns() + 32000;
++	do {
++		if (need_resched() || !rt_mutex_waiter_is_top_waiter(lock, waiter) ||
++		    rt_mutex_owner(lock) != owner)
++			break;
++		/* As in rtmutex_spin_on_owner(), validate before dereference. */
++		barrier();
++		cpu = task_cpu(owner);
++		if (READ_ONCE(owner->on_cpu) || !task_is_running(owner) ||
++		    !READ_ONCE(owner->on_rq) || cpu == raw_smp_processor_id() ||
++		    vcpu_is_preempted(cpu) ||
++		    READ_ONCE(owner->prio) != READ_ONCE(current->prio))
++			break;
++		cpu_relax();
++	} while (--left && ktime_get_ns() < until);
++	rcu_read_unlock();
++	raw_spin_lock_irq(&lock->wait_lock);
++	/* A wake can race polling. Always retry under wait_lock before sleep. */
++	set_current_state(TASK_UNINTERRUPTIBLE);
++#endif
++}
++
+ /**
+  * __rt_mutex_slowlock - Locking slowpath invoked with lock::wait_lock held
++ * @project:	only for selected non-RT mutex and rwsem entry points
+  * @lock:	The rtmutex to block lock
+  * @ww_ctx:	WW mutex context pointer
+  * @state:	The task state for sleeping
+@@ -1695,7 +1753,7 @@
+ 				       unsigned int state,
+ 				       enum rtmutex_chainwalk chwalk,
+ 				       struct rt_mutex_waiter *waiter,
+-				       struct wake_q_head *wake_q)
++				       struct wake_q_head *wake_q, bool project)
+ {
+ 	struct rt_mutex *rtm = container_of(lock, struct rt_mutex, rtmutex);
+ 	struct ww_mutex *ww = ww_container_of(rtm);
+@@ -1719,6 +1777,8 @@
+ 	trace_contention_begin(lock, LCB_F_RT);
+ 
+ 	ret = task_blocks_on_rt_mutex(lock, waiter, current, ww_ctx, chwalk, wake_q);
++	if (!ret && project && state == TASK_UNINTERRUPTIBLE && !ww_ctx)
++		proj63_wait_remote(lock, waiter, wake_q);
+ 	if (likely(!ret))
+ 		ret = rt_mutex_slowlock_block(lock, ww_ctx, state, NULL, waiter, wake_q);
+ 
+@@ -1748,34 +1808,43 @@
+ 	return ret;
+ }
+ 
++static inline int __rt_mutex_slowlock_policy(struct rt_mutex_base *lock,
++					     struct ww_acquire_ctx *ww_ctx,
++					     unsigned int state,
++					     struct wake_q_head *wake_q, bool project)
++{
++	struct rt_mutex_waiter waiter;
++	int ret;
++
++	rt_mutex_init_waiter(&waiter);
++	waiter.ww_ctx = ww_ctx;
++
++	ret = __rt_mutex_slowlock(lock, ww_ctx, state, RT_MUTEX_MIN_CHAINWALK,
++				  &waiter, wake_q, project);
++
++	debug_rt_mutex_free_waiter(&waiter);
++	lockevent_cond_inc(rtmutex_slow_wake, !wake_q_empty(wake_q));
++	return ret;
++}
++
+ static inline int __rt_mutex_slowlock_locked(struct rt_mutex_base *lock,
+ 					     struct ww_acquire_ctx *ww_ctx,
+ 					     unsigned int state,
+ 					     struct wake_q_head *wake_q)
+ {
+-	struct rt_mutex_waiter waiter;
+-	int ret;
+-
+-	rt_mutex_init_waiter(&waiter);
+-	waiter.ww_ctx = ww_ctx;
+-
+-	ret = __rt_mutex_slowlock(lock, ww_ctx, state, RT_MUTEX_MIN_CHAINWALK,
+-				  &waiter, wake_q);
+-
+-	debug_rt_mutex_free_waiter(&waiter);
+-	lockevent_cond_inc(rtmutex_slow_wake, !wake_q_empty(wake_q));
+-	return ret;
+-}
+-
+-/*
+- * rt_mutex_slowlock - Locking slowpath invoked when fast path fails
++	return __rt_mutex_slowlock_policy(lock, ww_ctx, state, wake_q, false);
++}
++
++/*
++ * rt_mutex_slowlock_policy - Locking slowpath invoked when fast path fails
+  * @lock:	The rtmutex to block lock
+  * @ww_ctx:	WW mutex context pointer
++ * @project:	allow a single post-donation poll
+  * @state:	The task state for sleeping
+  */
+-static int __sched rt_mutex_slowlock(struct rt_mutex_base *lock,
++static int __sched rt_mutex_slowlock_policy(struct rt_mutex_base *lock,
+ 				     struct ww_acquire_ctx *ww_ctx,
+-				     unsigned int state)
++				     unsigned int state, bool project)
+ {
+ 	DEFINE_WAKE_Q(wake_q);
+ 	unsigned long flags;
+@@ -1799,11 +1868,23 @@
+ 	 * irqsave/restore variants.
+ 	 */
+ 	raw_spin_lock_irqsave(&lock->wait_lock, flags);
+-	ret = __rt_mutex_slowlock_locked(lock, ww_ctx, state, &wake_q);
++	ret = __rt_mutex_slowlock_policy(lock, ww_ctx, state, &wake_q,
++					  project && !irqs_disabled_flags(flags));
+ 	raw_spin_unlock_irqrestore_wake(&lock->wait_lock, flags, &wake_q);
+ 	rt_mutex_post_schedule();
+ 
+ 	return ret;
++}
++
++static inline int rt_mutex_slowlock(struct rt_mutex_base *lock,
++				    struct ww_acquire_ctx *ww_ctx,
++				    unsigned int state)
++{
++#ifdef PROJ63_RWSEM_LOCAL_PI
++	return rt_mutex_slowlock_policy(lock, ww_ctx, state, true);
++#else
++	return rt_mutex_slowlock_policy(lock, ww_ctx, state, false);
++#endif
+ }
+ 
+ static __always_inline int __rt_mutex_lock(struct rt_mutex_base *lock,
+--- a/kernel/locking/rtmutex_api.c
++++ b/kernel/locking/rtmutex_api.c
+@@ -635,7 +635,7 @@
+ static noinline void __sched proj63_mutex_lock_slowpath(struct mutex *lock)
+ {
+ 	hung_task_set_blocker(lock, BLOCKER_TYPE_MUTEX);
+-	rt_mutex_slowlock(&lock->rtmutex, NULL, TASK_UNINTERRUPTIBLE);
++	rt_mutex_slowlock_policy(&lock->rtmutex, NULL, TASK_UNINTERRUPTIBLE, true);
+ 	hung_task_clear_blocker();
+ }
+ 
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1414,8 +1414,12 @@
+ 
+ #else /* rtmutex-backed rwsem */
+ 
++#ifdef CONFIG_PROJ63_RWSEM_PI
++#define PROJ63_RWSEM_LOCAL_PI
++#endif
+ #define RT_MUTEX_BUILD_MUTEX
+ #include "rtmutex.c"
++#undef PROJ63_RWSEM_LOCAL_PI
+ 
+ #ifdef CONFIG_PROJ63_RWSEM_READER_PI
+ /*

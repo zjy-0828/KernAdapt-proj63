@@ -1,0 +1,78 @@
+"""Compose a C variant on 4 verified P0 files. No writes to the P source."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+ROOT=Path(__file__).resolve().parents[3]
+LAB=ROOT/'results/dec16'
+PATCH=ROOT/'kernel/patches/latency16'
+BASE=ROOT/'kernel/patches/p0-1215/postimage.sha256'
+PATHS=['kernel/locking/'+n+'.c' for n in ('rtmutex','rtmutex_api','rwsem','rwbase_rt')]
+PINS={p:h for h,p in (s.split() for s in BASE.read_text().splitlines()) if p in PATHS}
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def apply(d,data,reverse=False):
+    subprocess.run(['patch','-p1','--batch','--no-backup-if-mismatch','--fuzz=0',
+                    '-R' if reverse else '--forward'],input=data,cwd=d,check=True,
+                   stdout=subprocess.PIPE)
+
+
+def compose(numbers,us,check_only):
+    if len(set(numbers))!=len(numbers) or ('04' in numbers and '03' not in numbers):
+        raise ValueError('04 requires 03, no duplicate patches')
+    if '06' in numbers and numbers!=['06']:
+        raise ValueError('local park is a separate experiment')
+    pieces=[]
+    for number in numbers:
+        path,=PATCH.glob(number+'-*.patch')
+        content=path.read_bytes()
+        if number=='01':
+            if content.count(b'ktime_get_ns() + 32000;')!=1:
+                raise ValueError('remote poll constant')
+            content=content.replace(b'ktime_get_ns() + 32000;',f'ktime_get_ns() + {1000*us};'.encode())
+        pieces.append((path.name,content))
+    with TemporaryDirectory() as tmp:
+        d=Path(tmp)
+        (d/'kernel/locking').mkdir(parents=True)
+        for name in PATHS:
+            base=(LAB/'P'/name).read_bytes()
+            if sha(base)!=PINS[name]:
+                raise ValueError('P0 drift '+name)
+            (d/name).write_bytes(base)
+        for _,data in pieces:
+            apply(d,data)
+        files={p:(d/p).read_bytes() for p in PATHS}
+        for _,data in reversed(pieces):
+            apply(d,data,True)
+        if any(sha((d/name).read_bytes())!=PINS[name] for name in PATHS):
+            raise ValueError('reverse mismatch')
+    record=dict(patches={k:sha(v) for k,v in pieces},us=us if '01' in numbers else None,
+                output={k:sha(v) for k,v in files.items()})
+    if not check_only:
+        work=LAB/'C'
+        meta=work/'.candidate.json'
+        previous=json.loads(meta.read_text())['output'] if meta.exists() else PINS
+        actual={p:sha((work/p).read_bytes()) for p in PATHS}
+        if actual!=previous:
+            raise ValueError('unaccounted edit to C; preserve for inspection')
+        for name,data in files.items():
+            if actual[name]!=sha(data):
+                (work/name).write_bytes(data)
+        meta.write_text(json.dumps(record,indent=2)+'\n')
+    return record
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--set',default='01,02,03,04,05')
+    p.add_argument('--us',type=int,choices=[4,8,16,32,64,96],default=32)
+    p.add_argument('--check-only',action='store_true')
+    args=p.parse_args()
+    print(json.dumps(compose(args.set.split(','),args.us,args.check_only),indent=2))

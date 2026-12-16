@@ -1,0 +1,29 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1684,6 +1684,8 @@
+ 	ret = task_blocks_on_rt_mutex(rtm, &waiter, current, NULL,
+ 				      RT_MUTEX_MIN_CHAINWALK, &wake_q);
+ 	while (!ret) {
++		struct task_struct *owner = NULL;
++
+ 		/* If the gate is free and we are top, take it normally. This also
+ 		 * preserves the wakeup of the next PI waiter on gate release.
+ 		 */
+@@ -1697,8 +1699,16 @@
+ 			ret = -EINTR;
+ 			break;
+ 		}
++		/*
++		 * As in rt_mutex_slowlock_block(), sample only for the top
++		 * waiter under wait_lock. Spinning can only prompt a retry;
++		 * gate ownership and reader grants are rechecked under lock.
++		 */
++		if (state == TASK_UNINTERRUPTIBLE && rt_mutex_top_waiter(rtm) == &waiter)
++			owner = rt_mutex_owner(rtm);
+ 		raw_spin_unlock_irq_wake(&rtm->wait_lock, &wake_q);
+-		rt_mutex_schedule();
++		if (!owner || !rtmutex_spin_on_owner(rtm, &waiter, owner))
++			rt_mutex_schedule();
+ 		raw_spin_lock_irq(&rtm->wait_lock);
+ 		set_current_state(state);
+ 	}

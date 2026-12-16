@@ -23,6 +23,9 @@ if [[ $a != N && ! -e $s/.p0 ]]; then
  done <kernel/patches/p0-1215/patches.sha256
  touch "$s/.p0"
 fi
+if [[ $a == C ]]; then
+ python3 "$t/candidate.py" --set "${SERIES:-01,02,03,04,05}" --us "${POLL_US:-32}"
+fi
 kmake() { make -C "$s" O="$o" -j"${JOBS:-20}" "$@"; }
 if ! test -f "$o/.config"; then
  kmake tinyconfig
@@ -34,8 +37,23 @@ if ! test -f "$o/.config"; then
  fi
  kmake olddefconfig
 fi
+if [[ ${DIAG:-0} == 1 ]]; then
+ for src in fair regress guard; do
+  [[ $src != fair && ( $a == N || $a == O || $a == B ) ]] && continue
+  cp "$t/$src.c" "$s/kernel/locking/p63$src.c"
+  if ! grep -q "p63$src.o" "$s/kernel/locking/Makefile"; then
+   sed -i '/^obj-y += p63bench.o$/d' "$s/kernel/locking/Makefile"
+   echo "obj-y += p63$src.o" >>"$s/kernel/locking/Makefile"
+  fi
+ done
+else
+ sed -i '/^obj-y += p63fair.o$/d; /^obj-y += p63regress.o$/d; /^obj-y += p63guard.o$/d' "$s/kernel/locking/Makefile"
+fi
 if [[ -f $t/bench.c && ${CORE_ONLY:-0} == 0 ]]; then
  cp "$t/bench.c" "$s/kernel/locking/p63bench.c"
+ if [[ ${LOCAL_CASE:-0} == 1 ]]; then
+  patch -d "$s/kernel/locking" -p1 --batch --fuzz=0 < "$t/local.patch"
+ fi
  grep -q p63bench "$s/kernel/locking/Makefile" || echo 'obj-y += p63bench.o' >> "$s/kernel/locking/Makefile"
 fi
 kmake bzImage

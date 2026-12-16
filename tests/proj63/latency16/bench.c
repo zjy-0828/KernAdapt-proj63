@@ -32,6 +32,8 @@ static const struct spec cases[] = {
 	{RW,SOLO}, {RW,WW}, {RW,READ_W}, {RW,W_READ}, {RW,TWO},
 	{RW,MIX}, {RW,INV}, {RW,INV2},
 	{RT,SOLO}, {RT,INV}, {RT,WW},
+	/* Mirror both placements: exactly one medium-priority interferer. */
+	{SEM,INV2}, {SEM,INV2}, {RW,INV2}, {RW,INV2},
 };
 static unsigned int n, u = 10000, mask = 0xffffff, short_work = 32000,
 	long_work = 320000, interference = 1500000, warm = 32;
@@ -73,7 +75,7 @@ static rwlock_t typed;
 #endif
 static int kind, mode;
 static unsigned int loops;
-static int go ____cacheline_aligned;
+
 static atomic_t inside = ATOMIC_INIT(0);
 enum role { L0, L1, X, M0, M1, H, ROLES };
 static const int cpus[] = {1,2,4,1,2,3};
@@ -138,7 +140,7 @@ static void unmark(bool read)
 }
 static void gate(void)
 {
-	while (!smp_load_acquire(&go))
+	while (!smp_load_acquire(&row->attempt))
 		cpu_relax();
 }
 static unsigned long target(bool second)
@@ -222,8 +224,11 @@ static void high(void)
 	r->hpid = task_pid_nr(current);
 	r->hcpu = raw_smp_processor_id();
 	r->obj = target(chain);
-	smp_store_release(&go, 1);
-	r->attempt = ktime_get_ns();
+	/* Publish the timestamp itself as the go flag. No L can finish a
+	 * short section before H timestamps its request, even if the H vCPU
+	 * is descheduled before this point. Same release store in every arm.
+	 */
+	smp_store_release(&r->attempt, ktime_get_ns());
 	take(k, read, chain);
 	r->got = ktime_get_ns();
 	r->aftercpu = raw_smp_processor_id();
@@ -285,7 +290,7 @@ static void trial(unsigned int id, unsigned int seq)
 	bool with_x = mode == MULTI || mode == CHAIN || mode == MIX;
 	bool with_m = mode == INV || mode == INV2;
 
-	WRITE_ONCE(go, 0);
+	/* Each record is used once. Its attempt field starts at zero. */
 	row->id = id;
 	row->loops = loops;
 	row->seq = seq;
@@ -306,6 +311,8 @@ static void trial(unsigned int id, unsigned int seq)
 	}
 	if (with_m) {
 		for (i = 0; i < holders; ++i) {
+			if (id >= 24 && i != (id & 1))
+				continue;
 			complete(&workers[M0+i].run);
 			/* Native non-RT spin holders cannot be preempted here. */
 			if (kind != RW)
@@ -316,7 +323,7 @@ static void trial(unsigned int id, unsigned int seq)
 	await(&workers[H].done);
 	for (i = 0; i < holders; ++i) {
 		await(&workers[i].done);
-		if (with_m) {
+		if (with_m && (id < 24 || i == (id & 1))) {
 			await(&workers[M0+i].done);
 			if (kind == RW)
 				await(&workers[M0+i].ready);
