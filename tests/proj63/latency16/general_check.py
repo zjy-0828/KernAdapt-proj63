@@ -213,7 +213,7 @@ def replay(path, diagnostic=False):
         # pair a guard/retirement test with the independent bench dump.
         probes = {'check':'CHECK PASS', 'guard':'GUARD PASS', 'assistcheck':'ASSIST PASS',
                   'admit':'ADMIT PASS', 'mixedcheck':'MIXED PASS', 'release':'REL PASS',
-                  'fair':'FAIR DONE'}
+                  'fair':'FAIR DONE', 'tiers':'TIERS DONE'}
         for k, done in probes.items():
             opt = 'p63.' + k + '=1'
             if opt in words:

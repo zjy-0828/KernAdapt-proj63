@@ -1,0 +1,123 @@
+--- a/kernel/locking/rtmutex_common.h
++++ b/kernel/locking/rtmutex_common.h
+@@ -34,6 +34,13 @@
+ 	int		prio;
+ 	u64		deadline;
+ };
++
++#if defined(CONFIG_PROJ63_MUTEX_PI) && defined(CONFIG_X86_64) && defined(CONFIG_SMP) && \
++	!defined(CONFIG_PREEMPT_RT) && !defined(CONFIG_DEBUG_LOCK_ALLOC) && \
++	!defined(CONFIG_DEBUG_RT_MUTEXES) && !defined(CONFIG_DEBUG_MUTEXES) && \
++	!defined(CONFIG_DEBUG_ATOMIC_SLEEP) && !defined(CONFIG_LOCKDEP)
++#define PROJ63_SINGLE_REQUEUE
++#endif
+ 
+ /*
+  * This is the control structure for tasks blocked on a rt_mutex,
+@@ -44,6 +51,7 @@
+  * @task:		task reference to the blocked task
+  * @lock:		Pointer to the rt_mutex on which the waiter blocks
+  * @wake_state:		Wakeup state to use (TASK_NORMAL or TASK_RTLOCK_WAIT)
++ * @proj63_plain_mutex: ordinary blocking project mutex, set before enqueue
+  * @ww_ctx:		WW context pointer
+  *
+  * @tree is ordered by @lock->wait_lock
+@@ -55,8 +63,18 @@
+ 	struct task_struct	*task;
+ 	struct rt_mutex_base	*lock;
+ 	unsigned int		wake_state;
++#ifdef PROJ63_SINGLE_REQUEUE
++	bool			proj63_plain_mutex;
++#endif
+ 	struct ww_acquire_ctx	*ww_ctx;
+ };
++
++#ifdef PROJ63_SINGLE_REQUEUE
++/* Use only the x86-64 padding before ww_ctx. */
++static_assert(offsetof(struct rt_mutex_waiter, proj63_plain_mutex) == 100);
++static_assert(offsetof(struct rt_mutex_waiter, ww_ctx) == 104);
++static_assert(sizeof(struct rt_mutex_waiter) == 112);
++#endif
+ 
+ /**
+  * struct rt_wake_q_head - Wrapper around regular wake_q_head to support
+@@ -208,6 +226,9 @@
+ 	/* Proxy futex waiters have no wound/wait context. */
+ 	if (IS_ENABLED(CONFIG_PROJ63_MUTEX_PI))
+ 		waiter->ww_ctx = NULL;
++#ifdef PROJ63_SINGLE_REQUEUE
++	waiter->proj63_plain_mutex = false;
++#endif
+ 	waiter->wake_state = TASK_NORMAL;
+ 	waiter->task = NULL;
+ }
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -933,6 +933,43 @@
+ 	 */
+ 	prerequeue_top_waiter = rt_mutex_top_waiter(lock);
+ 
++#if defined(PROJ63_SINGLE_REQUEUE) && !defined(PROJ63_RWSEM_LOCAL_PI)
++	/*
++	 * [7] Only the first hop of a real ordinary mutex donation. Both
++	 * endpoints were marked before publication. task->pi_lock protects
++	 * the sort key source and lock->wait_lock stabilizes the entire tree.
++	 * The only node cannot change rank. Keeping its cached leftmost
++	 * pointer avoids a transient empty tree for an optimistic spinner.
++	 *
++	 * waiter_update_prio() requires a detached node. Copy the same two
++	 * lock-tree keys here, leaving the separate owner PI node untouched
++	 * until the normal dequeue, clone and requeue at [11].
++	 */
++	if (depth == 1 && top_task == current && orig_waiter &&
++	    orig_waiter->proj63_plain_mutex && waiter->proj63_plain_mutex &&
++	    !orig_waiter->ww_ctx && !waiter->ww_ctx && orig_waiter->task == current &&
++	    waiter->task == task && waiter == prerequeue_top_waiter &&
++	    lock->waiters.rb_root.rb_node == &waiter->tree.entry &&
++	    !waiter->tree.entry.rb_left && !waiter->tree.entry.rb_right &&
++	    rt_mutex_owner(lock) && !dl_prio(READ_ONCE(current->prio)) &&
++	    !dl_prio(waiter->tree.prio) && !dl_prio(task->prio) &&
++	    rt_prio(waiter->tree.prio) && rt_prio(task->prio) &&
++	    task->prio < waiter->tree.prio && task->prio < task->normal_prio &&
++	    (task->policy == SCHED_FIFO || task->policy == SCHED_RR)) {
++		lockdep_assert_held(&task->pi_lock);
++		lockdep_assert_held(&lock->wait_lock);
++		waiter->tree.prio = __waiter_prio(task);
++		waiter->tree.deadline = task->dl.deadline;
++#ifdef CONFIG_PROJ63_LATENCY_EVENTS
++		{
++			extern void p63_single_key(struct task_struct *receiver);
++
++			p63_single_key(task);
++		}
++#endif
++		goto requeued;
++	}
++#endif
+ 	/* [7] Requeue the waiter in the lock waiter tree. */
+ 	rt_mutex_dequeue(lock, waiter);
+ 
+@@ -951,6 +988,9 @@
+ 
+ 	rt_mutex_enqueue(lock, waiter);
+ 
++#if defined(PROJ63_SINGLE_REQUEUE) && !defined(PROJ63_RWSEM_LOCAL_PI)
++requeued:
++#endif
+ 	/*
+ 	 * [8] Release the (blocking) task in preparation for
+ 	 * taking the owner task in [10].
+@@ -1827,6 +1867,13 @@
+ 
+ 	set_current_state(state);
+ 
++#if defined(PROJ63_SINGLE_REQUEUE) && !defined(PROJ63_RWSEM_LOCAL_PI)
++	/* Only mutex_lock() selects project in the ordinary mutex build.
++	 * The separate rwsem inclusion also uses project, but never tags.
++	 */
++	waiter->proj63_plain_mutex = project && !ww_ctx && state == TASK_UNINTERRUPTIBLE &&
++				     chwalk == RT_MUTEX_MIN_CHAINWALK;
++#endif
+ 	trace_contention_begin(lock, LCB_F_RT);
+ 
+ 	ret = task_blocks_on_rt_mutex(lock, waiter, current, ww_ctx, chwalk, wake_q);

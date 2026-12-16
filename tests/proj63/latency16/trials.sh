@@ -28,7 +28,7 @@ inspect_guest() {
  local variant=$1 expected=$2 diagnostic=$3
  local output=$r/raw/$variant
  local extra='p63.check=1 p63.guard=1 p63.assistcheck=1 p63.admit=1 p63.mixedcheck=1'
- if [[ $diagnostic == stress ]]; then extra="$extra p63.fair=1"; fi
+ if [[ $diagnostic == stress* ]]; then extra="$extra p63.fair=1"; fi
  if [[ $expected != none ]]; then extra="$extra p63.release=1"; fi
  python3 -B "$t/boot.py" "$r/images/$variant/C/bzImage" "$output" \
   "$extra p63.n=32 p63.u=64 p63.warm=8 p63.mask=0xfffffff" --timeout 90 || {
@@ -41,10 +41,19 @@ inspect_guest() {
  if [[ $expected != none ]]; then
   grep -E "P63REL PASS mode=$expected rounds=32 parked=32 $([[ $expected == exposed ]] && echo exposed=32 || echo 'exposed=0 protected=32')" "$log"
  fi
- if [[ $diagnostic == stress ]]; then
+ if [[ $diagnostic == stress* ]]; then
   grep -q 'P63FAIR DONE' "$log"
   grep 'P63FAIR case' "$log"
   test "$(grep -c 'P63FAIR case.*both=1 restored=1 exclusive=1' "$log")" == 6
+ fi
+ if [[ $diagnostic == stress-tier ]]; then
+  local tier=$r/raw/$variant-tiers
+  python3 -B "$t/boot.py" "$r/images/$variant/C/bzImage" "$tier" \
+    'p63.tiers=1 p63.n=32 p63.u=64 p63.warm=8 p63.mask=0xfffffff' --timeout 90
+  grep 'P63TIERS case' "$tier/serial.log"
+  grep -q 'P63TIERS DONE' "$tier/serial.log"
+  python3 -B "$t/general_check.py" --diagnostic "$tier" >"$tier/checked.json"
+  python3 -c 'import json, sys; sys.exit(not json.load(open(sys.argv[1]))["boots"][0]["rows_ok"])' "$tier/checked.json"
  fi
  python3 -B "$t/general_check.py" --diagnostic "$output" >"$output/checked.json"
  python3 - "$output/checked.json" <<'PY'
@@ -75,9 +84,11 @@ case $mode in
   build_variant C "$name"
   masks=(0x165e4e 0xf101000)
   if [[ ,$SERIES, == *,25,* ]]; then masks+=(0x8); fi
+  if [[ ,$SERIES, == *,28,* ]]; then masks+=(0x200 0x20000); fi
   for mask in "${masks[@]}"; do
    n=8; w=2
    if [[ $mask == 0x8 ]]; then n=64; w=8; fi
+   if [[ $mask == 0x200 || $mask == 0x20000 ]]; then n=128; w=16; fi
    out=$r/raw/$name-$mask
    python3 -B "$t/boot.py" "$r/images/$name/C/bzImage" "$out" \
     "p63.n=$n p63.u=16 p63.warm=$w p63.mask=$mask p63.short=320000 p63.long=960000 p63.med=2400000" --timeout 155

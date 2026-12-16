@@ -24,7 +24,7 @@ from general_check import replay, stats
 from verify_version import EXTENDED, digest, check
 
 Event = namedtuple('Event', 'cpu slot row ns kind pid peer caller dest state preempt old normal other target')
-TYPES = {1:'pi_before_write', 2:'switch_selection', 3:'wake_runnable', 4:'empty_top_recheck'}
+TYPES = {1:'pi_before_write', 2:'switch_selection', 3:'wake_runnable', 4:'empty_top_recheck', 5:'reader_count_check', 6:'single_key_update'}
 ROLES = ('L0', 'L1', 'X', 'M0', 'M1', 'H')
 
 
@@ -75,6 +75,12 @@ def parse(serial, count, actors, hcpu):
             check(e.caller == e.pid and e.cpu == e.dest and e.target == -1, 'switch')
             if e.peer in assigned:
                 check(e.cpu == assigned[e.peer], 'switch peer CPU')
+        elif e.kind == 6:
+            check(e.caller == e.pid and e.cpu == e.dest and not e.state and e.peer
+                  and not e.preempt and e.target == -1, 'single key update')
+        elif e.kind == 5:
+            check(e.caller == e.pid and e.cpu == e.dest and e.state in (0, 1, 2) and e.peer == 0
+                  and not e.preempt and e.target == -1, 'count recheck')
         elif e.kind == 4:
             check(e.caller == e.pid and e.cpu == e.dest and e.state in (0, 1)
                   and not e.preempt and e.target == -1, 'top recheck')
@@ -124,6 +130,9 @@ def request(x, row, stream, actors, warm, flags):
     result.update(H_wakes=len(wakes), H_selected=len(selected), H_out=len(outs),
                   H_wake_select_pairs=len(delays), H_last_wake_to_selection_ns=delays[-1] if delays else None,
                   H_last_selection_to_got_ns=g-selected[-1] if selected else None)
+    observations = [e.state for e in during if e.kind == 5 and e.pid == h]
+    result.update(count_polled=sum(point != 2 for point in observations),
+                  count_zero=observations.count(1), count_published=observations.count(2))
     if not stream:
         flags['empty_trial'] += 1
     if len(outs) != len(selected):

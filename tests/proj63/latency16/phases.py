@@ -40,7 +40,8 @@ warm 只用于序列核对，未参与统计。各靴独立，未按命中、超
   各分位数独立，不能相加或用来修正总等待。
 - overlap 是半开墙钟时间窗交集长度，含抢占与停顿，不证明同时执行指令。
   H 窗口为请求至获取，L 工作窗口为 start 至 end，L 持有观测窗口为 held 至 end，
-  M 窗口为 mstart 至 mend。同核由记录的客体 CPU 编号核对。
+  M 窗口为 mstart 至 mend。同核由记录的客体 CPU 编号核对。M 的 start_from_h
+  和 done_from_h 均从 H 的请求时间戳起算，包含解除等待及干扰。
 - nv、niv 是自愿和非自愿切换次数增量，delay 为 sched_info.run_delay 增量。
   H 采样覆盖请求前至释放后，L 覆盖获取前至释放后。不能把增量视为等待窗内的精确阻塞，
   零也不能排除中断或宿主停顿。X、M 没有切换计数。prio 为内核优先级，数值越小越高。
@@ -89,6 +90,8 @@ def metrics(r, base, extra_medium=False):
                 raise ValueError(f"invalid M{i} endpoints or placement")
             key = f"m{i}_"
             v[key+"work_ns"] = b-a
+            v[key+"start_from_h_ns"] = a-r.attempt
+            v[key+"done_from_h_ns"] = b-r.attempt
             for label, lo, hi in (("l_work", start, end), ("l_held", held, end),
                                   ("h_wait", r.attempt, r.got)):
                 span = overlap(a, b, lo, hi)
@@ -108,6 +111,9 @@ def metrics(r, base, extra_medium=False):
                  x_got_minus_h_got_ns=r.xgot-r.got, x_drop_minus_h_done_ns=r.xdrop-r.hdone,
                  both_done_from_first_ns=finish-min(r.attempt, r.xtry),
                  both_done_from_h_ns=finish-r.attempt, x_prio=r.xprio, x_restore=r.xrestore)
+        if r.id == 3:
+            v.update(chain_first_handoff_ns=r.xgot-r.l0_end,
+                     chain_got_after_x_ns=r.got-r.xdrop)
         events.update(x_restored=r.xrestore == base[2], x_boosted=r.xprio < base[2],
                       x_same_object=r.xobj == r.obj)
         for label, x, h in (("attempt", r.xtry, r.attempt), ("got", r.xgot, r.got),

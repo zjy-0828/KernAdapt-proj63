@@ -11,7 +11,7 @@ LAB=ROOT/'results/dec16'
 PATCH=ROOT/'kernel/patches/latency16'
 BASE=ROOT/'kernel/patches/p0-1215/postimage.sha256'
 PATHS=['kernel/locking/'+n+'.c' for n in ('rtmutex','rtmutex_api','rwsem','rwbase_rt')]
-PATHS += ["include/linux/rwsem.h", "include/linux/proj63_thread_rwlock_reader.h"]
+PATHS += ["kernel/locking/rtmutex_common.h", "include/linux/rwsem.h", "include/linux/proj63_thread_rwlock_reader.h"]
 PINS={p:h for h,p in (s.split() for s in BASE.read_text().splitlines()) if p in PATHS}
 
 
@@ -33,7 +33,7 @@ def compose(numbers,us,check_only,release_probe=False):
     for child,parent in [('10','09'),('11','10'),('12','11'),('12','08'),('13','12'),('14','13'),('15','01'),('16','11'),('16','04'),('17','14'),('18','17'),
                          ('19','17'),('20','17'),('21','17'),('22','17'),
                          ('23','20'),('23','21'),('23','22'),('24','20'),('24','22'),('25','17'),
-                         ('26','20'),('27','08')]:
+                         ('26','20'),('27','08'),('28','05'),('28','21'),('28','22'),('29','25')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:

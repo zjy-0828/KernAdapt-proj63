@@ -12,7 +12,7 @@
 
 #define P63EV_CPUS 6
 #define P63EV_CAP 2048
-enum p63ev_type { P63EV_PI = 1, P63EV_SWITCH, P63EV_WAKE, P63EV_RECHECK };
+enum p63ev_type { P63EV_PI = 1, P63EV_SWITCH, P63EV_WAKE, P63EV_RECHECK, P63EV_COUNT, P63EV_KEY };
 
 struct p63ev_slot {
 	u64 ns;
@@ -92,6 +92,24 @@ void p63_top_recheck(struct task_struct *owner, bool top);
 void notrace p63_top_recheck(struct task_struct *owner, bool top)
 {
 	p63ev_record(P63EV_RECHECK, current, owner, top, false);
+}
+
+/* 0/1: count still nonzero/already zero after the poll. 2: publication
+ * under the gate lock, not proof of a subsequent context switch.
+ */
+void p63_count_recheck(unsigned int point);
+void notrace p63_count_recheck(unsigned int point)
+{
+	preempt_disable_notrace();
+	p63ev_record(P63EV_COUNT, current, NULL, point, false);
+	preempt_enable_notrace();
+}
+
+/* Diagnostic only. Both the waiter tree and receiver PI lock are held. */
+void p63_single_key(struct task_struct *receiver);
+void notrace p63_single_key(struct task_struct *receiver)
+{
+	p63ev_record(P63EV_KEY, current, receiver, 0, false);
 }
 
 static void notrace p63ev_pi(void *arg, struct task_struct *p, struct task_struct *donor)

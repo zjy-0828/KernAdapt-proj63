@@ -26,7 +26,7 @@ done
 ar t "$o/kernel/locking/built-in.a" >"$dir/members.txt"
 grep -q 'p63bench.o' "$dir/members.txt"
 objdump -dr "$o/kernel/locking/p63bench.o" >"$dir/bench.asm"
-( cd "$src"; sha256sum kernel/locking/{rwsem.c,rwbase_rt.c,rtmutex.c,rtmutex_api.c,mutex.c,Makefile,p63bench.c} include/linux/{mutex.h,rwsem.h,rwlock.h} ) >"$dir/source.sha256"
+( cd "$src"; sha256sum kernel/locking/{rwsem.c,rwbase_rt.c,rtmutex.c,rtmutex_api.c,rtmutex_common.h,mutex.c,Makefile,p63bench.c} include/linux/{mutex.h,rwsem.h,rwlock.h} ) >"$dir/source.sha256"
 if [[ $a != N ]]; then
  (cd "$src"; sha256sum include/linux/proj63_thread_rwlock_reader.h) >>"$dir/source.sha256"
 fi

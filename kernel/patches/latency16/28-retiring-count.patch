@@ -1,0 +1,54 @@
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -327,6 +327,37 @@
+ #endif
+ 
+ #if defined(rwbase_take_empty) && defined(rwbase_drain_reader_owners)
++#if defined(CONFIG_SMP) && defined(PROJ63_COUNT_WAKE_AVAILABLE)
++	/*
++	 * A registered reader drops its guard just before publishing
++	 * the physical decrement. Avoid parking on a nearly retired
++	 * last count. The counter may also represent an anonymous
++	 * reader or a grant, so bound this hint even for FIFO tasks.
++	 * No IRQ masking, ownership change, or wait-state publication.
++	 * The ordinary zero test under wait_lock remains mandatory.
++	 */
++	if (!private_fast && state == TASK_UNINTERRUPTIBLE &&
++	    atomic_read(&rwb->readers) == 1 && proj63_progress(rwb) &&
++	    container_of(rwb, struct rw_semaphore, rwbase)->reader_pi &&
++	    READ_ONCE(current->policy) == SCHED_FIFO &&
++	    !irqs_disabled() && !need_resched()) {
++		unsigned int remaining = 128;
++		u64 until = ktime_get_ns() + 3000;
++
++		do {
++			cpu_relax();
++			if (atomic_read(&rwb->readers) != 1 || need_resched())
++				break;
++		} while (--remaining && ktime_get_ns() < until);
++#ifdef CONFIG_PROJ63_LATENCY_EVENTS
++		{
++			extern void p63_count_recheck(unsigned int point);
++
++			p63_count_recheck(!atomic_read(&rwb->readers));
++		}
++#endif
++	}
++#endif
+ 	/*
+ 	 * Admission is closed and guard waits have finished. Zero is
+ 	 * only a hint: keep the acquire and ownership transition under
+@@ -374,6 +405,13 @@
+ 		 */
+ 		if (proj63_progress(rwb))
+ 			proj63_progress(rwb)->sleeping_for_count = true;
++#ifdef CONFIG_PROJ63_LATENCY_EVENTS
++		if (proj63_progress(rwb)) {
++			extern void p63_count_recheck(unsigned int point);
++
++			p63_count_recheck(2);
++		}
++#endif
+ #endif
+ 		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+ #ifdef rwbase_grant_deadline
