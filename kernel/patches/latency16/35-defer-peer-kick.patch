@@ -1,0 +1,191 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1791,9 +1791,16 @@
+ #endif
+ }
+ 
++#if defined(PROJ63_RWSEM_LOCAL_PI) && defined(PROJ63_RWSEM_ASSIST_AVAILABLE)
++#include <linux/completion.h>
++#else
++struct completion;
++#endif
++
+ /**
+  * __rt_mutex_slowlock - Locking slowpath invoked with lock::wait_lock held
+  * @project:	only for selected non-RT mutex and rwsem entry points
++ * @partner:	optional notification after a selected guard has enqueued
+  * @lock:	The rtmutex to block lock
+  * @ww_ctx:	WW mutex context pointer
+  * @state:	The task state for sleeping
+@@ -1806,7 +1813,8 @@
+ 				       unsigned int state,
+ 				       enum rtmutex_chainwalk chwalk,
+ 				       struct rt_mutex_waiter *waiter,
+-				       struct wake_q_head *wake_q, bool project)
++				       struct wake_q_head *wake_q, bool project,
++				       struct completion **partner)
+ {
+ 	struct rt_mutex *rtm = container_of(lock, struct rt_mutex, rtmutex);
+ 	struct ww_mutex *ww = ww_container_of(rtm);
+@@ -1830,6 +1838,22 @@
+ 	trace_contention_begin(lock, LCB_F_RT);
+ 
+ 	ret = task_blocks_on_rt_mutex(lock, waiter, current, ww_ctx, chwalk, wake_q);
++#if defined(PROJ63_RWSEM_LOCAL_PI) && defined(PROJ63_RWSEM_ASSIST_AVAILABLE)
++	/*
++	 * Publish the first dependency before asking the second CPU
++	 * to help. Never wake a service under the guard wait_lock.
++	 * The normal loop must retry after a racing release/wake.
++	 */
++	if (!ret && partner) {
++		struct completion *pending = *partner;
++
++		*partner = NULL;
++		raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
++		complete(pending);
++		raw_spin_lock_irq(&lock->wait_lock);
++		set_current_state(state);
++	}
++#endif
+ 	if (!ret && project && state == TASK_UNINTERRUPTIBLE && !ww_ctx)
+ 		proj63_wait_remote(lock, waiter, wake_q);
+ 	if (likely(!ret))
+@@ -1865,7 +1889,8 @@
+ static inline int __rt_mutex_slowlock_policy(struct rt_mutex_base *lock,
+ 					     struct ww_acquire_ctx *ww_ctx,
+ 					     unsigned int state,
+-					     struct wake_q_head *wake_q, bool project)
++					     struct wake_q_head *wake_q, bool project,
++					     struct completion **partner)
+ {
+ 	struct rt_mutex_waiter waiter;
+ 	int ret;
+@@ -1874,7 +1899,7 @@
+ 	waiter.ww_ctx = ww_ctx;
+ 
+ 	ret = __rt_mutex_slowlock(lock, ww_ctx, state, RT_MUTEX_MIN_CHAINWALK,
+-				  &waiter, wake_q, project);
++				  &waiter, wake_q, project, partner);
+ 
+ 	debug_rt_mutex_free_waiter(&waiter);
+ 	lockevent_cond_inc(rtmutex_slow_wake, !wake_q_empty(wake_q));
+@@ -1886,19 +1911,20 @@
+ 					     unsigned int state,
+ 					     struct wake_q_head *wake_q)
+ {
+-	return __rt_mutex_slowlock_policy(lock, ww_ctx, state, wake_q, false);
++	return __rt_mutex_slowlock_policy(lock, ww_ctx, state, wake_q, false, NULL);
+ }
+ 
+ /*
+- * rt_mutex_slowlock_policy - Locking slowpath invoked when fast path fails
++ * rt_mutex_slowlock_partner - Locking slowpath invoked when fast path fails
+  * @lock:	The rtmutex to block lock
+  * @ww_ctx:	WW mutex context pointer
+  * @project:	allow a single post-donation poll
+  * @state:	The task state for sleeping
+  */
+-static int __sched rt_mutex_slowlock_policy(struct rt_mutex_base *lock,
+-				     struct ww_acquire_ctx *ww_ctx,
+-				     unsigned int state, bool project)
++static int __sched rt_mutex_slowlock_partner(struct rt_mutex_base *lock,
++					      struct ww_acquire_ctx *ww_ctx,
++					      unsigned int state, bool project,
++					      struct completion **partner)
+ {
+ 	DEFINE_WAKE_Q(wake_q);
+ 	unsigned long flags;
+@@ -1922,12 +1948,22 @@
+ 	 * irqsave/restore variants.
+ 	 */
+ 	raw_spin_lock_irqsave(&lock->wait_lock, flags);
++	project = project && !irqs_disabled_flags(flags);
++	if (!project || state != TASK_UNINTERRUPTIBLE || ww_ctx)
++		partner = NULL;
+ 	ret = __rt_mutex_slowlock_policy(lock, ww_ctx, state, &wake_q,
+-					  project && !irqs_disabled_flags(flags));
++					  project, partner);
+ 	raw_spin_unlock_irqrestore_wake(&lock->wait_lock, flags, &wake_q);
+ 	rt_mutex_post_schedule();
+ 
+ 	return ret;
++}
++
++static inline int rt_mutex_slowlock_policy(struct rt_mutex_base *lock,
++					   struct ww_acquire_ctx *ww_ctx,
++					   unsigned int state, bool project)
++{
++	return rt_mutex_slowlock_partner(lock, ww_ctx, state, project, NULL);
+ }
+ 
+ static inline int rt_mutex_slowlock(struct rt_mutex_base *lock,
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1718,6 +1718,27 @@
+ EXPORT_SYMBOL_GPL(proj63_guard_assist_stop);
+ #endif
+ 
++/*
++ * Only the producer owns this local pending notification. A successful
++ * enqueue consumes it before the first post-donation wait. If either
++ * acquire succeeds without queueing, notify after releasing the guard.
++ * In both cases join still waits for a real visit to the second guard.
++ */
++static bool proj63_first_guard(struct rt_mutex_base *g, struct completion *kick)
++{
++	int ret = 0;
++
++	lockdep_assert(!current->pi_blocked_on);
++	if (!rt_mutex_try_acquire(g))
++		ret = rt_mutex_slowlock_partner(g, NULL, TASK_UNINTERRUPTIBLE,
++						true, &kick);
++	if (!ret)
++		__rt_mutex_unlock(g);
++	if (kick)
++		complete(kick);
++	return !ret;
++}
++
+ static bool proj63_parallel_readers(struct rw_semaphore *sem, unsigned int state)
+ {
+ 	struct proj63_rwsem_progress *p = sem->read_progress;
+@@ -1725,7 +1746,7 @@
+ 	struct proj63_rwsem_reader *slots = sem->reader_pi;
+ 	struct task_struct *x, *y;
+ 	struct rt_mutex_base *join;
+-	bool eligible = false;
++	bool eligible = false, delayed = false, visited = true;
+ 	int prio;
+ 
+ 	if (!p || !p->assist || state != TASK_UNINTERRUPTIBLE ||
+@@ -1771,6 +1792,9 @@
+ 			   rt_mutex_owner(&slots[0].guard) == x &&
+ 			   rt_mutex_owner(&slots[1].guard) == y &&
+ 			   atomic_read(&sem->rwbase.readers) == 2;
++		if (eligible && !IS_ENABLED(CONFIG_DEBUG_RT_MUTEXES) &&
++		    !IS_ENABLED(CONFIG_DEBUG_LOCK_ALLOC) && !irqs_disabled())
++			delayed = !READ_ONCE(x->on_cpu) && !READ_ONCE(y->on_cpu);
+ 	}
+ 	rcu_read_unlock();
+ 	if (!eligible)
+@@ -1778,12 +1802,16 @@
+ 	join = &a->join[READ_ONCE(a->next)];
+ 	WRITE_ONCE(a->ready, false);
+ 	WRITE_ONCE(a->job, &slots[1].guard);
+-	complete(&a->kick);
+-	__rt_mutex_lock(&slots[0].guard, state);
+-	__rt_mutex_unlock(&slots[0].guard);
++	if (delayed) {
++		visited = proj63_first_guard(&slots[0].guard, &a->kick);
++	} else {
++		complete(&a->kick);
++		__rt_mutex_lock(&slots[0].guard, state);
++		__rt_mutex_unlock(&slots[0].guard);
++	}
+ 	__rt_mutex_lock(join, state);
+ 	__rt_mutex_unlock(join);
+-	return true;
++	return visited;
+ }
+ #endif
+ 

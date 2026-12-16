@@ -31,12 +31,39 @@ def fixture(directory):
     raw = (directory / 'bench.c').read_bytes()
     opts = {'LOCAL_CASE': int(b'P63LOCAL' in raw), 'CLOCK_LOCAL': 2 if b'P63OFFSET' in raw else int(b'P63APIC' in raw),
             'SERVICE': 3 if b'P63JOBS id=%u cpu=2' in raw else 2 if b'P63JOBS' in raw else int(b'P63SERVICE' in raw), 'EVENTS': 0}
+    if b'P63PAD' in raw:
+        opts['SEPARATE_LINES'] = 1
     if b'P63XM' in raw:
         opts['EXTRA_MEDIUM'] = 1
     expected = subprocess.check_output([HERE / 'fixture.sh'],
-        env={**os.environ, 'EXTRA_MEDIUM':'0', **{k:str(v) for k,v in opts.items()}})
+        env={**os.environ, 'EXTRA_MEDIUM':'0', 'SEPARATE_LINES':'0', **{k:str(v) for k,v in opts.items()}})
     require(expected == raw, str(directory) + ' unexpected fixture or diagnostic code')
     return dict(options=opts, sha256=sha(raw))
+
+
+def layout(d, bank):
+    # Locate the fixture's BSS as a group, since other translation units
+    # can have identically named file-local symbols. Check the linked map
+    # and actual object extents, including independent X and H mutexes.
+    names = {'primary','bridge','reference','sem','typed','inside','row',
+             'loops','mode','kind','workers'}
+    if bank:
+        names.add('bank')
+    obj = {n: (int(x,16),int(z,16)) for x,z,n in re.findall(
+        r'^([a-f0-9]+) ([a-f0-9]+) b (\w+)$',(d/'bench.nm').read_text(),re.M) if n in names}
+    require(set(obj)==names, 'fixture BSS names')
+    symbols = re.findall(r'^([a-f0-9]+) b (\w+)$',(d/'System.map').read_text(),re.M)
+    bases = {n:{int(x,16)-obj[n][0] for x,k in symbols if k==n} for n in names}
+    base, = set.intersection(*bases.values())
+    used = set()
+    result = {}
+    for name,(offset,size) in obj.items():
+        start = base+offset
+        lines = set(range(start//64, (start+size+63)//64))
+        require(not start%64 and size>0 and used.isdisjoint(lines), 'shared line '+name)
+        used.update(lines)
+        result[name] = dict(address=hex(start),size=size)
+    return result
 
 
 def inspect(img):
@@ -79,7 +106,11 @@ def inspect(img):
         cmd = (d/f'commands/{obj}.cmd').read_text().splitlines()[0]
         cmd = re.sub(r'/[^\s=]*?/results/dec16/'+arm+r'(?=/)', '@SRC', cmd)
         flags[obj] = sha(cmd.encode())
-    return dict(path=str(img), arm=arm, image_sha256=sha(img.read_bytes()),
+    details = {}
+    if fixture_info['options'].get('SEPARATE_LINES'):
+        require(config['X86_L1_CACHE_SHIFT']=='6', 'cache line size')
+        details['layout'] = layout(d, 'RWSEM_PI' in enabled)
+    return dict(**details, path=str(img), arm=arm, image_sha256=sha(img.read_bytes()),
         config_sha256=sha((d/'.config').read_bytes()), common_config=sha(json.dumps(baseconf,sort_keys=True).encode()),
         toolchain=(d/'compile.h').read_text().strip(), pi=sorted(enabled), candidate=cand,
         members=members, source=source, fixture=fixture_info, normalized_commands=flags)

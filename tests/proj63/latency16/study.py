@@ -18,8 +18,12 @@ CASES = {
     'main': ('NOPC', '0xfffffff', 320000, 1600000, 4000000),
     'v5': ('NBPL', '0xf1ff200', 320000, 1600000, 4000000),
     'short': ('NPCL', '0xfffffff', 32000, 320000, 1500000),
+    'final': ('NPFL', '0xfffffff', 320000, 1600000, 4000000),
+    'brief': ('NPFL', '0xfffffff', 32000, 320000, 1500000),
+    'stress': ('NPFL', '0xf1e5e4e', 1600000, 4800000, 12000000),
+    'extra': ('NPCF', '0xf004040c', 320000, 1600000, 4000000),
 }
-PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111')
+PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111')
 
 
 def check(ok, message):
@@ -27,17 +31,42 @@ def check(ok, message):
         raise ValueError(message)
 
 
-def validate(plan, images, arms):
+def selection():
+    # This manifest names a single frozen core for both opt-in and ordinary
+    # use. Switching a core between precheck and run fails qualification.
+    return json.loads((HERE/'selection.json').read_text())
+
+
+def image_paths(arms, study):
+    groups = {k:'apic1/'+k for k in 'NOPBC'}
+    groups['L']='apicservice/C'
+    if study=='extra':
+        groups=dict(N='xm1/N',P='xm1/P',C='xm1/C',F='xm1-final/C')
+    elif 'F' in arms:
+        label=selection()['profile']
+        groups=dict(N='separate/N',P='separate/P',F=label+'/C',L=label+'-service/C')
+    return {k:LAB/'images'/groups[k]/'bzImage' for k in arms}
+
+
+def validate(plan, images, arms, study):
     check(''.join(images) == arms and len(set(plan['sha256'].values())) == len(arms), 'arms')
     for key, img in images.items():
-        check(img['arm'] == ('C' if key == 'L' else key), key + ' build')
-        check(img['fixture']['options'] == dict(SERVICE=3 if key == 'L' else 0,
-            CLOCK_LOCAL=1, EVENTS=0, LOCAL_CASE=0), key + ' fixture')
-        if key in 'CL':
+        check(img['arm'] == ('C' if key in 'FL' else key), key + ' build')
+        opts=dict(SERVICE=3 if key == 'L' else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
+        if 'F' in arms:
+            opts['SEPARATE_LINES']=1
+        if study=='extra':
+            opts['EXTRA_MEDIUM']=1
+        check(img['fixture']['options'] == opts, key + ' fixture')
+        if key in 'CFL':
             spec = img['candidate']
-            check(spec['us'] == 32 and [p[:2] for p in spec['patches']] == LOCKS, key + ' patches')
-    if 'C' in images and 'L' in images:
-        check(images['C']['candidate'] == images['L']['candidate'], 'L must have identical core')
+            keys = selection()['patches'] if (key in 'FL' and 'F' in arms) else LOCKS
+            check(spec['us'] == 32 and [p[:2] for p in spec['patches']] == keys,
+                  key + ' patches')
+    if 'L' in images and ('C' in images or 'F' in images):
+        baseline='F' if 'F' in arms else 'C'
+        check(images[baseline]['candidate'] == images['L']['candidate'],
+              'L must have identical core')
 
 
 def invoke(*args, target=None):
@@ -56,23 +85,25 @@ def run(study, action, prefix):
     pairs = [''.join(v) for v in combinations(arms, 2)]
     params = (f'p63.n=1024 p63.u=10000 p63.warm=256 p63.mask={mask} '
               f'p63.short={small} p63.long={large} p63.med={med}')
+    if study=='stress':
+        params = 'idle=poll '+params
     base = prefix + study
     out = LAB / (base + ('-check' if pre else '12'))
     stats = LAB / (out.name + '-stats')
     screen = LAB / (base + '-check-stats')
-    paths = {k: LAB/'images'/('apicservice/C' if k == 'L' else 'apic1/'+k)/'bzImage' for k in arms}
+    paths = image_paths(arms, study)
     if not action.startswith('analyze'):
         if not pre:
             check((screen/'gaps.csv').is_file(), 'complete screen first')
         spec = dict(images={k:str(p) for k,p in paths.items()},
                     sha256={k:sha(p) for k,p in paths.items()})
-        validate(spec, verify(spec), arms)
+        validate(spec, verify(spec), arms, study)
         invoke('series.py', out, params, *(f'{k}={v}' for k,v in paths.items()),
-               '--blocks', str(blocks), '--timeout', '520')
+               '--blocks', str(blocks), '--timeout', '780' if study=='stress' else '520')
     plan = json.loads((out/'plan.json').read_text())
     check(plan['order'] == order(arms, blocks) and plan['params'] == params, 'plan')
     images = verify(plan)
-    validate(plan, images, arms)
+    validate(plan, images, arms, study)
     stats.mkdir(exist_ok=True)
     (stats/'images.json').write_text(json.dumps(images, indent=2)+'\n')
     invoke('stats.py', out, stats, '--pairs', *pairs)
@@ -81,6 +112,9 @@ def run(study, action, prefix):
     for boot in audit['boots']:
         key = Path(boot['path']).name[-1]
         cfg = boot['config']
+        log = (Path(boot['path'])/'serial.log').read_text()
+        check(('using polling idle threads' in log)==(study=='stress'), 'guest idle mode')
+        check(bool(cfg.get('extra_medium')) == (study=='extra'), 'extra workload')
         check(cfg['pi'] == PI[key] and cfg['service_cpu'] == (2 if key == 'L' else None),
               'unexpected executed configuration ' + boot['path'])
     if not pre:

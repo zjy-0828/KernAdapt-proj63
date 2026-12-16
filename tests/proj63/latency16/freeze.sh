@@ -19,23 +19,24 @@ if [[ ${EVENTS:-0} == 1 ]]; then
 fi
 if [[ $a == C ]]; then cp "$src/.candidate.json" "$dir/candidate.json"; fi
 mkdir "$dir/commands"
-for obj in p63bench mutex rtmutex_api rwsem p63fair p63regress p63guard p63admission p63chain_check p63assist_check p63mixed_check p63release_check; do
+for obj in p63bench mutex rtmutex_api rwsem p63fair p63regress p63guard p63admission p63chain_check p63peer_check p63assist_check p63mixed_check p63release_check; do
  f=$o/kernel/locking/.$obj.o.cmd
  if test -f "$f"; then cp "$f" "$dir/commands/$obj.cmd"; fi
 done
 ar t "$o/kernel/locking/built-in.a" >"$dir/members.txt"
 grep -q 'p63bench.o' "$dir/members.txt"
+nm -n -S --defined-only "$o/kernel/locking/p63bench.o" >"$dir/bench.nm"
 objdump -dr "$o/kernel/locking/p63bench.o" >"$dir/bench.asm"
 ( cd "$src"; sha256sum kernel/locking/{rwsem.c,rwbase_rt.c,rtmutex.c,rtmutex_api.c,rtmutex_common.h,mutex.c,Makefile,p63bench.c} include/linux/{mutex.h,rwsem.h,rwlock.h} ) >"$dir/source.sha256"
 if [[ $a != N ]]; then
  (cd "$src"; sha256sum include/linux/proj63_thread_rwlock_reader.h) >>"$dir/source.sha256"
 fi
-for name in fair regress guard admission chain_check assist_check mixed_check release_check; do
+for name in fair regress guard admission chain_check peer_check assist_check mixed_check release_check; do
  if grep -q "p63$name.o$" "$dir/members.txt"; then
   (cd "$src"; sha256sum "kernel/locking/p63$name.c") >>"$dir/source.sha256"
   cp "$src/kernel/locking/p63$name.c" "$dir/$name.c"
  fi
 done
-( cd "$dir"; sha256sum .config System.map compile.h bzImage *.c commands/* members.txt bench.asm source.sha256 >SHA256SUMS
+( cd "$dir"; sha256sum .config System.map compile.h bzImage *.c commands/* members.txt bench.asm bench.nm source.sha256 >SHA256SUMS
   if [[ -f p63events.h ]]; then sha256sum p63events.h Kconfig.p63events >>SHA256SUMS; fi
   if [[ -f candidate.json ]]; then sha256sum candidate.json >>SHA256SUMS; fi )

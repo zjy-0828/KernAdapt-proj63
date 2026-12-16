@@ -1,0 +1,40 @@
+--- a/p63bench.c
++++ b/p63bench.c
+@@ -61,22 +61,25 @@
+ 	u64 xpid, xobj, xrestore, hrestore, hnv, hniv, hdelay;
+ };
+ static struct record data[110000] __aligned(4096);
+-static struct record *row;
+-static struct mutex primary, bridge;
+-static struct rt_mutex reference;
+-static struct rw_semaphore sem;
++/* P63PAD: keep the fixture counter and each independent lock apart. */
++static struct record *row ____cacheline_aligned;
++static struct mutex primary ____cacheline_aligned;
++static struct mutex bridge ____cacheline_aligned;
++static struct rt_mutex reference ____cacheline_aligned;
++static struct rw_semaphore sem ____cacheline_aligned;
+ #ifdef CONFIG_PROJ63_RWSEM_PI
+-static struct proj63_rwsem_reader_bank bank;
++static struct proj63_rwsem_reader_bank bank ____cacheline_aligned;
+ #endif
+ #ifdef CONFIG_PROJ63_RWLOCK_PI
+-static struct proj63_thread_rwlock_reader typed;
++static struct proj63_thread_rwlock_reader typed ____cacheline_aligned;
+ #else
+-static rwlock_t typed;
+-#endif
+-static int kind, mode;
+-static unsigned int loops;
+-
+-static atomic_t inside = ATOMIC_INIT(0);
++static rwlock_t typed ____cacheline_aligned;
++#endif
++static int kind ____cacheline_aligned;
++static int mode ____cacheline_aligned;
++static unsigned int loops ____cacheline_aligned;
++
++static atomic_t inside ____cacheline_aligned = ATOMIC_INIT(0);
+ enum role { L0, L1, X, M0, M1, H, ROLES };
+ static const int cpus[] = {1,2,4,1,2,3};
+ static const int priorities[] = {10,10,20,40,40,80};

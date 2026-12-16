@@ -25,7 +25,7 @@ def apply(d,data,reverse=False):
                    stdout=subprocess.PIPE)
 
 
-def compose(numbers,us,check_only,release_probe=False,watch=False):
+def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False):
     if len(set(numbers))!=len(numbers) or ('04' in numbers and '03' not in numbers):
         raise ValueError('04 requires 03, no duplicate patches')
     if '06' in numbers and numbers!=['06']:
@@ -33,7 +33,7 @@ def compose(numbers,us,check_only,release_probe=False,watch=False):
     for child,parent in [('10','09'),('11','10'),('12','11'),('12','08'),('13','12'),('14','13'),('15','01'),('16','11'),('16','04'),('17','14'),('18','17'),
                          ('19','17'),('20','17'),('21','17'),('22','17'),
                          ('23','20'),('23','21'),('23','22'),('24','20'),('24','22'),('25','17'),
-                         ('26','20'),('27','08'),('28','05'),('28','21'),('28','22'),('29','25'),('30','22'),('31','23'),('32','30'),('33','11')]:
+                         ('26','20'),('27','08'),('28','05'),('28','21'),('28','22'),('29','25'),('30','22'),('31','23'),('32','30'),('33','11'),('34','30'),('35','31'),('35','25')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -44,6 +44,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False):
         raise ValueError('25 selects a distinct mutex wait loop')
     if '15' in numbers and '19' in numbers:
         raise ValueError('15 and 19 both change pending ownership')
+    if '35' in numbers and set(numbers) & {'18','24','26'}:
+        raise ValueError('35 is a distinct dispatch experiment')
     pieces=[]
     for number in numbers:
         path,=PATCH.glob(number+'-*.patch')
@@ -69,6 +71,26 @@ def compose(numbers,us,check_only,release_probe=False,watch=False):
             apply(d,data,True)
         if any(sha((d/name).read_bytes())!=PINS[name] for name in PATHS):
             raise ValueError('reverse mismatch')
+    if peer:
+        if '35' not in numbers:
+            raise ValueError('partner probe requires deferred service dispatch')
+        def hook(name,tag,new):
+            f='kernel/locking/'+name+'.c'
+            if files[f].count(tag)!=1:
+                raise ValueError('unexpected partner anchor '+name)
+            files[f]=files[f].replace(tag,new)
+        # The rtmutex code is included in rwsem.c in this private,
+        # non-RT build. The observer runs outside all guard wait locks.
+        tag=b'#define PROJ63_RWSEM_LOCAL_PI\n'
+        hook('rwsem',tag,tag+b'extern void p63_peer_event(unsigned int phase);\n')
+        tag=b'visited = proj63_first_guard(&slots[0].guard, &a->kick);'
+        hook('rwsem',tag,b'p63_peer_event(0);\n\t\t'+tag)
+        hook('rtmutex',b'\t\tcomplete(pending);',
+             b'\t\tp63_peer_event(1);\n\t\tcomplete(pending);\n\t\tp63_peer_event(2);')
+        tag=b'\tif (kick)\n\t\tcomplete(kick);'
+        hook('rwsem',tag,b'\tif (kick) {\n\t\tp63_peer_event(3);\n\t\tcomplete(kick);\n\t}')
+        tag=b'\t__rt_mutex_unlock(join);\n\treturn visited;'
+        hook('rwsem',tag,b'\t__rt_mutex_unlock(join);\n\tif (delayed)\n\t\tp63_peer_event(4);\n\treturn visited;')
     if release_probe:
         # Deliberately widen one guard retirement in diagnostic kernels.
         rw='kernel/locking/rwsem.c'
@@ -91,6 +113,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False):
         record['release_probe']=True
     if watch:
         record['watch']=True
+    if peer:
+        record['peer']=True
     if not check_only:
         work=LAB/'C'
         meta=work/'.candidate.json'
@@ -114,5 +138,6 @@ if __name__=='__main__':
     p.add_argument('--check-only',action='store_true')
     p.add_argument('--release-probe',action='store_true')
     p.add_argument('--watch',action='store_true')
+    p.add_argument('--peer-probe',action='store_true')
     args=p.parse_args()
-    print(json.dumps(compose(args.set.split(','),args.us,args.check_only,args.release_probe,args.watch),indent=2))
+    print(json.dumps(compose(args.set.split(','),args.us,args.check_only,args.release_probe,args.watch,args.peer_probe),indent=2))

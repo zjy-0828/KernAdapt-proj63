@@ -8,6 +8,9 @@ cp "$t/bench.c" "$temp/p63bench.c"
 apply_fixture_delta() {
  patch -s -d "$temp" -p1 --batch --forward --no-backup-if-mismatch --fuzz=0 < "$t/$1.patch" >&2
 }
+if [[ ${SEPARATE_LINES:-0} == 1 ]]; then
+ apply_fixture_delta separate_lines
+fi
 case ${SERVICE:-0} in
  0) ;;
  1) apply_fixture_delta service ;;

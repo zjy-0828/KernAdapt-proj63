@@ -1,0 +1,17 @@
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -193,6 +193,14 @@
+ 	struct rt_mutex_base guard;
+ 	struct task_struct *task;
+ 	unsigned long depth;
++#if defined(CONFIG_X86_64) && defined(CONFIG_SMP)
++	/*
++	 * Experimental spacing only. Shift the second slot by exactly
++	 * one cache line without imposing a stronger bank alignment or
++	 * changing either guard's offset within its line.
++	 */
++	u8 spacing[64];
++#endif
+ };
+ #define PROJ63_RWSEM_READER_SLOTS 2
+ struct proj63_rwsem_reader_bank {

@@ -30,6 +30,9 @@ if [[ ${SERVICE:-0} != 0 && $a != C ]]; then
 fi
 if [[ $a == C ]]; then
  probe=()
+ if [[ ${DIAG:-0} == 1 && ,${SERIES:-}, == *,35,* ]]; then
+  probe+=(--peer-probe)
+ fi
  if [[ ${ADMIT_WATCH:-0} == 1 ]]; then
   [[ ${DIAG:-0} == 1 ]]
   probe+=(--watch)
@@ -61,11 +64,12 @@ if ! test -f "$o/.config"; then
  fi
  kmake olddefconfig
 fi
-sed -i '/^obj-y += p63chain_check.o$/d; /^obj-y += p63release_check.o$/d; /^obj-y += p63admission.o$/d; /^obj-y += p63assist_check.o$/d; /^obj-y += p63mixed_check.o$/d' "$s/kernel/locking/Makefile"
+sed -i '/^obj-y += p63peer_check.o$/d; /^obj-y += p63chain_check.o$/d; /^obj-y += p63release_check.o$/d; /^obj-y += p63admission.o$/d; /^obj-y += p63assist_check.o$/d; /^obj-y += p63mixed_check.o$/d' "$s/kernel/locking/Makefile"
 if [[ ${DIAG:-0} == 1 ]]; then
  diag_sources=(fair regress guard)
  if [[ $a == C ]]; then
   diag_sources+=(chain_check)
+  if [[ ,${SERIES:-}, == *,35,* ]]; then diag_sources+=(peer_check); fi
   if [[ ${RELEASE_CHECK:-0} == 1 ]]; then diag_sources+=(release_check); fi
   if grep -q 'priority_deadline' "$s/include/linux/rwsem.h"; then diag_sources+=(mixed_check); fi
   if grep -q 'writer_admission_ready' "$s/include/linux/rwsem.h"; then diag_sources+=(admission); fi
