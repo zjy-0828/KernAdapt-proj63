@@ -1,0 +1,62 @@
+--- a/p63bench.c
++++ b/p63bench.c
+@@ -338,6 +338,7 @@
+ {
+ 	return HRTIMER_NORESTART;
+ }
++#include <asm/hardirq.h>
+ /* Keep all six probes away from the serial writes. Sample immediately
+  * after a tick, with IRQs enabled. Record all pairs, including preemption.
+  */
+@@ -345,6 +346,7 @@
+ 	struct system_time_snapshot a, b;
+ 	u64 d[512], lo, hi;
+ 	int hres, bad, actual;
++	unsigned int before, after;
+ };
+ static struct probe probes[6];
+ static void clocks(int phase)
+@@ -354,7 +356,8 @@
+ 		struct probe *q = &probes[cpu];
+ 		struct hrtimer timer;
+ 		u64 last = 0;
+-		unsigned long tick;
++		unsigned long tick, limit;
++		unsigned int irq;
+ 		int i;
+ 
+ 		BUG_ON(set_cpus_allowed_ptr(current, cpumask_of(cpu)));
+@@ -371,6 +374,16 @@
+ 		tick = jiffies;
+ 		while (READ_ONCE(jiffies) == tick)
+ 			cpu_relax();
++		/* jiffies can advance on a different CPU. Also wait for the
++		 * local APIC timer, once, without masking IRQs or retrying.
++		 */
++		irq = this_cpu_read(irq_stat.apic_timer_irqs);
++		limit = jiffies + HZ;
++		while (this_cpu_read(irq_stat.apic_timer_irqs) == irq) {
++			BUG_ON(time_after(jiffies, limit));
++			cpu_relax();
++		}
++		q->before = this_cpu_read(irq_stat.apic_timer_irqs);
+ 		ktime_get_snapshot(&q->a);
+ 		for (i = 0; i < 512; i++) {
+ 			u64 x = ktime_get_ns(), y = ktime_get_ns();
+@@ -381,6 +394,7 @@
+ 			last = y;
+ 		}
+ 		ktime_get_snapshot(&q->b);
++		q->after = this_cpu_read(irq_stat.apic_timer_irqs);
+ 	}
+ 	BUG_ON(set_cpus_allowed_ptr(current, cpumask_of(0)));
+ 	for (cpu = 0; cpu < 6; ++cpu) {
+@@ -389,6 +403,8 @@
+ 		char buf[385];
+ 		int i, j;
+ 
++		pr_info("P63APIC phase=%d cpu=%d before=%u after=%u\n",
++			phase, q->actual, q->before, q->after);
+ 		pr_info("P63CLOCK phase=%d cpu=%d cs=%u seq=%u set=%u hres=%d min=%llu max=%llu bad=%d change=%d\n",
+ 			phase, q->actual, a.cs_id, a.cs_was_changed_seq,
+ 			a.clock_was_set_seq, q->hres, q->lo, q->hi, q->bad,

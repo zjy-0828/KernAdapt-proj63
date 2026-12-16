@@ -43,6 +43,25 @@ def metadata(s, cmd):
               'long={long} med={med} pi=').format(**cfg)
     check(len(begin) == 1 and re.fullmatch(re.escape(prefix)+'[01]{5}', begin[0]), 'begin')
     cfg['pi'] = begin[0][-5:]
+    service = re.findall('P63SERVICE .*', s)
+    cfg['service'] = bool(service)
+    if service:
+        check(cfg['pi'] == '11111' and service == [
+              'P63SERVICE online=1 cpu=5 fifo=50', 'P63SERVICE online=0 stopped=1'],
+              'explicit service lifetime')
+    jobs = re.findall('P63JOBS .*', s)
+    cfg['selected_service'] = bool(jobs)
+    cfg['service_cpu'] = 2 if jobs and ' cpu=2 ' in jobs[0] else 5 if jobs or service else None
+    if jobs:
+        service_cpu = cfg['service_cpu']
+        expected = [i for i,k in enumerate(FAMILIES)
+                    if k in ('rwsem','rwlock') and cfg['mask'] & (1 << i)]
+        check(not service and cfg['pi']=='11111' and len(jobs)==len(expected),
+              'per-case service configuration')
+        for i,line in zip(expected, jobs):
+            hit = re.fullmatch(f'P63JOBS id={i} cpu={service_cpu} fifo=50 stopped=1 jobs=([0-9]+)',line)
+            limit = (cfg['n']+cfg['warm'])*2 if MODES[i] in ('TWO','INV2') else 0
+            check(hit and int(hit[1]) <= limit, 'per-case service lifetime')
     local = 'P63LOCAL hcpu=1 mutex_only=1' in s
     check(not local or not (cfg['mask'] & ~0xe0001f), 'unsupported local case')
     cfg['hcpu']=1 if local else 3
@@ -110,8 +129,11 @@ def stage_stats(records, spec, cfg, actors, state, floor):
                 expect(x[8] < held < x[9], 'L.ready_order')
             expect(cpu == j+1 and value == checksum(loops), f'L{j}.cpu_sum')
             expect(restored == 89, f'L{j}.restore')
-            expect(prio in ((19, 89, 79) if pi and extra else (19, 89) if pi else (89,)),
-                   f'L{j}.priority')
+            allowed = (19, 89, 79) if pi and extra else (19, 89) if pi else (89,)
+            if (j == 1 and holders == 2 and ((cfg['service'] and family == 'rwlock') or
+                    (cfg['selected_service'] and family in ('rwsem','rwlock')))):
+                allowed += (49,)
+            expect(prio in allowed, f'L{j}.priority')
             if measured:
                 counts[f'L{j}.prio{prio}'] += 1
                 counts[f'L{j}.overlap'] += int(a < stop)

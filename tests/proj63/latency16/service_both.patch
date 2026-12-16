@@ -1,0 +1,33 @@
+--- a/p63bench.c
++++ b/p63bench.c
+@@ -435,6 +435,15 @@
+ 			continue;
+ 		kind = cases[id].family;
+ 		mode = cases[id].mode;
++#ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
++		/* Only one service at a time. All workers are quiescent.
++		 * Setup, shutdown and reporting are outside the trials.
++		 */
++		if (kind == SEM)
++			BUG_ON(proj63_rwsem_assist_start(&sem, &bank, 5));
++		else if (kind == RW)
++			BUG_ON(proj63_guard_assist_start(&typed, 5));
++#endif
+ 		for (stage = 0; stage < (mode == SOLO ? 1 : 2); stage++) {
+ 			unsigned int total = warm + (mode == SOLO ? u : n);
+ 			loops = mode == SOLO ? 0 : (stage ? long_work : short_work);
+@@ -446,6 +455,14 @@
+ 			pr_info("P63DONE id=%u loops=%u rows=%u\n", id, loops, count);
+ 			msleep(10);
+ 		}
++#ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
++		if (kind == SEM || kind == RW) {
++			u64 jobs = kind == SEM ? proj63_rwsem_assist_stop(&sem, &bank)
++					       : proj63_guard_assist_stop(&typed);
++
++			pr_info("P63JOBS id=%u cpu=5 fifo=50 stopped=1 jobs=%llu\n", id, jobs);
++		}
++#endif
+ 	}
+ 	clocks(1);
+ 	pr_info("P63DUMP addr=%llx bytes=%zu rows=%u stride=%zu\n",

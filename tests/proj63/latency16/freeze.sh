@@ -8,18 +8,18 @@ a=$1
 dir=$r/images/$2/$a
 src=$r/$a
 o=$r/obj-$a
+if [[ ${EVENTS:-0} == 1 ]]; then o=$o-events; fi
 mkdir -p "$(dirname "$dir")"
 mkdir "$dir"
 cp "$o"/{.config,System.map,include/generated/compile.h,arch/x86/boot/bzImage} "$dir"
 cp "$src/kernel/locking/p63bench.c" "$dir/bench.c"
-if [[ ${LOCAL_CASE:-0} == 1 ]]; then
- patch -s --batch -o - "$t/bench.c" < "$t/local.patch" | cmp "$dir/bench.c" -
-else
- cmp "$dir/bench.c" "$t/bench.c"
+"$t/fixture.sh" | cmp "$dir/bench.c" -
+if [[ ${EVENTS:-0} == 1 ]]; then
+ cp "$src/kernel/locking/p63events.h" "$src/Kconfig.p63events" "$dir"
 fi
 if [[ $a == C ]]; then cp "$src/.candidate.json" "$dir/candidate.json"; fi
 mkdir "$dir/commands"
-for obj in p63bench mutex rtmutex_api rwsem p63fair p63regress p63guard; do
+for obj in p63bench mutex rtmutex_api rwsem p63fair p63regress p63guard p63admission p63assist_check p63mixed_check; do
  f=$o/kernel/locking/.$obj.o.cmd
  if test -f "$f"; then cp "$f" "$dir/commands/$obj.cmd"; fi
 done
@@ -27,4 +27,15 @@ ar t "$o/kernel/locking/built-in.a" >"$dir/members.txt"
 grep -q 'p63bench.o' "$dir/members.txt"
 objdump -dr "$o/kernel/locking/p63bench.o" >"$dir/bench.asm"
 ( cd "$src"; sha256sum kernel/locking/{rwsem.c,rwbase_rt.c,rtmutex.c,rtmutex_api.c,mutex.c,Makefile,p63bench.c} include/linux/{mutex.h,rwsem.h,rwlock.h} ) >"$dir/source.sha256"
-( cd "$dir"; sha256sum .config System.map compile.h bzImage bench.c commands/* members.txt bench.asm source.sha256 >SHA256SUMS )
+if [[ $a != N ]]; then
+ (cd "$src"; sha256sum include/linux/proj63_thread_rwlock_reader.h) >>"$dir/source.sha256"
+fi
+for name in fair regress guard admission assist_check mixed_check; do
+ if grep -q "p63$name.o$" "$dir/members.txt"; then
+  (cd "$src"; sha256sum "kernel/locking/p63$name.c") >>"$dir/source.sha256"
+  cp "$src/kernel/locking/p63$name.c" "$dir/$name.c"
+ fi
+done
+( cd "$dir"; sha256sum .config System.map compile.h bzImage *.c commands/* members.txt bench.asm source.sha256 >SHA256SUMS
+  if [[ -f p63events.h ]]; then sha256sum p63events.h Kconfig.p63events >>SHA256SUMS; fi
+  if [[ -f candidate.json ]]; then sha256sum candidate.json >>SHA256SUMS; fi )

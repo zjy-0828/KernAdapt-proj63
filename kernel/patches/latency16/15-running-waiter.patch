@@ -1,0 +1,148 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1591,24 +1591,54 @@
+ 	raw_spin_lock_irq(&lock->wait_lock);
+ }
+ 
++#if defined(CONFIG_PROJ63_MUTEX_PI) && defined(CONFIG_SMP) && \
++	!defined(PROJ63_RWSEM_LOCAL_PI) && !defined(CONFIG_PREEMPT_RT) && \
++	!defined(CONFIG_DEBUG_RT_MUTEXES) && !defined(CONFIG_DEBUG_LOCK_ALLOC) && \
++	!defined(CONFIG_DEBUG_MUTEXES) && !defined(CONFIG_DEBUG_ATOMIC_SLEEP)
++#define PROJ63_RUNNING_SPIN
++/*
++ * Only the initial optimistic spin of an already queued ordinary mutex
++ * waiter. This hint never grants ownership or suppresses a wake queue.
++ * The single-node check is only an entry filter: arrivals during the
++ * spin are handled by the normal locked acquisition and PI machinery.
++ */
++static bool proj63_running_spin(struct rt_mutex_base *lock,
++				struct rt_mutex_waiter *waiter,
++				struct task_struct *owner)
++{
++	struct rb_node *node = &waiter->tree.entry;
++	unsigned int policy = READ_ONCE(current->policy);
++
++	lockdep_assert_held(&lock->wait_lock);
++	return owner && owner != current && waiter->task == current &&
++	       (policy == SCHED_FIFO || policy == SCHED_RR) &&
++	       !tracepoint_enabled(sched_set_state_tp) && !need_resched() &&
++	       READ_ONCE(current->__state) == TASK_UNINTERRUPTIBLE &&
++	       lock->waiters.rb_root.rb_node == node && !node->rb_left && !node->rb_right &&
++	       task_cpu(owner) != raw_smp_processor_id() && owner_on_cpu(owner);
++}
++#endif
++
+ /**
+- * rt_mutex_slowlock_block() - Perform the wait-wake-try-to-take loop
++ * rt_mutex_slowlock_block_policy() - Perform the wait-wake-try-to-take loop
+  * @lock:		 the rt_mutex to take
+  * @ww_ctx:		 WW mutex context pointer
+  * @state:		 the state the task should block in (TASK_INTERRUPTIBLE
+  *			 or TASK_UNINTERRUPTIBLE)
+  * @timeout:		 the pre-initialized and started timer, or NULL for none
+  * @waiter:		 the pre-initialized rt_mutex_waiter
++ * @project:	allow an ordinary mutex waiter to spin in TASK_RUNNING
+  * @wake_q:		 wake_q of tasks to wake when we drop the lock->wait_lock
+  *
+  * Must be called with lock->wait_lock held and interrupts disabled
+  */
+-static int __sched rt_mutex_slowlock_block(struct rt_mutex_base *lock,
+-					   struct ww_acquire_ctx *ww_ctx,
+-					   unsigned int state,
+-					   struct hrtimer_sleeper *timeout,
+-					   struct rt_mutex_waiter *waiter,
+-					   struct wake_q_head *wake_q)
++static int __sched
++rt_mutex_slowlock_block_policy(struct rt_mutex_base *lock,
++			       struct ww_acquire_ctx *ww_ctx,
++			       unsigned int state,
++			       struct hrtimer_sleeper *timeout,
++			       struct rt_mutex_waiter *waiter,
++			       struct wake_q_head *wake_q, bool project)
+ 	__releases(&lock->wait_lock) __acquires(&lock->wait_lock)
+ {
+ 	struct rt_mutex *rtm = container_of(lock, struct rt_mutex, rtmutex);
+@@ -1617,6 +1647,11 @@
+ 
+ 	lockevent_inc(rtmutex_slow_block);
+ 	for (;;) {
++		bool sleep;
++#ifdef PROJ63_RUNNING_SPIN
++		bool running;
++#endif
++
+ 		/* Try to acquire the lock: */
+ 		if (try_to_take_rt_mutex(lock, current, waiter)) {
+ 			lockevent_inc(rtmutex_slow_acq3);
+@@ -1642,9 +1677,38 @@
+ 			owner = rt_mutex_owner(lock);
+ 		else
+ 			owner = NULL;
++#ifdef PROJ63_RUNNING_SPIN
++		running = project && state == TASK_UNINTERRUPTIBLE && !timeout && !ww_ctx &&
++			  proj63_running_spin(lock, waiter, owner);
++		project = false;
++		if (running)
++			__set_current_state(TASK_RUNNING);
++#endif
+ 		raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
+-
+-		if (!owner || !rtmutex_spin_on_owner(lock, waiter, owner)) {
++		sleep = !owner || !rtmutex_spin_on_owner(lock, waiter, owner);
++
++#ifdef PROJ63_RUNNING_SPIN
++		if (running) {
++			/*
++			 * TTWU could have seen TASK_RUNNING. Before any sleep,
++			 * rearm and retry while serialized against owner release.
++			 * Never spin again on a failed spin before scheduling.
++			 */
++			raw_spin_lock_irq(&lock->wait_lock);
++			if (sleep)
++				set_current_state(state);
++			if (try_to_take_rt_mutex(lock, current, waiter)) {
++				lockevent_inc(rtmutex_slow_acq3);
++				break;
++			}
++			if (!sleep) {
++				set_current_state(state);
++				continue;
++			}
++			raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
++		}
++#endif
++		if (sleep) {
+ 			lockevent_inc(rtmutex_slow_sleep);
+ 			rt_mutex_schedule();
+ 		}
+@@ -1655,6 +1719,20 @@
+ 
+ 	__set_current_state(TASK_RUNNING);
+ 	return ret;
++}
++
++#undef PROJ63_RUNNING_SPIN
++
++static __always_inline int
++rt_mutex_slowlock_block(struct rt_mutex_base *lock,
++			struct ww_acquire_ctx *ww_ctx,
++			unsigned int state,
++			struct hrtimer_sleeper *timeout,
++			struct rt_mutex_waiter *waiter,
++			struct wake_q_head *wake_q)
++	__releases(&lock->wait_lock) __acquires(&lock->wait_lock)
++{
++	return rt_mutex_slowlock_block_policy(lock, ww_ctx, state, timeout, waiter, wake_q, false);
+ }
+ 
+ static void __sched rt_mutex_handle_deadlock(int res, int detect_deadlock,
+@@ -1780,7 +1858,8 @@
+ 	if (!ret && project && state == TASK_UNINTERRUPTIBLE && !ww_ctx)
+ 		proj63_wait_remote(lock, waiter, wake_q);
+ 	if (likely(!ret))
+-		ret = rt_mutex_slowlock_block(lock, ww_ctx, state, NULL, waiter, wake_q);
++		ret = rt_mutex_slowlock_block_policy(lock, ww_ctx, state, NULL, waiter,
++						      wake_q, project);
+ 
+ 	if (likely(!ret)) {
+ 		/* acquired the lock */

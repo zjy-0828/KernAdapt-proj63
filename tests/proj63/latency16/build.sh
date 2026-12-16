@@ -8,6 +8,7 @@ a=$1
 archive=${LINUX_TAR:-$HOME/proj63-runtime/cache/linux-6.18.tar.xz}
 s=$root/$a
 o=$root/obj-$a
+if [[ ${EVENTS:-0} == 1 ]]; then o=$o-events; fi
 export KBUILD_BUILD_USER=p63 KBUILD_BUILD_HOST=kvm KBUILD_BUILD_TIMESTAMP='Wed Dec 16 00:00:00 UTC 2026' KBUILD_BUILD_VERSION=1 LC_ALL=C
 mkdir -p "$s" "$o"
 if ! test -e "$s/Makefile"; then
@@ -26,6 +27,10 @@ fi
 if [[ $a == C ]]; then
  python3 "$t/candidate.py" --set "${SERIES:-01,02,03,04,05,08,09,10,11}" --us "${POLL_US:-32}"
 fi
+if [[ ${EVENTS:-0} == 1 ]]; then
+ cat "$s/Kconfig" "$t/diagnostic.kconfig" >"$s/Kconfig.p63events"
+ export KBUILD_KCONFIG=Kconfig.p63events
+fi
 kmake() { make -C "$s" O="$o" -j"${JOBS:-20}" "$@"; }
 if ! test -f "$o/.config"; then
  kmake tinyconfig
@@ -37,8 +42,15 @@ if ! test -f "$o/.config"; then
  fi
  kmake olddefconfig
 fi
+sed -i '/^obj-y += p63admission.o$/d; /^obj-y += p63assist_check.o$/d; /^obj-y += p63mixed_check.o$/d' "$s/kernel/locking/Makefile"
 if [[ ${DIAG:-0} == 1 ]]; then
- for src in fair regress guard; do
+ diag_sources=(fair regress guard)
+ if [[ $a == C ]]; then
+  if grep -q 'priority_deadline' "$s/include/linux/rwsem.h"; then diag_sources+=(mixed_check); fi
+  if grep -q 'writer_admission_ready' "$s/include/linux/rwsem.h"; then diag_sources+=(admission); fi
+  if grep -q 'PROJ63_GUARD_ASSIST_AVAILABLE' "$s/include/linux/proj63_thread_rwlock_reader.h"; then diag_sources+=(assist_check); fi
+ fi
+ for src in "${diag_sources[@]}"; do
   [[ $src != fair && ( $a == N || $a == O || $a == B ) ]] && continue
   cp "$t/$src.c" "$s/kernel/locking/p63$src.c"
   if ! grep -q "p63$src.o" "$s/kernel/locking/Makefile"; then
@@ -50,9 +62,12 @@ else
  sed -i '/^obj-y += p63fair.o$/d; /^obj-y += p63regress.o$/d; /^obj-y += p63guard.o$/d' "$s/kernel/locking/Makefile"
 fi
 if [[ -f $t/bench.c && ${CORE_ONLY:-0} == 0 ]]; then
- cp "$t/bench.c" "$s/kernel/locking/p63bench.c"
- if [[ ${LOCAL_CASE:-0} == 1 ]]; then
-  patch -d "$s/kernel/locking" -p1 --batch --fuzz=0 < "$t/local.patch"
+ "$t/fixture.sh" > "$s/kernel/locking/p63bench.c"
+ if [[ ${EVENTS:-0} == 1 ]]; then
+  cp "$t/events.h" "$s/kernel/locking/p63events.h"
+  grep -qx 'CONFIG_TRACEPOINTS=y' "$o/.config"
+ else
+  ! grep -q 'p63ev_begin()' "$s/kernel/locking/p63bench.c" || exit 1
  fi
  grep -q p63bench "$s/kernel/locking/Makefile" || echo 'obj-y += p63bench.o' >> "$s/kernel/locking/Makefile"
 fi

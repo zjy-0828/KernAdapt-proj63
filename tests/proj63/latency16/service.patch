@@ -1,0 +1,24 @@
+--- a/p63bench.c
++++ b/p63bench.c
+@@ -419,6 +419,10 @@
+ #endif
+ #ifdef CONFIG_PROJ63_RWLOCK_PI
+ 	proj63_thread_rwlock_reader_init(&typed);
++#ifdef PROJ63_GUARD_ASSIST_AVAILABLE
++	BUG_ON(proj63_guard_assist_start(&typed, 5));
++	pr_info("P63SERVICE online=1 cpu=5 fifo=50\n");
++#endif
+ #else
+ 	rwlock_init(&typed);
+ #endif
+@@ -448,6 +452,10 @@
+ 		}
+ 	}
+ 	clocks(1);
++#ifdef PROJ63_GUARD_ASSIST_AVAILABLE
++	proj63_guard_assist_stop(&typed);
++	pr_info("P63SERVICE online=0 stopped=1\n");
++#endif
+ 	pr_info("P63DUMP addr=%llx bytes=%zu rows=%u stride=%zu\n",
+ 		(unsigned long long)__pa_symbol(data), count * sizeof(*data), count, sizeof(*data));
+ 	for (;;)

@@ -1,0 +1,105 @@
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -155,6 +155,10 @@
+ 	struct list_head entry;
+ 	struct task_struct *task;
+ 	ktime_t expires;
++	/* One opportunity for a higher-priority writer before the first
++	 * grant. Zero means no remaining deferral.
++	 */
++	ktime_t priority_deadline;
+ 	bool granted;
+ };
+ struct proj63_rwsem_progress {
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1793,7 +1793,42 @@
+ 	return container_of(rwb, struct rw_semaphore, rwbase)->read_progress;
+ }
+ 
+-static int proj63_grant_readers(struct rwbase_rt *rwb, struct wake_q_head *wake_q)
++/*
++ * Only a single not-yet-granted reader can yield one writer release.
++ * All selected readers have a FIFO node while in the gate tree. With
++ * one waiting node and no existing grants, a different top waiter is a
++ * writer. Do not dequeue or change either task, or consume a read credit.
++ * Cancellation and handoff still use the original rtmutex protocol.
++ */
++static bool proj63_defer_once(struct rwbase_rt *rwb,
++			      struct proj63_rwsem_progress *p, int bias)
++{
++	struct rt_mutex_base *gate = &rwb->rtmutex;
++	struct proj63_queued_reader *r;
++	struct task_struct *top;
++	int policy, prio;
++
++	lockdep_assert_held(&gate->wait_lock);
++	if (bias != WRITER_BIAS || !p->writer_admission_ready ||
++	    !list_is_singular(&p->reader_waiters) || !list_empty(&p->reader_grants) ||
++	    !rt_mutex_has_waiters(gate))
++		return false;
++	r = list_first_entry(&p->reader_waiters, struct proj63_queued_reader, entry);
++	if (!r->priority_deadline)
++		return false;
++	top = rt_mutex_top_waiter(gate)->task;
++	policy = READ_ONCE(top->policy);
++	prio = READ_ONCE(top->prio);
++	if (top == r->task || (policy != SCHED_FIFO && policy != SCHED_RR) ||
++	    !rt_prio(prio) || prio >= READ_ONCE(r->task->prio) ||
++	    !ktime_before(ktime_get(), r->priority_deadline))
++		return false;
++	r->priority_deadline = 0;
++	return true;
++}
++
++static int proj63_grant_readers(struct rwbase_rt *rwb, struct wake_q_head *wake_q,
++				int bias)
+ {
+ 	struct proj63_rwsem_progress *p = proj63_progress(rwb);
+ 	struct proj63_queued_reader *r;
+@@ -1802,6 +1837,8 @@
+ 
+ 	lockdep_assert_held(&rwb->rtmutex.wait_lock);
+ 	if (!p || !p->reader_waiters.next || list_empty(&p->reader_waiters))
++		return 0;
++	if (proj63_defer_once(rwb, p, bias))
+ 		return 0;
+ 	list_for_each_entry(r, &p->reader_grants, entry)
+ 		outstanding++;
+@@ -1809,6 +1846,7 @@
+ 	while (n + outstanding < PROJ63_RWSEM_GRANT_BATCH && !list_empty(&p->reader_waiters)) {
+ 		r = list_first_entry(&p->reader_waiters, struct proj63_queued_reader, entry);
+ 		list_move_tail(&r->entry, &p->reader_grants);
++		r->priority_deadline = 0;
+ 		r->granted = true;
+ 		r->expires = expiry;
+ 		wake_q_add(wake_q, r->task);
+@@ -1865,7 +1903,7 @@
+ 	destroy_hrtimer_on_stack(&timer.timer);
+ }
+ #define rwbase_grant_deadline(rwb, deadline) proj63_grant_deadline(rwb, deadline)
+-#define rwbase_grant_readers(rwb, wq) proj63_grant_readers(rwb, wq)
++#define rwbase_grant_readers(rwb, wq, bias) proj63_grant_readers(rwb, wq, bias)
+ #define rwbase_take_empty(rwb) \
+ 	(atomic_cmpxchg_acquire(&(rwb)->readers, READER_BIAS, WRITER_BIAS) == READER_BIAS)
+ #endif
+@@ -1905,6 +1943,8 @@
+ 		INIT_LIST_HEAD(&sem->read_progress->reader_waiters);
+ 		INIT_LIST_HEAD(&sem->read_progress->reader_grants);
+ 	}
++	if (state == TASK_UNINTERRUPTIBLE && sem->read_progress->writer_admission_ready)
++		reader.priority_deadline = ktime_add_ns(ktime_get(), PROJ63_RWSEM_GRANT_NS);
+ 	list_add_tail(&reader.entry, &sem->read_progress->reader_waiters);
+ 	set_current_state(state);
+ 	trace_contention_begin(sem, LCB_F_RT | LCB_F_READ);
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -211,7 +211,7 @@
+ 	 */
+ #ifdef rwbase_grant_readers
+ 	DEFINE_WAKE_Q(read_wake);
+-	int granted = rwbase_grant_readers(rwb, &read_wake);
++	int granted = rwbase_grant_readers(rwb, &read_wake, bias);
+ 
+ 	/*
+ 	 * Only an exclusive writer can reopen WRITER_BIAS. Admission is

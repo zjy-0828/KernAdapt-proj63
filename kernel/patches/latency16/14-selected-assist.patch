@@ -1,0 +1,194 @@
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -167,7 +167,7 @@
+ 	atomic64_t writer_expires;
+ 	atomic64_t writer_recent;
+ 	bool writer_admission_ready;
+-#if defined(CONFIG_PROJ63_RWLOCK_READER_PI) && defined(CONFIG_SMP)
++#if defined(CONFIG_PROJ63_RWSEM_READER_PI) && defined(CONFIG_SMP)
+ 	struct proj63_guard_assist *assist;
+ #endif
+ };
+@@ -188,6 +188,23 @@
+ 	struct proj63_rwsem_progress progress;
+ 	struct proj63_rwsem_reader slots[PROJ63_RWSEM_READER_SLOTS];
+ };
++#ifdef CONFIG_SMP
++#define PROJ63_RWSEM_ASSIST_AVAILABLE 1
++struct rw_semaphore;
++/*
++ * Optional, kernel-managed FIFO-50 service for an externally quiescent
++ * init_rwsem_reader_pi instance and its original dynamic bank. Select
++ * only bounded, non-sleeping, non-nested, same-task read sections.
++ * Reserve a separate online CPU until stop. No concurrent operation
++ * during start or stop. Stop before freeing either object. Calls sleep.
++ * Anonymous and interruptible paths have no parallel service guarantee.
++ */
++int proj63_rwsem_assist_start(struct rw_semaphore *sem,
++			      struct proj63_rwsem_reader_bank *bank,
++			      unsigned int cpu);
++u64 proj63_rwsem_assist_stop(struct rw_semaphore *sem,
++			      struct proj63_rwsem_reader_bank *bank);
++#endif
+ #define __PROJ63_RWSEM_READERS_INIT(side) .reader_pi = (side),
+ #define __PROJ63_RWSEM_STATIC_SIDE(name)				\
+ 	((struct proj63_rwsem_reader[PROJ63_RWSEM_READER_SLOTS]) {	\
+@@ -402,7 +419,7 @@
+ 	atomic64_set(&p->writer_expires, 0);
+ 	atomic64_set(&p->writer_recent, 0);
+ 	p->writer_admission_ready = true;
+-#if defined(CONFIG_PROJ63_RWLOCK_READER_PI) && defined(CONFIG_SMP)
++#if defined(CONFIG_PROJ63_RWSEM_READER_PI) && defined(CONFIG_SMP)
+ 	p->assist = NULL;
+ #endif
+ 	sem->read_progress = p;
+--- a/include/linux/proj63_thread_rwlock_reader.h
++++ b/include/linux/proj63_thread_rwlock_reader.h
+@@ -40,7 +40,7 @@
+  */
+ int proj63_guard_assist_start(struct proj63_thread_rwlock_reader *lock,
+ 			      unsigned int cpu);
+-void proj63_guard_assist_stop(struct proj63_thread_rwlock_reader *lock);
++u64 proj63_guard_assist_stop(struct proj63_thread_rwlock_reader *lock);
+ #endif
+ 
+ /* The selected and anonymous sleeping arms share the same progress policy. */
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1547,8 +1547,10 @@
+ #endif
+ }
+ 
+-#if defined(CONFIG_PROJ63_RWLOCK_READER_PI) && defined(CONFIG_SMP)
++#ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
+ #include <linux/proj63_thread_rwlock_reader.h>
++#endif
+ #include <linux/kthread.h>
+ #include <linux/sched/task.h>
+ #include <linux/slab.h>
+@@ -1573,6 +1575,7 @@
+ 	struct completion started, kick, ack;
+ 	unsigned int cpu;
+ 	bool ready;
++	u64 jobs;
+ };
+ 
+ static int proj63_assist_main(void *arg)
+@@ -1600,23 +1603,25 @@
+ 		WRITE_ONCE(a->job, NULL);
+ 		__rt_mutex_unlock(&a->join);
+ 		wait_for_completion(&a->ack);
+-	}
+-}
+-
+-int proj63_guard_assist_start(struct proj63_thread_rwlock_reader *lock,
++		a->jobs++;
++	}
++}
++
++int proj63_rwsem_assist_start(struct rw_semaphore *sem,
++			      struct proj63_rwsem_reader_bank *bank,
+ 			      unsigned int cpu)
+ {
+-	struct proj63_rwsem_progress *p = &lock->bank.progress;
++	struct proj63_rwsem_progress *p = &bank->progress;
+ 	struct proj63_guard_assist *a;
+ 	struct task_struct *t;
+ 	int ret;
+ 
+ 	might_sleep();
+-	if (lock->backend.read_progress != p ||
+-	    lock->backend.reader_pi != lock->bank.slots ||
++	if (sem->read_progress != p || sem->reader_pi != bank->slots ||
+ 	    cpu >= nr_cpu_ids || !cpu_online(cpu))
+ 		return -EINVAL;
+-	if (p->assist)
++	if (p->assist || rwsem_is_locked(sem) ||
++	    rt_mutex_base_is_locked(&sem->rwbase.rtmutex))
+ 		return -EBUSY;
+ 	a = kzalloc(sizeof(*a), GFP_KERNEL);
+ 	if (!a)
+@@ -1634,7 +1639,9 @@
+ 	}
+ 	kthread_bind(t, cpu);
+ 	sched_set_fifo(t);
+-	if (READ_ONCE(t->policy) != SCHED_FIFO) {
++	if (READ_ONCE(t->policy) != SCHED_FIFO ||
++	    READ_ONCE(t->normal_prio) != MAX_RT_PRIO / 2 - 1 ||
++	    !cpumask_equal(t->cpus_ptr, cpumask_of(cpu))) {
+ 		kthread_stop(t);
+ 		kfree(a);
+ 		return -EINVAL;
+@@ -1645,22 +1652,45 @@
+ 	p->assist = a;
+ 	return 0;
+ }
+-EXPORT_SYMBOL_GPL(proj63_guard_assist_start);
+-
+-void proj63_guard_assist_stop(struct proj63_thread_rwlock_reader *lock)
+-{
+-	struct proj63_guard_assist *a = lock->bank.progress.assist;
++EXPORT_SYMBOL_GPL(proj63_rwsem_assist_start);
++
++/* Stop only after quiescence. Return the number of completed jobs. */
++u64 proj63_rwsem_assist_stop(struct rw_semaphore *sem,
++			      struct proj63_rwsem_reader_bank *bank)
++{
++	struct proj63_guard_assist *a;
++	u64 jobs;
+ 
+ 	might_sleep();
++	if (sem->read_progress != &bank->progress || sem->reader_pi != bank->slots ||
++	    rwsem_is_locked(sem) || rt_mutex_base_is_locked(&sem->rwbase.rtmutex))
++		return 0;
++	a = bank->progress.assist;
+ 	if (!a)
+-		return;
+-	lock->bank.progress.assist = NULL;
+-	/* A consumed ack can still be in flight. A completion persists. */
++		return 0;
++	bank->progress.assist = NULL;
+ 	complete(&a->kick);
+ 	kthread_stop_put(a->task);
++	jobs = a->jobs;
+ 	kfree(a);
++	return jobs;
++}
++EXPORT_SYMBOL_GPL(proj63_rwsem_assist_stop);
++
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
++int proj63_guard_assist_start(struct proj63_thread_rwlock_reader *lock,
++			      unsigned int cpu)
++{
++	return proj63_rwsem_assist_start(&lock->backend, &lock->bank, cpu);
++}
++EXPORT_SYMBOL_GPL(proj63_guard_assist_start);
++
++u64 proj63_guard_assist_stop(struct proj63_thread_rwlock_reader *lock)
++{
++	return proj63_rwsem_assist_stop(&lock->backend, &lock->bank);
+ }
+ EXPORT_SYMBOL_GPL(proj63_guard_assist_stop);
++#endif
+ 
+ static bool proj63_parallel_readers(struct rw_semaphore *sem, unsigned int state)
+ {
+@@ -1676,7 +1706,7 @@
+ 		return false;
+ 	a = p->assist;
+ 	prio = READ_ONCE(a->task->normal_prio);
+-	if (!smp_load_acquire(&a->ready) ||
++	if (!smp_load_acquire(&a->ready) || !rt_prio(READ_ONCE(current->prio)) ||
+ 	    READ_ONCE(current->policy) != SCHED_FIFO ||
+ 	    READ_ONCE(current->normal_prio) >= prio ||
+ 	    READ_ONCE(current->prio) >= prio ||
+@@ -1728,7 +1758,7 @@
+ 
+ 	if (!sem->reader_pi)
+ 		return 0;
+-#if defined(CONFIG_PROJ63_RWLOCK_READER_PI) && defined(CONFIG_SMP)
++#ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
+ 	if (proj63_parallel_readers(sem, state))
+ 		return 0;
+ #endif

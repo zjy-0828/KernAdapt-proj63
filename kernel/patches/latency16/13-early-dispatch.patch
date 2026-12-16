@@ -1,0 +1,15 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1693,7 +1693,11 @@
+ 	    READ_ONCE(slots[0].task) == x && READ_ONCE(slots[1].task) == y) {
+ 		barrier();
+ 		eligible = task_is_running(x) && task_is_running(y) &&
+-			   !READ_ONCE(x->on_cpu) && !READ_ONCE(y->on_cpu) &&
++			   /* One pending preemption suffices. At gate close
++			    * another reschedule IPI can still be in flight.
++			    */
++			   (!READ_ONCE(x->on_cpu) || !READ_ONCE(y->on_cpu) ||
++			    test_tsk_need_resched(x) || test_tsk_need_resched(y)) &&
+ 			   sched_task_on_rq(x) && sched_task_on_rq(y) &&
+ 			   task_cpu(x) != task_cpu(y) && task_cpu(x) != a->cpu &&
+ 			   task_cpu(y) != a->cpu && READ_ONCE(x->prio) > prio &&

@@ -11,7 +11,7 @@ LAB=ROOT/'results/dec16'
 PATCH=ROOT/'kernel/patches/latency16'
 BASE=ROOT/'kernel/patches/p0-1215/postimage.sha256'
 PATHS=['kernel/locking/'+n+'.c' for n in ('rtmutex','rtmutex_api','rwsem','rwbase_rt')]
-PATHS.append("include/linux/rwsem.h")
+PATHS += ["include/linux/rwsem.h", "include/linux/proj63_thread_rwlock_reader.h"]
 PINS={p:h for h,p in (s.split() for s in BASE.read_text().splitlines()) if p in PATHS}
 
 
@@ -30,6 +30,9 @@ def compose(numbers,us,check_only):
         raise ValueError('04 requires 03, no duplicate patches')
     if '06' in numbers and numbers!=['06']:
         raise ValueError('local park is a separate experiment')
+    for child,parent in [('10','09'),('11','10'),('12','11'),('12','08'),('13','12'),('14','13'),('15','01'),('16','11'),('16','04'),('17','14')]:
+        if child in numbers and parent not in numbers[:numbers.index(child)]:
+            raise ValueError(f'{child} requires {parent} first')
     pieces=[]
     for number in numbers:
         path,=PATCH.glob(number+'-*.patch')
@@ -61,7 +64,8 @@ def compose(numbers,us,check_only):
         work=LAB/'C'
         meta=work/'.candidate.json'
         previous=json.loads(meta.read_text())['output'] if meta.exists() else PINS
-        previous.setdefault('include/linux/rwsem.h',PINS['include/linux/rwsem.h'])
+        for name in PATHS:
+            previous.setdefault(name, PINS[name])
         actual={p:sha((work/p).read_bytes()) for p in PATHS}
         if actual!=previous:
             raise ValueError('unaccounted edit to C; preserve for inspection')

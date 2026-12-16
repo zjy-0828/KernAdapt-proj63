@@ -1,0 +1,235 @@
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -167,6 +167,9 @@
+ 	atomic64_t writer_expires;
+ 	atomic64_t writer_recent;
+ 	bool writer_admission_ready;
++#if defined(CONFIG_PROJ63_RWLOCK_READER_PI) && defined(CONFIG_SMP)
++	struct proj63_guard_assist *assist;
++#endif
+ };
+ #define __PROJ63_RWSEM_FIFO_INIT(progress) .read_progress = (progress),
+ #define __PROJ63_RWSEM_STATIC_PROGRESS (&(struct proj63_rwsem_progress) { })
+@@ -399,6 +402,9 @@
+ 	atomic64_set(&p->writer_expires, 0);
+ 	atomic64_set(&p->writer_recent, 0);
+ 	p->writer_admission_ready = true;
++#if defined(CONFIG_PROJ63_RWLOCK_READER_PI) && defined(CONFIG_SMP)
++	p->assist = NULL;
++#endif
+ 	sem->read_progress = p;
+ }
+ 
+--- a/include/linux/proj63_thread_rwlock_reader.h
++++ b/include/linux/proj63_thread_rwlock_reader.h
+@@ -28,6 +28,20 @@
+ 	rwlock_t backend;
+ #endif
+ };
++
++#if defined(CONFIG_PROJ63_RWLOCK_READER_PI) && defined(CONFIG_SMP)
++#define PROJ63_GUARD_ASSIST_AVAILABLE 1
++/*
++ * OPTIONAL service for a single initialized, explicitly migrated lock.
++ * Administrative policy: provide a dedicated online CPU for a FIFO-50
++ * kernel thread. Keep that CPU online. Start before publication. Stop
++ * after external quiescence and before freeing the lock. No concurrent
++ * start/stop or users during either call. Both calls may sleep.
++ */
++int proj63_guard_assist_start(struct proj63_thread_rwlock_reader *lock,
++			      unsigned int cpu);
++void proj63_guard_assist_stop(struct proj63_thread_rwlock_reader *lock);
++#endif
+ 
+ /* The selected and anonymous sleeping arms share the same progress policy. */
+ #ifdef CONFIG_PROJ63_RWLOCK_PI
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1547,6 +1547,176 @@
+ #endif
+ }
+ 
++#if defined(CONFIG_PROJ63_RWLOCK_READER_PI) && defined(CONFIG_SMP)
++#include <linux/proj63_thread_rwlock_reader.h>
++#include <linux/kthread.h>
++#include <linux/sched/task.h>
++#include <linux/slab.h>
++#include <linux/cpu.h>
++
++/*
++ * Experimental opt-in for one explicitly migrated, bounded thread lock.
++ * The service task has its own FIFO service budget. Its donation is NOT a
++ * second copy of the writer's waiter. Only a real acquisition of guard 1
++ * can donate from this task. After visiting guard 0 the writer joins via
++ * an actual rtmutex, which can extend the PI chain to reader 1.
++ *
++ * The gate serializes producers. No acquisition overlaps start or stop.
++ * The helper holds only join -> guard 1. It never takes the gate. It must
++ * drop join and receive ack before preparing the next job. The writer
++ * never waits for join while holding a reader guard.
++ */
++struct proj63_guard_assist {
++	struct task_struct *task;
++	struct rt_mutex_base join;
++	struct rt_mutex_base *job;
++	struct completion started, kick, ack;
++	unsigned int cpu;
++	bool ready;
++};
++
++static int proj63_assist_main(void *arg)
++{
++	struct proj63_guard_assist *a = arg;
++	bool first = true;
++
++	for (;;) {
++		struct rt_mutex_base *guard;
++
++		__rt_mutex_lock(&a->join, TASK_UNINTERRUPTIBLE);
++		smp_store_release(&a->ready, true);
++		if (first) {
++			complete(&a->started);
++			first = false;
++		}
++		wait_for_completion(&a->kick);
++		guard = READ_ONCE(a->job);
++		if (!guard) {
++			__rt_mutex_unlock(&a->join);
++			return 0;
++		}
++		__rt_mutex_lock(guard, TASK_UNINTERRUPTIBLE);
++		__rt_mutex_unlock(guard);
++		WRITE_ONCE(a->job, NULL);
++		__rt_mutex_unlock(&a->join);
++		wait_for_completion(&a->ack);
++	}
++}
++
++int proj63_guard_assist_start(struct proj63_thread_rwlock_reader *lock,
++			      unsigned int cpu)
++{
++	struct proj63_rwsem_progress *p = &lock->bank.progress;
++	struct proj63_guard_assist *a;
++	struct task_struct *t;
++	int ret;
++
++	might_sleep();
++	if (lock->backend.read_progress != p ||
++	    lock->backend.reader_pi != lock->bank.slots ||
++	    cpu >= nr_cpu_ids || !cpu_online(cpu))
++		return -EINVAL;
++	if (p->assist)
++		return -EBUSY;
++	a = kzalloc(sizeof(*a), GFP_KERNEL);
++	if (!a)
++		return -ENOMEM;
++	a->cpu = cpu;
++	init_completion(&a->started);
++	init_completion(&a->kick);
++	init_completion(&a->ack);
++	rt_mutex_base_init(&a->join);
++	t = kthread_create(proj63_assist_main, a, "p63-assist/%u", cpu);
++	if (IS_ERR(t)) {
++		ret = PTR_ERR(t);
++		kfree(a);
++		return ret;
++	}
++	kthread_bind(t, cpu);
++	sched_set_fifo(t);
++	if (READ_ONCE(t->policy) != SCHED_FIFO) {
++		kthread_stop(t);
++		kfree(a);
++		return -EINVAL;
++	}
++	a->task = get_task_struct(t);
++	wake_up_process(t);
++	wait_for_completion(&a->started);
++	p->assist = a;
++	return 0;
++}
++EXPORT_SYMBOL_GPL(proj63_guard_assist_start);
++
++void proj63_guard_assist_stop(struct proj63_thread_rwlock_reader *lock)
++{
++	struct proj63_guard_assist *a = lock->bank.progress.assist;
++
++	might_sleep();
++	if (!a)
++		return;
++	lock->bank.progress.assist = NULL;
++	/* A consumed ack can still be in flight. A completion persists. */
++	complete(&a->kick);
++	kthread_stop_put(a->task);
++	kfree(a);
++}
++EXPORT_SYMBOL_GPL(proj63_guard_assist_stop);
++
++static bool proj63_parallel_readers(struct rw_semaphore *sem, unsigned int state)
++{
++	struct proj63_rwsem_progress *p = sem->read_progress;
++	struct proj63_guard_assist *a;
++	struct proj63_rwsem_reader *slots = sem->reader_pi;
++	struct task_struct *x, *y;
++	bool eligible = false;
++	int prio;
++
++	if (!p || !p->assist || state != TASK_UNINTERRUPTIBLE ||
++	    atomic_read(&sem->rwbase.readers) != 2)
++		return false;
++	a = p->assist;
++	prio = READ_ONCE(a->task->normal_prio);
++	if (!smp_load_acquire(&a->ready) ||
++	    READ_ONCE(current->policy) != SCHED_FIFO ||
++	    READ_ONCE(current->normal_prio) >= prio ||
++	    READ_ONCE(current->prio) >= prio ||
++	    raw_smp_processor_id() == a->cpu)
++		return false;
++
++	/* Snapshot only. A racing unlock cannot skip either guard or the
++	 * ordinary final reader-count drain.
++	 */
++	rcu_read_lock();
++	x = rt_mutex_owner(&slots[0].guard);
++	y = rt_mutex_owner(&slots[1].guard);
++	if (x && y && x != y && x != current && y != current &&
++	    READ_ONCE(slots[0].task) == x && READ_ONCE(slots[1].task) == y) {
++		barrier();
++		eligible = task_is_running(x) && task_is_running(y) &&
++			   !READ_ONCE(x->on_cpu) && !READ_ONCE(y->on_cpu) &&
++			   sched_task_on_rq(x) && sched_task_on_rq(y) &&
++			   task_cpu(x) != task_cpu(y) && task_cpu(x) != a->cpu &&
++			   task_cpu(y) != a->cpu && READ_ONCE(x->prio) > prio &&
++			   READ_ONCE(y->prio) > prio &&
++			   rt_mutex_owner(&slots[0].guard) == x &&
++			   rt_mutex_owner(&slots[1].guard) == y &&
++			   atomic_read(&sem->rwbase.readers) == 2;
++	}
++	rcu_read_unlock();
++	if (!eligible)
++		return false;
++	WRITE_ONCE(a->ready, false);
++	WRITE_ONCE(a->job, &slots[1].guard);
++	complete(&a->kick);
++	__rt_mutex_lock(&slots[0].guard, state);
++	__rt_mutex_unlock(&slots[0].guard);
++	__rt_mutex_lock(&a->join, state);
++	__rt_mutex_unlock(&a->join);
++	complete(&a->ack);
++	return true;
++}
++#endif
++
+ static int proj63_drain_readers(struct rwbase_rt *rwb, unsigned int state)
+ {
+ 	struct rw_semaphore *sem = container_of(rwb, struct rw_semaphore, rwbase);
+@@ -1554,6 +1724,10 @@
+ 
+ 	if (!sem->reader_pi)
+ 		return 0;
++#if defined(CONFIG_PROJ63_RWLOCK_READER_PI) && defined(CONFIG_SMP)
++	if (proj63_parallel_readers(sem, state))
++		return 0;
++#endif
+ 	first = proj63_second_reader_first(sem, state);
+ 	/* Admission is closed and the caller owns the gate. Each actual
+ 	 * guard acquisition orders against a reader claim; no mask or

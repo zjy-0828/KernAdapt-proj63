@@ -1,0 +1,27 @@
+#!/bin/bash
+# Emit the exact selected fixture for both the build and snapshot check.
+set -euo pipefail
+t=$(realpath "$(dirname "$0")")
+temp=$(mktemp -d)
+trap 'rm -f "$temp/p63bench.c" "$temp/p63bench.c.rej" "$temp/p63bench.c.orig"; rmdir "$temp"' EXIT
+cp "$t/bench.c" "$temp/p63bench.c"
+apply_fixture_delta() {
+ patch -s -d "$temp" -p1 --batch --forward --no-backup-if-mismatch --fuzz=0 < "$t/$1.patch" >&2
+}
+case ${SERVICE:-0} in
+ 0) ;;
+ 1) apply_fixture_delta service ;;
+ 2) apply_fixture_delta service_both ;;
+ 3) apply_fixture_delta service_local ;;
+ *) exit 2 ;;
+esac
+if [[ ${LOCAL_CASE:-0} == 1 ]]; then
+ [[ ${SERVICE:-0} == 0 ]]
+ apply_fixture_delta local
+fi
+if [[ ${CLOCK_LOCAL:-0} == 1 ]]; then apply_fixture_delta clock_local; fi
+if [[ ${EVENTS:-0} == 1 ]]; then
+ [[ ${SERVICE:-0} != 1 ]]
+ apply_fixture_delta events
+fi
+cat "$temp/p63bench.c"
