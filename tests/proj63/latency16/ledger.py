@@ -39,12 +39,12 @@ def key(row):
     return row['boot'],int(row['id']),int(row['loops'])
 
 
-def main(root, dest, readers):
+def main(root, dest, readers, phases=None, stats=None):
     plan=json.loads((root/'plan.json').read_text())
     arms=list(plan['images'])
     blocks=range(1,len(plan['order'])+1)
-    phases=root.with_name(root.name+'-phases')
-    stats=root.with_name(root.name+'-stats')
+    phases=phases or root.with_name(root.name+'-phases')
+    stats=stats or root.with_name(root.name+'-stats')
     ref={key(x):x for x in load(stats/'boots.csv')}
     groups=defaultdict(dict)
     for x in load(phases/'phases.csv'):
@@ -118,5 +118,7 @@ if __name__=='__main__':
     p.add_argument('root',type=Path)
     p.add_argument('dest',type=Path)
     p.add_argument('--readers',type=Path)
+    p.add_argument('--phases',type=Path)
+    p.add_argument('--stats',type=Path)
     a=p.parse_args()
-    main(a.root,a.dest,a.readers)
+    main(a.root,a.dest,a.readers,a.phases,a.stats)
