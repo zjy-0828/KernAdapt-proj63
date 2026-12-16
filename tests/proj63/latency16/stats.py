@@ -18,6 +18,9 @@ COLUMNS = ('id loops seq attempt got hpid hcpu obj ' +
            'mcpu0 mcpu1 hdone aftercpu xsum').split()
 ROW = Struct('<' + 'Q' * len(COLUMNS))
 assert ROW.size == 320
+EXTRA = ('lpid0 lpid1 lobj0 lobj1 lnv0 lnv1 lniv0 lniv1 ldelay0 ldelay1 '
+         'xpid xobj xrestore hrestore hnv hniv hdelay').split()
+EXTENDED = Struct('<57Q')
 NAMES = ('mutex/solo mutex/inversion mutex/multi mutex/chain mutex/owner '
          'rwsem/solo rwsem/ww rwsem/rw rwsem/wr rwsem/w2 rwsem/mixed rwsem/inversion rwsem/inv2 '
          'rwlock/solo rwlock/ww rwlock/rw rwlock/wr rwlock/w2 rwlock/mixed rwlock/inversion rwlock/inv2 '
@@ -66,8 +69,9 @@ def export(path, rows):
 def capture(path, output=None):
     meta = json.loads((path/'result.json').read_text())
     raw = (path/'rows.bin').read_bytes()
-    if not (meta['ok'] and len(raw) == meta['rows'] * ROW.size and
-            meta['stride'] == ROW.size and sha256(raw).hexdigest() == meta['sha256']):
+    fmt = EXTENDED if meta['stride'] == EXTENDED.size else ROW
+    if not (meta['ok'] and len(raw) == meta['rows'] * fmt.size and
+            meta['stride'] == fmt.size and sha256(raw).hexdigest() == meta['sha256']):
         raise ValueError(f'{path} incomplete or corrupt')
     serial = (path/'serial.log').read_text()
     n, u, warm, mask, short, long, med, pi = re.findall(
@@ -75,7 +79,7 @@ def capture(path, output=None):
     warm = int(warm)
     floor = max(map(int, re.findall(r'P63CLOCK .*?max=(\d+)', serial)))
     groups = {}
-    for key, group in groupby(ROW.iter_unpack(raw), lambda x:x[:2]):
+    for key, group in groupby(fmt.iter_unpack(raw), lambda x:x[:2]):
         case, loops = key
         records = list(group)
         length = int(n if loops else u)
@@ -83,7 +87,7 @@ def capture(path, output=None):
             raise ValueError(f'bad sequence {key} in {path}')
         data = records[warm:]
         if output is not None:
-            output.writerows((path.name, int(r[2]<warm), *r, r[4]-r[3]) for r in records)
+            output.writerows((path.name, int(r[2]<warm), *r, *(['']*(57-len(r))), r[4]-r[3]) for r in records)
         waits = [r[4]-r[3] for r in data]
         if min(waits) < 0:
             raise ValueError(f'clock reversal in {path}')
@@ -94,6 +98,9 @@ def capture(path, output=None):
         groups[key] = dict(name=NAMES[case], count=length, warm=warm, pi=pi,
                            floor_ns=floor, min_ns=min(waits),
                            resolved=min(waits)//100>floor, **summary(waits),
+                           h_sleeps=sum(r[54]>0 for r in data) if fmt is EXTENDED else None,
+                           h_run_delay_p50=p50(lambda r:r[56]) if fmt is EXTENDED else None,
+                           l0_run_delay_p50=p50(lambda r:r[48]) if fmt is EXTENDED else None,
                            work0_p50=p50(lambda r:r[10]-r[9]),
                            ready0_p50=p50(lambda r:r[9]-r[3]),
                            tail_p50=p50(lambda r:r[4]-max(r[10],r[18])),
@@ -112,7 +119,7 @@ def analyze(root, dest, contrasts, dump=True):
     table = defaultdict(lambda: defaultdict(dict))
     with gzip.open(dest/'timestamps.csv.gz', 'wt', newline='', compresslevel=2) if dump else open('/dev/null','w') as s:
         out = writer(s)
-        out.writerow(['boot','warmup',*COLUMNS,'wait_ns'])
+        out.writerow(['boot','warmup',*COLUMNS,*EXTRA,'wait_ns'])
         for number, sequence in enumerate(order, 1):
             for arm in sequence:
                 name = f'{number:02}-{arm}'

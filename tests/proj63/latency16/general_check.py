@@ -1,8 +1,9 @@
 """Replay embedded bench.c captures offline. No VM or filesystem writes.
 
 Wait = H.got - H.attempt. A hit means temporal overlap with an exclusive
-conflict, not proof of queue insertion. Only H's object and L's restoration
-are recorded. L priority is sampled once just before drop, not continuously.
+conflict, not proof of queue insertion. In 40Q only H's object and L's restoration
+are recorded. In 57Q switch counts and run_delay span worker bodies, not H wait.
+L priority is sampled once just before drop, not continuously.
 """
 from collections import Counter
 import json
@@ -10,7 +11,7 @@ from pathlib import Path
 import re
 import sys
 
-from verify_version import ROW, FILES, checksum, clocks, digest, monitor, check
+from verify_version import layout, extension, actor_ids, distributions, FILES, checksum, clocks, digest, monitor, check
 
 MODES = ('SOLO INV MULTI CHAIN WW ' +
          'SOLO WW READ_W W_READ TWO MIX INV INV2 ' * 2 + 'SOLO INV WW').split()
@@ -42,12 +43,10 @@ def metadata(s, cmd):
               'long={long} med={med} pi=').format(**cfg)
     check(len(begin) == 1 and re.fullmatch(re.escape(prefix)+'[01]{5}', begin[0]), 'begin')
     cfg['pi'] = begin[0][-5:]
-    roles = re.findall(r'P63ACT role=(\d+) pid=(\d+) cpu=(\d+) fifo=(\d+)$', s, re.M)
-    check(len(roles) == s.count('P63ACT') == 6 and len({r[1] for r in roles}) == 6, 'actors')
-    for i, (r, pid, cpu, fifo) in enumerate(roles):
-        check(int(pid) > 0 and (int(r), int(cpu), int(fifo)) ==
-              (i, (1, 2, 4, 1, 2, 3)[i], (10, 10, 20, 40, 40, 80)[i]), 'actor identity')
-    return cfg, int(roles[5][1])
+    local = 'P63LOCAL hcpu=1 mutex_only=1' in s
+    check(not local or not (cfg['mask'] & ~0xe0001f), 'unsupported local case')
+    cfg['hcpu']=1 if local else 3
+    return cfg, actor_ids(s, cfg['hcpu'])
 
 
 def schedule(cfg):
@@ -61,7 +60,7 @@ def schedule(cfg):
                 yield i, stage, loops, count, total
 
 
-def stage_stats(records, spec, cfg, pid, state, floor):
+def stage_stats(records, spec, cfg, actors, state, floor):
     i, stage, loops, count, _ = spec
     family, mode = FAMILIES[i], MODES[i]
     key = 'bridge' if mode == 'CHAIN' else family
@@ -72,6 +71,7 @@ def stage_stats(records, spec, cfg, pid, state, floor):
     readers = mode in ('W_READ', 'TWO', 'INV2')
     pi = bit is None or cfg['pi'][bit + int(readers)] == '1'
     waits, totals, work, burden = [], [], [], []
+    series = {}
     flags, samples, counts = Counter(), {}, Counter()
     for seq in range(count):
         x = next(records)
@@ -87,10 +87,14 @@ def stage_stats(records, spec, cfg, pid, state, floor):
         prev = state['last']
         expect(x[:3] == (i, loops, seq), 'sequence')
         expect(prev < a < g < end, 'H.order')
-        expect(x[5] == pid and x[6] == x[38] == 3, 'H.actor')
+        expect(x[5] == actors[5] and x[6] == x[38] == cfg['hcpu'], 'H.actor')
         objects = state['objects']
         expect(objects.setdefault(key, x[7]) == x[7] > 0 and
                len(set(objects.values())) == len(objects), 'H.object')
+        if len(x) == 57:
+            primary = objects.setdefault(family, x[42]) if mode == 'CHAIN' else x[7]
+            expect(len(set(objects.values())) == len(objects), 'bridge.alias')
+            extension(x, actors, holders, extra, primary, expect, series if measured else None)
         last, until = end, 0
         boosted = 0
         for j in range(2):
@@ -163,7 +167,7 @@ def stage_stats(records, spec, cfg, pid, state, floor):
                 expected_pi=pi, wait_ns=stats(waits), H_cycle_ns=stats(totals),
                 L_work_ns=stats(work), M_work_ns=stats(burden), counts=counts,
                 clock_ok=bool(waits and floor is not None and min(waits)//100 > floor),
-                flags=flags, bad_seq=samples)
+                scheduler=distributions(series), flags=flags, bad_seq=samples)
 
 
 def replay(path):
@@ -177,16 +181,17 @@ def replay(path):
               (cmd[0], cmd[cmd.index('-bios')+1], cmd[-3])), 'image identity')
     s = raw['serial.log'].decode('ascii').replace('\r', '')
     check(s.count('Kernel command line: ' + cmd[-1] + '\n') == 1, 'cmdline')
-    cfg, pid = metadata(s, cmd[-1])
+    cfg, actors = metadata(s, cmd[-1])
     stages = list(schedule(cfg))
+    row = layout(result['stride'])
     n = stages[-1][-1]
-    check(0 < n <= 110000 and result['rows'] == n and result['stride'] == ROW.size and
-          result['bytes'] == n * ROW.size == len(raw['rows.bin']) and
+    check(0 < n <= 110000 and result['rows'] == n and result['stride'] == row.size and
+          result['bytes'] == n * row.size == len(raw['rows.bin']) and
           result['sha256'] == digest(raw['rows.bin']) and
           0 < result['addr'] <= 512*1024**2 - result['bytes'], 'dump integrity')
     check(re.findall('P63DONE .*', s) == [f'P63DONE id={i} loops={loops} rows={total}'
           for i, _, loops, _, total in stages] and re.findall('P63DUMP .*', s) ==
-          [f"P63DUMP addr={result['addr']:x} bytes={n*ROW.size} rows={n} stride={ROW.size}"],
+          [f"P63DUMP addr={result['addr']:x} bytes={n*row.size} rows={n} stride={row.size}"],
           'stage boundaries')
     flags = []
     if raw['stderr.log'] or re.search(r'BUG:|WARNING:|Oops:|Kernel panic|Call Trace:', s):
@@ -199,10 +204,10 @@ def replay(path):
         floor = None
         flags.append(str(e))
     state = dict(last=0, objects={})
-    records = ROW.iter_unpack(raw['rows.bin'])
-    groups = [stage_stats(records, spec, cfg, pid, state, floor) for spec in stages]
+    records = row.iter_unpack(raw['rows.bin'])
+    groups = [stage_stats(records, spec, cfg, actors, state, floor) for spec in stages]
     return dict(path=str(path), sha256={k: digest(v) for k, v in raw.items()},
-                inputs=meta['sha256'], config=cfg, H_pid=pid, objects=state['objects'],
+                inputs=meta['sha256'], config=cfg, H_pid=actors[5], actors=actors, stride=row.size, objects=state['objects'],
                 F_ns=floor, flags=flags, stages=groups,
                 rows_ok=not flags and not any(g['flags'] for g in groups),
                 all_clock_ok=all(g['clock_ok'] for g in groups))

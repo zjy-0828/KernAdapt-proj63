@@ -53,7 +53,10 @@ struct record {
 	struct owner_record l[2];
 	u64 xtry, xgot, xdrop, xcpu, xprio;
 	u64 mstart[2], mend[2], msum[2], mcpu[2];
-	u64 hdone, aftercpu, err;
+	u64 hdone, aftercpu, xsum;
+	/* Explicit object identity and switch counters outside the H endpoints. */
+	u64 lpid[2], lobj[2], lnv[2], lniv[2], ldelay[2];
+	u64 xpid, xobj, xrestore, hrestore, hnv, hniv, hdelay;
 };
 static struct record data[110000] __aligned(4096);
 static struct record *row;
@@ -138,11 +141,26 @@ static void gate(void)
 	while (!smp_load_acquire(&go))
 		cpu_relax();
 }
+static unsigned long target(bool second)
+{
+	if (kind == MU)
+		return (unsigned long)(second ? &bridge : &primary);
+	if (kind == SEM)
+		return (unsigned long)&sem;
+	if (kind == RW)
+		return (unsigned long)&typed;
+	return (unsigned long)&reference;
+}
 static void low(int i)
 {
 	struct owner_record *r = &row->l[i];
 	bool read = mode == W_READ || mode == TWO || mode == INV2;
 
+	unsigned long nv = current->nvcsw, niv = current->nivcsw;
+	u64 delay = current->sched_info.run_delay;
+
+	row->lpid[i] = task_pid_nr(current);
+	row->lobj[i] = target(false);
 	take(kind, read, false);
 	mark(read);
 	r->held = ktime_get_ns();
@@ -157,26 +175,32 @@ static void low(int i)
 	drop(kind, read, false);
 	r->released = ktime_get_ns();
 	r->restored = READ_ONCE(current->prio);
+	row->lnv[i] = current->nvcsw - nv;
+	row->lniv[i] = current->nivcsw - niv;
+	row->ldelay[i] = current->sched_info.run_delay - delay;
 }
 static void extra(void)
 {
 	bool read = mode == MIX;
 	if (mode == CHAIN)
 		mutex_lock(&bridge);
+	row->xpid = task_pid_nr(current);
+	row->xobj = target(false);
 	row->xcpu = raw_smp_processor_id();
 	complete(&workers[X].ready);
-	row->xtry = ktime_get_ns();
+	smp_store_release(&row->xtry, ktime_get_ns());
 	take(kind, read, false);
 	row->xgot = ktime_get_ns();
 	mark(read);
 	row->xprio = READ_ONCE(current->prio);
 	/* A real earlier request, with the same budget in every arm. */
-	WRITE_ONCE(row->err, burn(loops));
+	WRITE_ONCE(row->xsum, burn(loops));
 	unmark(read);
 	drop(kind, read, false);
 	if (mode == CHAIN)
 		mutex_unlock(&bridge);
 	row->xdrop = ktime_get_ns();
+	row->xrestore = READ_ONCE(current->prio);
 }
 static void medium(int i)
 {
@@ -192,12 +216,12 @@ static void high(void)
 	struct record *r = row;
 	bool read = mode == READ_W, chain = mode == CHAIN;
 	int k = kind;
+	unsigned long nv = current->nvcsw, niv = current->nivcsw;
+	u64 delay = current->sched_info.run_delay;
 
 	r->hpid = task_pid_nr(current);
 	r->hcpu = raw_smp_processor_id();
-	r->obj = k == MU ? (unsigned long)(chain ? &bridge : &primary) :
-		k == SEM ? (unsigned long)&sem : k == RW ? (unsigned long)&typed :
-		(unsigned long)&reference;
+	r->obj = target(chain);
 	smp_store_release(&go, 1);
 	r->attempt = ktime_get_ns();
 	take(k, read, chain);
@@ -207,6 +231,10 @@ static void high(void)
 	unmark(read);
 	drop(k, read, chain);
 	r->hdone = ktime_get_ns();
+	r->hrestore = READ_ONCE(current->prio);
+	r->hnv = current->nvcsw - nv;
+	r->hniv = current->nivcsw - niv;
+	r->hdelay = current->sched_info.run_delay - delay;
 }
 
 static int actor(void *p)
@@ -268,6 +296,11 @@ static void trial(unsigned int id, unsigned int seq)
 	if (with_x) {
 		complete(&workers[X].run);
 		await(&workers[X].ready);
+		/* Positive acknowledgement from X. A wake alone does not imply
+		 * that X reached its request. The host still bounds the boot.
+		 */
+		while (!smp_load_acquire(&row->xtry))
+			cpu_relax();
 		/* Give the earlier request a head start outside H's window. */
 		udelay(12);
 	}
@@ -298,44 +331,69 @@ static enum hrtimer_restart never_arm(struct hrtimer *timer)
 {
 	return HRTIMER_NORESTART;
 }
+/* Keep all six probes away from the serial writes. Sample immediately
+ * after a tick, with IRQs enabled. Record all pairs, including preemption.
+ */
+struct probe {
+	struct system_time_snapshot a, b;
+	u64 d[512], lo, hi;
+	int hres, bad, actual;
+};
+static struct probe probes[6];
 static void clocks(int phase)
 {
 	int cpu;
 	for (cpu = 0; cpu < 6; ++cpu) {
-		struct system_time_snapshot a, b;
+		struct probe *q = &probes[cpu];
 		struct hrtimer timer;
-		static u64 d[512];
-		u64 last = 0, lo = U64_MAX, hi = 0;
-		int i, j, bad = 0, hres;
-		char buf[385];
+		u64 last = 0;
+		unsigned long tick;
+		int i;
 
 		BUG_ON(set_cpus_allowed_ptr(current, cpumask_of(cpu)));
+		q->actual = raw_smp_processor_id();
 		hrtimer_setup_on_stack(&timer, never_arm, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-		hres = hrtimer_is_hres_active(&timer);
+		q->hres = hrtimer_is_hres_active(&timer);
 		destroy_hrtimer_on_stack(&timer);
-		ktime_get_snapshot(&a);
+		q->lo = U64_MAX;
+		q->hi = q->bad = 0;
+		/* Warm the clock path on this vCPU. The unabridged 512 probe
+		 * pairs below are used for the full maximum-cost gate. */
+		for (i = 0; i < 128; ++i)
+			(void)ktime_get_ns();
+		tick = jiffies;
+		while (READ_ONCE(jiffies) == tick)
+			cpu_relax();
+		ktime_get_snapshot(&q->a);
 		for (i = 0; i < 512; i++) {
 			u64 x = ktime_get_ns(), y = ktime_get_ns();
-			d[i] = y - x;
-			bad += x < last || y <= x;
-			lo = min(lo, d[i]);
-			hi = max(hi, d[i]);
+			q->d[i] = y - x;
+			q->bad += x < last || y <= x;
+			q->lo = min(q->lo, y-x);
+			q->hi = max(q->hi, y-x);
 			last = y;
 		}
-		ktime_get_snapshot(&b);
+		ktime_get_snapshot(&q->b);
+	}
+	BUG_ON(set_cpus_allowed_ptr(current, cpumask_of(0)));
+	for (cpu = 0; cpu < 6; ++cpu) {
+		struct probe *q = &probes[cpu];
+		struct system_time_snapshot a = q->a, b = q->b;
+		char buf[385];
+		int i, j;
+
 		pr_info("P63CLOCK phase=%d cpu=%d cs=%u seq=%u set=%u hres=%d min=%llu max=%llu bad=%d change=%d\n",
-			phase, raw_smp_processor_id(), a.cs_id, a.cs_was_changed_seq,
-			a.clock_was_set_seq, hres, lo, hi, bad,
+			phase, q->actual, a.cs_id, a.cs_was_changed_seq,
+			a.clock_was_set_seq, q->hres, q->lo, q->hi, q->bad,
 			a.cs_id != b.cs_id || a.cs_was_changed_seq != b.cs_was_changed_seq ||
 			a.clock_was_set_seq != b.clock_was_set_seq || a.raw >= b.raw);
 		for (i = 0; i < 512; i += 32) {
 			int pos = 0;
 			for (j = i; j < i + 32; j++)
-				pos += scnprintf(buf+pos, sizeof(buf)-pos, "%s%llu", j == i ? "" : ",", d[j]);
+				pos += scnprintf(buf+pos, sizeof(buf)-pos, "%s%llu", j == i ? "" : ",", q->d[j]);
 			pr_info("P63D %d %d %d %s\n", phase, cpu, i, buf);
 		}
 	}
-	BUG_ON(set_cpus_allowed_ptr(current, cpumask_of(0)));
 }
 
 static int __init bench_init(void)
@@ -362,7 +420,7 @@ static int __init bench_init(void)
 		IS_ENABLED(CONFIG_PROJ63_MUTEX_PI), IS_ENABLED(CONFIG_PROJ63_RWSEM_PI),
 		IS_ENABLED(CONFIG_PROJ63_RWSEM_READER_PI), IS_ENABLED(CONFIG_PROJ63_RWLOCK_PI),
 		IS_ENABLED(CONFIG_PROJ63_RWLOCK_READER_PI));
-	msleep(100);
+	msleep(650);
 	clocks(0);
 	setup_workers();
 	for (id = 0; id < ARRAY_SIZE(cases); id++) {

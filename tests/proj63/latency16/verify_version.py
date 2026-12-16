@@ -79,13 +79,66 @@ def clocks(serial):
     return max(int(x[-1]) for x in rows)
 
 
-def read_rows(data, floor, cases, warm):
-    records = ROW.iter_unpack(data)
+
+EXTENDED = Struct('<57Q')
+
+
+def layout(stride):
+    check(stride in (ROW.size, EXTENDED.size), 'unsupported stride')
+    return ROW if stride == ROW.size else EXTENDED
+
+
+def actor_ids(s, hcpu=3):
+    roles = re.findall(r'P63ACT role=(\d+) pid=(\d+) cpu=(\d+) fifo=(\d+)$', s, re.M)
+    check(len(roles) == s.count('P63ACT') == 6 and len({r[1] for r in roles}) == 6, 'actors')
+    for i, (r, pid, cpu, fifo) in enumerate(roles):
+        check(int(pid) > 0 and (int(r), int(cpu), int(fifo)) ==
+              (i, (1, 2, 4, 1, 2, hcpu)[i], (10, 10, 20, 40, 40, 80)[i]), 'actor identity')
+    return tuple(int(r[1]) for r in roles)
+
+
+def extension(x, actors, holders, extra, primary, expect, series):
+    # H's target is the bridge in CHAIN. X and both L slots name the primary.
+    if len(x) == 40:
+        return
+    expect(x[5] == actors[5] and x[53] == 19, 'H.pid_restore')
+    for j in range(2):
+        if j < holders:
+            expect(x[40+j] == actors[j] and x[42+j] == primary > 0, f'L{j}.pid_object')
+        else:
+            expect(not any(x[40+j:50:2]), f'L{j}.unused_extension')
+    if extra:
+        expect(x[50:53] == (actors[2], primary, 79), 'X.pid_object_restore')
+    else:
+        expect(not any(x[50:53]), 'X.unused_extension')
+    for role, offset, step in [('H', 54, 1)] + [(f'L{j}', 44+j, 2) for j in range(holders)]:
+        values = x[offset:offset+3*step:step]
+        expect(all(t < 2**63 for t in values), role+'.counter_wrap')
+        if series is not None:
+            for key, value in zip(('nvcsw', 'nivcsw', 'run_delay_ns'), values):
+                series.setdefault(role+'.'+key, []).append(value)
+
+
+def distributions(series):
+    # Deltas bracket the worker body, including unlock. They are not a
+    # decomposition of H wait. A zero does not establish schedstat availability.
+    result = {}
+    for name, values in series.items():
+        v = sorted(values)
+        result[name] = dict(n=len(v), nonzero=sum(bool(t) for t in v), min=v[0], max=v[-1],
+                            total=sum(v), **{'p'+str(p): v[(len(v)*p+99)//100-1]
+                                             for p in (50, 95, 99)})
+    return result or None
+
+
+def read_rows(data, floor, cases, warm, row=ROW, actors=None):
+    records = row.iter_unpack(data)
     prev = 0
     objects = {}
     hpid = None
     metrics = {}
     for i, n in cases:
+        series = {}
         waits = []
         for seq in range(warm + 1024):
             x = next(records)
@@ -95,6 +148,10 @@ def read_rows(data, floor, cases, warm):
             check(x[5] == hpid > 0 and objects.setdefault(i, x[7]) == x[7] > 0, 'identity ' + msg)
             check(x[6] == x[38] == 3 and x[12] == 1 and x[15] == checksum(n) and
                   not any(x[16:37]) and x[39] == 0, 'CPU/checksum/unused ' + msg)
+            if actors is not None:
+                check(hpid == actors[5], 'H actor ' + msg)
+            extension(x, actors, 1, False, x[7], lambda ok, why: check(ok, why+' '+msg),
+                      series if seq >= warm else None)
             held, start, end, release = x[8:12]
             attempt, got, done = x[3], x[4], x[37]
             check(prev < held < start < end < release and held < attempt < end < got < done,
@@ -107,6 +164,8 @@ def read_rows(data, floor, cases, warm):
         stats = {f'p{p}': waits[(len(waits)*p+99)//100-1] for p in (50, 95, 99)}
         metrics[f'{i}/{n}'] = dict(**stats, max=waits[-1], min=waits[0],
                                   clock_ok=waits[0]//100 > floor)
+        if series:
+            metrics[f'{i}/{n}']['scheduler'] = distributions(series)
     check(len(set(objects.values())) == 3, 'objects')
     return metrics
 
@@ -129,8 +188,9 @@ def boot(path, plan):
     check(cmd[-4:] == ['-kernel', plan['image'], '-append',
           'console=ttyS0,115200 loglevel=7 panic=-1 ' + plan['params']] and
           meta['sha256'][cmd[-3]] == plan['sha256'], 'command')
-    check(0 < result['addr'] < 512*1024**2 - count*ROW.size and result['rows'] == count and result['stride'] == ROW.size and
-          result['bytes'] == len(raw['rows.bin']) == count*ROW.size and
+    row = layout(result['stride'])
+    check(0 < result['addr'] < 512*1024**2 - count*row.size and result['rows'] == count and result['stride'] == row.size and
+          result['bytes'] == len(raw['rows.bin']) == count*row.size and
           result['sha256'] == digest(raw['rows.bin']), 'dump identity')
     monitor(raw, result, cwd)
     s = raw['serial.log'].decode('ascii').replace('\r', '')
@@ -145,10 +205,10 @@ def boot(path, plan):
         f'P63BEGIN n=1024 u=10000 warm={warm} mask=4050 short={a} long={b} med=1500000 pi=11111']
         and re.findall('P63DONE .*', s) == [f'P63DONE id={i} loops={n} rows={j*(warm+1024)}'
         for j, (i, n) in enumerate(cases, 1)] and re.findall('P63DUMP .*', s) ==
-        [f"P63DUMP addr={result['addr']:x} bytes={count*320} rows={count} stride=320"], 'metadata')
+        [f"P63DUMP addr={result['addr']:x} bytes={count*row.size} rows={count} stride={row.size}"], 'metadata')
     floor = clocks(s)
     return dict(start=meta['start_ns'], end=result['end_ns'], sha256={k: digest(v) for k, v in raw.items()},
-                F=floor, ns=read_rows(raw['rows.bin'], floor, cases, warm)), meta['sha256']
+                F=floor, ns=read_rows(raw['rows.bin'], floor, cases, warm, row, actor_ids(s))), meta['sha256']
 
 def analyze(root):
     raw = (root / 'plan.json').read_bytes()
@@ -174,6 +234,7 @@ def analyze(root):
             boots[name] = b
         except Exception as exc:
             raise ValueError(f'{name}: {exc}') from exc
+    check(len({bool('scheduler' in next(iter(b['ns'].values()))) for b in boots.values()}) == 1, 'mixed strides')
     check(len({b['sha256']['rows.bin'] for b in boots.values()}) == len(names), 'duplicate dumps')
     keys = boots[names[0]]['ns']
     report = dict(warm=plan['warm'], params=plan['params'], order=order, plan_sha256=digest(raw), identity=identity, roles=ROLES, boots=boots,
