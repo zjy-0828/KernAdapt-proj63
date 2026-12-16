@@ -1,0 +1,5 @@
+[    2.341574] P63TIERS case lock=rwsem readers=0 loaded=1 low_first=477 low_second=478 low_post=1 mid_first=474 mid_second=472 mid_post=1 both=1 restored=1 exclusive=1 timeout=0
+[    4.396483] P63TIERS case lock=rwsem readers=2 loaded=1 low_first=476 low_second=485 low_post=1 mid_first=477 mid_second=472 mid_post=1 both=1 restored=1 exclusive=1 timeout=0
+[    6.451110] P63TIERS case lock=typed readers=0 loaded=1 low_first=486 low_second=485 low_post=1 mid_first=535 mid_second=466 mid_post=1 both=1 restored=1 exclusive=1 timeout=0
+[    8.541672] P63TIERS case lock=typed readers=2 loaded=1 low_first=495 low_second=499 low_post=1 mid_first=473 mid_second=471 mid_post=1 both=1 restored=1 exclusive=1 timeout=0
+[    8.544968] P63TIERS DONE

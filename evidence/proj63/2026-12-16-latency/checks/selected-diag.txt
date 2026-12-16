@@ -1,0 +1,78 @@
+[    2.332403] P63FAIR case lock=rwsem readers=4 loaded=1 low_first=22647 low_second=23090 low_post=0 both=1 restored=1 exclusive=1
+[    4.382036] P63FAIR case lock=rwsem readers=0 loaded=1 low_first=692 low_second=555 low_post=1 both=1 restored=1 exclusive=1
+[    6.431571] P63FAIR case lock=rwsem readers=2 loaded=1 low_first=480 low_second=470 low_post=1 both=1 restored=1 exclusive=1
+[    8.481719] P63FAIR case lock=typed readers=4 loaded=1 low_first=23003 low_second=23392 low_post=1 both=1 restored=1 exclusive=1
+[   10.532660] P63FAIR case lock=typed readers=0 loaded=1 low_first=567 low_second=613 low_post=1 both=1 restored=1 exclusive=1
+[   12.583029] P63FAIR case lock=typed readers=2 loaded=1 low_first=477 low_second=476 low_post=1 both=1 restored=1 exclusive=1
+[   12.585388] P63FAIR DONE
+[   12.585923] P63CHECK native rwlock read_write=1 preempt=1 irqsave=1 bh=1 restored=1
+[   12.588993] P63CHECK mutex cancel rc=-4 prio=120,59,24,59,120
+[   12.591473] P63CHECK rwsem cancel rc=-4 prio=120,59,24,59,120
+[   12.592996] P63CHECK rwsem downgrade shared=1 exclusive_after=1
+[   12.597300] P63CHECK progress reads=256 writes=256
+[   12.599462] P63CHECK typed readers=79,74 donor=24 restored=79,74
+[   12.601034] P63CHECK PASS
+[   12.604016] P63GUARD case=0 rc=-4 next=1 restored=1 exclusive=1
+[   12.607437] P63GUARD case=1 rc=-4 next=1 restored=1 exclusive=1
+[   12.610665] P63GUARD case=2 rc=0 next=2 restored=1 exclusive=1
+[   12.614093] P63GUARD case=3 rc=0 next=2 restored=1 exclusive=1
+[   12.617334] P63GUARD count anon_last=1 cancel_sleep=1 next_sleep=1 next=1 clear=1
+[   12.668338] P63GUARD race cancel=8 acquire=24
+[   12.669353] P63GUARD PASS
+[   12.670706] P63CHAIN edge case=0 phase=1 donor=1 owner_prio=79 bridge_prio=79 next=-1
+[   12.672700] P63CHAIN edge case=0 phase=2 donor=2 owner_prio=44 bridge_prio=44 next=-1
+[   12.674953] P63CHAIN edge case=0 phase=3 donor=3 owner_prio=19 bridge_prio=19 next=2
+[   12.676887] P63CHAIN edge case=0 phase=4 donor=3 owner_prio=19 bridge_prio=19 next=2
+[   12.678551] P63CHAIN edge case=0 phase=4 donor=2 owner_prio=44 bridge_prio=44 next=-1
+[   12.680366] P63CHAIN case=0 highest_rc=-4 second_rc=0 x_after_a=44 x_order=1 second_order=2 restored=1 clean=1 reusable=1
+[   12.683476] P63CHAIN edge case=1 phase=1 donor=1 owner_prio=79 bridge_prio=79 next=-1
+[   12.685319] P63CHAIN edge case=1 phase=2 donor=2 owner_prio=44 bridge_prio=44 next=-1
+[   12.687117] P63CHAIN edge case=1 phase=3 donor=3 owner_prio=19 bridge_prio=19 next=2
+[   12.688847] P63CHAIN edge case=1 phase=4 donor=3 owner_prio=19 bridge_prio=19 next=2
+[   12.690488] P63CHAIN edge case=1 phase=4 donor=2 owner_prio=44 bridge_prio=44 next=-1
+[   12.692144] P63CHAIN edge case=1 phase=5 donor=1 owner_prio=79 bridge_prio=79 next=-1
+[   12.693870] P63CHAIN case=1 highest_rc=-4 second_rc=-4 x_after_a=79 x_order=1 second_order=0 restored=1 clean=1 reusable=1
+[   12.696113] P63CHAIN PASS
+[   12.697423] P63WAKE case=0 guard_wake=1 after_count=1 count_wait=0 writer_nv=1 restored=1 reusable=1
+[   12.699643] P63WAKE case=1 guard_wake=1 after_count=1 count_wait=1 writer_nv=1 restored=1 reusable=1
+[   12.702038] P63WAKE case=2 guard_wake=0 after_count=0 count_wait=1 writer_nv=1 restored=1 reusable=1
+[   12.703905] P63WAKE PASS
+[   12.813240] P63REL PASS mode=protected rounds=32 parked=32 exposed=0 protected=32 max_wait_ns=60820
+[   12.816395] P63MIXED case=0 left_ns=1990903 second_left_ns=1985648 r0=2 r1=0 w1=1 w2=3 restored=1 reusable=1
+[   12.818970] P63MIXED case=1 left_ns=1993528 second_left_ns=0 r0=1 r1=2 w1=3 w2=0 restored=1 reusable=1
+[   12.823315] P63MIXED case=2 left_ns=-22 second_left_ns=0 r0=1 r1=0 w1=2 w2=0 restored=1 reusable=1
+[   12.825845] P63MIXED case=3 left_ns=1994665 second_left_ns=0 r0=1 r1=0 w1=2 w2=0 restored=1 reusable=1
+[   12.832529] P63MIXED grant case=4 cancel=0 parked_ns=12716776236 expires_ns=12718773050 acquired_ns=12718824113 returned=1 reader_order=2 clear=1 reusable=1
+[   12.840177] P63MIXED grant case=5 cancel=1 parked_ns=12724383366 expires_ns=12726379829 acquired_ns=12726453500 returned=1 reader_order=2 clear=1 reusable=1
+[   12.842948] P63MIXED PASS
+[   12.846470] P63ADMIT chain case=0 stage=2 gate_top=1 low=34 holder=34 reader=-1
+[   12.848200] P63ADMIT chain case=0 stage=3 gate_top=3 low=34 holder=14 reader=-1
+[   12.849667] P63ADMIT chain case=0 stage=4 gate_top=1 low=34 holder=34 reader=-1
+[   12.851586] P63ADMIT case=0 cancel=-4 order=1,2,3 restored=1 reusable=1
+[   12.856190] P63ADMIT chain case=1 stage=2 gate_top=1 low=34 holder=34 reader=34
+[   12.858173] P63ADMIT chain case=1 stage=3 gate_top=3 low=34 holder=14 reader=14
+[   12.859741] P63ADMIT chain case=1 stage=4 gate_top=1 low=34 holder=34 reader=34
+[   12.862078] P63ADMIT case=1 cancel=-4 order=1,2,3 restored=1 reusable=1
+[   12.867435] P63ADMIT pair first=10 second=25 window=1 margin_ns=1812920 gap_ns=186503 queued=2 pi=1,2,gate order=1,2,3,4 restored=1 reusable=1
+[   12.874112] P63ADMIT pair first=25 second=10 window=1 margin_ns=1751697 gap_ns=247397 queued=2 pi=1,2,gate order=1,2,3,4 restored=1 reusable=1
+[   12.880676] P63ADMIT spare reuse=0 window=1 initial_margin_ns=1864614 refill_margin_ns=0 a_ns=0 b_ns=12766117351 pi=B,gate order=35,25,10,65 restored=1 reusable=1
+[   12.887296] P63ADMIT spare reuse=1 window=1 initial_margin_ns=1835137 refill_margin_ns=1885578 a_ns=12772809312 b_ns=12772696058 pi=B,A,gate order=35,25,10,20,65 restored=1 reusable=1
+[   12.890553] P63ADMIT PASS
+[   12.891940] P63ASSIST cycle=1 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=0 kind=typed cpu=5
+[   12.895221] P63ASSIST cycle=2 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=0 kind=typed cpu=5
+[   12.898390] P63ASSIST cycle=3 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=0 kind=typed cpu=5
+[   12.901836] P63ASSIST cycle=4 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=1 kind=typed cpu=5
+[   12.905861] P63ASSIST cycle=1 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=0 kind=typed cpu=2
+[   12.909529] P63ASSIST cycle=2 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=0 kind=typed cpu=2
+[   12.912906] P63ASSIST cycle=3 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=0 kind=typed cpu=2
+[   12.916165] P63ASSIST cycle=4 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=1 kind=typed cpu=2
+[   12.918505] P63ASSIST rwsem invalid=plain,bank,cpu busy=read,write
+[   12.920733] P63ASSIST cycle=1 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=0 kind=rwsem cpu=5
+[   12.924992] P63ASSIST cycle=2 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=0 kind=rwsem cpu=5
+[   12.929001] P63ASSIST cycle=3 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=0 kind=rwsem cpu=5
+[   12.932438] P63ASSIST cycle=4 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=1 kind=rwsem cpu=5
+[   12.935644] P63ASSIST cycle=1 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=0 kind=rwsem cpu=2
+[   12.938940] P63ASSIST cycle=2 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=0 kind=rwsem cpu=2
+[   12.941871] P63ASSIST cycle=3 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=0 kind=rwsem cpu=2
+[   12.945205] P63ASSIST cycle=4 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=1 kind=rwsem cpu=2
+[   12.947405] P63ASSIST PASS
