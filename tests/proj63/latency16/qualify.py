@@ -208,7 +208,7 @@ def compare(batch, screened, paired):
     return report
 
 
-def qualify(root, stats, gaps, pre_root):
+def qualify(root, stats, gaps, pre_root, expected=None):
     screened = load_batch(pre_root, gaps.parent, True)
     pre = precheck(screened, gaps)
     run = load_batch(root, stats, False)
@@ -222,6 +222,10 @@ def qualify(root, stats, gaps, pre_root):
                 and run['signatures'][a]['pi'] == screened['signatures'][a]['pi'],
                 f'screen does not match arm {a}')
     rows = compare(run, pre, stats/'paired.csv')
+    if expected:
+        require({row['base']+row['test'] for row in rows} == set(expected), 'planned contrasts')
+        require(run['plan']['params'] == screened['plan']['params'] and
+                run['signatures'] == screened['signatures'], 'screen protocol drift')
     def provenance(batch):
         return {k:batch[k] for k in ('plan_sha256','checked_sha256','blocks','signatures','plan')}
     return dict(scope='All planned effects including failed gates. No subset estimates.',
@@ -248,11 +252,12 @@ if __name__ == '__main__':
     for arg in ('root','stats','gaps'):
         parser.add_argument(arg, type=Path)
     parser.add_argument('--screen-root', type=Path)
+    parser.add_argument('--pairs', nargs='+')
     args = parser.parse_args()
     pre = args.screen_root
     try:
         pre = pre or screen_dir(args.gaps)
-        output = qualify(args.root, args.stats, args.gaps, pre)
+        output = qualify(args.root, args.stats, args.gaps, pre, args.pairs)
     except (OSError, ValueError, KeyError, IndexError, TypeError, ArithmeticError, StopIteration) as e:
         print(json.dumps(dict(complete=False, formal_ready=False, run=retained(args.root),
                               screen=retained(pre) if pre else None,

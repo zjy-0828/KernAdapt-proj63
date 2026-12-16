@@ -24,14 +24,24 @@ if [[ $a != N && ! -e $s/.p0 ]]; then
  done <kernel/patches/p0-1215/patches.sha256
  touch "$s/.p0"
 fi
+if [[ ${SERVICE:-0} != 0 && $a != C ]]; then
+ echo 'An experimental service requires a C kernel' >&2
+ exit 2
+fi
 if [[ $a == C ]]; then
- python3 "$t/candidate.py" --set "${SERIES:-01,02,03,04,05,08,09,10,11}" --us "${POLL_US:-32}"
+ python3 "$t/candidate.py" --set "${SERIES:-01,02,03,04,05,08,09,10,11,12,13,14,16,17}" --us "${POLL_US:-32}"
+ case ${SERVICE:-0} in
+  1) grep -q '^#define PROJ63_GUARD_ASSIST_AVAILABLE' "$s/include/linux/proj63_thread_rwlock_reader.h" ;;
+  2) grep -q '^#define PROJ63_RWSEM_ASSIST_AVAILABLE' "$s/include/linux/rwsem.h" ;;
+  3) grep -q '^#define PROJ63_GUARD_LOCAL_AVAILABLE' "$s/include/linux/proj63_thread_rwlock_reader.h" ;;
+ esac
 fi
 if [[ ${EVENTS:-0} == 1 ]]; then
  cat "$s/Kconfig" "$t/diagnostic.kconfig" >"$s/Kconfig.p63events"
  export KBUILD_KCONFIG=Kconfig.p63events
 fi
 kmake() { make -C "$s" O="$o" -j"${JOBS:-20}" "$@"; }
+if [[ ${EVENTS:-0} == 1 && -f "$o/.config" ]]; then kmake olddefconfig; fi
 if ! test -f "$o/.config"; then
  kmake tinyconfig
  cat "$t/config" >>"$o/.config"

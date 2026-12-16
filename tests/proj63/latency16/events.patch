@@ -1,0 +1,20 @@
+--- a/p63bench.c
++++ b/p63bench.c
+@@ -87,2 +87,3 @@
+ static struct worker workers[ROLES];
++#include "p63events.h"
+ static noinline u32 burn(unsigned int count)
+@@ -432,2 +433,3 @@
+ 	setup_workers();
++	p63ev_begin();
+ 	for (id = 0; id < ARRAY_SIZE(cases); id++) {
+@@ -443,3 +445,5 @@
+ 				row = data + count++;
++				smp_store_release(&p63ev_active, count);
+ 				trial(id, i);
++				smp_store_release(&p63ev_active, 0U);
+ 			}
+@@ -450,2 +454,3 @@
+ 	clocks(1);
++	p63ev_dump(count);
+ 	pr_info("P63DUMP addr=%llx bytes=%zu rows=%u stride=%zu\n",

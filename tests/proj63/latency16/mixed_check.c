@@ -303,4 +303,3 @@ static int __init mixed_test(void)
 }
 late_initcall(mixed_test);
 #endif
-

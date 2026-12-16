@@ -1,0 +1,47 @@
+--- a/include/linux/proj63_thread_rwlock_reader.h
++++ b/include/linux/proj63_thread_rwlock_reader.h
+@@ -31,12 +31,13 @@
+ 
+ #if defined(CONFIG_PROJ63_RWLOCK_READER_PI) && defined(CONFIG_SMP)
+ #define PROJ63_GUARD_ASSIST_AVAILABLE 1
++#define PROJ63_GUARD_LOCAL_AVAILABLE 1
+ /*
+  * OPTIONAL service for a single initialized, explicitly migrated lock.
+- * Administrative policy: provide a dedicated online CPU for a FIFO-50
+- * kernel thread. Keep that CPU online. Start before publication. Stop
+- * after external quiescence and before freeing the lock. No concurrent
+- * start/stop or users during either call. Both calls may sleep.
++ * A FIFO-50 service may share an online CPU with the second reader.
++ * Reserve its RT budget and keep the CPU online. Start before publication.
++ * Stop after external quiescence and before freeing the lock. Neither call
++ * may overlap users or another lifecycle operation. Both calls may sleep.
+  */
+ int proj63_guard_assist_start(struct proj63_thread_rwlock_reader *lock,
+ 			      unsigned int cpu);
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -195,7 +195,7 @@
+  * Optional, kernel-managed FIFO-50 service for an externally quiescent
+  * init_rwsem_reader_pi instance and its original dynamic bank. Select
+  * only bounded, non-sleeping, non-nested, same-task read sections.
+- * Reserve a separate online CPU until stop. No concurrent operation
++ * Reserve service capacity on an online CPU until stop. No concurrent operation
+  * during start or stop. Stop before freeing either object. Calls sleep.
+  * Anonymous and interruptible paths have no parallel service guarantee.
+  */
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1730,7 +1730,12 @@
+ 			    test_tsk_need_resched(x) || test_tsk_need_resched(y)) &&
+ 			   sched_task_on_rq(x) && sched_task_on_rq(y) &&
+ 			   task_cpu(x) != task_cpu(y) && task_cpu(x) != a->cpu &&
+-			   task_cpu(y) != a->cpu && READ_ONCE(x->prio) > prio &&
++			   /* Starting on reader 1's CPU may preempt it. The
++			    * service parks on its real guard. Reader 1 still
++			    * runs with at least the service priority until it
++			    * unlocks, provided the snapshot remains valid.
++			    */
++			   READ_ONCE(x->prio) > prio &&
+ 			   READ_ONCE(y->prio) > prio &&
+ 			   rt_mutex_owner(&slots[0].guard) == x &&
+ 			   rt_mutex_owner(&slots[1].guard) == y &&

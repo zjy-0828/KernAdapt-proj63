@@ -84,7 +84,7 @@ def inspect(img):
 
 
 def verify(root):
-    plan = json.loads((root/'plan.json').read_text())
+    plan = root if isinstance(root, dict) else json.loads((root/'plan.json').read_text())
     all_images = {}
     for label,path in plan['images'].items():
         d=inspect(Path(path))

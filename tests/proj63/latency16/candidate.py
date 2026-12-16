@@ -30,7 +30,7 @@ def compose(numbers,us,check_only):
         raise ValueError('04 requires 03, no duplicate patches')
     if '06' in numbers and numbers!=['06']:
         raise ValueError('local park is a separate experiment')
-    for child,parent in [('10','09'),('11','10'),('12','11'),('12','08'),('13','12'),('14','13'),('15','01'),('16','11'),('16','04'),('17','14')]:
+    for child,parent in [('10','09'),('11','10'),('12','11'),('12','08'),('13','12'),('14','13'),('15','01'),('16','11'),('16','04'),('17','14'),('18','17')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     pieces=[]
@@ -78,7 +78,7 @@ def compose(numbers,us,check_only):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--set',default='01,02,03,04,05,08,09,10,11')
+    p.add_argument('--set',default='01,02,03,04,05,08,09,10,11,12,13,14,16,17')
     p.add_argument('--us',type=int,choices=[4,8,16,32,64,96],default=32)
     p.add_argument('--check-only',action='store_true')
     args=p.parse_args()

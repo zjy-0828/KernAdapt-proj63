@@ -1,0 +1,7 @@
+
+# Guest-only static tracepoint callbacks. Trace infrastructure only, no function tracer.
+config PROJ63_LATENCY_EVENTS
+	bool
+	default y
+	select FTRACE
+	select TRACING
