@@ -1,0 +1,77 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1941,14 +1941,29 @@
+  * Admission is not used by trylock, signal-aware callers, anonymous
+  * semaphores, static sidecars, or native rwlock_t.
+  */
+-static struct proj63_rwsem_progress *
+-proj63_writer_enter(struct rw_semaphore *sem)
+-{
+-	struct proj63_rwsem_progress *p = sem->read_progress;
+-	struct rt_mutex_base *gate = &sem->rwbase.rtmutex;
++static bool proj63_demand_ahead(struct rt_mutex_base *lock, int prio)
++{
+ 	struct task_struct *owner;
+ 	unsigned long flags;
+ 	bool behind;
++
++	if (!rt_mutex_base_is_locked(lock))
++		return false;
++	rcu_read_lock();
++	raw_spin_lock_irqsave(&lock->wait_lock, flags);
++	owner = rt_mutex_owner(lock);
++	behind = owner && READ_ONCE(owner->prio) < prio;
++	if (!behind && rt_mutex_has_waiters(lock))
++		behind = READ_ONCE(rt_mutex_top_waiter(lock)->task->prio) < prio;
++	raw_spin_unlock_irqrestore(&lock->wait_lock, flags);
++	rcu_read_unlock();
++	return behind;
++}
++
++static struct proj63_rwsem_progress *
++proj63_writer_enter(struct rw_semaphore *sem)
++{
++	struct proj63_rwsem_progress *p = sem->read_progress;
+ 	s64 expires;
+ 	int prio;
+ 
+@@ -1957,32 +1972,20 @@
+ 	expires = atomic64_read_acquire(&p->writer_expires);
+ 	if (expires) {
+ 		if ((s64)ktime_get_ns() >= expires) {
+-			/* A stale deadline can only add an uncontended passage
+-			 * or a wait on a newer reservation of this same object.
+-			 */
+ 			__rt_mutex_lock(&p->writer_admission, TASK_UNINTERRUPTIBLE);
+ 			__rt_mutex_unlock(&p->writer_admission);
+ 		}
+ 		return NULL;
+ 	}
+-	if (!rt_mutex_base_is_locked(gate))
++
++	prio = READ_ONCE(current->prio);
++	if (!proj63_demand_ahead(&sem->rwbase.rtmutex, prio) &&
++	    !proj63_demand_ahead(&p->writer_admission, prio))
+ 		return NULL;
+-
+-	/* Only a placement hint. An owner without waiters can release
+-	 * concurrently. Never nest the two internal wait locks.
++	/* Join the tail of the draining group. Losing a trylock here can
++	 * leave a slow writer behind a permanent stream of new arrivals.
+ 	 */
+-	rcu_read_lock();
+-	raw_spin_lock_irqsave(&gate->wait_lock, flags);
+-	owner = rt_mutex_owner(gate);
+-	prio = READ_ONCE(current->prio);
+-	behind = owner && READ_ONCE(owner->prio) < prio;
+-	if (!behind && rt_mutex_has_waiters(gate))
+-		behind = READ_ONCE(rt_mutex_top_waiter(gate)->task->prio) < prio;
+-	raw_spin_unlock_irqrestore(&gate->wait_lock, flags);
+-	rcu_read_unlock();
+-
+-	if (!behind || !__rt_mutex_trylock(&p->writer_admission))
+-		return NULL;
++	__rt_mutex_lock(&p->writer_admission, TASK_UNINTERRUPTIBLE);
+ 	atomic64_set_release(&p->writer_expires, ktime_get_ns() + 2000000ULL);
+ 	return p;
+ }

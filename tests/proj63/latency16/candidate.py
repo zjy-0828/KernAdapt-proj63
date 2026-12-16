@@ -1,4 +1,4 @@
-"""Compose a C variant on 4 verified P0 files. No writes to the P source."""
+"""Compose a C variant on verified P0 files. No writes to the P source."""
 import argparse
 import hashlib
 import json
@@ -11,6 +11,7 @@ LAB=ROOT/'results/dec16'
 PATCH=ROOT/'kernel/patches/latency16'
 BASE=ROOT/'kernel/patches/p0-1215/postimage.sha256'
 PATHS=['kernel/locking/'+n+'.c' for n in ('rtmutex','rtmutex_api','rwsem','rwbase_rt')]
+PATHS.append("include/linux/rwsem.h")
 PINS={p:h for h,p in (s.split() for s in BASE.read_text().splitlines()) if p in PATHS}
 
 
@@ -41,6 +42,7 @@ def compose(numbers,us,check_only):
     with TemporaryDirectory() as tmp:
         d=Path(tmp)
         (d/'kernel/locking').mkdir(parents=True)
+        (d/'include/linux').mkdir(parents=True)
         for name in PATHS:
             base=(LAB/'P'/name).read_bytes()
             if sha(base)!=PINS[name]:
@@ -59,6 +61,7 @@ def compose(numbers,us,check_only):
         work=LAB/'C'
         meta=work/'.candidate.json'
         previous=json.loads(meta.read_text())['output'] if meta.exists() else PINS
+        previous.setdefault('include/linux/rwsem.h',PINS['include/linux/rwsem.h'])
         actual={p:sha((work/p).read_bytes()) for p in PATHS}
         if actual!=previous:
             raise ValueError('unaccounted edit to C; preserve for inspection')
@@ -71,7 +74,7 @@ def compose(numbers,us,check_only):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--set',default='01,02,03,04,05')
+    p.add_argument('--set',default='01,02,03,04,05,08,09,10,11')
     p.add_argument('--us',type=int,choices=[4,8,16,32,64,96],default=32)
     p.add_argument('--check-only',action='store_true')
     args=p.parse_args()

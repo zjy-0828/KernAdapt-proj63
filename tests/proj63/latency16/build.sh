@@ -24,7 +24,7 @@ if [[ $a != N && ! -e $s/.p0 ]]; then
  touch "$s/.p0"
 fi
 if [[ $a == C ]]; then
- python3 "$t/candidate.py" --set "${SERIES:-01,02,03,04,05}" --us "${POLL_US:-32}"
+ python3 "$t/candidate.py" --set "${SERIES:-01,02,03,04,05,08,09,10,11}" --us "${POLL_US:-32}"
 fi
 kmake() { make -C "$s" O="$o" -j"${JOBS:-20}" "$@"; }
 if ! test -f "$o/.config"; then

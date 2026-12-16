@@ -1,0 +1,148 @@
+--- a/kernel/locking/rtmutex_api.c
++++ b/kernel/locking/rtmutex_api.c
+@@ -631,11 +631,145 @@
+ #else /* CONFIG_DEBUG_LOCK_ALLOC */
+ 
+ #ifdef CONFIG_PROJ63_MUTEX_PI
++#if defined(CONFIG_X86_64) && defined(CONFIG_SMP) && !defined(CONFIG_PREEMPT_RT) && \
++	!defined(CONFIG_DEBUG_RT_MUTEXES) && !defined(CONFIG_DEBUG_MUTEXES) && \
++	!defined(CONFIG_LOCK_EVENT_COUNTS)
++/*
++ * Adapted from Dot LP1 + LP2, selected by this experimental patch.
++ * LP1, a private first-park policy for ordinary mutex_lock() only.
++ * The owner is protected by wait_lock + HAS_WAITERS. CPU placement is
++ * advisory: even if stale, sleeping instead of spinning is always legal
++ * for a queued waiter. Do not retain the pointer across wait_lock drop.
++ */
++static __always_inline bool
++proj63_local_owner(struct rt_mutex_base *lock, struct rt_mutex_waiter *waiter)
++{
++	unsigned long word;
++	struct task_struct *owner;
++
++	lockdep_assert_held(&lock->wait_lock);
++	word = (unsigned long)READ_ONCE(lock->owner);
++	if (!(word & RT_MUTEX_HAS_WAITERS))
++		return false;
++	owner = (struct task_struct *)(word & ~RT_MUTEX_HAS_WAITERS);
++	if (!owner || owner == current || rt_mutex_top_waiter(lock) != waiter ||
++	    rb_parent(&waiter->tree.entry) || waiter->tree.entry.rb_right)
++		return false;
++	return READ_ONCE(current->__state) == TASK_UNINTERRUPTIBLE &&
++	       task_cpu(owner) == raw_smp_processor_id() &&
++	       !READ_ONCE(owner->on_cpu) &&
++	       READ_ONCE(owner->__state) == TASK_RUNNING;
++}
++
++/*
++ * LP2: specialize only an immediately successful first post-park retry.
++ * An IRQ-off wait_lock and the exact owner word below, NOT TASK_RUNNING,
++ * exclude a competing grant. Never publish NULL or clear the bit early.
++ */
++static __always_inline bool
++proj63_take_pending(struct rt_mutex_base *lock, struct rt_mutex_waiter *waiter)
++{
++	struct rb_node *node = &waiter->tree.entry;
++
++	lockdep_assert_held(&lock->wait_lock);
++	lockdep_assert_irqs_disabled();
++	if (IS_ENABLED(CONFIG_DEBUG_ATOMIC_SLEEP) ||
++	    tracepoint_enabled(sched_set_state_tp) ||
++	    READ_ONCE(current->__state) != TASK_RUNNING ||
++	    (unsigned long)READ_ONCE(lock->owner) != RT_MUTEX_HAS_WAITERS ||
++	    lock->waiters.rb_root.rb_node != node || node->rb_left || node->rb_right ||
++	    rt_mutex_top_waiter(lock) != waiter || waiter->task != current)
++		return false;
++
++	/*
++	 * Same order as try_to_take_rt_mutex(): no other waiter remains
++	 * to donate, but pi_blocked_on must still be cleared under pi_lock.
++	 * The existing xchg_acquire publishes current in place of the bit.
++	 */
++	lockevent_inc(rtmutex_slow_block);
++	rt_mutex_dequeue(lock, waiter);
++	raw_spin_lock(&current->pi_lock);
++	current->pi_blocked_on = NULL;
++	raw_spin_unlock(&current->pi_lock);
++	rt_mutex_set_owner(lock, current);
++	lockevent_inc(rtmutex_slow_acq3);
++	__set_current_state(TASK_RUNNING);
++	return true;
++}
++
++/*
++ * Specialize the non-ww, uninterruptible front of rt_mutex_slowlock().
++ * Only the first park and its immediate retry are eligible; use the
++ * stock loop whenever the guarded single-waiter case no longer holds.
++ */
++static __always_inline void proj63_lock_local_park(struct rt_mutex_base *lock)
++{
++	struct rt_mutex_waiter waiter;
++	DEFINE_WAKE_Q(wake_q);
++	unsigned long flags;
++	int ret;
++
++	rt_mutex_pre_schedule();
++	raw_spin_lock_irqsave(&lock->wait_lock, flags);
++	rt_mutex_init_waiter(&waiter);
++	waiter.ww_ctx = NULL;
++	lockevent_inc(rtmutex_slowlock);
++	if (try_to_take_rt_mutex(lock, current, NULL)) {
++		lockevent_inc(rtmutex_slow_acq1);
++		goto done;
++	}
++	set_current_state(TASK_UNINTERRUPTIBLE);
++	trace_contention_begin(lock, LCB_F_RT);
++	ret = task_blocks_on_rt_mutex(lock, &waiter, current, NULL,
++				      RT_MUTEX_MIN_CHAINWALK, &wake_q);
++	if (likely(!ret)) {
++		/*
++		 * Recheck *after* PI propagation (which can drop wait_lock).
++		 * A real owner + set waiters bit excludes fast release and
++		 * rules out a grant on the initial retry under wait_lock.
++		 */
++		if (!irqs_disabled_flags(flags) && proj63_local_owner(lock, &waiter)) {
++			raw_spin_unlock_irq_wake(&lock->wait_lock, &wake_q);
++			lockevent_inc(rtmutex_slow_sleep);
++			rt_mutex_schedule();
++			raw_spin_lock_irq(&lock->wait_lock);
++			if (proj63_take_pending(lock, &waiter))
++				goto acquired;
++			set_current_state(TASK_UNINTERRUPTIBLE);
++		}
++		ret = rt_mutex_slowlock_block(lock, NULL, TASK_UNINTERRUPTIBLE,
++					     NULL, &waiter, &wake_q);
++	}
++acquired:
++	if (likely(!ret)) {
++		lockevent_inc(rtmutex_slow_acq2);
++	} else {
++		__set_current_state(TASK_RUNNING);
++		remove_waiter(lock, &waiter);
++		rt_mutex_handle_deadlock(ret, RT_MUTEX_MIN_CHAINWALK, lock, &waiter);
++		lockevent_inc(rtmutex_deadlock);
++	}
++	fixup_rt_mutex_waiters(lock, true);
++	trace_contention_end(lock, ret);
++done:
++	debug_rt_mutex_free_waiter(&waiter);
++	lockevent_cond_inc(rtmutex_slow_wake, !wake_q_empty(&wake_q));
++	raw_spin_unlock_irqrestore_wake(&lock->wait_lock, flags, &wake_q);
++	rt_mutex_post_schedule();
++}
++#endif
++
+ /* Typed attachment point for a failed fast acquire on public mutex_lock(). */
+ static noinline void __sched proj63_mutex_lock_slowpath(struct mutex *lock)
+ {
+ 	hung_task_set_blocker(lock, BLOCKER_TYPE_MUTEX);
++#if defined(CONFIG_X86_64) && defined(CONFIG_SMP) && !defined(CONFIG_PREEMPT_RT) && \
++	!defined(CONFIG_DEBUG_RT_MUTEXES) && !defined(CONFIG_DEBUG_MUTEXES) && \
++	!defined(CONFIG_LOCK_EVENT_COUNTS)
++	proj63_lock_local_park(&lock->rtmutex);
++#else
+ 	rt_mutex_slowlock(&lock->rtmutex, NULL, TASK_UNINTERRUPTIBLE);
++#endif
+ 	hung_task_clear_blocker();
+ }
+ 

@@ -1,0 +1,106 @@
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -160,6 +160,12 @@
+ struct proj63_rwsem_progress {
+ 	struct list_head reader_waiters;
+ 	struct list_head reader_grants;
++	/* Optional writer admission. Only initialized dynamic sidecars
++	 * participate. A static zero-initialized progress object bypasses it.
++	 */
++	struct rt_mutex_base writer_admission;
++	atomic64_t writer_expires;
++	bool writer_admission_ready;
+ };
+ #define __PROJ63_RWSEM_FIFO_INIT(progress) .read_progress = (progress),
+ #define __PROJ63_RWSEM_STATIC_PROGRESS (&(struct proj63_rwsem_progress) { })
+@@ -388,6 +394,9 @@
+ {
+ 	INIT_LIST_HEAD(&p->reader_waiters);
+ 	INIT_LIST_HEAD(&p->reader_grants);
++	rt_mutex_base_init(&p->writer_admission);
++	atomic64_set(&p->writer_expires, 0);
++	p->writer_admission_ready = true;
+ 	sem->read_progress = p;
+ }
+ 
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1869,9 +1869,78 @@
+ 	return ret;
+ }
+ 
++#ifdef CONFIG_PROJ63_RWSEM_PI
++/*
++ * KernAdapt: a writer facing higher priority demand can reserve the
++ * admission mutex before queuing on the existing PI gate. No policy
++ * priorities are assigned here. Once a reservation ages, new blocking
++ * writers must actually queue on it, donating through the writer to the
++ * current gate owner. Releases never take admission; the only nesting is
++ * admission -> gate -> reader guard. Existing waiters are not displaced.
++ *
++ * This is an opportunity for progress, not a starvation guarantee.
++ * Admission is not used by trylock, signal-aware callers, anonymous
++ * semaphores, static sidecars, or native rwlock_t.
++ */
++static struct proj63_rwsem_progress *
++proj63_writer_enter(struct rw_semaphore *sem)
++{
++	struct proj63_rwsem_progress *p = sem->read_progress;
++	struct rt_mutex_base *gate = &sem->rwbase.rtmutex;
++	struct task_struct *owner;
++	unsigned long flags;
++	bool behind;
++	s64 expires;
++	int prio;
++
++	if (!p || !p->writer_admission_ready)
++		return NULL;
++	expires = atomic64_read_acquire(&p->writer_expires);
++	if (expires) {
++		if ((s64)ktime_get_ns() >= expires) {
++			/* A stale deadline can only add an uncontended passage
++			 * or a wait on a newer reservation of this same object.
++			 */
++			__rt_mutex_lock(&p->writer_admission, TASK_UNINTERRUPTIBLE);
++			__rt_mutex_unlock(&p->writer_admission);
++		}
++		return NULL;
++	}
++	if (!rt_mutex_base_is_locked(gate))
++		return NULL;
++
++	/* Only a placement hint. An owner without waiters can release
++	 * concurrently. Never nest the two internal wait locks.
++	 */
++	rcu_read_lock();
++	raw_spin_lock_irqsave(&gate->wait_lock, flags);
++	owner = rt_mutex_owner(gate);
++	prio = READ_ONCE(current->prio);
++	behind = owner && READ_ONCE(owner->prio) < prio;
++	if (!behind && rt_mutex_has_waiters(gate))
++		behind = READ_ONCE(rt_mutex_top_waiter(gate)->task->prio) < prio;
++	raw_spin_unlock_irqrestore(&gate->wait_lock, flags);
++	rcu_read_unlock();
++
++	if (!behind || !__rt_mutex_trylock(&p->writer_admission))
++		return NULL;
++	atomic64_set_release(&p->writer_expires, ktime_get_ns() + 2000000ULL);
++	return p;
++}
++#endif
++
+ static inline void __sched __down_write(struct rw_semaphore *sem)
+ {
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	struct proj63_rwsem_progress *p = proj63_writer_enter(sem);
++#endif
+ 	rwsem_pi_write_lock(sem, TASK_UNINTERRUPTIBLE, false);
++#ifdef CONFIG_PROJ63_RWSEM_PI
++	if (p) {
++		atomic64_set_release(&p->writer_expires, 0);
++		__rt_mutex_unlock(&p->writer_admission);
++	}
++#endif
+ }
+ 
+ static inline int __sched __down_write_killable(struct rw_semaphore *sem)

@@ -17,6 +17,9 @@ def sha(path):
 def order(arms,blocks):
     if len(set(arms))!=len(arms):
         raise ValueError('duplicate label')
+    if blocks==2:
+        # Mirror the order for a two-boot screening pair only.
+        return [arms,arms[::-1]]
     if len(arms)==4:
         # Williams order, position and first-order carryover balance per cycle.
         base=['0132','1203','2310','3021']
