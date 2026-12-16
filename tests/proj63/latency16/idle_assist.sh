@@ -10,17 +10,26 @@ export SEPARATE_LINES=1
 case $1 in
  check) "$t/trials.sh" diag idle-assist-diag "$series,39" 3 protected stress-tier ;;
  build) "$t/trials.sh" time idle-assist "$series,39" 3 ;;
- pilot)
+ check-chain) "$t/trials.sh" diag chain-assist-diag "$series,39,40" 3 protected stress-tier ;;
+ build-chain) "$t/trials.sh" time chain-assist "$series,39,40" 3 ;;
+ pilot|pilot-chain)
   root="$r/idle-assist-pilot"
+  arms=(F="$images/notify/C/bzImage" L="$images/notify-service/C/bzImage" Q="$images/idle-assist/C/bzImage")
+  pairs=(NF NL NQ FL FQ LQ)
+  if [[ $1 == pilot-chain ]]; then
+   root="$r/chain-assist-pilot"
+   arms=(L="$images/notify-service/C/bzImage" Q="$images/idle-assist/C/bzImage" T="$images/chain-assist/C/bzImage")
+   pairs=(NL NQ NT LQ LT QT)
+  fi
   params='p63.n=256 p63.u=10000 p63.warm=64 p63.mask=0xf121200 p63.short=320000 p63.long=1600000 p63.med=4000000'
   python3 -B "$t/series.py" "$root" "$params" N="$images/separate/N/bzImage" \
-   F="$images/notify/C/bzImage" L="$images/notify-service/C/bzImage" \
-   Q="$images/idle-assist/C/bzImage" --blocks 4 --timeout 180
-  python3 -B "$t/stats.py" "$root" "$root-stats" --pairs NF NL NQ FL FQ LQ
+   "${arms[@]}" --blocks 4 --timeout 180
+  python3 -B "$t/stats.py" "$root" "$root-stats" --pairs "${pairs[@]}"
   python3 -B "$t/replay.py" "$root" "$root-stats"
   python3 -B "$t/verify_images.py" "$root" >"$root-stats/images.json"
   python3 -B "$t/phases.py" "$root" "$root-phases"
   python3 -B "$t/ledger.py" "$root" "$root-stats"
+  python3 -B "$t/join_cost.py" "$root" "$root-stats/exit-order.csv"
   ;;
  *) exit 2 ;;
 esac

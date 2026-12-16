@@ -36,7 +36,7 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
                          ('23','20'),('23','21'),('23','22'),('24','20'),('24','22'),('25','17'),
                          ('26','20'),('27','08'),('28','05'),('28','21'),('28','22'),('29','25'),('30','22'),('31','23'),('32','30'),('33','11'),('34','30'),('35','31'),('35','25'),
                          ('36','21'),('36','22'),('38','16'),('38','30'),('38','37'),
-                         ('39','36'),('39','20')]:
+                         ('39','36'),('39','20'),('40','39'),('40','25')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -49,6 +49,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         raise ValueError('15 and 19 both change pending ownership')
     if '35' in numbers and set(numbers) & {'18','24','26'}:
         raise ValueError('35 is a distinct dispatch experiment')
+    if '40' in numbers and set(numbers) & {'35','24','18'}:
+        raise ValueError('40 needs the normal service dispatch and join')
     pieces=[]
     for number in numbers:
         path,=PATCH.glob(number+'-*.patch')

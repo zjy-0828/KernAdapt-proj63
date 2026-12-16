@@ -21,12 +21,13 @@ CASES = {
     'final': ('NPFL', '0xfffffff', 320000, 1600000, 4000000),
     'brief': ('NPFL', '0xfffffff', 32000, 320000, 1500000),
     'stress': ('NPFL', '0xf1e5e4e', 1600000, 4800000, 12000000),
+    'chainassist': ('NPQT', '0x121200', 1600000, 3200000, 8000000),
     'idleassist': ('NPLQ', '0x121200', 1600000, 3200000, 8000000),
     'aged': ('NPFA', '0x40400', 3200000, 4800000, 10000000),
     'backend': ('NBPL', '0xf1ff200', 320000, 1600000, 4000000),
     'extra': ('NPCF', '0xf004040c', 320000, 1600000, 4000000),
 }
-PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111', Q='11111', A='11111')
+PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111', Q='11111', T='11111', A='11111')
 
 
 def check(ok, message):
@@ -47,6 +48,8 @@ def image_paths(arms, study):
     groups['L']='apicservice/C'
     if study=='aged':
         groups=dict(N='xm1/N',P='xm1/P',F='xm1-final/C',A='aged-xm/C')
+    elif study=='chainassist':
+        groups=dict(N='separate/N', P='separate/P', Q='idle-assist/C', T='chain-assist/C')
     elif study=='idleassist':
         label=selection()['profile']
         groups=dict(N='separate/N', P='separate/P', L=label+'-service/C', Q='idle-assist/C')
@@ -64,22 +67,24 @@ def image_paths(arms, study):
 def validate(plan, images, arms, study):
     check(''.join(images) == arms and len(set(plan['sha256'].values())) == len(arms), 'arms')
     for key, img in images.items():
-        check(img['arm'] == ('C' if key in 'FLAQ' else key), key + ' build')
-        opts=dict(SERVICE=3 if key in 'LQ' else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
-        if 'F' in arms or study in ('backend','idleassist'):
+        check(img['arm'] == ('C' if key in 'FLAQT' else key), key + ' build')
+        opts=dict(SERVICE=3 if key in 'LQT' else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
+        if 'F' in arms or study in ('backend','idleassist','chainassist'):
             opts['SEPARATE_LINES']=1
         if study in ('extra','aged'):
             opts['EXTRA_MEDIUM']=1
         if key=='A':
             opts['AGED_ONCE']=1
         check(img['fixture']['options'] == opts, key + ' fixture')
-        if key in 'CFLAQ':
+        if key in 'CFLAQT':
             spec = img['candidate']
-            keys = selection()['patches'] if (key in 'FL' and ('F' in arms or study in ('backend','idleassist'))) else LOCKS
+            keys = selection()['patches'] if (key in 'FL' and ('F' in arms or study in ('backend','idleassist','chainassist'))) else LOCKS
             if key=='A':
                 keys=selection()['patches'] + ['37','38']
             if key=='Q':
                 keys=selection()['patches'] + ['39']
+            if key=='T':
+                keys=selection()['patches'] + ['39','40']
             check(spec['us'] == 32 and [p[:2] for p in spec['patches']] == keys,
                   key + ' patches')
     if 'L' in images and ('C' in images or 'F' in images):
@@ -104,7 +109,7 @@ def run(study, action, prefix):
     pairs = [''.join(v) for v in combinations(arms, 2)]
     params = (f'p63.n=1024 p63.u=10000 p63.warm=256 p63.mask={mask} '
               f'p63.short={small} p63.long={large} p63.med={med}')
-    if study in ('stress','aged','idleassist'):
+    if study in ('stress','aged','idleassist','chainassist'):
         params = 'idle=poll '+params
     base = prefix + study
     out = LAB / (base + ('-check' if pre else '12'))
@@ -132,10 +137,10 @@ def run(study, action, prefix):
         key = Path(boot['path']).name[-1]
         cfg = boot['config']
         log = (Path(boot['path'])/'serial.log').read_text()
-        check(('using polling idle threads' in log)==(study in ('stress','aged','idleassist')), 'guest idle mode')
+        check(('using polling idle threads' in log)==(study in ('stress','aged','idleassist','chainassist')), 'guest idle mode')
         check(bool(cfg.get('extra_medium')) == (study in ('extra','aged')), 'extra workload')
         check(bool(cfg.get('aged_once')) == (key=='A'), 'one aged deferral opt-in')
-        check(cfg['pi'] == PI[key] and cfg['service_cpu'] == (2 if key in 'LQ' else None),
+        check(cfg['pi'] == PI[key] and cfg['service_cpu'] == (2 if key in 'LQT' else None),
               'unexpected executed configuration ' + boot['path'])
     if not pre:
         target = stats/'qualification.json'

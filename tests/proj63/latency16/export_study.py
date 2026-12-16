@@ -78,6 +78,8 @@ def run(name):
          ' · '.join('[%s](../../../../results/dec16/%s)'%(k,v) for k,v in
              [('预检',name+'-check/'),('冷启动原件',run.name+'/'),('原始时戳 CSV.gz',stat.name+'/timestamps.csv.gz'),
               ('资格明细',stat.name+'/qualification.json'),('独立复算',ind.name+'/')]),'']
+    if name=='chainassist':
+        fmt+=['本批两名持有者均为读者。Q 和 T 均在 CPU2 启用服务及补丁 39。T 额外使用 40，在远端读者实际继承优先级并运行时等待其推进。N 和 P 保持原样。','']
     if name=='idleassist':
         fmt+=['本批两名持有者均为读者。L 和 Q 都显式启用 CPU2 服务，Q 仅增量应用 39，在服务空闲时尝试合并交接。N 和 P 保持原样。','']
     if name=='aged':
