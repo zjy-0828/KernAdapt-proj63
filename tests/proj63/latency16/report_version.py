@@ -24,7 +24,7 @@ def emit(root, dest):
     failed={k:b['F'] for k,b in info['boots'].items() if any(not s['clock_ok'] for s in b['ns'].values())}
     arms={(r['id'],r['loops'],r['arm']):r for r in levels}
     pairs={(r['id'],r['loops'],r['metric']):r for r in changes if r['base']=='G' and r['test']=='I'}
-    header=['# 三版共用锁实现的冷启动实测','',
+    header=['# 同实现重复性验证（G、A、I 共用 PI 镜像）','',
             'G 为 2b35893，A 为 ab926dd，I 为 1ffef4f。每个标签代表同一归一化 PI 镜像的一次独立启动。两档按固定循环次数区分。每档每锁每次启动保留 1,024 次争用，预热另存。','',
             'P50、P95、P99 为 12 次启动各自最近秩分位数的中位数。最大值来自全部实测请求。单位为微秒。降幅先在同区组内按 100 × (G − I) / G 计算，再取 12 个降幅的中位数。负数表示变慢。','',
             '| 锁与循环次数 | 版本 | P50 | P95 | P99 | 最大值 | 时钟通过靴数 |',
