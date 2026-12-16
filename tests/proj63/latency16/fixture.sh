@@ -19,7 +19,12 @@ if [[ ${LOCAL_CASE:-0} == 1 ]]; then
  [[ ${SERVICE:-0} == 0 ]]
  apply_fixture_delta local
 fi
-if [[ ${CLOCK_LOCAL:-0} == 1 ]]; then apply_fixture_delta clock_local; fi
+case ${CLOCK_LOCAL:-0} in
+ 0) ;;
+ 1) apply_fixture_delta clock_local ;;
+ 2) apply_fixture_delta clock_local; apply_fixture_delta clock_quarter ;;
+ *) exit 2 ;;
+esac
 if [[ ${EVENTS:-0} == 1 ]]; then
  [[ ${SERVICE:-0} != 1 ]]
  apply_fixture_delta events

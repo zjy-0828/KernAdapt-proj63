@@ -1,0 +1,44 @@
+--- a/p63bench.c
++++ b/p63bench.c
+@@ -347,6 +347,7 @@
+ 	u64 d[512], lo, hi;
+ 	int hres, bad, actual;
+ 	unsigned int before, after;
++	u64 stamp;
+ };
+ static struct probe probes[6];
+ static void clocks(int phase)
+@@ -357,6 +358,7 @@
+ 		struct hrtimer timer;
+ 		u64 last = 0;
+ 		unsigned long tick, limit;
++		u64 target_ns, stamp;
+ 		unsigned int irq;
+ 		int i;
+ 
+@@ -383,6 +385,16 @@
+ 			BUG_ON(time_after(jiffies, limit));
+ 			cpu_relax();
+ 		}
++		/*
++		 * The next periodic tick may follow a one-shot event closely.
++		 * Start at a fixed offset from a future tick boundary, once.
++		 * Do not retry if the guest is delayed. No IRQ suppression.
++		 */
++		target_ns = (div_u64(ktime_get_ns(), TICK_NSEC) + 1) *
++			    TICK_NSEC + TICK_NSEC / 4;
++		while ((stamp = ktime_get_ns()) < target_ns)
++			cpu_relax();
++		q->stamp = stamp;
+ 		q->before = this_cpu_read(irq_stat.apic_timer_irqs);
+ 		ktime_get_snapshot(&q->a);
+ 		for (i = 0; i < 512; i++) {
+@@ -403,6 +415,8 @@
+ 		char buf[385];
+ 		int i, j;
+ 
++		pr_info("P63OFFSET phase=%d cpu=%d ns=%llu\n",
++			phase, q->actual, q->stamp % TICK_NSEC);
+ 		pr_info("P63APIC phase=%d cpu=%d before=%u after=%u\n",
+ 			phase, q->actual, q->before, q->after);
+ 		pr_info("P63CLOCK phase=%d cpu=%d cs=%u seq=%u set=%u hres=%d min=%llu max=%llu bad=%d change=%d\n",

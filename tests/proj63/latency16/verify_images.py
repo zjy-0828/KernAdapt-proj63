@@ -29,7 +29,7 @@ def manifest(path):
 
 def fixture(directory):
     raw = (directory / 'bench.c').read_bytes()
-    opts = {'LOCAL_CASE': int(b'P63LOCAL' in raw), 'CLOCK_LOCAL': int(b'P63APIC' in raw),
+    opts = {'LOCAL_CASE': int(b'P63LOCAL' in raw), 'CLOCK_LOCAL': 2 if b'P63OFFSET' in raw else int(b'P63APIC' in raw),
             'SERVICE': 3 if b'P63JOBS id=%u cpu=2' in raw else 2 if b'P63JOBS' in raw else int(b'P63SERVICE' in raw), 'EVENTS': 0}
     expected = subprocess.check_output([HERE / 'fixture.sh'],
         env={**os.environ, **{k:str(v) for k,v in opts.items()}})
