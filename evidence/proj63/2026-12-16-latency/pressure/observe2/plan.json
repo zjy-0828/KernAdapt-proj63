@@ -1,0 +1,20 @@
+{
+  "images": {
+    "T": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/observe2/C/bzImage"
+  },
+  "sha256": {
+    "T": "1356722331fbb8e0c5a732c69cddb23914599e1e0569c0237361d1321ecead49"
+  },
+  "params": "p63.tiers=1 p63.n=8 p63.u=16 p63.warm=2 p63.mask=0x2",
+  "order": [
+    "T",
+    "T",
+    "T",
+    "T"
+  ],
+  "timeout": 80,
+  "source": "00d4fd5dece9b42b60b33fd6eed61128442ae3b33e81fa2b5ba62eef2c2a2edd",
+  "launcher": "438a591db2ff3d172cbd45b77f80ed014945b98dd7962adc13c1ee67c7ae7ea5",
+  "protocol": "7df7cf951fae72bbbdf7ff792899c1cee714dbbdf204996e23c5eae8d6196a6c",
+  "prepared_ns": 1797435235322681333
+}
