@@ -37,6 +37,9 @@ warm 只用于序列核对，未参与统计。各靴独立，未按命中、超
 - critical_l 是 end 最晚的读者或持有者编号，相同取 L0。ready 从 H 请求到该 L 的 start，
   work 从 start 到 end，handoff 从 end 到 H got，包含解锁、竞争者、唤醒与调度。
   got_minus_release 为相对该 L 解锁返回后时间戳的有符号差，可能为负。
+  got_minus_all_releases 相对两位 L 中最后一个解锁返回采样，两者可能不同。
+  all_recorded_from_h 从 H 尝试到所有实测角色的最后端点，含 M 最后工作、L 和 X
+  解锁返回及 H 完成。L 的解锁后采样可能因抢占推迟。未记录协调者和服务线程的结束时间。
   各分位数独立，不能相加或用来修正总等待。
 - overlap 是半开墙钟时间窗交集长度，含抢占与停顿，不证明同时执行指令。
   H 窗口为请求至获取，L 工作窗口为 start 至 end，L 持有观测窗口为 held 至 end，
@@ -66,6 +69,13 @@ def metrics(r, base, extra_medium=False):
         return v, events
 
     count = 2 if r.id in DUAL else 1
+    last_release = max(r.l0_released, r.l1_released)
+    m_end = max(r.mend0, r.mend1)
+    v["got_minus_all_releases_ns"] = r.got-last_release
+    v["all_recorded_from_h_ns"] = max(last_release, r.hdone, r.xdrop, m_end)-r.attempt
+    if m_end:
+        v["last_m_from_h_ns"] = m_end-r.attempt
+        events["last_m_after_h"] = m_end > r.got
     last = int(count == 2 and r.l1_end > r.l0_end)
     v["critical_l"] = last
     for i in range(count):
