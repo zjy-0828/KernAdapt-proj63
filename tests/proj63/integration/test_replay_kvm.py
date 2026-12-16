@@ -39,6 +39,12 @@ class Cases(unittest.TestCase):
 
     def test_false_success(self):
         for name, old, new in [
+            ("focused", "eff=39 readers=0 writers=1 value=1", "eff=79 readers=0 writers=1 value=1"),
+            ("focused", "value=-4", "value=0"),
+            ("focused", "eff=79 readers=2 writers=0", "eff=19 readers=2 writers=0"),
+            ("crosscpu", "WITNESS owner=33", "WITNESS owner=34"),
+            ("typed", "generation=2", "generation=3"),
+            ("u02-clock", "clock=kvm-clock", "clock=other"),
             ("dual", "donor1=H", "donor1=X"),
             ("singleton-hit", "matches=1 expected=1", "matches=0 expected=1"),
             ("singleton-fallback", "order=HW", "order=WH"),

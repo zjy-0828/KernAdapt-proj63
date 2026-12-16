@@ -35,6 +35,9 @@ def check_boot(name, entry, terminal, raw):
     require(digest(raw["serial"]) == entry["serial"], "serial identity")
     tx = list(map(json.loads, raw["qmp-tx"].splitlines()))
     rx = list(map(json.loads, raw["qmp"].splitlines()))
+    commands = ("qmp_capabilities", "query-kvm", "query-status", "query-cpus-fast", "cont")
+    require(tx == [{"execute": cmd, "id": entry["nonce"] + ":" + cmd} for cmd in commands] and
+            [r["id"] for r in rx if "id" in r] == [r["id"] for r in tx], "QMP request order")
     req = [r["id"] for r in tx if r["execute"] == "query-kvm"]
     require(len(req) == 1 and req[0].startswith(entry["nonce"]) and
             [r["return"] for r in rx if r.get("id") == req[0]] ==
@@ -43,7 +46,9 @@ def check_boot(name, entry, terminal, raw):
     require([r["event"] for r in events] == ["RESUME", "SHUTDOWN"] and
             events[-1]["data"] == {"guest": True, "reason": "guest-shutdown"}, "QMP exit")
     serial = raw["serial"].decode("ascii")
-    require(entry["nonce"] in serial and entry["append"] in serial, "guest identity")
+    require(entry["nonce"] in entry["append"] and
+            serial.count("Kernel command line: " + entry["append"]) == 1 and
+            serial.strip().endswith("reboot: Power down"), "guest identity or poweroff")
     if name == "focused-rejected":
         require(t["status"] == "HOLD" and 'Unknown kernel command line parameters "nokaslr"' in serial,
                 "rejected launch must stay excluded")
@@ -61,7 +66,11 @@ def check_events(name, serial):
         "dual": ["queue0=H donor0=H bank0=3,3,2 prio0=120,19,120 other1=120",
                  "queue1=H donor1=H bank1=2,3,1 prio1=120,19,120 exclusive=1 data=42", "clean=1"],
         "reader": ["guard_waiter=H donor=H base=120 pi=19 post=120 exclusive=1 data=42"],
-        "typed": ["P63TYPED END violations=0"],
+        "typed": ["P63TYPED READ generation=1 slot=0 depth=1 cleared=1",
+                  "P63TYPED READ generation=2 slot=0 depth=1 cleared=1",
+                  "P63TYPED WRITE exclusive=1", "P63TYPED END violations=0"],
+        "u02-clock": ["pid=1 clock=kvm-clock event0=lapic-deadline event1=lapic-deadline online=0-1",
+                      "P63P POWEROFF"],
         "overlap": ["overlap=1 writer_pre_call_saw_two=1 data=42", "clean=1"],
         "focused": ["P63RW_END case=cancel violations=0", "P63RW_END case=downgrade violations=0"],
         "downgrade": ["actual_next_writer=1", "DRAIN count=1 named=1", "next_entered=0",
@@ -72,6 +81,35 @@ def check_events(name, serial):
     }
     for marker in markers.get(name, []):
         require(marker in serial, "missing " + marker)
+    if name == "focused":
+        events = [dict(re.findall(r"(\w+)=(\S+)", line)) for line in serial.splitlines()
+                  if "P63RW case=cancel " in line]
+        order = [(e["event"], e["role"], e["eff"]) for e in events if e["event"] != "attempt"]
+        require(order == [
+            ("entered", "L", "79"), ("blocked", "M", "39"), ("with_mid", "L", "39"),
+            ("blocked", "H", "19"), ("with_high", "L", "19"), ("interrupted", "H", "19"),
+            ("after_high_cancel", "L", "39"), ("interrupted", "M", "39"),
+            ("after_mid_cancel", "L", "79"), ("leaving", "L", "79"), ("released", "L", "79")
+        ], "wrong cancellation order or residual donation")
+        ids = {e["role"]: e["tid"] for e in events}
+        require(len(set(ids.values())) == 3 and all(e["tid"] == ids[e["role"]] for e in events)
+                and all(e["value"] == "-4" for e in events if e["event"] == "interrupted")
+                and all(e["writers"] == "1" and e["readers"] == "0" for e in events[1:-1]),
+                "wrong cancel actor or outcome")
+        shared = re.findall(r"P63RW case=downgrade event=(downgraded|entered) role=(\w) "
+                            r"tid=\d+ cpu=\d+ base=\d+ eff=(\d+) readers=(\d) writers=(\d)", serial)
+        require(shared == [("entered", "L", "79", "0", "1"), ("entered", "H", "19", "2", "0"),
+                           ("downgraded", "L", "79", "2", "0"), ("entered", "W", "39", "0", "1")],
+                "wrong downgrade state")
+    if name == "crosscpu":
+        roles = re.findall(r"P63XP ROLES ltid=(\d+) htid=(\d+)", serial)
+        require(len(roles) == 1 and roles[0][0] != roles[0][1] and
+                roles == re.findall(r"P63XP WITNESS owner=(\d+) waiter=(\d+)", serial),
+                "wrong cross-CPU roles")
+    if name == "p02":
+        # Check the functional event sequences only. No comparison is authorized.
+        sample(serial, "A", "rtmutex")
+        sample(serial, "B", "mutex_pi")
     if name in ("ao1", "rpf1", "v2-release"):
         require("same_lock=1 inherited=1 restored=1 live_slot=0" in serial and
                 "P63R2 QUAL mode=witness rc=0" in serial, "writer witness")
@@ -141,7 +179,7 @@ def replay(store=STORE):
                 except (KeyError, ValueError) as e:
                     raise ValueError(f"{name}: {e}") from e
     print("OFFLINE | 27 archived KVM boots, 108 raw channels | 1 rejected launch retained")
-    print("Functional witnesses only | chain: 20 ordinals each | sequential dual PI | single FIFO grant inferred")
+    print("Functional witnesses | writer cancel 79>39>19>39>79 | chain: 20 ordinals each | sequential dual PI | single FIFO grant inferred")
     for prefix, arm, mode in (("u02", "A", "rtmutex"), ("lp2", "B", "mutex_pi")):
         keys = [prefix + "-aa-" + i for i in "12"]
         require(all(boots[keys[0]][f] == boots[keys[1]][f] for f in ("kernel", "config", "initrd")),

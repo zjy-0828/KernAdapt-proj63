@@ -8,6 +8,7 @@ export LC_ALL := C.UTF-8
 
 help:
 	@echo 'Dec 16 | replay-kvm-1216 verify-kvm-1216 (offline) | check-kvm-inputs-1216 preflight-chain-1216 (no boot)'
+	@echo 'Optional TCG archive | verify-cloud-1215 DOT_REFERENCE=/path/to/pinned/review/repo'
 	@echo 'Dot offline | replay-p0 replay-p0-history replay-rwsem-abba test-p0 verify-dot'
 	@echo 'P0 Linux | check-p0 build-p0 preflight-p0 demo-p0 replay-p0-local | see README'
 	@echo 'Level 1 | make check-env verify | replay-mutex replay-rwsem replay-rwlock replay-mixed | test-all'
@@ -111,3 +112,12 @@ check-kvm-inputs-1216:
 	$(if $(strip $(LINUX_TREE)),,$(error pass LINUX_TREE=/path/to/linux-6.18))
 	$(if $(strip $(RESEARCH_INPUTS)),,$(error pass RESEARCH_INPUTS=/path/to/fixture-inputs.zip))
 	@$(P0_PY) $(P0_TEST)/prepare_kvm.py --tree "$$LINUX_TREE" --research "$$RESEARCH_INPUTS"
+
+# The three TCG batches stay on the review ref, not in the default tree.
+.PHONY: replay-cloud-1215
+replay-cloud-1215:
+	@$(P0_PY) $(P0_TEST)/replay_cloud.py --reference "$(DOT_REFERENCE)"
+
+.PHONY: verify-cloud-1215
+verify-cloud-1215: replay-cloud-1215
+	@$(P0_PY) $(P0_TEST)/test_replay_cloud.py "$(DOT_REFERENCE)"

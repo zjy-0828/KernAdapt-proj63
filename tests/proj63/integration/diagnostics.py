@@ -83,7 +83,8 @@ def ww():
          and obs["observed_M0_files"]["arch/x86/boot/bzImage"] is None
          and status["M0_bzImage_exit"] is None and status["M0_compiler_result_unknown"]
          and not any(status[k] for k in ("M1_began", "guest_run", "pair_present", "accepted")), "O3")
-    print("#14 | M0/M1 objects only | M0 link interrupted (unknown exit), M1 link unstarted, no guests")
+    print("#14 earlier P0 batch only | M0 link interrupted (unknown exit), M1 link unstarted, no guests")
+    print("Separate later TCG receipts require make replay-cloud-1215 with the review repository.")
 
 
 def trace():
