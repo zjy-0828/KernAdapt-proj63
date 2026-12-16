@@ -16,6 +16,8 @@ from verify_version import layout, extension, actor_ids, distributions, FILES, c
 MODES = ('SOLO INV MULTI CHAIN WW ' +
          'SOLO WW READ_W W_READ TWO MIX INV INV2 ' * 2 + 'SOLO INV WW INV2 INV2 INV2 INV2').split()
 FAMILIES = ['mutex']*5 + ['rwsem']*8 + ['rwlock']*8 + ['rt_mutex']*3 + ['rwsem']*2 + ['rwlock']*2
+MODES.extend(['MULTI']*4)
+FAMILIES.extend(['rwsem', 'rwlock']*2)
 DEFAULT = dict(n=0, u=10000, mask=0xffffff, short=32000, long=320000, med=1500000, warm=32)
 
 
@@ -45,9 +47,10 @@ def metadata(s, cmd):
     cfg['pi'] = begin[0][-5:]
     service = re.findall('P63SERVICE .*', s)
     if 'P63XM' in s:
-        check(re.findall(r'P63XM .*', s)==['P63XM extra=2,3,10,18 cpu=1 fifo=40'],
+        check(re.findall(r'P63XM .*', s)==['P63XM extra=2,3,10,18,30,31 writers=28,29,30,31 cpu=1 fifo=40'],
               'extra medium placement')
         cfg['extra_medium'] = True
+    check(cfg.get('extra_medium') or cfg['mask'] < (1 << 28), 'missing extended cases')
     cfg['service'] = bool(service)
     if service:
         check(cfg['pi'] == '11111' and service == [
@@ -89,7 +92,7 @@ def stage_stats(records, spec, cfg, actors, state, floor):
     key = 'bridge' if mode == 'CHAIN' else family
     holders = 0 if mode == 'SOLO' else 2 if mode in ('TWO', 'INV2') else 1
     extra = mode in ('CHAIN', 'MIX', 'MULTI')
-    medium = mode in ('INV', 'INV2') or (extra and cfg.get('extra_medium', False))
+    medium = mode in ('INV', 'INV2') or (extra and i not in (28,29) and cfg.get('extra_medium', False))
     bit = dict(mutex=0, rwsem=1, rwlock=3).get(family)
     readers = mode in ('W_READ', 'TWO', 'INV2')
     pi = bit is None or cfg['pi'][bit + int(readers)] == '1'
@@ -176,7 +179,7 @@ def stage_stats(records, spec, cfg, actors, state, floor):
             expect(not any(x[24:29]) and not x[39], 'unused.X')
         for j in range(2):
             ms, me, sm, cpu = x[29+j:37:2]
-            if not medium or j >= holders or (i >= 24 and j != i % 2):
+            if not medium or j >= holders or (24 <= i <= 27 and j != i % 2):
                 expect(not (ms or me or sm or cpu), 'unused.M')
                 continue
             expect(x[8+8*(holders-1)] < ms < me, f'M{j}.order')
@@ -213,7 +216,7 @@ def replay(path, diagnostic=False):
         # pair a guard/retirement test with the independent bench dump.
         probes = {'check':'CHECK PASS', 'guard':'GUARD PASS', 'assistcheck':'ASSIST PASS',
                   'admit':'ADMIT PASS', 'mixedcheck':'MIXED PASS', 'release':'REL PASS',
-                  'fair':'FAIR DONE', 'tiers':'TIERS DONE'}
+                  'fair':'FAIR DONE', 'tiers':'TIERS DONE', 'chaincheck':'CHAIN PASS'}
         for k, done in probes.items():
             opt = 'p63.' + k + '=1'
             if opt in words:

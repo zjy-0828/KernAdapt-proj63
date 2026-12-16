@@ -30,6 +30,10 @@ if [[ ${SERVICE:-0} != 0 && $a != C ]]; then
 fi
 if [[ $a == C ]]; then
  probe=()
+ if [[ ${ADMIT_WATCH:-0} == 1 ]]; then
+  [[ ${DIAG:-0} == 1 ]]
+  probe+=(--watch)
+ fi
  if [[ ${RELEASE_CHECK:-0} == 1 ]]; then
   [[ ${DIAG:-0} == 1 ]]
   probe+=(--release-probe)
@@ -57,10 +61,11 @@ if ! test -f "$o/.config"; then
  fi
  kmake olddefconfig
 fi
-sed -i '/^obj-y += p63release_check.o$/d; /^obj-y += p63admission.o$/d; /^obj-y += p63assist_check.o$/d; /^obj-y += p63mixed_check.o$/d' "$s/kernel/locking/Makefile"
+sed -i '/^obj-y += p63chain_check.o$/d; /^obj-y += p63release_check.o$/d; /^obj-y += p63admission.o$/d; /^obj-y += p63assist_check.o$/d; /^obj-y += p63mixed_check.o$/d' "$s/kernel/locking/Makefile"
 if [[ ${DIAG:-0} == 1 ]]; then
  diag_sources=(fair regress guard)
  if [[ $a == C ]]; then
+  diag_sources+=(chain_check)
   if [[ ${RELEASE_CHECK:-0} == 1 ]]; then diag_sources+=(release_check); fi
   if grep -q 'priority_deadline' "$s/include/linux/rwsem.h"; then diag_sources+=(mixed_check); fi
   if grep -q 'writer_admission_ready' "$s/include/linux/rwsem.h"; then diag_sources+=(admission); fi
@@ -68,7 +73,11 @@ if [[ ${DIAG:-0} == 1 ]]; then
  fi
  for src in "${diag_sources[@]}"; do
   [[ $src != fair && ( $a == N || $a == O || $a == B ) ]] && continue
-  cp "$t/$src.c" "$s/kernel/locking/p63$src.c"
+  if [[ $a == C && $src == fair && ${ADMIT_WATCH:-0} == 1 ]]; then
+   python3 -B "$t/admit_watch.py" >"$s/kernel/locking/p63fair.c"
+  else
+   cp "$t/$src.c" "$s/kernel/locking/p63$src.c"
+  fi
   if ! grep -q "p63$src.o" "$s/kernel/locking/Makefile"; then
    sed -i '/^obj-y += p63bench.o$/d' "$s/kernel/locking/Makefile"
    echo "obj-y += p63$src.o" >>"$s/kernel/locking/Makefile"

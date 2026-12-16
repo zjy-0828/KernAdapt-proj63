@@ -19,7 +19,7 @@ if [[ ${EVENTS:-0} == 1 ]]; then
 fi
 if [[ $a == C ]]; then cp "$src/.candidate.json" "$dir/candidate.json"; fi
 mkdir "$dir/commands"
-for obj in p63bench mutex rtmutex_api rwsem p63fair p63regress p63guard p63admission p63assist_check p63mixed_check p63release_check; do
+for obj in p63bench mutex rtmutex_api rwsem p63fair p63regress p63guard p63admission p63chain_check p63assist_check p63mixed_check p63release_check; do
  f=$o/kernel/locking/.$obj.o.cmd
  if test -f "$f"; then cp "$f" "$dir/commands/$obj.cmd"; fi
 done
@@ -30,7 +30,7 @@ objdump -dr "$o/kernel/locking/p63bench.o" >"$dir/bench.asm"
 if [[ $a != N ]]; then
  (cd "$src"; sha256sum include/linux/proj63_thread_rwlock_reader.h) >>"$dir/source.sha256"
 fi
-for name in fair regress guard admission assist_check mixed_check release_check; do
+for name in fair regress guard admission chain_check assist_check mixed_check release_check; do
  if grep -q "p63$name.o$" "$dir/members.txt"; then
   (cd "$src"; sha256sum "kernel/locking/p63$name.c") >>"$dir/source.sha256"
   cp "$src/kernel/locking/p63$name.c" "$dir/$name.c"

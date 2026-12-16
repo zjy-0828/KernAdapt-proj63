@@ -15,7 +15,7 @@ from stats import COLUMNS, EXTRA, EXTENDED, NAMES, rank
 Row = namedtuple("Row", COLUMNS + EXTRA)
 SOLO = {0, 5, 13, 21}
 DUAL = {9, 12, 17, 20, 24, 25, 26, 27}
-WITH_X = {2, 3, 10, 18}
+WITH_X = {2, 3, 10, 18, 28, 29, 30, 31}
 BOTH_M = {12, 20}
 ONE_M = {1, 11, 19, 22}
 BEGIN = re.compile(r'P63BEGIN n=(\d+) u=(\d+) warm=(\d+) mask=(\w+) '
@@ -83,8 +83,8 @@ def metrics(r, base, extra_medium=False):
             v.update(ready_ns=start-r.attempt, work_ns=end-start, handoff_ns=r.got-end,
                      got_minus_release_ns=r.got-release)
             events["got_before_release_sample"] = r.got < release
-        if (r.id in BOTH_M or r.id in ONE_M or (extra_medium and r.id in WITH_X) or
-                (r.id >= 24 and i == (r.id & 1))):
+        if (r.id in BOTH_M or r.id in ONE_M or (extra_medium and r.id in (2, 3, 10, 18, 30, 31)) or
+                (24 <= r.id <= 27 and i == (r.id & 1))):
             a, b = r[29+i], r[31+i]
             if not 0 < a <= b or r[35+i] != cpu:
                 raise ValueError(f"invalid M{i} endpoints or placement")
@@ -130,7 +130,7 @@ def analyze_boot(path):
             and raw.stat().st_size == meta["rows"]*EXTENDED.size == meta["bytes"]):
         raise ValueError("incomplete 57Q capture")
     log = (path/"serial.log").read_text()
-    extra_medium = 'P63XM extra=2,3,10,18 cpu=1 fifo=40' in log
+    extra_medium = 'P63XM extra=2,3,10,18,30,31 writers=28,29,30,31 cpu=1 fifo=40' in log
     (params,) = BEGIN.findall(log)
     n, u, warm, mask, short, long, med, pi = params
     warm = int(warm)

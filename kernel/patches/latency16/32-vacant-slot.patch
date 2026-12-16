@@ -1,0 +1,44 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -2283,6 +2283,29 @@
+ 	return slot == &p->writer_admission ? &p->writer_expires : &p->spare_expires;
+ }
+ 
++/*
++ * A reservation is a hint to later writers; entering a free slot
++ * does not require bypassing its previous waiters. In particular a
++ * normal rt_mutex_trylock() can repeatedly get ahead of a lower
++ * priority task which was just woken to finish passing the slot.
++ * Use the other slot if possible. Waiting *on* a slot and the
++ * underlying gate still use ordinary rtmutex PI and ordering.
++ */
++static bool proj63_empty_slot(struct rt_mutex_base *slot)
++{
++	unsigned long flags;
++	bool taken;
++
++	if (rt_mutex_cmpxchg_acquire(slot, NULL, current))
++		return true;
++	if (rt_mutex_owner(slot))
++		return false;
++	raw_spin_lock_irqsave(&slot->wait_lock, flags);
++	taken = !rt_mutex_has_waiters(slot) && __rt_mutex_slowtrylock(slot);
++	raw_spin_unlock_irqrestore(&slot->wait_lock, flags);
++	return taken;
++}
++
+ static struct rt_mutex_base *proj63_writer_enter(struct rw_semaphore *sem)
+ {
+ 	struct proj63_rwsem_progress *p = sem->read_progress;
+@@ -2317,9 +2340,9 @@
+ 	 * failed try can also mean a cohort is still leaving. In that
+ 	 * case join a real wait queue rather than bypassing admission.
+ 	 */
+-	if (__rt_mutex_trylock(a))
++	if (proj63_empty_slot(a))
+ 		slot = a;
+-	else if (__rt_mutex_trylock(b))
++	else if (proj63_empty_slot(b))
+ 		slot = b;
+ 	else {
+ 		slot = atomic64_read(&p->writer_expires) &&

@@ -1,0 +1,141 @@
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -162,6 +162,7 @@
+ 	bool granted;
+ };
+ #define PROJ63_COUNT_WAKE_AVAILABLE 1
++#define PROJ63_WRITER_PAIR 1
+ struct proj63_rwsem_progress {
+ 	struct list_head reader_waiters;
+ 	struct list_head reader_grants;
+@@ -170,6 +171,9 @@
+ 	 */
+ 	struct rt_mutex_base writer_admission;
+ 	atomic64_t writer_expires;
++	/* Independent slot, never held together with writer_admission. */
++	struct rt_mutex_base writer_spare;
++	atomic64_t spare_expires;
+ 	atomic64_t writer_recent;
+ 	bool writer_admission_ready;
+ 	/* Protected by this instance's gate wait_lock. */
+@@ -424,6 +428,8 @@
+ 	INIT_LIST_HEAD(&p->reader_grants);
+ 	rt_mutex_base_init(&p->writer_admission);
+ 	atomic64_set(&p->writer_expires, 0);
++	rt_mutex_base_init(&p->writer_spare);
++	atomic64_set(&p->spare_expires, 0);
+ 	atomic64_set(&p->writer_recent, 0);
+ 	p->writer_admission_ready = true;
+ 	p->sleeping_for_count = false;
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -2263,49 +2263,84 @@
+ 	return false;
+ }
+ 
+-static struct proj63_rwsem_progress *
+-proj63_writer_enter(struct rw_semaphore *sem)
++/*
++ * Each arriving writer passes the already aged reservations once, in
++ * deadline order. No reservation is held while acquiring another. A
++ * raced deadline is just a hint: a pass must acquire a real mutex even
++ * if the previous owner has left or the slot has been reused.
++ */
++static void proj63_pass_aged(struct rt_mutex_base *slot, s64 expires)
++{
++	if (!expires || (s64)ktime_get_ns() < expires)
++		return;
++	__rt_mutex_lock(slot, TASK_UNINTERRUPTIBLE);
++	__rt_mutex_unlock(slot);
++}
++
++static atomic64_t *proj63_expiry(struct proj63_rwsem_progress *p,
++			       struct rt_mutex_base *slot)
++{
++	return slot == &p->writer_admission ? &p->writer_expires : &p->spare_expires;
++}
++
++static struct rt_mutex_base *proj63_writer_enter(struct rw_semaphore *sem)
+ {
+ 	struct proj63_rwsem_progress *p = sem->read_progress;
+-	s64 expires;
+-	bool recent;
++	struct rt_mutex_base *a, *b, *slot;
++	s64 first, second;
++	bool behind;
+ 	int prio;
+ 
+ 	if (!p || !p->writer_admission_ready)
+ 		return NULL;
++	a = &p->writer_admission;
++	b = &p->writer_spare;
+ 	prio = READ_ONCE(current->prio);
+-	recent = proj63_recent_demand(p, prio);
+-	expires = atomic64_read_acquire(&p->writer_expires);
+-	if (expires) {
+-		if ((s64)ktime_get_ns() >= expires) {
+-			__rt_mutex_lock(&p->writer_admission, TASK_UNINTERRUPTIBLE);
+-			__rt_mutex_unlock(&p->writer_admission);
+-		}
++	behind = proj63_recent_demand(p, prio) ||
++		 proj63_demand_ahead(&sem->rwbase.rtmutex, prio) ||
++		 proj63_demand_ahead(a, prio) || proj63_demand_ahead(b, prio);
++	first = atomic64_read_acquire(&p->writer_expires);
++	second = atomic64_read_acquire(&p->spare_expires);
++	if (second && (!first || second < first)) {
++		proj63_pass_aged(b, second);
++		proj63_pass_aged(a, first);
++	} else {
++		proj63_pass_aged(a, first);
++		proj63_pass_aged(b, second);
++	}
++	if (!behind)
+ 		return NULL;
+-	}
+-
+-	if (!recent && !proj63_demand_ahead(&sem->rwbase.rtmutex, prio) &&
+-	    !proj63_demand_ahead(&p->writer_admission, prio))
+-		return NULL;
+-	/* Join the tail of the draining group. Losing a trylock here can
+-	 * leave a slow writer behind a permanent stream of new arrivals.
++
++	/*
++	 * Passing an earlier reservation does not protect this writer
++	 * from further arrivals. Claim one slot for its own wait. A
++	 * failed try can also mean a cohort is still leaving. In that
++	 * case join a real wait queue rather than bypassing admission.
+ 	 */
+-	__rt_mutex_lock(&p->writer_admission, TASK_UNINTERRUPTIBLE);
+-	atomic64_set_release(&p->writer_expires, ktime_get_ns() + 2000000ULL);
+-	return p;
++	if (__rt_mutex_trylock(a))
++		slot = a;
++	else if (__rt_mutex_trylock(b))
++		slot = b;
++	else {
++		slot = atomic64_read(&p->writer_expires) &&
++		       !atomic64_read(&p->spare_expires) ? b : a;
++		__rt_mutex_lock(slot, TASK_UNINTERRUPTIBLE);
++	}
++	atomic64_set_release(proj63_expiry(p, slot), ktime_get_ns() + 2000000ULL);
++	return slot;
+ }
+ #endif
+ 
+ static inline void __sched __down_write(struct rw_semaphore *sem)
+ {
+ #ifdef CONFIG_PROJ63_RWSEM_PI
+-	struct proj63_rwsem_progress *p = proj63_writer_enter(sem);
++	struct rt_mutex_base *slot = proj63_writer_enter(sem);
+ #endif
+ 	rwsem_pi_write_lock(sem, TASK_UNINTERRUPTIBLE, false);
+ #ifdef CONFIG_PROJ63_RWSEM_PI
+-	if (p) {
+-		atomic64_set_release(&p->writer_expires, 0);
+-		__rt_mutex_unlock(&p->writer_admission);
++	if (slot) {
++		atomic64_set_release(proj63_expiry(sem->read_progress, slot), 0);
++		__rt_mutex_unlock(slot);
+ 	}
+ #endif
+ }

@@ -25,7 +25,7 @@ def apply(d,data,reverse=False):
                    stdout=subprocess.PIPE)
 
 
-def compose(numbers,us,check_only,release_probe=False):
+def compose(numbers,us,check_only,release_probe=False,watch=False):
     if len(set(numbers))!=len(numbers) or ('04' in numbers and '03' not in numbers):
         raise ValueError('04 requires 03, no duplicate patches')
     if '06' in numbers and numbers!=['06']:
@@ -33,7 +33,7 @@ def compose(numbers,us,check_only,release_probe=False):
     for child,parent in [('10','09'),('11','10'),('12','11'),('12','08'),('13','12'),('14','13'),('15','01'),('16','11'),('16','04'),('17','14'),('18','17'),
                          ('19','17'),('20','17'),('21','17'),('22','17'),
                          ('23','20'),('23','21'),('23','22'),('24','20'),('24','22'),('25','17'),
-                         ('26','20'),('27','08'),('28','05'),('28','21'),('28','22'),('29','25')]:
+                         ('26','20'),('27','08'),('28','05'),('28','21'),('28','22'),('29','25'),('30','22'),('31','23'),('32','30'),('33','11')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -80,10 +80,17 @@ def compose(numbers,us,check_only,release_probe=False):
         if files[rw].count(origin)!=1:
             raise ValueError('release probe target')
         files[rw]=files[rw].replace(origin, probe)
+    if watch:
+        if '30' not in numbers:
+            raise ValueError('writer watch requires pair reservations')
+        from admit_watch import probe
+        probe(files)
     record=dict(patches={k:sha(v) for k,v in pieces},us=us if '01' in numbers else None,
                 output={k:sha(v) for k,v in files.items()})
     if release_probe:
         record['release_probe']=True
+    if watch:
+        record['watch']=True
     if not check_only:
         work=LAB/'C'
         meta=work/'.candidate.json'
@@ -106,5 +113,6 @@ if __name__=='__main__':
     p.add_argument('--us',type=int,choices=[4,8,16,32,64,96],default=32)
     p.add_argument('--check-only',action='store_true')
     p.add_argument('--release-probe',action='store_true')
+    p.add_argument('--watch',action='store_true')
     args=p.parse_args()
-    print(json.dumps(compose(args.set.split(','),args.us,args.check_only,args.release_probe),indent=2))
+    print(json.dumps(compose(args.set.split(','),args.us,args.check_only,args.release_probe,args.watch),indent=2))

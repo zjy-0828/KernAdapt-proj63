@@ -22,6 +22,11 @@ for j,k in enumerate(('rwsem','rwlock')):
     CASES[25+j*2]=(k,'双读者＋M1')
 
 
+for j,k in enumerate(('rwsem','rwlock')):
+    CASES[28+j]=(k,'两写者等写')
+    CASES[30+j]=(k,'两写者等写＋M0')
+
+
 def report(root, target, loops, ids, dest, title, note, pilot=False):
     def data(filename):
         with (root/filename).open() as f:

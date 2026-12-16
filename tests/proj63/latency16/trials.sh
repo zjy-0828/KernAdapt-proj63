@@ -7,7 +7,7 @@ cd "$t/../../.."
 r=results/dec16
 mkdir -p "$r"
 base=01,02,03,04,05,08,09,10,11,12,13,14,16,17
-export CLOCK_LOCAL=1 EVENTS=0 DIAG=0 RELEASE_CHECK=0 SERVICE=0 SERIES=$base POLL_US=32
+export CLOCK_LOCAL=1 EVENTS=0 ADMIT_WATCH=0 EXTRA_MEDIUM=0 LOCAL_CASE=0 DIAG=0 RELEASE_CHECK=0 SERVICE=0 SERIES=$base POLL_US=32
 mode=$1 name=$2
 [[ $name =~ ^[a-zA-Z0-9-]+$ ]]
 exec 8>>"$r/series.lock"
@@ -27,7 +27,7 @@ build_variant() {
 inspect_guest() {
  local variant=$1 expected=$2 diagnostic=$3
  local output=$r/raw/$variant
- local extra='p63.check=1 p63.guard=1 p63.assistcheck=1 p63.admit=1 p63.mixedcheck=1'
+ local extra='p63.check=1 p63.guard=1 p63.assistcheck=1 p63.admit=1 p63.mixedcheck=1 p63.chaincheck=1'
  if [[ $diagnostic == stress* ]]; then extra="$extra p63.fair=1"; fi
  if [[ $expected != none ]]; then extra="$extra p63.release=1"; fi
  python3 -B "$t/boot.py" "$r/images/$variant/C/bzImage" "$output" \
@@ -37,14 +37,14 @@ inspect_guest() {
    return 1
   }
  local log="$output/serial.log"
- for key in CHECK GUARD ASSIST ADMIT MIXED; do grep -q "P63$key PASS" "$log"; done
+ for key in CHECK GUARD CHAIN ASSIST ADMIT MIXED; do grep -q "P63$key PASS" "$log"; done
  if [[ $expected != none ]]; then
   grep -E "P63REL PASS mode=$expected rounds=32 parked=32 $([[ $expected == exposed ]] && echo exposed=32 || echo 'exposed=0 protected=32')" "$log"
  fi
  if [[ $diagnostic == stress* ]]; then
   grep -q 'P63FAIR DONE' "$log"
   grep 'P63FAIR case' "$log"
-  test "$(grep -c 'P63FAIR case.*both=1 restored=1 exclusive=1' "$log")" == 6
+  test "$(grep -c 'P63FAIR case.*loaded=1 .*both=1 restored=1 exclusive=1' "$log")" == 6
  fi
  if [[ $diagnostic == stress-tier ]]; then
   local tier=$r/raw/$variant-tiers
@@ -52,6 +52,10 @@ inspect_guest() {
     'p63.tiers=1 p63.n=32 p63.u=64 p63.warm=8 p63.mask=0xfffffff' --timeout 90
   grep 'P63TIERS case' "$tier/serial.log"
   grep -q 'P63TIERS DONE' "$tier/serial.log"
+  # Retain the pre-fix counterexample. Require all four cases for the fix.
+  if [[ ,$SERIES, == *,30,* ]]; then
+   test "$(grep -c 'P63TIERS case.*loaded=1 .*both=1 restored=1 exclusive=1 timeout=0' "$tier/serial.log")" == 4
+  fi
   python3 -B "$t/general_check.py" --diagnostic "$tier" >"$tier/checked.json"
   python3 -c 'import json, sys; sys.exit(not json.load(open(sys.argv[1]))["boots"][0]["rows_ok"])' "$tier/checked.json"
  fi
@@ -65,6 +69,22 @@ print('Diagnostic invariants verified',r['path'])
 PY
 }
 case $mode in
+ watch)
+  SERIES=$3 ADMIT_WATCH=1 DIAG=1
+  build_variant C "$name"
+  ;;
+ extra)
+  export EXTRA_MEDIUM=1
+  build_variant N "$name"
+  build_variant P "$name"
+  build_variant C "$name"
+  SERIES=$3 build_variant C "$name-final"
+  ;;
+ controls)
+  DIAG=1
+  build_variant N "$name"
+  build_variant P "$name"
+  ;;
  suite)
   for arm in N O B P C; do build_variant "$arm" "$name"; done
   SERVICE=3 build_variant C "${3:-$name-service}"

@@ -1,6 +1,15 @@
 --- a/p63bench.c
 +++ b/p63bench.c
-@@ -288,7 +288,10 @@
+@@ -34,6 +34,8 @@
+ 	{RT,SOLO}, {RT,INV}, {RT,WW},
+ 	/* Mirror both placements: exactly one medium-priority interferer. */
+ 	{SEM,INV2}, {SEM,INV2}, {RW,INV2}, {RW,INV2},
++	/* Writers behind an owner. First without, then with M0. */
++	{SEM,MULTI}, {RW,MULTI}, {SEM,MULTI}, {RW,MULTI},
+ };
+ static unsigned int n, u = 10000, mask = 0xffffff, short_work = 32000,
+ 	long_work = 320000, interference = 1500000, warm = 32;
+@@ -288,7 +290,11 @@
  {
  	int i, holders = mode == SOLO ? 0 : (mode == TWO || mode == INV2 ? 2 : 1);
  	bool with_x = mode == MULTI || mode == CHAIN || mode == MIX;
@@ -8,15 +17,34 @@
 +	/* Supplement only: wake the same medium interferer on L0's
 +	 * CPU after X has attempted the lock, in every compared arm.
 +	 */
-+	bool with_m = mode == INV || mode == INV2 || with_x;
++	bool with_m = mode == INV || mode == INV2 ||
++		      (with_x && id != 28 && id != 29);
  
  	/* Each record is used once. Its attempt field starts at zero. */
  	row->id = id;
-@@ -427,6 +430,7 @@
+@@ -311,7 +317,7 @@
+ 	}
+ 	if (with_m) {
+ 		for (i = 0; i < holders; ++i) {
+-			if (id >= 24 && i != (id & 1))
++			if (id >= 24 && id <= 27 && i != (id & 1))
+ 				continue;
+ 			complete(&workers[M0+i].run);
+ 			/* Native non-RT spin holders cannot be preempted here. */
+@@ -323,7 +329,7 @@
+ 	await(&workers[H].done);
+ 	for (i = 0; i < holders; ++i) {
+ 		await(&workers[i].done);
+-		if (with_m && (id < 24 || i == (id & 1))) {
++		if (with_m && (id < 24 || id > 27 || i == (id & 1))) {
+ 			await(&workers[M0+i].done);
+ 			if (kind == RW)
+ 				await(&workers[M0+i].ready);
+@@ -427,6 +433,7 @@
  		IS_ENABLED(CONFIG_PROJ63_MUTEX_PI), IS_ENABLED(CONFIG_PROJ63_RWSEM_PI),
  		IS_ENABLED(CONFIG_PROJ63_RWSEM_READER_PI), IS_ENABLED(CONFIG_PROJ63_RWLOCK_PI),
  		IS_ENABLED(CONFIG_PROJ63_RWLOCK_READER_PI));
-+	pr_info("P63XM extra=2,3,10,18 cpu=1 fifo=40\n");
++	pr_info("P63XM extra=2,3,10,18,30,31 writers=28,29,30,31 cpu=1 fifo=40\n");
  	msleep(650);
  	clocks(0);
  	setup_workers();

@@ -60,7 +60,7 @@ static int actor_main(void *arg)
 
 	a->base = current->normal_prio;
 	CHECK(current->prio == a->base && raw_smp_processor_id() == a->id + 1);
-	if (a->id == READER) {
+	if (a->id == READER && scenario < 2) {
 		down_read(sem);
 		CHECK(!atomic_cmpxchg(&inside, 0, 1));
 		complete(&a->acquired);
@@ -68,7 +68,7 @@ static int actor_main(void *arg)
 		CHECK(atomic_cmpxchg(&inside, 1, 0) == 1);
 		up_read(sem);
 	} else {
-		if (a->id == CANCEL) {
+		if (a->id == CANCEL && scenario < 2) {
 			allow_signal(SIGKILL);
 			a->rc = down_write_killable(sem);
 		} else {
@@ -94,9 +94,9 @@ static int actor_main(void *arg)
 	return 0;
 }
 
-static void start_actor(int id)
+static void prepare_actor(int id, int priority)
 {
-	struct sched_param param = { .sched_priority = fifo[id] };
+	struct sched_param param = { .sched_priority = priority };
 	struct actor *a = &actors[id];
 	struct task_struct *t;
 
@@ -109,18 +109,28 @@ static void start_actor(int id)
 	a->task = get_task_struct(t);
 	kthread_bind(t, id + 1);
 	CHECK(!sched_setscheduler_nocheck(t, SCHED_FIFO, &param));
-	wake_up_process(t);
+}
+
+static void start_actor(int id)
+{
+	prepare_actor(id, fifo[id]);
+	wake_up_process(actors[id].task);
+}
+
+static void join_actor(int id)
+{
+	struct actor *a = &actors[id];
+
+	await_event(&a->done);
+	CHECK(a->rc == (id == CANCEL && scenario < 2 ? -EINTR : 0));
+	CHECK(!kthread_stop_put(a->task));
 }
 
 static void finish_actor(int id)
 {
-	struct actor *a = &actors[id];
-
-	if (id != CANCEL)
-		complete(&a->release);
-	await_event(&a->done);
-	CHECK(a->rc == (id == CANCEL ? -EINTR : 0));
-	CHECK(!kthread_stop_put(a->task));
+	if (id != CANCEL || scenario >= 2)
+		complete(&actors[id].release);
+	join_actor(id);
 }
 
 /* A stack waiter never escapes its lock. Check both its queue position and
@@ -170,6 +180,11 @@ static void quiescent(void)
 	CHECK(!atomic_read(&inside));
 	CHECK(atomic_read(&sem->rwbase.readers) == READER_BIAS);
 	CHECK(!atomic64_read(&progress->writer_expires));
+#ifdef PROJ63_WRITER_PAIR
+	CHECK(!atomic64_read(&progress->spare_expires));
+	CHECK(!rt_mutex_base_is_locked(&progress->writer_spare) &&
+	      !rt_mutex_has_waiters(&progress->writer_spare));
+#endif
 	CHECK(!rt_mutex_base_is_locked(admission) && !rt_mutex_has_waiters(admission));
 	CHECK(!rt_mutex_base_is_locked(gate) && !rt_mutex_has_waiters(gate));
 	CHECK(list_empty(&progress->reader_waiters) && list_empty(&progress->reader_grants));
@@ -259,6 +274,251 @@ static void run_case(int which)
 		scenario, actors[CANCEL].rc);
 }
 
+#ifdef PROJ63_WRITER_PAIR
+/*
+ * READER is the otherwise idle CPU5 in these writer-only cases. All
+ * slow writers are created before the first 2 ms reservation starts.
+ */
+enum pair_mode { LOW_FIRST, MID_FIRST, SPARE_ONLY, SPARE_OLDER, NPAIR };
+static struct instance paired[NPAIR];
+
+static bool pair_queued(int owner, int upper)
+{
+	struct task_struct *mid = actors[upper].task, *low = actors[LOW].task;
+	struct rt_mutex_waiter *top, *next;
+	struct rb_node *node;
+	unsigned long flags;
+	bool ok = false;
+
+	raw_spin_lock_irqsave(&gate->wait_lock, flags);
+	if (rt_mutex_owner(gate) != actors[owner].task || !rt_mutex_has_waiters(gate))
+		goto out;
+	top = rt_mutex_top_waiter(gate);
+	node = rb_next(&top->tree.entry);
+	if (!node || rb_next(node))
+		goto out;
+	next = rb_entry(node, struct rt_mutex_waiter, tree.entry);
+	ok = top->task == mid && next->task == low &&
+		top == READ_ONCE(mid->pi_blocked_on) && next == READ_ONCE(low->pi_blocked_on) &&
+		top->tree.prio == (upper == READER ? 74 : 79) && next->tree.prio == 89;
+out:
+	raw_spin_unlock_irqrestore(&gate->wait_lock, flags);
+	return ok;
+}
+
+/*
+ * FIFO25 now holds A, FIFO10 holds B, both waiting at the gate.
+ * Release the holder before either deadline. FIFO25 wins on priority,
+ * dropping A but not the gate. In the reuse case CPU4 is a normal
+ * FIFO20 writer, not the killable actor of the cancellation tests.
+ */
+static bool spare_case(bool reuse, s64 b, s64 initial_margin)
+{
+	struct rt_mutex_base *spare = &progress->writer_spare;
+	unsigned long until = jiffies + LIMIT;
+	s64 a = 0, margin = 0;
+	int last = reuse ? CANCEL : LOW;
+
+	stage = 5;
+	complete(&actors[HOLDER].release);
+	await_event(&actors[READER].acquired);
+	CHECK(!atomic64_read(&progress->writer_expires) && !rt_mutex_base_is_locked(admission));
+	CHECK(atomic64_read(&progress->spare_expires) == b &&
+	      rt_mutex_owner(spare) == actors[LOW].task);
+	if (reuse) {
+		/* Defer joining the old holder until both real queues are observed. */
+		wake_up_process(actors[CANCEL].task);
+		for (;;) {
+			CHECK(time_before(jiffies, until));
+			a = atomic64_read_acquire(&progress->writer_expires);
+			if (a && rt_mutex_owner(admission) == actors[CANCEL].task &&
+			    pair_queued(READER, CANCEL)) {
+				margin = b - (s64)ktime_get_ns();
+				if (margin > 0)
+					break;
+			}
+			if ((s64)ktime_get_ns() >= b) {
+				pr_info("P63ADMIT spare reuse=1 window=0 stage=refill a_ns=%lld b_ns=%lld\n",
+					a, b);
+				/* A late CPU4 could be waiting on B instead of the gate. */
+				complete(&actors[LOW].release);
+				complete(&actors[CANCEL].release);
+				finish_actor(READER);
+				join_actor(HOLDER);
+				join_actor(LOW);
+				join_actor(CANCEL);
+				quiescent();
+				return false;
+			}
+			cpu_relax();
+		}
+		CHECK(b < a);
+	}
+	join_actor(HOLDER);
+	edge(gate, READER, last, READER);
+	while ((s64)ktime_get_ns() < (reuse ? a : b)) {
+		CHECK(time_before(jiffies, until));
+		usleep_range(50, 150);
+	}
+
+	stage = 6;
+	start_actor(HIGH);
+	edge(spare, LOW, HIGH, HIGH);
+	edge(gate, READER, LOW, HIGH);
+	CHECK(atomic64_read(&progress->spare_expires) == b &&
+	      atomic64_read(&progress->writer_expires) == a);
+	if (reuse) {
+		CHECK(rt_mutex_owner(admission) == actors[CANCEL].task &&
+		      !rt_mutex_has_waiters(admission));
+		CHECK(READ_ONCE(actors[CANCEL].task->prio) == actors[CANCEL].base);
+	} else {
+		CHECK(!rt_mutex_base_is_locked(admission));
+	}
+
+	stage = 7;
+	finish_actor(READER);
+	await_event(&actors[LOW].acquired);
+	CHECK(!atomic64_read(&progress->spare_expires));
+	if (reuse) {
+		edge(admission, CANCEL, HIGH, HIGH);
+		edge(gate, LOW, CANCEL, HIGH);
+		CHECK(atomic64_read(&progress->writer_expires) == a);
+		finish_actor(LOW);
+		await_event(&actors[CANCEL].acquired);
+	}
+	stage = 8;
+	edge(gate, last, HIGH, HIGH);
+	CHECK(!rt_mutex_base_is_locked(spare) && !rt_mutex_has_waiters(spare));
+	CHECK(!atomic64_read(&progress->writer_expires) && !rt_mutex_base_is_locked(admission));
+	finish_actor(last);
+	await_event(&actors[HIGH].acquired);
+	finish_actor(HIGH);
+	CHECK(actors[HOLDER].order == 1 && actors[READER].order == 2 &&
+	      actors[LOW].order == 3 && (!reuse || actors[CANCEL].order == 4) &&
+	      actors[HIGH].order == 4 + reuse && atomic_read(&sequence) == 4 + reuse);
+	quiescent();
+	CHECK(down_write_trylock(sem));
+	up_write(sem);
+	quiescent();
+	pr_info("P63ADMIT spare reuse=%d window=1 initial_margin_ns=%lld refill_margin_ns=%lld a_ns=%lld b_ns=%lld pi=%s order=%s restored=1 reusable=1\n",
+		reuse, initial_margin, margin, a, b, reuse ? "B,A,gate" : "B,gate",
+		reuse ? "35,25,10,20,65" : "35,25,10,65");
+	return true;
+}
+
+static bool pair_case(enum pair_mode mode)
+{
+	bool reverse = mode != LOW_FIRST;
+	struct instance *inst = &paired[mode];
+	int first = reverse ? READER : LOW, second = reverse ? LOW : READER;
+	struct rt_mutex_base *spare;
+	unsigned long until;
+	s64 e1, e2, now;
+
+	scenario = 2 + mode;
+	stage = 0;
+	atomic_set(&sequence, 0);
+	sem = &inst->sem;
+	init_rwsem_reader_pi(sem, &inst->bank);
+	progress = sem->read_progress;
+	CHECK(progress && progress->writer_admission_ready);
+	gate = &sem->rwbase.rtmutex;
+	admission = &progress->writer_admission;
+	spare = &progress->writer_spare;
+	quiescent();
+	prepare_actor(LOW, 10);
+	prepare_actor(READER, 25);
+	if (mode == SPARE_OLDER)
+		prepare_actor(CANCEL, 20);
+	start_actor(HOLDER);
+	await_event(&actors[HOLDER].acquired);
+
+	stage = 1;
+	wake_up_process(actors[first].task);
+	edge(gate, HOLDER, first, HOLDER);
+	CHECK(rt_mutex_owner(admission) == actors[first].task);
+	e1 = atomic64_read_acquire(&progress->writer_expires);
+	CHECK(e1 > 0);
+	wake_up_process(actors[second].task);
+	until = jiffies + LIMIT;
+	for (;;) {
+		CHECK(time_before(jiffies, until));
+		e2 = atomic64_read_acquire(&progress->spare_expires);
+		if (e2 && pair_queued(HOLDER, READER) && rt_mutex_owner(spare) == actors[second].task &&
+		    rt_mutex_owner(admission) == actors[first].task) {
+			now = ktime_get_ns();
+			if (now < e1 && now < e2)
+				break;
+		}
+		now = ktime_get_ns();
+		if (now >= e1) {
+			if (mode == SPARE_ONLY || mode == SPARE_OLDER)
+				pr_info("P63ADMIT spare reuse=%d window=0 stage=initial over_ns=%lld\n",
+					mode == SPARE_OLDER, now - e1);
+			else
+				pr_info("P63ADMIT pair first=%d second=%d window=0 over_ns=%lld spare=%d queued=%d\n",
+					reverse ? 25 : 10, reverse ? 10 : 25, now - e1,
+					!!e2, pair_queued(HOLDER, READER));
+			/* Either slow writer may get the gate first after a miss. */
+			complete(&actors[first].release);
+			complete(&actors[second].release);
+			finish_actor(HOLDER);
+			join_actor(first);
+			join_actor(second);
+			if (mode == SPARE_OLDER) {
+				wake_up_process(actors[CANCEL].task);
+				finish_actor(CANCEL);
+			}
+			quiescent();
+			return false;
+		}
+		cpu_relax();
+	}
+	CHECK(e1 < e2);
+	if (mode == SPARE_ONLY || mode == SPARE_OLDER)
+		return spare_case(mode == SPARE_OLDER, e2, e1 - now);
+	while ((s64)ktime_get_ns() < e2) {
+		CHECK(time_before(jiffies, until));
+		usleep_range(50, 150);
+	}
+	stage = 2;
+	start_actor(HIGH);
+	edge(admission, first, HIGH, HIGH);
+	edge(gate, HOLDER, first, HIGH);
+	CHECK(rt_mutex_owner(spare) == actors[second].task && !rt_mutex_has_waiters(spare));
+	CHECK(READ_ONCE(actors[second].task->prio) == actors[second].base);
+	CHECK(atomic64_read(&progress->writer_expires) == e1 &&
+	      atomic64_read(&progress->spare_expires) == e2);
+
+	stage = 3;
+	finish_actor(HOLDER);
+	await_event(&actors[first].acquired);
+	edge(spare, second, HIGH, HIGH);
+	edge(gate, first, second, HIGH);
+	CHECK(!atomic64_read(&progress->writer_expires) && !rt_mutex_base_is_locked(admission));
+	CHECK(atomic64_read(&progress->spare_expires) == e2);
+
+	stage = 4;
+	finish_actor(first);
+	await_event(&actors[second].acquired);
+	edge(gate, second, HIGH, HIGH);
+	CHECK(!atomic64_read(&progress->spare_expires) && !rt_mutex_base_is_locked(spare));
+	finish_actor(second);
+	await_event(&actors[HIGH].acquired);
+	finish_actor(HIGH);
+	CHECK(actors[HOLDER].order == 1 && actors[first].order == 2 &&
+	      actors[second].order == 3 && actors[HIGH].order == 4 &&
+	      atomic_read(&sequence) == 4);
+	quiescent();
+	CHECK(down_write_trylock(sem));
+	up_write(sem);
+	quiescent();
+	pr_info("P63ADMIT pair first=%d second=%d window=1 margin_ns=%lld gap_ns=%lld queued=2 pi=1,2,gate order=1,2,3,4 restored=1 reusable=1\n",
+		reverse ? 25 : 10, reverse ? 10 : 25, e1 - now, e2 - e1);
+	return true;
+}
+#endif
+
 static int __init admit_init(void)
 {
 	cpumask_t saved;
@@ -273,6 +533,16 @@ static int __init admit_init(void)
 	CHECK(!set_cpus_allowed_ptr(current, cpumask_of(0)));
 	run_case(0);
 	run_case(1);
+#ifdef PROJ63_WRITER_PAIR
+	{
+		bool complete_windows = true;
+
+		for (i = 0; i < NPAIR; i++)
+			if (!pair_case(i))
+				complete_windows = false;
+		CHECK(complete_windows);
+	}
+#endif
 	CHECK(!set_cpus_allowed_ptr(current, &saved));
 	pr_info("P63ADMIT PASS\n");
 	return 0;

@@ -1,0 +1,21 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -2244,13 +2244,16 @@
+ /*
+  * Cover the handoff gap when neither mutex has an observable owner yet.
+  * Cache only a scalar priority and tick, never a task pointer. Stale hints
+- * at worst add a reservation. This does not change effective priorities.
++ * can add or omit a reservation. This does not change effective priorities.
+  * Refresh at most once per tick for a stream at the same priority.
+  */
+ static bool proj63_recent_demand(struct proj63_rwsem_progress *p, int prio)
+ {
++	/* Sample the tick after the cached value. A newer timestamp
++	 * must not look a wrap old if this CPU crosses a tick.
++	 */
++	u64 prior = atomic64_read_acquire(&p->writer_recent);
+ 	u32 now = (u32)jiffies;
+-	u64 prior = atomic64_read(&p->writer_recent);
+ 	u32 then = prior >> 32;
+ 	int last = (s32)(u32)prior;
+ 	bool recent = prior && now - then <= msecs_to_jiffies(4);

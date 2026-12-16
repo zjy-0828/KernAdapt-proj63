@@ -68,7 +68,7 @@ def capture(path, plan, arm, seen):
     seen.add(digest)
     rows = ROW.iter_unpack(buf)
     done, cells, total = [], {}, 0
-    for case in range(28):
+    for case in range(32):
         if not spec['mask'] & (1 << case):
             continue
         solo = case in (0,5,13,21)

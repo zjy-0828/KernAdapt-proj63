@@ -1,0 +1,22 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1750,11 +1750,15 @@
+ 	    READ_ONCE(slots[0].task) == x && READ_ONCE(slots[1].task) == y) {
+ 		barrier();
+ 		eligible = task_is_running(x) && task_is_running(y) &&
+-			   /* One pending preemption suffices. At gate close
+-			    * another reschedule IPI can still be in flight.
++			   /*
++			    * If only the first reader needs help, visiting
++			    * guard 0 directly lets reader 1 keep its CPU.
++			    * Direct dispatch covers the reverse order. Allow
++			    * dispatch when reader 1 has a pending reschedule,
++			    * even before a switch. These observations can
++			    * go stale; both guards are always drained.
+ 			    */
+-			   (!READ_ONCE(x->on_cpu) || !READ_ONCE(y->on_cpu) ||
+-			    test_tsk_need_resched(x) || test_tsk_need_resched(y)) &&
++			   (!READ_ONCE(y->on_cpu) || test_tsk_need_resched(y)) &&
+ 			   sched_task_on_rq(x) && sched_task_on_rq(y) &&
+ 			   task_cpu(x) != task_cpu(y) && task_cpu(x) != a->cpu &&
+ 			   /* Starting on reader 1's CPU may preempt it. The

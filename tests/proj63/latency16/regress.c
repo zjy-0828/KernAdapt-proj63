@@ -219,6 +219,42 @@ static void two_readers(void)
 		first, second, donated, a.final, b.final);
 }
 
+/* Ensure the native non-RT API is still a spin lock in this PI guest. */
+static DEFINE_RWLOCK(spin_control);
+
+static void spin_context(void)
+{
+	unsigned long flags;
+	int count = preempt_count();
+
+	CHECK(!irqs_disabled() && preemptible() && !in_softirq());
+	read_lock(&spin_control);
+	CHECK(!preemptible() && preempt_count() > count && !irqs_disabled());
+	read_unlock(&spin_control);
+	CHECK(preempt_count() == count && !irqs_disabled());
+	write_lock(&spin_control);
+	CHECK(!preemptible() && preempt_count() > count && !irqs_disabled());
+	write_unlock(&spin_control);
+	CHECK(preempt_count() == count && !irqs_disabled());
+	read_lock_irqsave(&spin_control, flags);
+	CHECK(irqs_disabled() && preempt_count() > count);
+	read_unlock_irqrestore(&spin_control, flags);
+	CHECK(!irqs_disabled() && preempt_count() == count);
+	write_lock_irqsave(&spin_control, flags);
+	CHECK(irqs_disabled() && preempt_count() > count);
+	write_unlock_irqrestore(&spin_control, flags);
+	CHECK(!irqs_disabled() && preempt_count() == count);
+	read_lock_bh(&spin_control);
+	CHECK(in_softirq() && !irqs_disabled() && !preemptible());
+	read_unlock_bh(&spin_control);
+	CHECK(!in_softirq() && preempt_count() == count);
+	write_lock_bh(&spin_control);
+	CHECK(in_softirq() && !irqs_disabled() && !preemptible());
+	write_unlock_bh(&spin_control);
+	CHECK(!in_softirq() && preempt_count() == count && !irqs_disabled());
+	pr_info("P63CHECK native rwlock read_write=1 preempt=1 irqsave=1 bh=1 restored=1\n");
+}
+
 static int __init regress(void)
 {
 	int cpu;
@@ -230,6 +266,7 @@ static int __init regress(void)
 		CHECK(cpu_online(cpu));
 	cpumask_copy(&saved, current->cpus_ptr);
 	CHECK(!set_cpus_allowed_ptr(current, cpumask_of(0)));
+	spin_context();
 	init_rwsem_reader_pi(&sem, &bank);
 	cancel_top(MX_WAIT);
 	cancel_top(WR_WAIT);
