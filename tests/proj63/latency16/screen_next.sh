@@ -39,6 +39,17 @@ case $phase in
   "$t/trials.sh" time spaced "$base,34" 0
   "$t/trials.sh" time spaced-service "$base,34" 3
   ;;
+ wake)
+  "$t/trials.sh" diag notify-diag "$base,36" 0 protected
+  "$t/trials.sh" time notify "$base,36" 0
+  "$t/trials.sh" time count-poll "$base,28" 0
+  ;;
+ release)
+  pilot release1 'p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0x30300 p63.short=320000 p63.long=1600000 p63.med=4000000' \
+    N="$images/separate/N/bzImage" F="$images/current/C/bzImage" \
+    D="$images/notify/C/bzImage" T="$images/count-poll/C/bzImage"
+  python3 -B "$t/phases.py" "$r/release1" "$r/release1-phases"
+  ;;
  layout)
   pilot layout1 'p63.n=512 p63.u=10000 p63.warm=128 p63.mask=0x3c3c6 p63.short=32000 p63.long=320000 p63.med=1500000' \
     N="$images/apic1/N/bzImage" P="$images/apic1/P/bzImage" \

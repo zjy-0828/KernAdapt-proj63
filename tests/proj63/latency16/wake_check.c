@@ -1,0 +1,318 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* KernAdapt, AI-assisted disposable #36 diagnostic, linked into kernel/locking. The count case
+ * deliberately widens an exit window. Its times are not latency samples.
+ */
+#include <linux/completion.h>
+#include <linux/cpu.h>
+#include <linux/delay.h>
+#include <linux/init.h>
+#include <linux/kthread.h>
+#include <linux/ktime.h>
+#include <linux/preempt.h>
+#include <linux/rwsem.h>
+#include <linux/sched/task.h>
+#include <linux/sched/wake_q.h>
+#include <uapi/linux/sched/types.h>
+#include "rtmutex_common.h"
+
+#if !defined(CONFIG_SMP) || !defined(CONFIG_PROJ63_RWSEM_READER_PI) || \
+    !defined(PROJ63_COUNT_WAKE_AVAILABLE) || defined(CONFIG_PREEMPT_RT)
+#error "wake_check needs the non-RT SMP selected reader and count-wake implementation"
+#endif
+
+enum wake_case { PARK_GUARD, SPIN_TO_COUNT, ANONYMOUS };
+enum wake_role { LOW_READER, HIGH_WRITER, NROLES };
+
+struct wake_actor {
+	struct task_struct *task;
+	struct completion ready, start, done;
+	int role, base, final;
+	unsigned long sleeps;
+};
+
+static struct wake_actor actors[NROLES];
+static struct rw_semaphore subject;
+static struct proj63_rwsem_reader_bank bank;
+static DECLARE_COMPLETION(held);
+static DECLARE_COMPLETION(release_low);
+static atomic_t occupancy, wake_events[3], fault;
+static bool enabled, run_exit;
+static int scenario;
+static unsigned int stage;
+
+#define CHECK(x) do { if (!(x)) panic("P63WAKE FAIL case=%d stage=%u line=%d fault=%d events=%d/%d/%d", \
+		scenario, stage, __LINE__, atomic_read(&fault), atomic_read(&wake_events[0]), \
+		atomic_read(&wake_events[1]), atomic_read(&wake_events[2])); } while (0)
+
+static int __init wake_select(char *arg)
+{
+	enabled = !strcmp(arg, "1");
+	return 1;
+}
+__setup("p63.wakecheck=", wake_select);
+
+static void await_event(struct completion *event)
+{
+	CHECK(wait_for_completion_timeout(event, 5 * HZ));
+}
+
+/* Check switch-out, not just the state set by the optimistic spin loop. */
+static bool off_cpu_wait(struct task_struct *t)
+{
+	return !smp_load_acquire(&t->on_cpu) &&
+	       (READ_ONCE(t->__state) & TASK_UNINTERRUPTIBLE);
+}
+
+static void record_fault(int code)
+{
+	atomic_cmpxchg(&fault, 0, code);
+}
+
+/* No lock acquisition, sleeping, logging or scheduler calls in the probe.
+ * Both task references survive all callbacks, including the post-count hook.
+ * The two CPUs may see phase 2 before phase 0; allow either arrival order.
+ */
+void p63_wake_event(struct rw_semaphore *sem, unsigned int phase);
+void p63_wake_event(struct rw_semaphore *sem, unsigned int phase)
+{
+	struct task_struct *high;
+	u64 deadline;
+
+	if (sem != &subject)
+		return;
+	high = actors[HIGH_WRITER].task;
+	if (phase == 2) {
+		if (current != high || !irqs_disabled())
+			record_fault(2);
+		atomic_inc(&wake_events[2]);
+		return;
+	}
+	if (phase > 2 || current != actors[LOW_READER].task) {
+		record_fault(3);
+		return;
+	}
+	/* Only the address comparison above is permitted after physical
+	 * release. The outstanding private guard queue must still own H's
+	 * wake node, even after a count wake tried to queue H again.
+	 */
+	if (phase == 1) {
+		if (READ_ONCE(high->wake_q.next) != WAKE_Q_TAIL ||
+		    !off_cpu_wait(high) || atomic_read(&wake_events[0]) != 1)
+			record_fault(4);
+		atomic_inc(&wake_events[1]);
+		return;
+	}
+	if (irqs_disabled() || !preempt_count() ||
+	    READ_ONCE(current->prio) != current->normal_prio ||
+	    READ_ONCE(high->wake_q.next) != WAKE_Q_TAIL ||
+	    atomic_read(&sem->rwbase.readers) != 1)
+		record_fault(5);
+	atomic_inc(&wake_events[0]);
+	if (scenario == PARK_GUARD) {
+		if (!off_cpu_wait(high) || !READ_ONCE(high->pi_blocked_on))
+			record_fault(6);
+		return;
+	}
+	if (scenario != SPIN_TO_COUNT) {
+		record_fault(7);
+		return;
+	}
+	/* H can take the ownerless guard without a wake. Keep the count at
+	 * one until H has published the sleep flag and really switched out.
+	 * If H parked on the guard instead, let the pending wake drain, then
+	 * fail the trial explicitly outside the preemption-disabled section.
+	 */
+	deadline = ktime_get_ns() + 20000000ULL;
+	do {
+		if (off_cpu_wait(high)) {
+			if (READ_ONCE(high->pi_blocked_on)) {
+				record_fault(8);
+				return;
+			}
+			if (atomic_read(&wake_events[2]))
+				return;
+		}
+		cpu_relax();
+	} while (ktime_get_ns() < deadline);
+	record_fault(9);
+}
+
+static int wake_worker(void *arg)
+{
+	struct wake_actor *a = arg;
+	unsigned long switches, until;
+
+	a->base = current->normal_prio;
+	CHECK(a->base == (a->role == LOW_READER ? 89 : 19));
+	CHECK(raw_smp_processor_id() == (a->role == LOW_READER ? 1 : 3));
+	complete(&a->ready);
+	await_event(&a->start);
+	switches = current->nvcsw;
+	if (a->role == LOW_READER) {
+		if (scenario == ANONYMOUS)
+			CHECK(down_read_trylock(&subject));
+		else
+			down_read(&subject);
+		CHECK(!atomic_cmpxchg(&occupancy, 0, 1));
+		complete(&held);
+		if (scenario == SPIN_TO_COUNT) {
+			until = jiffies + 5 * HZ;
+			while (!smp_load_acquire(&run_exit)) {
+				CHECK(time_before(jiffies, until));
+				cpu_relax();
+			}
+		} else {
+			await_event(&release_low);
+		}
+		CHECK(atomic_cmpxchg(&occupancy, 1, 0) == 1);
+		up_read(&subject);
+	} else {
+		down_write(&subject);
+		a->sleeps = current->nvcsw - switches;
+		CHECK(!atomic_cmpxchg(&occupancy, 0, 100));
+		CHECK(rt_mutex_owner(&subject.rwbase.rtmutex) == current);
+		CHECK(atomic_read(&subject.rwbase.readers) == WRITER_BIAS);
+		CHECK(!READ_ONCE(current->wake_q.next));
+		CHECK(atomic_cmpxchg(&occupancy, 100, 0) == 100);
+		up_write(&subject);
+	}
+	a->final = READ_ONCE(current->prio);
+	CHECK(a->final == a->base && !READ_ONCE(current->pi_blocked_on));
+	complete(&a->done);
+	return 0;
+}
+
+static void prepare(int role)
+{
+	struct wake_actor *a = &actors[role];
+	struct sched_param param = { .sched_priority = role == LOW_READER ? 10 : 80 };
+	struct task_struct *t;
+
+	*a = (struct wake_actor){ .role = role };
+	init_completion(&a->ready);
+	init_completion(&a->start);
+	init_completion(&a->done);
+	t = kthread_create(wake_worker, a, "p63wake/%d", role);
+	CHECK(!IS_ERR(t));
+	a->task = get_task_struct(t);
+	kthread_bind(t, role == LOW_READER ? 1 : 3);
+	CHECK(!sched_setscheduler_nocheck(t, SCHED_FIFO, &param));
+	wake_up_process(t);
+	await_event(&a->ready);
+}
+
+static void wait_for_path(void)
+{
+	struct task_struct *l = actors[LOW_READER].task;
+	struct task_struct *h = actors[HIGH_WRITER].task;
+	struct rt_mutex_base *gate = &subject.rwbase.rtmutex;
+	struct rt_mutex_base *guard = &bank.slots[0].guard;
+	struct rt_mutex_base *lock = scenario == ANONYMOUS ? gate : guard;
+	unsigned long flags;
+	u64 limit = ktime_get_ns() + 250000000ULL;
+	bool hit;
+
+	do {
+		raw_spin_lock_irqsave(&lock->wait_lock, flags);
+		hit = rt_mutex_owner(gate) == h && atomic_read(&subject.rwbase.readers) == 1;
+		if (scenario == ANONYMOUS) {
+			hit = hit && bank.progress.sleeping_for_count && off_cpu_wait(h) &&
+			      !READ_ONCE(h->pi_blocked_on) && READ_ONCE(l->prio) == l->normal_prio &&
+			      atomic_read(&wake_events[2]) && !rt_mutex_base_is_locked(guard);
+		} else {
+			hit = hit && rt_mutex_owner(guard) == l && rt_mutex_has_waiters(guard) &&
+			      rt_mutex_top_waiter(guard)->task == h &&
+			      rt_mutex_top_waiter(guard) == READ_ONCE(h->pi_blocked_on) &&
+			      READ_ONCE(l->prio) == h->normal_prio;
+			if (scenario == PARK_GUARD)
+				hit = hit && off_cpu_wait(h);
+			else
+				hit = hit && READ_ONCE(h->on_cpu) && READ_ONCE(l->on_cpu);
+		}
+		raw_spin_unlock_irqrestore(&lock->wait_lock, flags);
+		if (hit)
+			return;
+		if (scenario == SPIN_TO_COUNT && off_cpu_wait(h) && READ_ONCE(h->pi_blocked_on))
+			break;
+		usleep_range(50, 100);
+	} while (ktime_get_ns() < limit);
+	CHECK(false);
+}
+
+static void run_case(int which)
+{
+	int i;
+
+	scenario = which;
+	stage = 0;
+	reinit_completion(&held);
+	reinit_completion(&release_low);
+	run_exit = false;
+	atomic_set(&fault, 0);
+	for (i = 0; i < 3; i++)
+		atomic_set(&wake_events[i], 0);
+	prepare(LOW_READER);
+	prepare(HIGH_WRITER);
+	complete(&actors[LOW_READER].start);
+	await_event(&held);
+	CHECK(atomic_read(&occupancy) == 1);
+	CHECK(!!bank.slots[0].task == (which != ANONYMOUS));
+	if (which != ANONYMOUS)
+		CHECK(bank.slots[0].task == actors[LOW_READER].task);
+	stage = 1;
+	complete(&actors[HIGH_WRITER].start);
+	wait_for_path();
+	CHECK(!READ_ONCE(actors[HIGH_WRITER].task->wake_q.next));
+	stage = 2;
+	if (which == SPIN_TO_COUNT)
+		smp_store_release(&run_exit, true);
+	else
+		complete(&release_low);
+	await_event(&actors[LOW_READER].done);
+	CHECK(!atomic_read(&fault));
+	CHECK(atomic_read(&wake_events[0]) == (which != ANONYMOUS));
+	CHECK(atomic_read(&wake_events[1]) == (which != ANONYMOUS));
+	CHECK(!!atomic_read(&wake_events[2]) == (which != PARK_GUARD));
+	await_event(&actors[HIGH_WRITER].done);
+	CHECK(actors[HIGH_WRITER].sleeps > 0);
+	for (i = 0; i < NROLES; i++)
+		CHECK(!kthread_stop_put(actors[i].task));
+	stage = 3;
+	CHECK(!atomic_read(&occupancy));
+	CHECK(!bank.progress.sleeping_for_count && !atomic64_read(&bank.progress.writer_expires));
+	CHECK(!rt_mutex_base_is_locked(&subject.rwbase.rtmutex));
+	CHECK(!rt_mutex_has_waiters(&subject.rwbase.rtmutex));
+	CHECK(atomic_read(&subject.rwbase.readers) == READER_BIAS);
+	for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
+		CHECK(!bank.slots[i].task && !bank.slots[i].depth);
+		CHECK(!rt_mutex_base_is_locked(&bank.slots[i].guard));
+		CHECK(!rt_mutex_has_waiters(&bank.slots[i].guard));
+	}
+	CHECK(down_write_trylock(&subject));
+	up_write(&subject);
+	pr_info("P63WAKE case=%d guard_wake=%d after_count=%d count_wait=%d writer_nv=%lu restored=1 reusable=1\n",
+		which, atomic_read(&wake_events[0]), atomic_read(&wake_events[1]),
+		atomic_read(&wake_events[2]), actors[HIGH_WRITER].sleeps);
+}
+
+static int __init wake_check_init(void)
+{
+	cpumask_t saved;
+	int i;
+
+	if (!enabled)
+		return 0;
+	CHECK(num_online_cpus() == 6);
+	for (i = 0; i < 6; i++)
+		CHECK(cpu_online(i));
+	cpumask_copy(&saved, current->cpus_ptr);
+	CHECK(!set_cpus_allowed_ptr(current, cpumask_of(0)));
+	init_rwsem_reader_pi(&subject, &bank);
+	run_case(PARK_GUARD);
+	run_case(SPIN_TO_COUNT);
+	run_case(ANONYMOUS);
+	CHECK(!set_cpus_allowed_ptr(current, &saved));
+	pr_info("P63WAKE PASS\n");
+	return 0;
+}
+late_initcall(wake_check_init);

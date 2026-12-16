@@ -29,6 +29,7 @@ inspect_guest() {
  local output=$r/raw/$variant
  local extra='p63.check=1 p63.guard=1 p63.assistcheck=1 p63.admit=1 p63.mixedcheck=1 p63.chaincheck=1'
  if [[ ,$SERIES, == *,35,* ]]; then extra="$extra p63.peercheck=1"; fi
+ if [[ ,$SERIES, == *,36,* ]]; then extra="$extra p63.wakecheck=1"; fi
  if [[ $diagnostic == stress* ]]; then extra="$extra p63.fair=1"; fi
  if [[ $expected != none ]]; then extra="$extra p63.release=1"; fi
  python3 -B "$t/boot.py" "$r/images/$variant/C/bzImage" "$output" \
@@ -39,6 +40,7 @@ inspect_guest() {
   }
  local log="$output/serial.log"
  if [[ ,$SERIES, == *,35,* ]]; then grep -q 'P63PEER PASS' "$log"; fi
+ if [[ ,$SERIES, == *,36,* ]]; then grep -q 'P63WAKE PASS' "$log"; fi
  for key in CHECK GUARD CHAIN ASSIST ADMIT MIXED; do grep -q "P63$key PASS" "$log"; done
  if [[ $expected != none ]]; then
   grep -E "P63REL PASS mode=$expected rounds=32 parked=32 $([[ $expected == exposed ]] && echo exposed=32 || echo 'exposed=0 protected=32')" "$log"

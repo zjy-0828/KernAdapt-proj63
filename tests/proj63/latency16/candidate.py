@@ -25,7 +25,7 @@ def apply(d,data,reverse=False):
                    stdout=subprocess.PIPE)
 
 
-def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False):
+def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wake=False):
     if len(set(numbers))!=len(numbers) or ('04' in numbers and '03' not in numbers):
         raise ValueError('04 requires 03, no duplicate patches')
     if '06' in numbers and numbers!=['06']:
@@ -33,7 +33,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False):
     for child,parent in [('10','09'),('11','10'),('12','11'),('12','08'),('13','12'),('14','13'),('15','01'),('16','11'),('16','04'),('17','14'),('18','17'),
                          ('19','17'),('20','17'),('21','17'),('22','17'),
                          ('23','20'),('23','21'),('23','22'),('24','20'),('24','22'),('25','17'),
-                         ('26','20'),('27','08'),('28','05'),('28','21'),('28','22'),('29','25'),('30','22'),('31','23'),('32','30'),('33','11'),('34','30'),('35','31'),('35','25')]:
+                         ('26','20'),('27','08'),('28','05'),('28','21'),('28','22'),('29','25'),('30','22'),('31','23'),('32','30'),('33','11'),('34','30'),('35','31'),('35','25'),
+                         ('36','21'),('36','22')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -91,6 +92,26 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False):
         hook('rwsem',tag,b'\tif (kick) {\n\t\tp63_peer_event(3);\n\t\tcomplete(kick);\n\t}')
         tag=b'\t__rt_mutex_unlock(join);\n\treturn visited;'
         hook('rwsem',tag,b'\t__rt_mutex_unlock(join);\n\tif (delayed)\n\t\tp63_peer_event(4);\n\treturn visited;')
+    if wake:
+        if '36' not in numbers:
+            raise ValueError('last wake probe needs #36')
+        rw='kernel/locking/rwsem.c'
+        tag=b'static inline void __up_read(struct rw_semaphore *sem);\n'
+        if files[rw].count(tag)!=1:
+            raise ValueError('wake declaration')
+        files[rw]=files[rw].replace(tag,tag+b'extern void p63_wake_event(struct rw_semaphore *, unsigned int);\n')
+        tag=b'\t__up_read(sem);\n\trt_mutex_wake_up_q(&wqh);'
+        if files[rw].count(tag)!=1:
+            raise ValueError('wake release')
+        files[rw]=files[rw].replace(tag,b'\tp63_wake_event(sem, 0);\n\t__up_read(sem);\n'
+                                      b'\tp63_wake_event(sem, 1);\n\trt_mutex_wake_up_q(&wqh);')
+        rb='kernel/locking/rwbase_rt.c'
+        tag=b'\t\tif (proj63_progress(rwb))\n\t\t\tproj63_progress(rwb)->sleeping_for_count = true;'
+        if files[rb].count(tag)!=1:
+            raise ValueError('wake publication')
+        files[rb]=files[rb].replace(tag,b'\t\tif (proj63_progress(rwb)) {\n'
+                                  b'\t\t\tproj63_progress(rwb)->sleeping_for_count = true;\n'
+                                  b'\t\t\tp63_wake_event(container_of(rwb, struct rw_semaphore, rwbase), 2);\n\t\t}')
     if release_probe:
         # Deliberately widen one guard retirement in diagnostic kernels.
         rw='kernel/locking/rwsem.c'
@@ -115,6 +136,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False):
         record['watch']=True
     if peer:
         record['peer']=True
+    if wake:
+        record["wake_probe"]=True
     if not check_only:
         work=LAB/'C'
         meta=work/'.candidate.json'
@@ -139,5 +162,6 @@ if __name__=='__main__':
     p.add_argument('--release-probe',action='store_true')
     p.add_argument('--watch',action='store_true')
     p.add_argument('--peer-probe',action='store_true')
+    p.add_argument('--wake-probe',action='store_true')
     args=p.parse_args()
-    print(json.dumps(compose(args.set.split(','),args.us,args.check_only,args.release_probe,args.watch,args.peer_probe),indent=2))
+    print(json.dumps(compose(args.set.split(','),args.us,args.check_only,args.release_probe,args.watch,args.peer_probe,args.wake_probe),indent=2))

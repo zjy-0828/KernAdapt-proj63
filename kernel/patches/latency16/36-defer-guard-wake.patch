@@ -1,0 +1,102 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1472,11 +1472,54 @@
+ 	}
+ }
+ 
+-/* True means the caller must publish the physical read release before
+- * reenabling preemption. A waiter can deboost its reader in slowunlock
+- * before rwbase has observed the underlying read reference disappear.
+- */
+-static bool proj63_reader_releasing(struct rw_semaphore *sem)
++static inline void __up_read(struct rw_semaphore *sem);
++
++/*
++ * Only batch the two wakeups when a real gate owner is queued on
++ * this last reader's private guard. No nesting between either wait
++ * lock. Keep both wake paths: a spinning writer may already own the
++ * guard and be waiting on the physical count before we publish it.
++ * wake_q_add() can coalesce its second wake into our first queue.
++ * In that case our final drain still holds the task reference.
++ */
++static noinline bool proj63_publish_before_wake(struct rw_semaphore *sem,
++					       struct rt_mutex_base *guard)
++{
++#ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
++	struct rwbase_rt *rwb = &sem->rwbase;
++	DEFINE_RT_WAKE_Q(wqh);
++	unsigned long flags;
++
++	if (IS_ENABLED(CONFIG_DEBUG_RT_MUTEXES) || IS_ENABLED(CONFIG_DEBUG_RWSEMS) ||
++	    IS_ENABLED(CONFIG_DEBUG_LOCK_ALLOC) || irqs_disabled() ||
++	    !sem->read_progress || sem->read_progress->assist ||
++	    atomic_read(&rwb->readers) != 1)
++		return false;
++
++	raw_spin_lock_irqsave(&guard->wait_lock, flags);
++	if (rt_mutex_owner(guard) != current || !rt_mutex_has_waiters(guard) ||
++	    rt_mutex_top_waiter(guard)->task != rt_mutex_owner(&rwb->rtmutex) ||
++	    atomic_read(&rwb->readers) != 1) {
++		raw_spin_unlock_irqrestore(&guard->wait_lock, flags);
++		return false;
++	}
++	debug_rt_mutex_unlock(guard);
++	mark_wakeup_next_waiter(&wqh, guard);
++	raw_spin_unlock_irqrestore(&guard->wait_lock, flags);
++
++	/* Do not access sem after the normal count release. */
++	__up_read(sem);
++	rt_mutex_wake_up_q(&wqh);
++	return true;
++#else
++	return false;
++#endif
++}
++
++/* True requires reenabling preemption only after physical release.
++ * The helper reports if it has already performed the release.
++ */
++static bool proj63_reader_releasing(struct rw_semaphore *sem, bool *published)
+ {
+ 	int i;
+ 
+@@ -1503,7 +1546,10 @@
+ 		 */
+ 		if (likely(rt_mutex_cmpxchg_release(&s->guard, current, NULL)))
+ 			return true;
+-		rt_mutex_slowunlock(&s->guard);
++		if (proj63_publish_before_wake(sem, &s->guard))
++			*published = true;
++		else
++			rt_mutex_slowunlock(&s->guard);
+ 		return true;
+ 	}
+ 	return false;
+@@ -2475,7 +2521,10 @@
+ 
+ #ifndef CONFIG_PROJ63_RWSEM_READER_PI
+ static inline void proj63_reader_acquired(struct rw_semaphore *sem) { }
+-static inline bool proj63_reader_releasing(struct rw_semaphore *sem) { return false; }
++static inline bool proj63_reader_releasing(struct rw_semaphore *sem, bool *published)
++{
++	return false;
++}
+ #endif
+ 
+ /*
+@@ -2582,11 +2631,12 @@
+  */
+ void up_read(struct rw_semaphore *sem)
+ {
+-	bool restore_preemption;
++	bool restore_preemption, published = false;
+ 
+ 	rwsem_release(&sem->dep_map, _RET_IP_);
+-	restore_preemption = proj63_reader_releasing(sem);
+-	__up_read(sem);
++	restore_preemption = proj63_reader_releasing(sem, &published);
++	if (!published)
++		__up_read(sem);
+ 	if (restore_preemption)
+ 		preempt_enable();
+ }
