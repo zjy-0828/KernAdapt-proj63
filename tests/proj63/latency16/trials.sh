@@ -84,6 +84,10 @@ case $mode in
   build_variant C "$name"
   SERIES=$3 build_variant C "$name-final"
   ;;
+ backend)
+  export SEPARATE_LINES=1
+  build_variant B "$name"
+  ;;
  aligned)
   export SEPARATE_LINES=1
   build_variant N "$name"

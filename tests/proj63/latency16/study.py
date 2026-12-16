@@ -21,6 +21,7 @@ CASES = {
     'final': ('NPFL', '0xfffffff', 320000, 1600000, 4000000),
     'brief': ('NPFL', '0xfffffff', 32000, 320000, 1500000),
     'stress': ('NPFL', '0xf1e5e4e', 1600000, 4800000, 12000000),
+    'backend': ('NBPL', '0xf1ff200', 320000, 1600000, 4000000),
     'extra': ('NPCF', '0xf004040c', 320000, 1600000, 4000000),
 }
 PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111')
@@ -40,7 +41,10 @@ def selection():
 def image_paths(arms, study):
     groups = {k:'apic1/'+k for k in 'NOPBC'}
     groups['L']='apicservice/C'
-    if study=='extra':
+    if study=='backend':
+        label=selection()['profile']
+        groups=dict(N='separate/N',B='separate/B',P='separate/P',L=label+'-service/C')
+    elif study=='extra':
         groups=dict(N='xm1/N',P='xm1/P',C='xm1/C',F='xm1-final/C')
     elif 'F' in arms:
         label=selection()['profile']
@@ -53,14 +57,14 @@ def validate(plan, images, arms, study):
     for key, img in images.items():
         check(img['arm'] == ('C' if key in 'FL' else key), key + ' build')
         opts=dict(SERVICE=3 if key == 'L' else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
-        if 'F' in arms:
+        if 'F' in arms or study=='backend':
             opts['SEPARATE_LINES']=1
         if study=='extra':
             opts['EXTRA_MEDIUM']=1
         check(img['fixture']['options'] == opts, key + ' fixture')
         if key in 'CFL':
             spec = img['candidate']
-            keys = selection()['patches'] if (key in 'FL' and 'F' in arms) else LOCKS
+            keys = selection()['patches'] if (key in 'FL' and ('F' in arms or study=='backend')) else LOCKS
             check(spec['us'] == 32 and [p[:2] for p in spec['patches']] == keys,
                   key + ' patches')
     if 'L' in images and ('C' in images or 'F' in images):

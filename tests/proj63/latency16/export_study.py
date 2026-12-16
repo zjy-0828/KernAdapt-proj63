@@ -78,6 +78,8 @@ def run(name):
          ' · '.join('[%s](../../../../results/dec16/%s)'%(k,v) for k,v in
              [('预检',name+'-check/'),('冷启动原件',run.name+'/'),('原始时戳 CSV.gz',stat.name+'/timestamps.csv.gz'),
               ('资格明细',stat.name+'/qualification.json'),('独立复算',ind.name+'/')]),'']
+    if name=='extra':
+        fmt+=['本批使用扩展夹具。编号 2、3、10、18、30、31 加入与 L0 同核的 FIFO40 任务 M0。编号 28、29 有两名写请求者且无 M0。各项均包含 X 的实际工作。','']
     for l in sorted({int(row['loops']) for row in levels}):
         fmt+=['## '+('每名持有者执行 {:,} 次递推'.format(l) if l else '无竞争'), '']
         ids=sorted({i for (i,w,a) in bykey if w==l})

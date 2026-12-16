@@ -8,6 +8,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import math
 from pathlib import Path
 from statistics import median
@@ -82,6 +83,8 @@ def load_batch(root, stats, screen):
     checked = index(stats/'checked.csv', ('block', 'arm', 'id', 'loops'))
     results, signatures, dumps = {}, {}, set()
     suffix = '_mono_ns' if 'prepared_mono_ns' in plan else '_ns'
+    if suffix == '_mono_ns':
+        require(re.fullmatch('[a-f0-9]{64}', plan.get('host_boot','')), 'host boot hash')
     prev = plan['prepared'+suffix]
     env = cases = None
     for name, outcome, stored in zip(names, outcomes, audit['boots']):

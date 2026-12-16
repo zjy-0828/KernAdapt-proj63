@@ -128,6 +128,7 @@ def audit(screen, run, dest):
          json.loads((screen/'outcomes.jsonl').read_text().splitlines()[-1])['end'+ns]
          < r['prepared'+ns], 'screen chronology')
     if ns == '_mono_ns':
+        need(re.fullmatch('[a-f0-9]{64}', r.get('host_boot','')), 'host boot hash')
         for root,plan in [(screen,s),(run,r)]:
             previous=plan['prepared_mono_ns']
             for line in (root/'outcomes.jsonl').read_text().splitlines():

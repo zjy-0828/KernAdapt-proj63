@@ -1,6 +1,7 @@
 """Cross-check raw workload, all waits and cold-pair stability per stratum."""
 import argparse
 import json
+import re
 from pathlib import Path
 from general_check import replay
 from series import order
@@ -15,6 +16,17 @@ def cross(path, dest):
         raise ValueError('unbalanced or unexpected plan')
     dest.mkdir(exist_ok=True,parents=True)
     suffix='_mono_ns' if 'prepared_mono_ns' in plan else '_ns'
+    completed={}
+    if suffix=='_mono_ns':
+        if not re.fullmatch('[a-f0-9]{64}', plan.get('host_boot', '')):
+            raise ValueError('missing host boot ID hash')
+        planned=[f'{i:02}-{a}' for i,seq in enumerate(plan['order'],1) for a in seq]
+        outcomes=[json.loads(x) for x in (path/'outcomes.jsonl').read_text().splitlines()]
+        actual={p.name for p in path.iterdir() if p.is_dir() and re.match(r'^\d+-',p.name)}
+        if ([(x['name'],x['rc']) for x in outcomes]!=[(b,0) for b in planned] or
+            actual!=set(planned)):
+            raise ValueError('outcomes, boot directories or order')
+        completed={x['name']:x['end_mono_ns'] for x in outcomes}
     previous=plan['prepared'+suffix]
     audit=[]
     rows=[]
@@ -31,7 +43,9 @@ def cross(path, dest):
                     or not previous < meta['start'+suffix] < result['end'+suffix]
                     or meta.get('host_boot')!=plan.get('host_boot') or meta['timeout']!=plan['timeout']):
                     raise ValueError('image/parameter/order mismatch')
-                previous=result['end'+suffix]
+                previous=completed.get(boot.name,result['end'+suffix])
+                if previous<result['end'+suffix]:
+                    raise ValueError('result time exceeds parent completion')
                 report=replay(boot)
                 audit.append(report)
                 summary=capture(boot)
