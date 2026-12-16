@@ -1,0 +1,14 @@
+{"schema":"lock-lifecycle.synthetic.v1","kind":"synthetic"}
+{"episode":"a","boot":"synthetic-boot","lock":"lock-A","writer":"writer-a","attempt":"first","event":"begin"}
+{"episode":"b","boot":"synthetic-boot","lock":"lock-A","writer":"writer-b","attempt":"first","event":"begin"}
+{"episode":"b","boot":"synthetic-boot","lock":"lock-A","writer":"writer-b","attempt":"first","event":"open","resource_type":"wait","token":"b.wait.1"}
+{"episode":"b","boot":"synthetic-boot","lock":"lock-A","writer":"writer-b","attempt":"first","event":"cancel_requested"}
+{"episode":"b","boot":"synthetic-boot","lock":"lock-A","writer":"writer-b","attempt":"first","event":"decision","result":"cancel"}
+{"episode":"b","boot":"synthetic-boot","lock":"lock-A","writer":"writer-b","attempt":"first","event":"close","resource_type":"wait","token":"b.wait.1"}
+{"episode":"b","boot":"synthetic-boot","lock":"lock-A","writer":"writer-b","attempt":"first","event":"return","rc":-4}
+{"episode":"b","boot":"synthetic-boot","lock":"lock-A","writer":"writer-b","attempt":"first","event":"end"}
+{"episode":"a","boot":"synthetic-boot","lock":"lock-A","writer":"writer-a","attempt":"first","event":"decision","result":"grant"}
+{"episode":"a","boot":"synthetic-boot","lock":"lock-A","writer":"writer-a","attempt":"first","event":"return","rc":0}
+{"episode":"a","boot":"synthetic-boot","lock":"lock-A","writer":"writer-a","attempt":"first","event":"enter"}
+{"episode":"a","boot":"synthetic-boot","lock":"lock-A","writer":"writer-a","attempt":"first","event":"release"}
+{"episode":"a","boot":"synthetic-boot","lock":"lock-A","writer":"writer-a","attempt":"first","event":"end"}

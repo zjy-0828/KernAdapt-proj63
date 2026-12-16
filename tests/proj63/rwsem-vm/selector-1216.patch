@@ -1,0 +1,31 @@
+diff --git a/kernel/locking/proj63_rwsem_fixture.c b/kernel/locking/proj63_rwsem_fixture.c
+index 90dba47..4b4fb90 100644
+--- a/kernel/locking/proj63_rwsem_fixture.c
++++ b/kernel/locking/proj63_rwsem_fixture.c
+@@ -23,11 +23,12 @@ struct actor {
+ static struct rw_semaphore lock;
+ static atomic_t readers, writers, violations;
+ static const char *scenario;
+-static bool enabled;
++static bool enabled, focused;
+ 
+ static int __init select_test(char *value)
+ {
+-	enabled = !strcmp(value, "1");
++	focused = !strcmp(value, "2");
++	enabled = focused || !strcmp(value, "1");
+ 	return 1;
+ }
+ __setup("proj63.rwsem=", select_test);
+@@ -332,6 +333,11 @@ static int __init rwsem_fixture(void)
+ 		panic("P63RW requires two CPUs");
+ 	init_rwsem(&lock);
+ 	pr_info("P63RW_BEGIN pi=%d\n", IS_ENABLED(CONFIG_PROJ63_RWSEM_PI));
++	if (focused) {
++		cancel_case();
++		downgrade_case();
++		return 0;
++	}
+ 	writer_case(OP_READ);
+ 	writer_case(OP_WRITE);
+ 	cancel_case();

@@ -16,3 +16,13 @@
 # The two archived V5 documents are also inputs to the legacy validators.
 /tests/rwlock/legacy/PLAN.md text eol=lf
 /tests/rwlock/provenance/README-v4-hardctx.md text eol=lf
+
+# The December KVM witnesses are byte-bound to their original sources.
+/tests/proj63/integration/rwsem-cancel-contract/* text eol=lf
+/tests/proj63/integration/fairness/*.py text eol=lf
+/tests/proj63/integration/live-chain-release.py text eol=lf
+/tests/proj63/mutex-vm/chain_checks.py text eol=lf
+/tests/proj63/mutex-*.c text eol=lf
+/tests/proj63/rwsem-progress-check/proj63_selected_*.c text eol=lf
+/tests/rwlock/proj63_*.c text eol=lf
+/tests/proj63/rwsem-vm/selector-1216.patch -text whitespace=-blank-at-eol,-space-before-tab
