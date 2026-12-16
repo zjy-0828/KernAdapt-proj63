@@ -31,11 +31,17 @@ def compose(numbers,us,check_only,release_probe=False):
     if '06' in numbers and numbers!=['06']:
         raise ValueError('local park is a separate experiment')
     for child,parent in [('10','09'),('11','10'),('12','11'),('12','08'),('13','12'),('14','13'),('15','01'),('16','11'),('16','04'),('17','14'),('18','17'),
-                         ('19','17'),('20','17'),('21','17'),('22','17')]:
+                         ('19','17'),('20','17'),('21','17'),('22','17'),
+                         ('23','20'),('23','21'),('23','22'),('24','20'),('24','22'),('25','17'),
+                         ('26','20'),('27','08')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
         raise ValueError('18 is a distinct experiment')
+    if '24' in numbers and set(numbers) & {'15', '18', '19'}:
+        raise ValueError('24 selects a separate join slowpath')
+    if '25' in numbers and set(numbers) & {'15', '19'}:
+        raise ValueError('25 selects a distinct mutex wait loop')
     if '15' in numbers and '19' in numbers:
         raise ValueError('15 and 19 both change pending ownership')
     pieces=[]

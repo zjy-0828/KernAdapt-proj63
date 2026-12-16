@@ -24,7 +24,7 @@ from general_check import replay, stats
 from verify_version import EXTENDED, digest, check
 
 Event = namedtuple('Event', 'cpu slot row ns kind pid peer caller dest state preempt old normal other target')
-TYPES = {1:'pi_before_write', 2:'switch_selection', 3:'wake_runnable'}
+TYPES = {1:'pi_before_write', 2:'switch_selection', 3:'wake_runnable', 4:'empty_top_recheck'}
 ROLES = ('L0', 'L1', 'X', 'M0', 'M1', 'H')
 
 
@@ -75,6 +75,9 @@ def parse(serial, count, actors, hcpu):
             check(e.caller == e.pid and e.cpu == e.dest and e.target == -1, 'switch')
             if e.peer in assigned:
                 check(e.cpu == assigned[e.peer], 'switch peer CPU')
+        elif e.kind == 4:
+            check(e.caller == e.pid and e.cpu == e.dest and e.state in (0, 1)
+                  and not e.preempt and e.target == -1, 'top recheck')
         else:
             check(not e.preempt and not e.state, 'unexpected switch fields')
             if e.kind == 3:
@@ -150,7 +153,9 @@ def request(x, row, stream, actors, warm, flags):
         first = next((e for e in boosts if e.ns>=a),None)
         sel = next((e for e in stream if first and e.kind==2 and e.peer==pid
                     and first.ns <= e.ns <= finish and e.other==first.target),None)
+        rechecks = [e for e in stream if e.kind==4 and e.pid==pid]
         result.update({role+'_'+k:v for k,v in dict(
+            empty_rechecks=len(rechecks), top_restored=sum(e.state for e in rechecks),
             active=int(active), pi_events=len(pi), boost_events=len(boosts), restores=len(returns),
             wake_select_pairs=len(wake_pairs),
             last_wake_to_selection_ns=wake_pairs[-1] if wake_pairs else None,

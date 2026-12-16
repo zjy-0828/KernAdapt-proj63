@@ -1,0 +1,90 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1556,4 +1556,7 @@
+ #include <linux/slab.h>
+ #include <linux/cpu.h>
++#ifdef CONFIG_IRQ_WORK
++#include <linux/irq_work.h>
++#endif
+ 
+ /*
+@@ -1578,8 +1581,43 @@
+ 	struct rt_mutex_base *job;
+ 	struct completion started, kick;
++#ifdef CONFIG_IRQ_WORK
++	struct irq_work kick_work;
++#endif
+ 	unsigned int cpu, next;
+ 	bool ready;
+ 	u64 jobs;
+ };
++
++#ifdef CONFIG_IRQ_WORK
++/* Only deliver the notification here. Guard and join PI stay in tasks. */
++static void proj63_assist_kick_irq(struct irq_work *work)
++{
++	struct proj63_guard_assist *a;
++
++	a = container_of(work, struct proj63_guard_assist, kick_work);
++	complete(&a->kick);
++}
++#endif
++
++static void proj63_assist_notify(struct proj63_guard_assist *a)
++{
++#ifdef CONFIG_IRQ_WORK
++	/*
++	 * irq_work_claim() orders the job store against irq_work_single()
++	 * before complete() publishes it to the sleeping service.
++	 * The writer gate serializes jobs. The next ready publication
++	 * follows consumption of this kick and release of its join.
++	 * irq_work clears PENDING before the callback and permits reuse
++	 * even during callback return. A false result means pending,
++	 * never issue a second completion for the same notification.
++	 *
++	 * The caller reserves the target online from start through stop.
++	 * The admission check is not CPU hotplug synchronization.
++	 */
++	WARN_ON_ONCE(!irq_work_queue_on(&a->kick_work, a->cpu));
++#else
++	complete(&a->kick);
++#endif
++}
+ 
+ static int proj63_assist_main(void *arg)
+@@ -1636,4 +1674,7 @@
+ 	init_completion(&a->started);
+ 	init_completion(&a->kick);
++#ifdef CONFIG_IRQ_WORK
++	init_irq_work(&a->kick_work, proj63_assist_kick_irq);
++#endif
+ 	rt_mutex_base_init(&a->join[0]);
+ 	rt_mutex_base_init(&a->join[1]);
+@@ -1676,4 +1717,11 @@
+ 		return 0;
+ 	bank->progress.assist = NULL;
++#ifdef CONFIG_IRQ_WORK
++	/*
++	 * External quiescence excludes producers. Drain callback lifetime
++	 * before the synchronous empty-job kick and service destruction.
++	 */
++	irq_work_sync(&a->kick_work);
++#endif
+ 	complete(&a->kick);
+ 	kthread_stop_put(a->task);
+@@ -1713,4 +1761,8 @@
+ 		return false;
+ 	a = p->assist;
++#ifdef CONFIG_IRQ_WORK
++	if (unlikely(!cpu_online(a->cpu)))
++		return false;
++#endif
+ 	prio = READ_ONCE(a->task->normal_prio);
+ 	if (!smp_load_acquire(&a->ready) || !rt_prio(READ_ONCE(current->prio)) ||
+@@ -1755,5 +1807,5 @@
+ 	WRITE_ONCE(a->ready, false);
+ 	WRITE_ONCE(a->job, &slots[1].guard);
+-	complete(&a->kick);
++	proj63_assist_notify(a);
+ 	__rt_mutex_lock(&slots[0].guard, state);
+ 	__rt_mutex_unlock(&slots[0].guard);

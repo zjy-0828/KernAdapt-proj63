@@ -77,7 +77,11 @@ if [[ ${DIAG:-0} == 1 ]]; then
 else
  sed -i '/^obj-y += p63fair.o$/d; /^obj-y += p63regress.o$/d; /^obj-y += p63guard.o$/d' "$s/kernel/locking/Makefile"
 fi
-if [[ -f $t/bench.c && ${CORE_ONLY:-0} == 0 ]]; then
+if [[ ${CORE_ONLY:-0} == 1 ]]; then
+ # A reused source directory might have been built with the bench before.
+ [[ ${DIAG:-0} == 0 && ${EVENTS:-0} == 0 && ${SERVICE:-0} == 0 ]]
+ sed -i '/^obj-y += p63bench.o$/d' "$s/kernel/locking/Makefile"
+else
  "$t/fixture.sh" > "$s/kernel/locking/p63bench.c"
  if [[ ${EVENTS:-0} == 1 ]]; then
   cp "$t/events.h" "$s/kernel/locking/p63events.h"
@@ -88,4 +92,11 @@ if [[ -f $t/bench.c && ${CORE_ONLY:-0} == 0 ]]; then
  grep -q p63bench "$s/kernel/locking/Makefile" || echo 'obj-y += p63bench.o' >> "$s/kernel/locking/Makefile"
 fi
 kmake bzImage
+if [[ ${CORE_ONLY:-0} == 1 ]]; then
+ ar t "$o/kernel/locking/built-in.a" >"$o/p63-core-members.txt"
+ if grep -Eq '(^|/)(p63|proj63).*\.o$' "$o/p63-core-members.txt"; then
+  echo 'Unexpected guest test object' >&2
+  exit 1
+ fi
+fi
 sha256sum "$o/.config" "$o/arch/x86/boot/bzImage"

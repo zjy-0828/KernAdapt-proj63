@@ -1,0 +1,152 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1480,11 +1480,12 @@
+ }
+ 
+ #ifdef CONFIG_SMP
+-static bool rtmutex_spin_on_owner(struct rt_mutex_base *lock,
++static bool rtmutex_spin_on_owner_retry(struct rt_mutex_base *lock,
+ 				  struct rt_mutex_waiter *waiter,
+-				  struct task_struct *owner)
++				  struct task_struct *owner, bool *retry)
+ {
+ 	bool res = true;
++	struct rb_node *first;
+ 
+ 	rcu_read_lock();
+ 	for (;;) {
+@@ -1506,24 +1507,54 @@
+ 		 *    for CONFIG_PREEMPT_RCU=y)
+ 		 *  - the VCPU on which owner runs is preempted
+ 		 */
+-		if (!owner_on_cpu(owner) || need_resched() ||
+-		    !rt_mutex_waiter_is_top_waiter(lock, waiter)) {
++		if (!owner_on_cpu(owner) || need_resched()) {
+ 			res = false;
+ 			break;
+ 		}
++		first = READ_ONCE(lock->waiters.rb_leftmost);
++		if (first != &waiter->tree.entry) {
++			res = false;
++#if defined(CONFIG_PROJ63_MUTEX_PI) && !defined(PROJ63_RWSEM_LOCAL_PI)
++			/*
++			 * A chain walk can briefly dequeue the spinning waiter
++			 * while updating its priority. A lockless top miss is
++			 * only a hint. Give a boosted project waiter one retry
++			 * under wait_lock; never confer ownership or edit its
++			 * tree entry from this observation.
++			 */
++			if (retry && *retry && !first) {
++				int prio = READ_ONCE(current->prio);
++
++				if (rt_prio(prio) &&
++				    prio < READ_ONCE(current->normal_prio) &&
++				    task_cpu(owner) != raw_smp_processor_id()) {
++					*retry = false;
++					res = true;
++				}
++			}
++#endif
++			break;
++		}
+ 		cpu_relax();
+ 	}
+ 	rcu_read_unlock();
+ 	return res;
+ }
+ #else
+-static bool rtmutex_spin_on_owner(struct rt_mutex_base *lock,
++static bool rtmutex_spin_on_owner_retry(struct rt_mutex_base *lock,
+ 				  struct rt_mutex_waiter *waiter,
+-				  struct task_struct *owner)
++				  struct task_struct *owner, bool *retry)
+ {
+ 	return false;
+ }
+ #endif
++
++static inline bool rtmutex_spin_on_owner(struct rt_mutex_base *lock,
++					 struct rt_mutex_waiter *waiter,
++					 struct task_struct *owner)
++{
++	return rtmutex_spin_on_owner_retry(lock, waiter, owner, NULL);
++}
+ 
+ #ifdef RT_MUTEX_BUILD_MUTEX
+ /*
+@@ -1600,6 +1631,7 @@
+  * @timeout:		 the pre-initialized and started timer, or NULL for none
+  * @waiter:		 the pre-initialized rt_mutex_waiter
+  * @wake_q:		 wake_q of tasks to wake when we drop the lock->wait_lock
++ * @project:		 selected project entry, IRQs enabled on entry
+  *
+  * Must be called with lock->wait_lock held and interrupts disabled
+  */
+@@ -1608,11 +1640,23 @@
+ 					   unsigned int state,
+ 					   struct hrtimer_sleeper *timeout,
+ 					   struct rt_mutex_waiter *waiter,
+-					   struct wake_q_head *wake_q)
++					   struct wake_q_head *wake_q, bool project)
+ 	__releases(&lock->wait_lock) __acquires(&lock->wait_lock)
+ {
+ 	struct rt_mutex *rtm = container_of(lock, struct rt_mutex, rtmutex);
+ 	struct task_struct *owner;
++#if defined(CONFIG_SMP) && defined(CONFIG_PROJ63_MUTEX_PI) && !defined(PROJ63_RWSEM_LOCAL_PI)
++	bool retry = project && !timeout && !ww_ctx && state == TASK_UNINTERRUPTIBLE &&
++		     !IS_ENABLED(CONFIG_DEBUG_LOCK_ALLOC) &&
++		     !IS_ENABLED(CONFIG_DEBUG_RT_MUTEXES) &&
++		     (READ_ONCE(current->policy) == SCHED_FIFO ||
++		      READ_ONCE(current->policy) == SCHED_RR);
++#else
++	bool retry = false;
++#endif
++#ifdef CONFIG_PROJ63_LATENCY_EVENTS
++	bool probe_retry = retry;
++#endif
+ 	int ret = 0;
+ 
+ 	lockevent_inc(rtmutex_slow_block);
+@@ -1644,12 +1688,21 @@
+ 			owner = NULL;
+ 		raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
+ 
+-		if (!owner || !rtmutex_spin_on_owner(lock, waiter, owner)) {
++		if (!owner || !rtmutex_spin_on_owner_retry(lock, waiter, owner, &retry)) {
+ 			lockevent_inc(rtmutex_slow_sleep);
+ 			rt_mutex_schedule();
+ 		}
+ 
+ 		raw_spin_lock_irq(&lock->wait_lock);
++#ifdef CONFIG_PROJ63_LATENCY_EVENTS
++		if (probe_retry && !retry) {
++			extern void p63_top_recheck(struct task_struct *, bool);
++
++			probe_retry = false;
++			p63_top_recheck(rt_mutex_owner(lock),
++					 rt_mutex_top_waiter(lock) == waiter);
++		}
++#endif
+ 		set_current_state(state);
+ 	}
+ 
+@@ -1782,5 +1835,6 @@
+ 	if (likely(!ret))
+-		ret = rt_mutex_slowlock_block(lock, ww_ctx, state, NULL, waiter, wake_q);
++		ret = rt_mutex_slowlock_block(lock, ww_ctx, state, NULL, waiter,
++					      wake_q, project);
+ 
+ 	if (likely(!ret)) {
+ 		/* acquired the lock */
+--- a/kernel/locking/rtmutex_api.c
++++ b/kernel/locking/rtmutex_api.c
+@@ -402,7 +402,8 @@
+ 	raw_spin_lock_irq(&lock->wait_lock);
+ 	/* sleep on the mutex */
+ 	set_current_state(TASK_INTERRUPTIBLE);
+-	ret = rt_mutex_slowlock_block(lock, NULL, TASK_INTERRUPTIBLE, to, waiter, NULL);
++	ret = rt_mutex_slowlock_block(lock, NULL, TASK_INTERRUPTIBLE, to, waiter,
++				      NULL, false);
+ 	/*
+ 	 * try_to_take_rt_mutex() sets the waiter bit unconditionally. We might
+ 	 * have to fix that up.

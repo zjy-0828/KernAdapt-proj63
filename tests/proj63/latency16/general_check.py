@@ -44,6 +44,10 @@ def metadata(s, cmd):
     check(len(begin) == 1 and re.fullmatch(re.escape(prefix)+'[01]{5}', begin[0]), 'begin')
     cfg['pi'] = begin[0][-5:]
     service = re.findall('P63SERVICE .*', s)
+    if 'P63XM' in s:
+        check(re.findall(r'P63XM .*', s)==['P63XM extra=2,3,10,18 cpu=1 fifo=40'],
+              'extra medium placement')
+        cfg['extra_medium'] = True
     cfg['service'] = bool(service)
     if service:
         check(cfg['pi'] == '11111' and service == [
@@ -85,7 +89,7 @@ def stage_stats(records, spec, cfg, actors, state, floor):
     key = 'bridge' if mode == 'CHAIN' else family
     holders = 0 if mode == 'SOLO' else 2 if mode in ('TWO', 'INV2') else 1
     extra = mode in ('CHAIN', 'MIX', 'MULTI')
-    medium = mode in ('INV', 'INV2')
+    medium = mode in ('INV', 'INV2') or (extra and cfg.get('extra_medium', False))
     bit = dict(mutex=0, rwsem=1, rwlock=3).get(family)
     readers = mode in ('W_READ', 'TWO', 'INV2')
     pi = bit is None or cfg['pi'][bit + int(readers)] == '1'

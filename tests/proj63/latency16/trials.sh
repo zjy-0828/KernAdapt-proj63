@@ -73,10 +73,14 @@ case $mode in
  trace)
   SERIES=$3 SERVICE=$4 EVENTS=1
   build_variant C "$name"
-  for mask in 0x165e4e 0xf101000; do
+  masks=(0x165e4e 0xf101000)
+  if [[ ,$SERIES, == *,25,* ]]; then masks+=(0x8); fi
+  for mask in "${masks[@]}"; do
+   n=8; w=2
+   if [[ $mask == 0x8 ]]; then n=64; w=8; fi
    out=$r/raw/$name-$mask
    python3 -B "$t/boot.py" "$r/images/$name/C/bzImage" "$out" \
-    "p63.n=8 p63.u=16 p63.warm=2 p63.mask=$mask p63.short=320000 p63.long=960000 p63.med=2400000" --timeout 155
+    "p63.n=$n p63.u=16 p63.warm=$w p63.mask=$mask p63.short=320000 p63.long=960000 p63.med=2400000" --timeout 155
    python3 -B "$t/events.py" "$out" "$r/$name-replay-$mask"
   done
   ;;

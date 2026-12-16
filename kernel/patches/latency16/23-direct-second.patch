@@ -1,0 +1,55 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1513,9 +1513,10 @@
+  * KernAdapt, inspired by Dot's RPF1 preempted-first experiment. P0 has
+  * no registration lock or live bitmap. Sample real guard owners under
+  * RCU, using slot tags only for identity, never as task references.
+- * A stale hint can only permute visits, not grant or skip a guard.
+- */
+-static bool proj63_second_reader_first(struct rw_semaphore *sem, unsigned int state)
++ * A stale hint can change dispatch or order, never grant or skip a guard.
++ */
++static bool proj63_second_reader_first(struct rw_semaphore *sem,
++				       unsigned int state, bool *direct)
+ {
+ #if defined(CONFIG_SMP) && PROJ63_RWSEM_READER_SLOTS == 2
+ 	struct proj63_rwsem_reader *slots = sem->reader_pi;
+@@ -1545,6 +1546,19 @@
+ 		  rt_mutex_owner(&slots[0].guard) == a &&
+ 		  rt_mutex_owner(&slots[1].guard) == b &&
+ 		  atomic_read(&sem->rwbase.readers) == 2;
++#ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
++	/*
++	 * KernAdapt: if the first reader is already making remote
++	 * progress, try the second guard directly before dispatching
++	 * a helper. A pending reschedule on the first reader keeps the
++	 * parallel option. An IPI arriving later can still serialize
++	 * two preempted readers; this snapshot is only a policy hint.
++	 */
++	if (reverse && sem->read_progress && sem->read_progress->assist &&
++	    task_cpu(a) != raw_smp_processor_id() && task_cpu(a) != task_cpu(b) &&
++	    sched_task_on_rq(a) && owner_on_cpu(a) && !test_tsk_need_resched(a))
++		*direct = true;
++#endif
+ out:
+ 	rcu_read_unlock();
+ 	return reverse;
+@@ -1772,15 +1786,16 @@
+ static int proj63_drain_readers(struct rwbase_rt *rwb, unsigned int state)
+ {
+ 	struct rw_semaphore *sem = container_of(rwb, struct rw_semaphore, rwbase);
++	bool direct = false;
+ 	int first, i;
+ 
+ 	if (!sem->reader_pi)
+ 		return 0;
++	first = proj63_second_reader_first(sem, state, &direct);
+ #ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
+-	if (proj63_parallel_readers(sem, state))
++	if (!direct && proj63_parallel_readers(sem, state))
+ 		return 0;
+ #endif
+-	first = proj63_second_reader_first(sem, state);
+ 	/* Admission is closed and the caller owns the gate. Each actual
+ 	 * guard acquisition orders against a reader claim; no mask or
+ 	 * remote task reference is needed. A reader already counted but

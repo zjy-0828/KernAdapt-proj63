@@ -19,6 +19,10 @@ if [[ ${LOCAL_CASE:-0} == 1 ]]; then
  [[ ${SERVICE:-0} == 0 ]]
  apply_fixture_delta local
 fi
+if [[ ${EXTRA_MEDIUM:-0} == 1 ]]; then
+ [[ ${LOCAL_CASE:-0} == 0 ]]
+ apply_fixture_delta extra_medium
+fi
 case ${CLOCK_LOCAL:-0} in
  0) ;;
  1) apply_fixture_delta clock_local ;;

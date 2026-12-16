@@ -12,7 +12,7 @@
 
 #define P63EV_CPUS 6
 #define P63EV_CAP 2048
-enum p63ev_type { P63EV_PI = 1, P63EV_SWITCH, P63EV_WAKE };
+enum p63ev_type { P63EV_PI = 1, P63EV_SWITCH, P63EV_WAKE, P63EV_RECHECK };
 
 struct p63ev_slot {
 	u64 ns;
@@ -80,6 +80,18 @@ static void notrace p63ev_record(unsigned int type, struct task_struct *p,
 	e->dest = task_cpu(p);
 	e->preempt = preempt;
 	smp_store_release(&e->commit, n + 1);
+}
+
+/*
+ * Diagnostic #25 only. The caller has retaken the wait lock following
+ * an empty cached first node seen by a boosted, still queued waiter.
+ * state=1 records that the lock now confirms this waiter as top.
+ * peer is the owner at the recheck. No waiter pointer is retained.
+ */
+void p63_top_recheck(struct task_struct *owner, bool top);
+void notrace p63_top_recheck(struct task_struct *owner, bool top)
+{
+	p63ev_record(P63EV_RECHECK, current, owner, top, false);
 }
 
 static void notrace p63ev_pi(void *arg, struct task_struct *p, struct task_struct *donor)

@@ -53,7 +53,7 @@ def overlap(a, b, c, d):
     return max(0, min(b, d) - max(a, c))
 
 
-def metrics(r, base):
+def metrics(r, base, extra_medium=False):
     if not 0 < r.attempt <= r.got <= r.hdone:
         raise ValueError("invalid H endpoints")
     v = dict(h_wait_ns=r.got-r.attempt, h_done_ns=r.hdone-r.attempt,
@@ -82,7 +82,7 @@ def metrics(r, base):
             v.update(ready_ns=start-r.attempt, work_ns=end-start, handoff_ns=r.got-end,
                      got_minus_release_ns=r.got-release)
             events["got_before_release_sample"] = r.got < release
-        if (r.id in BOTH_M or r.id in ONE_M or
+        if (r.id in BOTH_M or r.id in ONE_M or (extra_medium and r.id in WITH_X) or
                 (r.id >= 24 and i == (r.id & 1))):
             a, b = r[29+i], r[31+i]
             if not 0 < a <= b or r[35+i] != cpu:
@@ -124,6 +124,7 @@ def analyze_boot(path):
             and raw.stat().st_size == meta["rows"]*EXTENDED.size == meta["bytes"]):
         raise ValueError("incomplete 57Q capture")
     log = (path/"serial.log").read_text()
+    extra_medium = 'P63XM extra=2,3,10,18 cpu=1 fifo=40' in log
     (params,) = BEGIN.findall(log)
     n, u, warm, mask, short, long, med, pi = params
     warm = int(warm)
@@ -150,7 +151,7 @@ def analyze_boot(path):
                         raise ValueError(f"unexpected sequence {row[:3]}")
                     if seq < warm:
                         continue
-                    values, events = metrics(row, base)
+                    values, events = metrics(row, base, extra_medium)
                     totals.update(events)
                     for key, value in values.items():
                         columns[key].append(value)

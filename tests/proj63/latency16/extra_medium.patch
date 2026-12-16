@@ -1,0 +1,22 @@
+--- a/p63bench.c
++++ b/p63bench.c
+@@ -288,7 +288,10 @@
+ {
+ 	int i, holders = mode == SOLO ? 0 : (mode == TWO || mode == INV2 ? 2 : 1);
+ 	bool with_x = mode == MULTI || mode == CHAIN || mode == MIX;
+-	bool with_m = mode == INV || mode == INV2;
++	/* Supplement only: wake the same medium interferer on L0's
++	 * CPU after X has attempted the lock, in every compared arm.
++	 */
++	bool with_m = mode == INV || mode == INV2 || with_x;
+ 
+ 	/* Each record is used once. Its attempt field starts at zero. */
+ 	row->id = id;
+@@ -427,6 +430,7 @@
+ 		IS_ENABLED(CONFIG_PROJ63_MUTEX_PI), IS_ENABLED(CONFIG_PROJ63_RWSEM_PI),
+ 		IS_ENABLED(CONFIG_PROJ63_RWSEM_READER_PI), IS_ENABLED(CONFIG_PROJ63_RWLOCK_PI),
+ 		IS_ENABLED(CONFIG_PROJ63_RWLOCK_READER_PI));
++	pr_info("P63XM extra=2,3,10,18 cpu=1 fifo=40\n");
+ 	msleep(650);
+ 	clocks(0);
+ 	setup_workers();

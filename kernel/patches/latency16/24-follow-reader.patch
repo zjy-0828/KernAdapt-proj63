@@ -1,0 +1,176 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1738,8 +1738,67 @@
+ #endif
+ }
+ 
++/*
++ * The auxiliary task can be asleep on a live second guard when the
++ * writer joins it. The real join waiter is already enqueued and its
++ * priority has propagated normally. Give the running downstream reader
++ * one bounded opportunity to finish before the writer parks. Never
++ * chase an arbitrary pi_blocked_on or a stack waiter. Both the join
++ * mutex and guard belong to this instance until external quiescence.
++ */
++static void proj63_wait_assist(struct rt_mutex_base *join,
++			       struct rt_mutex_base *guard,
++			       struct rt_mutex_waiter *waiter,
++			       struct wake_q_head *wake_q)
++{
++#if defined(PROJ63_RWSEM_LOCAL_PI) && defined(PROJ63_RWSEM_ASSIST_AVAILABLE)
++	struct task_struct *worker, *reader;
++	unsigned int left = 4096;
++	int prio = READ_ONCE(current->prio);
++	u64 until;
++
++	lockdep_assert_held(&join->wait_lock);
++	if (IS_ENABLED(CONFIG_DEBUG_RT_MUTEXES) || IS_ENABLED(CONFIG_DEBUG_LOCK_ALLOC) ||
++	    READ_ONCE(current->policy) != SCHED_FIFO || !rt_prio(prio) ||
++	    !rt_mutex_has_waiters(join) || rt_mutex_top_waiter(join) != waiter)
++		return;
++	worker = rt_mutex_owner(join);
++	if (!worker || task_cpu(worker) == raw_smp_processor_id() ||
++	    READ_ONCE(worker->prio) != prio)
++		return;
++
++	raw_spin_unlock_irq_wake(&join->wait_lock, wake_q);
++	rcu_read_lock();
++	until = ktime_get_ns() + 48000;
++	do {
++		if (need_resched() || !rt_mutex_waiter_is_top_waiter(join, waiter) ||
++		    rt_mutex_owner(join) != worker)
++			break;
++		barrier();
++		if (READ_ONCE(worker->prio) != READ_ONCE(current->prio) ||
++		    vcpu_is_preempted(task_cpu(worker)))
++			break;
++		reader = rt_mutex_owner(guard);
++		if (reader && reader != worker) {
++			barrier();
++			if (task_cpu(reader) == raw_smp_processor_id() ||
++			    !owner_on_cpu(reader))
++				break;
++		} else if (READ_ONCE(worker->on_cpu)) {
++			/* The regular optimistic spin handles the join owner. */
++			break;
++		}
++		cpu_relax();
++	} while (--left && ktime_get_ns() < until);
++	rcu_read_unlock();
++	raw_spin_lock_irq(&join->wait_lock);
++	set_current_state(TASK_UNINTERRUPTIBLE);
++#endif
++}
++
+ /**
+  * __rt_mutex_slowlock - Locking slowpath invoked with lock::wait_lock held
++ * @guard:	optional second guard when joining a selected service
+  * @project:	only for selected non-RT mutex and rwsem entry points
+  * @lock:	The rtmutex to block lock
+  * @ww_ctx:	WW mutex context pointer
+@@ -1753,7 +1812,8 @@
+ 				       unsigned int state,
+ 				       enum rtmutex_chainwalk chwalk,
+ 				       struct rt_mutex_waiter *waiter,
+-				       struct wake_q_head *wake_q, bool project)
++				       struct wake_q_head *wake_q, bool project,
++				       struct rt_mutex_base *guard)
+ {
+ 	struct rt_mutex *rtm = container_of(lock, struct rt_mutex, rtmutex);
+ 	struct ww_mutex *ww = ww_container_of(rtm);
+@@ -1777,8 +1837,12 @@
+ 	trace_contention_begin(lock, LCB_F_RT);
+ 
+ 	ret = task_blocks_on_rt_mutex(lock, waiter, current, ww_ctx, chwalk, wake_q);
+-	if (!ret && project && state == TASK_UNINTERRUPTIBLE && !ww_ctx)
+-		proj63_wait_remote(lock, waiter, wake_q);
++	if (!ret && project && state == TASK_UNINTERRUPTIBLE && !ww_ctx) {
++		if (guard)
++			proj63_wait_assist(lock, guard, waiter, wake_q);
++		else
++			proj63_wait_remote(lock, waiter, wake_q);
++	}
+ 	if (likely(!ret))
+ 		ret = rt_mutex_slowlock_block(lock, ww_ctx, state, NULL, waiter, wake_q);
+ 
+@@ -1811,7 +1875,8 @@
+ static inline int __rt_mutex_slowlock_policy(struct rt_mutex_base *lock,
+ 					     struct ww_acquire_ctx *ww_ctx,
+ 					     unsigned int state,
+-					     struct wake_q_head *wake_q, bool project)
++					     struct wake_q_head *wake_q, bool project,
++					     struct rt_mutex_base *guard)
+ {
+ 	struct rt_mutex_waiter waiter;
+ 	int ret;
+@@ -1820,7 +1885,7 @@
+ 	waiter.ww_ctx = ww_ctx;
+ 
+ 	ret = __rt_mutex_slowlock(lock, ww_ctx, state, RT_MUTEX_MIN_CHAINWALK,
+-				  &waiter, wake_q, project);
++				  &waiter, wake_q, project, guard);
+ 
+ 	debug_rt_mutex_free_waiter(&waiter);
+ 	lockevent_cond_inc(rtmutex_slow_wake, !wake_q_empty(wake_q));
+@@ -1832,19 +1897,21 @@
+ 					     unsigned int state,
+ 					     struct wake_q_head *wake_q)
+ {
+-	return __rt_mutex_slowlock_policy(lock, ww_ctx, state, wake_q, false);
+-}
+-
+-/*
+- * rt_mutex_slowlock_policy - Locking slowpath invoked when fast path fails
++	return __rt_mutex_slowlock_policy(lock, ww_ctx, state, wake_q, false, NULL);
++}
++
++/*
++ * rt_mutex_slowlock_follow - Locking slowpath invoked when fast path fails
+  * @lock:	The rtmutex to block lock
+  * @ww_ctx:	WW mutex context pointer
++ * @guard:	optional downstream reader guard
+  * @project:	allow a single post-donation poll
+  * @state:	The task state for sleeping
+  */
+-static int __sched rt_mutex_slowlock_policy(struct rt_mutex_base *lock,
++static int __sched rt_mutex_slowlock_follow(struct rt_mutex_base *lock,
+ 				     struct ww_acquire_ctx *ww_ctx,
+-				     unsigned int state, bool project)
++				     unsigned int state, bool project,
++				     struct rt_mutex_base *guard)
+ {
+ 	DEFINE_WAKE_Q(wake_q);
+ 	unsigned long flags;
+@@ -1869,11 +1936,18 @@
+ 	 */
+ 	raw_spin_lock_irqsave(&lock->wait_lock, flags);
+ 	ret = __rt_mutex_slowlock_policy(lock, ww_ctx, state, &wake_q,
+-					  project && !irqs_disabled_flags(flags));
++					  project && !irqs_disabled_flags(flags), guard);
+ 	raw_spin_unlock_irqrestore_wake(&lock->wait_lock, flags, &wake_q);
+ 	rt_mutex_post_schedule();
+ 
+ 	return ret;
++}
++
++static inline int rt_mutex_slowlock_policy(struct rt_mutex_base *lock,
++					   struct ww_acquire_ctx *ww_ctx,
++					   unsigned int state, bool project)
++{
++	return rt_mutex_slowlock_follow(lock, ww_ctx, state, project, NULL);
+ }
+ 
+ static inline int rt_mutex_slowlock(struct rt_mutex_base *lock,
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1763,7 +1763,9 @@
+ 	complete(&a->kick);
+ 	__rt_mutex_lock(&slots[0].guard, state);
+ 	__rt_mutex_unlock(&slots[0].guard);
+-	__rt_mutex_lock(join, state);
++	lockdep_assert(!current->pi_blocked_on);
++	if (!rt_mutex_try_acquire(join))
++		rt_mutex_slowlock_follow(join, NULL, state, true, &slots[1].guard);
+ 	__rt_mutex_unlock(join);
+ 	return true;
+ }

@@ -1,0 +1,18 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1534,7 +1534,14 @@
+ 	barrier();
+ 	reverse = prio < READ_ONCE(a->prio) && prio < READ_ONCE(b->prio) &&
+ 		  task_is_running(a) && owner_on_cpu(a) &&
+-		  !READ_ONCE(b->on_cpu) && task_is_running(b) &&
++		  /* The second owner may still be on CPU while a
++		   * reschedule is pending. Prefer that guard now if
++		   * the first owner has no such request. A stale hint
++		   * changes only the order of two real acquisitions.
++		   */
++		  (!READ_ONCE(b->on_cpu) ||
++		   (test_tsk_need_resched(b) && !test_tsk_need_resched(a))) &&
++		  task_is_running(b) &&
+ 		  sched_task_on_rq(b) &&
+ 		  rt_mutex_owner(&slots[0].guard) == a &&
+ 		  rt_mutex_owner(&slots[1].guard) == b &&
