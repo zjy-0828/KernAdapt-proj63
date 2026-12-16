@@ -61,4 +61,6 @@ P50、P95、P99 为 12 次启动各自最近秩分位数的中位数。最大值
 
 两套程序从二进制原始值独立计算各靴分位数和全部配对降幅，逐项一致。三版共用镜像，任何非零变化均描述同一实现的重复波动，不能解释为代码收益或损失。
 
-[每靴统计](boots.csv) · [逐区组降幅](paired.csv) · [逐次时间戳](timestamps.csv.gz) · [独立复算](independent.json)
+[每靴统计](boots.csv) · [逐区组降幅](paired.csv) · [逐次时间戳](../../../../results/dec16/summary5/timestamps.csv.gz) · [独立复算](../../../../results/dec16/summary5/independent.json)
+
+原始记录在本机 [version5](../../../../results/dec16/version5) 中。另一次启动批次 [version6](../../../../results/dec16/version6) 在用户结束验证后停止。已完成的区组、未完成启动及 [停止记录](../../../../results/dec16/version6/STOP.txt) 均保留，未追加、替换或并入上表。
