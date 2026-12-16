@@ -1,0 +1,227 @@
+"""Replay embedded bench.c captures offline. No VM or filesystem writes.
+
+Wait = H.got - H.attempt. A hit means temporal overlap with an exclusive
+conflict, not proof of queue insertion. Only H's object and L's restoration
+are recorded. L priority is sampled once just before drop, not continuously.
+"""
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import sys
+
+from verify_version import ROW, FILES, checksum, clocks, digest, monitor, check
+
+MODES = ('SOLO INV MULTI CHAIN WW ' +
+         'SOLO WW READ_W W_READ TWO MIX INV INV2 ' * 2 + 'SOLO INV WW').split()
+FAMILIES = ['mutex']*5 + ['rwsem']*8 + ['rwlock']*8 + ['rt_mutex']*3
+DEFAULT = dict(n=0, u=10000, mask=0xffffff, short=32000, long=320000, med=1500000, warm=32)
+
+
+def stats(values):
+    if not values:
+        return None
+    v = sorted(values)
+    return dict(n=len(v), min=v[0], max=v[-1], **{
+        'p'+str(p): v[(len(v)*p+99)//100-1] for p in (50, 95, 99)})
+
+
+def metadata(s, cmd):
+    cfg = DEFAULT.copy()
+    seen = set()
+    for word in cmd.split():
+        if word.startswith('p63.'):
+            name, val = word[4:].split('=')
+            check(name in cfg and name not in seen, 'unexpected/duplicate parameter')
+            cfg[name] = int(val, 0)
+            seen.add(name)
+    check(all(0 <= v <= 0xffffffff for v in cfg.values()) and
+          0 < cfg['n'] <= 4096 and cfg['u'] <= 20000 and cfg['warm'] <= 256, 'limits')
+    begin = re.findall(r'P63BEGIN .*', s)
+    prefix = ('P63BEGIN n={n} u={u} warm={warm} mask={mask:x} short={short} '
+              'long={long} med={med} pi=').format(**cfg)
+    check(len(begin) == 1 and re.fullmatch(re.escape(prefix)+'[01]{5}', begin[0]), 'begin')
+    cfg['pi'] = begin[0][-5:]
+    roles = re.findall(r'P63ACT role=(\d+) pid=(\d+) cpu=(\d+) fifo=(\d+)$', s, re.M)
+    check(len(roles) == s.count('P63ACT') == 6 and len({r[1] for r in roles}) == 6, 'actors')
+    for i, (r, pid, cpu, fifo) in enumerate(roles):
+        check(int(pid) > 0 and (int(r), int(cpu), int(fifo)) ==
+              (i, (1, 2, 4, 1, 2, 3)[i], (10, 10, 20, 40, 40, 80)[i]), 'actor identity')
+    return cfg, int(roles[5][1])
+
+
+def schedule(cfg):
+    total = 0
+    for i, mode in enumerate(MODES):
+        if cfg['mask'] & (1 << i):
+            solo = mode == 'SOLO'
+            count = cfg['warm'] + cfg['u' if solo else 'n']
+            for stage, loops in enumerate([0] if solo else [cfg['short'], cfg['long']]):
+                total += count
+                yield i, stage, loops, count, total
+
+
+def stage_stats(records, spec, cfg, pid, state, floor):
+    i, stage, loops, count, _ = spec
+    family, mode = FAMILIES[i], MODES[i]
+    key = 'bridge' if mode == 'CHAIN' else family
+    holders = 0 if mode == 'SOLO' else 2 if mode in ('TWO', 'INV2') else 1
+    extra = mode in ('CHAIN', 'MIX', 'MULTI')
+    medium = mode in ('INV', 'INV2')
+    bit = dict(mutex=0, rwsem=1, rwlock=3).get(family)
+    readers = mode in ('W_READ', 'TWO', 'INV2')
+    pi = bit is None or cfg['pi'][bit + int(readers)] == '1'
+    waits, totals, work, burden = [], [], [], []
+    flags, samples, counts = Counter(), {}, Counter()
+    for seq in range(count):
+        x = next(records)
+        measured = seq >= cfg['warm']
+
+        def expect(test, what):
+            if not test:
+                label = what if measured else 'warm.' + what
+                flags[label] += 1
+                samples.setdefault(label, []).append(seq)
+
+        a, g, end = x[3], x[4], x[37]
+        prev = state['last']
+        expect(x[:3] == (i, loops, seq), 'sequence')
+        expect(prev < a < g < end, 'H.order')
+        expect(x[5] == pid and x[6] == x[38] == 3, 'H.actor')
+        objects = state['objects']
+        expect(objects.setdefault(key, x[7]) == x[7] > 0 and
+               len(set(objects.values())) == len(objects), 'H.object')
+        last, until = end, 0
+        boosted = 0
+        for j in range(2):
+            off = 8 + 8*j
+            held, start, stop, rel, cpu, prio, restored, value = x[off:off+8]
+            if j >= holders:
+                expect(not any(x[off:off+8]), 'unused.L')
+                continue
+            # Gate release precedes H.attempt. L may start first. L.released
+            # is sampled after unlock, so it need not precede H.got.
+            expect(prev < held < start < stop < rel and held < a and stop < g, f'L{j}.order')
+            if j:
+                expect(x[8] < held < x[9], 'L.ready_order')
+            expect(cpu == j+1 and value == checksum(loops), f'L{j}.cpu_sum')
+            expect(restored == 89, f'L{j}.restore')
+            expect(prio in ((19, 89, 79) if pi and extra else (19, 89) if pi else (89,)),
+                   f'L{j}.priority')
+            if measured:
+                counts[f'L{j}.prio{prio}'] += 1
+                counts[f'L{j}.overlap'] += int(a < stop)
+                boosted += int(prio == 19)
+                work.append(stop-start)
+            until = max(until, stop)
+            last = max(last, rel)
+        if holders:
+            expect(a < until, 'no_owner_overlap')
+            if measured:
+                counts['contended'] += int(a < until)
+                counts['overlap_all'] += int(all(a < x[10+8*j] for j in range(holders)))
+                counts['boost_any'] += int(boosted > 0)
+                counts['boost_all'] += int(boosted == holders)
+                if pi and a < until and not boosted:
+                    counts['no_19_snapshot'] += 1
+        if extra:
+            xt, xg, xd, xc, xp = x[24:29]
+            expect(x[8] < xt < xg < xd and x[10] < xg, 'X.order')
+            expect(xt < min(a, x[10]), 'X.not_earlier')
+            expect(xc == 4 and x[39] == checksum(loops), 'X.cpu_sum')
+            expect(xp in ((19, 79) if pi else (79,)), 'X.priority')
+            expect(xg != g, 'X.indeterminate_grant')
+            if mode == 'CHAIN':
+                expect(xg < g, 'chain.order')
+            if measured:
+                counts['X.first'] += int(xg < g)
+                counts['H.first'] += int(g < xg)
+                counts['X.earlier_request'] += int(xt < a)
+                counts[f'X.prio{xp}'] += 1
+                if mode == 'CHAIN':
+                    counts['chain.both_19'] += int(xp == x[13] == 19)
+                    counts['chain.ordered_both_19'] += int(xt < a < x[10] < xg < g and xp == x[13] == 19)
+            last = max(last, xd)
+        else:
+            expect(not any(x[24:29]) and not x[39], 'unused.X')
+        for j in range(2):
+            ms, me, sm, cpu = x[29+j:37:2]
+            if not medium or j >= holders:
+                expect(not (ms or me or sm or cpu), 'unused.M')
+                continue
+            expect(x[8+8*(holders-1)] < ms < me, f'M{j}.order')
+            expect(cpu == j+1 and sm == checksum(cfg['med']), f'M{j}.cpu_sum')
+            if measured:
+                counts[f'M{j}.overlap'] += int(ms < g and me > a)
+                burden.append(me-ms)
+            last = max(last, me)
+        state['last'] = last
+        if measured:
+            waits.append(g-a)
+            totals.append(end-a)
+    return dict(id=i, family=family, mode=mode, stage=stage, loops=loops,
+                expected_pi=pi, wait_ns=stats(waits), H_cycle_ns=stats(totals),
+                L_work_ns=stats(work), M_work_ns=stats(burden), counts=counts,
+                clock_ok=bool(waits and floor is not None and min(waits)//100 > floor),
+                flags=flags, bad_seq=samples)
+
+
+def replay(path):
+    raw = {name: (path/name).read_bytes() for name in FILES}
+    meta, result = [json.loads(raw[name]) for name in FILES[:2]]
+    cmd, cwd = meta['command'], meta['cwd']
+    check(result['ok'] and not meta['self_test'] and not result['self_test'] and
+          result['end_ns'] > meta['start_ns'] and Path(cwd).name == path.name, 'boot identity')
+    check(cmd[-4] == '-kernel' and cmd[-2] == '-append' and
+          all(re.fullmatch('[0-9a-f]{64}', meta['sha256'][f]) for f in
+              (cmd[0], cmd[cmd.index('-bios')+1], cmd[-3])), 'image identity')
+    s = raw['serial.log'].decode('ascii').replace('\r', '')
+    check(s.count('Kernel command line: ' + cmd[-1] + '\n') == 1, 'cmdline')
+    cfg, pid = metadata(s, cmd[-1])
+    stages = list(schedule(cfg))
+    n = stages[-1][-1]
+    check(0 < n <= 110000 and result['rows'] == n and result['stride'] == ROW.size and
+          result['bytes'] == n * ROW.size == len(raw['rows.bin']) and
+          result['sha256'] == digest(raw['rows.bin']) and
+          0 < result['addr'] <= 512*1024**2 - result['bytes'], 'dump integrity')
+    check(re.findall('P63DONE .*', s) == [f'P63DONE id={i} loops={loops} rows={total}'
+          for i, _, loops, _, total in stages] and re.findall('P63DUMP .*', s) ==
+          [f"P63DUMP addr={result['addr']:x} bytes={n*ROW.size} rows={n} stride={ROW.size}"],
+          'stage boundaries')
+    flags = []
+    if raw['stderr.log'] or re.search(r'BUG:|WARNING:|Oops:|Kernel panic|Call Trace:', s):
+        flags.append('diagnostics')
+    monitor(raw, result, cwd)
+    try:
+        check('clocksource: Switched to clocksource kvm-clock' in s, 'clocksource')
+        floor = clocks(s)
+    except ValueError as e:
+        floor = None
+        flags.append(str(e))
+    state = dict(last=0, objects={})
+    records = ROW.iter_unpack(raw['rows.bin'])
+    groups = [stage_stats(records, spec, cfg, pid, state, floor) for spec in stages]
+    return dict(path=str(path), sha256={k: digest(v) for k, v in raw.items()},
+                inputs=meta['sha256'], config=cfg, H_pid=pid, objects=state['objects'],
+                F_ns=floor, flags=flags, stages=groups,
+                rows_ok=not flags and not any(g['flags'] for g in groups),
+                all_clock_ok=all(g['clock_ok'] for g in groups))
+
+
+def main():
+    if not sys.argv[1:]:
+        raise SystemExit('usage: python3 -B general_check.py BOOT_DIR [BOOT_DIR ...]')
+    reports = []
+    fail = False
+    for name in sys.argv[1:]:
+        try:
+            reports.append(replay(Path(name)))
+        except (ValueError, IndexError, KeyError, TypeError, OSError, StopIteration) as e:
+            reports.append(dict(path=name, error=f'{type(e).__name__}: {e}'))
+            fail = True
+    print(json.dumps(dict(scope=__doc__, boots=reports), indent=2))
+    return int(fail)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
