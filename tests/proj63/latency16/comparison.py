@@ -36,8 +36,13 @@ def report(root, target, loops, ids, dest, title, note, pilot=False):
     levels={(int(r['id']),r['arm']):r for r in data('levels.csv')}
     pairs={(int(r['id']),r['base'],r['metric']):r for r in data('paired.csv') if r['test']==target}
     flags={}
+    labels=CASES.copy()
     if not pilot:
         q=json.loads((root/'qualification.json').read_text())
+        if q['run']['signatures']['N'].get('extra_medium'):
+            for i in (2, 3, 10, 18):
+                family, case = labels[i]
+                labels[i]=(family, case + '＋M0')
         if not q.get('complete'):
             raise ValueError('incomplete run')
         if q['paired_sha256'] != sha256((root/'paired.csv').read_bytes()).hexdigest():
@@ -68,7 +73,7 @@ def report(root, target, loops, ids, dest, title, note, pilot=False):
     captions=['锁类型','测试场景','原生锁时延','集成版时延','优化版时延','相对原生降幅','本轮新增降幅']
     markdown=['| '+' | '.join(captions)+' |','|---|---|---:|---:|---:|---:|---:|']
     for i in ids:
-        row=list(CASES[i])
+        row=list(labels[i])
         for a in ('N','P',target):
             row.append(' / '.join(f'{metric(i,a,k):.2f}' for k in ('p50','p99')))
         for b in 'NP':
@@ -111,7 +116,7 @@ def report(root, target, loops, ids, dest, title, note, pilot=False):
     line(42,212,1638,212)
     for j,i in enumerate(ids):
         y=212+j*112
-        family,case=CASES[i]
+        family,case=labels[i]
         text(44,y+45,family,23,weight=700)
         text(44,y+82,case,19,color=secondary)
         for k,yy in [('p50',y+44),('p99',y+86)]:

@@ -1,0 +1,36 @@
+{
+  "images": {
+    "N": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/xm1/N/bzImage",
+    "P": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/xm1/P/bzImage",
+    "C": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/xm1/C/bzImage",
+    "F": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/xm1-final/C/bzImage"
+  },
+  "sha256": {
+    "N": "8c3c51044e2f6e0f2af42ff8ed12d9cb57c9697698f0e9223972d353bb9351a2",
+    "P": "5355d823b717e68c58ea01a5e1874d2da36b50b97d27aa30c2594d66b44df209",
+    "C": "00a109e351c9e337db5806c3348fc175e6d0b347b00dafd61aefbf916bf394a8",
+    "F": "bdf2267de74d9a266af1591ac5fa5e27986b2d7deb290438fdabec9df7bb1683"
+  },
+  "params": "p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0xf004040c p63.short=320000 p63.long=1600000 p63.med=4000000",
+  "order": [
+    "NPFC",
+    "PCNF",
+    "CFPN",
+    "FNCP",
+    "NPFC",
+    "PCNF",
+    "CFPN",
+    "FNCP",
+    "NPFC",
+    "PCNF",
+    "CFPN",
+    "FNCP"
+  ],
+  "timeout": 520,
+  "source": "263f11c4088f29a10e697364a55e9f6f6a7cbf21715c2a7d8c970ef39fd5b67d",
+  "launcher": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+  "protocol": "7df7cf951fae72bbbdf7ff792899c1cee714dbbdf204996e23c5eae8d6196a6c",
+  "prepared_ns": 1797451689486311598,
+  "prepared_mono_ns": 64699842746761,
+  "host_boot": "fc28d11fa39eb44de4fac1d5ec8a1e13984b63d7abfe0832cae8795857089ae3"
+}
