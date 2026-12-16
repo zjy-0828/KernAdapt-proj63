@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 ROOT=Path(__file__).resolve().parents[3]
 LAB=ROOT/'results/dec16'
 PATCH=ROOT/'kernel/patches/latency16'
+SELECTED=tuple(x[:2] for x in (PATCH/'series').read_text().splitlines())
 BASE=ROOT/'kernel/patches/p0-1215/postimage.sha256'
 PATHS=['kernel/locking/'+n+'.c' for n in ('rtmutex','rtmutex_api','rwsem','rwbase_rt')]
 PATHS += ["kernel/locking/rtmutex_common.h", "include/linux/rwsem.h", "include/linux/proj63_thread_rwlock_reader.h"]
@@ -156,7 +157,7 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--set',default='01,02,03,04,05,08,09,10,11,12,13,14,16,17')
+    p.add_argument('--set',default=','.join(SELECTED))
     p.add_argument('--us',type=int,choices=[4,8,16,32,64,96],default=32)
     p.add_argument('--check-only',action='store_true')
     p.add_argument('--release-probe',action='store_true')

@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
-from candidate import LAB
+from candidate import LAB, SELECTED
 from series import sha, order
 from verify_images import verify
 
@@ -35,7 +35,9 @@ def check(ok, message):
 def selection():
     # This manifest names a single frozen core for both opt-in and ordinary
     # use. Switching a core between precheck and run fails qualification.
-    return json.loads((HERE/'selection.json').read_text())
+    spec=json.loads((HERE/'selection.json').read_text())
+    check(tuple(spec['patches']) == SELECTED, 'patch order differs from kernel series')
+    return spec
 
 
 def image_paths(arms, study):

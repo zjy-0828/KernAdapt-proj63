@@ -24,11 +24,23 @@ if [[ $a != N && ! -e $s/.p0 ]]; then
  done <kernel/patches/p0-1215/patches.sha256
  touch "$s/.p0"
 fi
+if [[ ${PREPARE_ONLY:-0} == 1 ]]; then
+ [[ $a == P ]]
+ python3 -B "$t/candidate.py" --check-only >/dev/null
+ exit 0
+fi
 if [[ ${SERVICE:-0} != 0 && $a != C ]]; then
  echo 'An experimental service requires a C kernel' >&2
  exit 2
 fi
 if [[ $a == C ]]; then
+ if [[ ! -e $root/P/.p0 ]]; then
+  # Verify a pristine P0 source without compiling the P comparison arm.
+  PREPARE_ONLY=1 "$t/build.sh" P
+ fi
+ if [[ -z "${SERIES:-}" ]]; then
+  SERIES=$(cut -c1-2 kernel/patches/latency16/series | paste -sd,)
+ fi
  probe=()
  if [[ ${DIAG:-0} == 1 && ,${SERIES:-}, == *,35,* ]]; then
   probe+=(--peer-probe)
@@ -44,7 +56,7 @@ if [[ $a == C ]]; then
   [[ ${DIAG:-0} == 1 ]]
   probe+=(--release-probe)
  fi
- python3 "$t/candidate.py" "${probe[@]}" --set "${SERIES:-01,02,03,04,05,08,09,10,11,12,13,14,16,17}" --us "${POLL_US:-32}"
+ python3 "$t/candidate.py" "${probe[@]}" --set "$SERIES" --us "${POLL_US:-32}"
  case ${SERVICE:-0} in
   1) grep -q '^#define PROJ63_GUARD_ASSIST_AVAILABLE' "$s/include/linux/proj63_thread_rwlock_reader.h" ;;
   2) grep -q '^#define PROJ63_RWSEM_ASSIST_AVAILABLE' "$s/include/linux/rwsem.h" ;;
