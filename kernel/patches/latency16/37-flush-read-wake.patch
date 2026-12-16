@@ -1,0 +1,26 @@
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -259,5 +259,18 @@
+-	raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+-	rwbase_rtmutex_unlock(rtm);
+-#ifdef rwbase_grant_readers
+-	wake_up_q(&read_wake);
+-#endif
++#ifdef rwbase_grant_readers
++	/*
++	 * Gate unlock can remove the last donation. A reader still
++	 * linked on our stack queue cannot simply be queued a second
++	 * time. Finish that bounded batch before we can be preempted,
++	 * dropping wait_lock and restoring IRQs before either wake.
++	 */
++	if (!wake_q_empty(&read_wake)) {
++		preempt_disable();
++		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++		rwbase_rtmutex_unlock(rtm);
++		wake_up_q(&read_wake);
++		preempt_enable();
++		return;
++	}
++#endif
++	raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++	rwbase_rtmutex_unlock(rtm);

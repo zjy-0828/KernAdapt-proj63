@@ -1,0 +1,52 @@
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -178,6 +178,7 @@
+ 	bool writer_admission_ready;
+ 	/* Protected by this instance's gate wait_lock. */
+ 	bool sleeping_for_count;
++	bool aged_once;
+ #if defined(CONFIG_PROJ63_RWSEM_READER_PI) && defined(CONFIG_SMP)
+ 	struct proj63_guard_assist *assist;
+ #endif
+@@ -433,10 +434,30 @@
+ 	atomic64_set(&p->writer_recent, 0);
+ 	p->writer_admission_ready = true;
+ 	p->sleeping_for_count = false;
++	p->aged_once = false;
+ #if defined(CONFIG_PROJ63_RWSEM_READER_PI) && defined(CONFIG_SMP)
+ 	p->assist = NULL;
+ #endif
+ 	sem->read_progress = p;
++}
++
++#define PROJ63_AGED_ONCE_AVAILABLE 1
++/*
++ * Experimental opt-in before first publication, or under external
++ * quiescence. Requires bounded, non-sleeping write critical sections.
++ * At most one release can put a strict-priority writer before the
++ * sole ungranted reader, even if its original age limit has elapsed.
++ * An issued grant has its original lifetime in either mode.
++ */
++static inline bool proj63_rwsem_set_aged_once(struct rw_semaphore *sem,
++					      bool enabled)
++{
++	struct proj63_rwsem_progress *p = sem->read_progress;
++
++	if (!p || !p->writer_admission_ready)
++		return false;
++	p->aged_once = enabled;
++	return true;
+ }
+ 
+ /* Opt in at initialization, before publication, without reader guards.
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1934,7 +1934,7 @@
+ 	prio = READ_ONCE(top->prio);
+ 	if (top == r->task || (policy != SCHED_FIFO && policy != SCHED_RR) ||
+ 	    !rt_prio(prio) || prio >= READ_ONCE(r->task->prio) ||
+-	    !ktime_before(ktime_get(), r->priority_deadline))
++	    (!p->aged_once && !ktime_before(ktime_get(), r->priority_deadline)))
+ 		return false;
+ 	r->priority_deadline = 0;
+ 	return true;

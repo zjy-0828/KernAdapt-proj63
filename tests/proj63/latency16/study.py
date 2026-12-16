@@ -21,10 +21,11 @@ CASES = {
     'final': ('NPFL', '0xfffffff', 320000, 1600000, 4000000),
     'brief': ('NPFL', '0xfffffff', 32000, 320000, 1500000),
     'stress': ('NPFL', '0xf1e5e4e', 1600000, 4800000, 12000000),
+    'aged': ('NPFA', '0x40400', 3200000, 4800000, 10000000),
     'backend': ('NBPL', '0xf1ff200', 320000, 1600000, 4000000),
     'extra': ('NPCF', '0xf004040c', 320000, 1600000, 4000000),
 }
-PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111')
+PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111', A='11111')
 
 
 def check(ok, message):
@@ -43,7 +44,9 @@ def selection():
 def image_paths(arms, study):
     groups = {k:'apic1/'+k for k in 'NOPBC'}
     groups['L']='apicservice/C'
-    if study=='backend':
+    if study=='aged':
+        groups=dict(N='xm1/N',P='xm1/P',F='xm1-final/C',A='aged-xm/C')
+    elif study=='backend':
         label=selection()['profile']
         groups=dict(N='separate/N',B='separate/B',P='separate/P',L=label+'-service/C')
     elif study=='extra':
@@ -57,16 +60,20 @@ def image_paths(arms, study):
 def validate(plan, images, arms, study):
     check(''.join(images) == arms and len(set(plan['sha256'].values())) == len(arms), 'arms')
     for key, img in images.items():
-        check(img['arm'] == ('C' if key in 'FL' else key), key + ' build')
+        check(img['arm'] == ('C' if key in 'FLA' else key), key + ' build')
         opts=dict(SERVICE=3 if key == 'L' else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
         if 'F' in arms or study=='backend':
             opts['SEPARATE_LINES']=1
-        if study=='extra':
+        if study in ('extra','aged'):
             opts['EXTRA_MEDIUM']=1
+        if key=='A':
+            opts['AGED_ONCE']=1
         check(img['fixture']['options'] == opts, key + ' fixture')
-        if key in 'CFL':
+        if key in 'CFLA':
             spec = img['candidate']
             keys = selection()['patches'] if (key in 'FL' and ('F' in arms or study=='backend')) else LOCKS
+            if key=='A':
+                keys=selection()['patches'] + ['37','38']
             check(spec['us'] == 32 and [p[:2] for p in spec['patches']] == keys,
                   key + ' patches')
     if 'L' in images and ('C' in images or 'F' in images):
@@ -91,7 +98,7 @@ def run(study, action, prefix):
     pairs = [''.join(v) for v in combinations(arms, 2)]
     params = (f'p63.n=1024 p63.u=10000 p63.warm=256 p63.mask={mask} '
               f'p63.short={small} p63.long={large} p63.med={med}')
-    if study=='stress':
+    if study in ('stress','aged'):
         params = 'idle=poll '+params
     base = prefix + study
     out = LAB / (base + ('-check' if pre else '12'))
@@ -119,8 +126,9 @@ def run(study, action, prefix):
         key = Path(boot['path']).name[-1]
         cfg = boot['config']
         log = (Path(boot['path'])/'serial.log').read_text()
-        check(('using polling idle threads' in log)==(study=='stress'), 'guest idle mode')
+        check(('using polling idle threads' in log)==(study in ('stress','aged')), 'guest idle mode')
         check(bool(cfg.get('extra_medium')) == (study=='extra'), 'extra workload')
+        check(bool(cfg.get('aged_once')) == (key=='A'), 'one aged deferral opt-in')
         check(cfg['pi'] == PI[key] and cfg['service_cpu'] == (2 if key == 'L' else None),
               'unexpected executed configuration ' + boot['path'])
     if not pre:

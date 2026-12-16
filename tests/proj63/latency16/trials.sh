@@ -7,7 +7,7 @@ cd "$t/../../.."
 r=results/dec16
 mkdir -p "$r"
 base=01,02,03,04,05,08,09,10,11,12,13,14,16,17
-export CLOCK_LOCAL=1 EVENTS=0 ADMIT_WATCH=0 EXTRA_MEDIUM=0 LOCAL_CASE=0 DIAG=0 RELEASE_CHECK=0 SERVICE=0 SERIES=$base POLL_US=32
+export GRANT_TRACE=0 AGED_ONCE=0 CLOCK_LOCAL=1 EVENTS=0 ADMIT_WATCH=0 EXTRA_MEDIUM=0 LOCAL_CASE=0 DIAG=0 RELEASE_CHECK=0 SERVICE=0 SERIES=$base POLL_US=32
 mode=$1 name=$2
 [[ $name =~ ^[a-zA-Z0-9-]+$ ]]
 exec 8>>"$r/series.lock"
@@ -29,7 +29,7 @@ inspect_guest() {
  local output=$r/raw/$variant
  local extra='p63.check=1 p63.guard=1 p63.assistcheck=1 p63.admit=1 p63.mixedcheck=1 p63.chaincheck=1'
  if [[ ,$SERIES, == *,35,* ]]; then extra="$extra p63.peercheck=1"; fi
- if [[ ,$SERIES, == *,36,* ]]; then extra="$extra p63.wakecheck=1"; fi
+ if [[ ,$SERIES, == *,36,* ]]; then extra="$extra p63.wakecheck=1 p63.wakecancel=1"; fi
  if [[ $diagnostic == stress* ]]; then extra="$extra p63.fair=1"; fi
  if [[ $expected != none ]]; then extra="$extra p63.release=1"; fi
  python3 -B "$t/boot.py" "$r/images/$variant/C/bzImage" "$output" \
@@ -40,7 +40,10 @@ inspect_guest() {
   }
  local log="$output/serial.log"
  if [[ ,$SERIES, == *,35,* ]]; then grep -q 'P63PEER PASS' "$log"; fi
- if [[ ,$SERIES, == *,36,* ]]; then grep -q 'P63WAKE PASS' "$log"; fi
+ if [[ ,$SERIES, == *,36,* ]]; then
+  grep -q 'P63WAKE PASS' "$log"
+  grep -q 'P63WAKECANCEL PASS' "$log"
+ fi
  for key in CHECK GUARD CHAIN ASSIST ADMIT MIXED; do grep -q "P63$key PASS" "$log"; done
  if [[ $expected != none ]]; then
   grep -E "P63REL PASS mode=$expected rounds=32 parked=32 $([[ $expected == exposed ]] && echo exposed=32 || echo 'exposed=0 protected=32')" "$log"
@@ -73,6 +76,10 @@ print('Diagnostic invariants verified',r['path'])
 PY
 }
 case $mode in
+ aged)
+  SERIES=$3 AGED_ONCE=$4 EXTRA_MEDIUM=$5 GRANT_TRACE=$6
+  build_variant C "$name"
+  ;;
  watch)
   SERIES=$3 ADMIT_WATCH=1 DIAG=1
   build_variant C "$name"

@@ -21,6 +21,9 @@ enum scenario { ONCE_ONLY, TWO_READERS, AGED, DOWNGRADE,
 #ifdef PROJ63_COUNT_WAKE_AVAILABLE
 	GRANT_EXPIRE, GRANT_CANCEL,
 #endif
+#ifdef PROJ63_AGED_ONCE_AVAILABLE
+	AGED_ONCE,
+#endif
 	NR_SCENARIOS };
 static const int fifo[] = { 20, 65, 25, 80 };
 struct actor {
@@ -78,7 +81,7 @@ static void await_flag(bool *flag)
 static int actor_cpu(int id)
 {
 #ifdef PROJ63_COUNT_WAKE_AVAILABLE
-	if (test_id >= GRANT_EXPIRE && id == READ1)
+	if ((test_id == GRANT_EXPIRE || test_id == GRANT_CANCEL) && id == READ1)
 		return READ0 + 1;
 #endif
 	return id + 1;
@@ -102,7 +105,7 @@ static int worker(void *arg)
 	/* READ1 is only a bounded FIFO25 interferer here. It never touches
 	 * the semaphore. READ0 (FIFO20) must already be queued before kick.
 	 */
-	if (test_id >= GRANT_EXPIRE && a->id == READ1) {
+	if ((test_id == GRANT_EXPIRE || test_id == GRANT_CANCEL) && a->id == READ1) {
 		ktime_t limit;
 
 		await_event(&a->release);
@@ -128,7 +131,7 @@ static int worker(void *arg)
 	else
 		down_write(subject);
 #ifdef PROJ63_COUNT_WAKE_AVAILABLE
-	if (test_id >= GRANT_EXPIRE)
+	if (test_id == GRANT_EXPIRE || test_id == GRANT_CANCEL)
 		a->entered = ktime_get();
 #endif
 	n = atomic_add_return(unit, &occupancy);
@@ -241,6 +244,7 @@ static void run_case(int which)
 	struct rt_mutex_base *gate;
 	unsigned int mask = BIT(READ0);
 	bool pair = which == TWO_READERS;
+	bool aged = which == AGED, once = which == ONCE_ONLY;
 	int base = current->normal_prio;
 	ktime_t deadline, release;
 	s64 second_left = 0;
@@ -249,6 +253,12 @@ static void run_case(int which)
 	stage = 0;
 	subject = &fixtures[which].sem;
 	init_rwsem_reader_pi(subject, &fixtures[which].bank);
+#ifdef PROJ63_AGED_ONCE_AVAILABLE
+	if (which == AGED_ONCE) {
+		CHECK(proj63_rwsem_set_aged_once(subject, true));
+		aged = once = true;
+	}
+#endif
 	p = subject->read_progress;
 	gate = &subject->rwbase.rtmutex;
 	atomic_set(&order, 0);
@@ -257,7 +267,7 @@ static void run_case(int which)
 	prepare(WRITE1);
 	if (pair)
 		prepare(READ1);
-	if (which == ONCE_ONLY)
+	if (once)
 		prepare(WRITE2);
 	down_write(subject);
 	atomic_set(&occupancy, 100);
@@ -273,36 +283,61 @@ static void run_case(int which)
 	stage = 2;
 	smp_store_release(&w->go, true);
 	CHECK(queued(current, WRITE1, mask | BIT(WRITE1)) == deadline);
-	if (which == AGED) {
+	if (aged) {
 		unsigned long until = jiffies + LIMIT;
 
-		while (ktime_before(ktime_get(), deadline)) {
+		while (!ktime_after(ktime_get(), deadline)) {
 			CHECK(time_before(jiffies, until));
 			cpu_relax();
 		}
+		/* The ungranted reader still has its original, expired token. */
+		CHECK(queued(current, WRITE1, mask | BIT(WRITE1)) == deadline);
 	}
 	atomic_set(&occupancy, which == DOWNGRADE ? 1 : 0);
 	release = ktime_get();
-	CHECK(ktime_before(release, deadline) == (which != AGED));
+	CHECK(ktime_before(release, deadline) == !aged);
 	if (which == DOWNGRADE)
 		downgrade_write(subject);
 	else
 		up_write(subject);
 	CHECK(READ_ONCE(current->prio) == base);
 	stage = 3;
-	if (which == ONCE_ONLY) {
+	if (once) {
 		await_flag(&w->acquired);
 		CHECK(w->order == 1 && !smp_load_acquire(&r->acquired));
 		smp_store_release(&actors[WRITE2].go, true);
 		CHECK(!queued(w->task, WRITE2, BIT(READ0) | BIT(WRITE2)));
 		finish(WRITE1);
 		second_left = ktime_to_ns(ktime_sub(deadline, w->before_drop));
-		CHECK(second_left > 0);
+		CHECK(aged ? second_left < 0 : second_left > 0);
 		await_flag(&r->acquired);
 		CHECK(r->order == 2 && !smp_load_acquire(&actors[WRITE2].acquired));
+#ifdef PROJ63_AGED_ONCE_AVAILABLE
+		if (which == AGED_ONCE) {
+			unsigned long flags, until = jiffies + LIMIT;
+			bool draining;
+
+			/* A claimed credit can be anonymous if W2 has already
+			 * closed admission. Verify the physical reader instead.
+			 */
+			CHECK(atomic_read(&occupancy) == 1);
+			do {
+				CHECK(time_before(jiffies, until));
+				raw_spin_lock_irqsave(&gate->wait_lock, flags);
+				draining = rt_mutex_owner(gate) == actors[WRITE2].task &&
+					atomic_read(&subject->rwbase.readers) == 1 &&
+					list_empty(&p->reader_waiters) &&
+					list_empty(&p->reader_grants);
+				raw_spin_unlock_irqrestore(&gate->wait_lock, flags);
+				cpu_relax();
+			} while (!draining);
+		}
+#endif
 		finish(READ0);
 		await_flag(&actors[WRITE2].acquired);
 		CHECK(actors[WRITE2].order == 3);
+		CHECK(rt_mutex_owner(gate) == actors[WRITE2].task);
+		CHECK(atomic_read(&subject->rwbase.readers) == WRITER_BIAS);
 		finish(WRITE2);
 	} else {
 		await_flag(&r->acquired);
@@ -330,12 +365,28 @@ static void run_case(int which)
 	CHECK(!atomic64_read(&p->writer_expires));
 	CHECK(!rt_mutex_base_is_locked(&p->writer_admission));
 	CHECK(!rt_mutex_has_waiters(&p->writer_admission));
+#ifdef PROJ63_AGED_ONCE_AVAILABLE
+	if (which == AGED_ONCE) {
+		struct proj63_rwsem_reader_bank *bank = &fixtures[which].bank;
+		int i;
+
+		for (i = 0; i < PROJ63_RWSEM_READER_SLOTS; i++) {
+			CHECK(!bank->slots[i].task && !bank->slots[i].depth);
+			CHECK(!rt_mutex_base_is_locked(&bank->slots[i].guard));
+			CHECK(!rt_mutex_has_waiters(&bank->slots[i].guard));
+		}
+#ifdef PROJ63_COUNT_WAKE_AVAILABLE
+		CHECK(!p->sleeping_for_count);
+#endif
+		CHECK(proj63_rwsem_set_aged_once(subject, false));
+	}
+#endif
 	CHECK(down_write_trylock(subject));
 	up_write(subject);
 	pr_info("P63MIXED case=%d left_ns=%lld second_left_ns=%lld r0=%d r1=%d w1=%d w2=%d restored=1 reusable=1\n",
 		which, ktime_to_ns(ktime_sub(deadline, release)), second_left,
 		r->order, pair ? actors[READ1].order : 0, w->order,
-		which == ONCE_ONLY ? actors[WRITE2].order : 0);
+		once ? actors[WRITE2].order : 0);
 }
 
 #ifdef PROJ63_COUNT_WAKE_AVAILABLE
@@ -502,6 +553,9 @@ static int __init mixed_test(void)
 #ifdef PROJ63_COUNT_WAKE_AVAILABLE
 	run_grant_case(GRANT_EXPIRE);
 	run_grant_case(GRANT_CANCEL);
+#endif
+#ifdef PROJ63_AGED_ONCE_AVAILABLE
+	run_case(AGED_ONCE);
 #endif
 	CHECK(!set_cpus_allowed_ptr(current, &saved));
 	pr_info("P63MIXED PASS\n");

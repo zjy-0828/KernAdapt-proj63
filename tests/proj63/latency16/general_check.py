@@ -46,6 +46,10 @@ def metadata(s, cmd):
     check(len(begin) == 1 and re.fullmatch(re.escape(prefix)+'[01]{5}', begin[0]), 'begin')
     cfg['pi'] = begin[0][-5:]
     service = re.findall('P63SERVICE .*', s)
+    if 'P63AGED' in s:
+        check(re.findall(r'P63AGED .*',s)==['P63AGED enabled=1 before_workers=1']
+              and cfg['pi']=='11111', 'aged deferral opt-in')
+        cfg['aged_once']=True
     if 'P63XM' in s:
         check(re.findall(r'P63XM .*', s)==['P63XM extra=2,3,10,18,30,31 writers=28,29,30,31 cpu=1 fifo=40'],
               'extra medium placement')
@@ -218,7 +222,8 @@ def replay(path, diagnostic=False):
         probes = {'check':'CHECK PASS', 'guard':'GUARD PASS', 'assistcheck':'ASSIST PASS',
                   'admit':'ADMIT PASS', 'mixedcheck':'MIXED PASS', 'release':'REL PASS',
                   'fair':'FAIR DONE', 'tiers':'TIERS DONE', 'chaincheck':'CHAIN PASS',
-                  'peercheck':'PEER PASS', 'wakecheck':'WAKE PASS'}
+                  'peercheck':'PEER PASS', 'wakecheck':'WAKE PASS',
+                  'wakecancel':'WAKECANCEL PASS'}
         for k, done in probes.items():
             opt = 'p63.' + k + '=1'
             if opt in words:

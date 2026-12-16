@@ -26,6 +26,12 @@ if [[ ${EXTRA_MEDIUM:-0} == 1 ]]; then
  [[ ${LOCAL_CASE:-0} == 0 ]]
  apply_fixture_delta extra_medium
 fi
+if [[ ${AGED_ONCE:-0} == 1 ]]; then
+ apply_fixture_delta aged_once
+fi
+if [[ ${GRANT_TRACE:-0} == 1 ]]; then
+ apply_fixture_delta grant_stamp
+fi
 case ${CLOCK_LOCAL:-0} in
  0) ;;
  1) apply_fixture_delta clock_local ;;

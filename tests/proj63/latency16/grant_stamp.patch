@@ -1,0 +1,70 @@
+--- a/p63bench.c
++++ b/p63bench.c
+@@ -86,4 +86,61 @@
+ } ____cacheline_aligned;
+ static struct worker workers[ROLES];
++
++/* Diagnostic only. Each participant is the sole writer of its slot.
++ * The callback treats rwb only as an opaque identity, never an object.
++ * No printing, allocation, waiting, tracing or locks in the callback.
++ */
++struct grant_stamp {
++	u64 t[4], delay[4], niv[4];
++	int prio[4];
++	unsigned int seen[4];
++};
++static struct grant_stamp gs[1024][2];
++void p63_grant_event(struct rwbase_rt *rwb, unsigned int phase);
++void p63_grant_event(struct rwbase_rt *rwb, unsigned int phase)
++{
++	struct grant_stamp *s;
++	struct record *r;
++	unsigned int who;
++
++	if (rwb != &sem.rwbase && rwb != &typed.backend.rwbase)
++		return;
++	if (current == workers[L0].task)
++		who = 0;
++	else if (current == workers[H].task)
++		who = 1;
++	else
++		return;
++	r = READ_ONCE(row);
++	if (!r || r - data >= ARRAY_SIZE(gs) || phase >= 4)
++		return;
++	s = &gs[r - data][who];
++	if (s->seen[phase]++ == 0) {
++		s->t[phase] = ktime_get_ns();
++		s->prio[phase] = READ_ONCE(current->prio);
++		s->delay[phase] = current->sched_info.run_delay;
++		s->niv[phase] = current->nivcsw;
++	}
++}
++
++static void flush_grant_trace(unsigned int count)
++{
++	unsigned int j, who, phase;
++
++	BUG_ON(count > ARRAY_SIZE(gs));
++	for (j = 0; j < count; ++j) {
++		for (who = 0; who < 2; ++who) {
++			struct grant_stamp *s = &gs[j][who];
++
++			for (phase = 0; phase < 4; ++phase) {
++				if (s->seen[phase])
++					pr_info("P63GR idx=%u role=%u phase=%u n=%u t=%llu prio=%d delay=%llu niv=%llu\n",
++						j, who, phase, s->seen[phase], s->t[phase],
++						s->prio[phase], s->delay[phase], s->niv[phase]);
++			}
++		}
++	}
++	pr_info("P63GRDONE rows=%u\n", count);
++}
+ static noinline u32 burn(unsigned int count)
+ {
+@@ -449,4 +506,5 @@
+ 	}
+ 	clocks(1);
++	flush_grant_trace(count);
+ 	pr_info("P63DUMP addr=%llx bytes=%zu rows=%u stride=%zu\n",
+ 		(unsigned long long)__pa_symbol(data), count * sizeof(*data), count, sizeof(*data));

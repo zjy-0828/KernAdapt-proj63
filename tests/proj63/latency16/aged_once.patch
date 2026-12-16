@@ -1,0 +1,11 @@
+--- a/p63bench.c
++++ b/p63bench.c
+@@ -423,4 +423,8 @@
+ 	rwlock_init(&typed);
+ #endif
++	/* Selected banking is quiescent. No actor exists at this point. */
++	BUG_ON(!proj63_rwsem_set_aged_once(&sem, true));
++	BUG_ON(!proj63_rwsem_set_aged_once(&typed.backend, true));
++	pr_info("P63AGED enabled=1 before_workers=1\n");
+ 	pr_info("P63BEGIN n=%u u=%u warm=%u mask=%x short=%u long=%u med=%u pi=%d%d%d%d%d\n",
+ 		n, u, warm, mask, short_work, long_work, interference,

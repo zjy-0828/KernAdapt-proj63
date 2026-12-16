@@ -33,10 +33,12 @@ def fixture(directory):
             'SERVICE': 3 if b'P63JOBS id=%u cpu=2' in raw else 2 if b'P63JOBS' in raw else int(b'P63SERVICE' in raw), 'EVENTS': 0}
     if b'P63PAD' in raw:
         opts['SEPARATE_LINES'] = 1
+    if b'P63AGED' in raw:
+        opts['AGED_ONCE'] = 1
     if b'P63XM' in raw:
         opts['EXTRA_MEDIUM'] = 1
     expected = subprocess.check_output([HERE / 'fixture.sh'],
-        env={**os.environ, 'EXTRA_MEDIUM':'0', 'SEPARATE_LINES':'0', **{k:str(v) for k,v in opts.items()}})
+        env={**os.environ, 'EXTRA_MEDIUM':'0', 'SEPARATE_LINES':'0', 'AGED_ONCE':'0', 'GRANT_TRACE':'0', **{k:str(v) for k,v in opts.items()}})
     require(expected == raw, str(directory) + ' unexpected fixture or diagnostic code')
     return dict(options=opts, sha256=sha(raw))
 

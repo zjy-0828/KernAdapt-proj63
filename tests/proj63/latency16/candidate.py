@@ -26,7 +26,7 @@ def apply(d,data,reverse=False):
                    stdout=subprocess.PIPE)
 
 
-def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wake=False):
+def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wake=False,grant=False):
     if len(set(numbers))!=len(numbers) or ('04' in numbers and '03' not in numbers):
         raise ValueError('04 requires 03, no duplicate patches')
     if '06' in numbers and numbers!=['06']:
@@ -35,7 +35,7 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
                          ('19','17'),('20','17'),('21','17'),('22','17'),
                          ('23','20'),('23','21'),('23','22'),('24','20'),('24','22'),('25','17'),
                          ('26','20'),('27','08'),('28','05'),('28','21'),('28','22'),('29','25'),('30','22'),('31','23'),('32','30'),('33','11'),('34','30'),('35','31'),('35','25'),
-                         ('36','21'),('36','22')]:
+                         ('36','21'),('36','22'),('38','16'),('38','30'),('38','37')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -73,6 +73,9 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
             apply(d,data,True)
         if any(sha((d/name).read_bytes())!=PINS[name] for name in PATHS):
             raise ValueError('reverse mismatch')
+    if grant:
+        from grant_probe import probe
+        probe(files)
     if peer:
         if '35' not in numbers:
             raise ValueError('partner probe requires deferred service dispatch')
@@ -139,6 +142,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         record['peer']=True
     if wake:
         record["wake_probe"]=True
+    if grant:
+        record['grant_probe']=True
     if not check_only:
         work=LAB/'C'
         meta=work/'.candidate.json'
@@ -164,5 +169,8 @@ if __name__=='__main__':
     p.add_argument('--watch',action='store_true')
     p.add_argument('--peer-probe',action='store_true')
     p.add_argument('--wake-probe',action='store_true')
+    p.add_argument('--grant-probe',action='store_true')
     args=p.parse_args()
-    print(json.dumps(compose(args.set.split(','),args.us,args.check_only,args.release_probe,args.watch,args.peer_probe,args.wake_probe),indent=2))
+    numbers=[] if args.set=='p0' else args.set.split(',')
+    print(json.dumps(compose(numbers,args.us,args.check_only,args.release_probe,args.watch,
+                             args.peer_probe,args.wake_probe,args.grant_probe),indent=2))
