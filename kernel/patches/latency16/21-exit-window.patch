@@ -1,0 +1,25 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1489,14 +1489,20 @@
+ 			continue;
+ 		if (--s->depth)
+ 			return false;
++		/*
++		 * A writer can arrive immediately after an uncontended
++		 * guard release. It must not find an off-CPU last reader
++		 * with no guard left to donate to. Keep only this final
++		 * slot retirement and physical up_read nonpreemptible.
++		 */
++		preempt_disable();
+ 		WRITE_ONCE(s->task, NULL);
+ 		/* The same cmpxchg and slow unlock as __rt_mutex_unlock().
+ 		 * Only the slow path can remove an actual PI waiter. It takes
+ 		 * raw locks but does not sleep. Debug rtmutex always takes it.
+ 		 */
+ 		if (likely(rt_mutex_cmpxchg_release(&s->guard, current, NULL)))
+-			return false;
+-		preempt_disable();
++			return true;
+ 		rt_mutex_slowunlock(&s->guard);
+ 		return true;
+ 	}

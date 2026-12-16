@@ -19,7 +19,7 @@
 #include "rtmutex_common.h"
 
 enum role { R0, R1, ANON, KILLABLE, NEXT, NR_ACTORS };
-enum test { CANCEL_FIRST, CANCEL_SECOND, ANON_FIRST, ANON_LAST, RACE };
+enum test { CANCEL_FIRST, CANCEL_SECOND, ANON_FIRST, ANON_LAST, RACE, CANCEL_COUNT };
 static const int fifo[] = { 10, 15, 20, 80, 60 };
 
 struct actor {
@@ -145,9 +145,53 @@ static void release_reader(int id)
 	await_event(&actors[id].done);
 }
 
+#if defined(PROJ63_COUNT_WAKE_AVAILABLE) && defined(CONFIG_SMP)
+/* A published flag alone is not evidence of an actual sleep. The only
+ * remaining reference is ANON, held until the coordinator releases it.
+ */
+static void await_count_sleep(int id)
+{
+	struct rt_mutex_base *gate = &subject.rwbase.rtmutex;
+	struct task_struct *w = actors[id].task;
+	unsigned long flags, until = jiffies + LIMIT;
+	bool match;
+
+	for (;;) {
+		VERIFY(time_before(jiffies, until));
+		if (raw_spin_trylock_irqsave(&gate->wait_lock, flags)) {
+			match = rt_mutex_owner(gate) == w &&
+				atomic_read(&subject.rwbase.readers) == 1 &&
+				bank.progress.sleeping_for_count &&
+				!smp_load_acquire(&w->on_cpu) &&
+				(READ_ONCE(w->__state) & TASK_UNINTERRUPTIBLE) &&
+				!READ_ONCE(w->pi_blocked_on);
+			raw_spin_unlock_irqrestore(&gate->wait_lock, flags);
+			if (match)
+				return;
+		}
+		usleep_range(50, 150);
+	}
+}
+
+static void verify_count_clear(void)
+{
+	struct rt_mutex_base *gate = &subject.rwbase.rtmutex;
+	unsigned long flags;
+	bool sleeping;
+
+	raw_spin_lock_irqsave(&gate->wait_lock, flags);
+	sleeping = bank.progress.sleeping_for_count;
+	raw_spin_unlock_irqrestore(&gate->wait_lock, flags);
+	VERIFY(!sleeping);
+}
+#endif
+
 static void check_guard(int id, int writer, int count)
 {
 	queued(&bank.slots[id].guard, id, writer, count);
+#if defined(PROJ63_COUNT_WAKE_AVAILABLE) && defined(CONFIG_SMP)
+	verify_count_clear();
+#endif
 	VERIFY(READ_ONCE(actors[ANON].task->prio) == actors[ANON].base);
 	VERIFY(!atomic_read(&writes));
 }
@@ -161,6 +205,7 @@ static void cancel_writer(void)
 
 static int run_case(int which)
 {
+	bool anon_last = which == ANON_LAST || which == CANCEL_COUNT;
 	int i, rc;
 
 	scenario = which;
@@ -182,11 +227,11 @@ static int run_case(int which)
 		cancel_writer();
 		check_guard(R0, NEXT, 3);
 	}
-	if (which != ANON_LAST)
+	if (!anon_last)
 		release_reader(ANON);
 	release_reader(R0);
 	check_guard(R1, which == CANCEL_FIRST ? NEXT : KILLABLE,
-		    which == ANON_LAST ? 2 : 1);
+		    anon_last ? 2 : 1);
 	if (which == CANCEL_SECOND) {
 		cancel_writer();
 		check_guard(R1, NEXT, 1);
@@ -200,13 +245,24 @@ static int run_case(int which)
 	} else {
 		release_reader(R1);
 	}
-	if (which == ANON_LAST) {
+	if (anon_last) {
 		VERIFY(atomic_read(&subject.rwbase.readers) == 1);
 		VERIFY(atomic_read(&inside) == 1 && !atomic_read(&writes));
 		VERIFY(READ_ONCE(actors[ANON].task->prio) == actors[ANON].base);
+#if defined(PROJ63_COUNT_WAKE_AVAILABLE) && defined(CONFIG_SMP)
+		await_count_sleep(KILLABLE);
+		if (which == CANCEL_COUNT) {
+			cancel_writer();
+			/* The next owner must re-publish and really park before
+			 * the last anonymous release supplies its only wakeup.
+			 */
+			await_count_sleep(NEXT);
+			VERIFY(!atomic_read(&writes) && atomic_read(&inside) == 1);
+		}
+#endif
 		release_reader(ANON);
 	}
-	if (which != CANCEL_FIRST && which != CANCEL_SECOND)
+	if (which != CANCEL_FIRST && which != CANCEL_SECOND && which != CANCEL_COUNT)
 		await_event(&actors[KILLABLE].done);
 	await_event(&actors[NEXT].done);
 	rc = actors[KILLABLE].rc;
@@ -218,6 +274,9 @@ static int run_case(int which)
 	VERIFY(atomic_read(&writes) == actors[NEXT].order && !atomic_read(&inside));
 	VERIFY(atomic_read(&subject.rwbase.readers) == READER_BIAS);
 	VERIFY(!rt_mutex_base_is_locked(&subject.rwbase.rtmutex));
+#if defined(PROJ63_COUNT_WAKE_AVAILABLE) && defined(CONFIG_SMP)
+	verify_count_clear();
+#endif
 	for (i = 0; i < 2; i++) {
 		VERIFY(!bank.slots[i].task && !bank.slots[i].depth);
 		VERIFY(!rt_mutex_base_is_locked(&bank.slots[i].guard));
@@ -248,6 +307,11 @@ static int __init guard_test(void)
 		pr_info("P63GUARD case=%d rc=%d next=%d restored=1 exclusive=1\n",
 			i, rc, actors[NEXT].order);
 	}
+#if defined(PROJ63_COUNT_WAKE_AVAILABLE) && defined(CONFIG_SMP)
+	VERIFY(run_case(CANCEL_COUNT) == -EINTR);
+	pr_info("P63GUARD count anon_last=1 cancel_sleep=1 next_sleep=1 next=%d clear=1\n",
+		actors[NEXT].order);
+#endif
 	for (iteration = 0; iteration < 32; iteration++)
 		cancelled += run_case(RACE) == -EINTR;
 	VERIFY(!set_cpus_allowed_ptr(current, &saved));

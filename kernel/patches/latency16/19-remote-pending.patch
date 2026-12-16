@@ -1,0 +1,129 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1591,6 +1591,40 @@
+ 	raw_spin_lock_irq(&lock->wait_lock);
+ }
+ 
++#if defined(CONFIG_PROJ63_MUTEX_PI) && defined(CONFIG_X86_64) && defined(CONFIG_SMP) && \
++	!defined(PROJ63_RWSEM_LOCAL_PI) && !defined(CONFIG_PREEMPT_RT) && \
++	!defined(CONFIG_DEBUG_RT_MUTEXES) && !defined(CONFIG_DEBUG_MUTEXES) && \
++	!defined(CONFIG_DEBUG_LOCK_ALLOC) && !defined(CONFIG_DEBUG_ATOMIC_SLEEP)
++#define PROJ63_REMOTE_PENDING
++/*
++ * A remote optimistic spin only gives permission to retry. Under wait_lock
++ * the exact ownerless HAS_WAITERS word already excludes fast acquirers,
++ * and no new waiter can enqueue here. There is no new bit to publish with
++ * mark_rt_mutex_waiters(). Keep the full single-waiter take sequence and
++ * the acquire exchange; do not expose a transient NULL owner.
++ */
++static __always_inline bool
++proj63_remote_pending(struct rt_mutex_base *lock, struct rt_mutex_waiter *waiter)
++{
++	struct rb_node *node = &waiter->tree.entry;
++
++	lockdep_assert_held(&lock->wait_lock);
++	lockdep_assert_irqs_disabled();
++	if ((unsigned long)READ_ONCE(lock->owner) != RT_MUTEX_HAS_WAITERS ||
++	    lock->waiters.rb_root.rb_node != node || node->rb_left || node->rb_right ||
++	    rt_mutex_top_waiter(lock) != waiter || waiter->task != current)
++		return false;
++
++	/* No remaining donor on this lock. Other locks' PI trees are intact. */
++	rt_mutex_dequeue(lock, waiter);
++	raw_spin_lock(&current->pi_lock);
++	current->pi_blocked_on = NULL;
++	raw_spin_unlock(&current->pi_lock);
++	rt_mutex_set_owner(lock, current);
++	return true;
++}
++#endif
++
+ /**
+  * rt_mutex_slowlock_block() - Perform the wait-wake-try-to-take loop
+  * @lock:		 the rt_mutex to take
+@@ -1600,6 +1634,7 @@
+  * @timeout:		 the pre-initialized and started timer, or NULL for none
+  * @waiter:		 the pre-initialized rt_mutex_waiter
+  * @wake_q:		 wake_q of tasks to wake when we drop the lock->wait_lock
++ * @project:		 allow project optimizations with entry IRQs enabled
+  *
+  * Must be called with lock->wait_lock held and interrupts disabled
+  */
+@@ -1608,11 +1643,14 @@
+ 					   unsigned int state,
+ 					   struct hrtimer_sleeper *timeout,
+ 					   struct rt_mutex_waiter *waiter,
+-					   struct wake_q_head *wake_q)
++					   struct wake_q_head *wake_q, bool project)
+ 	__releases(&lock->wait_lock) __acquires(&lock->wait_lock)
+ {
+ 	struct rt_mutex *rtm = container_of(lock, struct rt_mutex, rtmutex);
+ 	struct task_struct *owner;
++#ifdef PROJ63_REMOTE_PENDING
++	bool retry_remote;
++#endif
+ 	int ret = 0;
+ 
+ 	lockevent_inc(rtmutex_slow_block);
+@@ -1642,20 +1680,39 @@
+ 			owner = rt_mutex_owner(lock);
+ 		else
+ 			owner = NULL;
++#ifdef PROJ63_REMOTE_PENDING
++		/* The queued waiter pins a real owner under wait_lock. Only the
++		 * placement hint survives unlock, never a dereferenceable task.
++		 */
++		retry_remote = project && state == TASK_UNINTERRUPTIBLE && !timeout &&
++			       !ww_ctx && owner && task_cpu(owner) != raw_smp_processor_id() &&
++			       owner_on_cpu(owner);
++#endif
+ 		raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
+ 
+ 		if (!owner || !rtmutex_spin_on_owner(lock, waiter, owner)) {
++#ifdef PROJ63_REMOTE_PENDING
++			retry_remote = false;
++#endif
+ 			lockevent_inc(rtmutex_slow_sleep);
+ 			rt_mutex_schedule();
+ 		}
+ 
+ 		raw_spin_lock_irq(&lock->wait_lock);
+ 		set_current_state(state);
++#ifdef PROJ63_REMOTE_PENDING
++		if (retry_remote && proj63_remote_pending(lock, waiter)) {
++			lockevent_inc(rtmutex_slow_acq3);
++			break;
++		}
++#endif
+ 	}
+ 
+ 	__set_current_state(TASK_RUNNING);
+ 	return ret;
+ }
++
++#undef PROJ63_REMOTE_PENDING
+ 
+ static void __sched rt_mutex_handle_deadlock(int res, int detect_deadlock,
+ 					     struct rt_mutex_base *lock,
+@@ -1780,7 +1837,8 @@
+ 	if (!ret && project && state == TASK_UNINTERRUPTIBLE && !ww_ctx)
+ 		proj63_wait_remote(lock, waiter, wake_q);
+ 	if (likely(!ret))
+-		ret = rt_mutex_slowlock_block(lock, ww_ctx, state, NULL, waiter, wake_q);
++		ret = rt_mutex_slowlock_block(lock, ww_ctx, state, NULL, waiter, wake_q,
++					      project);
+ 
+ 	if (likely(!ret)) {
+ 		/* acquired the lock */
+--- a/kernel/locking/rtmutex_api.c
++++ b/kernel/locking/rtmutex_api.c
+@@ -402,7 +402,8 @@
+ 	raw_spin_lock_irq(&lock->wait_lock);
+ 	/* sleep on the mutex */
+ 	set_current_state(TASK_INTERRUPTIBLE);
+-	ret = rt_mutex_slowlock_block(lock, NULL, TASK_INTERRUPTIBLE, to, waiter, NULL);
++	ret = rt_mutex_slowlock_block(lock, NULL, TASK_INTERRUPTIBLE, to, waiter,
++				      NULL, false);
+ 	/*
+ 	 * try_to_take_rt_mutex() sets the waiter bit unconditionally. We might
+ 	 * have to fix that up.

@@ -25,14 +25,19 @@ def apply(d,data,reverse=False):
                    stdout=subprocess.PIPE)
 
 
-def compose(numbers,us,check_only):
+def compose(numbers,us,check_only,release_probe=False):
     if len(set(numbers))!=len(numbers) or ('04' in numbers and '03' not in numbers):
         raise ValueError('04 requires 03, no duplicate patches')
     if '06' in numbers and numbers!=['06']:
         raise ValueError('local park is a separate experiment')
-    for child,parent in [('10','09'),('11','10'),('12','11'),('12','08'),('13','12'),('14','13'),('15','01'),('16','11'),('16','04'),('17','14'),('18','17')]:
+    for child,parent in [('10','09'),('11','10'),('12','11'),('12','08'),('13','12'),('14','13'),('15','01'),('16','11'),('16','04'),('17','14'),('18','17'),
+                         ('19','17'),('20','17'),('21','17'),('22','17')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
+    if '18' in numbers and set(numbers) & {'19', '20'}:
+        raise ValueError('18 is a distinct experiment')
+    if '15' in numbers and '19' in numbers:
+        raise ValueError('15 and 19 both change pending ownership')
     pieces=[]
     for number in numbers:
         path,=PATCH.glob(number+'-*.patch')
@@ -58,8 +63,21 @@ def compose(numbers,us,check_only):
             apply(d,data,True)
         if any(sha((d/name).read_bytes())!=PINS[name] for name in PATHS):
             raise ValueError('reverse mismatch')
+    if release_probe:
+        # Deliberately widen one guard retirement in diagnostic kernels.
+        rw='kernel/locking/rwsem.c'
+        tag=b'if (likely(rt_mutex_cmpxchg_release(&s->guard, current, NULL)))'
+        ret=b'return true;' if '21' in numbers else b'return false;'
+        origin=tag+b'\n\t\t\t'+ret
+        probe=(tag+b' {\n\t\t\textern void p63_release_probe(struct rw_semaphore *sem);\n'
+               b'\n\t\t\tp63_release_probe(sem);\n\t\t\t'+ret+b'\n\t\t}')
+        if files[rw].count(origin)!=1:
+            raise ValueError('release probe target')
+        files[rw]=files[rw].replace(origin, probe)
     record=dict(patches={k:sha(v) for k,v in pieces},us=us if '01' in numbers else None,
                 output={k:sha(v) for k,v in files.items()})
+    if release_probe:
+        record['release_probe']=True
     if not check_only:
         work=LAB/'C'
         meta=work/'.candidate.json'
@@ -81,5 +99,6 @@ if __name__=='__main__':
     p.add_argument('--set',default='01,02,03,04,05,08,09,10,11,12,13,14,16,17')
     p.add_argument('--us',type=int,choices=[4,8,16,32,64,96],default=32)
     p.add_argument('--check-only',action='store_true')
+    p.add_argument('--release-probe',action='store_true')
     args=p.parse_args()
-    print(json.dumps(compose(args.set.split(','),args.us,args.check_only),indent=2))
+    print(json.dumps(compose(args.set.split(','),args.us,args.check_only,args.release_probe),indent=2))

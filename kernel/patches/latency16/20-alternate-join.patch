@@ -1,0 +1,102 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1564,16 +1564,20 @@
+  * an actual rtmutex, which can extend the PI chain to reader 1.
+  *
+  * The gate serializes producers. No acquisition overlaps start or stop.
+- * The helper holds only join -> guard 1. It never takes the gate. It must
+- * drop join and receive ack before preparing the next job. The writer
+- * never waits for join while holding a reader guard.
++ * The helper only nests join -> guard 1. It never takes the gate.
++ * A writer consumes the published join index before sending a request.
++ * The worker can prepare the other join immediately after releasing
++ * this one, without waiting for a second wake from the writer. It can
++ * only return to the original join after accepting a new request.
++ * The exclusive gate prevents that request until the previous writer
++ * has already dropped its join. The writer never nests two guards.
+  */
+ struct proj63_guard_assist {
+ 	struct task_struct *task;
+-	struct rt_mutex_base join;
++	struct rt_mutex_base join[2];
+ 	struct rt_mutex_base *job;
+-	struct completion started, kick, ack;
+-	unsigned int cpu;
++	struct completion started, kick;
++	unsigned int cpu, next;
+ 	bool ready;
+ 	u64 jobs;
+ };
+@@ -1582,11 +1586,13 @@
+ {
+ 	struct proj63_guard_assist *a = arg;
+ 	bool first = true;
++	unsigned int slot = 0;
+ 
+ 	for (;;) {
+-		struct rt_mutex_base *guard;
+-
+-		__rt_mutex_lock(&a->join, TASK_UNINTERRUPTIBLE);
++		struct rt_mutex_base *guard, *join = &a->join[slot];
++
++		__rt_mutex_lock(join, TASK_UNINTERRUPTIBLE);
++		WRITE_ONCE(a->next, slot);
+ 		smp_store_release(&a->ready, true);
+ 		if (first) {
+ 			complete(&a->started);
+@@ -1595,15 +1601,15 @@
+ 		wait_for_completion(&a->kick);
+ 		guard = READ_ONCE(a->job);
+ 		if (!guard) {
+-			__rt_mutex_unlock(&a->join);
++			__rt_mutex_unlock(join);
+ 			return 0;
+ 		}
+ 		__rt_mutex_lock(guard, TASK_UNINTERRUPTIBLE);
+ 		__rt_mutex_unlock(guard);
+ 		WRITE_ONCE(a->job, NULL);
+-		__rt_mutex_unlock(&a->join);
+-		wait_for_completion(&a->ack);
+ 		a->jobs++;
++		__rt_mutex_unlock(join);
++		slot ^= 1;
+ 	}
+ }
+ 
+@@ -1629,8 +1635,8 @@
+ 	a->cpu = cpu;
+ 	init_completion(&a->started);
+ 	init_completion(&a->kick);
+-	init_completion(&a->ack);
+-	rt_mutex_base_init(&a->join);
++	rt_mutex_base_init(&a->join[0]);
++	rt_mutex_base_init(&a->join[1]);
+ 	t = kthread_create(proj63_assist_main, a, "p63-assist/%u", cpu);
+ 	if (IS_ERR(t)) {
+ 		ret = PTR_ERR(t);
+@@ -1698,6 +1704,7 @@
+ 	struct proj63_guard_assist *a;
+ 	struct proj63_rwsem_reader *slots = sem->reader_pi;
+ 	struct task_struct *x, *y;
++	struct rt_mutex_base *join;
+ 	bool eligible = false;
+ 	int prio;
+ 
+@@ -1744,14 +1751,14 @@
+ 	rcu_read_unlock();
+ 	if (!eligible)
+ 		return false;
++	join = &a->join[READ_ONCE(a->next)];
+ 	WRITE_ONCE(a->ready, false);
+ 	WRITE_ONCE(a->job, &slots[1].guard);
+ 	complete(&a->kick);
+ 	__rt_mutex_lock(&slots[0].guard, state);
+ 	__rt_mutex_unlock(&slots[0].guard);
+-	__rt_mutex_lock(&a->join, state);
+-	__rt_mutex_unlock(&a->join);
+-	complete(&a->ack);
++	__rt_mutex_lock(join, state);
++	__rt_mutex_unlock(join);
+ 	return true;
+ }
+ #endif

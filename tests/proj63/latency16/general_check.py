@@ -192,7 +192,7 @@ def stage_stats(records, spec, cfg, actors, state, floor):
                 scheduler=distributions(series), flags=flags, bad_seq=samples)
 
 
-def replay(path):
+def replay(path, diagnostic=False):
     raw = {name: (path/name).read_bytes() for name in FILES}
     meta, result = [json.loads(raw[name]) for name in FILES[:2]]
     cmd, cwd = meta['command'], meta['cwd']
@@ -203,7 +203,21 @@ def replay(path):
               (cmd[0], cmd[cmd.index('-bios')+1], cmd[-3])), 'image identity')
     s = raw['serial.log'].decode('ascii').replace('\r', '')
     check(s.count('Kernel command line: ' + cmd[-1] + '\n') == 1, 'cmdline')
-    cfg, actors = metadata(s, cmd[-1])
+    words = cmd[-1].split()
+    if diagnostic:
+        # Timing replays reject these switches. Only diagnostic runs can
+        # pair a guard/retirement test with the independent bench dump.
+        probes = {'check':'CHECK PASS', 'guard':'GUARD PASS', 'assistcheck':'ASSIST PASS',
+                  'admit':'ADMIT PASS', 'mixedcheck':'MIXED PASS', 'release':'REL PASS',
+                  'fair':'FAIR DONE'}
+        for k, done in probes.items():
+            opt = 'p63.' + k + '=1'
+            if opt in words:
+                check(s.count('P63' + done) == 1, 'missing diagnostic ' + k)
+                words.remove(opt)
+    cfg, actors = metadata(s, ' '.join(words))
+    if diagnostic:
+        cfg['diagnostic'] = True
     stages = list(schedule(cfg))
     row = layout(result['stride'])
     n = stages[-1][-1]
@@ -240,9 +254,13 @@ def main():
         raise SystemExit('usage: python3 -B general_check.py BOOT_DIR [BOOT_DIR ...]')
     reports = []
     fail = False
-    for name in sys.argv[1:]:
+    diagnostic = sys.argv[1] == '--diagnostic'
+    paths = sys.argv[2:] if diagnostic else sys.argv[1:]
+    if not paths:
+        raise SystemExit('missing boot directory')
+    for name in paths:
         try:
-            reports.append(replay(Path(name)))
+            reports.append(replay(Path(name), diagnostic))
         except (ValueError, IndexError, KeyError, TypeError, OSError, StopIteration) as e:
             reports.append(dict(path=name, error=f'{type(e).__name__}: {e}'))
             fail = True

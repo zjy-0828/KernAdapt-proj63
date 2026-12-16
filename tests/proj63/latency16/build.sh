@@ -29,7 +29,12 @@ if [[ ${SERVICE:-0} != 0 && $a != C ]]; then
  exit 2
 fi
 if [[ $a == C ]]; then
- python3 "$t/candidate.py" --set "${SERIES:-01,02,03,04,05,08,09,10,11,12,13,14,16,17}" --us "${POLL_US:-32}"
+ probe=()
+ if [[ ${RELEASE_CHECK:-0} == 1 ]]; then
+  [[ ${DIAG:-0} == 1 ]]
+  probe+=(--release-probe)
+ fi
+ python3 "$t/candidate.py" "${probe[@]}" --set "${SERIES:-01,02,03,04,05,08,09,10,11,12,13,14,16,17}" --us "${POLL_US:-32}"
  case ${SERVICE:-0} in
   1) grep -q '^#define PROJ63_GUARD_ASSIST_AVAILABLE' "$s/include/linux/proj63_thread_rwlock_reader.h" ;;
   2) grep -q '^#define PROJ63_RWSEM_ASSIST_AVAILABLE' "$s/include/linux/rwsem.h" ;;
@@ -52,10 +57,11 @@ if ! test -f "$o/.config"; then
  fi
  kmake olddefconfig
 fi
-sed -i '/^obj-y += p63admission.o$/d; /^obj-y += p63assist_check.o$/d; /^obj-y += p63mixed_check.o$/d' "$s/kernel/locking/Makefile"
+sed -i '/^obj-y += p63release_check.o$/d; /^obj-y += p63admission.o$/d; /^obj-y += p63assist_check.o$/d; /^obj-y += p63mixed_check.o$/d' "$s/kernel/locking/Makefile"
 if [[ ${DIAG:-0} == 1 ]]; then
  diag_sources=(fair regress guard)
  if [[ $a == C ]]; then
+  if [[ ${RELEASE_CHECK:-0} == 1 ]]; then diag_sources+=(release_check); fi
   if grep -q 'priority_deadline' "$s/include/linux/rwsem.h"; then diag_sources+=(mixed_check); fi
   if grep -q 'writer_admission_ready' "$s/include/linux/rwsem.h"; then diag_sources+=(admission); fi
   if grep -q 'PROJ63_GUARD_ASSIST_AVAILABLE' "$s/include/linux/proj63_thread_rwlock_reader.h"; then diag_sources+=(assist_check); fi

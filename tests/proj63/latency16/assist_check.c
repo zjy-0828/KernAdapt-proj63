@@ -98,16 +98,20 @@ static int start_service(void)
 #endif
 }
 
-static void stop_service(void)
+static void stop_service(unsigned int expected)
 {
 #ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
 	if (target == &selected) {
-		proj63_rwsem_assist_stop(target, bank);
+		CHECK(proj63_rwsem_assist_stop(target, bank) == expected);
 		return;
 	}
 #endif
 #ifdef PROJ63_GUARD_ASSIST_AVAILABLE
+#ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
+	CHECK(proj63_guard_assist_stop(&subject) == expected);
+#else
 	proj63_guard_assist_stop(&subject);
+#endif
 #endif
 }
 
@@ -304,14 +308,15 @@ static void await_chain(struct task_struct *service)
 	}
 }
 
-static void check_cycle(void)
+static void check_cycle(int last)
 {
 	struct task_struct *service;
 	unsigned long until;
 	int i;
 
 	mod_timer(&watchdog, jiffies + 15 * HZ);
-	CHECK(!start_service());
+	if (cycle == 1)
+		CHECK(!start_service());
 	CHECK(start_service() == -EBUSY);
 	for (i = L0; i <= M1; i++)
 		launch(i);
@@ -349,23 +354,24 @@ static void check_cycle(void)
 	CHECK(READ_ONCE(service->prio) == 49 && service->normal_prio == 49);
 	CHECK(!READ_ONCE(service->pi_blocked_on));
 	put_task_struct(service);
-	stop_service();
+	if (cycle == last)
+		stop_service(last);
 	timer_delete_sync(&watchdog);
-	pr_info("P63ASSIST cycle=%d pair=19,49 chain=19,19 readers=%d,%d medium=%d,%d high=%d service=49 stopped=1 kind=%s cpu=%d\n",
+	pr_info("P63ASSIST cycle=%d pair=19,49 chain=19,19 readers=%d,%d medium=%d,%d high=%d service=49 stopped=%d kind=%s cpu=%d\n",
 		cycle, actors[L0].final, actors[L1].final, actors[M0].final,
-		actors[M1].final, actors[HIGH].final, kind, service_cpu);
+		actors[M1].final, actors[HIGH].final, cycle == last, kind, service_cpu);
 }
 
 static void check_placements(void)
 {
 	service_cpu = 5;
-	for (cycle = 1; cycle <= 2; cycle++)
-		check_cycle();
+	for (cycle = 1; cycle <= 4; cycle++)
+		check_cycle(4);
 #ifdef PROJ63_GUARD_LOCAL_AVAILABLE
-	/* Each check_cycle stops and joins the old service before rebinding. */
+	/* Four jobs use both join slots twice. Stop before rebinding. */
 	service_cpu = placement[L1];
-	for (cycle = 1; cycle <= 2; cycle++)
-		check_cycle();
+	for (cycle = 1; cycle <= 4; cycle++)
+		check_cycle(4);
 	service_cpu = 5;
 #endif
 }

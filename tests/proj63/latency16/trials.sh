@@ -1,0 +1,84 @@
+#!/bin/bash
+# Guest-only AI-assisted repro of post-baseline test arms. Called from repository root.
+# Reserve the same host for builds and single diagnostics as for latency series.
+set -euo pipefail
+t=$(realpath "$(dirname "$0")")
+cd "$t/../../.."
+r=results/dec16
+mkdir -p "$r"
+base=01,02,03,04,05,08,09,10,11,12,13,14,16,17
+export CLOCK_LOCAL=1 EVENTS=0 DIAG=0 RELEASE_CHECK=0 SERVICE=0 SERIES=$base POLL_US=32
+mode=$1 name=$2
+[[ $name =~ ^[a-zA-Z0-9-]+$ ]]
+exec 8>>"$r/series.lock"
+flock 8
+build_variant() {
+ local arm=$1 snapshot=$2
+ test ! -e "$r/images/$snapshot/$arm"
+ test ! -e "$r/$arm.$snapshot.log"
+ "$t/build.sh" "$arm" >"$r/$arm.$snapshot.log" 2>&1 || {
+  grep -m4 -C1 -E 'error:|undefined reference' "$r/$arm.$snapshot.log" || true
+  tail -6 "$r/$arm.$snapshot.log"
+  return 1
+ }
+ "$t/freeze.sh" "$arm" "$snapshot"
+ tail -1 "$r/$arm.$snapshot.log"
+}
+inspect_guest() {
+ local variant=$1 expected=$2 diagnostic=$3
+ local output=$r/raw/$variant
+ local extra='p63.check=1 p63.guard=1 p63.assistcheck=1 p63.admit=1 p63.mixedcheck=1'
+ if [[ $diagnostic == stress ]]; then extra="$extra p63.fair=1"; fi
+ if [[ $expected != none ]]; then extra="$extra p63.release=1"; fi
+ python3 -B "$t/boot.py" "$r/images/$variant/C/bzImage" "$output" \
+  "$extra p63.n=32 p63.u=64 p63.warm=8 p63.mask=0xfffffff" --timeout 90 || {
+   grep -E 'FAIL|BUG:|WARNING:|panic' "$output/serial.log" |tail -8 || true
+   tail -8 "$output/serial.log"
+   return 1
+  }
+ local log="$output/serial.log"
+ for key in CHECK GUARD ASSIST ADMIT MIXED; do grep -q "P63$key PASS" "$log"; done
+ if [[ $expected != none ]]; then
+  grep -E "P63REL PASS mode=$expected rounds=32 parked=32 $([[ $expected == exposed ]] && echo exposed=32 || echo 'exposed=0 protected=32')" "$log"
+ fi
+ if [[ $diagnostic == stress ]]; then
+  grep -q 'P63FAIR DONE' "$log"
+  grep 'P63FAIR case' "$log"
+  test "$(grep -c 'P63FAIR case.*both=1 restored=1 exclusive=1' "$log")" == 6
+ fi
+ python3 -B "$t/general_check.py" --diagnostic "$output" >"$output/checked.json"
+ python3 - "$output/checked.json" <<'PY'
+import json, sys
+r=json.load(open(sys.argv[1]))['boots'][0]
+if not r['rows_ok']:
+    raise SystemExit('diagnostic row replay failed')
+print('Diagnostic invariants verified',r['path'])
+PY
+}
+case $mode in
+ suite)
+  for arm in N O B P C; do build_variant "$arm" "$name"; done
+  SERVICE=3 build_variant C "${3:-$name-service}"
+  ;;
+ diag)
+  SERIES=$3 SERVICE=$4 DIAG=1
+  [[ $5 == none ]] || RELEASE_CHECK=1
+  build_variant C "$name"
+  inspect_guest "$name" "$5" "${6:-quick}"
+  ;;
+ time)
+  SERIES=$3 SERVICE=$4
+  build_variant C "$name"
+  ;;
+ trace)
+  SERIES=$3 SERVICE=$4 EVENTS=1
+  build_variant C "$name"
+  for mask in 0x165e4e 0xf101000; do
+   out=$r/raw/$name-$mask
+   python3 -B "$t/boot.py" "$r/images/$name/C/bzImage" "$out" \
+    "p63.n=8 p63.u=16 p63.warm=2 p63.mask=$mask p63.short=320000 p63.long=960000 p63.med=2400000" --timeout 155
+   python3 -B "$t/events.py" "$out" "$r/$name-replay-$mask"
+  done
+  ;;
+ *) exit 2 ;;
+esac
