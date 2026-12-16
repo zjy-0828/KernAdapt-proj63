@@ -26,7 +26,7 @@ def apply(d,data,reverse=False):
                    stdout=subprocess.PIPE)
 
 
-def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wake=False,grant=False):
+def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wake=False,grant=False,poll=False,count=False):
     if len(set(numbers))!=len(numbers) or ('04' in numbers and '03' not in numbers):
         raise ValueError('04 requires 03, no duplicate patches')
     if '06' in numbers and numbers!=['06']:
@@ -36,7 +36,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
                          ('23','20'),('23','21'),('23','22'),('24','20'),('24','22'),('25','17'),
                          ('26','20'),('27','08'),('28','05'),('28','21'),('28','22'),('29','25'),('30','22'),('31','23'),('32','30'),('33','11'),('34','30'),('35','31'),('35','25'),
                          ('36','21'),('36','22'),('38','16'),('38','30'),('38','37'),
-                         ('39','36'),('39','20'),('40','39'),('40','25')]:
+                         ('39','36'),('39','20'),('40','39'),('40','25'),
+                         ('41','05'),('41','22'),('42','22'),('43','25')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -113,12 +114,29 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         files[rw]=files[rw].replace(tag,b'\tp63_wake_event(sem, 0);\n\t__up_read(sem);\n'
                                       b'\tp63_wake_event(sem, 1);\n\trt_mutex_wake_up_q(&wqh);')
         rb='kernel/locking/rwbase_rt.c'
-        tag=b'\t\tif (proj63_progress(rwb))\n\t\t\tproj63_progress(rwb)->sleeping_for_count = true;'
+        if '42' in numbers:
+            tag=b'\t\t/* The count wait is committed under wait_lock. */'
+            change=tag+b'\n#ifdef rwbase_grant_deadline\n\t\tif (proj63_progress(rwb))\n' \
+                      b'\t\t\tp63_wake_event(container_of(rwb, struct rw_semaphore, rwbase), 2);\n#endif'
+        else:
+            tag=b'\t\tif (proj63_progress(rwb))\n\t\t\tproj63_progress(rwb)->sleeping_for_count = true;'
+            change=b'\t\tif (proj63_progress(rwb)) {\n' \
+                   b'\t\t\tproj63_progress(rwb)->sleeping_for_count = true;\n' \
+                   b'\t\t\tp63_wake_event(container_of(rwb, struct rw_semaphore, rwbase), 2);\n\t\t}'
         if files[rb].count(tag)!=1:
             raise ValueError('wake publication')
-        files[rb]=files[rb].replace(tag,b'\t\tif (proj63_progress(rwb)) {\n'
-                                  b'\t\t\tproj63_progress(rwb)->sleeping_for_count = true;\n'
-                                  b'\t\t\tp63_wake_event(container_of(rwb, struct rw_semaphore, rwbase), 2);\n\t\t}')
+        files[rb]=files[rb].replace(tag,change)
+    if count:
+        from count_probe import probe
+        probe(files,numbers)
+    if poll:
+        rt='kernel/locking/rtmutex.c'
+        tag=b'\tif (!waiter->proj63_polling)\n'
+        if '43' not in numbers or files[rt].count(tag)!=1:
+            raise ValueError('poll handoff needs #43')
+        files[rt]=files[rt].replace(tag,b'\t{\n'
+             b'\t\textern void p63_poll_event(struct rt_mutex_base *, bool);\n\n'
+             b'\t\tp63_poll_event(lock, waiter->proj63_polling);\n\t}\n'+tag)
     if release_probe:
         # Deliberately widen one guard retirement in diagnostic kernels.
         rw='kernel/locking/rwsem.c'
@@ -147,6 +165,10 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         record["wake_probe"]=True
     if grant:
         record['grant_probe']=True
+    if poll:
+        record['poll_probe']=True
+    if count:
+        record['count_probe']=True
     if not check_only:
         work=LAB/'C'
         meta=work/'.candidate.json'
@@ -173,7 +195,9 @@ if __name__=='__main__':
     p.add_argument('--peer-probe',action='store_true')
     p.add_argument('--wake-probe',action='store_true')
     p.add_argument('--grant-probe',action='store_true')
+    p.add_argument('--poll-probe',action='store_true')
+    p.add_argument('--count-probe',action='store_true')
     args=p.parse_args()
     numbers=[] if args.set=='p0' else args.set.split(',')
     print(json.dumps(compose(numbers,args.us,args.check_only,args.release_probe,args.watch,
-                             args.peer_probe,args.wake_probe,args.grant_probe),indent=2))
+                             args.peer_probe,args.wake_probe,args.grant_probe,args.poll_probe,args.count_probe),indent=2))

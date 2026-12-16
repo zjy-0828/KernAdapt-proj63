@@ -52,6 +52,12 @@ if [[ $a == C ]]; then
  if [[ ${DIAG:-0} == 1 && ,${SERIES:-}, == *,36,* ]]; then
   probe+=(--wake-probe)
  fi
+ if [[ ${DIAG:-0} == 1 && ,${SERIES:-}, == *,43,* ]]; then
+  probe+=(--poll-probe)
+ fi
+ if [[ ${DIAG:-0} == 1 && ,${SERIES:-}, == *,4[12],* ]]; then
+  probe+=(--count-probe)
+ fi
  if [[ ${ADMIT_WATCH:-0} == 1 ]]; then
   [[ ${DIAG:-0} == 1 ]]
   probe+=(--watch)
@@ -83,11 +89,13 @@ if ! test -f "$o/.config"; then
  fi
  kmake olddefconfig
 fi
-sed -i '/^obj-y += p63wake_check.o$/d; /^obj-y += p63peer_check.o$/d; /^obj-y += p63chain_check.o$/d; /^obj-y += p63release_check.o$/d; /^obj-y += p63admission.o$/d; /^obj-y += p63assist_check.o$/d; /^obj-y += p63mixed_check.o$/d' "$s/kernel/locking/Makefile"
+sed -i '/^obj-y += p63count_check.o$/d; /^obj-y += p63spin_check.o$/d; /^obj-y += p63wake_check.o$/d; /^obj-y += p63peer_check.o$/d; /^obj-y += p63chain_check.o$/d; /^obj-y += p63release_check.o$/d; /^obj-y += p63admission.o$/d; /^obj-y += p63assist_check.o$/d; /^obj-y += p63mixed_check.o$/d' "$s/kernel/locking/Makefile"
 if [[ ${DIAG:-0} == 1 ]]; then
  diag_sources=(fair regress guard)
  if [[ $a == C ]]; then
   diag_sources+=(chain_check)
+  if [[ ,${SERIES:-}, == *,4[12],* ]]; then diag_sources+=(count_check); fi
+  if [[ ,${SERIES:-}, == *,43,* ]]; then diag_sources+=(spin_check); fi
   if [[ ,${SERIES:-}, == *,35,* ]]; then diag_sources+=(peer_check); fi
   if [[ ,${SERIES:-}, == *,36,* ]]; then diag_sources+=(wake_check); fi
   if [[ ${RELEASE_CHECK:-0} == 1 ]]; then diag_sources+=(release_check); fi

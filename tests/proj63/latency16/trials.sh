@@ -31,6 +31,11 @@ inspect_guest() {
  if [[ ,$SERIES, == *,35,* ]]; then extra="$extra p63.peercheck=1"; fi
  if [[ ,$SERIES, == *,36,* ]]; then extra="$extra p63.wakecheck=1 p63.wakecancel=1"; fi
  if [[ ,$SERIES, == *,39,* ]]; then extra="$extra p63.wakeidle=1"; fi
+ if [[ ,$SERIES, == *,43,* ]]; then extra="$extra p63.spincheck=1"; fi
+ local countmode=0
+ if [[ ,$SERIES, == *,41,* ]]; then countmode=1; fi
+ if [[ ,$SERIES, == *,42,* ]]; then countmode=$((countmode+2)); fi
+ if ((countmode)); then extra="$extra p63.countcheck=$countmode"; fi
  if [[ $diagnostic == stress* ]]; then extra="$extra p63.fair=1"; fi
  if [[ $expected != none ]]; then extra="$extra p63.release=1"; fi
  python3 -B "$t/boot.py" "$r/images/$variant/C/bzImage" "$output" \
@@ -48,6 +53,8 @@ inspect_guest() {
  if [[ ,$SERIES, == *,39,* ]]; then
   grep -q 'P63WAKEIDLE PASS jobs=0 cases=5' "$log"
  fi
+ if [[ ,$SERIES, == *,43,* ]]; then grep -q 'P63SPIN PASS' "$log"; fi
+ if ((countmode)); then grep -q 'P63COUNT PASS' "$log"; fi
  for key in CHECK GUARD CHAIN ASSIST ADMIT MIXED; do grep -q "P63$key PASS" "$log"; done
  if [[ $expected != none ]]; then
   grep -E "P63REL PASS mode=$expected rounds=32 parked=32 $([[ $expected == exposed ]] && echo exposed=32 || echo 'exposed=0 protected=32')" "$log"

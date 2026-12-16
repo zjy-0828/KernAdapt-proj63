@@ -1,0 +1,112 @@
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -178,3 +178,5 @@
+ 	bool writer_admission_ready;
+-	/* Protected by this instance's gate wait_lock. */
++	/* Written under gate wait_lock. The last reader may sample this
++	 * locklessly after its fully ordered decrement.
++	 */
+ 	bool sleeping_for_count;
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -173,12 +173,11 @@
+ #endif
+ #ifdef rwbase_grant_deadline
+ 	/*
+-	 * A writer still draining guards or joining an assistant will
+-	 * test zero under this same wait_lock before it can sleep on
+-	 * the count. Its real rtmutex wait already has its own wakeup.
+-	 * Unselected instances retain unconditional count wakeups.
+-	 */
+-	if (proj63_progress(rwb) && !proj63_progress(rwb)->sleeping_for_count) {
++	 * The lockless hint may be stale. A selected writer in the count
++	 * loop must take wait_lock to finish or cancel. Only that writer
++	 * needs a wake here. Guard and assistant waits have their own wakes.
++	 */
++	if (proj63_progress(rwb) && !READ_ONCE(proj63_progress(rwb)->sleeping_for_count)) {
+ 		raw_spin_unlock_irq(&rtm->wait_lock);
+ 		return;
+ 	}
+@@ -202,8 +201,20 @@
+ 	 *
+ 	 * dec_and_test() is fully ordered, provides RELEASE.
+ 	 */
+-	if (unlikely(atomic_dec_and_test(&rwb->readers)))
++	if (unlikely(atomic_dec_and_test(&rwb->readers))) {
++#ifdef rwbase_grant_deadline
++		struct proj63_rwsem_progress *p = proj63_progress(rwb);
++
++		/*
++		 * The fully ordered decrement precedes the flag load. Pair
++		 * with the writer's set_current_state() before its count test.
++		 * Keep the locked recheck on a positive hint or no progress.
++		 */
++		if (p && !READ_ONCE(p->sleeping_for_count))
++			return;
++#endif
+ 		__rwbase_read_unlock(rwb, state, private_gate);
++	}
+ }
+ 
+ static __always_inline void rwbase_read_unlock(struct rwbase_rt *rwb,
+@@ -349,6 +360,17 @@
+ 	if (__rwbase_write_trylock(rwb))
+ 		goto out_unlock;
+ 
++#ifdef rwbase_grant_deadline
++	/*
++	 * For rwsems the state setter below is set_current_state(), whose
++	 * smp_store_mb() orders this publication before the loop's count
++	 * test. Do not replace it with __set_current_state(). Either the
++	 * final reader sees the flag or we see zero before sleeping.
++	 * Keep it set across retries and clear under wait_lock on both exits.
++	 */
++	if (proj63_progress(rwb))
++		WRITE_ONCE(proj63_progress(rwb)->sleeping_for_count, true);
++#endif
+ 	rwbase_set_and_save_current_state(state);
+ 	trace_contention_begin(rwb, LCB_F_RT | LCB_F_WRITE);
+ 	for (;;) {
+@@ -358,6 +380,10 @@
+ #endif
+ 		/* Optimized out for rwlocks */
+ 		if (rwbase_signal_pending_state(state, current)) {
++#ifdef rwbase_grant_deadline
++			if (proj63_progress(rwb))
++				WRITE_ONCE(proj63_progress(rwb)->sleeping_for_count, false);
++#endif
+ 			rwbase_restore_current_state();
+ 			__rwbase_write_unlock(rwb, 0, flags);
+ 			rwbase_post_schedule();
+@@ -368,13 +394,7 @@
+ 		if (__rwbase_write_trylock(rwb))
+ 			break;
+ 
+-#ifdef rwbase_grant_deadline
+-		/* The zero test, publication and last-reader check are
+-		 * serialized. Leave the flag set until this lock is retaken.
+-		 */
+-		if (proj63_progress(rwb))
+-			proj63_progress(rwb)->sleeping_for_count = true;
+-#endif
++		/* The count wait is committed under wait_lock. */
+ 		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+ #ifdef rwbase_grant_deadline
+ 		if (timed)
+@@ -383,12 +403,12 @@
+ #endif
+ 			rwbase_schedule();
+ 		raw_spin_lock_irqsave(&rtm->wait_lock, flags);
+-#ifdef rwbase_grant_deadline
+-		if (proj63_progress(rwb))
+-			proj63_progress(rwb)->sleeping_for_count = false;
+-#endif
+ 		set_current_state(state);
+ 	}
++#ifdef rwbase_grant_deadline
++	if (proj63_progress(rwb))
++		WRITE_ONCE(proj63_progress(rwb)->sleeping_for_count, false);
++#endif
+ 	rwbase_restore_current_state();
+ 	trace_contention_end(rwb, 0);
+ 

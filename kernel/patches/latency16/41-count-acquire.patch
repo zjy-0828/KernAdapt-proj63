@@ -1,0 +1,52 @@
+--- a/kernel/locking/rwbase_rt.c
++++ b/kernel/locking/rwbase_rt.c
+@@ -163,8 +163,9 @@
+ 	 */
+ #ifdef rwbase_take_empty
+ 	/* A delayed last reader can reach this lock after a new empty writer
+-	 * acquired and released the gate without wait_lock. Only a writer
+-	 * still draining at zero has to hold wait_lock to finish or unwind.
++	 * acquired and released the gate without wait_lock. With progress,
++	 * a zero count alone cannot stabilize the owner either. Require the
++	 * locked sleep check below before taking a reference to that task.
+ 	 */
+ 	if (atomic_read(&rwb->readers) != 0) {
+ 		raw_spin_unlock_irq(&rtm->wait_lock);
+@@ -328,19 +329,27 @@
+ 
+ #if defined(rwbase_take_empty) && defined(rwbase_drain_reader_owners)
+ 	/*
+-	 * Admission is closed and guard waits have finished. Zero is
+-	 * only a hint: keep the acquire and ownership transition under
+-	 * wait_lock, paired with the delayed last reader's recheck.
++	 * We own the gate, admission is closed and guard waits are done.
++	 * A zero count excludes outstanding credits as well as real readers.
++	 * With progress, a delayed last reader also checks sleeping_for_count
++	 * under wait_lock before touching the owner. We have not published
++	 * that flag, so we can acquire directly from the final decrement.
++	 * Keep the locked transition for instances without that check.
+ 	 */
+ 	if (!private_fast && state == TASK_UNINTERRUPTIBLE &&
+ 	    !atomic_read(&rwb->readers)) {
+-		bool held;
+-
+-		raw_spin_lock_irqsave(&rtm->wait_lock, flags);
+-		held = __rwbase_write_trylock(rwb);
+-		raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
+-		if (held)
+-			return 0;
++		if (proj63_progress(rwb)) {
++			if (atomic_cmpxchg_acquire(&rwb->readers, 0, WRITER_BIAS) == 0)
++				return 0;
++		} else {
++			bool held;
++
++			raw_spin_lock_irqsave(&rtm->wait_lock, flags);
++			held = __rwbase_write_trylock(rwb);
++			raw_spin_unlock_irqrestore(&rtm->wait_lock, flags);
++			if (held)
++				return 0;
++		}
+ 	}
+ #endif
+ 	rwbase_pre_schedule();

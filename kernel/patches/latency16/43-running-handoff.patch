@@ -1,0 +1,123 @@
+--- a/kernel/locking/rtmutex_common.h
++++ b/kernel/locking/rtmutex_common.h
+@@ -44,6 +44,7 @@
+  * @task:		task reference to the blocked task
+  * @lock:		Pointer to the rt_mutex on which the waiter blocks
+  * @wake_state:		Wakeup state to use (TASK_NORMAL or TASK_RTLOCK_WAIT)
++ * @proj63_polling:	Ordinary project mutex spinner, protected by wait_lock
+  * @ww_ctx:		WW context pointer
+  *
+  * @tree is ordered by @lock->wait_lock
+@@ -55,6 +56,9 @@
+ 	struct task_struct	*task;
+ 	struct rt_mutex_base	*lock;
+ 	unsigned int		wake_state;
++#ifdef CONFIG_PROJ63_MUTEX_PI
++	bool			proj63_polling;
++#endif
+ 	struct ww_acquire_ctx	*ww_ctx;
+ };
+ 
+@@ -209,6 +213,9 @@
+ 	if (IS_ENABLED(CONFIG_PROJ63_MUTEX_PI))
+ 		waiter->ww_ctx = NULL;
+ 	waiter->wake_state = TASK_NORMAL;
++#ifdef CONFIG_PROJ63_MUTEX_PI
++	waiter->proj63_polling = false;
++#endif
+ 	waiter->task = NULL;
+ }
+ 
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -553,6 +553,17 @@
+ 		wake_q_add(&wqh->head, task);
+ 	}
+ }
++
++/* Only public mutex_lock() can arm the handshake. Other builds of
++ * this translation unit retain the original unconditional wake.
++ */
++#if defined(CONFIG_PROJ63_MUTEX_PI) && defined(CONFIG_SMP) && \
++	defined(RT_MUTEX_BUILD_MUTEX) && !defined(PROJ63_RWSEM_LOCAL_PI) && \
++	!defined(WW_RT) && !defined(CONFIG_PREEMPT_RT) && \
++	!defined(CONFIG_DEBUG_RT_MUTEXES) && !defined(CONFIG_DEBUG_LOCK_ALLOC) && \
++	!defined(CONFIG_DEBUG_MUTEXES) && !defined(CONFIG_DEBUG_ATOMIC_SLEEP)
++#define PROJ63_POLL_HANDOFF
++#endif
+ 
+ static __always_inline void rt_mutex_wake_q_add(struct rt_wake_q_head *wqh,
+ 						struct rt_mutex_waiter *w)
+@@ -1353,7 +1364,16 @@
+ 	 * Pairs with preempt_enable() in rt_mutex_wake_up_q();
+ 	 */
+ 	preempt_disable();
++#ifdef PROJ63_POLL_HANDOFF
++	/* We still hold wait_lock. A tagged waiter is runnable and
++	 * must retry while holding this same lock before it can park.
++	 * Do not touch any wake_q node already owned by another waker.
++	 */
++	if (!waiter->proj63_polling)
++		rt_mutex_wake_q_add(wqh, waiter);
++#else
+ 	rt_mutex_wake_q_add(wqh, waiter);
++#endif
+ 	raw_spin_unlock(&current->pi_lock);
+ }
+ 
+@@ -1654,6 +1674,9 @@
+ #else
+ 	bool retry = false;
+ #endif
++#ifdef PROJ63_POLL_HANDOFF
++	bool poll_once = retry;
++#endif
+ #ifdef CONFIG_PROJ63_LATENCY_EVENTS
+ 	bool probe_retry = retry;
+ #endif
+@@ -1686,6 +1709,45 @@
+ 			owner = rt_mutex_owner(lock);
+ 		else
+ 			owner = NULL;
++#ifdef PROJ63_POLL_HANDOFF
++		if (poll_once) {
++			struct rb_node *only = &waiter->tree.entry;
++
++			poll_once = false;
++			if (owner && waiter->task == current &&
++			    waiter->wake_state == TASK_NORMAL &&
++			    lock->waiters.rb_root.rb_node == only &&
++			    !only->rb_left && !only->rb_right &&
++			    !tracepoint_enabled(sched_set_state_tp) &&
++			    READ_ONCE(current->__state) == TASK_UNINTERRUPTIBLE &&
++			    !need_resched() && task_cpu(owner) != raw_smp_processor_id() &&
++			    owner_on_cpu(owner)) {
++				bool again;
++
++				/*
++				 * This is a one-shot handshake under wait_lock.
++				 * Do not schedule voluntarily until the bit has
++				 * been cleared and the acquire retried. A newer
++				 * waiter can become top during our spin.
++				 */
++				__set_current_state(TASK_RUNNING);
++				waiter->proj63_polling = true;
++				raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
++				again = rtmutex_spin_on_owner_retry(lock, waiter, owner, &retry);
++				raw_spin_lock_irq(&lock->wait_lock);
++				waiter->proj63_polling = false;
++				set_current_state(state);
++				if (try_to_take_rt_mutex(lock, current, waiter)) {
++					lockevent_inc(rtmutex_slow_acq3);
++					break;
++				}
++				if (again)
++					continue;
++				/* A failed spin may now park with wakes armed. */
++				owner = NULL;
++			}
++		}
++#endif
+ 		raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
+ 
+ 		if (!owner || !rtmutex_spin_on_owner_retry(lock, waiter, owner, &retry)) {
