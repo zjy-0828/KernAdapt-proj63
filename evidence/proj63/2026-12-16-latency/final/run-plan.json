@@ -1,0 +1,36 @@
+{
+  "images": {
+    "N": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/separate/N/bzImage",
+    "P": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/separate/P/bzImage",
+    "F": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/notify/C/bzImage",
+    "L": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/notify-service/C/bzImage"
+  },
+  "sha256": {
+    "N": "f173382ee1b180e4cf7d800060dbe248929d43663cda55b5664fb30b04b25954",
+    "P": "fbd8f5a2bfdbf4118fde52a869148d20ebad3eda05e95053bb8c3c5d3c4df534",
+    "F": "cbd484dba0d56e1c2e48f8f69e681c0dda6ff11fcf49ecd63f5dd6a77b7e1cac",
+    "L": "e232060cd5aab2f035481f728e181fcc93514bcda4c788dccd85d2853a199422"
+  },
+  "params": "p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0xfffffff p63.short=320000 p63.long=1600000 p63.med=4000000",
+  "order": [
+    "NPLF",
+    "PFNL",
+    "FLPN",
+    "LNFP",
+    "NPLF",
+    "PFNL",
+    "FLPN",
+    "LNFP",
+    "NPLF",
+    "PFNL",
+    "FLPN",
+    "LNFP"
+  ],
+  "timeout": 520,
+  "source": "263f11c4088f29a10e697364a55e9f6f6a7cbf21715c2a7d8c970ef39fd5b67d",
+  "launcher": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+  "protocol": "7df7cf951fae72bbbdf7ff792899c1cee714dbbdf204996e23c5eae8d6196a6c",
+  "prepared_ns": 1797443615673753460,
+  "prepared_mono_ns": 56486549965312,
+  "host_boot": "fc28d11fa39eb44de4fac1d5ec8a1e13984b63d7abfe0832cae8795857089ae3"
+}
