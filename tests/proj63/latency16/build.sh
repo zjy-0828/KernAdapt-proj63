@@ -114,6 +114,13 @@ if [[ ${DIAG:-0} == 1 ]]; then
   [[ $src != fair && ( $a == N || $a == O || $a == B ) ]] && continue
   if [[ $a == C && $src == fair && ${ADMIT_WATCH:-0} == 1 ]]; then
    python3 -B "$t/admit_watch.py" >"$s/kernel/locking/p63fair.c"
+  elif [[ $src == wake_check && ,${SERIES:-}, == *,5[34],* ]]; then
+   {
+    head -1 "$t/$src.c"
+    if [[ ,$SERIES, == *,53,* ]]; then echo '#define P63_TAG_CHECK 1'; fi
+    if [[ ,$SERIES, == *,54,* ]]; then echo '#define P63_PRECOUNT_CHECK 1'; fi
+    tail -n +2 "$t/$src.c"
+   } >"$s/kernel/locking/p63$src.c"
   elif [[ $src == assist_check && ,${SERIES:-}, == *,52,* ]]; then
    sed '1a#define P63_EAGER_CHECK 1' "$t/$src.c" >"$s/kernel/locking/p63$src.c"
   elif [[ $src == late_check && ,${SERIES:-}, == *,51,* ]]; then

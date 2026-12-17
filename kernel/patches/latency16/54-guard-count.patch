@@ -1,0 +1,25 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1504,4 +1504,22 @@
+ 		return false;
+ 	}
++	/*
++	 * The actual gate owner is blocked on this guard. Holding its
++	 * wait_lock prevents H from either completing or cancelling the
++	 * guard wait, so H cannot be sleeping in the count drain. With
++	 * admission closed and one remaining physical read reference,
++	 * there is no other holder or outstanding read credit. Publish
++	 * our decrement before making the guard available. Keep the full
++	 * ordering of atomic_dec_and_test() and the complete PI unlock.
++	 * The task state only selects this path. It proves no ownership.
++	 */
++	if (READ_ONCE(rt_mutex_top_waiter(guard)->task->__state) == TASK_UNINTERRUPTIBLE &&
++	    atomic_cmpxchg(&rwb->readers, 1, 0) == 1) {
++		debug_rt_mutex_unlock(guard);
++		mark_wakeup_next_waiter(&wqh, guard);
++		raw_spin_unlock_irqrestore(&guard->wait_lock, flags);
++		rt_mutex_wake_up_q(&wqh);
++		return true;
++	}
+ 	debug_rt_mutex_unlock(guard);
+ 	mark_wakeup_next_waiter(&wqh, guard);

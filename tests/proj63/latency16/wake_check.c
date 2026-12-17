@@ -40,6 +40,8 @@ static atomic_t occupancy, wake_events[3], fault;
 static DECLARE_COMPLETION(retire_high);
 static bool enabled, cancel_enabled, run_exit, window_open, window_done;
 static bool idle_enabled, idle_round;
+static bool early, tag_cancel;
+static atomic_t early_events;
 static DECLARE_COMPLETION(preempted);
 static int scenario;
 static unsigned int stage;
@@ -120,6 +122,49 @@ void p63_wake_event(struct rw_semaphore *sem, unsigned int phase)
 	if (sem != &subject)
 		return;
 	high = actors[HIGH_WRITER].task;
+	if (phase == 4) {
+		struct rt_mutex_base *guard = &bank.slots[0].guard;
+
+		if (!tag_cancel)
+			return;
+		/* Outside both wait locks. H cancels before we choose the
+		 * slow unlock. Only the owner may release the empty guard.
+		 */
+		if (irqs_disabled() || current != actors[LOW_READER].task ||
+		    READ_ONCE(guard->owner) == current || rt_mutex_owner(guard) != current ||
+		    !off_cpu_wait(high) || !READ_ONCE(high->pi_blocked_on))
+			record_fault(13);
+		deadline = ktime_get_ns() + 150000000ULL;
+		smp_store_release(&window_open, true);
+		while (!smp_load_acquire(&window_done)) {
+			if (ktime_get_ns() >= deadline) {
+				record_fault(14);
+				return;
+			}
+			cpu_relax();
+		}
+		if (READ_ONCE(high->pi_blocked_on) || READ_ONCE(high->wake_q.next) ||
+		    READ_ONCE(current->prio) != current->normal_prio ||
+		    rt_mutex_owner(guard) != current || rt_mutex_has_waiters(guard) ||
+		    rt_mutex_base_is_locked(&sem->rwbase.rtmutex))
+			record_fault(15);
+		return;
+	}
+	if (phase == 3) {
+		struct rt_mutex_base *guard = &bank.slots[0].guard;
+
+		/* After decrement, while the donor is still queued. */
+		if (!early || !irqs_disabled() || current != actors[LOW_READER].task ||
+		    atomic_read(&sem->rwbase.readers) ||
+		    rt_mutex_owner(&sem->rwbase.rtmutex) != high ||
+		    rt_mutex_owner(guard) != current || !rt_mutex_has_waiters(guard) ||
+		    rt_mutex_top_waiter(guard)->task != high ||
+		    rt_mutex_top_waiter(guard) != READ_ONCE(high->pi_blocked_on) ||
+		    READ_ONCE(current->prio) != high->normal_prio)
+			record_fault(12);
+		atomic_inc(&early_events);
+		return;
+	}
 	if (phase == 2) {
 		if (current != high || !irqs_disabled())
 			record_fault(2);
@@ -237,7 +282,7 @@ static int wake_worker(void *arg)
 			a->rc = down_write_killable(&subject);
 			a->sleeps = current->nvcsw - switches;
 			CHECK(fatal_signal_pending(current));
-			CHECK(READ_ONCE(current->wake_q.next) == WAKE_Q_TAIL);
+			CHECK(READ_ONCE(current->wake_q.next) == (tag_cancel ? NULL : WAKE_Q_TAIL));
 			/* The ownerless guard is tried before checking signals.
 			 * The initial physical try also wins at zero. At one,
 			 * the count loop sees SIGKILL before it can park.
@@ -246,17 +291,25 @@ static int wake_worker(void *arg)
 			if (a->rc) {
 				CHECK(atomic_read(&subject.rwbase.readers) == READER_BIAS + 1);
 				CHECK(!rt_mutex_base_is_locked(&subject.rwbase.rtmutex));
-				CHECK(!rt_mutex_base_is_locked(&bank.slots[0].guard));
+				CHECK(!!rt_mutex_base_is_locked(&bank.slots[0].guard) == tag_cancel);
 				goto restored;
 			}
 		} else {
-			down_write(&subject);
+#ifdef P63_PRECOUNT_CHECK
+			/* Preserve the original guard-to-count race on a genuine
+			 * killable request, which cannot use the new fast path.
+			 */
+			if (!early && scenario != ANONYMOUS)
+				CHECK(!down_write_killable(&subject));
+			else
+#endif
+				down_write(&subject);
 			a->sleeps = current->nvcsw - switches;
 		}
 		CHECK(!atomic_cmpxchg(&occupancy, 0, 100));
 		CHECK(rt_mutex_owner(&subject.rwbase.rtmutex) == current);
 		CHECK(atomic_read(&subject.rwbase.readers) == WRITER_BIAS);
-		if (scenario < KILL_BEFORE)
+		if (scenario < KILL_BEFORE && !(early && scenario == SPIN_TO_COUNT))
 			CHECK(!READ_ONCE(current->wake_q.next));
 		CHECK(atomic_cmpxchg(&occupancy, 100, 0) == 100);
 		up_write(&subject);
@@ -340,6 +393,7 @@ static void run_case(int which)
 	window_open = window_done = false;
 	reinit_completion(&retire_high);
 	atomic_set(&fault, 0);
+	atomic_set(&early_events, 0);
 	for (i = 0; i < 3; i++)
 		atomic_set(&wake_events[i], 0);
 	if (idle_round && which != SPIN_TO_COUNT) {
@@ -382,23 +436,32 @@ static void run_case(int which)
 			cpu_relax();
 		}
 		CHECK(off_cpu_wait(h) && READ_ONCE(h->pi_blocked_on));
-		CHECK(READ_ONCE(h->wake_q.next) == WAKE_Q_TAIL);
+		CHECK(READ_ONCE(h->wake_q.next) == (tag_cancel ? NULL : WAKE_Q_TAIL));
 		CHECK(!send_sig(SIGKILL, h, 1));
 		await_event(&actors[HIGH_WRITER].done);
 		smp_store_release(&window_done, true);
 	}
 	await_event(&actors[LOW_READER].done);
 	CHECK(!atomic_read(&fault));
-	CHECK(atomic_read(&wake_events[0]) == (which != ANONYMOUS));
-	CHECK(atomic_read(&wake_events[1]) == (which != ANONYMOUS));
-	CHECK(!!atomic_read(&wake_events[2]) == (which == SPIN_TO_COUNT || which == ANONYMOUS));
+	CHECK(atomic_read(&early_events) == early);
+	CHECK(atomic_read(&wake_events[0]) == (!early && !tag_cancel && which != ANONYMOUS));
+	CHECK(atomic_read(&wake_events[1]) == (!early && !tag_cancel && which != ANONYMOUS));
+	CHECK(!!atomic_read(&wake_events[2]) ==
+	      (!early && (which == SPIN_TO_COUNT || which == ANONYMOUS)));
 	if (which >= KILL_BEFORE) {
 		CHECK(!READ_ONCE(actors[HIGH_WRITER].task->wake_q.next));
 		complete(&retire_high);
 	} else {
 		await_event(&actors[HIGH_WRITER].done);
 	}
-	CHECK(actors[HIGH_WRITER].sleeps > 0);
+	/* A spinner may return before the guard wake has finished.
+	 * Check the queue after both return, with both references held.
+	 */
+	CHECK(!READ_ONCE(actors[HIGH_WRITER].task->wake_q.next));
+	if (early && which == SPIN_TO_COUNT)
+		CHECK(!actors[HIGH_WRITER].sleeps);
+	else
+		CHECK(actors[HIGH_WRITER].sleeps > 0);
 	for (i = 0; i < NROLES; i++)
 		CHECK(!kthread_stop_put(actors[i].task));
 	if (blocker)
@@ -416,6 +479,15 @@ static void run_case(int which)
 	}
 	CHECK(down_write_trylock(&subject));
 	up_write(&subject);
+	if (tag_cancel) {
+		pr_info("P63TAG stale=1 rc=%d restored=1 reusable=1\n", actors[HIGH_WRITER].rc);
+		return;
+	}
+	if (early) {
+		pr_info("P63PRECOUNT case=%d idle=%d writer_nv=%lu early=1 count_wait=0 restored=1 reusable=1\n",
+			which, idle_round, actors[HIGH_WRITER].sleeps);
+		return;
+	}
 	if (which >= KILL_BEFORE) {
 		pr_info("P63WAKECANCEL case=%d phase=%d pending=1 rc=%d drained=1 writer_nv=%lu restored=1 reusable=1\n",
 			which, which == KILL_AFTER, actors[HIGH_WRITER].rc,
@@ -425,6 +497,16 @@ static void run_case(int which)
 	pr_info("P63WAKE case=%d guard_wake=%d after_count=%d count_wait=%d writer_nv=%lu restored=1 reusable=1\n",
 		which, atomic_read(&wake_events[0]), atomic_read(&wake_events[1]),
 		atomic_read(&wake_events[2]), actors[HIGH_WRITER].sleeps);
+}
+
+static void check_precount(void)
+{
+#ifdef P63_PRECOUNT_CHECK
+	early = true;
+	run_case(PARK_GUARD);
+	run_case(SPIN_TO_COUNT);
+	early = false;
+#endif
 }
 
 static int __init wake_check_init(void)
@@ -448,6 +530,12 @@ static int __init wake_check_init(void)
 		run_case(KILL_AFTER);
 		pr_info("P63WAKECANCEL PASS\n");
 	}
+#ifdef P63_TAG_CHECK
+	tag_cancel = true;
+	run_case(KILL_BEFORE);
+	tag_cancel = false;
+#endif
+	check_precount();
 	if (idle_enabled) {
 #ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
 		CHECK(!bank.progress.assist);
@@ -457,6 +545,7 @@ static int __init wake_check_init(void)
 		pr_info("P63WAKEIDLE BEGIN cpu=2\n");
 		for (i = PARK_GUARD; i <= KILL_AFTER; i++)
 			run_case(i);
+		check_precount();
 		idle_round = false;
 		CHECK(!proj63_rwsem_assist_stop(&subject, &bank));
 		CHECK(!bank.progress.assist);

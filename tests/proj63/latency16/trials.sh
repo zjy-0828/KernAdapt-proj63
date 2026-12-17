@@ -67,6 +67,14 @@ inspect_guest() {
   grep -q 'P63ORDER PASS' "$log"
   test "$(grep -c 'P63ORDER typed=.*no_service=1 restored=1 reusable=1' "$log")" = 6
  fi
+ if [[ ,$SERIES, == *,53,* ]]; then
+  grep -q 'P63TAG stale=1 rc=-4 restored=1 reusable=1' "$log"
+ fi
+ if [[ ,$SERIES, == *,54,* ]]; then
+  precount_cases=2
+  if [[ ,$SERIES, == *,39,* ]]; then precount_cases=4; fi
+  test "$(grep -c 'P63PRECOUNT .*early=1 count_wait=0 restored=1 reusable=1' "$log")" = "$precount_cases"
+ fi
  if [[ ,$SERIES, == *,52,* ]]; then
   test "$(grep -c 'P63EAGER .* jobs=1 restored=1 exclusive=1' "$log")" = 4
  fi

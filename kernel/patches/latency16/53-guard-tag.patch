@@ -1,0 +1,18 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1541,9 +1541,11 @@
+ 		preempt_disable();
+ 		WRITE_ONCE(s->task, NULL);
+-		/* The same cmpxchg and slow unlock as __rt_mutex_unlock().
+-		 * Only the slow path can remove an actual PI waiter. It takes
+-		 * raw locks but does not sleep. Debug rtmutex always takes it.
++		/*
++		 * A tagged owner cannot match the owner-only release CAS.
++		 * On a stale hint the slow path still checks the wait tree
++		 * under wait_lock and retries a safe empty-tree unlock.
+ 		 */
+-		if (likely(rt_mutex_cmpxchg_release(&s->guard, current, NULL)))
++		if (likely(READ_ONCE(s->guard.owner) == current &&
++			   rt_mutex_cmpxchg_release(&s->guard, current, NULL)))
+ 			return true;
+ 		if (proj63_publish_before_wake(sem, &s->guard))

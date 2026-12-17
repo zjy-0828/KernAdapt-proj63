@@ -35,6 +35,18 @@ pilot() {
 }
 
 case $1 in
+ tag) check_variant guard-tag 53 stress-tier ;;
+ precount) check_variant guard-count 54 stress-tier ;;
+ build-exit)
+  measure_variant guard-tag 53
+  measure_variant guard-count 54
+  ;;
+ exit)
+  # Both one- and two-reader conflicts. Include the writer-only controls.
+  pilot guard-exit 0x34340 'NF NM NX FM FX MX' N="$images/aligned5/N/bzImage" \
+   F="$images/aligned5/C/bzImage" M="$images/guard-tag/C/bzImage" X="$images/guard-count/C/bzImage"
+  python3 -B "$t/join_cost.py" "$r/guard-exit" "$r/guard-exit-stats/exit-order.csv"
+  ;;
  direct) check_variant count-direct 41 ;;
  hint) check_variant count-hint 42 ;;
  both) check_variant count-both 41,42 stress-tier ;;

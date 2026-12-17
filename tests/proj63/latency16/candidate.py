@@ -38,7 +38,7 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
                          ('36','21'),('36','22'),('38','16'),('38','30'),('38','37'),
                          ('39','36'),('39','20'),('40','39'),('40','25'),
                          ('41','05'),('41','22'),('42','22'),('43','25'),('44','38'),('45','39'),('46','45'),('47','45'),
-                         ('48','08'),('48','23'),('49','48'),('50','43'),('51','46'),('52','45')]:
+                         ('48','08'),('48','23'),('49','48'),('50','43'),('51','46'),('52','45'),('53','36'),('54','36')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -132,6 +132,16 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
             raise ValueError('wake release')
         files[rw]=files[rw].replace(tag,b'\tp63_wake_event(sem, 0);\n\t__up_read(sem);\n'
                                       b'\tp63_wake_event(sem, 1);\n\trt_mutex_wake_up_q(&wqh);')
+        if '53' in numbers:
+            key=b'\t\tif (proj63_publish_before_wake(sem, &s->guard))'
+            if files[rw].count(key)!=1:
+                raise ValueError('guard retirement probe')
+            files[rw]=files[rw].replace(key,b'\t\tp63_wake_event(sem, 4);\n'+key)
+        if '54' in numbers:
+            key=b'atomic_cmpxchg(&rwb->readers, 1, 0) == 1) {\n'
+            if files[rw].count(key)!=1:
+                raise ValueError('guard/count probe')
+            files[rw]=files[rw].replace(key,key+b'\t\tp63_wake_event(sem, 3);\n')
         rb='kernel/locking/rwbase_rt.c'
         if '42' in numbers:
             tag=b'\t\t/* The count wait is committed under wait_lock. */'
@@ -180,6 +190,9 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         # Deliberately widen one guard retirement in diagnostic kernels.
         rw='kernel/locking/rwsem.c'
         tag=b'if (likely(rt_mutex_cmpxchg_release(&s->guard, current, NULL)))'
+        if '53' in numbers:
+            tag=(b'if (likely(READ_ONCE(s->guard.owner) == current &&\n'
+                 b'\t\t\t   rt_mutex_cmpxchg_release(&s->guard, current, NULL)))')
         ret=b'return true;' if '21' in numbers else b'return false;'
         origin=tag+b'\n\t\t\t'+ret
         probe=(tag+b' {\n\t\t\textern void p63_release_probe(struct rw_semaphore *sem);\n'
