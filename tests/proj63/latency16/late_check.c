@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
-/* KernAdapt, AI-assisted diagnostic for late service dispatch (#39 + #45 + #46).
+/* KernAdapt, AI-assisted diagnostic for late service dispatch (#39 + #45 + #46, optional #51).
  * Disposable non-RT six-CPU guest, built into kernel/locking/ only.
  * Phase hooks belong to the diagnostic image, never a timing run.
  */
@@ -19,7 +19,18 @@ void p63_late_event(struct rw_semaphore *sem, unsigned int phase);
 #include "rtmutex_common.h"
 
 enum role { L0, L1, M0, M1, HIGH, NR_ROLES };
-enum scenario { LATE, NO_M1, Y_FIRST, X_FIRST, AFTER_OFFER };
+enum scenario { LATE, NO_M1, Y_FIRST, X_FIRST, AFTER_OFFER,
+	 RUN_M1, RUN_BOTH, RUN_NONE };
+#ifdef P63_LATE_DUAL
+#define LAST_CASE RUN_NONE
+#else
+#define LAST_CASE AFTER_OFFER
+#endif
+
+static bool late_job(unsigned int which)
+{
+	return which == LATE || which == RUN_M1 || which == RUN_BOTH;
+}
 static const int cpu_id[] = { 1, 2, 1, 2, 3 };
 static const int fifo[] = { 10, 10, 40, 40, 80 };
 static struct proj63_thread_rwlock_reader subject;
@@ -27,7 +38,7 @@ static struct timer_list watchdog;
 static atomic_t inside = ATOMIC_INIT(0);
 static struct task_struct *producer;
 static bool enabled;
-static unsigned int resume_phase;
+static int resume_phase;
 static atomic_t published;
 static unsigned int scenario, sequence;
 static int paused;
@@ -76,12 +87,13 @@ void p63_late_event(struct rw_semaphore *sem, unsigned int phase)
 	CHECK(smp_load_acquire(&producer) == current && !irqs_disabled());
 	CHECK(phase <= 5 && sequence < 0x10000);
 	smp_store_release(&sequence, (sequence << 4) | (phase + 1));
-	if (phase != 1 && !(phase == 2 && scenario == AFTER_OFFER) &&
-	    !(phase == 3 && scenario == LATE))
+	if (!(phase == 0 && scenario >= RUN_M1) && phase != 1 &&
+	    !(phase == 2 && scenario == AFTER_OFFER) &&
+	    !(phase == 3 && late_job(scenario)))
 		return;
 	until = jiffies + LIMIT;
 	smp_store_release(&paused, (int)phase);
-	while (smp_load_acquire(&resume_phase) < phase) {
+	while (smp_load_acquire(&resume_phase) < (int)phase) {
 		CHECK(time_before(jiffies, until));
 		cpu_relax();
 	}
@@ -191,24 +203,27 @@ static struct task_struct *top_donor(int id)
 static void release_pair(int id)
 {
 	smp_store_release(&team[id].leave, true);
-	if (id == L0 || scenario != NO_M1)
+	if (team[M0 + id].task)
 		smp_store_release(&team[M0 + id].leave, true);
 	CHECK(wait_for_completion_timeout(&team[id].done, LIMIT));
-	if (id == L0 || scenario != NO_M1)
+	if (team[M0 + id].task)
 		CHECK(wait_for_completion_timeout(&team[M0 + id].done, LIMIT));
 }
 
 static void exercise(unsigned int which)
 {
 	struct task_struct *service = NULL;
-	bool dispatch = which == LATE || which == AFTER_OFFER;
+	bool dispatch = late_job(which) || which == AFTER_OFFER;
 	int i;
 	u64 jobs;
 
 	scenario = which;
 	sequence = 0;
 	paused = -1;
-	resume_phase = 0;
+	resume_phase = -1;
+	/* No stale references for omitted interferers. */
+	team[M0].task = NULL;
+	team[M1].task = NULL;
 	atomic_set(&published, 0);
 	mod_timer(&watchdog, jiffies + 15 * HZ);
 	CHECK(!subject.bank.progress.assist);
@@ -216,17 +231,40 @@ static void exercise(unsigned int which)
 	CHECK(subject.bank.progress.assist);
 	launch(L0);
 	launch(L1);
-	launch(M0);
-	AWAIT(displaced(L0) && task_curr(team[L1].task) &&
+	if (which < RUN_M1) {
+		launch(M0);
+		AWAIT(displaced(L0));
+	} else {
+		AWAIT(task_curr(team[L0].task) && !test_tsk_need_resched(team[L0].task));
+	}
+	AWAIT(task_curr(team[L1].task) &&
 	      !test_tsk_need_resched(team[L1].task));
 	CHECK(subject.bank.slots[0].task == team[L0].task);
 	CHECK(subject.bank.slots[1].task == team[L1].task);
 	launch(HIGH);
+	if (which >= RUN_M1) {
+		/* After the selection snapshot, before H queues. Do not
+		 * wait for M0 to run once L0 has inherited priority 19.
+		 */
+		AWAIT(smp_load_acquire(&paused) == 0);
+		CHECK(sequence == 1 && atomic_read(&inside) == 2);
+		for (i = L0; i <= L1; i++) {
+			struct task_struct *r = team[i].task;
+
+			CHECK(task_curr(r) && !test_tsk_need_resched(r));
+			CHECK(READ_ONCE(r->prio) == 89 && !top_donor(i));
+		}
+		if (which == RUN_BOTH) {
+			launch(M0);
+			AWAIT(displaced(L0));
+		}
+		smp_store_release(&resume_phase, 0);
+	}
 	AWAIT(smp_load_acquire(&paused) == 1);
 	CHECK(sequence == 0x12 && atomic_read(&inside) == 2);
 	AWAIT(top_donor(L0) == team[HIGH].task && smp_load_acquire(&team[L0].ran19));
 	CHECK(!top_donor(L1) && READ_ONCE(team[L1].task->prio) == 89);
-	if (which != NO_M1) {
+	if (which != NO_M1 && which != RUN_NONE) {
 		launch(M1);
 		AWAIT(displaced(L1));
 	}
@@ -236,9 +274,9 @@ static void exercise(unsigned int which)
 	if (which == X_FIRST)
 		release_pair(L0);
 	CHECK(!completion_done(&team[HIGH].done));
-	smp_store_release(&resume_phase, 1U);
+	smp_store_release(&resume_phase, 1);
 
-	if (which == LATE) {
+	if (late_job(which)) {
 		AWAIT(smp_load_acquire(&paused) == 3);
 		CHECK(sequence == 0x1234);
 		AWAIT(smp_load_acquire(&team[L1].ran49));
@@ -247,7 +285,7 @@ static void exercise(unsigned int which)
 		CHECK(service->normal_prio == 49 && READ_ONCE(service->prio) == 49);
 		release_pair(L0);
 		CHECK(!completion_done(&team[HIGH].done));
-		smp_store_release(&resume_phase, 3U);
+		smp_store_release(&resume_phase, 3);
 		AWAIT(smp_load_acquire(&team[L1].ran19));
 		CHECK(top_donor(L1) == service && READ_ONCE(service->prio) == 19);
 		release_pair(L1);
@@ -261,7 +299,7 @@ static void exercise(unsigned int which)
 		release_pair(L0);
 		CHECK(!atomic_read(&subject.backend.rwbase.readers));
 		CHECK(!completion_done(&team[HIGH].done));
-		smp_store_release(&resume_phase, 2U);
+		smp_store_release(&resume_phase, 2);
 	} else {
 		AWAIT(smp_load_acquire(&sequence) == 0x126);
 		if (which != X_FIRST)
@@ -276,7 +314,7 @@ static void exercise(unsigned int which)
 	CHECK(wait_for_completion_timeout(&team[HIGH].done, LIMIT));
 	smp_store_release(&producer, NULL);
 	for (i = 0; i < NR_ROLES; i++) {
-		if (i == M1 && which == NO_M1)
+		if (!team[i].task)
 			continue;
 		CHECK(!kthread_stop_put(team[i].task));
 	}
@@ -295,7 +333,7 @@ static void exercise(unsigned int which)
 	jobs = proj63_guard_assist_stop(&subject);
 	CHECK(!subject.bank.progress.assist && jobs == dispatch);
 	CHECK(sequence == (dispatch ? 0x12345 : 0x126));
-	CHECK(atomic_read(&published) == (which != LATE));
+	CHECK(atomic_read(&published) == !late_job(which));
 	proj63_thread_reader_read_lock(&subject);
 	proj63_thread_reader_read_unlock(&subject);
 	proj63_thread_reader_write_lock(&subject);
@@ -320,7 +358,7 @@ static int __init late_check(void)
 	CHECK(!set_cpus_allowed_ptr(current, cpumask_of(0)));
 	timer_setup(&watchdog, timeout_late, TIMER_PINNED);
 	proj63_thread_rwlock_reader_init(&subject);
-	for (i = LATE; i <= AFTER_OFFER; i++)
+	for (i = LATE; i <= LAST_CASE; i++)
 		exercise(i);
 	timer_shutdown_sync(&watchdog);
 	CHECK(!set_cpus_allowed_ptr(current, &saved));

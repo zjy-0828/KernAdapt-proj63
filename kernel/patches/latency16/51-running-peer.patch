@@ -1,0 +1,20 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1929,7 +1929,16 @@
+ 			      !task_curr(x))) ||
+ 			    (task_cpu(y) == a->cpu &&
+ 			     (!READ_ONCE(x->on_cpu) || test_tsk_need_resched(x) ||
+-			      !task_curr(x)) && (recheck = true))) &&
++			      !task_curr(x) ||
++			      /* KernAdapt, AI-assisted. Also revisit a running
++			       * local peer once after a real guard-0 enqueue.
++			       * No delay and no service on this hint alone.
++			       */
++			      (!need_resched() && task_curr(y) &&
++			       task_cpu(x) != raw_smp_processor_id() &&
++			       task_cpu(y) != raw_smp_processor_id() &&
++			       !IS_ENABLED(CONFIG_DEBUG_RWSEMS))) &&
++			     (recheck = true))) &&
+ 			   sched_task_on_rq(x) && sched_task_on_rq(y) &&
+ 			   task_cpu(x) != task_cpu(y) && task_cpu(x) != a->cpu &&
+ 			   /* Starting on reader 1's CPU may preempt it. The

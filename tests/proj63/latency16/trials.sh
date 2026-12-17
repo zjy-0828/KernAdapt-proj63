@@ -58,8 +58,10 @@ inspect_guest() {
  fi
  if [[ ,$SERIES, == *,43,* ]]; then grep -q 'P63SPIN PASS' "$log"; fi
  if [[ ,$SERIES, == *,46,* ]]; then
+  late_cases=5
+  if [[ ,$SERIES, == *,51,* ]]; then late_cases=8; fi
   grep -q 'P63LATE PASS' "$log"
-  test "$(grep -c 'P63LATE case=.*restored=1 exclusive=1 reusable=1' "$log")" = 5
+  test "$(grep -c 'P63LATE case=.*restored=1 exclusive=1 reusable=1' "$log")" = "$late_cases"
  fi
  if [[ ,$SERIES, == *,48,* ]]; then
   grep -q 'P63ORDER PASS' "$log"
