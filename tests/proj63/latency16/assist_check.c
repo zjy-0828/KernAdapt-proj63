@@ -228,6 +228,13 @@ static bool service_placement(struct task_struct *service)
 		struct task_struct *r = actors[L1].task;
 		struct task_struct *m = actors[M1].task;
 
+#ifdef P63_EAGER_CHECK
+		if (!m)
+			return task_cpu(r) == service_cpu &&
+			       task_cpu(actors[L0].task) != service_cpu &&
+			       !READ_ONCE(service->on_cpu) && READ_ONCE(r->on_cpu) &&
+			       READ_ONCE(r->normal_prio) == 89;
+#endif
 		return task_cpu(r) == service_cpu && task_cpu(m) == service_cpu &&
 		       task_cpu(actors[L0].task) != service_cpu &&
 		       !READ_ONCE(service->on_cpu) && READ_ONCE(r->on_cpu) &&
@@ -362,6 +369,63 @@ static void check_cycle(int last)
 		actors[M1].final, actors[HIGH].final, cycle == last, kind, service_cpu);
 }
 
+#ifdef P63_EAGER_CHECK
+/* Deliberately no M1. Verify that a running second reader is boosted
+ * by a real service waiter, and that the writer must still join it.
+ */
+static void check_running_peer(bool first_displaced)
+{
+	struct task_struct *service;
+	unsigned long until;
+	int i;
+
+	mod_timer(&watchdog, jiffies + 15 * HZ);
+	CHECK(service_cpu == placement[L1] && !start_service());
+	actors[M0].task = NULL;
+	actors[M1].task = NULL;
+	launch(L0);
+	launch(L1);
+	if (first_displaced)
+		launch(M0);
+	until = jiffies + LIMIT;
+	while (!(first_displaced ? preempted(L0) : task_curr(actors[L0].task)) ||
+	       !task_curr(actors[L1].task) || test_tsk_need_resched(actors[L1].task)) {
+		CHECK(time_before(jiffies, until));
+		usleep_range(50, 150);
+	}
+	launch(HIGH);
+	service = await_pair();
+	CHECK(atomic_read(&inside) == 2 && !completion_done(&actors[HIGH].done));
+	smp_store_release(&actors[L0].leave, true);
+	if (first_displaced)
+		smp_store_release(&actors[M0].leave, true);
+	await_event(&actors[L0].done);
+	await_chain(service);
+	CHECK(atomic_read(&inside) == 1 && !completion_done(&actors[HIGH].done));
+	smp_store_release(&actors[L1].leave, true);
+	for (i = 0; i < ROLES; i++) {
+		if (!actors[i].task)
+			continue;
+		if (i != L0)
+			await_event(&actors[i].done);
+		CHECK(!kthread_stop_put(actors[i].task));
+	}
+	CHECK(!atomic_read(&inside));
+	CHECK(atomic_read(&target->rwbase.readers) == READER_BIAS);
+	CHECK(!rt_mutex_base_is_locked(&target->rwbase.rtmutex));
+	for (i = 0; i < 2; i++) {
+		CHECK(!bank->slots[i].task && !bank->slots[i].depth);
+		CHECK(!rt_mutex_base_is_locked(&bank->slots[i].guard));
+	}
+	CHECK(READ_ONCE(service->prio) == 49 && !READ_ONCE(service->pi_blocked_on));
+	put_task_struct(service);
+	stop_service(1);
+	timer_delete_sync(&watchdog);
+	pr_info("P63EAGER kind=%s m0=%d pair=19,49 chain=19,19 jobs=1 restored=1 exclusive=1\n",
+		kind, first_displaced);
+}
+#endif
+
 static void check_placements(void)
 {
 	service_cpu = 5;
@@ -372,6 +436,10 @@ static void check_placements(void)
 	service_cpu = placement[L1];
 	for (cycle = 1; cycle <= 4; cycle++)
 		check_cycle(4);
+#ifdef P63_EAGER_CHECK
+	check_running_peer(false);
+	check_running_peer(true);
+#endif
 	service_cpu = 5;
 #endif
 }

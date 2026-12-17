@@ -67,6 +67,9 @@ inspect_guest() {
   grep -q 'P63ORDER PASS' "$log"
   test "$(grep -c 'P63ORDER typed=.*no_service=1 restored=1 reusable=1' "$log")" = 6
  fi
+ if [[ ,$SERIES, == *,52,* ]]; then
+  test "$(grep -c 'P63EAGER .* jobs=1 restored=1 exclusive=1' "$log")" = 4
+ fi
  if [[ ,$SERIES, == *,50,* ]]; then
   grep -q 'P63GATE PASS' "$log"
   test "$(grep -c 'P63GATE case=.*restored=1 reusable=1' "$log")" = 9

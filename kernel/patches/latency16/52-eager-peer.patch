@@ -1,0 +1,45 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1609,9 +1609,10 @@
+ 	if (reverse && sem->read_progress && sem->read_progress->assist &&
+ 	    task_cpu(a) != raw_smp_processor_id() && task_cpu(a) != task_cpu(b) &&
+ 	    sched_task_on_rq(a) && owner_on_cpu(a) && !test_tsk_need_resched(a))
+-		/* During switch-out, on_cpu may outlast rq->curr. */
+-		*direct = !proj63_local_peer(sem->read_progress->assist, b) ||
+-			  task_curr(a);
++		/* The local service can wait on the peer before its next
++		 * switch, including when a reschedule arrives after this test.
++		 */
++		*direct = !proj63_local_peer(sem->read_progress->assist, b);
+ #endif
+ out:
+ 	rcu_read_unlock();
+@@ -1824,20 +1825,16 @@
+ 		barrier();
+ 		eligible = task_is_running(x) && task_is_running(y) &&
+ 			   /*
+-			    * If only the first reader needs help, visiting
+-			    * guard 0 directly lets reader 1 keep its CPU.
+-			    * Direct dispatch covers the reverse order. Allow
+-			    * dispatch when reader 1 has a pending reschedule,
+-			    * even before a switch. These observations can
+-			    * go stale; both guards are always drained.
++			    * KernAdapt: for an explicitly selected local service
++			    * and two remote readers, submit the second real guard
++			    * even when both still run. A pending reschedule IPI
++			    * need not yet have set need_resched. This intentionally
++			    * buys coverage at the cost of extra service switches.
++			    * Preserve the remote-service displacement check.
+ 			    */
+ 			   (!READ_ONCE(y->on_cpu) || test_tsk_need_resched(y) ||
+-			    /* A local service can cover a switch in progress.
+-			     * Require signs of displacement on both CPUs.
+-			     */
+-			    (task_cpu(y) == a->cpu && !task_curr(y) &&
+-			     (!READ_ONCE(x->on_cpu) || test_tsk_need_resched(x) ||
+-			      !task_curr(x)))) &&
++			    (task_cpu(y) == a->cpu &&
++			     task_cpu(x) != raw_smp_processor_id())) &&
+ 			   sched_task_on_rq(x) && sched_task_on_rq(y) &&
+ 			   task_cpu(x) != task_cpu(y) && task_cpu(x) != a->cpu &&
+ 			   /* Starting on reader 1's CPU may preempt it. The
