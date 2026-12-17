@@ -1,0 +1,4 @@
+raw/peer-notify-diag/serial.log:[   12.942286] P63NOTIFY kind=typed peer=3 fallback=1 stopped=1
+raw/peer-notify-diag/serial.log:[   12.970371] P63NOTIFY kind=rwsem peer=3 fallback=1 stopped=1
+raw/single-wait-diag/serial.log:[   12.927576] P63NOTIFY kind=typed before_wait=1 consumed=1 stopped=1
+raw/single-wait-diag/serial.log:[   12.957462] P63NOTIFY kind=rwsem before_wait=1 consumed=1 stopped=1
