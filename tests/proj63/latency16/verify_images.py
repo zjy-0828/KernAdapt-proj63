@@ -38,7 +38,7 @@ def fixture(directory):
     if b'P63XM' in raw:
         opts['EXTRA_MEDIUM'] = 1
     expected = subprocess.check_output([HERE / 'fixture.sh'],
-        env={**os.environ, 'EXTRA_MEDIUM':'0', 'SEPARATE_LINES':'0', 'AGED_ONCE':'0', 'GRANT_TRACE':'0', **{k:str(v) for k,v in opts.items()}})
+        env={**os.environ, 'EXTRA_MEDIUM':'0', 'SEPARATE_LINES':'0', 'AGED_ONCE':'0', 'GRANT_TRACE':'0', 'DISPATCH_TRACE':'0', **{k:str(v) for k,v in opts.items()}})
     require(expected == raw, str(directory) + ' unexpected fixture or diagnostic code')
     return dict(options=opts, sha256=sha(raw))
 

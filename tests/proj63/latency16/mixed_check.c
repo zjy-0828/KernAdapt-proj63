@@ -24,6 +24,9 @@ enum scenario { ONCE_ONLY, TWO_READERS, AGED, DOWNGRADE,
 #ifdef PROJ63_AGED_ONCE_AVAILABLE
 	AGED_ONCE,
 #endif
+#ifdef PROJ63_EARLY_WRITER_AVAILABLE
+	LATE_WRITER, EARLY_PAIR, KILLABLE_WRITER,
+#endif
 	NR_SCENARIOS };
 static const int fifo[] = { 20, 65, 25, 80 };
 struct actor {
@@ -121,6 +124,10 @@ static int worker(void *arg)
 	await_flag(&a->go);
 	if (reader)
 		down_read(subject);
+#ifdef PROJ63_EARLY_WRITER_AVAILABLE
+	else if (test_id == KILLABLE_WRITER && a->id == WRITE1)
+		CHECK(!down_write_killable(subject));
+#endif
 #ifdef PROJ63_COUNT_WAKE_AVAILABLE
 	else if (test_id == GRANT_CANCEL && a->id == WRITE1) {
 		a->rc = down_write_killable(subject);
@@ -220,7 +227,7 @@ static ktime_t queued(struct task_struct *holder, int top, unsigned int mask)
 		match = seen == mask && rt_mutex_owner(gate) == holder &&
 			rt_mutex_has_waiters(gate) &&
 			rt_mutex_top_waiter(gate)->task == actors[top].task &&
-			READ_ONCE(holder->prio) == actors[top].base &&
+			READ_ONCE(holder->prio) == min(holder->normal_prio, actors[top].base) &&
 			atomic_read(&subject->rwbase.readers) == WRITER_BIAS &&
 			list_empty(&p->reader_grants);
 		list_for_each_entry(r, &p->reader_waiters, entry) {
@@ -237,6 +244,16 @@ static ktime_t queued(struct task_struct *holder, int top, unsigned int mask)
 	}
 }
 
+static void wait_past(ktime_t deadline)
+{
+	unsigned long until = jiffies + LIMIT;
+
+	while (!ktime_after(ktime_get(), deadline)) {
+		CHECK(time_before(jiffies, until));
+		cpu_relax();
+	}
+}
+
 static void run_case(int which)
 {
 	struct actor *r = &actors[READ0], *w = &actors[WRITE1];
@@ -245,6 +262,11 @@ static void run_case(int which)
 	unsigned int mask = BIT(READ0);
 	bool pair = which == TWO_READERS;
 	bool aged = which == AGED, once = which == ONCE_ONLY;
+	bool second = once;
+	int top = WRITE1;
+#ifdef PROJ63_AGED_ONCE_AVAILABLE
+	s64 queued_left = 0;
+#endif
 	int base = current->normal_prio;
 	ktime_t deadline, release;
 	s64 second_left = 0;
@@ -254,9 +276,14 @@ static void run_case(int which)
 	subject = &fixtures[which].sem;
 	init_rwsem_reader_pi(subject, &fixtures[which].bank);
 #ifdef PROJ63_AGED_ONCE_AVAILABLE
-	if (which == AGED_ONCE) {
+	if (which >= AGED_ONCE) {
 		CHECK(proj63_rwsem_set_aged_once(subject, true));
-		aged = once = true;
+		aged = true;
+		once = second = which == AGED_ONCE;
+#ifdef PROJ63_EARLY_WRITER_AVAILABLE
+		if (which == EARLY_PAIR)
+			second = true;
+#endif
 	}
 #endif
 	p = subject->read_progress;
@@ -267,7 +294,7 @@ static void run_case(int which)
 	prepare(WRITE1);
 	if (pair)
 		prepare(READ1);
-	if (once)
+	if (second)
 		prepare(WRITE2);
 	down_write(subject);
 	atomic_set(&occupancy, 100);
@@ -281,17 +308,31 @@ static void run_case(int which)
 		queued(current, READ1, mask);
 	}
 	stage = 2;
+#ifdef PROJ63_EARLY_WRITER_AVAILABLE
+	if (which == LATE_WRITER)
+		wait_past(deadline);
+#endif
 	smp_store_release(&w->go, true);
-	CHECK(queued(current, WRITE1, mask | BIT(WRITE1)) == deadline);
+	mask |= BIT(WRITE1);
+	CHECK(queued(current, WRITE1, mask) == deadline);
+#ifdef PROJ63_EARLY_WRITER_AVAILABLE
+	if (which == EARLY_PAIR) {
+		top = WRITE2;
+		mask |= BIT(WRITE2);
+		smp_store_release(&actors[WRITE2].go, true);
+		CHECK(queued(current, top, mask) == deadline);
+	}
+	/* The snapshot includes the actual PI nodes. Timing a start flag
+	 * would not prove the writer reached the gate before expiry.
+	 */
+	if (which >= AGED_ONCE) {
+		queued_left = ktime_to_ns(ktime_sub(deadline, ktime_get()));
+		CHECK(which == LATE_WRITER ? queued_left < 0 : queued_left > 0);
+	}
+#endif
 	if (aged) {
-		unsigned long until = jiffies + LIMIT;
-
-		while (!ktime_after(ktime_get(), deadline)) {
-			CHECK(time_before(jiffies, until));
-			cpu_relax();
-		}
-		/* The ungranted reader still has its original, expired token. */
-		CHECK(queued(current, WRITE1, mask | BIT(WRITE1)) == deadline);
+		wait_past(deadline);
+		CHECK(queued(current, top, mask) == deadline);
 	}
 	atomic_set(&occupancy, which == DOWNGRADE ? 1 : 0);
 	release = ktime_get();
@@ -302,6 +343,31 @@ static void run_case(int which)
 		up_write(subject);
 	CHECK(READ_ONCE(current->prio) == base);
 	stage = 3;
+#ifdef PROJ63_EARLY_WRITER_AVAILABLE
+	if (which == EARLY_PAIR) {
+		/* Both writers genuinely arrived in the original window.
+		 * W2 is higher priority. The token must be spent even though
+		 * W1 would otherwise still qualify on W2's release.
+		 */
+		struct actor *first = &actors[WRITE2];
+
+		await_flag(&first->acquired);
+		CHECK(first->order == 1 && !smp_load_acquire(&r->acquired));
+		CHECK(!smp_load_acquire(&w->acquired));
+		CHECK(!queued(first->task, WRITE1, BIT(READ0) | BIT(WRITE1)));
+		finish(WRITE2);
+		second_left = ktime_to_ns(ktime_sub(deadline, first->before_drop));
+		CHECK(second_left < 0);
+		await_flag(&r->acquired);
+		CHECK(r->order == 2 && !smp_load_acquire(&w->acquired));
+		CHECK(atomic_read(&occupancy) == 1);
+		finish(READ0);
+		await_flag(&w->acquired);
+		CHECK(w->order == 3 && rt_mutex_owner(gate) == w->task);
+		CHECK(atomic_read(&subject->rwbase.readers) == WRITER_BIAS);
+		finish(WRITE1);
+	} else
+#endif
 	if (once) {
 		await_flag(&w->acquired);
 		CHECK(w->order == 1 && !smp_load_acquire(&r->acquired));
@@ -366,7 +432,7 @@ static void run_case(int which)
 	CHECK(!rt_mutex_base_is_locked(&p->writer_admission));
 	CHECK(!rt_mutex_has_waiters(&p->writer_admission));
 #ifdef PROJ63_AGED_ONCE_AVAILABLE
-	if (which == AGED_ONCE) {
+	if (which >= AGED_ONCE) {
 		struct proj63_rwsem_reader_bank *bank = &fixtures[which].bank;
 		int i;
 
@@ -379,6 +445,7 @@ static void run_case(int which)
 		CHECK(!p->sleeping_for_count);
 #endif
 		CHECK(proj63_rwsem_set_aged_once(subject, false));
+		pr_info("P63MIXED early case=%d queue_left_ns=%lld\n", which, queued_left);
 	}
 #endif
 	CHECK(down_write_trylock(subject));
@@ -386,7 +453,7 @@ static void run_case(int which)
 	pr_info("P63MIXED case=%d left_ns=%lld second_left_ns=%lld r0=%d r1=%d w1=%d w2=%d restored=1 reusable=1\n",
 		which, ktime_to_ns(ktime_sub(deadline, release)), second_left,
 		r->order, pair ? actors[READ1].order : 0, w->order,
-		once ? actors[WRITE2].order : 0);
+		second ? actors[WRITE2].order : 0);
 }
 
 #ifdef PROJ63_COUNT_WAKE_AVAILABLE
@@ -451,7 +518,7 @@ static void check_credit(bool outstanding, int owner, ktime_t expiry)
 	if (ok) {
 		r = list_first_entry(list, struct proj63_queued_reader, entry);
 		ok = r->task == actors[READ0].task && r->granted == outstanding &&
-		     (!outstanding || r->expires == expiry);
+		     !r->priority_deadline && (!outstanding || r->expires == expiry);
 	}
 	raw_spin_unlock_irqrestore(&gate->wait_lock, flags);
 	CHECK(ok);
@@ -471,6 +538,10 @@ static void run_grant_case(int which)
 	stage = 10;
 	subject = &fixtures[which].sem;
 	init_rwsem_reader_pi(subject, &fixtures[which].bank);
+#ifdef PROJ63_EARLY_WRITER_AVAILABLE
+	if (cancel)
+		CHECK(proj63_rwsem_set_aged_once(subject, true));
+#endif
 	p = subject->read_progress;
 	atomic_set(&order, 0);
 	atomic_set(&occupancy, 0);
@@ -488,6 +559,10 @@ static void run_grant_case(int which)
 	await_flag(&m->acquired);
 	smp_store_release(&w->go, true);
 	CHECK(queued(current, WRITE1, BIT(READ0) | BIT(WRITE1)) == defer);
+#ifdef PROJ63_EARLY_WRITER_AVAILABLE
+	if (cancel)
+		CHECK(ktime_before(ktime_get(), defer));
+#endif
 	/* Age the separate one-writer deferral before the initial release. */
 	until = jiffies + LIMIT;
 	while (ktime_before(ktime_get(), defer)) {
@@ -528,6 +603,10 @@ static void run_grant_case(int which)
 	CHECK(!rt_mutex_has_waiters(&subject->rwbase.rtmutex) &&
 	      !rt_mutex_base_is_locked(&p->writer_admission) &&
 	      !rt_mutex_has_waiters(&p->writer_admission));
+#ifdef PROJ63_EARLY_WRITER_AVAILABLE
+	if (cancel)
+		CHECK(proj63_rwsem_set_aged_once(subject, false));
+#endif
 	CHECK(down_write_trylock(subject));
 	up_write(subject);
 	pr_info("P63MIXED grant case=%d cancel=%d parked_ns=%lld expires_ns=%lld acquired_ns=%lld returned=1 reader_order=%d clear=1 reusable=1\n",
@@ -556,6 +635,11 @@ static int __init mixed_test(void)
 #endif
 #ifdef PROJ63_AGED_ONCE_AVAILABLE
 	run_case(AGED_ONCE);
+#endif
+#ifdef PROJ63_EARLY_WRITER_AVAILABLE
+	run_case(LATE_WRITER);
+	run_case(EARLY_PAIR);
+	run_case(KILLABLE_WRITER);
 #endif
 	CHECK(!set_cpus_allowed_ptr(current, &saved));
 	pr_info("P63MIXED PASS\n");

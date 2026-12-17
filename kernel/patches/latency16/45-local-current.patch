@@ -1,0 +1,50 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1476,6 +1476,8 @@
+ 
+ #ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
+ static inline bool proj63_assist_idle(struct proj63_rwsem_progress *p);
++static inline bool proj63_local_peer(struct proj63_guard_assist *a,
++				     struct task_struct *peer);
+ #endif
+ 
+ /*
+@@ -1607,7 +1609,9 @@
+ 	if (reverse && sem->read_progress && sem->read_progress->assist &&
+ 	    task_cpu(a) != raw_smp_processor_id() && task_cpu(a) != task_cpu(b) &&
+ 	    sched_task_on_rq(a) && owner_on_cpu(a) && !test_tsk_need_resched(a))
+-		*direct = true;
++		/* During switch-out, on_cpu may outlast rq->curr. */
++		*direct = !proj63_local_peer(sem->read_progress->assist, b) ||
++			  task_curr(a);
+ #endif
+ out:
+ 	rcu_read_unlock();
+@@ -1663,6 +1667,12 @@
+ 	struct proj63_guard_assist *a = p->assist;
+ 
+ 	return !a || smp_load_acquire(&a->ready);
++}
++
++static inline bool proj63_local_peer(struct proj63_guard_assist *a,
++				     struct task_struct *peer)
++{
++	return task_cpu(peer) == a->cpu;
+ }
+ 
+ static int proj63_assist_main(void *arg)
+@@ -1821,7 +1831,13 @@
+ 			    * even before a switch. These observations can
+ 			    * go stale; both guards are always drained.
+ 			    */
+-			   (!READ_ONCE(y->on_cpu) || test_tsk_need_resched(y)) &&
++			   (!READ_ONCE(y->on_cpu) || test_tsk_need_resched(y) ||
++			    /* A local service can cover a switch in progress.
++			     * Require signs of displacement on both CPUs.
++			     */
++			    (task_cpu(y) == a->cpu && !task_curr(y) &&
++			     (!READ_ONCE(x->on_cpu) || test_tsk_need_resched(x) ||
++			      !task_curr(x)))) &&
+ 			   sched_task_on_rq(x) && sched_task_on_rq(y) &&
+ 			   task_cpu(x) != task_cpu(y) && task_cpu(x) != a->cpu &&
+ 			   /* Starting on reader 1's CPU may preempt it. The

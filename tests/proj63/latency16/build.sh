@@ -42,6 +42,10 @@ if [[ $a == C ]]; then
   SERIES=$(cut -c1-2 kernel/patches/latency16/series | paste -sd,)
  fi
  probe=()
+ if [[ ${DISPATCH_TRACE:-0} == 1 ]]; then
+  [[ ${CORE_ONLY:-0} != 1 && ${SERVICE:-0} == 3 && ${GRANT_TRACE:-0} == 0 && ${DIAG:-0} == 0 ]]
+  probe+=(--dispatch-probe)
+ fi
  if [[ ${GRANT_TRACE:-0} == 1 ]]; then
   [[ ${CORE_ONLY:-0} != 1 && ${DIAG:-0} == 0 ]]
   probe+=(--grant-probe)

@@ -1,0 +1,284 @@
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -442,11 +442,13 @@
+ }
+ 
+ #define PROJ63_AGED_ONCE_AVAILABLE 1
++#define PROJ63_EARLY_WRITER_AVAILABLE 1
+ /*
+  * Experimental opt-in before first publication, or under external
+  * quiescence. Requires bounded, non-sleeping write critical sections.
+  * At most one release can put a strict-priority writer before the
+- * sole ungranted reader, even if its original age limit has elapsed.
++ * sole ungranted reader. Only a nonkillable gate writer enqueued in
++ * that reader's initial window qualifies, including after it elapsed.
+  * An issued grant has its original lifetime in either mode.
+  */
+ static inline bool proj63_rwsem_set_aged_once(struct rw_semaphore *sem,
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1195,6 +1195,15 @@
+ 	return 1;
+ }
+ 
++/* Only the rwsem translation unit passes an optional enqueue stamp.
++ * No change to the waiter ABI, native rtmutex or proxy paths.
++ */
++#ifdef PROJ63_RWSEM_LOCAL_PI
++#define PROJ63_GATE_ARG(arg) , arg
++#else
++#define PROJ63_GATE_ARG(arg)
++#endif
++
+ /*
+  * Task blocks on lock.
+  *
+@@ -1207,7 +1216,8 @@
+ 					   struct task_struct *task,
+ 					   struct ww_acquire_ctx *ww_ctx,
+ 					   enum rtmutex_chainwalk chwalk,
+-					   struct wake_q_head *wake_q)
++					   struct wake_q_head *wake_q
++					   PROJ63_GATE_ARG(ktime_t *joined))
+ {
+ 	struct task_struct *owner = rt_mutex_owner(lock);
+ 	struct rt_mutex_waiter *top_waiter = waiter;
+@@ -1243,6 +1253,13 @@
+ 	rt_mutex_enqueue(lock, waiter);
+ 
+ 	task->pi_blocked_on = waiter;
++#ifdef PROJ63_RWSEM_LOCAL_PI
++	/* Both links are live. A PI chain walk may drop wait_lock below.
++	 * Reordering an existing tree node must not refresh this stamp.
++	 */
++	if (joined)
++		*joined = ktime_get();
++#endif
+ 
+ 	raw_spin_unlock(&task->pi_lock);
+ 
+@@ -1806,7 +1823,8 @@
+ 				       unsigned int state,
+ 				       enum rtmutex_chainwalk chwalk,
+ 				       struct rt_mutex_waiter *waiter,
+-				       struct wake_q_head *wake_q, bool project)
++				       struct wake_q_head *wake_q, bool project
++				       PROJ63_GATE_ARG(ktime_t *joined))
+ {
+ 	struct rt_mutex *rtm = container_of(lock, struct rt_mutex, rtmutex);
+ 	struct ww_mutex *ww = ww_container_of(rtm);
+@@ -1829,7 +1847,8 @@
+ 
+ 	trace_contention_begin(lock, LCB_F_RT);
+ 
+-	ret = task_blocks_on_rt_mutex(lock, waiter, current, ww_ctx, chwalk, wake_q);
++	ret = task_blocks_on_rt_mutex(lock, waiter, current, ww_ctx, chwalk, wake_q
++				      PROJ63_GATE_ARG(joined));
+ 	if (!ret && project && state == TASK_UNINTERRUPTIBLE && !ww_ctx)
+ 		proj63_wait_remote(lock, waiter, wake_q);
+ 	if (likely(!ret))
+@@ -1874,12 +1893,14 @@
+ 	waiter.ww_ctx = ww_ctx;
+ 
+ 	ret = __rt_mutex_slowlock(lock, ww_ctx, state, RT_MUTEX_MIN_CHAINWALK,
+-				  &waiter, wake_q, project);
++				  &waiter, wake_q, project PROJ63_GATE_ARG(NULL));
+ 
+ 	debug_rt_mutex_free_waiter(&waiter);
+ 	lockevent_cond_inc(rtmutex_slow_wake, !wake_q_empty(wake_q));
+ 	return ret;
+ }
++
++#undef PROJ63_GATE_ARG
+ 
+ static inline int __rt_mutex_slowlock_locked(struct rt_mutex_base *lock,
+ 					     struct ww_acquire_ctx *ww_ctx,
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1876,8 +1876,11 @@
+ #define rwbase_restore_current_state()			\
+ 	__set_current_state(TASK_RUNNING)
+ 
+-#define rwbase_rtmutex_lock_state(rtm, state)		\
+-	__rt_mutex_lock(rtm, state)
++#ifdef CONFIG_PROJ63_RWSEM_PI
++#define rwbase_rtmutex_lock_state(rtm, state) proj63_gate_lock(rtm, state)
++#else
++#define rwbase_rtmutex_lock_state(rtm, state) __rt_mutex_lock(rtm, state)
++#endif
+ 
+ #define rwbase_rtmutex_slowlock_locked(rtm, state, wq)	\
+ 	__rt_mutex_slowlock_locked(rtm, NULL, state, wq)
+@@ -1904,6 +1907,53 @@
+ static struct proj63_rwsem_progress *proj63_progress(struct rwbase_rt *rwb)
+ {
+ 	return container_of(rwb, struct rw_semaphore, rwbase)->read_progress;
++}
++
++/*
++ * A selected gate is private to this rwsem. Its only queued operations
++ * are proj63_read_slow and the gate writers below. Give both the same
++ * stack prefix. A zero stamp excludes readers and killable writers.
++ * No pointer to this wrapper survives wait_lock or waiter removal.
++ */
++struct proj63_gate_waiter {
++	struct rt_mutex_waiter waiter;
++	ktime_t joined;
++};
++
++static noinline int proj63_timed_gate_slow(struct rt_mutex_base *gate, unsigned int state)
++{
++	struct proj63_gate_waiter entry;
++	DEFINE_WAKE_Q(wake_q);
++	unsigned long flags;
++	int ret;
++
++	rt_mutex_pre_schedule();
++	raw_spin_lock_irqsave(&gate->wait_lock, flags);
++	rt_mutex_init_waiter(&entry.waiter);
++	entry.waiter.ww_ctx = NULL;
++	entry.joined = 0;
++	ret = __rt_mutex_slowlock(gate, NULL, state, RT_MUTEX_MIN_CHAINWALK,
++				  &entry.waiter, &wake_q, !irqs_disabled_flags(flags),
++				  state == TASK_UNINTERRUPTIBLE ? &entry.joined : NULL);
++	debug_rt_mutex_free_waiter(&entry.waiter);
++	lockevent_cond_inc(rtmutex_slow_wake, !wake_q_empty(&wake_q));
++	raw_spin_unlock_irqrestore_wake(&gate->wait_lock, flags, &wake_q);
++	rt_mutex_post_schedule();
++	return ret;
++}
++
++static __always_inline int proj63_gate_lock(struct rt_mutex_base *gate, unsigned int state)
++{
++	struct rwbase_rt *rwb = container_of(gate, struct rwbase_rt, rtmutex);
++	struct proj63_rwsem_progress *p;
++
++	lockdep_assert(!current->pi_blocked_on);
++	if (likely(rt_mutex_try_acquire(gate)))
++		return 0;
++	p = proj63_progress(rwb);
++	if (p && p->aged_once)
++		return proj63_timed_gate_slow(gate, state);
++	return rt_mutex_slowlock(gate, NULL, state);
+ }
+ 
+ /*
+@@ -1918,6 +1968,7 @@
+ {
+ 	struct rt_mutex_base *gate = &rwb->rtmutex;
+ 	struct proj63_queued_reader *r;
++	struct rt_mutex_waiter *first;
+ 	struct task_struct *top;
+ 	int policy, prio;
+ 
+@@ -1929,13 +1980,34 @@
+ 	r = list_first_entry(&p->reader_waiters, struct proj63_queued_reader, entry);
+ 	if (!r->priority_deadline)
+ 		return false;
+-	top = rt_mutex_top_waiter(gate)->task;
++	first = rt_mutex_top_waiter(gate);
++	top = first->task;
+ 	policy = READ_ONCE(top->policy);
+ 	prio = READ_ONCE(top->prio);
+ 	if (top == r->task || (policy != SCHED_FIFO && policy != SCHED_RR) ||
+-	    !rt_prio(prio) || prio >= READ_ONCE(r->task->prio) ||
+-	    (!p->aged_once && !ktime_before(ktime_get(), r->priority_deadline)))
++	    !rt_prio(prio) || prio >= READ_ONCE(r->task->prio))
+ 		return false;
++	if (p->aged_once) {
++		struct proj63_gate_waiter *entry;
++		struct rt_mutex_waiter *reader = READ_ONCE(r->task->pi_blocked_on);
++		ktime_t start = ktime_sub_ns(r->priority_deadline, PROJ63_RWSEM_GRANT_NS);
++
++		/* The FIFO node and the gate waiter share the same wait_lock.
++		 * A changing priority may not yet have propagated to the tree.
++		 * Decline the bypass on a mismatched key.
++		 */
++		if (!reader || reader->lock != gate || reader->task != r->task ||
++		    reader->tree.prio <= prio || READ_ONCE(r->task->prio) <= prio)
++			return false;
++		entry = container_of(first, struct proj63_gate_waiter, waiter);
++		if (!entry->joined || ktime_before(entry->joined, start) ||
++		    !ktime_before(entry->joined, r->priority_deadline) ||
++		    first->tree.prio != prio || first->lock != gate ||
++		    READ_ONCE(top->pi_blocked_on) != first)
++			return false;
++	} else if (!ktime_before(ktime_get(), r->priority_deadline)) {
++		return false;
++	}
+ 	r->priority_deadline = 0;
+ 	return true;
+ }
+@@ -2033,14 +2105,15 @@
+ {
+ 	struct rt_mutex_base *rtm = &sem->rwbase.rtmutex;
+ 	struct proj63_queued_reader reader = { .task = current };
+-	struct rt_mutex_waiter waiter;
++	struct proj63_gate_waiter entry;
+ 	DEFINE_WAKE_Q(wake_q);
+ 	bool owns_gate = false;
+ 	int ret = 0;
+ 
+ 	rt_mutex_pre_schedule();
+-	rt_mutex_init_waiter(&waiter);
+-	waiter.ww_ctx = NULL;
++	entry.joined = 0;
++	rt_mutex_init_waiter(&entry.waiter);
++	entry.waiter.ww_ctx = NULL;
+ 	raw_spin_lock_irq(&rtm->wait_lock);
+ 	/* A departing writer may have reopened admission before we got here. */
+ 	if (rwbase_read_trylock(&sem->rwbase))
+@@ -2061,15 +2134,15 @@
+ 	list_add_tail(&reader.entry, &sem->read_progress->reader_waiters);
+ 	set_current_state(state);
+ 	trace_contention_begin(sem, LCB_F_RT | LCB_F_READ);
+-	ret = task_blocks_on_rt_mutex(rtm, &waiter, current, NULL,
+-				      RT_MUTEX_MIN_CHAINWALK, &wake_q);
++	ret = task_blocks_on_rt_mutex(rtm, &entry.waiter, current, NULL,
++				      RT_MUTEX_MIN_CHAINWALK, &wake_q, NULL);
+ 	while (!ret) {
+ 		struct task_struct *owner = NULL;
+ 
+ 		/* If the gate is free and we are top, take it normally. This also
+ 		 * preserves the wakeup of the next PI waiter on gate release.
+ 		 */
+-		if (try_to_take_rt_mutex(rtm, current, &waiter)) {
++		if (try_to_take_rt_mutex(rtm, current, &entry.waiter)) {
+ 			owns_gate = true;
+ 			break;
+ 		}
+@@ -2084,10 +2157,10 @@
+ 		 * waiter under wait_lock. Spinning can only prompt a retry;
+ 		 * gate ownership and reader grants are rechecked under lock.
+ 		 */
+-		if (state == TASK_UNINTERRUPTIBLE && rt_mutex_top_waiter(rtm) == &waiter)
++		if (state == TASK_UNINTERRUPTIBLE && rt_mutex_top_waiter(rtm) == &entry.waiter)
+ 			owner = rt_mutex_owner(rtm);
+ 		raw_spin_unlock_irq_wake(&rtm->wait_lock, &wake_q);
+-		if (!owner || !rtmutex_spin_on_owner(rtm, &waiter, owner))
++		if (!owner || !rtmutex_spin_on_owner(rtm, &entry.waiter, owner))
+ 			rt_mutex_schedule();
+ 		raw_spin_lock_irq(&rtm->wait_lock);
+ 		set_current_state(state);
+@@ -2099,10 +2172,10 @@
+ 		/* No longer eligible for a new grant before PI cleanup drops
+ 		 * wait_lock for a chain walk. A published grant wins a signal.
+ 		 */
+-		remove_waiter(rtm, &waiter);
++		remove_waiter(rtm, &entry.waiter);
+ 		if (reader.granted)
+ 			ret = 0;
+-		rt_mutex_handle_deadlock(ret, RT_MUTEX_MIN_CHAINWALK, rtm, &waiter);
++		rt_mutex_handle_deadlock(ret, RT_MUTEX_MIN_CHAINWALK, rtm, &entry.waiter);
+ 	}
+ 	if (!ret && !reader.granted)
+ 		atomic_inc(&sem->rwbase.readers);
+@@ -2113,7 +2186,7 @@
+ 	raw_spin_unlock_irq_wake(&rtm->wait_lock, &wake_q);
+ 	if (owns_gate)
+ 		__rt_mutex_unlock(rtm);
+-	debug_rt_mutex_free_waiter(&waiter);
++	debug_rt_mutex_free_waiter(&entry.waiter);
+ 	rt_mutex_post_schedule();
+ 	return ret;
+ }

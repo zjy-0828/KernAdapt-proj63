@@ -26,7 +26,7 @@ def apply(d,data,reverse=False):
                    stdout=subprocess.PIPE)
 
 
-def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wake=False,grant=False,poll=False,count=False):
+def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wake=False,grant=False,poll=False,count=False,dispatch=False):
     if len(set(numbers))!=len(numbers) or ('04' in numbers and '03' not in numbers):
         raise ValueError('04 requires 03, no duplicate patches')
     if '06' in numbers and numbers!=['06']:
@@ -37,7 +37,7 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
                          ('26','20'),('27','08'),('28','05'),('28','21'),('28','22'),('29','25'),('30','22'),('31','23'),('32','30'),('33','11'),('34','30'),('35','31'),('35','25'),
                          ('36','21'),('36','22'),('38','16'),('38','30'),('38','37'),
                          ('39','36'),('39','20'),('40','39'),('40','25'),
-                         ('41','05'),('41','22'),('42','22'),('43','25')]:
+                         ('41','05'),('41','22'),('42','22'),('43','25'),('44','38'),('45','39')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -77,6 +77,11 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
             apply(d,data,True)
         if any(sha((d/name).read_bytes())!=PINS[name] for name in PATHS):
             raise ValueError('reverse mismatch')
+    if dispatch:
+        if '39' not in numbers or grant or count or wake or poll or peer:
+            raise ValueError('dispatch diagnosis is isolated on #39')
+        from dispatch_probe import probe
+        probe(files)
     if grant:
         from grant_probe import probe
         probe(files)
@@ -137,6 +142,16 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         files[rt]=files[rt].replace(tag,b'\t{\n'
              b'\t\textern void p63_poll_event(struct rt_mutex_base *, bool);\n\n'
              b'\t\tp63_poll_event(lock, waiter->proj63_polling);\n\t}\n'+tag)
+        tag=(b'\t\t\t\traw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);\n'
+             b'\t\t\t\tagain = rtmutex_spin_on_owner_retry(lock, waiter, owner, &retry);\n')
+        if files[rt].count(tag)!=1:
+            raise ValueError('poll window needs the unlocked #43 spin')
+        call=(b'\t\t\t\t{\n'
+              b'\t\t\t\t\textern void p63_poll_window(struct rt_mutex_base *);\n\n'
+              b'\t\t\t\t\tp63_poll_window(lock);\n'
+              b'\t\t\t\t}\n')
+        before,after=tag.split(b'\n',1)
+        files[rt]=files[rt].replace(tag,before+b'\n'+call+after)
     if release_probe:
         # Deliberately widen one guard retirement in diagnostic kernels.
         rw='kernel/locking/rwsem.c'
@@ -169,6 +184,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         record['poll_probe']=True
     if count:
         record['count_probe']=True
+    if dispatch:
+        record['dispatch_probe']=True
     if not check_only:
         work=LAB/'C'
         meta=work/'.candidate.json'
@@ -197,7 +214,8 @@ if __name__=='__main__':
     p.add_argument('--grant-probe',action='store_true')
     p.add_argument('--poll-probe',action='store_true')
     p.add_argument('--count-probe',action='store_true')
+    p.add_argument('--dispatch-probe',action='store_true')
     args=p.parse_args()
     numbers=[] if args.set=='p0' else args.set.split(',')
     print(json.dumps(compose(numbers,args.us,args.check_only,args.release_probe,args.watch,
-                             args.peer_probe,args.wake_probe,args.grant_probe,args.poll_probe,args.count_probe),indent=2))
+                             args.peer_probe,args.wake_probe,args.grant_probe,args.poll_probe,args.count_probe,args.dispatch_probe),indent=2))
