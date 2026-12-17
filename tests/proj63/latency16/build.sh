@@ -93,11 +93,12 @@ if ! test -f "$o/.config"; then
  fi
  kmake olddefconfig
 fi
-sed -i '/^obj-y += p63late_check.o$/d; /^obj-y += p63count_check.o$/d; /^obj-y += p63spin_check.o$/d; /^obj-y += p63wake_check.o$/d; /^obj-y += p63peer_check.o$/d; /^obj-y += p63chain_check.o$/d; /^obj-y += p63release_check.o$/d; /^obj-y += p63admission.o$/d; /^obj-y += p63assist_check.o$/d; /^obj-y += p63mixed_check.o$/d' "$s/kernel/locking/Makefile"
+sed -i '/^obj-y += p63reorder_check.o$/d; /^obj-y += p63late_check.o$/d; /^obj-y += p63count_check.o$/d; /^obj-y += p63spin_check.o$/d; /^obj-y += p63wake_check.o$/d; /^obj-y += p63peer_check.o$/d; /^obj-y += p63chain_check.o$/d; /^obj-y += p63release_check.o$/d; /^obj-y += p63admission.o$/d; /^obj-y += p63assist_check.o$/d; /^obj-y += p63mixed_check.o$/d' "$s/kernel/locking/Makefile"
 if [[ ${DIAG:-0} == 1 ]]; then
  diag_sources=(fair regress guard)
  if [[ $a == C ]]; then
   diag_sources+=(chain_check)
+  if [[ ,${SERIES:-}, == *,48,* ]]; then diag_sources+=(reorder_check); fi
   if [[ ,${SERIES:-}, == *,46,* ]]; then diag_sources+=(late_check); fi
   if [[ ,${SERIES:-}, == *,4[12],* ]]; then diag_sources+=(count_check); fi
   if [[ ,${SERIES:-}, == *,43,* ]]; then diag_sources+=(spin_check); fi

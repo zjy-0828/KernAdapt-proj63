@@ -1,0 +1,46 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1555,6 +1555,34 @@
+ 	return false;
+ }
+ 
++#if defined(CONFIG_SMP) && PROJ63_RWSEM_READER_SLOTS == 2
++/*
++ * A guard owner can still have on_cpu set when a remote wake has
++ * already requested a context switch. During the switch rq->curr
++ * can also change before the outgoing on_cpu bit is cleared.
++ * Distinguish those cases from an undisplaced first reader. In the
++ * absence of a service the writer has just one real PI edge to offer.
++ * This is only a choice of order. It never authorizes a writer.
++ */
++static bool proj63_displaced_second(struct rw_semaphore *sem,
++				    struct task_struct *a, struct task_struct *b)
++{
++	if (!READ_ONCE(b->on_cpu))
++		return true;
++#ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
++	if (sem->read_progress && sem->read_progress->assist)
++		return false;
++#endif
++	if (task_cpu(a) == task_cpu(b) ||
++	    task_cpu(a) == raw_smp_processor_id() ||
++	    task_cpu(b) == raw_smp_processor_id() ||
++	    !task_is_running(b) || !sched_task_on_rq(a) ||
++	    test_tsk_need_resched(a) || !task_curr(a))
++		return false;
++	return test_tsk_need_resched(b) || !task_curr(b);
++}
++#endif
++
+ /*
+  * KernAdapt, inspired by Dot's RPF1 preempted-first experiment. P0 has
+  * no registration lock or live bitmap. Sample real guard owners under
+@@ -1587,7 +1615,7 @@
+ 	barrier();
+ 	reverse = prio < READ_ONCE(a->prio) && prio < READ_ONCE(b->prio) &&
+ 		  task_is_running(a) && owner_on_cpu(a) &&
+-		  !READ_ONCE(b->on_cpu) && task_is_running(b) &&
++		  proj63_displaced_second(sem, a, b) && task_is_running(b) &&
+ 		  sched_task_on_rq(b) &&
+ 		  rt_mutex_owner(&slots[0].guard) == a &&
+ 		  rt_mutex_owner(&slots[1].guard) == b &&

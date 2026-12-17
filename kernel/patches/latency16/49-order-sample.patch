@@ -1,0 +1,44 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1579,7 +1579,40 @@
+ 	    !task_is_running(b) || !sched_task_on_rq(a) ||
+ 	    test_tsk_need_resched(a) || !task_curr(a))
+ 		return false;
+-	return test_tsk_need_resched(b) || !task_curr(b);
++	if (test_tsk_need_resched(b) || !task_curr(b))
++		return true;
++
++	/* Both readers were still making progress. A reschedule IPI
++	 * may not yet be visible. Only in this ambiguous case observe
++	 * them briefly while no raw lock is held. Stop immediately on
++	 * any sign of displacement, ownership change or local pressure.
++	 * The subsequent guard acquisitions and count drain are intact.
++	 */
++	if (!need_resched() && !irqs_disabled() && owner_on_cpu(b) &&
++	    !IS_ENABLED(CONFIG_DEBUG_RT_MUTEXES) &&
++	    !IS_ENABLED(CONFIG_DEBUG_LOCK_ALLOC)) {
++		unsigned int left = 256;
++		u64 stop = ktime_get_ns() + 8000;
++
++		do {
++			cpu_relax();
++			if (test_tsk_need_resched(a) || !READ_ONCE(a->on_cpu) ||
++			    need_resched())
++				break;
++			if (test_tsk_need_resched(b) || !READ_ONCE(b->on_cpu))
++				return task_curr(a);
++			if (!(left & 7)) {
++				if (ktime_get_ns() >= stop || !task_curr(a) ||
++				    !task_is_running(a) || !task_is_running(b) ||
++				    rt_mutex_owner(&sem->reader_pi[0].guard) != a ||
++				    rt_mutex_owner(&sem->reader_pi[1].guard) != b)
++					break;
++				if (!task_curr(b))
++					return true;
++			}
++		} while (--left);
++	}
++	return false;
+ }
+ #endif
+ 
