@@ -80,6 +80,14 @@ def run(name):
               ('资格明细',stat.name+'/qualification.json'),('独立复算',ind.name+'/')]),'']
     if not any(int(row['loops']) == 0 for row in levels):
         fmt[2]=fmt[2].replace('，无竞争 120,000 次','，本批不含无竞争场景')
+    if name in ('readerorder','readerlate','readereager'):
+        fmt+=['批次固定为两名读者和一名高优先级写者。9、17 无干扰，12、20 为双干扰，24、26 仅第一名读者受扰，25、27 仅第二名读者受扰。客体 idle=poll。N 为 Linux 6.18，P 为集成时的 PI 核心。','']
+        if name=='readerorder':
+            fmt+=['四组都不启用服务。F 为已冻结的 24 片，G 只增加 48，允许用第二名读者的切出迹象调整等待次序。','']
+        else:
+            fmt+=['L 使用 F 的锁层并启用 CPU2 的 FIFO50 服务。' + (
+                  'Y 在相同服务条件下应用 39、45、46、51，实际排队后复查第二名读者。' if name=='readerlate' else
+                  'Z 在相同服务条件下应用 39、45、52，满足条件时提前并行等待两名读者。'),'']
     if name=='chainassist':
         fmt+=['本批两名持有者均为读者。Q 和 T 均在 CPU2 启用服务及补丁 39。T 额外使用 40，在远端读者实际继承优先级并运行时等待其推进。N 和 P 保持原样。','']
     if name=='idleassist':
