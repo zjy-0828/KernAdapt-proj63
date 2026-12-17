@@ -67,3 +67,31 @@ selected-diag 和 notify-cancel 的 24 个补丁的清单及 32 µs 观察参数
 - F 的 TIERS 直接记录中，两种锁、有无持续读者的四个场景全部通过。FIFO10 与 FIFO25 各自在每个一秒窗至少获取 466 次。另有 FAIR 六例。这里使用冻结版的单次诊断结果。历史[多轮预约实验](../pressure/README.md)测的是中间实现，其成功次数独立列示。由此无法推断任意任务数下的等待上界，也没有用服务机制的功能验证替代多人持续竞争。
 
 [一键核验](../reproduce.md)会读取三次诊断启动的原件，校验摘要、重放全部行，并检查上述串口信号。
+
+## 五项 PI 配置全部关闭
+
+我们在冻结的锁源码上关闭五项 PI 配置，单独编译 Z 镜像，用 QEMU/KVM 启动客体。Z 与默认配置 F 的 24 个补丁和 7 份输出源码逐一相同。核对编译参数时使用同为 GCC 11.4.0（Ubuntu 22.04.5）的 N、F 和 Z 三份镜像。三者的通用配置与归一化编译命令一致。Z 仅用于兼容性验证。六项代表性时延对应的工具链记录见[镜像清单](../acceptance/six/six-images.csv)。
+
+![宏关闭后从构建记录和客体请求复核兼容性](disabled.png)
+
+| 检查项 | 实测结果 |
+|---|---|
+| 配置与链接 | `MUTEX_PI`、`RWSEM_PI` 均关闭，其余三项依赖开关未启用。实际串口为 `pi=00000`，未启动服务线程。链接成员中没有 `ww_rt_mutex.o`，未发现被检查的项目 PI 实现符号 |
+| 请求覆盖 | 28 个场景、52 个场景与工作量组合。43,072 条正式请求和 416 条预热记录全部通过结构与工作量校验 |
+| 三类普通锁 | 22 个竞争场景、两档工作量，每档 64 次测量加 8 次预热。共 3,168 条记录，持锁者在释放前后的内核优先级均为 89。双读者时同时检查两名读者 |
+| 原生 rt_mutex | 原生参考锁仍保留自身的优先级继承。反转场景的 144 条记录均观测到有效值由 19 恢复至 89 |
+
+[生效配置](disabled.config) · [镜像与构建核验](disabled-image.json) · [客体完整串口](serial/release-off.log.gz) · [校验输出](disabled.txt) · [原件摘要](disabled-raw.sha256) · [校验程序](../../../../tests/proj63/latency16/disabled.py)
+
+使用完整工作区时，在仓库根目录执行 `python3 -B tests/proj63/latency16/disabled.py` 复核归档镜像和逐条记录。重新构建可用 `bash tests/proj63/latency16/disabled.sh release-off-repro`，输出目录名须未被使用。本组只验证五项同时关闭时的兼容性，尚未穷举所有开关组合。
+
+## 历史功能实验的回归
+
+[七项回放记录](legacy-replays.txt)保留了正常样本和故意提供的失败输入。普通 mutex 的 40 次冷启动、280 个场景均能从历史记录复算，跨锁回放拒绝了丢失捐赠、错误持有者、取消后保留过期捐赠等 8 类异常。
+
+调度协同检查专门验证旧的加载失败、事件丢失、信号超时和异常退出能否被识别。[回放脚本](../../../../tests/cooperation/replay.sh)要求这些输入返回失败。因此输出中的 `serial_rejected` 和 `FAIL` 行对应被拒绝的原始负例。以下命令的所有目标均返回成功。历史数据与本次 KVM 等待时延分开统计。
+
+~~~bash
+make replay-p0 replay-rwsem-abba
+make replay-mutex replay-rwsem replay-rwlock replay-mixed replay-cooperation
+~~~

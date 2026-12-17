@@ -1,0 +1,135 @@
+{
+  "layout": {
+    "workers": {
+      "address": "0xffffffff819a2340",
+      "size": 768
+    },
+    "inside": {
+      "address": "0xffffffff819a2640",
+      "size": 4
+    },
+    "loops": {
+      "address": "0xffffffff819a2680",
+      "size": 4
+    },
+    "mode": {
+      "address": "0xffffffff819a26c0",
+      "size": 4
+    },
+    "kind": {
+      "address": "0xffffffff819a2700",
+      "size": 4
+    },
+    "typed": {
+      "address": "0xffffffff819a2740",
+      "size": 8
+    },
+    "sem": {
+      "address": "0xffffffff819a2780",
+      "size": 40
+    },
+    "reference": {
+      "address": "0xffffffff819a27c0",
+      "size": 32
+    },
+    "bridge": {
+      "address": "0xffffffff819a2800",
+      "size": 32
+    },
+    "primary": {
+      "address": "0xffffffff819a2840",
+      "size": 32
+    },
+    "row": {
+      "address": "0xffffffff819a2880",
+      "size": 8
+    }
+  },
+  "path": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/release-off/Z/bzImage",
+  "arm": "Z",
+  "image_sha256": "3575f15bdcfae743d1140f21965d6825858122b4a071c6358f7d274c064a3e9f",
+  "config_sha256": "fa8f43c8e063d5ac6e39d5f9f309c1bdc91e85c473d677251c6a5ecfca55f6ba",
+  "common_config": "27bcd2ee7b87cbc4c4a6c23315f239e8a3de042fea6594bc9e96775a1902d81c",
+  "toolchain": "#define UTS_MACHINE\t\t\"x86_64\"\n#define LINUX_COMPILE_BY\t\"p63\"\n#define LINUX_COMPILE_HOST\t\"kvm\"\n#define LINUX_COMPILER\t\t\"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38\"",
+  "pi": [],
+  "candidate": {
+    "patches": {
+      "01-remote-owner.patch": "38a69e8f8ef2e78c0cdfde9da16aee31e35e0b2a27f2cbb0148352f9978e3f57",
+      "02-reader-spin.patch": "996c73d6ad6346af429e1d8c4265b031b6fa007c1cf512db66436cb3dedda4ac",
+      "03-writer-release.patch": "02cdb05f06c0fbca8d6bb7b215b462561ec84c919cfcac2b2515bccabf8fc84c",
+      "04-reuse-wait-lock.patch": "f6e918b61ee1b40b134c5928e1d8ff2fed5d2d9bb601e50759b7bf04c34cd87b",
+      "05-drain-ready.patch": "452f64322ce7dcb4fb2e5673120347be48c0a416fc16b3f175cea3c897b89483",
+      "08-preempted-first.patch": "ddbfd84fc382d490794b73be84d7bbd1931eb14cb7ba456b5fb2bef19a352e34",
+      "09-writer-admission.patch": "cfc7aa09419b201a9a8b4317fc111242d7830f5ea9b2b868d5b75ab6516d8ecc",
+      "10-admission-drain.patch": "6482dc902574b31bce70dff5c3e03b33fa3d171dfe433ae25f62a99d9029c3b0",
+      "11-recent-demand.patch": "c64e18d3ca13864718b0d32fa86245e1b635800dde48d10174328147ac34f6c1",
+      "12-typed-assist.patch": "d2a7f1115114e0d2ff15a28ca325b304b4a1ffd81498b2baf36986d108bfdc99",
+      "13-early-dispatch.patch": "bb4e787a568b8c5837872b9b98c3b76a0061ef30a4f9369eefb9dd90b646ac8c",
+      "14-selected-assist.patch": "3d3314087ccfa60278a1ad9be11ea1a11b32245bcf9b13cf3b5970dd4ae263ef",
+      "16-one-writer.patch": "bdc62291eef3a989556d9258b0b9325e05e7338a83c97b7efa2fd059f43c81f5",
+      "17-local-assist.patch": "0dc32f44b6bfb241f2411c8d2cd170c44fd2acd67951e8f2c377f261d1e1997a",
+      "20-alternate-join.patch": "4729a34d082de61d94056f4691581c1f7860a7fe33b97fc7fd15623afc7968da",
+      "21-exit-window.patch": "373aff723ad98251ccae9d6af691bccb971f73737ee56877b91d3ced2822c0c3",
+      "22-count-wakeup.patch": "c2381241ceab7788cea70e25cddd9dd250ecfb284f9976f732dbafb872fe9835",
+      "23-direct-second.patch": "26748dd26400e4d1be2165497a7c677633aa15ef4c8f384b144dfb25ab4762df",
+      "25-recheck-chain.patch": "97bdcc5a8f32a16eadd4962c55549437d39d4af6de7ee379e25b12498bbcd5c0",
+      "30-two-reservations.patch": "bd3433209212e7eb95efce5c961c0e3b1949b4df9cc26503660e31e9f032788b",
+      "31-local-progress.patch": "2a5197f873b15ebfbd1218d3bc2b9cdc70dc3b30a57ee7ca6dc22b8ded2f3cd9",
+      "32-vacant-slot.patch": "3c224e5d9a158b152a501672c10b0e3e3e8d654550a42c1f8ab2cf3f542342e0",
+      "33-order-demand.patch": "db1a462ff075209b3170fdad81c10bacac8432a1cfd640f58cbec5ea66886a56",
+      "36-defer-guard-wake.patch": "a71ee2bfbbbce6bb73f64990bca78810e3d7cf35e6201900eda1479084b22d52"
+    },
+    "us": 32,
+    "output": {
+      "kernel/locking/rtmutex.c": "7b8236e6b1d23d80a718ac6350d9da2581b957a18ea8b6f20477f69225adf1f9",
+      "kernel/locking/rtmutex_api.c": "b53f79c15df1a050f25f5c542ca64d1a79ae5ab2e9c871ab7231ef0b88ba378b",
+      "kernel/locking/rwsem.c": "eed719711097f53f82c12915b9e97b1bad1abed5561eb475d4da8009f14f2025",
+      "kernel/locking/rwbase_rt.c": "95814409616758bba3acf89fb04f3d1ade0fa1f3049af18ac94d5d1d1c327a8d",
+      "kernel/locking/rtmutex_common.h": "8fdc7d22b5fb62e0ff160d0e35772a07c5e8a2f680f94d5e64e657670096557b",
+      "include/linux/rwsem.h": "8128f4623e61e5083a04a13abb942ff883f684ca3a56b51170fba5b0467b30a1",
+      "include/linux/proj63_thread_rwlock_reader.h": "5eb645d9b8e68be4617332d792c20860e4c9eef808f581fb9a106e5447f736d7"
+    }
+  },
+  "members": [
+    "mutex.o",
+    "semaphore.o",
+    "rwsem.o",
+    "percpu-rwsem.o",
+    "spinlock.o",
+    "osq_lock.o",
+    "qspinlock.o",
+    "rtmutex_api.o",
+    "qrwlock.o",
+    "p63bench.o"
+  ],
+  "source": {
+    "kernel/locking/rwsem.c": "eed719711097f53f82c12915b9e97b1bad1abed5561eb475d4da8009f14f2025",
+    "kernel/locking/rwbase_rt.c": "95814409616758bba3acf89fb04f3d1ade0fa1f3049af18ac94d5d1d1c327a8d",
+    "kernel/locking/rtmutex.c": "7b8236e6b1d23d80a718ac6350d9da2581b957a18ea8b6f20477f69225adf1f9",
+    "kernel/locking/rtmutex_api.c": "b53f79c15df1a050f25f5c542ca64d1a79ae5ab2e9c871ab7231ef0b88ba378b",
+    "kernel/locking/rtmutex_common.h": "8fdc7d22b5fb62e0ff160d0e35772a07c5e8a2f680f94d5e64e657670096557b",
+    "kernel/locking/mutex.c": "f810f576d5726c3f3dae75d4ce28a59f5c2e76afc053400f590b5ca881cc15f6",
+    "kernel/locking/Makefile": "f5a012ac1da254469c9f6ebee2226d0d60f2871e93cb7efa5f56142af2d350cc",
+    "kernel/locking/p63bench.c": "d89ddf9cdd9686d118178395a830573f524d25fcc99a57b816ba2c5b4ac674df",
+    "include/linux/mutex.h": "e1066b9692204189b0aad41c1b89e11447ef693457ffec6e7315eabb7b6b5a41",
+    "include/linux/rwsem.h": "8128f4623e61e5083a04a13abb942ff883f684ca3a56b51170fba5b0467b30a1",
+    "include/linux/rwlock.h": "d5fb02b9dcfd89c504fb9e2f891c86a65429c46b183b47c4e932469de05af0db",
+    "include/linux/proj63_thread_rwlock_reader.h": "5eb645d9b8e68be4617332d792c20860e4c9eef808f581fb9a106e5447f736d7"
+  },
+  "fixture": {
+    "options": {
+      "LOCAL_CASE": 0,
+      "CLOCK_LOCAL": 1,
+      "SERVICE": 0,
+      "EVENTS": 0,
+      "SEPARATE_LINES": 1
+    },
+    "sha256": "d89ddf9cdd9686d118178395a830573f524d25fcc99a57b816ba2c5b4ac674df"
+  },
+  "normalized_commands": {
+    "p63bench": "a4accdc2166c782ecb591a7a07cc9fc79f8586d692db7584a85c8434f2a80a5a",
+    "mutex": "822863c36fa551b9bfab060e1d59fa6c67c9a98fa94276435cd8c284e902006a",
+    "rtmutex_api": "8935b64806b69d760de852f633afb3f8ce58e25f51ac91966650b39d1815bed0",
+    "rwsem": "b0a4c00b20ce2335669d909d6391580a17d6a8e2fb27cbe8fbaa8adfb89368f1"
+  }
+}

@@ -1,0 +1,6 @@
+Disabled F / KVM / compatibility only
+image 3575f15bdcfae743d1140f21965d6825858122b4a071c6358f7d274c064a3e9f
+config fa8f43c8e063d5ac6e39d5f9f309c1bdc91e85c473d677251c6a5ecfca55f6ba
+patches 24 sources 7 pi 00000 service None
+cases=28 strata=52 measured=43072 warmup=416 rows_ok=1
+native holder samples 3168 native rt_mutex boost+restore 144

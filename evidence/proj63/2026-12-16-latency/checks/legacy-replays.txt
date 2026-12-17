@@ -1,0 +1,238 @@
+OFFLINE ARCHIVE | cloud | 2026-12-14T20:15:13.225291+00:00 2026-12-14T20:15:24.612465+00:00 | image 3d26942176f26bd1905b2645a33a847a2e1d33a132b79e0bac975d6a04088f68
+rwsem 2189c8fa-3aa7-4c7a-89cb-985f10813bf7 6 cases | one owner in event order | L243 eff=79, L246 eff=39, L249 eff=19, L251 eff=39, L253 eff=79
+rwlock d6918382-775f-4b99-9738-029525e3aeb6 3 cases | one owner in event order | L224 eff=79, L226 eff=19, L227 eff=79
+reader 41b20ae6-ecfb-41ef-a5e6-56c2cd979bb5 2 cases | three different readers in turn: slot0, slot1, anonymous | L242 eff=19, L247 eff=19, L252 eff=120
+P0 only: rwsem 6, explicit thread rwlock 3, two-slot reader C 2. No performance or off/on timing.
+OFFLINE REPLAY | ordinary rwsem only | 4 x 6 = 24 cases | 316 events | no new boot | recorded IDs only, no site FIFO verification
+01-off | 2026-12-15T04:24:25.966563+00:00 | 81e92ce1-4efb-491d-8599-6089ad1727ef | L225 eff=79, L228 eff=79, L231 eff=79, L233 eff=79, L235 eff=79
+02-on | 2026-12-15T04:24:28.386422+00:00 | 06089785-d6d2-4f61-9499-97fbfa7a39f2 | L224 eff=79, L227 eff=39, L230 eff=19, L232 eff=39, L234 eff=79
+03-on | 2026-12-15T04:24:30.833685+00:00 | 73d8586a-e786-4620-aa2f-48e3c24f6e1f | L224 eff=79, L227 eff=39, L230 eff=19, L232 eff=39, L234 eff=79
+04-off | 2026-12-15T04:24:33.304317+00:00 | 59954877-ac05-4728-a403-0c4a82a598f6 | L227 eff=79, L230 eff=79, L233 eff=79, L235 eff=79, L237 eff=79
+Replay scratch: /tmp/proj63-mutex.8HFnG2Km
+40/40 valid boots, 280/280 valid cases
+./tests/proj63/route-stage3/demo.sh verify
+replayed 9 functional
+replayed 18 latency
+./tests/proj63/route-stage4/demo.sh verify
+two image/config identities and embedded common scheduler/PID1 verified
+8 boots
+round-1-A reader-c96b490b1bc84b4fac0a62f6044ca754 12bf113d9a71c7696aee98e06da3d654d90a8ed989cb506d1a8f49dda2df0f95
+round-1-B reader-a5ecb7d6f8884f6199461775cb10beec 6f949f4b852a987d6f547ed2f447804bbbdb51cc0ea3db55e20a05543c29ac0e
+round-1-C reader-2a0f690744e24dd2ad3fe4409d5a1304 b64ab74d99895fbafbcc068b221f5920a395370e60fab20ddfe4465589ee946f
+round-2-A reader-4287618dcd684aab94390654adc2f314 c6d8edf844f1e2ab133304d7dcb0873e4348a4c135eb7bb242fa51bdf0b1a1d6
+round-2-B reader-c3870704ec23408f8ef072b613500c84 a741bfd90c6aa4aba37bbb51a383552867a5a419a49f5964429debc85a74001b
+round-2-C reader-a7500cb0686f4c73abc6ad4137fca199 31c66ad7b0155023798e46e0eee2dfe0ab95fe9b3c072189a6fefcbaa9480585
+legacy-typed-action-A reader-46e37f0dc74c43a08156958a5523ff17 ebf2201e054528cb1bf7b41ae938835def1ef4eebfdc189a08b50f3c0fd4811a
+legacy-typed-action-B reader-f37843bf9ce84516b163794a72335615 f2abad240928311f648cd9e2638c5bc2e0470db767818a58b6b36a572d53069d
+legacy-typed-action-C reader-abedd4b7aeaf4dd9a39ed1f7a92fe576 3231705ead97b40847160d1c4fb8053df809a34f4184979ae218cb5cd2126db3
+legacy-rwsem-fifo-A reader-c411e4351ef94da087fd10572a83aa40 0a574299972ac5feb8ca6a6413d4be6acb061b69509b86234e11aa5e50091638
+legacy-rwsem-fifo-B reader-8fdeb004adbc4f99a51525ddc09d5c52 a14d4846734ceab15424c9736665e8c5366dacccaa4fb03c8f4c325ad6629a30
+legacy-rwsem-fifo-C reader-e5d41fe2bb7f4937b32507b77764d01d 801c1196472b794a743dadd01407b1ef12b09d23020370823d421a6eea99d1b7
+round-1-A reader-c96b490b1bc84b4fac0a62f6044ca754 12bf113d9a71c7696aee98e06da3d654d90a8ed989cb506d1a8f49dda2df0f95
+round-1-B reader-a5ecb7d6f8884f6199461775cb10beec 6f949f4b852a987d6f547ed2f447804bbbdb51cc0ea3db55e20a05543c29ac0e
+PASS: both C receipts replaced with the same wrong image digest, replay rejected
+bash tests/proj63/mixed-vm/replay-mixed11.sh
+01-11.json: OK
+01-11.serial.txt: OK
+11.config: OK
+actions.csv: OK
+build-verification.json: OK
+offline-replay.json: OK
+run.json: OK
+snapshots.csv: OK
+summary.csv: OK
+1/1 boots; 3/3 scenarios
+1/1 boots; 3/3 scenarios
+rejected lost transitive donation
+rejected wrong inner mutex blocker
+rejected wrong outer reader blocker
+rejected stale high donor after cancellation
+rejected cancel returned success
+rejected inner handoff owner missing
+rejected reader acquisition missing
+rejected lost actor sequence
+Mixed 11 evidence replay passed; scratch: /tmp/tmp.hvQsG4cbIL
+{"guest_executed": false, "negative_count": 20, "positive_count": 3, "status": "synthetic_only_pass"}
+{"clean_powerdown": true, "crlf_pairs_normalized": 249, "host_exit_evaluated": false, "marker_count": 18, "observer_or_pi_claim": false, "owned_pid": 85, "performance_claim": false, "run_id": "clean-c-lockcoop-lifecycle-1212-01", "sched_ext_states": ["disabled:0", "enabled:1:lockcoop", "enabled:1:lockcoop", "disabled:1"], "scope": "serial-only guest lifecycle; host exit/lease/provenance require separate verification", "serial_bytes": 17999, "serial_sha256": "3fac4e9a40473b4d8ffcf3b91e69d8c3d0b463bddad64a56dd1557b9d2f72acf", "start_ticks": 247, "status": "ordinary_lockcoop_lifecycle_serial_pass", "stderr_bytes": 35, "stderr_sha256": "ba477c065323f9e25e1360dfc10d4854f9f0060a3143b4300ce27ca462bb51ac", "stdout_bytes": 789, "stdout_sha256": "0c504cc18fea7bda5d82190ad03dc31898d295f71c00af3229e1253185cda44c", "whole_product_claim": false}
+{"clean_powerdown": true, "crlf_pairs_normalized": 261, "host_exit_evaluated": false, "marker_count": 18, "observer_or_pi_claim": false, "owned_pid": 83, "performance_claim": false, "run_id": "clean-c-lockcoop-lifecycle-1212-01", "sched_ext_states": ["disabled:0", "enabled:1:lockcoop", "enabled:1:lockcoop", "disabled:1"], "scope": "serial-only guest lifecycle; host exit/lease/provenance require separate verification", "serial_bytes": 19175, "serial_sha256": "0116ac987cb4035fae7ca0936e33d79d5361c2a1f1d05282466148da2a58a766", "start_ticks": 392, "status": "ordinary_lockcoop_lifecycle_serial_pass", "stderr_bytes": 35, "stderr_sha256": "ba477c065323f9e25e1360dfc10d4854f9f0060a3143b4300ce27ca462bb51ac", "stdout_bytes": 789, "stdout_sha256": "66fa5b99c77145c67d9b42eaa4ebba64801d42be349c4fcaa9eb7a33626744d8", "whole_product_claim": false}
+{
+  "status": "PASS",
+  "kernel_fixture_cases": 2,
+  "windows": [
+    {
+      "readers": 2,
+      "slot": 0,
+      "owner": "206",
+      "waiter": "208",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c820",
+      "donate_ns": 10280705965,
+      "restore_ns": 10285036315,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 2,
+      "slot": 1,
+      "owner": "207",
+      "waiter": "208",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c888",
+      "donate_ns": 10290951195,
+      "restore_ns": 10297708595,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 0,
+      "owner": "209",
+      "waiter": "212",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c2c0",
+      "donate_ns": 10314907475,
+      "restore_ns": 10315700235,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 1,
+      "owner": "210",
+      "waiter": "212",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c328",
+      "donate_ns": 10316981955,
+      "restore_ns": 10317961435,
+      "outside_slice_ns": []
+    }
+  ],
+  "cancellation": "unverified",
+  "sha256": "2e5e05326761bb5c0763f95e6df3a524214992025ae46439bf6d74d50f7ae514"
+}
+{
+  "status": "PASS",
+  "kernel_fixture_cases": 2,
+  "windows": [
+    {
+      "readers": 2,
+      "slot": 0,
+      "owner": "181",
+      "waiter": "183",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c820",
+      "donate_ns": 15490187157,
+      "restore_ns": 15494701037,
+      "outside_slice_ns": [
+        15488539367
+      ]
+    },
+    {
+      "readers": 2,
+      "slot": 1,
+      "owner": "182",
+      "waiter": "183",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c888",
+      "donate_ns": 15498601847,
+      "restore_ns": 15499748847,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 0,
+      "owner": "184",
+      "waiter": "187",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c2c0",
+      "donate_ns": 15543549147,
+      "restore_ns": 15544304207,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 1,
+      "owner": "185",
+      "waiter": "187",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c328",
+      "donate_ns": 15546077597,
+      "restore_ns": 15547814767,
+      "outside_slice_ns": []
+    }
+  ],
+  "cancellation": "unverified",
+  "sha256": "bf15ed237187ffe39c97a957a4bd0ea03f3018f3024ada7cc8f47c9c6b42be1e"
+}
+{"status": "serial_rejected", "reason": "loader error or abnormal exit"}
+{"status": "serial_rejected", "reason": "kernel failure warning"}
+{"status": "serial_rejected", "reason": "loader error or abnormal exit"}
+{"status": "serial_rejected", "reason": "loader error or abnormal exit"}
+{"status": "FAIL", "reason": "PI counters: expected one, got 0"}
+{"status": "FAIL", "reason": "fault"}
+matching host and guest lifecycle
+matching host and guest workload
+positive control 181 15488539367 15490187157 15494701037
+rejected extra slice during PI
+rejected lost
+{
+  "status": "PASS",
+  "cases": {
+    "plain": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ],
+    "coop": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ],
+    "pi": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ],
+    "both": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ]
+  },
+  "scope": "one fresh functional block on historical kernel images; no performance comparison"
+}
+PASS ext=0 selected=81 writer=83 rc=-4 priorities=120,19,120
+{
+  "status": "PASS",
+  "object": "ffffffff84318760",
+  "guard": "ffffffff84318680",
+  "owner": "154",
+  "writer": "156",
+  "donate_ns": 5723037147,
+  "signal_ns": 5755757329,
+  "restore_ns": 5758808423,
+  "return_code": -4,
+  "in_window_grants": 0
+}
+PASS ext=1 selected=154 writer=156 rc=-4 priorities=120,19,120
+{"status": "FAIL", "reason": "fault"}
+{"status": "FAIL", "reason": "fault"}
+Registered guards only: prototype v1 online 4/4; v2 online 4/4, plain 3/3 twice, online grants 2/2; rejected unsupported v1 trigger
+Guard online grant validator: rejected all 8 in-memory controls
