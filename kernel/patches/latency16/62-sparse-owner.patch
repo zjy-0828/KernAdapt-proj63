@@ -1,0 +1,32 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1644,11 +1644,26 @@
+
+ 	rcu_read_lock();
+ 	do {
++		struct rb_node *first;
++
+ 		if (need_resched())
+ 			break;
+-		if (!rt_mutex_waiter_is_top_waiter(lock, waiter)) {
+-			/* A transient empty tree can be a PI rekey. */
+-			retry = !READ_ONCE(lock->waiters.rb_leftmost);
++		/*
++		 * No incoming boost yet: keep the normal pause and time
++		 * budget, sampling the remote owner and tree once per 16
++		 * iterations. Check local reschedule and priority every
++		 * iteration. A chain boost resumes dense observation.
++		 * Real wakeups stay enabled throughout this window.
++		 */
++		if ((left & 15) &&
++		    READ_ONCE(current->prio) == READ_ONCE(current->normal_prio)) {
++			cpu_relax();
++			continue;
++		}
++		first = READ_ONCE(lock->waiters.rb_leftmost);
++		if (first != &waiter->tree.entry) {
++			/* Decide displacement vs. transient rekey on one sample. */
++			retry = !first;
+ 			break;
+ 		}
+ 		if (rt_mutex_owner(lock) != owner) {

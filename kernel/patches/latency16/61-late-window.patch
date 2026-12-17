@@ -1,0 +1,11 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1639,6 +1639,6 @@
+ 				      struct task_struct *owner)
+ {
+-	unsigned int left = 8192;
+-	u64 until = ktime_get_ns() + 128000;
++	unsigned int left = 20480;
++	u64 until = ktime_get_ns() + 320000;
+ 	bool retry = false;
+ 	int cpu, prio;

@@ -7,7 +7,7 @@ cd "$t/../../.."
 r=results/dec16
 mkdir -p "$r"
 base=01,02,03,04,05,08,09,10,11,12,13,14,16,17
-export JOIN_TRACE=0 DISPATCH_TRACE=0 GRANT_TRACE=0 AGED_ONCE=0 CLOCK_LOCAL=1 EVENTS=0 ADMIT_WATCH=0 EXTRA_MEDIUM=0 LOCAL_CASE=0 DIAG=0 RELEASE_CHECK=0 SERVICE=0 SERIES=$base POLL_US=32
+export OWNER_TRACE=0 JOIN_TRACE=0 DISPATCH_TRACE=0 GRANT_TRACE=0 AGED_ONCE=0 CLOCK_LOCAL=1 EVENTS=0 ADMIT_WATCH=0 EXTRA_MEDIUM=0 LOCAL_CASE=0 DIAG=0 RELEASE_CHECK=0 SERVICE=0 SERIES=$base POLL_US=32
 mode=$1 name=$2
 [[ $name =~ ^[a-zA-Z0-9-]+$ ]]
 exec 8>>"$r/series.lock"
@@ -137,6 +137,10 @@ case $mode in
   if [[ $mode == refresh-xm ]]; then EXTRA_MEDIUM=1;fi
   for ref in N P C;do build_variant "$ref" "$name";done
   if [[ $mode == refresh ]];then SERVICE=3 build_variant C "$name-service";fi
+  ;;
+ owner-trace)
+  SERIES=$3 OWNER_TRACE=1 EXTRA_MEDIUM=1
+  build_variant C "$name"
   ;;
  join-probe)
   SERIES=$3 JOIN_TRACE=1 SERVICE=3

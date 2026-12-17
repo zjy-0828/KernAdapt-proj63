@@ -25,6 +25,7 @@ AFTER_REFRESH={
     'assist': ('idle-assist-pilot','chain-assist-pilot','dispatch-compare','peer-default','peer-window'),
     'selection': ('select-default','select-window','join-default','join-window'),
     'notify': ('notify-ordinary','notify-poll'),
+    'stretch': ('stretch-ctrl','stretch-xm'),
     'owner': ('owner-ordinary','owner-xm'),
     'retire': ('retire-ordinary','retire-poll'),
     'handoff': ('count-cross','spin-handoff','spin-handoff-xm','gate-poll','guard-exit'),

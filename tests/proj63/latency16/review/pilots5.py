@@ -60,6 +60,8 @@ add('notify-ordinary','NDVW','c121200',290,256,320000)
 add('notify-poll','NDVW','c121200',290,256,1600000,4800000,12000000,True)
 add('retire-ordinary','NTJD','c121200',290,256,320000)
 add('retire-poll','NTJD','c121200',290,256,1600000,4800000,12000000,True)
+add('stretch-ctrl','NCIK','1e',160)
+add('stretch-xm','NCIK','c',160)
 add('owner-ordinary','NPFC','1f',160)
 add('owner-xm','NPFC','c',160)
 add('join-window','NTJK','f121200',290,256,1600000,4800000,12000000,True)
@@ -80,7 +82,10 @@ def run(label):
  arms,params,timeout=groups[label]
  kseries=suffix.copy()
  assisted='LQTVDWYZC'
- if label.startswith('notify-'):
+ if label.startswith('stretch-'):
+  kseries.update(C='58',I='58 61',K='58 62')
+  assisted=''
+ elif label.startswith('notify-'):
   base='48 39 45 55 40 56'
   kseries.update(D=base,V=base+' 59',W=base+' 60')
  elif label.startswith('owner-'):

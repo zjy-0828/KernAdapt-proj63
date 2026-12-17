@@ -42,7 +42,10 @@ if [[ ${EVENTS:-0} == 1 ]]; then
  [[ ${SERVICE:-0} != 1 ]]
  apply_fixture_delta events
 fi
-if [[ ${JOIN_TRACE:-0} == 1 ]]; then
+if [[ ${OWNER_TRACE:-0} == 1 ]]; then
+ [[ ${SERVICE:-0} == 0 && ${EXTRA_MEDIUM:-0} == 1 && ${EVENTS:-0} == 0 && ${JOIN_TRACE:-0} == 0 ]]
+ PYTHONPATH="$t" python3 -B -c 'import sys, owner_trace as ot; sys.stdout.buffer.write(ot.bench(sys.stdin.buffer.read()))' <"$temp/p63bench.c"
+elif [[ ${JOIN_TRACE:-0} == 1 ]]; then
  [[ ${SERVICE:-0} == 3 && ${DIAG:-0} == 0 && ${EVENTS:-0} == 0 && ${DISPATCH_TRACE:-0} == 0 ]]
  PYTHONPATH="$t" python3 -B -c 'import sys, join_probe as jp; sys.stdout.buffer.write(jp.bench(sys.stdin.buffer.read()))' <"$temp/p63bench.c"
 elif [[ ${DISPATCH_TRACE:-0} == 1 ]]; then

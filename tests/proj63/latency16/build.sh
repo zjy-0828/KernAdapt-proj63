@@ -42,6 +42,10 @@ if [[ $a == C ]]; then
   SERIES=$(cut -c1-2 kernel/patches/latency16/series | paste -sd,)
  fi
  probe=()
+ if [[ ${OWNER_TRACE:-0} == 1 ]]; then
+  [[ ${CORE_ONLY:-0} != 1 && ${SERVICE:-0} == 0 && ${DIAG:-0} == 0 && ${EVENTS:-0} == 0 ]]
+  probe+=(--owner-trace)
+ fi
  if [[ ${JOIN_TRACE:-0} == 1 ]]; then
   [[ ${CORE_ONLY:-0} != 1 && ${SERVICE:-0} == 3 && ${DIAG:-0} == 0 && ${EVENTS:-0} == 0 ]]
   probe+=(--join-probe)
