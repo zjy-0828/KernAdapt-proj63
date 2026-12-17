@@ -78,6 +78,8 @@ def run(name):
          ' · '.join('[%s](../../../../results/dec16/%s)'%(k,v) for k,v in
              [('预检',name+'-check/'),('冷启动原件',run.name+'/'),('原始时戳 CSV.gz',stat.name+'/timestamps.csv.gz'),
               ('资格明细',stat.name+'/qualification.json'),('独立复算',ind.name+'/')]),'']
+    if not any(int(row['loops']) == 0 for row in levels):
+        fmt[2]=fmt[2].replace('，无竞争 120,000 次','，本批不含无竞争场景')
     if name=='chainassist':
         fmt+=['本批两名持有者均为读者。Q 和 T 均在 CPU2 启用服务及补丁 39。T 额外使用 40，在远端读者实际继承优先级并运行时等待其推进。N 和 P 保持原样。','']
     if name=='idleassist':
