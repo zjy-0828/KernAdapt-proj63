@@ -494,7 +494,7 @@ python3 -B "$t/from_git.py" --case 12
 python3 -B "$t/from_git.py" --case 18
 ~~~
 
-### 13.1 mutex 经典翻转
+### 13.1 mutex 经典优先级反转
 
 ![mutex 第一区组的请求、单次启动 P99 和 12 个区组的配对降幅](evidence/proj63/2026-12-16-latency/acceptance/case-1.png)
 
@@ -524,7 +524,7 @@ python3 -B "$t/from_git.py" --case 18
 
 ![本地执行 accept.sh six 后，从原始二进制、镜像和串口逐项核对](evidence/proj63/2026-12-16-latency/acceptance/six-replay.png)
 
-在保留完整原件的本地工作区，`bash tests/proj63/latency16/accept.sh six` 调用[独立核验程序](tests/proj63/latency16/review/six.py)，重新读取启动身份、镜像、工作量、时钟间隔和逐角色时间戳。126 次启动对应 252 个场景与启动组合。[5,454 项结果核对](evidence/proj63/2026-12-16-latency/acceptance/six/six-review.txt)差异为 0。这说明复算与留存数据一致。所有对照的原始判定均见[计时检验表](evidence/proj63/2026-12-16-latency/acceptance/six/six-timing.csv)。
+在保留完整原件的本地工作区，`bash tests/proj63/latency16/accept.sh six` 调用[独立核验程序](tests/proj63/latency16/review/six.py)，重新读取启动身份、镜像、工作量、时钟间隔和逐角色时间戳。126 次启动对应 252 个场景与启动组合。[5,454 项结果核对](evidence/proj63/2026-12-16-latency/acceptance/verification.txt)差异为 0。这说明复算与留存数据一致。所有对照的原始判定均见[计时检验表](evidence/proj63/2026-12-16-latency/acceptance/six/six-timing.csv)。
 
 <a id="sec14"></a>
 
@@ -590,6 +590,25 @@ python3 -B "$t/from_git.py" --case 18
 ### 时延专项原始数据与适用范围
 
 仅检出 Git 仓库时，按第 13 节复算六项原生对照。[全部启动分位数](evidence/proj63/2026-12-16-latency/acceptance/six/six-boots.csv)和[各区组的四指标配对](evidence/proj63/2026-12-16-latency/acceptance/six/six-paired.csv)均可逐项核对。
+
+### 仅用仓库数据复核固定负载与退化场景
+
+~~~bash
+python3 -B tests/proj63/latency16/review/fixed.py
+~~~
+
+[复算数据](evidence/proj63/2026-12-16-latency/acceptance/fixed/README.md)包含原生锁、默认配置、辅助服务三组记录。除了统一持锁工作量的对照，还保留了受读钟异常影响的原始测量、独立复验与两项双读者退化。每行先在同一个区组内计算变化，再取 12 组的中位数。星号标明未通过计时检验的对照。
+
+![按固定工作量复核 P99 及未通过计时检验的各项对照](evidence/proj63/2026-12-16-latency/acceptance/fixed.png)
+
+| 双读者场景 | 原生锁 P99（µs） | 默认配置 F（µs） | 辅助服务 L（µs） | 辅助服务 L 相对原生 |
+|---|---:|---:|---:|---:|
+| rwsem，两名读者同时受干扰 | 14,700.49 | 8,315.53 | 4,265.39 | 缩短 71.15% |
+| 线程态 rwlock，两名读者同时受干扰 | 4,318.40 | 8,445.33 | 4,554.65 | 延长 5.28% |
+
+每名读者执行 480 万次递推，每名同核干扰者执行 1,200 万次。与默认配置相比，辅助服务使线程态 rwlock 的写者等待 P99 缩短 45.95%，但全部 12 个区组仍慢于原生锁。未启用服务时，F 比原生慢 95.91%。rwsem 的结果取自 [stress](evidence/proj63/2026-12-16-latency/stress/README.md)，线程态 rwlock 取自 [accept](evidence/proj63/2026-12-16-latency/accept/README.md)。[分布与配对明细](evidence/proj63/2026-12-16-latency/acceptance/distribution.md)列出每项的 P50、P95、P99、全局最大值和最差区组。
+
+### 从二进制和原始串口独立复算
 
 在保留本机原件的仓库根目录执行以下两条命令。第一条复算六项展示结果，第二条核对完整验收矩阵、宏关兼容和诊断证据。
 

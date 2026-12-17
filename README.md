@@ -12,7 +12,7 @@
 
 我们在 Linux 6.18 上为 **mutex、rwsem 和显式线程态 rwlock** 实现了优先级继承。高优先级线程阻塞后，内核沿等待链提升持锁者的有效优先级。锁释放或请求取消时，内核保留仍然有效的捐赠，逐级恢复优先级。
 
-KernAdapt 还通过 LockCoop（含 LockBoost 和 LockNest）、FlowCausal 和资源控制模块，分别支持锁竞争下的协同调度、工作流调度和资源管理。
+KernAdapt 还支持锁竞争下的协同调度（LockCoop，含 LockBoost 和 LockNest）、工作流调度（FlowCausal）和资源控制。
 
 ## 与 Linux 原生锁的时延对比
 
@@ -33,7 +33,7 @@ KernAdapt 还通过 LockCoop（含 LockBoost 和 LockNest）、FlowCausal 和资
 
 **配置与适用范围**　前五项使用默认配置 F。最后一项使用配置 L，在同一锁实现上启用辅助服务。该场景的服务[实际派发次数为零](evidence/proj63/2026-12-16-latency/acceptance/six-serial.png)，高优先级写者大多先于早到的读者获锁。41.87% 反映该配置下写者等待的变化，不能单独归因于辅助服务。所有任务完成时间的 P99 在同一场景中增加了 13.83%。
 
-**已知局限**　六项结果选自完整实验，适用性取决于持锁工作量和竞争方式。例如，在[每名读者执行 320 万次递推的实验](evidence/proj63/2026-12-16-latency/readerorder/README.md)中，两名读者同时受干扰且未启用服务时，线程态 rwlock 的等待 P99 比原生高 87.95%。在相同工作量下移除干扰，rwsem 写者等待双读者的 P99 比原生高 4.55%。详见[适用范围与已知限制](docs/已知问题与适用范围.md)。
+**适用边界**　[两名读者同时受干扰时](evidence/proj63/2026-12-16-latency/accept/README.md)，每名读者执行 480 万次递推。线程态 rwlock 的 P99 在默认配置下比原生高 95.91%，启用辅助服务后仍高 5.28%。[不同负载下的退化与未达标结果](docs/已知问题与适用范围.md)另列说明。
 
 ## 三类锁的核心设计
 
@@ -64,6 +64,8 @@ python3 -B tests/proj63/latency16/review/from_git.py
 ![从原始串口和逐请求时间戳复算六项锁等待结果的真实终端截图](evidence/proj63/2026-12-16-latency/acceptance/six-git.png)
 
 仓库保存[126 份串口日志与 322,560 条请求记录](evidence/proj63/2026-12-16-latency/acceptance/portable/README.md)，包含预检和预热。命令后加 `--case 12` 可查看双读者场景的首条正式请求、该次启动的 P50、P95、P99、最大值和全部区组的配对降幅。
+
+另可运行 `python3 -B tests/proj63/latency16/review/fixed.py`，从[固定负载和退化样本](evidence/proj63/2026-12-16-latency/acceptance/fixed/README.md)复核两档读写锁实验、辅助服务的实际派发次数，以及未达到计时要求的原始对照。
 
 [逐请求计算过程](proj63-Linux锁优先级传递.md#sec13)　[构建内核](kernel/patches/latency16/README.md)　[在 QEMU/KVM 中重新实测](evidence/proj63/2026-12-16-latency/reproduce.md)
 

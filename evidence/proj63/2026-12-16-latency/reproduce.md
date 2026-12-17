@@ -15,6 +15,14 @@ python3 -B tests/proj63/latency16/review/from_git.py --case 12
 
 [六项复算截图](acceptance/six-git.png) · [三类锁分项截图](../../../proj63-Linux锁优先级传递.md#sec13) · [逐次字段与计时方法](acceptance/portable/README.md)
 
+### 从仓库复核未达标和退化的对照
+
+```bash
+python3 -B tests/proj63/latency16/review/fixed.py
+```
+
+[固定负载数据](acceptance/fixed/README.md)另列原实验中受读钟异常影响的场景、独立复验的两档负载，以及 320 万次递推下的两项退化。该命令复核 112 份串口和 1,039,360 条请求，逐项计算 56 个对照的四个指标。星号表示该项未通过计时检验。表中两列时延分别对应配对代号的第一个和第二个配置。
+
 ## 二、核验本地完整实验记录
 
 在 Ubuntu 22.04 的 Bash 中运行以下命令。省略参数时默认执行 `verify`，不会编译内核或启动虚拟机。每次执行都会在 `results/dec16/` 下创建独立的 `recheck-XXXXXXXX` 目录。命令结束时，`Results` 给出输出路径。
@@ -30,7 +38,7 @@ bash tests/proj63/latency16/accept.sh
 | 使用原镜像重新测量 | `bash tests/proj63/latency16/accept.sh kvm` | 独占 KVM，按顺序完成 stress、extra、backend、accept 四批的预检和正式测量。 |
 | 从干净源码构建并测量 | `JOBS=20 bash tests/proj63/latency16/accept.sh clean-kvm` | 构建诊断、原生、项目、宏关闭及其他对照镜像，再测量上述四批。遇到同名镜像或日志时停止，避免覆盖原件。 |
 
-`verify` 先核对原始文件、逐次表和锁层构建产物的摘要，再检查诊断记录、优先级恢复、互斥、服务、进展和宏关闭配置。随后分别用仓库摘录与本地完整记录复算六项。[独立复核程序](../../../tests/proj63/latency16/review/release.py)从二进制和串口重建主场景、服务场景及历史对照。[验收程序](../../../tests/proj63/latency16/acceptance.py)按区组重算降幅，并将输出的分布、资格、CSV、Markdown 和两张 SVG 与存档逐字节比较。命令成功表示复算与存档一致。计时条件未通过的对照仍保留星号。
+`verify` 先核对原始文件、逐次表和锁层构建产物的摘要，再检查诊断记录、优先级恢复、互斥、服务、进展和宏关闭配置。随后分别用仓库摘录与本地完整记录复算六项，并核对固定负载与退化样本的串口和时间戳。[独立复核程序](../../../tests/proj63/latency16/review/release.py)从二进制和串口重建主场景、服务场景及历史对照。[验收程序](../../../tests/proj63/latency16/acceptance.py)按区组重算降幅，并将输出的分布、资格、CSV、Markdown 和两张 SVG 与存档逐字节比较。命令成功表示复算与存档一致。计时条件未通过的对照仍保留星号。
 
 `kvm` 和 `clean-kvm` 会启动新实验，可能耗时数小时。新批次使用独立目录前缀，整批应使用同一工具链。新测得的时延会随宿主调度与供电状态变化。原验收使用已保存的镜像及原始记录，未在版本冻结后重复整轮测量。Windows 端可用 PowerShell 运行 [power.ps1](../../../tests/proj63/latency16/power.ps1) 读取交流供电切换事件。
 
@@ -38,7 +46,7 @@ bash tests/proj63/latency16/accept.sh
 
 ## 三、复现终端截图
 
-下列命令保留各次复核和历史实验的截图入口。前两种截图仅需仓库数据和截图工具，后续命令需本地实验记录。截图使用 Xvfb、XTerm、ImageMagick 和 DejaVu Sans Mono。SVG 转 PNG 另需 gdk-pixbuf-thumbnailer 和 Noto Sans CJK SC。
+下列命令保留各次复核和历史实验的截图入口。前三种截图仅需仓库数据和截图工具，后续命令需本地实验记录。截图使用 Xvfb、XTerm、ImageMagick 和 DejaVu Sans Mono。SVG 转 PNG 另需 gdk-pixbuf-thumbnailer 和 Noto Sans CJK SC。
 
 ```bash
 t=tests/proj63/latency16
@@ -49,6 +57,7 @@ TERM_COLS=86 "$t/terminal.sh" "$dest/six-git.png" python3 -B "$t/review/from_git
 for id in 1 2 3 11 12 18; do
   TERM_COLS=99 "$t/terminal.sh" "$dest/case-$id.png" python3 -B "$t/review/from_git.py" --case "$id"
 done
+TERM_COLS=104 "$t/terminal.sh" "$dest/fixed.png" python3 -B "$t/review/fixed.py"
 TERM_COLS=96 "$t/terminal.sh" "$dest/six-replay.png" bash "$t/accept.sh" six
 TERM_COLS=108 "$t/terminal.sh" "$dest/six-serial.png" grep -E 'P63(BEGIN|ACT |DONE id=18 |JOBS id=18 |DUMP)' "$r/backend12/01-L/serial.log"
 TERM_COLS=130 "$t/terminal.sh" "$dest/recovery.png" grep -E 'P63(CHECK|CHAIN case=|.* PASS)' "$r/raw/selected-diag/serial.log"

@@ -1,8 +1,10 @@
-# 本地原件索引
+# 原始数据与复算索引
 
 **从仓库检出后即可复算六项代表性成绩。** [复算数据](portable/README.md)包含 126 次启动的串口原文和 322,560 条请求记录，涵盖预检、预热和正式测量。可对照[复算终端截图](six-git.png)和[各场景的等待分布](showcase.md)检查计算结果。
 
-完整原件根目录为 [results/dec16](../../../../results/dec16/)，留在 WSL 工作区。下表指向该目录的链接只在原工作区可用。仓库另存各次启动的统计结果、配对数据和校验清单。所有批次的原始二进制、逐请求时间戳、完整串口和客体镜像均在本机留存。核验全部任务的实际工作量时，需要读取本机每条记录中的 57 个字段。
+[固定负载与退化样本](fixed/README.md)另附 112 份启动日志和 1,039,360 条请求。可从原始记录复核供电切换时期的读钟异常、独立复验的两档结果及两项退化。两套数据包含同一批次的部分相同请求，不能把记录数直接相加。[终端截图](fixed.png)与[完整核验输出](verification.txt)可供对照。
+
+完整原件根目录为 `results/dec16`，留在 WSL 工作区。下表各本机路径均相对这一目录。表内的批次报告与摘要可直接在仓库打开。仓库另存各次启动的统计结果、配对数据和校验清单。所有批次的原始二进制、逐请求时间戳、完整串口和客体镜像均在本机留存。核验全部任务的实际工作量时，需要读取本机每条记录中的 57 个字段。
 
 ## 冷启动对照
 
@@ -10,29 +12,29 @@
 
 | 批次 | 用途 | 预检 | 正式原件 | 两阶段逐次表 | 摘要 |
 |---|---|---|---|---|---|
-| [stress](../stress/all.md) | 原始长档，保留供电切换和 10-N 异常 | [预检](../../../../results/dec16/stress-check/) | [正式](../../../../results/dec16/stress12/) | [预检 CSV.gz](../../../../results/dec16/stress-check-stats/timestamps.csv.gz) · [正式 CSV.gz](../../../../results/dec16/stress12-stats/timestamps.csv.gz) | [原件](../stress/raw.sha256) |
-| [accept](../accept/all.md) | 冻结后一次五场景独立核验 | [预检](../../../../results/dec16/accept-check/) | [正式](../../../../results/dec16/accept12/) | [预检 CSV.gz](../../../../results/dec16/accept-check-stats/timestamps.csv.gz) · [正式 CSV.gz](../../../../results/dec16/accept12-stats/timestamps.csv.gz) | [原件](../accept/raw.sha256) |
-| [brief](../brief/all.md) | 默认空闲，3.2 万和 32 万次 | [预检](../../../../results/dec16/brief-check/) | [正式](../../../../results/dec16/brief12/) | [预检 CSV.gz](../../../../results/dec16/brief-check-stats/timestamps.csv.gz) · [正式 CSV.gz](../../../../results/dec16/brief12-stats/timestamps.csv.gz) | [原件](../brief/raw.sha256) |
-| [final](../final/all.md) | 默认空闲，32 万和 160 万次 | [预检](../../../../results/dec16/final-check/) | [正式](../../../../results/dec16/final12/) | [预检 CSV.gz](../../../../results/dec16/final-check-stats/timestamps.csv.gz) · [正式 CSV.gz](../../../../results/dec16/final12-stats/timestamps.csv.gz) | [原件](../final/raw.sha256) |
-| [extra](../extra/all.md) | 早到请求、链式与多写者 | [预检](../../../../results/dec16/extra-check/) | [正式](../../../../results/dec16/extra12/) | [预检 CSV.gz](../../../../results/dec16/extra-check-stats/timestamps.csv.gz) · [正式 CSV.gz](../../../../results/dec16/extra12-stats/timestamps.csv.gz) | [原件](../extra/raw.sha256) |
-| [readerorder](../readerorder/all.md) | 未启用服务的读者次序，含 F | [预检](../../../../results/dec16/readerorder-check/) | [正式](../../../../results/dec16/readerorder12/) | [预检 CSV.gz](../../../../results/dec16/readerorder-check-stats/timestamps.csv.gz) · [正式 CSV.gz](../../../../results/dec16/readerorder12-stats/timestamps.csv.gz) | [原件](../readerorder/raw.sha256) |
-| [mutexowner](../mutexowner/all.md) | 中优干扰下的持有者观察，含 F | [预检](../../../../results/dec16/mutexowner-check/) | [正式](../../../../results/dec16/mutexowner12/) | [预检 CSV.gz](../../../../results/dec16/mutexowner-check-stats/timestamps.csv.gz) · [正式 CSV.gz](../../../../results/dec16/mutexowner12-stats/timestamps.csv.gz) | [原件](../mutexowner/raw.sha256) |
-| [readerexit](../readerexit/all.md) | 两种独立的辅助服务策略 | [预检](../../../../results/dec16/readerexit-check/) | [正式](../../../../results/dec16/readerexit12/) | [预检 CSV.gz](../../../../results/dec16/readerexit-check-stats/timestamps.csv.gz) · [正式 CSV.gz](../../../../results/dec16/readerexit12-stats/timestamps.csv.gz) | [原件](../readerexit/raw.sha256) |
-| [backend](../backend/all.md) | 原生、可睡眠后端、读者 PI 及服务 | [预检](../../../../results/dec16/backend-check/) | [正式](../../../../results/dec16/backend12/) | [预检 CSV.gz](../../../../results/dec16/backend-check-stats/timestamps.csv.gz) · [正式 CSV.gz](../../../../results/dec16/backend12-stats/timestamps.csv.gz) | [原件](../backend/raw.sha256) |
-| [main](../main/all.md) | 早期 PI 开关与候选实现 | [预检](../../../../results/dec16/main-check/) | [正式](../../../../results/dec16/main12/) | [预检 CSV.gz](../../../../results/dec16/main-check-stats/timestamps.csv.gz) · [正式 CSV.gz](../../../../results/dec16/main12-stats/timestamps.csv.gz) | [原件](../main/raw.sha256) |
-| [short](../short/all.md) | 早期候选的短工作段 | [预检](../../../../results/dec16/short-check/) | [正式](../../../../results/dec16/short12/) | [预检 CSV.gz](../../../../results/dec16/short-check-stats/timestamps.csv.gz) · [正式 CSV.gz](../../../../results/dec16/short12-stats/timestamps.csv.gz) | [原件](../short/raw.sha256) |
-| [v5](../v5/README.md) | 原始布局，宿主时序失败，整批不作验收 | [预检](../../../../results/dec16/v5-check/) | [正式](../../../../results/dec16/v512/) | [预检 CSV.gz](../../../../results/dec16/v5-check-stats/timestamps.csv.gz) · [正式 CSV.gz](../../../../results/dec16/v512-stats/timestamps.csv.gz) | [原件](../v5/raw.sha256) |
+| [stress](../stress/all.md) | 原始长档，保留供电切换和 10-N 异常 | `stress-check/` | `stress12/` | `stress-check-stats/timestamps.csv.gz` · `stress12-stats/timestamps.csv.gz` | [原件](../stress/raw.sha256) |
+| [accept](../accept/all.md) | 冻结后一次五场景独立核验 | `accept-check/` | `accept12/` | `accept-check-stats/timestamps.csv.gz` · `accept12-stats/timestamps.csv.gz` | [原件](../accept/raw.sha256) |
+| [brief](../brief/all.md) | 默认空闲，3.2 万和 32 万次 | `brief-check/` | `brief12/` | `brief-check-stats/timestamps.csv.gz` · `brief12-stats/timestamps.csv.gz` | [原件](../brief/raw.sha256) |
+| [final](../final/all.md) | 默认空闲，32 万和 160 万次 | `final-check/` | `final12/` | `final-check-stats/timestamps.csv.gz` · `final12-stats/timestamps.csv.gz` | [原件](../final/raw.sha256) |
+| [extra](../extra/all.md) | 早到请求、链式与多写者 | `extra-check/` | `extra12/` | `extra-check-stats/timestamps.csv.gz` · `extra12-stats/timestamps.csv.gz` | [原件](../extra/raw.sha256) |
+| [readerorder](../readerorder/all.md) | 未启用服务的读者次序，含 F | `readerorder-check/` | `readerorder12/` | `readerorder-check-stats/timestamps.csv.gz` · `readerorder12-stats/timestamps.csv.gz` | [原件](../readerorder/raw.sha256) |
+| [mutexowner](../mutexowner/all.md) | 中优干扰下的持有者观察，含 F | `mutexowner-check/` | `mutexowner12/` | `mutexowner-check-stats/timestamps.csv.gz` · `mutexowner12-stats/timestamps.csv.gz` | [原件](../mutexowner/raw.sha256) |
+| [readerexit](../readerexit/all.md) | 两种独立的辅助服务策略 | `readerexit-check/` | `readerexit12/` | `readerexit-check-stats/timestamps.csv.gz` · `readerexit12-stats/timestamps.csv.gz` | [原件](../readerexit/raw.sha256) |
+| [backend](../backend/all.md) | 原生、可睡眠后端、读者 PI 及服务 | `backend-check/` | `backend12/` | `backend-check-stats/timestamps.csv.gz` · `backend12-stats/timestamps.csv.gz` | [原件](../backend/raw.sha256) |
+| [main](../main/all.md) | 早期 PI 开关与候选实现 | `main-check/` | `main12/` | `main-check-stats/timestamps.csv.gz` · `main12-stats/timestamps.csv.gz` | [原件](../main/raw.sha256) |
+| [short](../short/all.md) | 早期候选的短工作段 | `short-check/` | `short12/` | `short-check-stats/timestamps.csv.gz` · `short12-stats/timestamps.csv.gz` | [原件](../short/raw.sha256) |
+| [v5](../v5/README.md) | 原始布局，宿主时序失败，整批不作验收 | `v5-check/` | `v512/` | `v5-check-stats/timestamps.csv.gz` · `v512-stats/timestamps.csv.gz` | [原件](../v5/raw.sha256) |
 
 ## 从表格定位原始请求
 
-1. 在[六项展示表](showcase.csv)或[固定负载表](key-cases.csv)中读取实验批次、场景编号、递推次数和配置代号。查该批的 boots.csv 确认 block。以 accept、ID 17、4,800,000、F、区组 01 为例，原始数据为 [01-F/rows.bin](../../../../results/dec16/accept12/01-F/rows.bin)，身份见 [identity.json](../../../../results/dec16/accept12/01-F/identity.json)，时钟和边界见 [serial.log](../../../../results/dec16/accept12/01-F/serial.log)。
+1. 在[六项展示表](showcase.csv)或[固定负载表](key-cases.csv)中读取实验批次、场景编号、递推次数和配置代号。查该批的 boots.csv 确认 block。以 accept、ID 17、4,800,000、F、区组 01 为例，原始数据为 `accept12/01-F/rows.bin`，身份见 `accept12/01-F/identity.json`，时钟和边界见 `accept12/01-F/serial.log`。
 2. 在该批 timestamps.csv.gz 中匹配 boot、id、loops、seq。正式样本在每个场景内从序号 256 开始。二进制布局为 57 个小端 uint64，按[字段顺序](../../../../tests/proj63/latency16/stats.py)读取。单次等待是 got 减 attempt。二进制和串口共同解释一次启动，逐次时间戳写在数组里。
 3. 复核这次启动的 P50、P95、P99 和最大值。再查[六项配对表](six/six-paired.csv)或[固定负载配对表](key-effects.csv)的 each_pct，按第 01 至 12 区组排列。各场景各次启动的分位数、原始读钟间距、失败组号均随相应报告保留。[复现步骤](../reproduce.md)
 
 ## 构建、正确性和诊断
 
-- stress 和 accept 两批 N、P、F、L 镜像来自 [separate/N](../../../../results/dec16/images/separate/N/)、[separate/P](../../../../results/dec16/images/separate/P/)、[notify/C](../../../../results/dec16/images/notify/C/)、[notify-service/C](../../../../results/dec16/images/notify-service/C/)。依次查 .config、compile.h、commands、source.sha256、members.txt、System.map 和 bzImage。夹具由 [fixture.sh](../../../../tests/proj63/latency16/fixture.sh) 生成。extra 和 backend 也按各自的实际镜像验收。[六项展示用镜像](six/six-images.csv)逐批列出版本与参数。
-- [纯锁构建](../../../../results/dec16/images/selected-core/C/)、[主诊断](../../../../results/dec16/raw/selected-diag/)、[受压进展](../../../../results/dec16/raw/selected-diag-tiers/)、[待发唤醒与信号交叉](../../../../results/dec16/raw/notify-cancel/)、[关宏构建](../../../../results/dec16/images/release-off/Z/)、[关宏启动](../../../../results/dec16/raw/release-off/)、[关宏逐次 CSV.gz](../../../../results/dec16/raw/release-off/timestamps.csv.gz)与[回归结论](../checks/README.md)。诊断耗时不参加性能比较。
+- stress 和 accept 两批 N、P、F、L 镜像来自 `images/separate/N/`、`images/separate/P/`、`images/notify/C/`、`images/notify-service/C/`。依次查 .config、compile.h、commands、source.sha256、members.txt、System.map 和 bzImage。夹具由 [fixture.sh](../../../../tests/proj63/latency16/fixture.sh) 生成。extra 和 backend 也按各自的实际镜像验收。[六项展示用镜像](six/six-images.csv)逐批列出版本与参数。
+- `images/selected-core/C/`、`raw/selected-diag/`、`raw/selected-diag-tiers/`、`raw/notify-cancel/`、`images/release-off/Z/`、`raw/release-off/`、`raw/release-off/timestamps.csv.gz` 分别保存构建、诊断与兼容性数据。详见[回归结论](../checks/README.md)。诊断耗时不参加性能比较。
 - 历史进展试验的每次运行和失败证据在 [pressure](../pressure/README.md)。早期 T 与 D 是中间组合。版本重复性见 [G/A/I 同一实现](../repeatability/version.md)，其中包括停止第二次试验的原件。
 
 ## 失败与未入选路径
