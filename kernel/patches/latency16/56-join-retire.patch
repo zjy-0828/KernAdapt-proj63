@@ -1,0 +1,42 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1835,15 +1835,31 @@
+ 		reader = rt_mutex_owner(guard);
+ 		if (reader && reader != worker) {
+-			/* Stay only for an executing, boosted remote reader. */
++			struct proj63_rwsem_reader *slot;
++
+ 			barrier();
+-			if (switching || task_cpu(reader) == raw_smp_processor_id() ||
+-			    READ_ONCE(reader->prio) != prio ||
+-			    READ_ONCE(reader->normal_prio) <= prio ||
+-			    !owner_on_cpu(reader) || test_tsk_need_resched(reader))
++			if (task_cpu(reader) == raw_smp_processor_id() ||
++			    !owner_on_cpu(reader))
+ 				break;
+-		} else if (!switching) {
+-			/* One short guard-to-service transition, never rearmed. */
++			if (!switching && READ_ONCE(reader->prio) == prio &&
++			    READ_ONCE(reader->normal_prio) > prio &&
++			    !test_tsk_need_resched(reader))
++				goto check_time;
++
++			/*
++			 * KernAdapt, AI-assisted. mark_wakeup_next_waiter()
++			 * deboosts before clearing the owner pointer. The
++			 * retiring reader already cleared its slot with
++			 * preemption disabled. Only this join call supplies
++			 * a guard, always from the live second reader slot.
++			 * Treat retirement as part of the same one-shot
++			 * transition, never as a grant or a wakeup.
++			 */
++			slot = container_of(guard, struct proj63_rwsem_reader, guard);
++			if (READ_ONCE(slot->task))
++				break;
++		}
++		if (!switching)
+ 			switching = ktime_get_ns() + 8000;
+-		}
++check_time:
+ 		if (!(left & 15)) {
+ 			u64 now = ktime_get_ns();

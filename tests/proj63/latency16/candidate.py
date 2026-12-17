@@ -26,7 +26,7 @@ def apply(d,data,reverse=False):
                    stdout=subprocess.PIPE)
 
 
-def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wake=False,grant=False,poll=False,count=False,dispatch=False):
+def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wake=False,grant=False,poll=False,count=False,dispatch=False,join=False):
     if len(set(numbers))!=len(numbers) or ('04' in numbers and '03' not in numbers):
         raise ValueError('04 requires 03, no duplicate patches')
     if '06' in numbers and numbers!=['06']:
@@ -39,7 +39,7 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
                          ('39','36'),('39','20'),('40','39'),('40','25'),
                          ('41','05'),('41','22'),('42','22'),('43','25'),('44','38'),('45','39'),('46','45'),('47','45'),
                          ('48','08'),('48','23'),('49','48'),('50','43'),('51','46'),('52','45'),('53','36'),('54','36'),
-                         ('55','48'),('55','45')]:
+                         ('55','48'),('55','45'),('56','40'),('57','56')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -91,6 +91,12 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
             apply(d,data,True)
         if any(sha((d/name).read_bytes())!=PINS[name] for name in PATHS):
             raise ValueError('reverse mismatch')
+    if join:
+        if ('40' not in numbers or '57' in numbers or
+            any((release_probe,watch,peer,wake,grant,poll,count,dispatch))):
+            raise ValueError('join diagnosis requires an isolated #40 or #56 build')
+        from join_probe import probe
+        probe(files)
     if dispatch:
         if '39' not in numbers or grant or count or wake or poll or peer:
             raise ValueError('dispatch diagnosis is isolated on #39')
@@ -226,6 +232,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         record['poll_probe']=True
     if count:
         record['count_probe']=True
+    if join:
+        record['join_probe']=True
     if dispatch:
         record['dispatch_probe']=True
     if not check_only:
@@ -256,8 +264,9 @@ if __name__=='__main__':
     p.add_argument('--grant-probe',action='store_true')
     p.add_argument('--poll-probe',action='store_true')
     p.add_argument('--count-probe',action='store_true')
+    p.add_argument('--join-probe',action='store_true')
     p.add_argument('--dispatch-probe',action='store_true')
     args=p.parse_args()
     numbers=[] if args.set=='p0' else args.set.split(',')
     print(json.dumps(compose(numbers,args.us,args.check_only,args.release_probe,args.watch,
-                             args.peer_probe,args.wake_probe,args.grant_probe,args.poll_probe,args.count_probe,args.dispatch_probe),indent=2))
+                             args.peer_probe,args.wake_probe,args.grant_probe,args.poll_probe,args.count_probe,args.dispatch_probe,args.join_probe),indent=2))

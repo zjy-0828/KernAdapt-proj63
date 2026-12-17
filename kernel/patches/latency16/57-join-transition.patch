@@ -1,0 +1,11 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1857,7 +1857,7 @@
+ 				break;
+ 		}
+ 		if (!switching)
+-			switching = ktime_get_ns() + 8000;
++			switching = ktime_get_ns() + 32000;
+ check_time:
+ 		if (!(left & 15)) {
+ 			u64 now = ktime_get_ns();
