@@ -1,0 +1,5 @@
+count-cross PASS boots=16 stages=192 failed_resolution=32 splits=87
+spin-handoff PASS boots=16 stages=144 failed_resolution=61 splits=0
+spin-handoff-xm PASS boots=16 stages=64 failed_resolution=15 splits=0
+gate-poll PASS boots=16 stages=320 failed_resolution=62 splits=50
+guard-exit PASS boots=16 stages=192 failed_resolution=55 splits=44

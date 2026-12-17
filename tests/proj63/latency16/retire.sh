@@ -21,13 +21,9 @@ case $1 in
   done
   python3 -B "$t/join_probe.py" "$r/raw/probe-"{join,retire} >"$r/join-exits.csv"
   ;;
- check|check-window|build|build-window)
+ check|build)
   name=retire-join
   keys="$base,56"
-  if [[ $1 == *-window ]]; then
-   name=retire-window
-   keys="$keys,57"
-  fi
   if [[ $1 == check* ]]; then
    "$t/trials.sh" diag "$name-diag" "$keys" 3 protected stress-tier
   else
@@ -46,9 +42,9 @@ case $1 in
   fi
   root="$r/retire-$1"
   "$t/pilot.sh" "$root" "$params" N="$img/aligned5/N/bzImage" \
-   J="$img/select-join/C/bzImage" D="$img/retire-join/C/bzImage" \
-   W="$img/retire-window/C/bzImage" --blocks 4 --timeout 290
-  python3 -B "$t/stats.py" "$root" "$root-stats" --pairs NJ ND NW JD JW DW
+   T="$img/chain-assist/C/bzImage" J="$img/select-join/C/bzImage" \
+   D="$img/retire-join/C/bzImage" --blocks 4 --timeout 290
+  python3 -B "$t/stats.py" "$root" "$root-stats" --pairs NT NJ ND TJ TD JD
   python3 -B "$t/replay.py" "$root" "$root-stats"
   python3 -B "$t/verify_images.py" "$root" >"$root-stats/images.json"
   python3 -B "$t/phases.py" "$root" "$root-phases"

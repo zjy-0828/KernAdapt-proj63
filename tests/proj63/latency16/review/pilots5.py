@@ -56,8 +56,8 @@ add('dispatch-compare','NVDW','c120000',220,256,1600000,4800000,12000000,True)
 add('peer-window','NDYZ','f121200',290,256,1600000,4800000,12000000,True)
 for label,arms,mask in [('count-cross','FIJK','131300'),('gate-poll','NPSU','ecec0'),('spin-handoff','NPFS','1f'),('spin-handoff-xm','NPFS','c')]:
  add(label,arms,mask,160)
-add('retire-ordinary','NJDW','c121200',290,256,320000)
-add('retire-poll','NJDW','c121200',290,256,1600000,4800000,12000000,True)
+add('retire-ordinary','NTJD','c121200',290,256,320000)
+add('retire-poll','NTJD','c121200',290,256,1600000,4800000,12000000,True)
 add('owner-ordinary','NPFC','1f',160)
 add('owner-xm','NPFC','c',160)
 add('join-window','NTJK','f121200',290,256,1600000,4800000,12000000,True)
@@ -86,8 +86,8 @@ def run(label):
   assisted+='JK'
  elif label.startswith('retire-'):
   base='48 39 45 55 40'
-  kseries.update(J=base,D=base+' 56',W=base+' 56 57')
-  assisted+='J'  # D and W are already service arms in dispatch-compare.
+  kseries.update(J=base,D=base+' 56')
+  assisted+='J'  # T and D are already service arms in older pilots.
  d=Path('..')/label;s=Path('..')/(label+'-stats');out=Path(label)
  if not (d/'outcomes.jsonl').exists():return 'pending'
  out.mkdir(exist_ok=True)
