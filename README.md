@@ -11,6 +11,28 @@ KernAdapt 为 Linux 的互斥锁、读写信号量和线程态读写锁增加优
 
 LockCoop 跟踪同一把锁上的等待、捐赠和恢复，检查持锁者已获得优先级提升时，调度器是否又给它追加了时间片。三类锁的实现、调度时序和实验结果见[设计文档](proj63-Linux锁优先级传递.md)。
 
+## 六项代表性锁等待结果
+
+| 锁与场景 | 持有者递推 | 原生 P99（µs） | 交付配置 P99（µs） | 相对原生降幅 |
+|---|---:|---:|---:|---:|
+| mutex 经典优先级翻转 | 480 万 | 14,677.31 | F　4,287.57 | **70.68%** |
+| mutex 多等待者 | 480 万 | 8,272.94 | F　4,181.07 | **49.54%** |
+| mutex 链式传递加干扰 | 160 万 | 6,669.21 | F　3,306.94 | **50.43%** |
+| rwsem 写等写加干扰 | 480 万 | 14,666.53 | F　4,211.04 | **71.49%** |
+| rwsem 双读者双干扰 | 480 万 | 14,700.49 | F　8,315.53 | **43.72%** |
+| 线程态 rwlock 读写混合 | 160 万 | 3,172.04 | L　1,841.32 | **41.87%** |
+
+与 Linux 6.18 普通原生锁直接配对，测量高优先级线程从请求到成功获得锁的时间。每项 12 个冷启动区组，每臂每组计时 1,024 次。先计算各组的 P99 降幅，再取 12 个降幅的中位数。六项都通过计时门槛，均有 12/12 组改善。它们是从完整矩阵中选出的展示场景，降幅包含集成版已有的收益。
+
+- **F 默认版**从 `1ffef4f` 的 P0 出发，应用[冻结的 24 片补丁](kernel/patches/latency16/series)，不开辅助服务。
+- **L 服务版**采用相同锁层，另启用 CPU2 上的 FIFO50 线程。该混合场景实际派发 0 次，写者大多先于早到读者获锁。41.87% 衡量 L 整体相对原生的变化。全员完成时间的 P99 增加 13.83%。
+- **负载设置**　480 万次档的四项使用 `idle=poll`，存在中优干扰时每名干扰者各执行 1,200 万次。多等待者场景无中优干扰。160 万次档使用默认空闲策略，链式场景加 400 万次同核干扰，混合场景无中优干扰。
+- **限制**在 320 万次档，未启用辅助服务的线程态 rwlock 遇到双读者双干扰时，P99 比原生高 87.95%。同档 rwsem 等两名无干扰读者慢 4.55%。[该批全部对照](evidence/proj63/2026-12-16-latency/readerorder/README.md)
+
+[时延专项验收报告](evidence/proj63/2026-12-16-latency/README.md) · [六项完整分布及本轮新增差异](evidence/proj63/2026-12-16-latency/acceptance/showcase.md) · [对照图](evidence/proj63/2026-12-16-latency/acceptance/showcase.png) · [独立复算与原件](evidence/proj63/2026-12-16-latency/reproduce.md) · [答辩材料](#答辩材料)
+
+在保留原始记录的 WSL 工作区运行 `bash tests/proj63/latency16/accept.sh six` 可直接复算这六项。运行 `bash tests/proj63/latency16/accept.sh` 可核对完整验收数据。
+
 ## 实现内容
 
 测试环境为 Linux 6.18，运行于 x86_64 QEMU，未启用 `PREEMPT_RT`。
@@ -24,9 +46,9 @@ LockCoop 跟踪同一把锁上的等待、捐赠和恢复，检查持锁者已�
 
 **适用范围**　线程态读写锁需要调用方显式迁移。未给原生自旋型 `rwlock_t` 透明增加 PI，也不改变中断路径。另有一项独立的 [rwsem 写者取消实验](log/cooperation-cancel-v2/README.md)，结果单独统计。
 
-**[五补丁候选的功能记录](docs/交接/Dot本地集成.md)（2026-12-15）**　同一云端 Linux 主机从空构建目录生成一套[新镜像](evidence/proj63/2026-12-15-p0/build/link.txt)。用该镜像[三次冷启动](evidence/proj63/2026-12-15-p0/guest/status.json)，普通 rwsem 6/6、显式线程态读写锁 3/3、双槽读者场景 2/2。这 11 个功能用例与 Mixed 11 分属不同实验。队友异机、联合 LockCoop 回归和当前版性能仍待验证。
+**[五补丁候选的功能记录](docs/交接/Dot本地集成.md)（2026-12-15）**　同一云端 Linux 主机从空构建目录生成一套[新镜像](evidence/proj63/2026-12-15-p0/build/link.txt)。用该镜像[三次冷启动](evidence/proj63/2026-12-15-p0/guest/status.json)，普通 rwsem 6/6、显式线程态读写锁 3/3、双槽读者场景 2/2。这 11 个功能用例与 Mixed 11 分属不同实验。该批仅核对功能。队友异机和联合 LockCoop 回归另列。
 
-**[12 月 16 日复验与 34 项清单](docs/交接/第二次集成.md)**　运行 `make replay-kvm-1216` 可离线查看 Dot 的 27 份本机 KVM 记录。其中包含一次被拒绝的启动、同版计时波动及不同实验镜像的功能结果。双读者先后继承和双锁传递有原始记录。两组同版计时均未被采纳，尚无本轮时延收益结论。实验优化保留在独立审查分支。
+**[12 月 16 日复验与 34 项清单](docs/交接/第二次集成.md)**　运行 `make replay-kvm-1216` 可离线查看 Dot 的 27 份本机 KVM 记录。其中包含一次被拒绝的启动、同版计时波动及不同实验镜像的功能结果。双读者先后继承和双锁传递有原始记录。两组同版计时均未被采纳。当次记录与上方的原生锁专项验收分开。
 
 **原作与本届结果分开。** 原作报告的 ARM64 5.30×、x86 4.14×以同机 scx_simple 为对照，不是本届锁 PI 的性能倍数；见[原作简介](docs/项目简介.md)。
 
@@ -38,7 +60,7 @@ LockCoop 跟踪同一把锁上的等待、捐赠和恢复，检查持锁者已�
 
 图中数值取自同一次启动的[优先级快照](log/mixed/docker-11/container-boot/snapshots.csv)。可在[原始串口](log/mixed/docker-11/container-boot/01-11.serial.txt)中按阶段核对。
 
-### 性能对照
+### 早期版本的性能对照
 
 在历史的 [20 对 mutex 优先级反转实验](evidence/proj63/2026-12-06-mutex-chain/summary.csv)中，从补丁宏关切换到宏开后，H 等锁时间的中位数从 **14.609 ms** 降至 **1.403 ms**。这是同一补丁下普通 mutex 的开关对照，不是与原生 PI 的性能比较。历史 V4 的 256 KiB 暖读拓扑 A 中，6 对 U/E 的高优先级锁等待 P99 比值中位数为 0.169203，负例较慢后台线程速率比为 0.755412。当前 16 KiB 有效配对为零。尚无证据支持整体优于原生 PI，详见[复算与限制](docs/交接/Dot本地集成.md)及[未达标实验](log/negative/README.md)。
 
@@ -105,6 +127,7 @@ KernAdapt-proj63/
 
 | 模块 | 实现 | 验证 |
 | --- | --- | --- |
+| 三类锁时延专项 | [冻结锁层与构建](kernel/patches/latency16/README.md) | [一键验收](tests/proj63/latency16/accept.sh) · [回归](evidence/proj63/2026-12-16-latency/checks/README.md) |
 | mutex | [普通互斥锁补丁](patches/proj63/ordinary-mutex-pi.patch) | [双锁传递](tests/proj63/mutex-vm/proj63_fixture.c) |
 | rwsem | [写者继承](patches/proj63/ordinary-rwsem-pi.patch) | [读者与写者关联](tests/proj63/route-stage3/audit.py) |
 | rwlock | [线程态 V5 补丁](kernel/locking/rwlock/linux-6.18-v5.patch) | [双读者检查](tests/rwlock/audit_typed_reader.py) |
@@ -122,9 +145,13 @@ KernAdapt-proj63/
 
 </details>
 
-## 演示视频
+<a id="演示视频"></a>
 
-本届视频待录制并核验链接。原作演示不作为本届视频。
+## 答辩材料
+
+[时延专项答辩 PPT](evidence/proj63/2026-12-16-latency/delivery/KernAdapt-proj63.pptx) · [逐页证据与复算入口](evidence/proj63/2026-12-16-latency/delivery/README.md)
+
+答辩稿含六项实测对照、真实终端截图和已知限制，仅在本地交付。演示视频暂缓。
 
 ## 其他说明
 

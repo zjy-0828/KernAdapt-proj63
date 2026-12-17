@@ -1,6 +1,8 @@
-# 三类锁等待时延候选
+# 三类锁等待时延冻结版 F
 
-从 1ffef4f 的 Linux 6.18 P0 五片起步。KernAdapt 项目原实现、Linux 原有文件的授权和来源继续适用。本目录为 AI 辅助的锁层增量试验。仅 [series](series) 中按行列出的 24 片进入本轮 F，顺序不可按目录通配符替代。未入选的试验保留作对照。候选经历的是本机 x86-64 非 RT、SMP、可抢占内核的 KVM 客体验证。
+从 1ffef4f 的 Linux 6.18 P0 五片起步。KernAdapt 项目原实现、Linux 原有文件的授权和来源继续适用。本目录为 AI 辅助的锁层增量试验。仅 [series](series) 中按行列出的 24 片进入本轮 F，顺序不可按目录通配符替代。未入选的试验保留作对照。本次验收范围为本机 x86-64 非 RT、SMP、可抢占内核的 KVM 客体验证。
+
+[验收报告](../../../evidence/proj63/2026-12-16-latency/README.md) · [一键复现](../../../evidence/proj63/2026-12-16-latency/reproduce.md) · [开关与回归](../../../evidence/proj63/2026-12-16-latency/checks/README.md)
 
 ## 只构建锁层
 

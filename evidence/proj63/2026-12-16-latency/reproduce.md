@@ -1,6 +1,44 @@
 # 在原工作区复算与从干净源码重做
 
-## 先读原件
+## 一键验收
+
+在本机 Ubuntu-22.04 的 Bash 中执行。默认仅读取本地原件，输出到 results/dec16/recheck-随机串，原有试验目录保持不变。
+
+```bash
+cd /home/zhoujingyi/kernadapt-dot-ab926dd-isolated
+bash tests/proj63/latency16/accept.sh
+```
+
+命令先复核各批原始文件和逐次表摘要、纯锁构建、诊断启动和全关版本。接着单独核验六项展示成绩及各自的 P 版对照，再用[独立程序](../../../tests/proj63/latency16/review/release.py)从二进制与串口重建主场景、服务场景及其早期对照。再用[主程序](../../../tests/proj63/latency16/acceptance.py)复核七个含冻结 F 的批次、逐区组重算所有百分比，与提交的分布、资格、CSV、两张 SVG 逐字节比较。最后输出主表、服务表和新目录。未通过计时资格的格子在核验一致时仍标星。命令成功表示结论与原始数据一致。
+
+| 需要的操作 | 在仓库根目录执行 | 范围与前提 |
+|---|---|---|
+| 本地原件离线验收 | `bash tests/proj63/latency16/accept.sh verify` | 默认模式。保留 results/dec16 的完整工作区，Python 3.10、patch、GNU coreutils、taskset、Bash。无需 KVM。 |
+| 只复算六项展示数据 | `bash tests/proj63/latency16/accept.sh six` | 重读三批共 126 次相关启动的二进制、串口和身份。核对 18 对资格、全分布和图。 |
+| 复用冻结镜像重新实测 | `bash tests/proj63/latency16/accept.sh kvm` | 用新前缀顺序重做 stress、extra、backend、accept 的预检和正式区组，重新输出分位数、资格和图。需要独占 KVM 资源，原批数据不变。 |
+| 从干净检出重做主对照 | `JOBS=20 bash tests/proj63/latency16/accept.sh clean-kvm` | 用同一工具链构建诊断、N、P、F、L、全关 Z 和同场控制，随后顺序实测上述四批。要求下述本地依赖和空的对应镜像、日志目录。已有快照时会拒绝覆盖。 |
+
+可选的两条 KVM 命令用于另起实验，预计耗时数小时。本次验收复用已按相同构建脚本生成的快照及原始实验，没有在冻结后为试跑命令重复启动整轮。新实验不要求重新产生同一组数字或硬件扰动。新编译器须在整批内统一。新结果写入新前缀目录。Windows 端的交流供电切换需另行记录，可在 PowerShell 里运行 [power.ps1](../../../tests/proj63/latency16/power.ps1)，它只读系统事件。独立复算和验收图片可从脚本末尾打印的 Result path 查找。
+
+本机满足 CPU 0、2、4、6、8、10、12、28、30 可用的前提。Linux 源包缺省位置为 `$HOME/proj63-runtime/cache/linux-6.18.tar.xz`，可设 LINUX_TAR 指向同一摘要的文件。QEMU 根目录为 `$HOME/proj63-runtime/qemu`，其中 usr/bin/qemu-system-x86_64、usr/share/seabios/bios-256k.bin、usr/share/qemu 及动态库按 [boot.py](../../../tests/proj63/latency16/boot.py) 布置。配置取 [config](../../../tests/proj63/latency16/config)。主对照的实际生效值和链接输入见[原件索引](acceptance/sources.md)。
+
+只复现终端输出、计算与截图时使用以下命令。建议先完成默认校验。PNG 由 gdk-pixbuf-thumbnailer 渲染，字体用 Noto Sans CJK SC。截图取自私有 Xvfb 画面上的 XTerm 窗口。
+
+```bash
+t=tests/proj63/latency16
+r=results/dec16
+dest=$(mktemp -d "$r/terminal-XXXXXXXX")
+python3 -B "$t/showcase.py" --display
+python3 -B "$t/print_release.py"
+python3 -B "$t/sample.py" "$r/accept12/01-F" 17 4800000
+"$t/terminal.sh" "$dest/six-terminal.png" python3 -B "$t/showcase.py" --display
+"$t/terminal.sh" "$dest/six-sample.png" python3 -B "$t/sample.py" "$r/stress12/01-F" 1 4800000
+"$t/terminal.sh" "$dest/terminal.png" python3 -B "$t/showcase.py" --display
+python3 -B "$t/print_release.py"
+"$t/terminal.sh" "$dest/sample.png" python3 -B "$t/sample.py" "$r/accept12/01-F" 17 4800000
+```
+
+## 手工复算一个批次
 
 所有命令在 Ubuntu-22.04 的仓库根目录以 Bash 执行。已有结果不需要重新编译。大文件留在这台机器的 results/dec16，未纳入 Git。提交中的表格、图、脚本和摘要可以定位到具体客体。只复制 Git 仓库无法取回这批原始样本。
 
@@ -44,7 +82,7 @@ python3 -B "$t/join_cost.py" "$run" "$dest/exit-order.csv"
 - 单次 H 等待为同一个高优先级线程取得同一锁后减去尝试前的 ktime_get_ns()，单位 ns。链式 H 等桥接锁，X 等主锁。每个角色的实际对象、PID、CPU 和优先级独立核验。用工作校验和、低优持有者到场与退出次序、独占计数、进展和最终恢复检查负载。
 - 计时段无串口逐次打印。serial.log 保留时钟、场景边界和原始数组地址。QMP 停机后完整导出 rows.bin，每行 57 个小端无符号 64 位整数。字段顺序在 [stats.py](../../../tests/proj63/latency16/stats.py) 的 COLUMNS 和 EXTRA。正式启动每档预热 256 次，另测 1,024 次争用或 10,000 次单次无竞争。原始二进制和 timestamps.csv.gz 保留预热行。QMP 操作和亲和性见 qmp.jsonl、result.json。
 - 每靴内分位数的秩为向上取整的 n × p。表中 P50、P95、P99 对 12 靴等权取中位数。最大值列是所有计时请求的最大值。paired.csv 的 median_pct 先在同一区组内计算 100 × (基准 − 候选) / 基准，再汇总 12 个结果。iqr_pct 取排序后上下六个数各自的中位数之差。improved 计严格改善，worst_pct 是最小降幅，ratio_of_medians_pct 单独用两个中位数相除。最大值的配对变化用各靴最大值。
-- 预检每臂两靴、顺序互逆。P50 绝对差除以较小值须不超过 5%。六核在测量前后各取 512 对连续读钟，F 取整靴 6,144 对的最大间隔。每个请求的等待时长 D 都须满足 D // 100 > F。F 在此处为间隔上界，与实验臂 F 的代号无关。另查时钟源、高精度状态、回退、设置序号、CPU 和原件完整性。任何一靴未通过都会标出对应对照，所有原值照常参与描述统计。没有用总体吞吐量、去除交接或去尾代替真实等待。
+- 预检每臂两靴、顺序互逆。P50 绝对差除以较小值须不超过 5%。六核在测量前后各取 512 对连续读钟，记整靴 6,144 对的最大间隔为 G。每个计时请求的等待时长 D 都须满足 D // 100 > G。另查时钟源、高精度状态、回退、设置序号、CPU 和原件完整性。任何一靴未通过都会标出对应对照，所有原值照常参与描述统计。没有用总体吞吐量、去除交接或去尾代替真实等待。
 - 四臂用预排平衡顺序，每四区组为一轮，每个位置各一次，12 个区组共 48 次冷启动。以独立预检和正式计划为准。额外 rt_mutex 参考来自 N 中单独的工作项，与原生普通 mutex 使用不同锁对象和测试次序。
 
 ## 实验环境与夹具
