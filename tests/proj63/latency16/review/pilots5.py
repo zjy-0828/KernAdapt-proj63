@@ -80,6 +80,21 @@ def ranks(v):
 def wide(rows):
  keys=dict.fromkeys(k for x in rows for k in x)
  return [{k:r.get(k) for k in keys} for r in rows]
+def checksum(n):
+ # Exponentiate the fixture's affine recurrence modulo 2**32.
+ a,b,x=1664525,1013904223,1
+ while n:
+  if n&1:x=(a*x+b)&0xffffffff
+  a,b,n=a*a&0xffffffff,(a+1)*b&0xffffffff,n>>1
+ return x
+def work_spec(i,l,cfg,xm):
+ low=checksum(l) if l else 0
+ second=low if i in (9,12,17,20,24,25,26,27) else 0
+ extra=low if i in (2,3,10,18) else 0
+ m=checksum(cfg['med'])
+ m0=m if i in (1,11,12,19,20,24,26) or (extra and xm) else 0
+ m1=m if i in (12,20,25,27) else 0
+ return low,second,extra,m0,m1
 def run(label):
  arms,params,timeout=groups[label]
  kseries=suffix.copy()
@@ -133,6 +148,11 @@ def run(label):
   opts=img['fixture']['options']
   assert opts['SERVICE']==(3 if a in assisted else 0) and bool(opts.get('EXTRA_MEDIUM'))==xm and opts['SEPARATE_LINES']==1 and not opts['EVENTS']
   assert bool(opts.get('AGED_ONCE'))==(a in 'AE')
+  bench=(r/'bench.c').read_text()
+  assert bench.count('proj63_rwsem_set_aged_once(')==(2 if a in 'AE' else 0)
+  if a in 'AE':
+   for obj in ('sem','typed.backend'):
+    assert bench.index('BUG_ON(!proj63_rwsem_set_aged_once(&'+obj+', true));')<bench.index('setup_workers();')
  home=None;t=plan['prepared_mono_ns'];book={};cuts=defaultdict(list);seen=set()
  phases={(r['boot'],int(r['id']),int(r['loops']),r['metric']):r for r in load(Path('..')/(label+'-phases')/'phases.csv')}
  for e,b in zip(events,audit['boots']):
@@ -155,6 +175,9 @@ def run(label):
   assert cfg['pi']==('00000' if a=='N' else '11111') and cfg['selected_service']==(a in assisted)
   assert cfg['hcpu']==3 and cfg['service_cpu']==(2 if a in assisted else None)
   assert ('P63XM ' in log)==xm and ('P63AGED ' in log)==(a in 'AE')
+  assert bool(cfg.get('aged_once'))==(a in 'AE') and bool(cfg.get('extra_medium'))==xm
+  if a in 'AE':
+   assert log.count('P63AGED enabled=1 before_workers=1')==1 and log.index('P63AGED ')<log.index('P63BEGIN ')
   actors=b['actors']
   assert [(int(k),int(t),int(c),int(f)) for k,t,c,f in re.findall(r'P63ACT role=(\d+) pid=(\d+) cpu=(\d+) fifo=(\d+)',log)]==list(zip(range(6),actors,[1,2,4,1,2,3],[10,10,20,40,40,80]))
   assert floor==b['F_ns'] and o['sha256']==b['sha256']['rows.bin'] and o['sha256'] not in seen
@@ -166,8 +189,14 @@ def run(label):
    i,stage,l,count,_=spec
    assert (g['id'],g['loops'],g['family'],g['mode'])==(i,l,FAMILIES[i],MODES[i])
    v=defaultdict(list);over=0
+   expected_work=work_spec(i,l,cfg,xm)
    for j,x in enumerate(itertools.islice(data,count)):
     assert x[:3]==(i,l,j)
+    assert (x[15],x[23],x[39],x[33],x[34])==expected_work,(name,i,l,j,'work')
+    for k in (0,1):
+     if expected_work[3+k]:
+      assert x[3]<=x[29+k]<x[31+k] and x[35+k]==k+1,(name,i,l,j,'M',k)
+     else:assert not (x[29+k] or x[31+k] or x[35+k]),(name,i,l,j,'unexpected M',k)
     primary=b['objects'].get(FAMILIES[i])
     assert x[5]==actors[5] and x[7]==b['objects']['bridge' if i==3 else FAMILIES[i]]
     if l:assert x[40]==actors[0] and x[42]==primary
