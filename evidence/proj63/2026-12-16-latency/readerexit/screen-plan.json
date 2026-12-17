@@ -1,0 +1,26 @@
+{
+  "images": {
+    "N": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/aligned5/N/bzImage",
+    "P": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/aligned5/P/bzImage",
+    "J": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/select-join/C/bzImage",
+    "D": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/retire-join/C/bzImage"
+  },
+  "sha256": {
+    "N": "237d8f2e93d9b1ff605582430f567ae0a5d990624d7b7ea115e4a893835370fa",
+    "P": "e6648c24631df31f60295e94403ad0472b6c32f074658ba5edaabd80a7ad87a9",
+    "J": "a35374955ef10f867242605e0da767299946298b2c9f8d29c9240401fa3903bd",
+    "D": "7bfe864915ae5105d8036c9c80694a8cf9575725393502d08ae4b7eb2fe56a4b"
+  },
+  "params": "idle=poll p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0xc121200 p63.short=1600000 p63.long=4800000 p63.med=12000000",
+  "order": [
+    "NPJD",
+    "DJPN"
+  ],
+  "timeout": 520,
+  "source": "263f11c4088f29a10e697364a55e9f6f6a7cbf21715c2a7d8c970ef39fd5b67d",
+  "launcher": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+  "protocol": "7df7cf951fae72bbbdf7ff792899c1cee714dbbdf204996e23c5eae8d6196a6c",
+  "prepared_ns": 1797512882348462096,
+  "prepared_mono_ns": 20133336731416,
+  "host_boot": "facf65b0f6502670765a7b791510eb611534ff5a2f871a19634069b90233555d"
+}
