@@ -33,7 +33,7 @@ KernAdapt 还通过 LockCoop（含 LockBoost 和 LockNest）、FlowCausal 和资
 
 **配置与适用范围**　前五项使用默认配置 F。最后一项使用配置 L，在同一锁实现上启用辅助服务。该场景的服务[实际派发次数为零](evidence/proj63/2026-12-16-latency/acceptance/six-serial.png)，高优先级写者大多先于早到的读者获锁。41.87% 反映该配置下写者等待的变化，不能单独归因于辅助服务。所有任务完成时间的 P99 在同一场景中增加了 13.83%。
 
-**已知局限**　六项结果选自完整实验，适用性取决于持锁工作量和竞争方式。例如，在[每名读者执行 320 万次递推的实验](evidence/proj63/2026-12-16-latency/readerorder/README.md)中，两名读者同时受干扰且未启用服务时，线程态 rwlock 的等待 P99 比原生高 87.95%。同档无干扰时，rwsem 写者等待双读者的 P99 比原生高 4.55%。
+**已知局限**　六项结果选自完整实验，适用性取决于持锁工作量和竞争方式。例如，在[每名读者执行 320 万次递推的实验](evidence/proj63/2026-12-16-latency/readerorder/README.md)中，两名读者同时受干扰且未启用服务时，线程态 rwlock 的等待 P99 比原生高 87.95%。在相同工作量下移除干扰，rwsem 写者等待双读者的 P99 比原生高 4.55%。详见[适用范围与已知限制](docs/已知问题与适用范围.md)。
 
 ## 三类锁的核心设计
 
@@ -99,7 +99,7 @@ python3 -B tests/proj63/latency16/review/from_git.py
 - [跨锁实验](log/mixed/docker-11/)验证两个方向的优先级传递和取消后的恢复。[调度协同记录](log/cooperation/current-c-workload.json)可核对有效捐赠期间有无额外时间片写入。
 - [早期内核构建与复验](docs/交接/Dot本地集成.md)、[同实现重复性测试](evidence/proj63/2026-12-16-latency/repeatability/version.md)和[测试日志索引](log/README.md)保留版本、输入、失败记录与诊断依据。
 
-以下命令复核早期功能实验。更多测试及依赖见[环境配置与复现](docs/环境配置与复现.md)。
+以下命令复核早期功能实验。[测试与验收说明](docs/测试与验收说明.md)列出各项测试的覆盖范围，所需依赖见[环境配置与复现](docs/环境配置与复现.md)。
 
 ~~~bash
 make replay-p0 replay-rwsem-abba

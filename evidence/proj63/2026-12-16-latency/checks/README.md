@@ -1,6 +1,6 @@
 # 纯锁构建与独立诊断客体
 
-[完整配置](selected-core.config) · [24 片补丁和输出源码摘要](selected-core.json) · [锁归档成员](selected-core-members.txt) · [构建产物摘要](selected-core.sha256) · [诊断原件摘要](selected-raw.sha256)
+[完整配置](selected-core.config) · [24 个补丁和输出源码摘要](selected-core.json) · [锁归档成员](selected-core-members.txt) · [构建产物摘要](selected-core.sha256) · [诊断原件摘要](selected-raw.sha256)
 
 纯锁镜像的 SHA-256 为 8d2fc77b958a7f508af5d1834df6c72a505b6881a420bca337b07136c3c20f67。x86-64、GCC 11.4、CONFIG_PREEMPT、SMP、HZ=1000，配置最多 8 CPU，启动 6 个 vCPU。与普通 F 计时镜像的配置文件和 candidate.json 完全相同。kernel/locking 的对象清单逐项核对，纯锁镜像少一个 p63bench.o。仅在带夹具的客体中执行测量，纯锁构建用于核对可独立编译和链接。
 
@@ -30,7 +30,7 @@
 
 两个 `rc=-4` 表示请求因信号取消。`120,59,24,59,120` 的倒数第二个值说明撤销较高捐赠后保留了另一条仍有等待者的依赖。原生 rwlock 一行同时记录读写、禁抢占、IRQ、BH 与恢复结果。
 
-![受压写者在两段观测窗内均有进展](progress-summary.png)
+![持续竞争下写者在两个观测窗口内均有进展](progress-summary.png)
 
 第二张截图只提取各个用例的 case 和 DONE 行。两个观察窗分别看 low_first 和 low_second。TIERS 还需要看 mid_first 和 mid_second。每一行 both、restored、exclusive 均为 1，四条 TIERS 都有 timeout=0。另存[两名读者场景的逐任务记录](progress.png)，完整数字以串口为准。
 
@@ -60,10 +60,10 @@ python3 -B tests/proj63/latency16/general_check.py --diagnostic \
 
 [新增信号试验摘录](notify-cancel.txt) · [完整串口](serial/notify-cancel.log.gz) · 启动身份 `results/dec16/raw/notify-cancel/identity.json`
 
-selected-diag 和 notify-cancel 的 24 片清单及 32 µs 观察参数均与 F 对应。为控制释放与唤醒的相对次序，两台诊断内核在 rwsem.c 和 rwbase_rt.c 另有诊断点。其余五个输出文件与冻结版相同。这些客体只用于正确性。计时镜像核对过链接对象，没有编入这些诊断用例。
+selected-diag 和 notify-cancel 的 24 个补丁的清单及 32 µs 观察参数均与 F 对应。为控制释放与唤醒的相对次序，两台诊断内核在 rwsem.c 和 rwbase_rt.c 另有诊断点。其余五个输出文件与冻结版相同。这些客体只用于正确性。计时镜像核对过链接对象，没有编入这些诊断用例。
 
-- 在待发唤醒与信号交叉时，两个强制顺序分别观察到返回 −4 和 0。两者的排空、恢复和实例重用均为 1。保护退出窗口的 32 轮额外检查全部通过。
-- CPU2、CPU5 分别运行两种锁的服务。每种组合重复 4 次。平行阶段两个读者的内核优先级为 19 和 49，分别来自 H 和额外的 FIFO50 服务。形成汇合链后为 19 和 19，最后恢复至 89 和 89。第四次均完成停止。数值越小代表实际内核优先级越高。
+- 在待发唤醒与信号交叉时，控制信号与唤醒的先后顺序，分别观测到返回值 −4 和 0。两者的排空、恢复和实例重用均为 1。保护退出窗口的 32 轮额外检查全部通过。
+- CPU2、CPU5 分别运行两种锁的服务。每种组合重复 4 次。平行阶段两个读者的内核优先级为 19 和 49，分别来自 H 和额外的 FIFO50 服务。形成汇合链后为 19 和 19，最后恢复至 89 和 89。各组均在第 4 次完成后正常停止。数值越小代表实际内核优先级越高。
 - F 的 TIERS 直接记录中，两种锁、有无持续读者的四个场景全部通过。FIFO10 与 FIFO25 各自在每个一秒窗至少获取 466 次。另有 FAIR 六例。这里使用冻结版的单次诊断结果。历史[多轮预约实验](../pressure/README.md)测的是中间实现，其成功次数独立列示。由此无法推断任意任务数下的等待上界，也没有用服务机制的功能验证替代多人持续竞争。
 
 [一键核验](../reproduce.md)会读取三次诊断启动的原件，校验摘要、重放全部行，并检查上述串口信号。

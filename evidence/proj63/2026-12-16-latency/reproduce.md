@@ -58,6 +58,7 @@ TERM_COLS=109 "$t/terminal.sh" "$dest/six-sample.png" python3 -B "$t/sample.py" 
 TERM_COLS=96 "$t/terminal.sh" "$dest/six-terminal.png" python3 -B "$t/showcase.py" --display
 TERM_COLS=104 "$t/terminal.sh" "$dest/stress-terminal.png" python3 -B "$t/view.py" stress NF 4800000 1 2 6 9 14 17 --terminal
 TERM_COLS=104 "$t/terminal.sh" "$dest/final-terminal.png" python3 -B "$t/view.py" final NF 1600000 1 2 6 9 14 17 --terminal
+TERM_COLS=82 "$t/terminal.sh" "$dest/disabled.png" python3 -B "$t/disabled.py"
 TERM_COLS=106 "$t/terminal.sh" "$dest/terminal.png" python3 -B "$t/print_release.py"
 TERM_COLS=109 "$t/terminal.sh" "$dest/sample.png" python3 -B "$t/sample.py" "$r/accept12/01-F" 17 4800000
 ```
