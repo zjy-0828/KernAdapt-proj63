@@ -11,6 +11,19 @@ dest=$(mktemp -d "$r/recheck-XXXXXXXX")
 prefix=$(basename "$dest")-
 echo "New results: $dest"
 low() { taskset -c 30 python3 -B "$@"; }
+verify_six() {
+ local file
+ low "$t/review/six.py" "$dest/six" >"$dest/six-audit.txt"
+ for file in "$e/acceptance/six/"*;do
+  cmp "$dest/six/$(basename "$file")" "$file"
+ done
+ head -2 "$dest/six/six-review.txt"
+ low "$t/showcase.py" "$dest"
+ for file in showcase.md showcase.csv showcase.svg;do
+  cmp "$dest/$file" "$e/acceptance/$file"
+ done
+ echo "Six presentation rows and all independent checks agree."
+}
 verify_saved() {
  local name src
  for name in brief final extra stress readerorder mutexowner readerexit accept backend main short v5; do
@@ -48,6 +61,7 @@ PY
  grep -q 'P63WAKECANCEL case=4 phase=1 pending=1 rc=0 drained=1 .*restored=1 reusable=1' "$src"
  echo "Recovery, exclusion, service, progress and pending wakes verified."
  low "$t/disabled.py"
+ verify_six
  low "$t/review/release.py" "$dest/independent" |tee "$dest/independent.txt"
  low "$t/acceptance.py" "$dest"
  for src in latency.csv effects.csv key-cases.csv key-effects.csv quality.csv primary.md service.md distribution.md qualified.md;do
@@ -61,31 +75,35 @@ PY
 fresh() {
  local name mode
  test -r /dev/kvm && test -w /dev/kvm || { echo 'Need usable KVM in the local guest launcher' >&2; exit 2; }
- for name in stress accept;do
+ for name in stress extra backend accept;do
   for mode in check run;do
    taskset -c 28,30 python3 -B "$t/study.py" "$name" "$mode" --prefix "$prefix"
   done
   low "$t/independent.py" "$r/$prefix$name-check" "$r/$prefix${name}12" \
       "$r/independent-$prefix$name" --stats "$r/$prefix${name}12-stats"
  done
- low "$t/acceptance.py" "$dest" --studies stress accept --prefix "$prefix"
+ low "$t/showcase.py" "$dest" --prefix "$prefix"
+ low "$t/acceptance.py" "$dest" --studies stress extra accept --prefix "$prefix"
  low "$t/figures.py" "$dest"
  cat "$dest/primary.md" "$dest/service.md"
 }
 case ${1:-verify} in
  verify) verify_saved ;;
+ six) verify_six ;;
  kvm) fresh ;;
  clean-kvm)
   # Only intended for a clean repository without a previous experiment tree.
-  for name in separate notify notify-service selected-diag release-off; do
+  for name in separate notify notify-service selected-diag release-off xm1 xm1-final; do
    test ! -e "$r/images/$name" || { echo "Already have $name, use kvm for existing images" >&2; exit 2; }
   done
   series=$(cut -c1-2 kernel/patches/latency16/series|paste -sd,)
   SEPARATE_LINES=1 "$t/trials.sh" diag selected-diag "$series" 3 protected stress-tier
   "$t/trials.sh" release notify
+  "$t/trials.sh" backend separate
+  SEPARATE_LINES=1 "$t/trials.sh" extra xm1 "$series"
   "$t/disabled.sh"
   fresh
   ;;
- *) echo "Usage: $0 [verify|kvm|clean-kvm]" >&2; exit 2 ;;
+ *) echo "Usage: $0 [verify|six|kvm|clean-kvm]" >&2; exit 2 ;;
 esac
 echo "Result path: $dest"

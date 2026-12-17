@@ -1,0 +1,20 @@
+CSV and qualification checks=5454 differences=0
+Backend L id=18 jobs in 2 precheck and 12 formal boots: 0
+stress 1 N->P P99 median reduction +70.889% improved 12/12 IQR 1.776 worst +62.916% pass True
+stress 1 N->F P99 median reduction +70.679% improved 12/12 IQR 2.609 worst +67.762% pass True
+stress 1 P->F P99 median reduction -2.234% improved 5/12 IQR 6.698 worst -9.874% pass True
+stress 2 N->P P99 median reduction +49.450% improved 12/12 IQR 1.538 worst +45.652% pass True
+stress 2 N->F P99 median reduction +49.544% improved 12/12 IQR 2.545 worst +46.003% pass True
+stress 2 P->F P99 median reduction +0.201% improved 6/12 IQR 6.272 worst -9.584% pass True
+stress 11 N->P P99 median reduction +71.145% improved 12/12 IQR 1.038 worst +69.826% pass True
+stress 11 N->F P99 median reduction +71.488% improved 12/12 IQR 0.907 worst +68.565% pass True
+stress 11 P->F P99 median reduction +0.504% improved 7/12 IQR 5.622 worst -9.649% pass True
+stress 12 N->P P99 median reduction +42.975% improved 12/12 IQR 2.374 worst +40.649% pass True
+stress 12 N->F P99 median reduction +43.725% improved 12/12 IQR 1.630 worst +41.476% pass True
+stress 12 P->F P99 median reduction +0.842% improved 8/12 IQR 4.409 worst -1.836% pass True
+extra 3 N->P P99 median reduction +50.166% improved 12/12 IQR 1.172 worst +47.129% pass False
+extra 3 N->F P99 median reduction +50.432% improved 12/12 IQR 1.411 worst +45.824% pass True
+extra 3 P->F P99 median reduction -0.243% improved 6/12 IQR 2.048 worst -6.449% pass False
+backend 18 N->P P99 median reduction -14.773% improved 0/12 IQR 3.169 worst -16.463% pass True
+backend 18 N->L P99 median reduction +41.871% improved 12/12 IQR 1.311 worst +40.557% pass True
+backend 18 P->L P99 median reduction +49.025% improved 12/12 IQR 0.813 worst +48.245% pass True
