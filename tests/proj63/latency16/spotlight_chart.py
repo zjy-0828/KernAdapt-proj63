@@ -13,7 +13,7 @@ def plot(dest,rows):
     purple='#69418b'
     muted='#d5e1e8'
     svg=['<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1040" viewBox="0 0 1760 1040">',
-         '<title>Linux 原生锁与交付配置的六项等待时延对照</title>',
+         '<title>Linux 原生锁与 KernAdapt 的等待时延对照</title>',
          '<rect width="1760" height="1040" fill="white"/>',
          '<g font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif">']
     def text(x,y,s,size=22,c=navy,b=400,align='start'):
@@ -23,7 +23,7 @@ def plot(dest,rows):
     text(48,45,'KERNADAPT     /     PROJ63        ·        LINUX 6.18        ·        QEMU / KVM',19,teal,700)
     text(48,106,'六个竞争场景中的高优先级任务等待时延',43,navy,700)
     text(1712,48,'12 个配对冷启动区组',25,navy,700,'end')
-    text(1712,96,'每靴每场景 1,024 次计时，另有 256 次预热',21,dim,400,'end')
+    text(1712,96,'每组每场景计时 1,024 次，另有 256 次预热',21,dim,400,'end')
     line(48,134,1712,134,navy,2)
     text(48,176,'锁与竞争场景',23,navy,700)
     text(355,176,'配置',23,navy,700)
@@ -68,10 +68,10 @@ def plot(dest,rows):
         line(sx(z),221,sx(z),882,'#bccbd5',1)
         text(sx(z),906,f'{z:.0f}%',16,dim,400,'middle')
     line(48,882,1712,882,navy,2)
-    text(48,937,'柱长从零起算。降幅取区组内配对变化的中位数。正值表示等待缩短。＊ 表示该配对未通过计时门槛。',21,dim)
-    text(48,978,'F 默认关闭辅助服务。L 使用相同核心并启用 CPU2 FIFO50 服务线程。线程态 rwlock 仅用于可睡眠场景，本项实际派发 '+
+    text(48,937,'各组先计算相对原生锁的降幅，再取中位数。正值表示等待缩短。' + ('＊ 表示该配对未通过计时门槛。' if any(r['NT_pass']!='True' for r in rows) else ''),21,dim)
+    text(48,978,'F 为默认配置。L 另启 CPU2 上的 FIFO50 服务线程。混合场景使用显式线程态 rwlock，服务实际派发 '+
          str(rows[-1]['jobs_all_boots_both_loads'])+' 次。',21,dim)
-    text(48,1017,'stress 使用 idle=poll。extra 和 backend 使用默认空闲策略。所选六项不代表全部负载或整轮完成时间。',20,dim)
+    text(48,1017,'stress 使用 idle=poll。extra 和 backend 使用默认空闲策略。图中时延仅指高优先级任务的获锁等待。',20,dim)
     svg+=['</g></svg>']
     (dest/'showcase.svg').write_text('\n'.join(svg)+'\n')
     if shutil.which('gdk-pixbuf-thumbnailer'):

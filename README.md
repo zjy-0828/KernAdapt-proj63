@@ -1,191 +1,115 @@
-# KernAdapt · proj63 Linux 锁优先级传递
+# KernAdapt · Linux 锁优先级传递
 
-> - **赛题**　`Linux 锁优先级传递`
-> - **队名**　`-xju-`
-> - **成员**　`周璟逸`、`李睿林`、`程杨旭辉`
-> - **学校**　`新疆大学`
+**2026 年全国大学生计算机系统能力大赛操作系统设计赛 · 西北区域赛功能挑战 · proj63**
 
-## 项目描述
+新疆大学　·　-xju-　·　周璟逸、李睿林、程杨旭辉
 
-当高优先级任务 H 等待低优先级任务持有的锁时，同核的中优先级任务可能持续打断持有者。KernAdapt 在 Linux 6.18 上为普通 mutex、rwsem 和显式线程态读写锁实现优先级继承（PI）。内核沿真实等待链提升持有者的有效优先级。请求撤销或锁被释放时，仍有效的捐赠会继续生效。
+[技术文档](proj63-Linux锁优先级传递.md)　[赛题要求与实现](evidence/proj63/2026-12-16-latency/acceptance/topic.md)　[实验报告](evidence/proj63/2026-12-16-latency/README.md)　[数据与复现](evidence/proj63/2026-12-16-latency/reproduce.md)
 
-[设计与实现](proj63-Linux锁优先级传递.md) · [题面逐项对照](evidence/proj63/2026-12-16-latency/acceptance/topic.md) · [时延验收报告](evidence/proj63/2026-12-16-latency/README.md) · [原始数据与复算](evidence/proj63/2026-12-16-latency/acceptance/portable/README.md) · [已知限制](proj63-Linux锁优先级传递.md#sec12)
+## 项目简介
 
-## 六项代表性锁等待结果
+当低优先级线程持有锁时，中优先级线程可能抢占它，使正在等锁的高优先级线程迟迟无法运行。这种现象称为**优先级反转**。
 
-下表测量高优先级线程从尝试到实际获得锁的等待时间。对照为 **Linux 6.18 原生锁**，P99 单位为 µs。最后一列单独计算本轮相对接手版本的变化，正数表示缩短。
+我们在 Linux 6.18 上为 **mutex、rwsem 和显式线程态 rwlock** 实现了优先级继承。高优先级线程阻塞后，内核沿等待链提升持锁者的有效优先级。锁释放或请求取消时，内核保留仍然有效的捐赠，逐级恢复优先级。
 
-| 竞争场景 | 每名持有者的工作量 | 原生 P99 | 交付 P99 | 相对原生降幅 | 相对接手版降幅 |
-|---|---:|---:|---:|---:|---:|
-| [mutex 经典优先级翻转](evidence/proj63/2026-12-16-latency/acceptance/case-1.png) | 480 万次 | 14,677.31 | F　4,287.57 | **70.68%** | −2.23% |
-| [mutex 多等待者](evidence/proj63/2026-12-16-latency/acceptance/case-2.png) | 480 万次 | 8,272.94 | F　4,181.07 | **49.54%** | +0.20% |
-| [mutex 链式传递加干扰](evidence/proj63/2026-12-16-latency/acceptance/case-3.png) | 160 万次 | 6,669.21 | F　3,306.94 | **50.43%** | −0.24%＊ |
-| [rwsem 写等写加干扰](evidence/proj63/2026-12-16-latency/acceptance/case-11.png) | 480 万次 | 14,666.53 | F　4,211.04 | **71.49%** | +0.50% |
-| [rwsem 双读者双干扰](evidence/proj63/2026-12-16-latency/acceptance/case-12.png) | 480 万次 | 14,700.49 | F　8,315.53 | **43.72%** | +0.84% |
-| [线程态 rwlock 读写混合](evidence/proj63/2026-12-16-latency/acceptance/case-18.png) | 160 万次 | 3,172.04 | L　1,841.32 | **41.87%** | +49.02% |
+KernAdapt 还通过 LockCoop（含 LockBoost 和 LockNest）、FlowCausal 和资源控制模块，分别支持锁竞争下的协同调度、工作流调度和资源管理。
 
-点击场景可查看真实终端复算截图。[时延对照图](evidence/proj63/2026-12-16-latency/acceptance/showcase.png)逐项标出原生与交付配置的 P99。六项在实验完成后选作代表，均通过相对原生的计时门槛，均有 12/12 组改善。＊ 表示链式场景的接手版本预检未通过读钟门槛，该格仅供描述。多数 mutex 和 rwsem 收益在接手时已经存在。
+## 与 Linux 原生锁的时延对比
 
-- **实验条件**为 x86-64 非 RT Linux 6.18，6 vCPU QEMU/KVM。每项 12 个配对冷启动区组，每个实现在每个区组预热 256 次，再测 1,024 次争用。各列时延取 12 个 P99 的中位数，降幅取 12 个区组内百分比的中位数。两种计算次序的[差异与完整分布](evidence/proj63/2026-12-16-latency/acceptance/showcase.md)单独列出。
-- **默认版 F** 在接手版 P（`1ffef4f` 的五片 P0）上应用[冻结的 24 片增量](kernel/patches/latency16/series)，不开服务。480 万次档采用 `idle=poll`。有干扰时，每名干扰者与相应持有者同核执行 1,200 万次递推。多等待者场景无中优干扰。160 万次档采用默认空闲策略，链式场景另有 400 万次同核干扰。
-- **服务版 L** 采用同一锁层，另启 CPU2 上的 FIFO50 线程。混合场景没有中优干扰，服务[实际派发 0 次](evidence/proj63/2026-12-16-latency/acceptance/six-serial.png)。H 在 12,288 次中有 12,255 次先于早到读者获锁，全员完成 P99 增加 13.83%。41.87% 仅适用于这组混合竞争，不能归因于服务派发。
-- **已知退化**见[320 万次档实测](evidence/proj63/2026-12-16-latency/readerorder/README.md)。未启用辅助服务的线程态 rwlock 遇到双读者双干扰时，P99 比原生高 87.95%。同档 rwsem 等两名无干扰读者慢 4.55%。[全部验收结果与计时资格](evidence/proj63/2026-12-16-latency/acceptance/qualified.md)保留其他工作档和失败对照。
+测量高优先级线程从**发起请求到获得锁**的完整等待时间。下表列出六个代表性竞争场景的 P99。以第一行为例，使用普通 mutex 时，等待时延的 P99 为 14.68 ms，启用 KernAdapt 后为 4.29 ms。
 
-## 快速复现
+| 锁类型 | 竞争场景 | Linux 6.18 P99（µs） | KernAdapt P99（µs） | 等待时延降幅 |
+|---|---|---:|---:|---:|
+| mutex | [经典优先级反转](evidence/proj63/2026-12-16-latency/acceptance/case-1.png) | 14,677.31 | 4,287.57 | **70.68%** |
+| mutex | [多等待者竞争](evidence/proj63/2026-12-16-latency/acceptance/case-2.png) | 8,272.94 | 4,181.07 | **49.54%** |
+| mutex | [双锁链式传递，持锁者受干扰](evidence/proj63/2026-12-16-latency/acceptance/case-3.png) | 6,669.21 | 3,306.94 | **50.43%** |
+| rwsem | [写者等待另一名受干扰的写者](evidence/proj63/2026-12-16-latency/acceptance/case-11.png) | 14,666.53 | 4,211.04 | **71.49%** |
+| rwsem | [写者等待两名各自受干扰的读者](evidence/proj63/2026-12-16-latency/acceptance/case-12.png) | 14,700.49 | 8,315.53 | **43.72%** |
+| 线程态 rwlock | [读写混合竞争，启用辅助服务](evidence/proj63/2026-12-16-latency/acceptance/case-18.png) | 3,172.04 | 1,841.32 | **41.87%** |
 
-在仓库根目录用 Python 3.10 或更新版本执行以下命令。程序从 [322,560 条记录与 126 份原始串口](evidence/proj63/2026-12-16-latency/acceptance/portable/README.md)重算结果。只使用标准库，无需安装内核或启动虚拟机。
+每项安排 12 个配对区组。每个实现在每组中独立冷启动，预热 256 次后测量 1,024 次争用。时延列取各次启动 P99 的中位数。降幅列先算每组相对原生锁的降幅，再取中位数。六项均通过计时检验，且每项均有 12 个区组改善。
+
+[时延对照图](evidence/proj63/2026-12-16-latency/acceptance/showcase.png)　[工作量、分位数和最大值](evidence/proj63/2026-12-16-latency/acceptance/showcase.md)　[全部场景及计时检验](evidence/proj63/2026-12-16-latency/acceptance/qualified.md)
+
+**配置与适用范围**　前五项使用默认配置 F。最后一项使用配置 L，在同一锁实现上启用辅助服务。该场景的服务[实际派发次数为零](evidence/proj63/2026-12-16-latency/acceptance/six-serial.png)，高优先级写者大多先于早到的读者获锁。41.87% 反映该配置下写者等待的变化，不能单独归因于辅助服务。所有任务完成时间的 P99 在同一场景中增加了 13.83%。
+
+**已知局限**　六项结果选自完整实验，适用性取决于持锁工作量和竞争方式。例如，在[每名读者执行 320 万次递推的实验](evidence/proj63/2026-12-16-latency/readerorder/README.md)中，两名读者同时受干扰且未启用服务时，线程态 rwlock 的等待 P99 比原生高 87.95%。同档无干扰时，rwsem 写者等待双读者的 P99 比原生高 4.55%。
+
+## 三类锁的核心设计
+
+| 核心模块 | 要解决的问题 | 实现方法 |
+|---|---|---|
+| [mutex](proj63-Linux锁优先级传递.md#sec06) | 一个请求可能被多把锁间接阻塞，最高优先级的等待者还可能中途取消 | 复用 Linux rtmutex 的等待树，逐级传递有效优先级。取消时重新计算仍然有效的捐赠，按剩余等待关系完成交接 |
+| [rwsem](proj63-Linux锁优先级传递.md#sec08) | 写者可能同时被多名读者阻塞，仅知道读者数量无法确定应提升谁 | 在指定实例上登记两名读者，用独立的内部锁建立等待关系。所有读者都计入实际读计数，未登记的读者同样阻止写者提前进入 |
+| [线程态 rwlock](proj63-Linux锁优先级传递.md#sec07) | 原生非 RT 自旋锁用于禁止睡眠的上下文，不能直接改成阻塞等待 | 为允许睡眠的线程提供独立接口，支持读者继承与读写准入控制。原生 `rwlock_t` 的禁抢占、IRQ 和 BH 语义保持不变 |
+
+五项 [Kconfig 开关](proj63-Linux锁优先级传递.md#sec10)分别控制三类锁和两种读者扩展。测试覆盖互斥与读写排他、写锁降级、信号取消、优先级恢复和持续竞争下的任务进展。[回归记录](evidence/proj63/2026-12-16-latency/checks/README.md)附有串口原文和判定方法。
+
+### 取消一个请求，为什么不能直接恢复初始优先级？
+
+高优先级线程 H 等待 L1 持有的 mutex，L1 又在等待 L2 持有的 rwsem。H 取消请求后，L1 仍在等待。因此 L2 的内核优先级从 19 变为 59，直到释放写锁才恢复到初始值 89。Linux 内核优先级数值越小，表示优先级越高。
+
+![跨锁取消时的有效优先级变化](img/mechanism/mixed-cancel.svg)
+
+图中三个阶段均取自同一次[跨锁实验](log/mixed/docker-11/container-boot/01-11.serial.txt)，可对照[优先级快照](log/mixed/docker-11/container-boot/snapshots.csv)复核。
+
+## 数据复验
+
+在仓库根目录运行以下命令即可复算六项成绩。只需 Python 3.10 或更新版本的标准库，无需启动虚拟机。
 
 ~~~bash
 python3 -B tests/proj63/latency16/review/from_git.py
 ~~~
 
-![真实 XTerm 窗口中从仓库内时间戳与串口复算六项 P99](evidence/proj63/2026-12-16-latency/acceptance/six-git.png)
+![从原始串口和逐请求时间戳复算六项锁等待结果的真实终端截图](evidence/proj63/2026-12-16-latency/acceptance/six-git.png)
 
-在命令后加 `--case 12` 可查看 rwsem 双读者的第一条实测、当次启动的 P50、P95、P99 和最大值。其他编号见[三类锁的逐次取证](proj63-Linux锁优先级传递.md#sec13)。保有本机全部原件时，`bash tests/proj63/latency16/accept.sh` 会复核镜像、完整二进制、兼容性及进展。详见[一键复算和重新启动 KVM](evidence/proj63/2026-12-16-latency/reproduce.md)。
+仓库保存[126 份串口日志与 322,560 条请求记录](evidence/proj63/2026-12-16-latency/acceptance/portable/README.md)，包含预检和预热。命令后加 `--case 12` 可查看双读者场景的首条正式请求、该次启动的 P50、P95、P99、最大值和全部区组的配对降幅。
 
-## 实现内容
+[逐请求计算过程](proj63-Linux锁优先级传递.md#sec13)　[构建内核](kernel/patches/latency16/README.md)　[在 QEMU/KVM 中重新实测](evidence/proj63/2026-12-16-latency/reproduce.md)
 
-| 核心问题 | 冻结版如何处理 | 证据 |
-|---|---|---|
-| mutex 单等待者、多等待者和链式传递 | 复用 rtmutex 真实等待树，按剩余依赖恢复，远端持有者观察有上限 | [算法](proj63-Linux锁优先级传递.md#sec06) · [链式取消](evidence/proj63/2026-12-16-latency/checks/selected-diag.txt) |
-| rwsem 写者与多个读者 | 通过写门和两个登记槽传递，匿名读者仍阻止写者进入。检查降级、末读者与取消 | [读写排他与恢复](evidence/proj63/2026-12-16-latency/checks/README.md) |
-| 线程态 rwlock | 调用方显式选用可睡眠接口。原生非 RT `rwlock_t` 保持抢占、IRQ 与 BH 语义 | [接口边界](kernel/patches/latency16/README.md) · [后端对照](evidence/proj63/2026-12-16-latency/backend/README.md) |
-| 配置控制和进展 | 五项 PI 宏控制锁层。持续竞争中检查不同优先级写者能否在每个观测窗口获锁 | [有效配置与有限时间回归](evidence/proj63/2026-12-16-latency/checks/README.md) · [受压实验](evidence/proj63/2026-12-16-latency/pressure/README.md) |
+## 扩展设计与协同创新
 
-本次测量使用内核锁和固定优先级任务。KernAdapt 既有的 LockCoop 可跟踪锁上发生的捐赠与恢复，检查调度器是否给已提升的持有者再次加片。下方跨锁示例和已留存的调度联调使用独立实验，结果与上表分开。
+锁层独立完成优先级传递和恢复。在此基础上，项目将锁的等待关系与 KernAdapt 的调度机制关联起来，研究持锁者已经获得优先级继承时，调度器应如何避免重复干预。
 
-### 跨锁取消时，谁还在等锁？
+| 模块 | 分工 |
+|---|---|
+| [LockCoop](scheduler/LockCoop/README.md) | 按锁对象、持有者和等待者关联内核锁事件与调度事件，识别实际发生的捐赠和恢复 |
+| [LockBoost](src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c#L3951) | 在预算内延长符合条件的持锁者时间片。与内核 PI 协同时检查已有捐赠，避免同一持锁者重复获得提升 |
+| [LockNest](src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c#L3961) | 根据同一把锁近期的运行位置引导后继任务选择 CPU，尊重任务的 CPU 亲和性限制 |
+| [FlowCausal](src/flowcausal/README.md) | 跟踪工作流中的实际阻塞与唤醒，在会话预算内优先运行影响工具返回的进程 |
+| [资源控制模块](src/agent/README.md) | 根据应用目标选择资源配置，检查权限和作用范围，记录执行结果并支持恢复 |
 
-高优先级线程 H 等待 L1 持有的互斥锁，L1 同时等待 L2 持有的写锁。H 取消后，L1 仍在排队，因此 L2 的有效优先级从 **19 恢复到 59**。直到 L2 交出写锁，才恢复到基础值 **89**。内核优先级数值越小，优先级越高。
+我们在[调度协同实验](tests/cooperation/README.md)中逐一核对锁对象、持锁线程和优先级变化，检查时间片是否重复分配。该实验独立开展，六项等待时延均来自内核锁测试。
 
-![同一次启动中，L2 的有效优先级随等待关系变化](img/mechanism/mixed-cancel.svg)
+## 源码与实验索引
 
-图中数值取自同一次启动的[优先级快照](log/mixed/docker-11/container-boot/snapshots.csv)。可在[原始串口](log/mixed/docker-11/container-boot/01-11.serial.txt)中按阶段核对。
-
-<details>
-<summary>仓库文件树</summary>
-
-
-内核改动以增量补丁交付，原作模块沿用已有源码路径。
-
-~~~text
-KernAdapt-proj63/
-├── proj63-Linux锁优先级传递.md       设计、实现、试验与分工
-├── kernel/
-│   ├── locking/{mutex,rwsem,rwlock,mixed}/
-│   ├── configs/                     配置选择
-│   └── patches/                     补丁顺序
-├── patches/proj63/                  普通锁补丁和历史系列
-├── include/linux/                   内核头文件定位
-├── scheduler/                       原作三个子系统的阅读入口
-├── src/                             LockCoop、FlowCausal 和控制面
-├── envr/                            容器、QEMU、脚本及依赖指纹
-├── tests/                           三类锁、跨锁、协同与回归
-├── log/                             原始串口、哈希及失败记录
-├── evidence/proj63/                 本次验收原件、结果和历史实验
-├── img/                             机制图和实测图
-├── docs/                            复现手册、设计依据与来源
-├── Dockerfile
-└── Makefile
-~~~
-
-</details>
-
-## 核心文件说明
-
-| 模块 | 实现 | 验证 |
-| --- | --- | --- |
-| 三类锁时延专项 | [冻结锁层与构建](kernel/patches/latency16/README.md) | [一键验收](tests/proj63/latency16/accept.sh) · [回归](evidence/proj63/2026-12-16-latency/checks/README.md) |
-| mutex | [普通互斥锁补丁](patches/proj63/ordinary-mutex-pi.patch) | [双锁传递](tests/proj63/mutex-vm/proj63_fixture.c) |
-| rwsem | [写者继承](patches/proj63/ordinary-rwsem-pi.patch) | [读者与写者关联](tests/proj63/route-stage3/audit.py) |
-| rwlock | [线程态 V5 补丁](kernel/locking/rwlock/linux-6.18-v5.patch) | [双读者检查](tests/rwlock/audit_typed_reader.py) |
-| 跨锁传递 | [组合配置](kernel/locking/mixed/README.md) | [双向传递测试](tests/proj63/mixed-vm/fixture.c) |
-| LockCoop | [调度程序](src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c) | [捐赠期间的加片检查](tests/cooperation/validate-reader-workload.py) |
+| 目录 | 内容 |
+|---|---|
+| [kernel/patches](kernel/patches/README.md) | Linux 6.18 [基础补丁](kernel/patches/p0-1215/patches.sha256)、[项目补丁顺序](kernel/patches/latency16/series)和[构建方法](kernel/patches/latency16/README.md) |
+| [kernel/locking](kernel/locking/) | [mutex](kernel/locking/mutex/README.md)、[rwsem](kernel/locking/rwsem/README.md)、[线程态 rwlock](kernel/locking/rwlock/README.md)及[跨锁传递](kernel/locking/mixed/README.md) |
+| [tests/proj63/latency16](tests/proj63/latency16/) | [竞争场景与计时程序](tests/proj63/latency16/bench.c)、[独立核验](tests/proj63/latency16/review/six.py)与[一键复现](tests/proj63/latency16/accept.sh) |
+| [evidence/proj63](evidence/proj63/) | [实测结果](evidence/proj63/2026-12-16-latency/README.md)、[原始记录索引](evidence/proj63/2026-12-16-latency/acceptance/sources.md)、[计时检验](evidence/proj63/2026-12-16-latency/acceptance/qualified.md)及[未达标实验](log/negative/README.md) |
+| [src](src/) | [调度程序](src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c)、[加载器](src/lockcoop/src/sched_ext/scx_lockcoop.c)、[工作流调度](src/flowcausal/)与[资源管理](src/agent/) |
 
 <details>
-<summary>展开补丁顺序、内核接口和测试判据</summary>
+<summary>其他功能实验与历史记录</summary>
 
-- [补丁顺序](kernel/patches/README.md)说明各组构建应选择的补丁系列。
-- [普通 mutex](kernel/locking/mutex/README.md)的每次传递和恢复由[链式判据](tests/proj63/mutex-vm/chain_checks.py)检查。
-- [rwsem 实现说明](kernel/locking/rwsem/README.md)区分写持有者和[登记读者](patches/proj63/rwsem-reader-pi.patch)。
-- [线程态 rwlock](kernel/locking/rwlock/README.md)列出 V5 构建步骤和[内核头文件位置](include/linux/README.md)。
-- [LockCoop 加载器](src/lockcoop/src/sched_ext/scx_lockcoop.c)与[在线测试说明](tests/cooperation/README.md)给出观测入口和验证方法。
+- 普通 mutex 的[宏开关回归](log/mutex/cold-off-on/)覆盖 14 个场景。[20 对早期时延实验](evidence/proj63/2026-12-06-mutex-chain/summary.csv)使用同一补丁的宏开关对照，单独统计。
+- [rwsem 读写时序](log/rwsem/cold-on/serial.txt)、[写者取消](log/cooperation-cancel-v2/README.md)和[线程态读写锁兼容性](log/rwlock/)分别保留测试环境及原始串口。
+- [跨锁实验](log/mixed/docker-11/)验证两个方向的优先级传递和取消后的恢复。[调度协同记录](log/cooperation/current-c-workload.json)可核对有效捐赠期间有无额外时间片写入。
+- [早期内核构建与复验](docs/交接/Dot本地集成.md)、[同实现重复性测试](evidence/proj63/2026-12-16-latency/repeatability/version.md)和[测试日志索引](log/README.md)保留版本、输入、失败记录与诊断依据。
 
-</details>
-
-## 早期实验与工程记录
-
-<details>
-<summary>展开功能回归、开关计时、跨锁验证和历史复现命令</summary>
-
-下列历史实验环境为 Linux 6.18，运行于 x86_64 QEMU，未启用 `PREEMPT_RT`。
-
-- **互斥锁（mutex）**　支持双锁传递、等待取消和逐级恢复。关闭和开启继承各冷启动一次，[14 个场景](log/mutex/cold-off-on/)全部通过。
-- **读写信号量（rwsem）**　[读写时序](log/rwsem/cold-on/serial.txt)验证了写者和两名登记读者的继承。持续写竞争下，低优先级写者仍可能长时间等待。
-- **线程态读写锁（rwlock）**　未登记的读者仍会阻止写者提前进入。[V5 测试](log/rwlock/)包含 6 次双读者或三读者启动，以及 6 次兼容回归。
-- **跨锁传递**　mutex 与 rwsem 支持双向传递和撤销。[跨锁实验](log/mixed/docker-11/)在容器内和宿主机各启动 1 次 QEMU，每次均通过 3 个子用例（两个方向和一次取消）。
-- **内核开关**　每组实验提供独立的[内核配置](kernel/configs/README.md)和补丁顺序。Mixed 11 内核已在 Docker 中独立重建。
-- **协同调度**　[单线程 TCG 测试](log/cooperation/current-c-workload.json)记录了 4 次捐赠和 4 次恢复。捐赠期间，LockBoost 未向同一持锁者追加时间片。
-
-**适用范围**　线程态读写锁需要调用方显式迁移。未给原生自旋型 `rwlock_t` 透明增加 PI，也不改变中断路径。另有一项独立的 [rwsem 写者取消实验](log/cooperation-cancel-v2/README.md)，结果单独统计。
-
-**[五补丁候选的功能记录](docs/交接/Dot本地集成.md)（2026-12-15）**　同一云端 Linux 主机从空构建目录生成一套[新镜像](evidence/proj63/2026-12-15-p0/build/link.txt)。用该镜像[三次冷启动](evidence/proj63/2026-12-15-p0/guest/status.json)，普通 rwsem 6/6、显式线程态读写锁 3/3、双槽读者场景 2/2。这 11 个功能用例与 Mixed 11 分属不同实验。该批仅核对功能。队友异机和联合 LockCoop 回归另列。
-
-**[12 月 16 日复验与 34 项清单](docs/交接/第二次集成.md)**　运行 `make replay-kvm-1216` 可离线查看 Dot 的 27 份本机 KVM 记录。其中包含一次被拒绝的启动、同版计时波动及不同实验镜像的功能结果。双读者先后继承和双锁传递有原始记录。两组同版计时均未被采纳。当次记录与上方的原生锁专项验收分开。
-
-**原作与本届结果分开。** 原作报告的 ARM64 5.30×、x86 4.14×以同机 scx_simple 为对照，不是本届锁 PI 的性能倍数；见[原作简介](docs/项目简介.md)。
-
-### 早期版本的性能对照
-
-在历史的 [20 对 mutex 优先级反转实验](evidence/proj63/2026-12-06-mutex-chain/summary.csv)中，从补丁宏关切换到宏开后，H 等锁时间的中位数从 **14.609 ms** 降至 **1.403 ms**。这是同一补丁下普通 mutex 的开关对照，不是与原生 PI 的性能比较。历史 V4 的 256 KiB 暖读拓扑 A 中，6 对 U/E 的高优先级锁等待 P99 比值中位数为 0.169203，负例较慢后台线程速率比为 0.755412。当前 16 KiB 有效配对为零。尚无证据支持整体优于原生 PI，详见[复算与限制](docs/交接/Dot本地集成.md)及[未达标实验](log/negative/README.md)。
-
-### 历史批次复现
-
-从仓库根目录开始。先准备 Python 3.10+ 和 GNU Make。以下两条命令只读留存数据，无需镜像、QEMU 或 Docker。
+以下命令复核早期功能实验。更多测试及依赖见[环境配置与复现](docs/环境配置与复现.md)。
 
 ~~~bash
-make replay-p0
-make replay-rwsem-abba
-~~~
-
-首条输出云端 3 次启动的 UUID、6/3/2 个场景和优先级行号。第二条输出独立的普通 rwsem 宏关、开、开、关四次启动，共 24 个功能用例、316 个事件。取得含基线历史的完整 Git 仓库后，运行 `make verify-dot` 可核对原件、反例、模型和历史指标。失败时按[本地集成与复验指南](docs/交接/Dot本地集成.md)定位。
-
-在 Linux 上另行复算跨锁取消。下方取证路径与 `make replay-mixed` 使用同一批串口。
-
-~~~bash
-make check-env
-make replay-mixed
-grep 'P63M case=cancel' evidence/proj63/2026-12-12-mixed11/01-11.serial.txt
-~~~
-
-依次检查 `chain`、`cancelled`、`transfer` 三个阶段的 `e2` 字段，预期为 19、59、89。
-
-<details>
-<summary>查看其他锁的复算命令、现场启动和独立构建步骤</summary>
-
-~~~bash
+make replay-p0 replay-rwsem-abba
 make replay-mutex replay-rwsem replay-rwlock replay-mixed replay-cooperation
-make verify
-make test-all
 ~~~
 
-现场实验需要准备内核和 QEMU 环境。按[复现手册](docs/环境配置与复现.md)设置路径后，使用 `make demo-mixed` 启动跨锁实验；`make demo-cooperation` 用于单独的调度联调。独立构建还需准备 Linux 6.18 源码包和静态 BusyBox，再依次构建 Docker 镜像、Mixed 11 内核和测试客体。
-
 </details>
 
-</details>
+## 来源与说明
 
-## 其他说明
+内核、调度模块和第三方组件的代码来源、贡献与许可分别列于以下文件。
 
-本项目参加 2026 年全国大学生计算机系统能力大赛操作系统设计赛西北区域赛功能挑战，选题为 [proj63](https://os.educg.net/#/sList?TYPE=26OS_XB)。项目基于 [KernAdapt 原作](https://gitcode.com/qq_51183872/KernAdapt)，保留 LockCoop、LockBoost、LockNest、FlowCausal 和资源控制面。
-
-| 资料 | 内容 |
-| --- | --- |
-| [Dot 本地集成与复验](docs/交接/Dot本地集成.md) | P0 五片构建、三批回放、失败样本和后续验收 |
-| [测试记录](log/README.md) | 各次启动的串口输出、配置和校验清单 |
-| [适用范围](docs/已知问题与适用范围.md) | 三类锁的支持边界、未达标场景和待验证平台 |
-| [验收清单](docs/交接/评审清单.md) | 独立复核的步骤与通过条件 |
-| [原作与增量](docs/原作与本届增量说明.md) | 原有模块、本届修改与实验来源 |
-| [署名与来源](NOTICE.md) | 作者署名及[代码和数据归属](ATTRIBUTION-PROJ63.md) |
-| [第三方许可](docs/第三方来源与许可证.md) | 内核、调度工具、校名与校徽素材的来源 |
-| [AI 辅助说明](docs/AI辅助开发说明.md) | 工具参与范围和队员复核事项 |
+[模块来源与项目贡献](docs/原作与本届增量说明.md)　[作者署名](NOTICE.md)　[代码与数据来源](ATTRIBUTION-PROJ63.md)　[第三方许可](docs/第三方来源与许可证.md)　[AI 辅助说明](docs/AI辅助开发说明.md)

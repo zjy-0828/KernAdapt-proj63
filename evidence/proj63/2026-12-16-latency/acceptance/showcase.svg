@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1040" viewBox="0 0 1760 1040">
-<title>Linux 原生锁与交付配置的六项等待时延对照</title>
+<title>Linux 原生锁与 KernAdapt 的等待时延对照</title>
 <rect width="1760" height="1040" fill="white"/>
 <g font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif">
 <text x="48" y="45" font-size="19" fill="#006c60" font-weight="700" text-anchor="start">KERNADAPT     /     PROJ63        ·        LINUX 6.18        ·        QEMU / KVM</text>
 <text x="48" y="106" font-size="43" fill="#102a43" font-weight="700" text-anchor="start">六个竞争场景中的高优先级任务等待时延</text>
 <text x="1712" y="48" font-size="25" fill="#102a43" font-weight="700" text-anchor="end">12 个配对冷启动区组</text>
-<text x="1712" y="96" font-size="21" fill="#42596a" font-weight="400" text-anchor="end">每靴每场景 1,024 次计时，另有 256 次预热</text>
+<text x="1712" y="96" font-size="21" fill="#42596a" font-weight="400" text-anchor="end">每组每场景计时 1,024 次，另有 256 次预热</text>
 <line x1="48" y1="134" x2="1712" y2="134" stroke="#102a43" stroke-width="2"/>
 <text x="48" y="176" font-size="23" fill="#102a43" font-weight="700" text-anchor="start">锁与竞争场景</text>
 <text x="355" y="176" font-size="23" fill="#102a43" font-weight="700" text-anchor="start">配置</text>
@@ -26,7 +26,7 @@
 <text x="957" y="208" font-size="17" fill="#42596a" font-weight="400" text-anchor="middle">16</text>
 <line x1="957" y1="222" x2="957" y2="882" stroke="#d5e1e8" stroke-width="1"/>
 <line x1="48" y1="222" x2="1712" y2="222" stroke="#d5e1e8" stroke-width="1"/>
-<text x="48" y="256" font-size="23" fill="#102a43" font-weight="700" text-anchor="start">mutex   优先级翻转</text>
+<text x="48" y="256" font-size="23" fill="#102a43" font-weight="700" text-anchor="start">mutex   优先级反转</text>
 <text x="48" y="296" font-size="20" fill="#42596a" font-weight="400" text-anchor="start">480 万次    ·    stress  01</text>
 <text x="355" y="263" font-size="23" fill="#647b90" font-weight="700" text-anchor="start">原生 N</text>
 <rect x="493" y="245" width="425.642" height="20" fill="#647b90"/>
@@ -128,7 +128,7 @@
 <line x1="1708.0" y1="221" x2="1708.0" y2="882" stroke="#bccbd5" stroke-width="1"/>
 <text x="1708.0" y="906" font-size="16" fill="#42596a" font-weight="400" text-anchor="middle">80%</text>
 <line x1="48" y1="882" x2="1712" y2="882" stroke="#102a43" stroke-width="2"/>
-<text x="48" y="937" font-size="21" fill="#42596a" font-weight="400" text-anchor="start">柱长从零起算。降幅取区组内配对变化的中位数。正值表示等待缩短。＊ 表示该配对未通过计时门槛。</text>
-<text x="48" y="978" font-size="21" fill="#42596a" font-weight="400" text-anchor="start">F 默认关闭辅助服务。L 使用相同核心并启用 CPU2 FIFO50 服务线程。线程态 rwlock 仅用于可睡眠场景，本项实际派发 0 次。</text>
-<text x="48" y="1017" font-size="20" fill="#42596a" font-weight="400" text-anchor="start">stress 使用 idle=poll。extra 和 backend 使用默认空闲策略。所选六项不代表全部负载或整轮完成时间。</text>
+<text x="48" y="937" font-size="21" fill="#42596a" font-weight="400" text-anchor="start">各组先计算相对原生锁的降幅，再取中位数。正值表示等待缩短。</text>
+<text x="48" y="978" font-size="21" fill="#42596a" font-weight="400" text-anchor="start">F 为默认配置。L 另启 CPU2 上的 FIFO50 服务线程。混合场景使用显式线程态 rwlock，服务实际派发 0 次。</text>
+<text x="48" y="1017" font-size="20" fill="#42596a" font-weight="400" text-anchor="start">stress 使用 idle=poll。extra 和 backend 使用默认空闲策略。图中时延仅指高优先级任务的获锁等待。</text>
 </g></svg>

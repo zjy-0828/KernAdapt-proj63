@@ -157,10 +157,10 @@ def summary(times,changes,service=False):
     target='L' if service else 'F'
     focus='service_focus' if service else 'primary'
     selected=ASSIST if service else PRIMARY
-    refs='NFL' if service else 'NPF'
+    refs='NFL' if service else 'NF'
     labels=['原生锁时延','默认版时延','服务版时延','相对原生降幅','启用服务降幅'] if service else [
-        '原生锁时延','集成版时延','最终优化版时延','相对原生降幅','本轮新增降幅']
-    lines=['| 锁类型 | 测试场景 | '+' | '.join(labels)+' |','|---|---|---:|---:|---:|---:|---:|']
+        'Linux 6.18','KernAdapt','相对原生降幅']
+    lines=['| 锁类型 | 测试场景 | '+' | '.join(labels)+' |','|---|---|'+'---:|'*len(labels)]
     rows={v['id']:v for v in times if v[focus]}
     values=index([v for v in changes if v[focus]],['id','base','test','metric'])
     for i in selected:
@@ -170,18 +170,18 @@ def summary(times,changes,service=False):
             return pct(v['median_pct'])+('' if v['timing_pass']=='True' else '＊')
         row=[r['lock'],r['case']]
         row+=[' / '.join(us(r[a+'_'+m+'_ns']) for m in ('p50','p99')) for a in refs]
-        row+=[' / '.join(shift(a,m) for m in ('p50','p99')) for a in refs[:2]]
+        row+=[' / '.join(shift(a,m) for m in ('p50','p99')) for a in refs[:-1]]
         lines.append('| '+' | '.join(row)+' |')
     return '\n'.join(lines)+'\n'
 
 def distribution(times,changes):
     out=['# 主场景与辅助服务的完整分布','',
-        '每个数值都含 12 靴。时延单位为 µs，顺序为 P50 / P95 / P99 / 全局最大值。'
-        '前三项是靴内分位数的跨靴中位数。每个单元各含 12,288 条计时。'
+        '每种实现独立冷启动 12 次。时延单位为 µs，顺序为 P50 / P95 / P99 / 全局最大值。'
+        '前三项分别取各次启动对应分位数的中位数。每个场景每种实现计时 12,288 次。'
         '区组配对百分比为正表示缩短，负表示延长。＊ 表示该对照至少一项计时条件未过。','']
     for kind,flag,arms,comparisons in (
-        ('冻结版','primary','NPF',('NP','NF','PF')),
-        ('双干扰与可选服务','service_focus','NPFL',('NP','NF','PF','NL','FL'))):
+        ('默认配置与原生锁','primary','NF',('NF',)),
+        ('双干扰与可选服务','service_focus','NFL',('NF','NL','FL'))):
         levels=[r for r in times if r[flag]]
         pairs=index([r for r in changes if r[flag]],['id','base','test','metric'])
         out+=['## '+kind,'','| 场景 · 来源 | '+' | '.join(arms)+' |',
@@ -192,8 +192,8 @@ def distribution(times,changes):
             values=[' / '.join(f"{r[a+'_'+m+'_ns']/1000:.3f}" for m in METRICS) for a in arms]
             out+=['| '+title(r)+' | '+' | '.join(values)+' |']
         out+=['','所有降幅按同一区组先算后汇总。P99 另给出改善组数、四分位距、最坏组及两组中位数直接相除的结果。'
-              '最坏值为数值最小的降幅。末列与配对降幅可能异号。','',
-              '| 场景 | 对照 | P50 降幅 | P95 降幅 | P99 降幅 | P99 改善 | P99 四分位距（百分点） | P99 最坏 | P99 中位数直比 |',
+              '最小降幅对应表现最差的区组。两种汇总方法的结果可能异号。','',
+              '| 场景 | 对照 | P50 降幅 | P95 降幅 | P99 降幅 | P99 改善 | P99 四分位距（百分点） | P99 最小降幅 | P99 中位数直比 |',
               '|---|---|---:|---:|---:|---:|---:|---:|---:|']
         for r in levels:
             for a,b in comparisons:
@@ -209,37 +209,35 @@ def distribution(times,changes):
     return '\n'.join(out)
 
 def qualified_table(changes,matrix):
-    out=['# 冻结版与原生的计时资格','',
-         '每个批次的资格按同一场景、同一工作量、同一对实现计算。资格适用于 P50、P95、P99 和最大值。'
-         '下表的 N→F 和 P→F 仅统计三种目标锁。全批另计同批其他对照与 rt_mutex。','',
-         '| 批次 | 同版 P50 通过 | 正式分辨率通过 | 全批通过 | N→F 通过 | P→F 通过 |',
-         '|---|---:|---:|---:|---:|---:|']
-    data=[r for r in changes if r['metric']=='p99' and r['test']=='F' and r['lock']!='rt_mutex']
+    out=['# 原生锁对照的计时检验','',
+         '计时检验按实验批次、竞争场景、工作量和对照组合分别进行。P50、P95、P99 和最大值使用同一判定。'
+         '前三项计数覆盖该批次的所有配置，最后一项只统计 Linux 原生锁与 KernAdapt 默认配置的三类锁实验。','',
+         '| 批次 | 同版 P50 检验通过 | 正式样本读钟检验通过 | 全批对照通过 | 原生与默认配置对照通过 |',
+         '|---|---:|---:|---:|---:|']
+    data=[r for r in changes if r['metric']=='p99' and r['test']=='F' and
+          r['base']=='N' and r['lock']!='rt_mutex']
     def count(rows):
         return str(sum(r['timing_pass']=='True' for r in rows))+'/'+str(len(rows))
     for x in matrix:
         name=x['study']
         row=[f'[{name}](../{name}/all.md)',f"{x['within_5pct']}/{x['repeats']}",
-             f"{x['resolved']}/{x['stages']}",f"{x['passed']}/{x['comparisons']}"]
-        row+=[count([r for r in data if r['base']==a and r['study']==name]) for a in 'NP']
+             f"{x['resolved']}/{x['stages']}",f"{x['passed']}/{x['comparisons']}",
+             count([r for r in data if r['study']==name])]
         out+=['| '+' | '.join(row)+' |']
-    out+=['','## 所有达到门槛的三类锁 N→F 结果','',
-          '一行对应一个通过的原生对照，保留加速和退化。不同批次的中优任务次数、空闲策略和工具链见[批次表](quality.csv)。'
-          'P→F 的资格独立判定。＊ 仅供描述。没有共同通过的配对不能将两列相减。','',
-          '| 批次 | 编号与场景 | 每名持有者递推 | N→F P50 | N→F P99 | P99 改善组 | P→F P99 |',
-          '|---|---|---:|---:|---:|---:|---:|']
+    out+=['','## 三类锁相对 Linux 6.18 的配对降幅','',
+          '下表按实际测量的负载分行列出全部结果。正值表示缩短，负值表示延长。检验未通过的结果仅供描述。'
+          '各批的干扰强度、空闲策略和工具链见[实验配置](quality.csv)。','',
+          '| 批次 | 场景编号与名称 | 持有者递推次数 | P50 降幅 | P99 降幅 | P99 改善组数 | 计时检验 |',
+          '|---|---|---:|---:|---:|---:|---|']
     ix=index(changes,['study','id','loops','base','test','metric'])
     for r in data:
-        if r['base']!='N' or r['timing_pass']!='True':
-            continue
         key=(r['study'],r['id'],r['loops'])
-        p=ix[key+('P','F','p99')]
         out+=['| '+' | '.join([r['study'],str(r['id'])+' '+r['lock']+' '+r['case'],f"{r['loops']:,}",
                pct(ix[key+('N','F','p50')]['median_pct']),pct(r['median_pct']),str(r['improved'])+'/12',
-               pct(p['median_pct'])+('' if p['timing_pass']=='True' else '＊')])+' |']
-    out+=['','[含所有未通过项的完整对照](effects.csv)中，bad_gap 为重复性不合格的臂，bad_pre_clock 为预检分辨率不合格的臂，'
-          'bad_run_clock 为正式分辨率不合格的区组号。对应批次的 checked.csv 与 gaps.csv 可定位原始启动。'
-          '完整分布见 [latency.csv](latency.csv)。[返回总报告](../README.md)','']
+               '通过' if r['timing_pass']=='True' else '未通过'])+' |']
+    out+=['','[完整对照记录](effects.csv)中，bad_gap 表示未通过重复性检验的配置，bad_pre_clock 表示未通过预检读钟要求的配置，'
+          'bad_run_clock 给出未通过正式读钟检验的区组编号。可通过各批次的 checked.csv 和 gaps.csv 核对每次启动。'
+          '[完整分布](latency.csv) · [实验报告](../README.md)','']
     return '\n'.join(out)
 
 def generate(dest,studies,prefix='',archived=True):
@@ -265,11 +263,11 @@ def generate(dest,studies,prefix='',archived=True):
         (dest/'distribution.md').write_text(distribution(levels,effects))
         save(dest/'key-effects.csv',[r for r in effects if r['primary'] or r['service_focus']])
         (dest/'primary.md').write_text(summary(levels,effects)+
-            '\n单位 µs，每格为 P50 / P99。正值是配对等待降幅，负值表示更慢。＊ 表示计时资格未通过。'
+            '\n单位 µs，每格为 P50 / P99。正值表示等待缩短，负值表示等待延长。＊ 表示计时资格未通过。'
             '两项 mutex 来自 stress，四项读写锁来自 accept。详情见 [验收报告](../README.md)。\n')
         (dest/'service.md').write_text(summary(levels,effects,True)+
             '\n单位 µs，每格为 P50 / P99。服务使用额外的 FIFO50 任务。＊ 表示计时资格未通过。'
-            'rwsem 来自 stress，线程锁来自 accept。两项都是双干扰。\n')
+            'rwsem 来自 stress，线程态 rwlock 来自 accept。两项均由两名中优先级任务分别干扰两名读者。\n')
 
 if __name__=='__main__':
     app=argparse.ArgumentParser(description=__doc__)

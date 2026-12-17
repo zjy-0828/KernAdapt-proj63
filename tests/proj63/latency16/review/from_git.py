@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[4]
 LAB = ROOT / 'evidence/proj63/2026-12-16-latency'
 SIX = LAB / 'acceptance/six'
 DATA = LAB / 'acceptance/portable'
-CASES = {1: 'mutex/inversion', 2: 'mutex/multi', 3: 'mutex/chain + M0',
-         11: 'rwsem/writer + M0', 12: 'rwsem/2R + 2M', 18: 'rwlock/mixed'}
+CASES = {1: 'mutex inversion', 2: 'mutex multiple waiters', 3: 'mutex chain with load',
+         11: 'rwsem writer with load', 12: 'rwsem 2 readers + load', 18: 'rwlock mixed access'}
 METRICS = ('p50', 'p95', 'p99', 'max')
 
 
@@ -170,35 +170,42 @@ def compare(book):
 
 
 def display(book, stats, case):
-    print('KernAdapt  /  Linux 6.18  /  six cases from committed timestamps and KVM logs')
-    print('126 boot logs, 252 case/boot cells, 322560 rows including warm-ups, 72 paired metrics verified.')
+    print('KernAdapt  |  Linux 6.18  |  QEMU/KVM  |  Lock acquisition latency')
+    print('Verified 126 guest logs and 322,560 request records, including warm-ups.')
     if case:
-        t = 'L' if case == 18 else 'F'
+        target = 'L' if case == 18 else 'F'
         row = book[case, 'run', '01-N']
-        print(f"\n{CASES[case]}   |   {row['study']}   |   id={case}   |   loops={row['loops']}")
-        print('First measured request of block 01 (seq=256, CPU3). Each boot has its own clock.')
-        for a in 'NP'+t:
-            cell = book[case, 'run', '01-'+a]
+        print(f"\n{CASES[case]}   |   {row['study']}   |   case {case}   |   {row['loops']:,} iterations per holder")
+        print('Block 01, first measured request (seq=256). Each guest has its own clock.')
+        for arm, name in [('N', 'Linux'), (target, 'KernAdapt')]:
+            cell = book[case, 'run', '01-'+arm]
             start, got, obj, pid = cell['example']
-            print(f'\n01-{a}  H.pid={pid}  lock={obj:#x}  got - attempt = {got} - {start} = {got-start} ns')
-            print('      '+ '   '.join(f'{m.upper()} {cell[m]/1000:.3f} us' for m in METRICS))
-        print('\nP99 uses rank 1014 of 1024 measured waits per boot. Paired reductions across all 12 blocks:')
-        for a in 'NP':
-            q = stats[case, a+t, 'p99']
-            suffix = '' if q['passed'] else '*'
-            print(f"{a} -> {t}  {q['median_pct']:+.2f}%{suffix}    improved {q['improved']}/12    "+
-                  f"IQR {q['iqr_pct']:.2f} pp    worst {q['worst_pct']:+.2f}%    pass={q['passed']}")
+            print(f'\n{name}  [01-{arm}]   PID {pid}   CPU 3   lock {obj:#x}')
+            print(f'  Wait = acquisition - request = {got:,} - {start:,} = {got-start:,} ns')
+            print('  '+ '    '.join(f'{m.upper()} {cell[m]/1000:,.3f} us' for m in METRICS))
+        q = stats[case, 'N'+target, 'p99']
+        print('\nP99 is rank 1,014 of 1,024 measured waits in each boot.')
+        print(f"Paired P99 reduction {q['median_pct']:+.2f}%   |   {q['improved']}/12 blocks improved   |   " +
+              f"IQR {q['iqr_pct']:.2f} pp   |   worst {q['worst_pct']:+.2f}%")
+        print('Timing checks for this comparison:', 'PASS' if q['passed'] else 'FAIL (descriptive only)')
     else:
-        print('\nP99 (us)              native N   integration P    tested T       N->T       P->T     N->T wins')
-        print('-'*95)
+        print('\nP99 wait (us)   |   12 paired blocks   |   1,024 measured waits per boot')
+        print()
+        fmt = '{:<23} {:>6} {:>12} {:>13} {:>13} {:>10}'
+        print(fmt.format('Case', 'Mode', 'Linux', 'KernAdapt', 'Reduction', 'Improved'))
+        print('-'*82)
         for i, desc in CASES.items():
-            t = 'L' if i == 18 else 'F'
-            n, p = [stats[i, a+t, 'p99'] for a in 'NP']
-            val = lambda z: f"{z['median_pct']:+.2f}%" + ('' if z['passed'] else '*')
-            print(f"{desc:<21} {n['base']/1000:>9.2f} {p['base']/1000:>15.2f}   {t} {p['target']/1000:>9.2f} "+
-                  f"{val(n):>10} {val(p):>10} {n['improved']:>8}/12")
-    print('\nF = default. L = CPU2 FIFO50 service enabled (mixed-case jobs=0).')
-    print('Positive = shorter wait. * A comparison failed a timing gate and is descriptive only.')
+            target = 'L' if i == 18 else 'F'
+            v = stats[i, 'N'+target, 'p99']
+            delta = f"{v['median_pct']:+.2f}%" + ('' if v['passed'] else '*')
+            print(fmt.format(desc, target, f"{v['base']/1000:,.2f}", f"{v['target']/1000:,.2f}",
+                             delta, str(v['improved'])+'/12'))
+        passed = sum(stats[i, 'NL' if i == 18 else 'NF', 'p99']['passed'] for i in CASES)
+        print(f'\nTiming checks passed for {passed}/6 native comparisons. Reductions use paired medians.')
+        if passed < len(CASES):
+            print('* Failed timing checks. Descriptive result only.')
+    if case in (None, 18):
+        print('F: default. L: CPU 2, FIFO 50 service enabled, zero jobs in the rwlock mixed case.')
 
 
 if __name__ == '__main__':

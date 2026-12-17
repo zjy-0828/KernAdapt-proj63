@@ -11,7 +11,7 @@
 | 4 | 优先级翻转和多等待者的等待来源不同，P 和 F 的差异较小 | [长负载](../stress/README.md) · [角色代价](../stress/role-pairs.csv) |
 | 5 | 双锁链和受干扰的读写信号量。链式 P 端未通过读钟门槛 | [链式干扰](../extra/README.md) · [预检与正式门槛](../acceptance/six/six-timing.csv) |
 | 6 | 混合场景服务已启用，派发为 0。高优先级写者先获取的次数和其他角色的代价 | [后端分解](../backend/README.md) · [14 次启动的派发次数](../acceptance/six/six-jobs.csv) · [交接次序](../backend/role-levels.csv) |
-| 7 | 一次请求如何进入单靴 P99 | [01-F 原始记录](../../../../results/dec16/stress12/01-F/) · [终端截图](../acceptance/six-sample.png) |
+| 7 | 一次请求如何进入单靴 P99 | [01-F 原始记录](../acceptance/portable/README.md) · [终端截图](../acceptance/six-sample.png) |
 | 8 | 撤销后保留剩余捐赠，受压写者在两窗内都取得进展 | [诊断回归](../checks/README.md) |
 | 9 | 默认版退化与显式线程态使用边界 | [双读者对照](../readerorder/README.md) · [供电变化](../stress/power-through.json) |
 

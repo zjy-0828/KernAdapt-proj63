@@ -70,19 +70,25 @@ def run(name):
     gate={(x['id'],x['loops'],x['base'],x['test']):x for x in q['comparisons']}
     blocks=read(stat/'checked.csv')
     arms=list(q['run']['plan']['images'])
-    fmt=['# 全场景时延与配对降幅','',
-         '各项依次为 P50、P95、P99 和全部请求最大值，单位为 µs。每次冷启动独立取最近秩，再对 12 次结果取中位数。最后一项取所有观测的最大值。每臂每档争用 12,288 次，无竞争 120,000 次。预热均保留在原始记录中。','',
+    # Report kernel alternatives against Linux. The complete set of experimental
+    # controls and their timing flags remains in the per-study CSV files.
+    shown=[arm for arm in arms if arm!='P' or name=='backend']
+    captions={'N':'原生 N','B':'可睡眠后端 B','P':'读者继承','F':'默认 F','L':'服务 L','O':'关闭 PI'}
+    def title(a):
+        return captions.get(a,a)
+    fmt=['# 各场景等待时延与配对降幅','',
+         '各项依次为 P50、P95、P99 和全部请求最大值，单位为 µs。每次冷启动独立取最近秩，再对 12 次结果取中位数。最后一项取所有观测的最大值。每种配置每档计时 12,288 次，无竞争 120,000 次。预热均保留在原始记录中。','',
          '同区组内以基准为分母，降幅为正表示等待缩短。每个箭头对应一项独立对照。＊表示至少一项门槛未通过，按全量描述，不筛选区组。','',
-         '[逐次试验汇总](boots.csv) · [逐项复核](checked.csv) · [预检差异](gaps.csv) · [分辨率与稳定性未过组号](timing.csv) · [配对变化、四分位距、改善次数和最坏值](paired.csv) · [独立复核](review.txt)','',
-         '下列原始数据位于同一工作区。原始 CSV 汇总在提交时统一为 LF，原文件及其校验记录保持不变。','',
-         ' · '.join('[%s](../../../../results/dec16/%s)'%(k,v) for k,v in
+         '[各次启动汇总](boots.csv) · [逐项复核](checked.csv) · [预检差异](gaps.csv) · [计时检验与未通过的区组](timing.csv) · [配对变化、四分位距、改善次数和最坏值](paired.csv) · [独立复核](review.txt)','',
+         '完整配置及全部配对结果保存在 CSV 中。以下路径指向原实验工作区。','',
+         ' · '.join('%s `results/dec16/%s`'%(k,v) for k,v in
              [('预检',name+'-check/'),('冷启动原件',run.name+'/'),('原始时戳 CSV.gz',stat.name+'/timestamps.csv.gz'),
               ('资格明细',stat.name+'/qualification.json'),('独立复算',ind.name+'/')]),'']
     if not any(int(row['loops']) == 0 for row in levels):
         fmt[2]=fmt[2].replace('，无竞争 120,000 次','，本批不含无竞争场景')
     if name in ('v2main','v2brief','v2long','v2multi','v2aged','v2plain'):
         from study import v2
-        fmt+=['N 为 Linux 6.18 原树，P 为 1ffef4f 的集成实现，C 采用[本轮锁层](../../../../kernel/patches/latency16/series-v2)。C 不启用服务。新增片号为 '+
+        fmt+=['N 为 Linux 6.18 原生锁，P 启用五个基础补丁的优先级继承，C 采用[试验补丁组合](../../../../kernel/patches/latency16/series-v2)。C 不启用服务。新增片号为 '+
               '、'.join(v2()['patches'][24:])+'。四臂使用同一 11.4.0 Ubuntu 22.04.5 工具链。','']
         if name in ('v2aged','v2plain'):
             extra='M0 与持有者 L 同核，每次执行 1,000 万次递推。' if name=='v2aged' else '没有中优先级干扰。'
@@ -96,9 +102,9 @@ def run(name):
             if name=='v2long':
                 fmt+=['本批在客体使用 idle=poll。每名持有者的两档工作量为 320 万和 480 万次递推，每名干扰者执行 1,200 万次。','']
     if name in ('readerorder','readerlate','readereager','readerselect','readerjoin','readersplit'):
-        fmt+=['批次固定为两名读者和一名高优先级写者。9、17 无干扰，12、20 为双干扰，24、26 仅第一名读者受扰，25、27 仅第二名读者受扰。客体 idle=poll。N 为 Linux 6.18，P 为集成时的 PI 核心。','']
+        fmt+=['批次固定为两名读者和一名高优先级写者。9、17 无干扰，12、20 为双干扰，24、26 仅第一名读者受扰，25、27 仅第二名读者受扰。客体 idle=poll。N 为 Linux 6.18 原生锁。','']
         if name=='readerorder':
-            fmt+=['四组都不启用服务。F 为已冻结的 24 片，G 只增加 48，允许用第二名读者的切出迹象调整等待次序。','']
+            fmt+=['实验不启用服务。F 为默认配置，G 仅在 F 上增加补丁 48，允许用第二名读者的切出迹象调整等待次序。','']
         elif name in ('readerjoin','readersplit'):
             fmt+=['T、候选均显式启用 CPU2 服务和 39、40。T 在汇合后继承链成立时有界观察远端读者。' + (
                   'J 新增 48、45、55，区分直接等待与协助派发。' if name=='readerjoin' else
@@ -113,9 +119,9 @@ def run(name):
               '各组均使用两名读者、两名同核干扰者，检验有界观察的迭代和时间上限。'
               '本批在入选前独立复测已有候选，与[四区组先导](../pilots/budget/README.md)分开。','']
     if name=='readerexit':
-        fmt+=['N 是 Linux 6.18，P 是 1ffef4f 集成实现。J 在 F 的基础上增加 48、39、45、55、40，D 仅在 J 基础上增加 56。两者都启用 CPU2 的 FIFO50 服务。9、17 无干扰，12、20 有 M0 和 M1，26、27 各只有 M0 或 M1。每个 M 执行 1,200 万次递推，客体使用 idle=poll。','']
+        fmt+=['N 是 Linux 6.18 原生锁。J 在默认配置 F 的基础上增加补丁 48、39、45、55、40，D 仅在 J 基础上增加 56。两者都启用 CPU2 的 FIFO50 服务。9、17 无干扰，12、20 有 M0 和 M1，26、27 各只有 M0 或 M1。每个 M 执行 1,200 万次递推，客体使用 idle=poll。','']
     if name=='mutexowner':
-        fmt+=['N 是 Linux 6.18，P 是集成版。F 为冻结的 24 片，C 只增加 58。四组的多等待者和链式传递都在 X 提出真实请求后唤醒同核 M0。两档为 32,000 和 1,600,000 次，每个 M0 执行 400 万次递推。','']
+        fmt+=['N 是 Linux 6.18 原生锁。C 仅在默认配置 F 上增加补丁 58。四组的多等待者和链式传递都在 X 提出真实请求后唤醒同核 M0。两档为 32,000 和 1,600,000 次，每个 M0 执行 400 万次递推。','']
     if name=='chainassist':
         fmt+=['本批两名持有者均为读者。Q 和 T 均在 CPU2 启用服务及补丁 39。T 额外使用 40，在远端读者实际继承优先级并运行时等待其推进。N 和 P 保持原样。','']
     if name=='idleassist':
@@ -126,19 +132,19 @@ def run(name):
         fmt+=['本批在两种锁的混合竞争中加入 M0。A 组额外选择 37 和 38，显式允许一名等待已久且未获得配额的低优先级读者向严格更高的写者让行一次。正常 F 组不启用。','']
     if name=='accept':
         fmt+=['本批独立核验长负载中受 10-N 读钟异常影响的四个主场景和双干扰服务对照。'
-              'N 原生，P 为 1ffef4f，F 为 24 片锁层，L 显式启用同一锁层的 CPU2 服务。'
-              '与[原批次](../stress/README.md)逐镜像同源，不合并样本，不替换任何一靴。','']
+              'N 为 Linux 6.18 原生锁，F 为默认配置，L 在相同实现上启用 CPU2 的辅助服务。'
+              '与[原批次](../stress/README.md)使用相同镜像。两个批次的样本分开统计。','']
     if name=='extra':
         fmt+=['本批使用扩展夹具。编号 2、3、10、18、30、31 加入与 L0 同核的 FIFO40 任务 M0。编号 28、29 有两名写请求者且无 M0。各项均包含 X 的实际工作。','']
     for l in sorted({int(row['loops']) for row in levels}):
         fmt+=['## '+('每名持有者执行 {:,} 次递推'.format(l) if l else '无竞争'), '']
         ids=sorted({i for (i,w,a) in bykey if w==l})
-        fmt+=['| ID | 竞争场景 | '+' | '.join(arms)+' |','|---:|---|'+'---:|'*len(arms)]
+        fmt+=['| ID | 竞争场景 | '+' | '.join(title(a) for a in shown)+' |','|---:|---|'+'---:|'*len(shown)]
         for i in ids:
-            fmt+=['| '+str(i)+' | '+' '.join(CASES[i])+' | '+' | '.join(times(bykey[i,l,a]) for a in arms)+' |']
+            fmt+=['| '+str(i)+' | '+' '.join(CASES[i])+' | '+' | '.join(times(bykey[i,l,a]) for a in shown)+' |']
         fmt+=['','### 配对降幅 P50 / P99','']
-        cs=list(dict.fromkeys((a,b) for i,w,a,b in gate if w==l))
-        fmt+=['| ID | '+' | '.join(a+' → '+b for a,b in cs)+' |','|---:|'+'---:|'*len(cs)]
+        cs=list(dict.fromkeys((a,b) for i,w,a,b in gate if w==l and a in shown and b in shown))
+        fmt+=['| ID | '+' | '.join(title(a)+' → '+title(b) for a,b in cs)+' |','|---:|'+'---:|'*len(cs)]
         for i in ids:
             cells=[]
             for a,b in cs:

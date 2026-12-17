@@ -9,7 +9,7 @@ export PYTHONDONTWRITEBYTECODE=1
 mkdir -p "$r"
 dest=$(mktemp -d "$r/recheck-XXXXXXXX")
 prefix=$(basename "$dest")-
-echo "New results: $dest"
+echo "Verification directory: results/dec16/$(basename "$dest")"
 low() { taskset -c 30 python3 -B "$@"; }
 verify_six() {
  local file
@@ -22,7 +22,7 @@ verify_six() {
  for file in showcase.md showcase.csv showcase.svg;do
   cmp "$dest/$file" "$e/acceptance/$file"
  done
- echo "Six presentation rows and all independent checks agree."
+ echo "All six native comparisons match the independently computed results."
 }
 verify_saved() {
  local name src
@@ -107,4 +107,4 @@ case ${1:-verify} in
   ;;
  *) echo "Usage: $0 [verify|six|kvm|clean-kvm]" >&2; exit 2 ;;
 esac
-echo "Result path: $dest"
+echo "Results: results/dec16/$(basename "$dest")"

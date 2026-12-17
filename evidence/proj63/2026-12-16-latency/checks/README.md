@@ -32,7 +32,7 @@
 
 ![受压写者在两段观测窗内均有进展](progress-summary.png)
 
-第二张截图只提取各个用例的 case 和 DONE 行。两个观察窗分别看 low_first 和 low_second。TIERS 还需要看 mid_first 和 mid_second。每一行 both、restored、exclusive 均为 1，四条 TIERS 都有 timeout=0。另存[逐任务输出末屏](progress.png)，完整数字以串口为准。
+第二张截图只提取各个用例的 case 和 DONE 行。两个观察窗分别看 low_first 和 low_second。TIERS 还需要看 mid_first 和 mid_second。每一行 both、restored、exclusive 均为 1，四条 TIERS 都有 timeout=0。另存[两名读者场景的逐任务记录](progress.png)，完整数字以串口为准。
 
 仅检出仓库时可以运行以下命令复核三份诊断串口。
 
@@ -58,7 +58,7 @@ python3 -B tests/proj63/latency16/general_check.py --diagnostic \
 
 ## 取消与服务线程的独立核验
 
-[新增信号试验摘录](notify-cancel.txt) · [完整串口](serial/notify-cancel.log.gz) · [启动身份](../../../../results/dec16/raw/notify-cancel/identity.json)
+[新增信号试验摘录](notify-cancel.txt) · [完整串口](serial/notify-cancel.log.gz) · 启动身份 `results/dec16/raw/notify-cancel/identity.json`
 
 selected-diag 和 notify-cancel 的 24 片清单及 32 µs 观察参数均与 F 对应。为控制释放与唤醒的相对次序，两台诊断内核在 rwsem.c 和 rwbase_rt.c 另有诊断点。其余五个输出文件与冻结版相同。这些客体只用于正确性。计时镜像核对过链接对象，没有编入这些诊断用例。
 

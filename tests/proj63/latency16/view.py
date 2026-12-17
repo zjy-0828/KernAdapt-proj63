@@ -11,17 +11,22 @@ ap.add_argument('folder',type=Path)
 ap.add_argument('contrast')
 ap.add_argument('work',type=int)
 ap.add_argument('ids',type=int,nargs='+')
-ap.add_argument('--title',required=True)
-ap.add_argument('--note',required=True)
+ap.add_argument('--title',default='KernAdapt  |  Linux 6.18  |  Native vs. project lock latency')
+ap.add_argument('--note',default='All paired blocks retained. Check timing eligibility for each row.')
+ap.add_argument('--terminal',action='store_true',help='show the checked per-study tables without writing a figure')
 ap.add_argument('--name',default='comparison')
 args=ap.parse_args()
 root=args.folder
+if args.terminal and len(root.parts)==1:
+    root=Path(__file__).resolve().parents[3]/'evidence/proj63/2026-12-16-latency'/root
 a,b=args.contrast
 def read(name):
     with (root/name).open() as f:
         return [r for r in csv.DictReader(f) if int(r['loops'])==args.work and int(r['id']) in args.ids]
 levels={(int(r['id']),r['arm']):r for r in read('levels.csv')}
 changes={(int(r['id']),r['metric']):r for r in read('paired.csv') if (r['base'],r['test'])==(a,b)}
+flags = ({int(r['id']): r['timing_pass']=='True' for r in read('timing.csv')
+          if (r['base'],r['test'])==(a,b)} if args.terminal else {})
 ids=args.ids
 def ns(id,arm,k):
     return float(levels[id,arm][k])/1000
@@ -46,10 +51,14 @@ for i in ids:
     for k in ('p50','p99'):
         r=changes[i,k]
         print(f"    {k.upper()} {pct(i,k):+7.2f}% ({r['improved']}/{r['blocks']} improved)",end='')
+    if args.terminal:
+        print('    ' + ('PASS' if flags[i] else 'DESCRIPTIVE'),end='')
     print()
 print('-'*101)
 print('All scheduled blocks included. Positive values mean shorter waits. See paired.csv for each block.')
 
+if args.terminal:
+    raise SystemExit(0)
 width,height=1500,250+len(ids)*106
 svg=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
      f'<title>{escape(args.title)}</title><desc>Each circle is one block. Diamonds show paired medians. '

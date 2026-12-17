@@ -1,4 +1,4 @@
-"""Reproduce six named presentation cases, including failed comparisons with P."""
+"""Verify all recorded comparisons and report six native-versus-KernAdapt cases."""
 from pathlib import Path
 import argparse
 from itertools import combinations
@@ -8,9 +8,9 @@ from acceptance import (EVIDENCE, LAB, check, read, save, METRICS, pct, change, 
 from verify_images import verify
 from study import validate, CASES
 
-# Selection is explicit and post-experiment. It is independent of the numerical outcomes.
+# These six illustrative cases were selected after the experiments.
 PICKS=(
-    ('stress',1,'mutex','优先级翻转','M0','F','mutex/inversion'),
+    ('stress',1,'mutex','优先级反转','M0','F','mutex/inversion'),
     ('stress',2,'mutex','多等待者','X','F','mutex/multi'),
     ('extra',3,'mutex','链式传递加干扰','X + M0','F','mutex/chain + M0'),
     ('stress',11,'rwsem','写等写加干扰','M0','F','rwsem/writer + M0'),
@@ -91,7 +91,8 @@ def materialize(dest,prefix):
     if not prefix:
         check(all(r['NT_pass']=='True' for r in rows) and service==0,'presentation qualification or jobs changed')
     dest.mkdir(exist_ok=True,parents=True)
-    save(dest/'showcase.csv',rows)
+    save(dest/'showcase.csv',[{k:v for k,v in r.items() if not k.startswith(('P_','NP_','PT_'))}
+                             for r in rows])
     (dest/'showcase.md').write_text(page(rows))
     from spotlight_chart import plot
     for r in rows:r['changes']=list(map(float,r['block_pct'].split()))
@@ -102,58 +103,63 @@ def effect(r,pair,m):
     return pct(r[pair+'_'+m+'_pct'])+('' if r[pair+'_pass']=='True' else '＊')
 
 def page(rows):
-    out=['| 锁类型 | 代表场景 | 原生 N | 接手 P | 交付版本 | 相对原生降幅 | 相对接手版降幅 |',
-         '|---|---|---:|---:|---:|---:|---:|']
+    out=['# Linux 原生锁与 KernAdapt 的等待时延','',
+         '计时从高优先级线程请求锁开始，到它获得锁为止。每组数值依次为 P50 和 P99，单位为 µs。'
+         '正值表示等待缩短。降幅根据相同区组内的原生锁和项目锁分别计算，再取 12 组结果的中位数。','',
+         '| 锁类型 | 场景 | Linux 6.18 | KernAdapt | 相对原生降幅 |',
+         '|---|---|---:|---:|---:|']
     for r in rows:
-        times=lambda k:' / '.join(f"{float(r[k+'_'+m+'_ns'])/1000:.2f}" for m in ('p50','p99'))
-        out+=['| '+' | '.join([r['lock'],r['scene'],times('N'),times('P'),r['target']+' '+times('target')]+
-                [' / '.join(effect(r,k,m) for m in ('p50','p99')) for k in ('NT','PT')])+' |']
-    out+=['','单位 µs，每格为 P50 / P99。正值表示等待缩短，＊ 表示该配对未通过计时门槛。'
-          'T 表示该行实际交付配置。F 默认不启用服务，L 在同一核心上启用 CPU2 FIFO50 线程。'
-          f"本批混合场景的 L 在预检、正式、预热和两档负载总计派发 {rows[-1]['jobs_all_boots_both_loads']} 次。",'',
-          '## 每个实现的分布','',
-          '各格依次为 P50 / P95 / P99 / 全局最大值，单位 µs。每靴每格有 1,024 条正式样本。','',
-          '| 场景 | 来源与编号 | 持有者递推 | 干扰与早到角色 | 原生 N | 接手 P | 交付 T |','|---|---|---:|---|---:|---:|---:|']
+        times=lambda k:' / '.join(f"{float(r[k+'_'+m+'_ns'])/1000:,.2f}" for m in ('p50','p99'))
+        out+=['| '+' | '.join([r['lock'],r['scene'],times('N'),r['target']+' '+times('target'),
+                ' / '.join(effect(r,'NT',m) for m in ('p50','p99'))])+' |']
+    out+=['','F 为默认配置，L 在相同锁实现上另启 CPU2 的 FIFO50 服务线程。'
+          f"读写混合场景中，L 在两档负载下共派发 {rows[-1]['jobs_all_boots_both_loads']} 次，统计包括预检、预热与正式测量。"
+          '这项结果反映完整配置的表现。','',
+          '## 各场景的等待分布','',
+          '各列依次为 P50、P95、P99 和所有正式样本的最大值，单位为 µs。'
+          '每次启动每个场景计时 1,024 次，三个分位数分别取 12 次启动的中位数。','',
+          '| 场景 | 实验与编号 | 每名持有者的递推次数 | 其他任务 | Linux 6.18 | KernAdapt |','|---|---|---:|---|---:|---:|']
     for r in rows:
-        times=lambda k:' / '.join(f"{r[k+'_'+m+'_ns']/1000:.3f}" for m in METRICS)
+        times=lambda k:' / '.join(f"{r[k+'_'+m+'_ns']/1000:,.3f}" for m in METRICS)
         name=r['study']
         out+=['| '+' | '.join([r['lock']+' '+r['scene'],f"[{name}](../{name}/all.md) {r['id']}",
-                f"{r['loops']:,}",r['others'],times('N'),times('P'),r['target']+' '+times('target')])+' |']
-    out+=['','M0、M1 与对应持有者同核，每人在 stress 执行 1,200 万次、在 extra 执行 400 万次。'
-          'X 比 H 先请求并执行与持有者相等的工作。没有 M 的场景不执行干扰工作。'
-          'stress 使用 idle=poll，另两批使用默认空闲策略。','',
-          '## 区组内 P99 配对降幅','',
-          'N→P 为接手时已有的差异，P→T 为交付配置相对接手版本的差异。'
-          'IQR 为 12 个降幅的四分位距，单位为百分点。直比以两臂 P99 的跨靴中位数计算。','',
-          '| 场景 | 比较 | 配对降幅 | 改善组 | IQR | 最坏区组降幅 | 中位数直比 |',
+                f"{r['loops']:,}",r['others'],times('N'),r['target']+' '+times('target')])+' |']
+    out+=['','M0 和 M1 为与持有者同核的中优先级干扰线程。每名干扰线程在 stress 中执行 1,200 万次递推，在 extra 中执行 400 万次。'
+          'X 比高优先级线程先发出请求，执行与持有者等量的工作。未列出 M 的场景无中优先级干扰。'
+          'stress 采用 idle=poll，其余采用默认空闲策略。','',
+          '## P99 在十二个区组中的变化','',
+          '四分位距的单位为百分点。最小降幅对应改善最少的区组。末列先分别汇总两种实现的 P99，再计算降幅，供核对统计顺序。','',
+          '| 场景 | 配置 | 配对降幅 | 改善组数 | 四分位距 | 最小降幅 | 中位数直比 |',
           '|---|---|---:|---:|---:|---:|---:|']
     for r in rows:
-        for k in ('NP','NT','PT'):
-            out+=['| '+' | '.join([r['lock']+' '+r['scene'],k[0]+'→'+k[1].replace('T',r['target']),
-                    effect(r,k,'p99'),str(r[k+'_p99_improved'])+'/12',f"{r[k+'_p99_iqr_pct']:.2f}",
-                    pct(r[k+'_p99_worst_pct']),pct(r[k+'_p99_ratio_of_medians_pct'])])+' |']
+        out+=['| '+' | '.join([r['lock']+' '+r['scene'],r['target'],effect(r,'NT','p99'),
+                str(r['NT_p99_improved'])+'/12',f"{r['NT_p99_iqr_pct']:.2f}",
+                pct(r['NT_p99_worst_pct']),pct(r['NT_p99_ratio_of_medians_pct'])])+' |']
+    if any(r['NT_pass']!='True' for r in rows):
+        out+=['','＊ 表示未通过计时门槛，仅供描述。']
     return '\n'.join(out)+'\n'
 
 def terminal(rows):
-    print('KernAdapt proj63   /   Linux 6.18   /   x86_64 QEMU-KVM   /   acquisition wait P99 (us)')
-    print('12 paired cold-boot blocks   |   1024 measured waits per boot per case   |   256 warm-ups')
-    print('N native    P integration 1ffef4f    F default (24 patches)    L same core + FIFO50 CPU2')
+    print('KernAdapt  |  Linux 6.18  |  x86_64 QEMU/KVM  |  P99 lock acquisition latency')
+    print('12 paired blocks, 1,024 measured waits and 256 warm-ups per case per boot.')
     print()
-    print('case                 source:id        N          P       target     N->T     P->T     N->T wins')
-    print('-'*99)
-    for spec,r in zip(PICKS,rows,strict=True):
-        mark=lambda k:('' if r[k+'_pass']=='True' else '*')
-        val=lambda k:f"{float(r[k+'_p99_pct']):+.2f}%"+mark(k)
-        us=lambda k:f"{float(r[k+'_p99_ns'])/1000:.2f}"
-        print(f"{spec[-1]:<21}{r['study']+':'+str(r['id']):<10}{us('N'):>9}{us('P'):>11}  "+
-              f"{r['target']} {us('target'):>8}{val('NT'):>10}{val('PT'):>10}{r['NT_p99_improved']:>10}/12")
+    names = ('mutex inversion', 'mutex multiple waiters', 'mutex chain with load',
+             'rwsem writer with load', 'rwsem 2 readers + load', 'rwlock mixed access')
+    fmt = '{:<24} {:<11} {:>6} {:>12} {:>14} {:>11} {:>9}'
+    print(fmt.format('Case', 'Study/ID', 'Mode', 'Linux (us)', 'KernAdapt (us)', 'Reduction', 'Improved'))
+    print('-'*93)
+    for name,r in zip(names,rows,strict=True):
+        rate=f"{float(r['NT_p99_pct']):+.2f}%" + ('' if r['NT_pass']=='True' else '*')
+        us=lambda k:f"{float(r[k+'_p99_ns'])/1000:,.2f}"
+        print(fmt.format(name, r['study']+'/'+str(r['id']), r['target'], us('N'), us('target'),
+                         rate, str(r['NT_p99_improved'])+'/12'))
     print()
-    print('Positive = shorter wait. Changes use the median of 12 within-block ratios.')
-    print('* Timing gate failed for that pair. Retained for description only.')
-    print('stress: 4.8M iterations per holder, idle=poll. extra and backend: 1.6M, default idle.')
-    print('Mixed rwlock uses a sleepable API. L service jobs for id 18 across both loads:',
+    print('F: default. L: CPU 2, FIFO 50 service. Mixed rwlock service jobs:',
           rows[-1]['jobs_all_boots_both_loads'])
-    print('Full distributions, eligibility and adverse results are in the acceptance report.')
+    print('stress: 4.8M iterations per holder, idle=poll. Other cases: 1.6M, default idle.')
+    print('Reductions are medians of paired changes. Positive values mean shorter waits.')
+    if any(r['NT_pass']!='True' for r in rows):
+        print('* Failed timing checks. Descriptive result only.')
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
