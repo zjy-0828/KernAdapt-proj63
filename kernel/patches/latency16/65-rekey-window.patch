@@ -1,0 +1,39 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1643,2 +1643,3 @@
+ 	int cpu, prio;
++	unsigned int rekey = 64;
+
+@@ -1646,9 +1647,28 @@
+ 	do {
++		struct rb_node *first;
++
+-		if (need_resched())
++		if (need_resched()) {
++			retry = false;
+ 			break;
++		}
+-		if (!rt_mutex_waiter_is_top_waiter(lock, waiter)) {
+-			/* A transient empty tree can be a PI rekey. */
+-			retry = !READ_ONCE(lock->waiters.rb_leftmost);
++		first = READ_ONCE(lock->waiters.rb_leftmost);
++		if (first != &waiter->tree.entry) {
++			retry = !first;
++			/*
++			 * A chain update can remove our node just before
++			 * reinserting it at the donated priority. Stay only
++			 * through an empty tree, within both original limits.
++			 * A different first waiter ends the observation.
++			 */
++			prio = READ_ONCE(current->prio);
++			if (retry && rekey && rt_prio(prio) &&
++			    prio < READ_ONCE(current->normal_prio) &&
++			    rt_mutex_owner(lock) == owner) {
++				rekey--;
++				cpu_relax();
++				continue;
++			}
+ 			break;
+ 		}
++		retry = false;
+ 		if (rt_mutex_owner(lock) != owner) {

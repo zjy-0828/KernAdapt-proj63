@@ -41,7 +41,7 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
                          ('48','08'),('48','23'),('49','48'),('50','43'),('51','46'),('52','45'),('53','36'),('54','36'),
                          ('55','48'),('55','45'),('56','40'),('57','56'),('58','25'),
                          ('59','55'),('60','55'),('59','40'),('60','40'),('61','58'),('62','58'),
-                         ('63','56'),('64','63')]:
+                         ('63','56'),('64','63'),('65','58')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -72,6 +72,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         raise ValueError('58 tests the original waiter spin, without 43')
     if '50' in numbers and set(numbers) & {'35', '40', '44', '46'}:
         raise ValueError('50 needs the unmodified writer-gate wrapper')
+    if {'62','65'} <= set(numbers):
+        raise ValueError('62 and 65 independently change the top waiter sample')
     pieces=[]
     for number in numbers:
         path,=PATCH.glob(number+'-*.patch')

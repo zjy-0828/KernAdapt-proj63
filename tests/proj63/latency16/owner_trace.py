@@ -42,8 +42,14 @@ def probe(files):
                             '!rt_prio(prio)','READ_ONCE(owner->normal_prio) <= prio',
                             'READ_ONCE(owner->prio) > READ_ONCE(current->normal_prio)'),6):
         x=change(x,tag,f'(({tag}) && (why = {n}, true))')
+    if 'rekey--;' in x:
+        # Code bit 4 records entering the bounded empty-tree path. Do not
+        # confuse a later time limit with the earlier transient condition.
+        x=change(x,'rekey--;','rekey--;\n\t\t\t\twhy = 1;')
     x=change(x, 'return retry;',
              'p63_owner_trace(lock, left ? why : 2, ktime_get_ns() - start, left);\n\treturn retry;')
+    if 'rekey--;' in x:
+        x=change(x,'left ? why : 2,','(left ? why : 2) | (rekey != 64 ? 16 : 0),')
     files[key]=(s[:i]+x+s[j:]).encode()
 
 
@@ -90,10 +96,13 @@ def collect(boot):
     for r in struct.iter_unpack('<57Q',raw):
         i,l,k=r[:3]
         code,elapsed,left,prio,xnv=r[16:21]
+        gap=bool(code & 16)
+        code &= ~16
+        assert not gap or boot.name in ('trace-rekey','trace-rekey-wide')
         assert i in (2,3) and k==grouped[i,l] and code<len(REASON)
         grouped[i,l]+=1
         if k<warm:continue
-        v[i,l,REASON[code]].append((elapsed,prio==19,xnv>0,r[54]>0,r[3]-r[24]))
+        v[i,l,('after_gap_' if gap else '')+REASON[code]].append((elapsed,prio==19,xnv>0,r[54]>0,r[3]-r[24]))
     assert len(grouped)==4 and set(grouped.values())=={n+warm}
     for key,a in sorted(v.items()):
         x=list(zip(*a))

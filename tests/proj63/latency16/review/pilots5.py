@@ -64,6 +64,8 @@ add('retire-ordinary','NTJD','c121200',290,256,320000)
 add('retire-poll','NTJD','c121200',290,256,1600000,4800000,12000000,True)
 add('stretch-ctrl','NCIK','1e',160)
 add('stretch-xm','NCIK','c',160)
+add('rekey-xm','NCUR','c',160)
+add('rekey-ctrl','NCUR','1e',160)
 add('owner-ordinary','NPFC','1f',160)
 add('owner-xm','NPFC','c',160)
 add('join-window','NTJK','f121200',290,256,1600000,4800000,12000000,True)
@@ -102,6 +104,9 @@ def run(label):
  if label.startswith('budget-'):
   base='48 39 45 55 40 56'
   kseries.update(D=base,Q=base+' 63',Y=base+' 63 64')
+ elif label.startswith('rekey-'):
+  kseries.update(C='58',U='58 65',R='58 61 65')
+  assisted=''
  elif label.startswith('stretch-'):
   kseries.update(C='58',I='58 61',K='58 62')
   assisted=''

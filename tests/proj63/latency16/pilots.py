@@ -26,6 +26,7 @@ AFTER_REFRESH={
     'selection': ('select-default','select-window','join-default','join-window'),
     'budget': ('budget-ordinary','budget-poll'),
     'notify': ('notify-ordinary','notify-poll'),
+    'rekey': ('rekey-ctrl','rekey-xm'),
     'stretch': ('stretch-ctrl','stretch-xm'),
     'owner': ('owner-ordinary','owner-xm'),
     'retire': ('retire-ordinary','retire-poll'),
