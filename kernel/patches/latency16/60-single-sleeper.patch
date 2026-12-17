@@ -1,0 +1,70 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1659,6 +1659,7 @@
+ #include <linux/proj63_thread_rwlock_reader.h>
+ #endif
+ #include <linux/kthread.h>
++#include <linux/rcuwait.h>
+ #include <linux/sched/task.h>
+ #include <linux/slab.h>
+ #include <linux/cpu.h>
+@@ -1683,7 +1684,9 @@
+ 	struct task_struct *task;
+ 	struct rt_mutex_base join[2];
+ 	struct rt_mutex_base *job;
+-	struct completion started, kick;
++	struct completion started;
++	struct rcuwait kick;
++	bool stopping;
+ 	unsigned int cpu, next;
+ 	bool ready;
+ 	u64 jobs;
+@@ -1724,8 +1727,15 @@
+ 			complete(&a->started);
+ 			first = false;
+ 		}
+-		wait_for_completion(&a->kick);
+-		guard = READ_ONCE(a->job);
++		/*
++		 * The worker is the only waiter. The gate owner is the only
++		 * producer until the real join is released. A job sent during
++		 * rearm remains published even if there is no sleeper yet.
++		 */
++		rcuwait_wait_event(&a->kick,
++				   (guard = smp_load_acquire(&a->job)) ||
++				   smp_load_acquire(&a->stopping),
++				   TASK_UNINTERRUPTIBLE);
+ 		if (!guard) {
+ 			__rt_mutex_unlock(join);
+ 			return 0;
+@@ -1760,7 +1770,7 @@
+ 		return -ENOMEM;
+ 	a->cpu = cpu;
+ 	init_completion(&a->started);
+-	init_completion(&a->kick);
++	rcuwait_init(&a->kick);
+ 	rt_mutex_base_init(&a->join[0]);
+ 	rt_mutex_base_init(&a->join[1]);
+ 	t = kthread_create(proj63_assist_main, a, "p63-assist/%u", cpu);
+@@ -1801,7 +1811,8 @@
+ 	if (!a)
+ 		return 0;
+ 	bank->progress.assist = NULL;
+-	complete(&a->kick);
++	smp_store_release(&a->stopping, true);
++	rcuwait_wake_up(&a->kick);
+ 	kthread_stop_put(a->task);
+ 	jobs = a->jobs;
+ 	kfree(a);
+@@ -1889,8 +1900,9 @@
+ 		return false;
+ 	join = &a->join[READ_ONCE(a->next)];
+ 	WRITE_ONCE(a->ready, false);
+-	WRITE_ONCE(a->job, &slots[1].guard);
+-	complete(&a->kick);
++	/* Publish before the rcuwait barrier, even for an active worker. */
++	smp_store_release(&a->job, &slots[1].guard);
++	rcuwait_wake_up(&a->kick);
+ 	__rt_mutex_lock(&slots[0].guard, state);
+ 	__rt_mutex_unlock(&slots[0].guard);
+ 	lockdep_assert(!current->pi_blocked_on);

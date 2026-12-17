@@ -1,0 +1,88 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1659,6 +1659,7 @@
+ #include <linux/proj63_thread_rwlock_reader.h>
+ #endif
+ #include <linux/kthread.h>
++#include <linux/smp.h>
+ #include <linux/sched/task.h>
+ #include <linux/slab.h>
+ #include <linux/cpu.h>
+@@ -1687,6 +1688,7 @@
+ 	unsigned int cpu, next;
+ 	bool ready;
+ 	u64 jobs;
++	call_single_data_t notify;
+ };
+
+ /*
+@@ -1706,6 +1708,35 @@
+ 				     struct task_struct *peer)
+ {
+ 	return task_cpu(peer) == a->cpu;
++}
++
++/*
++ * Only the remote, explicitly pinned worker can consume this kick.
++ * The async CSD lock clears before callback entry. The actual lifetime
++ * boundary is the join: this callback runs with IRQs off on the worker's
++ * own CPU. The worker must consume the kick before releasing this join,
++ * and a second job cannot be submitted until the first writer has joined.
++ * The caller keeps the service CPU online until quiescent stop.
++ */
++static void proj63_service_kick(void *arg)
++{
++	struct proj63_guard_assist *a = arg;
++
++	complete(&a->kick);
++}
++
++static void proj63_notify_service(struct proj63_guard_assist *a, bool local)
++{
++	if (local && in_task() && !irqs_disabled()) {
++		int ret = smp_call_function_single_async(a->cpu, &a->notify);
++
++		/* A busy CSD would violate serialization. Never issue
++		 * another completion for a notification already in flight.
++		 */
++		if (!ret || WARN_ON_ONCE(ret == -EBUSY))
++			return;
++	}
++	complete(&a->kick);
+ }
+
+ static int proj63_assist_main(void *arg)
+@@ -1761,6 +1792,7 @@
+ 	a->cpu = cpu;
+ 	init_completion(&a->started);
+ 	init_completion(&a->kick);
++	INIT_CSD(&a->notify, proj63_service_kick, a);
+ 	rt_mutex_base_init(&a->join[0]);
+ 	rt_mutex_base_init(&a->join[1]);
+ 	t = kthread_create(proj63_assist_main, a, "p63-assist/%u", cpu);
+@@ -1831,7 +1863,7 @@
+ 	struct proj63_rwsem_reader *slots = sem->reader_pi;
+ 	struct task_struct *x, *y;
+ 	struct rt_mutex_base *join;
+-	bool eligible = false;
++	bool eligible = false, local = false;
+ 	int prio;
+
+ 	if (!p || !p->assist || state != TASK_UNINTERRUPTIBLE ||
+@@ -1855,6 +1887,7 @@
+ 	if (x && y && x != y && x != current && y != current &&
+ 	    READ_ONCE(slots[0].task) == x && READ_ONCE(slots[1].task) == y) {
+ 		barrier();
++		local = task_cpu(y) == a->cpu;
+ 		eligible = task_is_running(x) && task_is_running(y) &&
+ 			   /*
+ 			    * If only the first reader needs help, visiting
+@@ -1890,7 +1923,7 @@
+ 	join = &a->join[READ_ONCE(a->next)];
+ 	WRITE_ONCE(a->ready, false);
+ 	WRITE_ONCE(a->job, &slots[1].guard);
+-	complete(&a->kick);
++	proj63_notify_service(a, local);
+ 	__rt_mutex_lock(&slots[0].guard, state);
+ 	__rt_mutex_unlock(&slots[0].guard);
+ 	lockdep_assert(!current->pi_blocked_on);

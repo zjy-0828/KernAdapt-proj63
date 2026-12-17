@@ -56,6 +56,8 @@ add('dispatch-compare','NVDW','c120000',220,256,1600000,4800000,12000000,True)
 add('peer-window','NDYZ','f121200',290,256,1600000,4800000,12000000,True)
 for label,arms,mask in [('count-cross','FIJK','131300'),('gate-poll','NPSU','ecec0'),('spin-handoff','NPFS','1f'),('spin-handoff-xm','NPFS','c')]:
  add(label,arms,mask,160)
+add('notify-ordinary','NDVW','c121200',290,256,320000)
+add('notify-poll','NDVW','c121200',290,256,1600000,4800000,12000000,True)
 add('retire-ordinary','NTJD','c121200',290,256,320000)
 add('retire-poll','NTJD','c121200',290,256,1600000,4800000,12000000,True)
 add('owner-ordinary','NPFC','1f',160)
@@ -78,7 +80,10 @@ def run(label):
  arms,params,timeout=groups[label]
  kseries=suffix.copy()
  assisted='LQTVDWYZC'
- if label.startswith('owner-'):
+ if label.startswith('notify-'):
+  base='48 39 45 55 40 56'
+  kseries.update(D=base,V=base+' 59',W=base+' 60')
+ elif label.startswith('owner-'):
   kseries['C']='58'
   assisted=assisted.replace('C','')
  elif label.startswith('join-'):

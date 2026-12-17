@@ -129,6 +129,8 @@ if [[ ${DIAG:-0} == 1 ]]; then
     if [[ ,$SERIES, == *,54,* ]]; then echo '#define P63_PRECOUNT_CHECK 1'; fi
     tail -n +2 "$t/$src.c"
    } >"$s/kernel/locking/p63$src.c"
+  elif [[ $src == assist_check && ,${SERIES:-}, =~ ,(59|60), && ${RELEASE_CHECK:-0} == 1 ]]; then
+   sed "1a#define P63_NOTIFY_CHECK ${BASH_REMATCH[1]}" "$t/$src.c" >"$s/kernel/locking/p63$src.c"
   elif [[ $src == assist_check && ,${SERIES:-}, == *,52,* ]]; then
    sed '1a#define P63_EAGER_CHECK 1' "$t/$src.c" >"$s/kernel/locking/p63$src.c"
   elif [[ $src == late_check && ,${SERIES:-}, == *,51,* ]]; then

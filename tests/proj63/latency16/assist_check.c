@@ -52,6 +52,106 @@ static struct timer_list watchdog;
 #define CHECK(x) do { if (!(x)) panic("P63ASSIST FAIL cycle=%d cpu=%d line=%d", \
 				      cycle, service_cpu, __LINE__); } while (0)
 
+#ifdef P63_NOTIFY_CHECK
+static bool observe_notify;
+#if P63_NOTIFY_CHECK == 59
+static atomic_t peer_count = ATOMIC_INIT(0);
+static atomic_t fallback_count = ATOMIC_INIT(0);
+#else
+static void *before_wait;
+static bool published;
+#endif
+
+bool p63_notify_event(void *ctx, unsigned int event);
+bool p63_notify_event(void *ctx, unsigned int event)
+{
+	if (!smp_load_acquire(&observe_notify))
+		return false;
+#if P63_NOTIFY_CHECK == 59
+	CHECK(ctx == bank->progress.assist);
+	if (!event)
+		return cycle == 4; /* exercise a failed enqueue without offlining a CPU */
+	if (event == 1) {
+		CHECK(irqs_disabled() && raw_smp_processor_id() == service_cpu);
+		atomic_inc(&peer_count);
+	} else {
+		CHECK(event == 2);
+		atomic_inc(&fallback_count);
+	}
+#else
+	if (event == 0) {
+		unsigned long until = jiffies + LIMIT;
+
+		/* The worker is on independent CPU5 in this test only.
+		 * The job must survive publication before we prepare to wait.
+		 */
+		if (smp_load_acquire(&published))
+			return false;
+		smp_store_release(&before_wait, ctx);
+		while (!smp_load_acquire(&published)) {
+			CHECK(time_before(jiffies, until));
+			cpu_relax();
+		}
+	} else {
+		CHECK(event == 1 && ctx == smp_load_acquire(&before_wait) &&
+		      ctx == bank->progress.assist);
+		smp_store_release(&published, true);
+	}
+#endif
+	return false;
+}
+
+static void before_start(void)
+{
+#if P63_NOTIFY_CHECK == 59
+	if (service_cpu != placement[L1])
+		return;
+	atomic_set(&peer_count, 0);
+	atomic_set(&fallback_count, 0);
+#else
+	if (service_cpu != 5)
+		return;
+	before_wait = NULL;
+	published = false;
+#endif
+	smp_store_release(&observe_notify, true);
+}
+
+static void after_start(void)
+{
+#if P63_NOTIFY_CHECK == 60
+	unsigned long until = jiffies + LIMIT;
+
+	if (!observe_notify)
+		return;
+	while (smp_load_acquire(&before_wait) != bank->progress.assist) {
+		CHECK(time_before(jiffies, until));
+		usleep_range(20, 50);
+	}
+#endif
+}
+
+static void check_notify(int last)
+{
+#if P63_NOTIFY_CHECK == 59
+	if (service_cpu != placement[L1] || cycle != last)
+		return;
+	smp_store_release(&observe_notify, false);
+	CHECK(atomic_read(&peer_count) == 3 && atomic_read(&fallback_count) == 1);
+	pr_info("P63NOTIFY kind=%s peer=3 fallback=1 stopped=1\n", kind);
+#else
+	if (service_cpu != 5)
+		return;
+	if (cycle == 1) {
+		CHECK(smp_load_acquire(&published));
+		smp_store_release(&observe_notify, false);
+	}
+	if (cycle == last)
+		pr_info("P63NOTIFY kind=%s before_wait=1 consumed=1 stopped=1\n", kind);
+#endif
+}
+#endif
+
 static int __init select_assist(char *s)
 {
 	enabled = !strcmp(s, "1");
@@ -322,8 +422,15 @@ static void check_cycle(int last)
 	int i;
 
 	mod_timer(&watchdog, jiffies + 15 * HZ);
-	if (cycle == 1)
+	if (cycle == 1) {
+#ifdef P63_NOTIFY_CHECK
+		before_start();
+#endif
 		CHECK(!start_service());
+#ifdef P63_NOTIFY_CHECK
+		after_start();
+#endif
+	}
 	CHECK(start_service() == -EBUSY);
 	for (i = L0; i <= M1; i++)
 		launch(i);
@@ -363,6 +470,9 @@ static void check_cycle(int last)
 	put_task_struct(service);
 	if (cycle == last)
 		stop_service(last);
+#ifdef P63_NOTIFY_CHECK
+	check_notify(last);
+#endif
 	timer_delete_sync(&watchdog);
 	pr_info("P63ASSIST cycle=%d pair=19,49 chain=19,19 readers=%d,%d medium=%d,%d high=%d service=49 stopped=%d kind=%s cpu=%d\n",
 		cycle, actors[L0].final, actors[L1].final, actors[M0].final,
