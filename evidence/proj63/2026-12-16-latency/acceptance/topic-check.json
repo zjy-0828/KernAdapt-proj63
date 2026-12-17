@@ -1,0 +1,27 @@
+{
+  "request": {
+    "url": "https://os.xtnl.org.cn/topics.do",
+    "body": {
+      "title": "锁优先级传递",
+      "tags": "",
+      "tags_s": "",
+      "project": "2026年全国大学生计算机系统能力大赛-操作系统设计赛-西北区域赛",
+      "company": "",
+      "page": "1",
+      "level": "",
+      "limit": "10",
+      "op": "all"
+    },
+    "method": "POST",
+    "content_type": "application/x-www-form-urlencoded",
+    "date_local": "2026-12-06",
+    "sha256": "20497ead4650b86c2f5792c17df375a61bf4f9e6b46d35c4f8c25c018d373dbe"
+  },
+  "urlencoded_body": "title=%E9%94%81%E4%BC%98%E5%85%88%E7%BA%A7%E4%BC%A0%E9%80%92&tags=&tags_s=&project=2026%E5%B9%B4%E5%85%A8%E5%9B%BD%E5%A4%A7%E5%AD%A6%E7%94%9F%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%B3%BB%E7%BB%9F%E8%83%BD%E5%8A%9B%E5%A4%A7%E8%B5%9B-%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1%E8%B5%9B-%E8%A5%BF%E5%8C%97%E5%8C%BA%E5%9F%9F%E8%B5%9B&company=&page=1&level=&limit=10&op=all",
+  "archived_sha256": "20497ead4650b86c2f5792c17df375a61bf4f9e6b46d35c4f8c25c018d373dbe",
+  "wsl_urllib": "<urlopen error _ssl.c:992: The handshake operation timed out>",
+  "windows_powershell": "The SSL connection could not be established, see inner exception.",
+  "curl_rc": 28,
+  "http_code": "000",
+  "stderr": "curl: (28) SSL connection timeout\n"
+}

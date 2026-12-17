@@ -6,7 +6,7 @@
 
 ## F 的实测回归
 
-[主诊断摘录](selected-diag.txt) · [三优先级摘录](selected-diag-tiers.txt) · [完整串口](../../../../results/dec16/raw/selected-diag/serial.log) · [三优先级原件](../../../../results/dec16/raw/selected-diag-tiers/serial.log)
+[主诊断摘录](selected-diag.txt) · [三优先级摘录](selected-diag-tiers.txt) · [完整串口](serial/selected-diag.log.gz) · [三优先级原件](serial/selected-diag-tiers.log.gz)
 
 | 观察点 | 实际结果 |
 |---|---|
@@ -21,6 +21,27 @@
 | 持续竞争 | FAIR 6/6 及 TIERS 4/4 通过两窗进展、恢复和排他。本机有限时长结果无法证明无条件无饥饿，性能代价见[进展试验](../pressure/) |
 
 诊断启用了故意拉长竞争窗口的钩子，其耗时不能用于性能排名。主诊断早于新增的信号与待发唤醒交叉试验，后者单列。各诊断均有独立原始行核对。正式数据另以每条记录的锁对象、线程、CPU、工作校验和、物理持有区间和最终优先级为准。
+
+### 从客体串口检查撤销与进展
+
+下面两张真实 XTerm 截图分别从主诊断和三优先级诊断的原始串口提取。相同启动的串口原文以 gzip 无损压缩保存在 [serial/](serial/)。解压后的摘要应与[原始记录](selected-raw.sha256)中相应的 serial.log 条目一致。
+
+![取消、写降读、链式撤销、原生自旋语义与保护退出回归](recovery.png)
+
+两个 `rc=-4` 表示请求因信号取消。`120,59,24,59,120` 的倒数第二个值说明撤销较高捐赠后保留了另一条仍有等待者的依赖。原生 rwlock 一行同时记录读写、禁抢占、IRQ、BH 与恢复结果。
+
+![受压写者在两段观测窗内均有进展](progress-summary.png)
+
+第二张截图只提取各个用例的 case 和 DONE 行。两个观察窗分别看 low_first 和 low_second。TIERS 还需要看 mid_first 和 mid_second。每一行 both、restored、exclusive 均为 1，四条 TIERS 都有 timeout=0。另存[逐任务输出末屏](progress.png)，完整数字以串口为准。
+
+仅检出仓库时可以运行以下命令复核三份诊断串口。
+
+```bash
+cd evidence/proj63/2026-12-16-latency/checks
+gzip -dc serial/selected-diag.log.gz | grep -E 'P63(CHECK|CHAIN case=|.* PASS)'
+gzip -dc serial/selected-diag{,-tiers}.log.gz | grep -E 'P63(FAIR|TIERS) (case|DONE)'
+gzip -dc serial/notify-cancel.log.gz | grep -E 'P63(WAKECANCEL |ASSIST cycle=4 )'
+```
 
 从仓库根目录核对本地原件。
 
@@ -37,7 +58,7 @@ python3 -B tests/proj63/latency16/general_check.py --diagnostic \
 
 ## 取消与服务线程的独立核验
 
-[新增信号试验摘录](notify-cancel.txt) · [完整串口](../../../../results/dec16/raw/notify-cancel/serial.log) · [启动身份](../../../../results/dec16/raw/notify-cancel/identity.json)
+[新增信号试验摘录](notify-cancel.txt) · [完整串口](serial/notify-cancel.log.gz) · [启动身份](../../../../results/dec16/raw/notify-cancel/identity.json)
 
 selected-diag 和 notify-cancel 的 24 片清单及 32 µs 观察参数均与 F 对应。为控制释放与唤醒的相对次序，两台诊断内核在 rwsem.c 和 rwbase_rt.c 另有诊断点。其余五个输出文件与冻结版相同。这些客体只用于正确性。计时镜像核对过链接对象，没有编入这些诊断用例。
 

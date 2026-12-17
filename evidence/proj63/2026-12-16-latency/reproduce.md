@@ -1,6 +1,17 @@
 # 在原工作区复算与从干净源码重做
 
-## 一键验收
+## 仅用 Git 中的文件
+
+在仓库根目录运行。第一条核验六项，第二条额外展示一项的首条请求、启动分布和配对差异。使用 Python 3.10 或更新版本的标准库，约 12 MB 的[数据](acceptance/portable/README.md)已随仓库保存。
+
+```bash
+python3 -B tests/proj63/latency16/review/from_git.py
+python3 -B tests/proj63/latency16/review/from_git.py --case 12
+```
+
+程序从时间戳计算 `got − attempt`，校验串口摘要及 CPU、时钟、请求关系和四个配对指标。可将 12 换成 1、2、3、11 或 18。[真实复算窗口](acceptance/six-git.png)与[三类锁分项截图](../../../proj63-Linux锁优先级传递.md#sec13)均留存原命令。完整工作量、调度记录与构建产物在下面的本地核验中读取。
+
+## 本地完整原件的一键验收
 
 在本机 Ubuntu-22.04 的 Bash 中执行。默认仅读取本地原件，输出到 results/dec16/recheck-随机串，原有试验目录保持不变。
 
@@ -28,19 +39,27 @@ bash tests/proj63/latency16/accept.sh
 t=tests/proj63/latency16
 r=results/dec16
 dest=$(mktemp -d "$r/terminal-XXXXXXXX")
-python3 -B "$t/showcase.py" --display
-python3 -B "$t/print_release.py"
-python3 -B "$t/sample.py" "$r/accept12/01-F" 17 4800000
-"$t/terminal.sh" "$dest/six-terminal.png" python3 -B "$t/showcase.py" --display
+# 以下为真实 XTerm 窗口截图。每条命令结束后取图，保留所运行的命令。
+"$t/terminal.sh" "$dest/six-git.png" python3 -B "$t/review/from_git.py"
+for id in 1 2 3 11 12 18; do
+  "$t/terminal.sh" "$dest/case-$id.png" python3 -B "$t/review/from_git.py" --case "$id"
+done
+"$t/terminal.sh" "$dest/six-replay.png" bash "$t/accept.sh" six
+"$t/terminal.sh" "$dest/six-serial.png" grep -E 'P63(BEGIN|ACT |DONE id=18 |JOBS id=18 |DUMP)' "$r/backend12/01-L/serial.log"
+"$t/terminal.sh" "$dest/recovery.png" grep -E 'P63(CHECK|CHAIN case=|.* PASS)' "$r/raw/selected-diag/serial.log"
+"$t/terminal.sh" "$dest/progress-summary.png" grep -hE 'P63(FAIR|TIERS) (case|DONE)' "$r/raw/"{selected-diag,selected-diag-tiers}/serial.log
+"$t/terminal.sh" "$dest/progress.png" grep -hE 'P63(FAIR|TIERS) ' "$r/raw/"{selected-diag,selected-diag-tiers}/serial.log
 "$t/terminal.sh" "$dest/six-sample.png" python3 -B "$t/sample.py" "$r/stress12/01-F" 1 4800000
-"$t/terminal.sh" "$dest/terminal.png" python3 -B "$t/showcase.py" --display
-python3 -B "$t/print_release.py"
+"$t/terminal.sh" "$dest/six-terminal.png" python3 -B "$t/showcase.py" --display
+"$t/terminal.sh" "$dest/terminal.png" python3 -B "$t/print_release.py"
 "$t/terminal.sh" "$dest/sample.png" python3 -B "$t/sample.py" "$r/accept12/01-F" 17 4800000
 ```
 
+`showcase.py --display` 和 `print_release.py` 显示已生成统计表。`sample.py` 读取一台客体的原始数据。`from_git.py` 从仓库时间戳重算六项。`accept.sh six` 逐份验证原始镜像、串口与二进制，最后比对独立计算结果。每次核验会新建不同名称的输出目录，截图不要求逐像素一致。
+
 ## 手工复算一个批次
 
-所有命令在 Ubuntu-22.04 的仓库根目录以 Bash 执行。已有结果不需要重新编译。大文件留在这台机器的 results/dec16，未纳入 Git。提交中的表格、图、脚本和摘要可以定位到具体客体。只复制 Git 仓库无法取回这批原始样本。
+所有命令在 Ubuntu-22.04 的仓库根目录以 Bash 执行。已有结果不需要重新编译。每条 57 字段的全量二进制和全部工作档的逐次表留在本机 results/dec16。Git 另存六项对应的完整串口以及请求、锁对象与相关角色的关键字段。
 
 ```bash
 cd /home/zhoujingyi/kernadapt-dot-ab926dd-isolated

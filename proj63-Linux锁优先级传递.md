@@ -14,7 +14,7 @@
 | 方案 | [02 目标](#sec02) &ensp; [03 背景](#sec03) &ensp; [04 架构](#sec04) &ensp; [05 进展](#sec05) |
 | 实现 | [06 mutex](#sec06) &ensp; [07 rwlock](#sec07) &ensp; [08 rwsem](#sec08) |
 | 实验 | [09 方法](#sec09) &ensp; [10 配置](#sec10) &ensp; [11 增量](#sec11) &ensp; [12 结果](#sec12) |
-| 协作 | [13 答辩](#sec13) &ensp; [14 问题](#sec14) &ensp; [15 分工](#sec15) &ensp; [16 来源](#sec16) |
+| 取证与协作 | [13 终端实测与复算](#sec13) &ensp; [14 问题](#sec14) &ensp; [15 分工](#sec15) &ensp; [16 来源](#sec16) |
 | 复核 | [17 结论](#sec17) &ensp; [18 文献](#sec18) &ensp; [19 附录](#sec19) |
 
 <a id="sec02"></a>
@@ -23,28 +23,30 @@
 
 一个文件服务线程 H 等待互斥锁，持有者 L1 又在等 L2 释放读写信号量。提高 L1 的优先级只能影响它有资格运行的时刻。如果 L2 仍被中等优先级线程延迟，H 的请求依旧无法完成。更难判断的是 H 取消之后，L2 应当立即回到基础优先级，还是继续继承 L1 的优先级。
 
-本项目基于 [KernAdapt](README.md)，用真实内核锁和可控的线程执行次序回答这两个问题。Linux 锁层负责把等待关系转化为有效优先级，KernAdapt 负责观察、关联和有界调度。本轮覆盖 Linux 6.18、非 PREEMPT_RT、x86_64 QEMU 环境。后文将**真实冷启动、历史数据复算、独立原型**分别标明。
+本项目基于 [KernAdapt](README.md)，用真实内核锁和可控的线程执行次序回答这两个问题。Linux 锁层负责把等待关系转化为有效优先级，KernAdapt 负责观察、关联和有界调度。本轮覆盖 Linux 6.18、非 PREEMPT_RT、x86_64 QEMU 环境。下文分开列出冻结版冷启动、早期回归与独立原型。
+
+**如何核验本届结果。** 先看第 12 节的六项原生对照和不利结果，再按第 13 节从终端截图回到逐请求时间戳。第 6 至 8 节介绍基础机制及历史验证，第 11 节标出交付版新增的等待与交接策略。各项限制见[题面逐项对照](evidence/proj63/2026-12-16-latency/acceptance/topic.md)。
 
 ### 2.1 题面与验证范围
 
-2026 年 12 月 13 日核对[西北赛区题目目录](https://os.educg.net/#/sList?TYPE=26OS_XB)中的 `proj63`，记录编号 `6ad97f754ef9b40dae12ba65`。题面聚焦三类锁的继承、内核宏控制、传递及实时性。题面将内核版本选择、构建运行和原生对照列在建议内容中，向社区主线发送补丁为可选项。
+根据[西北赛区题目目录](https://os.xtnl.org.cn/#/sList?TYPE=26OS_XB)与 [proj63 留存原文](evidence/proj63/2026-12-06-route-review/official/live-topic.json)，记录编号为 `6ad97f754ef9b40dae12ba65`。以下分别说明锁继承与宏控制、传递及实时性，以及题面建议的构建运行和原生对照。向社区主线发送补丁为可选项。
 
-| 目标 | 已实现与已验证 | 仍有限制 |
+| 目标 | 实现与本机证据 | 范围 |
 |---|---|---|
-| mutex | 普通接口接入 PI 后端。验证多等待者、双锁、信号取消及再次申请 | 不覆盖所有内核配置或所有使用者 |
-| rwlock | 显式线程态接口处理独占写者与两个登记读者。第三名读者仍保持排他约束 | 不改原生中断自旋语义，未向匿名读者逐一捐赠 |
-| rwsem | 识别独占写者，指定实例可用双读者槽。选定读者能依次继承与恢复 | 持续写压存在低优先级写者长等待 |
-| 宏开关与传递 | 普通锁开关、V5 三组配置、Mixed 11 双向传递和撤销分别验证 | 几组补丁各自有基线，不能任意叠加 |
-| 实时性 | 记录请求至获锁时延、实际优先级、执行次序、每个线程进展及尾部延迟 | 未给出硬实时最坏上界，性能未通过全部联合判据 |
-| 构建与运行 | V5 从干净源码重建。Mixed 11 在容器内编译并启动测试客体 | 未替换宿主内核，未向上游投递补丁 |
+| mutex | 普通接口接入 PI 后端。双锁、多个等待者、取消、重用及[剩余捐赠恢复](evidence/proj63/2026-12-16-latency/checks/selected-diag.txt) | 真实等待边决定继承，尚未覆盖每个内核调用者 |
+| rwsem | 为写者及选定实例的两名登记读者提供继承，验证写降读、读者退出和[信号与唤醒交叉](evidence/proj63/2026-12-16-latency/checks/notify-cancel.txt) | 其他读者仍受物理计数保护，未实现任意数量读者同时继承 |
+| rwlock | 显式可睡眠类型支持写者与登记读者，保留[原生自旋语义回归](evidence/proj63/2026-12-16-latency/checks/README.md) | 调用方须显式迁移，仅限允许睡眠的任务。题面对这一范围的认可仍待确认 |
+| 内核宏与传递 | 第 10 节的五项 PI 宏控制三个后端和两项读者扩展。链式回归检查撤销顺序、残余捐赠与最终恢复 | 全开和全关分别核验。未遍历所有开关组合 |
+| 实时性与进展 | 第 12 节的三类原生实测给出真实等待分布。冻结版 FAIR 6/6、TIERS 4/4 均在两个测量窗内取得进展 | 有不利场景，未证明硬实时上界或无条件无饥饿 |
+| 构建运行 | Linux 6.18 纯锁内核已编译链接，诊断和计时镜像均由本机 QEMU/KVM 直接启动 | 未替换或安装到宿主内核，未验证其他平台，未向上游投递 |
 
-上表对应范围限开发验证。显式迁移型读写锁能否满足题面 rwlock 要求、x86_64 QEMU 能否作为比赛验收环境，均未获确认。
+以上为本机技术验收。赛区的正式验收环境与最终判定仍以当届要求为准。
 
 ### 2.2 三条可直接复核的事实
 
 1. [跨锁取消原始记录](log/mixed/docker-11/container-boot/01-11.serial.txt)中，H 确认取消后，L2 的有效优先级从 19 变为 59。直到内锁完成交接才恢复为 89。
 2. [双读者 C 组](log/rwlock/round-1-C/guest.serial)中，第一名读者恢复后第二名获得捐赠。三读者场景中，两名登记读者都离开后，写者还在等第三名读者。
-3. [当前 C 的事件窗口](log/cooperation/current-c-workload.json)显示，第一次 500,000 ns 加片发生在 PI 生效之前。四个实测捐赠窗口内未观察到重复加片。
+3. [历史协同 C 组的事件窗口](log/cooperation/current-c-workload.json)显示，第一次 500,000 ns 加片发生在 PI 生效之前。四个实测捐赠窗口内未观察到重复加片。
 
 ### 2.3 T1–T10 评审对照
 
@@ -53,11 +55,11 @@
 | 项 | 已有证据 | 边界与待验 |
 |---|---|---|
 | T1 普通 mutex | 第 6 节宏开关、双锁传递、等待取消及逐级恢复 | 完整候选的配置组合和 ww_mutex 回退仍待单验 |
-| T2 rwsem | 第 8 节写者、选择性启用 reader bank；定向 6/6 | 持锁读者持续运行时等待写者的取消（原型另计）、长时间写压公平性仍未验收 |
+| T2 rwsem | 第 8 节写者、选择性启用 reader bank；定向 6/6 | 第 11 节给出冻结版的取消与进展回归。任意写压下公平性仍无保证 |
 | T3 rwlock | 第 7 节显式可睡眠线程态 API，另有原生路径兼容对照 | 不是透明原生 rwlock_t PI；赛题能否接受显式迁移未确认 |
 | T4 内核配置 | 第 10 节区分 PI 开关、观察开关与夹具开关 | 不能用一次开启构建替代逐个关闭和调试组合 |
 | T5 算法 | 第 6–8 节及第 11 节记录等待、捐赠、撤销和交接 | 语义流程不代表原生锁全部并发路径已覆盖 |
-| T6 重建 | 第 19 节区分旧记录回放、同云端编译与启动、异机按文档编译/安装依赖/运行 | 目前五补丁只完成同云端新建；完整异机矩阵未完成 |
+| T6 重建 | 第 19 节区分旧记录回放、同云端编译与启动、异机按文档编译/安装依赖/运行 | 本机已完成冻结版纯锁构建和客体实测。尚缺独立异机矩阵 |
 | T7 时延对照 | 第 12 节给出三类锁相对原生的六项达标对照、接手版差异及完整矩阵 | 五宏全关只验兼容性，历史宏关与应用实验另列。未通过门槛的结果仅作描述 |
 | T8 社区反馈 | 尚无正式投递记录 | 不把计划当成已投递 |
 | T9 多跳 | 第 11 节历史 Mixed 11 双向传递和一方向取消 | 不外推到新锁类型任意组合或任意链长 |
@@ -136,8 +138,9 @@ Linux 在锁路径中维护真实阻塞关系。BPF 读取这条关系并观察�
 | 在线协同 | 重建适配严格调试内核的加载器，核验实际捐赠窗口 | [调度联调](tests/cooperation/README.md) |
 | 性能与边界 | 固定负载、历史应用复算、时钟与亲和性校验 | [历史实验](log/performance/README.md)及[不利样本](log/negative/README.md) |
 | 构建与交付 | 三层复现入口、原件校验、干净目录导出 | [操作步骤](docs/环境配置与复现.md) |
+| 时延专项交付 | 同核干扰、双读者、链式传递、混合准入和分档原生对照 | [冻结与版本选择](evidence/proj63/2026-12-16-latency/acceptance/freeze.md)、[完整验收](evidence/proj63/2026-12-16-latency/README.md) |
 
-此表按成果归类。历史镜像的成功记录只说明其对应版本，当前 V5 的测试和取消原型另列。
+表中历史结果适用于各自的构建。V5 回归、Mixed 11 和取消原型均单独标识。
 
 <a id="sec06"></a>
 
@@ -240,31 +243,38 @@ V5 中 `proj63_reader_acquired` 在成功取得读权之后查找本任务已有
 
 ## 9. 测试程序与使用方法
 
-### 9.1 三个层级的复现
+### 9.1 一次争用如何产生
 
-| 层级 | 输入与操作 | 能确认什么 |
-|---|---|---|
-| 原始记录复算 | 在工程根运行 `make verify`、`make test-all` | 校验归档、重放日志、重建统计并检验错误样本是否会被拒绝 |
-| 已有镜像启动 | 设置镜像目录后，分别运行五个 `demo-*` 入口 | 观察新客体中是否发生同类事件 |
-| 独立构建 | 用已核验的 Linux 6.18 原包分别构建 V5 和容器版 Mixed 11 | 确认所选补丁、工具链、配置、镜像与新启动日志相符 |
+[内核夹具](tests/proj63/latency16/bench.c)在客体内启动各个角色。CPU0 负责协调，CPU1、2 分别运行低优先级持有者 L0、L1（FIFO10）和相应干扰者 M0、M1（FIFO40）。CPU3 运行高优先级请求者 H（FIFO80），CPU4 运行早到请求者 X（FIFO20）。按场景选择角色，只有启用服务的 L 版本另建 CPU2 FIFO50 线程。L0、L1 是任务名，L 是配置标记。
 
-### 9.2 一次最短复核
+1. 持有者已取得目标锁且记录持锁时刻。链式场景中 X 先持桥接锁 B，再尝试主锁 A，多等待者场景中 X 先请求同一互斥锁。
+2. H 在 [high()](tests/proj63/latency16/bench.c#L216-L244) 记录自身 PID、CPU 和实际目标。它用一次带释放语义的写入公布请求时间，同时允许已到场的持有者和干扰者开始工作。各实现使用相同的入口。
+3. 夹具在取得锁后立刻再读单调时钟。其后检查排他、释放、角色进展和最后优先级。每个实际执行者都完成相应工作。所有角色结束后进入下一轮。
 
-~~~bash
-make check-env
-make replay-mixed
-grep 'P63M case=cancel' evidence/proj63/2026-12-12-mixed11/01-11.serial.txt
-python3 -B tests/regression/design_figures.py
+~~~c
+smp_store_release(&r->attempt, ktime_get_ns());
+take(k, read, chain);
+r->got = ktime_get_ns();
 ~~~
 
-查看 `b2` 与 `e2` 两列。基础值 b2 保持 89，有效值 e2 在有其他等待者时不会直接回到 89。此处图表检查脚本重新读取 CSV，比较跨锁图和 mutex 图的整份 SVG。暖读回放脚本单独复算数值，不用于验证整份暖读 SVG。只在原始记录和审计结果都已核验后，才应使用 `--write` 重新生成图形。
+每条等待为 `got − attempt`，单位 ns。它包含请求、被抢占、真实依赖、交接和重新运行。队列中的锁等待与其他任务消耗的时间不会再从这个区间扣除。[角色阶段分析](tests/proj63/latency16/phases.py)只用于解释变化。正式窗口内不逐条打印，客体完成后通过 QMP 提取原始数组，每条 57 个 64 位字段。
 
-### 9.3 计时口径
+### 9.2 如何从一组请求得到 P99
 
-- 第 12.1 节按 H 发起公开锁请求到成功取得锁计时。第 12.2 节的旧版独立微负载起点是写者发出放行信号之前，包含跨 vCPU 通知，不属于同一口径。取消请求另按返回值、等待边和恢复检查，不能当成耗时较短的成功样本。
-- 需要控制器逐阶段放行的链式用例用于证明执行顺序。统计时延使用独立的反转、无竞争和多等待者用例。
-- 对有多个区组的测试，先算每次启动的指定分位数，再在配对区组内做比值。分组中位数与配对比中位数分别报告。每靴只有 128 个正样本时，最近秩 P99 是第 127 个有序样本，P99.9 已退化为最大值。
-- 当同一轮的时钟源、CPU 集合、调度器在线状态或请求完整性不一致时，保留原件并停止该项性能归因。不能选择性替换不利样本。
+- 每个实现在每个场景与工作档先预热 256 次，再测量 1,024 次争用或 10,000 次无争用。保留全部预热标记。把争用等待升序排列，用第 512、973、1,014 个值作为 P50、P95、P99。
+- 预先安排 12 个冷启动区组，四种实现每四组在每个位置各出现一次。每个分位数先在区组内按 `100 × (基准 − 待测) / 基准` 配对，再汇总中位数、改善组数、四分位距和最小降幅。时延列直接取 12 次启动各自分位数的中位数。最大值取全部正式请求的最大值。
+- 两次同版预检逆序执行，P50 绝对差除以较小值不能超过 5%。六个 CPU 在测量前后各取 512 对读钟间隔，取 6,144 对的最大值 G。每条正式等待 D 必须满足 `D // 100 > G`。另核对时钟源、位置、工作量和原件。未通过的配对保留原始数值并明确标注。
+- 早期实验口径单列。第 12.1 节是补丁开关验证。第 12.2 节旧负载从放行信号前计时，含跨 CPU 通知。旧版只有 128 个正样本时，最近秩 P99 取第 127 项，与本轮每靴 1,024 次的竞争分布分开。
+
+### 9.3 三种复验方式
+
+| 拥有的输入 | 仓库根目录命令 | 查看内容 |
+|---|---|---|
+| 仅 Git 仓库，Python 3.10+ | `python3 -B tests/proj63/latency16/review/from_git.py` | 126 份原始串口、322,560 条记录和展示数据的全部 72 个配对指标 |
+| 本地工作区，含完整原件 | `bash tests/proj63/latency16/accept.sh` | 复核镜像、原始数组、恢复与进展，重算完整验收数据 |
+| 已配置 Linux 6.18 和 KVM 的干净环境 | `JOBS=20 bash tests/proj63/latency16/accept.sh clean-kvm` | 从源码构建，另起预检和原生对照，独占计时资源 |
+
+[完整环境与复现说明](evidence/proj63/2026-12-16-latency/reproduce.md)列有机器配置、命令、载入方法、脚本依赖和早期构建入口。核对历史 Mixed 11 时可运行 `make replay-mixed`，再从[原始串口](evidence/proj63/2026-12-12-mixed11/01-11.serial.txt)检索 `P63M case=cancel` 的 b2 与 e2。历史 `make verify` 及 `make test-all` 测试使用原有样本和负例。
 
 <a id="sec10"></a>
 
@@ -282,6 +292,8 @@ python3 -B tests/regression/design_figures.py
 | `CONFIG_PROJ63_RWLOCK_READER_VM_TEST` | 客体双读者与三读者夹具 | 测试入口，不作为继承开关 |
 | `LOCKCOOP_LOCKDEP_PROBES` | 严格调试内核的 BPF 入口 | 仅为加载器构建选项 |
 
+冻结版先应用 [P0 五片](kernel/patches/p0-1215/patches.sha256)，再按 [series](kernel/patches/latency16/series) 逐片施加。见[实际生效配置](evidence/proj63/2026-12-16-latency/checks/selected-core.config)和[回归说明](evidence/proj63/2026-12-16-latency/checks/README.md)。下列 V5、Mixed 11 为独立历史构建。
+
 [三组完整配置](kernel/configs/README.md) · [镜像及夹具哈希](kernel/locking/rwlock/validated-build.json) · [补丁顺序](kernel/patches/README.md)
 
 Mixed 11 表示普通 mutex 和 rwsem 写者 PI 两项同时开启。其输入是普通 mutex 差分、普通 rwsem 差分及 Mixed 夹具。V5 在同一原版 Linux 6.18 上单独应用 [V5 完整差分](kernel/locking/rwlock/linux-6.18-v5.patch)一次，逐文件核验 postimage。不能在 V5 前额外叠加历史 rwsem 或旧线程态补丁。
@@ -289,6 +301,23 @@ Mixed 11 表示普通 mutex 和 rwsem 写者 PI 两项同时开启。其输入�
 <a id="sec11"></a>
 
 ## 11. 主要技术增量
+
+### 交付版沿哪些等待路径改动
+
+[交付清单](tests/proj63/latency16/selection.json)对应 [24 片有序增量](kernel/patches/latency16/series)。P 是原有的 P0 锁层，F 为本次冻结的默认实现，L 为同一核心启用辅助服务。调度联调与早期跨锁测试保留在本节后半部分。
+
+| 症状 | 处理方式 | 验证边界 |
+|---|---|---|
+| 远端 mutex 持有者已获捐赠，但等待者可能马上睡眠 | [检查持有者运行状态](kernel/patches/latency16/01-remote-owner.patch)，普通等待在真实 PI 关系建立后至多观察 2,048 轮，检查 32 µs 期限。[链重排时只额外检查一次](kernel/patches/latency16/25-recheck-chain.patch) | 交接和撤销仍由 rtmutex 处理。中断或调度可越过观察期限。第 12 节保留相对 P 较慢的场景 |
+| rwsem 写者或最后一个登记读者释放时出现多余的唤醒与重查 | [复用写门的 wait_lock](kernel/patches/latency16/04-reuse-wait-lock.patch)，分别识别[计数归零](kernel/patches/latency16/22-count-wakeup.patch)与[读者 guard 的等待者](kernel/patches/latency16/36-defer-guard-wake.patch) | [信号回归](evidence/proj63/2026-12-16-latency/checks/notify-cancel.txt)同时检查唤醒待发时取消与正常取得的两种顺序，均排空并恢复 |
+| 两个受压写者中一方可能长时间没有进展 | 动态启用进展控制的对象保留[两个预约槽](kernel/patches/latency16/30-two-reservations.patch)，优先[试用空槽](kernel/patches/latency16/32-vacant-slot.patch)。满足条件的唯一未获授读者最多让行一次 | 2 ms 是准入判据，无法保证 2 ms 内获锁。FAIR 和 TIERS 只验证给定窗口 |
+| 写者一次只能在一个 guard 上阻塞，另一读者仍可能受干扰 | 默认 F 依次处理真实持有关系。可选 L 另启服务线程等待第二个 guard，再通过汇合锁接续传递 | [服务回归](evidence/proj63/2026-12-16-latency/checks/README.md)记录并行阶段读者优先级 19 和 49，汇合后为 19 和 19，最终均恢复 89。第二条初始捐赠来自服务线程 |
+
+**撤销后还有谁在等。** [本次诊断](evidence/proj63/2026-12-16-latency/checks/selected-diag.txt)的 mutex 和 rwsem 都记录到 `120 → 59 → 24 → 59 → 120`。数值越小，有效优先级越高。最高请求者取消后，剩余等待者仍使持有者保持 59。只有后者也离开，持有者才能恢复 120。链式用例还同时检查桥接者和最终持有者，排除只提升其中一方的情况。
+
+![客体串口实测的原生自旋路径、取消轨迹和链式回归](evidence/proj63/2026-12-16-latency/checks/recovery.png)
+
+[持续竞争的两个观测窗](evidence/proj63/2026-12-16-latency/checks/progress-summary.png)另列低优先级和中优先级写者的获取次数。[回归记录](evidence/proj63/2026-12-16-latency/checks/README.md)提供对应完整串口与筛选命令。
 
 ### 11.1 跨锁传递与剩余捐赠
 
@@ -401,11 +430,50 @@ Mixed 11 表示普通 mutex 和 rwsem 写者 PI 两项同时开启。其输入�
 
 <a id="sec13"></a>
 
-## 13. 答辩材料
+## 13. 从真实终端复核三类锁的等待
 
-[时延专项答辩 PPT](evidence/proj63/2026-12-16-latency/delivery/KernAdapt-proj63.pptx) · [逐页证据与复算入口](evidence/proj63/2026-12-16-latency/delivery/README.md)
+以下图片截自 XTerm 执行核验命令的窗口。数据来自已完成的真实 KVM 测试。客体按边界写串口，逐请求数据在测量结束后从内存导出。图中的 `01-N`、`01-P` 和 `01-F` 或 `01-L` 是第一区组的不同冷启动，时钟彼此独立。每张图先取各启动 `seq=256` 的首个正式请求，再显示当次启动的分位数和全部 12 组的配对结果。
 
-答辩稿使用本机复算截图，逐页备注附有证据来源。演示视频暂缓。材料仅在本地交付。
+从仓库根目录执行下列命令。只需要 Python 3.10+，无需本地虚拟机或内核源码。六个用例均可按[场景编号](evidence/proj63/2026-12-16-latency/acceptance/portable/README.md)展开。
+
+~~~bash
+t=tests/proj63/latency16/review
+python3 -B "$t/from_git.py" --case 1
+python3 -B "$t/from_git.py" --case 12
+python3 -B "$t/from_git.py" --case 18
+~~~
+
+### 13.1 mutex 经典翻转
+
+![mutex 第一区组的请求、单次启动 P99 和 12 个区组的配对降幅](evidence/proj63/2026-12-16-latency/acceptance/case-1.png)
+
+01-F 中 H 在 CPU3 请求 `0xffffffff819a1a40`。等待等于 `19,062,273,432 − 19,058,147,920 = 4,125,512 ns`。相同场景 01-N 的首条实测等待为 13,827,143 ns。两个单次请求只用于核对计时边界。01-F 的 1,024 条计时请求中，第 1,014 项为 4,589,150 ns。与 01-N 的 14,235,105 ns 配对，首组 P99 降幅为 67.76%。汇总 12 组得到 **70.68%**。对照接手版时，12 组中只有 5 组改善，配对中位数为 −2.23%。
+
+[同一请求的持有者、校验和与分位数](evidence/proj63/2026-12-16-latency/acceptance/six-sample.png) · [多等待者的实测分布](evidence/proj63/2026-12-16-latency/acceptance/case-2.png) · [链式传递及 P 预检未达标标记](evidence/proj63/2026-12-16-latency/acceptance/case-3.png)
+
+### 13.2 rwsem 写者等待两名读者
+
+![rwsem 双读者双干扰下的单条等待、单次启动分布和跨区组结果](evidence/proj63/2026-12-16-latency/acceptance/case-12.png)
+
+01-F 的首条等待为 `138,912,860,800 − 138,904,893,453 = 7,967,347 ns`。同一启动 P99 为 8,479,938 ns。对比全部 12 组，N→F 降低 **43.72%**，P→F 降低 0.84%。两名读者都已取得读权，与两段实际工作是否重叠需要分别核对。在这一档 F 中，两段工作没有重叠。启用服务后的实验单列于[辅助服务对照](evidence/proj63/2026-12-16-latency/acceptance/service.md)。
+
+[写等写加干扰的同口径复算](evidence/proj63/2026-12-16-latency/acceptance/case-11.png) · [两名读者的工作窗口和末段交接](evidence/proj63/2026-12-16-latency/stress/readers-levels.csv)
+
+### 13.3 显式线程态 rwlock 读写混合
+
+![线程态 rwlock 的同场 N、P、L 三种实现复算](evidence/proj63/2026-12-16-latency/acceptance/case-18.png)
+
+01-L 的首条等待为 `25,536,427,765 − 25,535,150,407 = 1,277,358 ns`。H 为 PID 56，启动内 P99 为 1,842,458 ns。12 组中 N→L 降低 **41.87%**。下图在[同一冷启动的原始串口](evidence/proj63/2026-12-16-latency/acceptance/portable/serial.jsonl.gz)中检索参数、线程位置、两档采样边界和服务计数。`role=5 pid=56 cpu=3 fifo=80` 与上图 H 一致。`P63JOBS id=18 cpu=2 fifo=50 stopped=1 jobs=0` 表明启用了服务，但这项混合竞争没有派发任务。其他 13 次 L 启动也均为零。
+
+![原始串口的 CPU 放置、PI 配置、场景边界和服务工作次数](evidence/proj63/2026-12-16-latency/acceptance/six-serial.png)
+
+[从仓库还原同一份串口](evidence/proj63/2026-12-16-latency/acceptance/portable/README.md) · [14 次服务计数](evidence/proj63/2026-12-16-latency/acceptance/six/six-jobs.csv) · [读写混合时 H 和 X 的获锁顺序](evidence/proj63/2026-12-16-latency/backend/README.md)
+
+### 13.4 复算程序检查了什么
+
+![本地执行 accept.sh six 后，从原始二进制、镜像和串口逐项核对](evidence/proj63/2026-12-16-latency/acceptance/six-replay.png)
+
+在保留完整原件的本地工作区，`bash tests/proj63/latency16/accept.sh six` 调用[独立核验程序](tests/proj63/latency16/review/six.py)，重新读取启动身份、镜像、工作量、时钟间隔和逐角色时间戳。126 次启动对应 252 个场景与启动组合。[5,454 项结果核对](evidence/proj63/2026-12-16-latency/acceptance/six/six-review.txt)差异为 0。这说明复算与留存数据一致。链式场景 P 的两项相关配对仍标为未达标，详见[资格表](evidence/proj63/2026-12-16-latency/acceptance/six/six-timing.csv)。
 
 <a id="sec14"></a>
 
@@ -452,9 +520,9 @@ Mixed 11 表示普通 mutex 和 rwsem 写者 PI 两项同时开启。其输入�
 
 ## 17. 结论
 
-普通 mutex 的开关对照说明，在受控优先级反转下，继承能显著缩短高优先级线程的等待。跨锁取消展示了更严格的正确性条件：只撤销已经消失的等待，保留剩余捐赠。共享读者中，准确识别当前阻塞者和维持全部读者的排他约束是两个不同问题。
+在本机 Linux 6.18 的受控翻转下，mutex、rwsem 写者等待的 P99 相对原生分别降低 70.68% 和 71.49%。接手版已具备大部分改善。线程态 rwlock 的混合场景从接手版比原生慢 14.77%，变为 L 比原生快 41.87%。这是整个实现的获锁先后次序变化，服务在该场景中没有实际派发。未启用辅助服务的双读者双干扰场景仍可能大幅退化。
 
-工程上应将 V5 的适用范围限定为能显式迁移的线程态对象。实际负载中，优先级继承解决了锁链上的调度依赖，但普通服务线程仍可能决定持锁区完成时间。现有方案的历史尾延迟收益伴随后台代价。本机 KVM 已复测线程锁后端、双读者及分级写者。冻结版进展仅覆盖指定的有限观察窗口。多线程 TCG 异常与本次 KVM 实验分开。
+正确性方面，取消只能撤销已经消失的等待，剩余捐赠须继续生效。登记槽数量有限，后端物理读计数始终负责排他。项目的线程态接口只适用于能够显式迁移、允许等待且满足临界区约束的对象。已测进展只覆盖指定压力和窗口，不能据此推导硬实时边界。
 
 <a id="sec18"></a>
 
@@ -464,7 +532,7 @@ Mixed 11 表示普通 mutex 和 rwsem 写者 PI 两项同时开启。其输入�
 2. [KernAdapt 源码与原作](https://gitcode.com/qq_51183872/KernAdapt)及[引用信息](CITATION.cff)。
 3. [Linux 6.18 源码包](https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.tar.xz)与 [rtmutex 设计说明](https://docs.kernel.org/locking/rt-mutex-design.html)。
 4. [Linux 锁类型与上下文约束](https://docs.kernel.org/locking/locktypes.html)。
-5. [PriChain 参考仓库](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/tree/74f8f597ff8665265832a959b5d7253a46af9684)，参照其文档组织、源码索引与可复现实验呈现。
+5. [PriChain 参考仓库](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/tree/74f8f597ff8665265832a959b5d7253a46af9684)，参考其[技术文档](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/blob/74f8f597ff8665265832a959b5d7253a46af9684/proj62-Linux%20%E9%94%81%E4%BC%98%E5%85%88%E7%BA%A7%E4%BC%A0%E9%80%92.md)分锁呈现实测和取证的组织方式。[公开值独立复算与负载差异](tests/proj63/latency16/prichain.md)单列。本届图表全部取自本项目实测。
 
 <a id="sec19"></a>
 
@@ -472,7 +540,9 @@ Mixed 11 表示普通 mutex 和 rwsem 写者 PI 两项同时开启。其输入�
 
 ### 时延专项原始数据与适用范围
 
-在保留本机原件的仓库根目录执行。第一条复算六项展示结果，第二条核对完整验收矩阵、宏关兼容和诊断证据。
+仅检出 Git 仓库时，按第 13 节复算六项及接手版本。[全部启动分位数](evidence/proj63/2026-12-16-latency/acceptance/six/six-boots.csv)和[各区组的四指标配对](evidence/proj63/2026-12-16-latency/acceptance/six/six-paired.csv)均可逐项核对。
+
+在保留本机原件的仓库根目录执行以下两条命令。第一条复算六项展示结果，第二条核对完整验收矩阵、宏关兼容和诊断证据。
 
 ~~~bash
 bash tests/proj63/latency16/accept.sh six

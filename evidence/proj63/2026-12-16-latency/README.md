@@ -13,9 +13,11 @@
 
 六个代表性场景相对 Linux 6.18 原生锁的 P99 均通过计时门槛，每项 12/12 个区组都缩短。这六项在完成实验后选作竞赛展示。**前五项采用默认版 F，最后一项采用显式服务版 L。** 不能用这六项代表所有负载的平均性能。大部分翻转收益在接手时已经存在。
 
-[六项分位数、极值与区组离散度](acceptance/showcase.md) · [六项 CSV](acceptance/showcase.csv) · [全矩阵资格](acceptance/qualified.md) · [题面对照](acceptance/topic.md) · [正确性与兼容性](checks/README.md) · [原件索引](acceptance/sources.md) · [答辩稿与逐页证据](delivery/README.md)
+[六项分位数、极值与区组离散度](acceptance/showcase.md) · [六项 CSV](acceptance/showcase.csv) · [全矩阵资格](acceptance/qualified.md) · [题面对照](acceptance/topic.md) · [正确性与兼容性](checks/README.md) · [原件索引](acceptance/sources.md) · [六项离线复算](acceptance/portable/README.md)
 
 ![六个场景的原生等待 P99、交付配置及区组降幅分布](acceptance/showcase.png)
+
+从仓库根目录运行 `python3 -B tests/proj63/latency16/review/from_git.py`，即可使用随仓库保存的时间戳和串口复算六项结果。按场景查看[真实终端记录](../../../proj63-Linux锁优先级传递.md#sec13)时，可将首条实测与启动分布、区组降幅分开核对。
 
 ## 1. 验收版本
 
@@ -73,6 +75,8 @@ stress 采用 `idle=poll`，extra 和 backend 采用默认空闲策略。所有�
 3. 同版逆序预检的 P50 绝对差除以较小值，要求不超过 5%。六核在测量前后各取 512 对连续读钟。以本靴 6,144 对间隔的最大值 G 作保守上界，每条正式等待 D 均须满足 `D // 100 > G`。再核对时钟健康、CPU、身份、持有关系、递推校验和、排他、进展和恢复。门槛适用于每一对实现。
 4. 改善组数取严格正降幅的区组数。四分位距是上半六个与下半六个降幅各自中位数之差。最坏组为最小降幅。这些指标描述本机完成的区组，未转换为显著性检验或硬实时保证。
 
-![从本地原始数据复算六项代表性成绩](acceptance/six-terminal.png)
+![真实 XTerm 窗口中核对原始二进制与六项对照的数据](acceptance/six-replay.png)
+
+上图为本地执行 `bash tests/proj63/latency16/accept.sh six`。另外保留[直接显示已生成统计表的窗口](acceptance/six-terminal.png)与[从仓库逐次时间戳重算的窗口](acceptance/six-git.png)。三张截图对应的命令和输入不同。
 
 [独立六项复算](../../../tests/proj63/latency16/review/six.py)逐项读取 126 次相应预检与正式启动，重建 252 个启动内单元，检查 18 对资格和各指标，5,454 项比对一致。[复算结论](acceptance/six/six-review.txt) · [包括预热与逐角色校验的原始数据入口](acceptance/sources.md) · [六项逐组降幅](acceptance/six/six-paired.csv)。
