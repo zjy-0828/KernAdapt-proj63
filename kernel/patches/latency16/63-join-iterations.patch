@@ -1,0 +1,9 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1806,5 +1806,5 @@
+ #if defined(PROJ63_RWSEM_LOCAL_PI) && defined(PROJ63_RWSEM_ASSIST_AVAILABLE)
+ 	struct task_struct *worker, *reader;
+-	unsigned int left = 32768;
++	unsigned int left = 65536;
+ 	int prio = READ_ONCE(current->prio);
+ 	u64 limit, switching = 0;

@@ -24,6 +24,7 @@ AFTER_REFRESH={
     'order': ('ordinary-order5', 'only-idle-order5', 'polling-order5'),
     'assist': ('idle-assist-pilot','chain-assist-pilot','dispatch-compare','peer-default','peer-window'),
     'selection': ('select-default','select-window','join-default','join-window'),
+    'budget': ('budget-ordinary','budget-poll'),
     'notify': ('notify-ordinary','notify-poll'),
     'stretch': ('stretch-ctrl','stretch-xm'),
     'owner': ('owner-ordinary','owner-xm'),

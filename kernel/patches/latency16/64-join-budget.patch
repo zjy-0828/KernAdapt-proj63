@@ -1,0 +1,9 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1822,5 +1822,5 @@
+ 	raw_spin_unlock_irq_wake(&join->wait_lock, wake_q);
+ 	rcu_read_lock();
+-	limit = ktime_get_ns() + 512000;
++	limit = ktime_get_ns() + 768000;
+ 	do {
+ 		if (need_resched() || !rt_mutex_waiter_is_top_waiter(join, waiter) ||

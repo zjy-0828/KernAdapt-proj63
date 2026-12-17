@@ -6,7 +6,7 @@ REASONS = dict(enumerate("""
 no_call preflight no_worker entry_local entry_worker_prio entry_worker_running
 h_need_resched lost_top join_owner_changed h_prio worker_prio worker_running worker_local
 worker_vcpu reader_local reader_offcpu reader_prio reader_normal reader_need_resched
-budget_512us transition_8us iteration_limit switching_reader slot_still_live
+observation_deadline transition_8us iteration_limit switching_reader slot_still_live
 """.split()))
 
 

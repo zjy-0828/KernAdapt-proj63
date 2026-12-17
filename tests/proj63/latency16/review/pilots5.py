@@ -56,6 +56,8 @@ add('dispatch-compare','NVDW','c120000',220,256,1600000,4800000,12000000,True)
 add('peer-window','NDYZ','f121200',290,256,1600000,4800000,12000000,True)
 for label,arms,mask in [('count-cross','FIJK','131300'),('gate-poll','NPSU','ecec0'),('spin-handoff','NPFS','1f'),('spin-handoff-xm','NPFS','c')]:
  add(label,arms,mask,160)
+add('budget-ordinary','NDQY','101000',290,512,320000)
+add('budget-poll','NDQY','101000',290,512,1600000,4800000,12000000,True)
 add('notify-ordinary','NDVW','c121200',290,256,320000)
 add('notify-poll','NDVW','c121200',290,256,1600000,4800000,12000000,True)
 add('retire-ordinary','NTJD','c121200',290,256,320000)
@@ -82,7 +84,10 @@ def run(label):
  arms,params,timeout=groups[label]
  kseries=suffix.copy()
  assisted='LQTVDWYZC'
- if label.startswith('stretch-'):
+ if label.startswith('budget-'):
+  base='48 39 45 55 40 56'
+  kseries.update(D=base,Q=base+' 63',Y=base+' 63 64')
+ elif label.startswith('stretch-'):
   kseries.update(C='58',I='58 61',K='58 62')
   assisted=''
  elif label.startswith('notify-'):
