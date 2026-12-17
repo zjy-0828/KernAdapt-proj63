@@ -62,7 +62,15 @@ PY
  echo "Recovery, exclusion, service, progress and pending wakes verified."
  low "$t/disabled.py"
  low "$t/review/from_git.py"
+ low "$t/review/fixed.py" --export "$dest/fixed"
+ for src in requests.csv.gz serial.jsonl.gz;do
+  cmp <(gzip -cd "$dest/fixed/$src") <(gzip -cd "$e/acceptance/fixed/$src")
+ done
+ low "$t/review/fixed.py"
  verify_six
+ low "$t/stress_recheck.py" >"$dest/stress-review.txt"
+ cmp "$dest/stress-review.txt" "$e/stress/report-verification.txt"
+ tail -4 "$dest/stress-review.txt"
  low "$t/review/release.py" "$dest/independent" |tee "$dest/independent.txt"
  low "$t/acceptance.py" "$dest"
  for src in latency.csv effects.csv key-cases.csv key-effects.csv quality.csv primary.md service.md distribution.md qualified.md;do

@@ -77,6 +77,14 @@ def selections():
         require(next(rows,None) is None, 'unexpected trailing index rows')
 
 
+def write_request(writer, buf, end, study, stage, boot, i, work, seq, d):
+    x = REC.unpack_from(buf, (end-1280+seq)*REC.size)
+    require(x[:3] == (i,work,seq) and 0 < x[3] < x[4], (d,i,seq))
+    writer.writerow((study,stage,boot,i,work,seq,int(seq<256),x[3],x[4],x[4]-x[3],
+                     x[5],x[6],x[38],x[7],x[40],x[42],x[41],x[43],
+                     x[50],x[51],x[24],x[25],x[10],x[18]))
+
+
 def export(out):
     out.mkdir(parents=True, exist_ok=False)
     files = [out/'requests.csv.gz', out/'serial.jsonl.gz']
@@ -100,11 +108,7 @@ def export(out):
                 extracted.append(i)
                 cells += 1
                 for seq in range(1280):
-                    x = REC.unpack_from(buf, (end-1280+seq)*REC.size)
-                    require(x[:3] == (i,work,seq) and 0 < x[3] < x[4], (d,i,seq))
-                    writer.writerow((study,stage,boot,i,work,seq,int(seq<256),x[3],x[4],x[4]-x[3],
-                                     x[5],x[6],x[38],x[7],x[40],x[42],x[41],x[43],
-                                     x[50],x[51],x[24],x[25],x[10],x[18]))
+                    write_request(writer, buf, end, study, stage, boot, i, work, seq, d)
                     total += 1
             require(tuple(extracted) == ids, d)
             del buf

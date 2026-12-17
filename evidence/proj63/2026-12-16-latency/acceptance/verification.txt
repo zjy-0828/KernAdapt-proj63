@@ -1,0 +1,156 @@
+Verification directory: results/dec16/recheck-b2kFSq44
+verified brief
+verified final
+verified extra
+verified stress
+verified readerorder
+verified mutexowner
+verified readerexit
+verified accept
+verified backend
+verified main
+verified short
+verified v5
+Diagnostic raw replays 3 consistent
+Recovery, exclusion, service, progress and pending wakes verified.
+Disabled F / KVM / compatibility only
+image 3575f15bdcfae743d1140f21965d6825858122b4a071c6358f7d274c064a3e9f
+config fa8f43c8e063d5ac6e39d5f9f309c1bdc91e85c473d677251c6a5ecfca55f6ba
+patches 24 sources 7 pi 00000 service None
+cases=28 strata=52 measured=43072 warmup=416 rows_ok=1
+native holder samples 3168 native rt_mutex boost+restore 144
+KernAdapt  |  Linux 6.18  |  QEMU/KVM  |  Lock acquisition latency
+Verified 126 guest logs and 322,560 request records, including warm-ups.
+
+P99 wait (us)   |   12 paired blocks   |   1,024 measured waits per boot
+
+Case                      Mode        Linux     KernAdapt     Reduction   Improved
+----------------------------------------------------------------------------------
+mutex inversion              F    14,677.31      4,287.57       +70.68%      12/12
+mutex multiple waiters       F     8,272.94      4,181.07       +49.54%      12/12
+mutex chain with load        F     6,669.21      3,306.94       +50.43%      12/12
+rwsem writer with load       F    14,666.53      4,211.04       +71.49%      12/12
+rwsem 2 readers + load       F    14,700.49      8,315.53       +43.72%      12/12
+rwlock mixed access          L     3,172.04      1,841.32       +41.87%      12/12
+
+Timing checks passed for 6/6 native comparisons. Reductions use paired medians.
+F: default. L: CPU 2, FIFO 50 service enabled, zero jobs in the rwlock mixed case.
+Exported boots, groups, requests: 112 812 1039360
+KernAdapt | Linux 6.18 | cold boots and timing checks from committed timestamps
+Verified 112 logs, 812 case/boot groups and 1,039,360 requests including warm-ups.
+N Linux native    F default    L CPU 2 FIFO 50 service    * timing check failed
+Pairs read left to right. Each reduction is the median of 12 within-block changes.
+Case                    Batch          Loops   Pair   Base P99 us  Test P99 us  Reduction   Wins
+mutex inversion         stress      4,800,000   NF      14,677.31    4,287.57     +70.68%   12/12
+mutex multiple          stress      4,800,000   NF       8,272.94    4,181.07     +49.54%   12/12
+rwsem writer            stress      4,800,000   NF       4,198.80    4,185.03    -0.0033%*   6/12
+rwsem 2 readers         stress      4,800,000   NF       4,179.33    4,169.88      -0.02%*   5/12
+rwsem 2 readers + 2M    stress      4,800,000   NF      14,700.49    8,315.53     +43.72%   12/12
+rwsem 2 readers + 2M    stress      4,800,000   NL      14,700.49    4,265.39     +71.15%   12/12
+rwsem 2 readers + 2M    stress      4,800,000   FL       8,315.53    4,265.39     +48.69%   12/12
+rwlock writer           stress      4,800,000   NF       4,189.10    4,224.55      -1.86%*   4/12
+rwlock 2 readers        stress      4,800,000   NF       4,276.97    4,095.28      +2.56%*   9/12
+rwlock 2 readers + 2M   stress      4,800,000   NF       4,270.94    8,293.88     -95.71%*   0/12
+rwlock 2 readers + 2M   stress      4,800,000   NL       4,270.94    4,588.75      -9.33%*   1/12
+rwlock 2 readers + 2M   stress      4,800,000   FL       8,293.88    4,588.75     +44.13%   11/12
+rwsem writer            accept      1,600,000   NF       1,423.03    1,434.59      +0.32%    6/12
+rwsem 2 readers         accept      1,600,000   NF       1,426.73    1,419.37      -0.15%*   6/12
+rwlock writer           accept      1,600,000   NF       1,433.98    1,411.82      +2.13%    9/12
+rwlock 2 readers        accept      1,600,000   NF       1,443.46    1,450.24      -0.31%    6/12
+rwlock 2 readers + 2M   accept      1,600,000   NF       1,461.69    2,887.30     -96.49%    0/12
+rwlock 2 readers + 2M   accept      1,600,000   NL       1,461.69    1,661.68     -13.85%    0/12
+rwlock 2 readers + 2M   accept      1,600,000   FL       2,887.30    1,661.68     +41.39%   12/12
+rwsem writer            accept      4,800,000   NF       4,245.81    4,198.52      +0.69%    9/12
+rwsem 2 readers         accept      4,800,000   NF       4,277.87    4,287.48      -0.64%    5/12
+rwlock writer           accept      4,800,000   NF       4,181.71    4,223.45      -0.01%    6/12
+rwlock 2 readers        accept      4,800,000   NF       4,244.33    4,320.05      +0.88%    7/12
+rwlock 2 readers + 2M   accept      4,800,000   NF       4,318.40    8,445.33     -95.91%    0/12
+rwlock 2 readers + 2M   accept      4,800,000   NL       4,318.40    4,554.65      -5.28%    0/12
+rwlock 2 readers + 2M   accept      4,800,000   FL       8,445.33    4,554.65     +45.95%   12/12
+rwsem 2 readers         readerorder 3,200,000   NF       2,888.44    2,973.48      -4.55%    5/12
+rwlock 2 readers + 2M   readerorder 3,200,000   NF       3,032.56    5,687.82     -87.95%    0/12
+All 224 paired statistics match. Positive reductions mean shorter waits.
+Service jobs across both loads including warm-ups in the 12 formal boots:
+stress 12: 30720    accept 20: 30421
+CSV and qualification checks=5454 differences=0
+Backend L id=18 jobs in 2 precheck and 12 formal boots: 0
+KernAdapt  |  Linux 6.18  |  x86_64 QEMU/KVM  |  P99 lock acquisition latency
+12 paired blocks, 1,024 measured waits and 256 warm-ups per case per boot.
+
+Case                     Study/ID      Mode   Linux (us) KernAdapt (us)   Reduction  Improved
+---------------------------------------------------------------------------------------------
+mutex inversion          stress/1         F    14,677.31       4,287.57     +70.68%     12/12
+mutex multiple waiters   stress/2         F     8,272.94       4,181.07     +49.54%     12/12
+mutex chain with load    extra/3          F     6,669.21       3,306.94     +50.43%     12/12
+rwsem writer with load   stress/11        F    14,666.53       4,211.04     +71.49%     12/12
+rwsem 2 readers + load   stress/12        F    14,700.49       8,315.53     +43.72%     12/12
+rwlock mixed access      backend/18       L     3,172.04       1,841.32     +41.87%     12/12
+
+F: default. L: CPU 2, FIFO 50 service. Mixed rwlock service jobs: 0
+stress: 4.8M iterations per holder, idle=poll. Other cases: 1.6M, default idle.
+Reductions are medians of paired changes. Positive values mean shorter waits.
+All six native comparisons match the independently computed results.
+Evidence matches 272 1632 204 816 340
+Published cells verified: 204
+1600000 27 40
+4800000 75 9
+stress screen 8 boots verified
+stress run 48 boots verified
+final screen 8 boots verified
+final run 48 boots verified
+accept screen 8 boots verified
+accept run 48 boots verified
+38106 0 []
+stress 1600000 stable 31 screen clock 29 run clock 363 pass 10
+NF [(1, 87.71, True), (2, 48.95, False), (6, 2.52, False), (9, -0.63, False), (14, -0.62, False), (17, 3.06, False), (12, 76.45, True), (20, -95.7, False)]
+NL [(1, 87.73, False), (2, 47.5, False), (6, -0.46, False), (9, -3.84, False), (14, -3.48, False), (17, -1.06, False), (12, 87.66, False), (20, -4.56, False)]
+FL [(1, -0.31, False), (2, -2.37, False), (6, -0.57, False), (9, -1.35, False), (14, -3.39, False), (17, -2.73, False), (12, 48.02, False), (20, 46.28, False)]
+stress 4800000 stable 32 screen clock 32 run clock 379 pass 33
+NF [(1, 70.68, True), (2, 49.54, True), (6, -0.0, False), (9, -0.02, False), (14, -1.86, False), (17, 2.56, False), (12, 43.72, True), (20, -95.71, False)]
+NL [(1, 71.26, True), (2, 48.91, True), (6, -0.08, False), (9, -1.69, False), (14, -1.27, False), (17, 1.22, False), (12, 71.15, True), (20, -9.33, False)]
+FL [(1, 0.61, True), (2, -0.82, True), (6, 0.22, True), (9, -1.95, True), (14, -0.42, True), (17, -3.54, True), (12, 48.69, True), (20, 44.13, True)]
+final 320000 stable 30 screen clock 10 run clock 304 pass 0
+NF [(1, 90.73, False), (2, 30.28, False), (6, -4.14, False), (9, 46.96, False), (14, 4.09, False), (17, -0.01, False), (12, 81.82, False), (20, -36.17, False)]
+NL [(1, 90.68, False), (2, 30.14, False), (6, -2.72, False), (9, 49.71, False), (14, 1.12, False), (17, -0.45, False), (12, 85.69, False), (20, -14.18, False)]
+FL [(1, 0.16, False), (2, -0.81, False), (6, -0.72, False), (9, 0.73, False), (14, -1.66, False), (17, 1.64, False), (12, 22.6, False), (20, 17.11, False)]
+final 1600000 stable 31 screen clock 15 run clock 330 pass 1
+NF [(1, 70.02, False), (2, 41.42, False), (6, 1.26, False), (9, 17.52, False), (14, 0.42, False), (17, 4.12, False), (12, 43.52, True), (20, -75.51, False)]
+NL [(1, 69.65, False), (2, 41.87, False), (6, 0.97, False), (9, 17.97, False), (14, 2.02, False), (17, 0.01, False), (12, 67.86, False), (20, -5.89, False)]
+FL [(1, -0.96, False), (2, 0.05, False), (6, -1.23, False), (9, -5.91, False), (14, -0.71, False), (17, -3.12, False), (12, 43.24, False), (20, 38.49, False)]
+accept 1600000 stable 19 screen clock 20 run clock 240 pass 27
+NF [(6, 0.32, True), (9, -0.15, False), (14, 2.13, True), (17, -0.31, True), (20, -96.49, True)]
+NL [(6, 1.26, True), (9, -0.78, True), (14, 2.21, True), (17, -0.05, True), (20, -13.85, True)]
+FL [(6, 1.56, True), (9, -2.24, False), (14, -1.07, True), (17, -0.16, True), (20, 41.39, True)]
+accept 4800000 stable 20 screen clock 20 run clock 240 pass 30
+NF [(6, 0.69, True), (9, -0.64, True), (14, -0.01, True), (17, 0.88, True), (20, -95.91, True)]
+NL [(6, 0.5, True), (9, 1.1, True), (14, 0.2, True), (17, 0.29, True), (20, -5.28, True)]
+FL [(6, -0.3, True), (9, 1.1, True), (14, -0.82, True), (17, 2.49, True), (20, 45.95, True)]
+brief 4279296 0 / 312
+final 4279296 4 / 312
+extra 786432 3 / 96
+stress 1671168 102 / 204
+readerorder 786432 93 / 96
+mutexowner 196608 4 / 24
+accept 491520 57 / 60
+# 每名持锁者递推 480 万次时的原生锁对照
+
+| 锁类型 | 测试场景 | Linux 6.18 | KernAdapt | 相对原生降幅 |
+|---|---|---:|---:|---:|
+| mutex | 优先级反转 | 13862.57 / 14677.31 | 4062.02 / 4287.57 | +71.13% / +70.68% |
+| mutex | 多等待者 | 7996.26 / 8272.94 | 4021.00 / 4181.07 | +50.06% / +49.54% |
+| rwsem | 写等写 | 4052.30 / 4245.81 | 4038.44 / 4198.52 | +0.01% / +0.69% |
+| rwsem | 写等双读者 | 4043.54 / 4277.87 | 4081.61 / 4287.48 | −0.75% / −0.64% |
+| rwlock | 写等写 | 4032.71 / 4181.71 | 4055.31 / 4223.45 | +0.51% / −0.01% |
+| rwlock | 写等双读者 | 4071.62 / 4244.33 | 4086.19 / 4320.05 | −0.42% / +0.88% |
+
+单位 µs，每格为 P50 / P99。正值表示等待缩短，负值表示等待延长。标注＊的对照只作描述。两项 mutex 来自 [stress](../stress/README.md)，四项读写锁来自 [accept](../accept/README.md)。按 12 个区组计算配对降幅的中位数。[对照图](primary.png) · [分布、极值和最差区组](distribution.md) · [实验报告](../README.md)
+# 双读者同时受干扰时的辅助服务对照
+
+| 锁类型 | 测试场景 | Linux 6.18 | 默认配置 F | 辅助服务 L | L 相对原生降幅 | L 相对 F 降幅 |
+|---|---|---:|---:|---:|---:|---:|
+| rwsem | 双读者＋双干扰 | 14018.86 / 14700.49 | 7938.95 / 8315.53 | 4040.18 / 4265.39 | +71.00% / +71.15% | +49.70% / +48.69% |
+| rwlock | 双读者＋双干扰 | 4043.61 / 4318.40 | 8091.60 / 8445.33 | 4085.29 / 4554.65 | −1.39% / −5.28% | +49.44% / +45.95% |
+
+单位 µs，每格为 P50 / P99。服务使用额外的 FIFO50 任务。标注＊的对照只作描述。rwsem 来自 [stress](../stress/README.md)，线程态 rwlock 来自 [accept](../accept/README.md)。两名读者各执行 480 万次递推。各自同核的中优先级任务分别执行 1,200 万次递推。服务线程绑定 CPU2，按 12 个区组计算配对降幅的中位数。[对照图](service.png) · [分布、极值和最差区组](distribution.md)
+All release data, paired changes and timing flags match.
+Results: results/dec16/recheck-b2kFSq44

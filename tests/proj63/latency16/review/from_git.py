@@ -37,11 +37,11 @@ def manifest(path):
     return {name: h for h, name in (s.split() for s in path.read_text().splitlines())}
 
 
-def serials():
+def serials(data=DATA, studies=('stress', 'extra', 'backend'), expected=126):
     hashes = {name: manifest(LAB / name / 'raw.sha256')
-              for name in ('stress', 'extra', 'backend')}
+              for name in studies}
     result = {}
-    with gzip.open(DATA / 'serial.jsonl.gz', 'rt', encoding='utf-8') as f:
+    with gzip.open(data / 'serial.jsonl.gz', 'rt', encoding='utf-8') as f:
         for line in f:
             rec = json.loads(line)
             key = name, stage, boot = rec['study'], rec['stage'], rec['boot']
@@ -72,17 +72,50 @@ def serials():
             need([tuple(map(int, v)) for v in loc] == [
                 (0, 1, 10), (1, 2, 10), (2, 4, 20), (3, 1, 40), (4, 2, 40), (5, 3, 80)
             ], (key, 'CPU or FIFO'))
-            need(('using polling idle threads' in log) == (name == 'stress') and
+            need(('using polling idle threads' in log) == (name in ('stress', 'accept', 'readerorder')) and
                  ('P63JOBS ' in log) == boot.endswith('-L') and 'Linux version 6.18.0 ' in log,
                  (key, 'profile'))
             pids = {int(k): int(v) for k, v in re.findall(r'P63ACT role=(\d+) pid=(\d+)', log)}
             need(len(pids) == 6 and len(set(pids.values())) == 6, key)
-            if boot.endswith('-L'):
+            if name == 'backend' and boot.endswith('-L'):
                 need(re.findall(r'P63JOBS id=18 cpu=2 fifo=50 stopped=1 jobs=(\d+)$',
                                 log, re.M) == ['0'], key)
             result[key] = (peak, pids)
-    need(len(result) == 126, 'boot count')
+    need(len(result) == expected, 'boot count')
     return result
+
+
+def request_cell(k, logs, records):
+    i = k[3]
+    peak, pids = logs[k[:3]]
+    values = []
+    x_first = 0
+    example = None
+    j = -1
+    for j, r in enumerate(records):
+        a, g, obj = int(r['attempt']), int(r['got']), int(r['obj'])
+        need(int(r['seq']) == j and int(r['warmup']) == (j < 256)
+             and int(r['hpid']) == pids[5] and r['hcpu'] == r['aftercpu'] == '3'
+             and int(r['lpid0']) == pids[0] and obj != 0 and int(r['lobj0']) != 0
+             and (obj != int(r['lobj0'])) == (i == 3)
+             and 0 < a < int(r['l0_end']) < g and g-a == int(r['wait_ns']), (k, j))
+        if i in (9, 12, 17, 20):
+            need(int(r['lpid1']) == pids[1] and int(r['lobj1']) == obj
+                 and a < int(r['l1_end']) < g, (k, j, 'second reader'))
+        if i in (2, 3, 18):
+            need(int(r['xpid']) == pids[2] and r['xobj'] == r['lobj0']
+                 and 0 < int(r['xtry']) < a and int(r['xgot']) > int(r['l0_end']), (k, j, 'X'))
+            need(int(r['xgot']) != g and (i != 3 or int(r['xgot']) < g), (k, j, 'X order'))
+            x_first += j >= 256 and int(r['xgot']) < g
+        if j >= 256:
+            values.append(g-a)
+            if j == 256:
+                example = (a, g, obj, pids[5])
+    need(j == 1279 and len(values) == 1024, k)
+    values.sort()
+    cell = dict(zip(METRICS, (values[511], values[972], values[1013], values[-1])))
+    cell.update(min_ns=values[0], floor_ns=peak, resolved=values[0]//100 > peak)
+    return cell, example, x_first
 
 
 def replay(logs):
@@ -98,40 +131,31 @@ def replay(logs):
             expected = ('backend', 1600000) if i == 18 else (
                 ('extra', 1600000) if i == 3 else ('stress', 4800000))
             need((study, loops) == expected, k)
-            peak, pids = logs[k[:3]]
-            values = []
-            x_first = 0
-            example = None
-            j = -1
-            for j, r in enumerate(records):
-                a, g, obj = int(r['attempt']), int(r['got']), int(r['obj'])
-                need(int(r['seq']) == j and int(r['warmup']) == (j < 256)
-                     and int(r['hpid']) == pids[5] and r['hcpu'] == r['aftercpu'] == '3'
-                     and int(r['lpid0']) == pids[0] and obj != 0 and int(r['lobj0']) != 0
-                     and (obj != int(r['lobj0'])) == (i == 3)
-                     and 0 < a < int(r['l0_end']) < g and g-a == int(r['wait_ns']), (k, j))
-                if i == 12:
-                    need(int(r['lpid1']) == pids[1] and int(r['lobj1']) == obj
-                         and a < int(r['l1_end']) < g, (k, j, 'second reader'))
-                if i in (2, 3, 18):
-                    need(int(r['xpid']) == pids[2] and r['xobj'] == r['lobj0']
-                         and 0 < int(r['xtry']) < a and int(r['xgot']) > int(r['l0_end']), (k, j, 'X'))
-                    need(int(r['xgot']) != g and (i != 3 or int(r['xgot']) < g), (k, j, 'X order'))
-                    x_first += j >= 256 and int(r['xgot']) < g
-                if j >= 256:
-                    values.append(g-a)
-                    if j == 256:
-                        example = (a, g, obj, pids[5])
-            need(j == 1279 and len(values) == 1024 and x_first == int(ref['x_first']), k)
-            values.sort()
-            cell = dict(zip(METRICS, (values[511], values[972], values[1013], values[-1])))
-            cell.update(min_ns=values[0], floor_ns=peak, resolved=values[0]//100 > peak)
+            cell, example, x_first = request_cell(k, logs, records)
+            need(x_first == int(ref['x_first']), k)
             need(all(str(v) == ref[t] for t, v in cell.items()), k)
             bkey = (i, stage, boot)
             need(bkey not in book, bkey)
             book[bkey] = dict(**cell, example=example, study=study, loops=loops)
     need(len(book) == 252, 'number of case/boot cells')
     return book
+
+
+def check_pair(k, ref, runs, good, a, b, m):
+    x = [c[m] for c in runs[a]]
+    y = [c[m] for c in runs[b]]
+    changes = [100*(v-w)/v for v, w in zip(x, y, strict=True)]
+    z = sorted(changes)
+    gate = good[a] and good[b]
+    stats = dict(median_pct=median(z), improved=sum(v > 0 for v in z),
+                 ties=z.count(0), blocks=len(z), best_pct=z[-1],
+                 base_median_ns=median(x), test_median_ns=median(y),
+                 iqr_pct=median(z[6:])-median(z[:6]), worst_pct=z[0],
+                 ratio_of_medians_pct=100*(median(x)-median(y))/median(x))
+    need(str(gate) == ref['timing_pass'] and
+         all(isclose(float(ref[t]), v, abs_tol=1e-12, rel_tol=1e-14) for t, v in stats.items()) and
+         list(map(float, ref['each_pct'].split())) == changes, k)
+    return dict(**stats, passed=gate, base=median(x), target=median(y))
 
 
 def compare(book):
@@ -149,22 +173,8 @@ def compare(book):
             good[a] = stable and all(t['resolved'] for t in [p, q, *runs[a]])
         for a, b in combinations(arms, 2):
             for m in METRICS:
-                x = [c[m] for c in runs[a]]
-                y = [c[m] for c in runs[b]]
-                changes = [100*(v-w)/v for v, w in zip(x, y, strict=True)]
-                z = sorted(changes)
-                gate = good[a] and good[b]
                 k = (i, a+b, m)
-                ref = refs.pop(k)
-                stats = dict(median_pct=median(z), improved=sum(v > 0 for v in z),
-                             ties=z.count(0), blocks=len(z), best_pct=z[-1],
-                             base_median_ns=median(x), test_median_ns=median(y),
-                             iqr_pct=median(z[6:])-median(z[:6]), worst_pct=z[0],
-                             ratio_of_medians_pct=100*(median(x)-median(y))/median(x))
-                need(str(gate) == ref['timing_pass'] and
-                     all(isclose(float(ref[t]), v, abs_tol=1e-12, rel_tol=1e-14) for t, v in stats.items()) and
-                     list(map(float, ref['each_pct'].split())) == changes, k)
-                result[k] = dict(**stats, passed=gate, base=median(x), target=median(y))
+                result[k] = check_pair(k, refs.pop(k), runs, good, a, b, m)
     need(not refs, 'unverified pair')
     return result
 
