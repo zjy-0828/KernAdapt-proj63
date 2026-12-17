@@ -35,7 +35,17 @@ added={p.name:sha(p) for p in patches.glob('*.patch') if p.name[:2] in args.adde
 assert len(added)==len(set(args.added)) and not set(d['patches']).intersection(added)
 assert t['patches']=={**d['patches'],**added}
 assert all(sha(patches/name)==h for name,h in t['patches'].items())
-assert {k for k in d['output'] if d['output'][k]!=t['output'][k]}==({'kernel/locking/rwsem.c','include/linux/rwsem.h'} if '30' in args.added else {'kernel/locking/rwsem.c'})
+if '38' in args.added:
+ names=(patches/'series-v2').read_text().splitlines()
+ prefix=(patches/'series').read_text().splitlines()
+ assert list(d['patches'])==prefix and list(t['patches'])==names
+ assert [p[:2] for p in names[len(prefix):]]==args.added
+ assert len({p.with_name('compile.h').read_text() for p in images.values()})==1
+ assert all('~22.04.5)' in p.with_name('compile.h').read_text() for p in images.values())
+ changed={'kernel/locking/rtmutex.c','kernel/locking/rwsem.c','kernel/locking/rwbase_rt.c','include/linux/rwsem.h'}
+else:
+ changed={'kernel/locking/rwsem.c','include/linux/rwsem.h'} if '30' in args.added else {'kernel/locking/rwsem.c'}
+assert {k for k in d['output'] if d['output'][k]!=t['output'][k]}==changed
 assert d['release_probe']==t['release_probe'] and d['us']==t['us']
 suffix='_mono_ns' if 'prepared_mono_ns' in plan else '_ns'
 prev=plan['prepared'+suffix]
@@ -62,7 +72,18 @@ for boot,out in zip(boots,outcomes):
  runtime={k:v for k,v in meta['sha256'].items() if k!=str(images[a])}
  if boot==boots[0]:
   profile=(meta['host'],meta['command'][:-4],runtime,meta['env'])
-  assert all(sha(Path(k))==v for k,v in runtime.items())
+  for source,digest in runtime.items():
+   path=Path(source)
+   if path.name=='boot.py' and root.name in ('tiers1','tiers2'):
+    # The launcher later gained monotonic timestamps. Check the archived
+    # code that these two matrices actually ran, without switching HEAD.
+    import subprocess
+    archived=subprocess.check_output(['git','show',
+        'b80db2b335679e72b6e19e1548954e7672de3089:'+str(path.relative_to(root.parents[2]))],
+        cwd=root.parents[2])
+    assert hashlib.sha256(archived).hexdigest()==digest==plan['launcher']
+   else:
+    assert sha(path)==digest,source
  else:assert profile==(meta['host'],meta['command'][:-4],runtime,meta['env'])
  log=(p/'serial.log').read_text()
  assert not (p/'stderr.log').read_bytes() and not re.search('FAIL|panic:|WARNING:|BUG:|Oops:|P63TIERS partial',log)
