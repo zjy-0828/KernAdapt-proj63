@@ -23,6 +23,7 @@ CASES = {
     'stress': ('NPFL', '0xf1e5e4e', 1600000, 4800000, 12000000),
     'chainassist': ('NPQT', '0x121200', 1600000, 3200000, 8000000),
     'idleassist': ('NPLQ', '0x121200', 1600000, 3200000, 8000000),
+    'agedplain': ('NPFA', '0x40400', 3200000, 4800000, 10000000),
     'aged': ('NPFA', '0x40400', 3200000, 4800000, 10000000),
     'backend': ('NBPL', '0xf1ff200', 320000, 1600000, 4000000),
     'extra': ('NPCF', '0xf004040c', 320000, 1600000, 4000000),
@@ -48,6 +49,8 @@ def image_paths(arms, study):
     groups['L']='apicservice/C'
     if study=='aged':
         groups=dict(N='xm1/N',P='xm1/P',F='xm1-final/C',A='aged-xm/C')
+    elif study=='agedplain':
+        groups=dict(N='separate/N',P='separate/P',F='notify/C',A='aged-normal/C')
     elif study=='chainassist':
         groups=dict(N='separate/N', P='separate/P', Q='idle-assist/C', T='chain-assist/C')
     elif study=='idleassist':
@@ -109,7 +112,7 @@ def run(study, action, prefix):
     pairs = [''.join(v) for v in combinations(arms, 2)]
     params = (f'p63.n=1024 p63.u=10000 p63.warm=256 p63.mask={mask} '
               f'p63.short={small} p63.long={large} p63.med={med}')
-    if study in ('stress','aged','idleassist','chainassist'):
+    if study in ('stress','aged','agedplain','idleassist','chainassist'):
         params = 'idle=poll '+params
     base = prefix + study
     out = LAB / (base + ('-check' if pre else '12'))
@@ -137,7 +140,7 @@ def run(study, action, prefix):
         key = Path(boot['path']).name[-1]
         cfg = boot['config']
         log = (Path(boot['path'])/'serial.log').read_text()
-        check(('using polling idle threads' in log)==(study in ('stress','aged','idleassist','chainassist')), 'guest idle mode')
+        check(('using polling idle threads' in log)==(study in ('stress','aged','agedplain','idleassist','chainassist')), 'guest idle mode')
         check(bool(cfg.get('extra_medium')) == (study in ('extra','aged')), 'extra workload')
         check(bool(cfg.get('aged_once')) == (key=='A'), 'one aged deferral opt-in')
         check(cfg['pi'] == PI[key] and cfg['service_cpu'] == (2 if key in 'LQT' else None),
