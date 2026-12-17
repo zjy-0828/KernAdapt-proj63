@@ -17,7 +17,7 @@ cp "$src/kernel/locking/p63bench.c" "$dir/bench.c"
 if [[ ${EVENTS:-0} == 1 ]]; then
  cp "$src/kernel/locking/p63events.h" "$src/Kconfig.p63events" "$dir"
 fi
-if [[ $a == C ]]; then cp "$src/.candidate.json" "$dir/candidate.json"; fi
+if [[ $a == C || $a == Z ]]; then cp "$src/.candidate.json" "$dir/candidate.json"; fi
 mkdir "$dir/commands"
 for obj in p63bench mutex rtmutex_api rwsem p63fair p63regress p63guard p63admission p63chain_check p63gate_poll_check p63reorder_check p63late_check p63count_check p63spin_check p63peer_check p63wake_check p63assist_check p63mixed_check p63release_check; do
  f=$o/kernel/locking/.$obj.o.cmd

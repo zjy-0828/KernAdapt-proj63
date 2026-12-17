@@ -26,7 +26,7 @@ def apply(d,data,reverse=False):
                    stdout=subprocess.PIPE)
 
 
-def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wake=False,grant=False,poll=False,count=False,dispatch=False,join=False,owner=False):
+def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wake=False,grant=False,poll=False,count=False,dispatch=False,join=False,owner=False,off=False):
     if len(set(numbers))!=len(numbers) or ('04' in numbers and '03' not in numbers):
         raise ValueError('04 requires 03, no duplicate patches')
     if '06' in numbers and numbers!=['06']:
@@ -258,14 +258,16 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
     if dispatch:
         record['dispatch_probe']=True
     if not check_only:
-        work=LAB/'C'
+        if off and (tuple(numbers)!=SELECTED or us!=32 or set(record)!={'patches','us','output'}):
+            raise ValueError('the disabled control must use the complete frozen series without probes')
+        work=LAB/('Z' if off else 'C')
         meta=work/'.candidate.json'
         previous=json.loads(meta.read_text())['output'] if meta.exists() else PINS
         for name in PATHS:
             previous.setdefault(name, PINS[name])
         actual={p:sha((work/p).read_bytes()) for p in PATHS}
         if actual!=previous:
-            raise ValueError('unaccounted edit to C; preserve for inspection')
+            raise ValueError(f'unaccounted edit to {work.name}, preserve for inspection')
         for name,data in files.items():
             if actual[name]!=sha(data):
                 (work/name).write_bytes(data)
@@ -286,9 +288,10 @@ if __name__=='__main__':
     p.add_argument('--poll-probe',action='store_true')
     p.add_argument('--count-probe',action='store_true')
     p.add_argument('--owner-trace',action='store_true')
+    p.add_argument('--off',action='store_true',help='install the selected source in the dedicated disabled tree Z')
     p.add_argument('--join-probe',action='store_true')
     p.add_argument('--dispatch-probe',action='store_true')
     args=p.parse_args()
     numbers=[] if args.set=='p0' else args.set.split(',')
     print(json.dumps(compose(numbers,args.us,args.check_only,args.release_probe,args.watch,
-                             args.peer_probe,args.wake_probe,args.grant_probe,args.poll_probe,args.count_probe,args.dispatch_probe,args.join_probe,args.owner_trace),indent=2))
+                             args.peer_probe,args.wake_probe,args.grant_probe,args.poll_probe,args.count_probe,args.dispatch_probe,args.join_probe,args.owner_trace,args.off),indent=2))

@@ -20,6 +20,9 @@ CASES = {
     'short': ('NPCL', '0xfffffff', 32000, 320000, 1500000),
     'final': ('NPFL', '0xfffffff', 320000, 1600000, 4000000),
     'brief': ('NPFL', '0xfffffff', 32000, 320000, 1500000),
+    # Failed 10-N clock bound in the original stress matrix. These are the
+    # four affected primary rows and the service's double-interference case.
+    'accept': ('NPFL','0x124240',1600000,4800000,12000000),
     'stress': ('NPFL', '0xf1e5e4e', 1600000, 4800000, 12000000),
     'chainassist': ('NPQT', '0x121200', 1600000, 3200000, 8000000),
     'idleassist': ('NPLQ', '0x121200', 1600000, 3200000, 8000000),
@@ -62,7 +65,7 @@ JOIN_BUDGETS = {
     'joinpoll': ('NDQY','0x101000',1600000,4800000,12000000),
 }
 CASES.update(JOIN_BUDGETS)
-POLL_STUDIES = {'joinpoll', 'stress', 'v2long', *V2_AGED, 'aged', 'agedplain', 'idleassist', 'chainassist', *DUAL_TRIALS}
+POLL_STUDIES = {'accept', 'joinpoll', 'stress', 'v2long', *V2_AGED, 'aged', 'agedplain', 'idleassist', 'chainassist', *DUAL_TRIALS}
 PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111', Q='11111', T='11111', A='11111',G='11111',Y='11111',Z='11111',J='11111',K='11111',D='11111')
 
 

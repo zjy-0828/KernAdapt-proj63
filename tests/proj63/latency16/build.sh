@@ -4,7 +4,7 @@ t=$(realpath "$(dirname "$0")")
 cd "$t/../../.."
 root=$PWD/results/dec16
 a=$1
-[[ $a =~ ^(P|N|O|B|C)$ ]] || exit 2
+[[ $a =~ ^(P|N|O|B|C|Z)$ ]] || exit 2
 archive=${LINUX_TAR:-$HOME/proj63-runtime/cache/linux-6.18.tar.xz}
 s=$root/$a
 o=$root/obj-$a
@@ -33,7 +33,7 @@ if [[ ${SERVICE:-0} != 0 && $a != C ]]; then
  echo 'An experimental service requires a C kernel' >&2
  exit 2
 fi
-if [[ $a == C ]]; then
+if [[ $a == C || $a == Z ]]; then
  if [[ ! -e $root/P/.p0 ]]; then
   # Verify a pristine P0 source without compiling the P comparison arm.
   PREPARE_ONLY=1 "$t/build.sh" P
@@ -42,6 +42,10 @@ if [[ $a == C ]]; then
   SERIES=$(cut -c1-2 kernel/patches/latency16/series | paste -sd,)
  fi
  probe=()
+ if [[ $a == Z ]]; then
+  [[ ${DIAG:-0} == 0 && ${EVENTS:-0} == 0 && ${SERVICE:-0} == 0 ]]
+  probe+=(--off)
+ fi
  if [[ ${OWNER_TRACE:-0} == 1 ]]; then
   [[ ${CORE_ONLY:-0} != 1 && ${SERVICE:-0} == 0 && ${DIAG:-0} == 0 && ${EVENTS:-0} == 0 ]]
   probe+=(--owner-trace)
@@ -94,7 +98,7 @@ if [[ ${EVENTS:-0} == 1 && -f "$o/.config" ]]; then kmake olddefconfig; fi
 if ! test -f "$o/.config"; then
  kmake tinyconfig
  cat "$t/config" >>"$o/.config"
- if [[ $a != N && $a != O ]]; then
+ if [[ $a != N && $a != O && $a != Z ]]; then
   for feature in MUTEX_PI RWSEM_PI RWSEM_READER_PI RWLOCK_PI RWLOCK_READER_PI; do
    [[ $a == B && $feature == RWLOCK_READER_PI ]] || echo CONFIG_PROJ63_$feature=y >>"$o/.config"
   done

@@ -71,23 +71,26 @@ def layout(d, bank):
 def inspect(img):
     d = img.parent
     arm = d.name
-    require(arm in ('N','P','O','B','C'), 'unknown build arm')
+    require(arm in ('N','P','O','B','C','Z'), 'unknown build arm')
     for rel, h in manifest(d/'SHA256SUMS').items():
         require(sha((d/rel).read_bytes()) == h, str(d/rel))
     config = dict(re.findall(r'^CONFIG_(\w+)=(.*)$', (d/'.config').read_text(), re.M))
     enabled = {k.removeprefix('PROJ63_') for k in config if k.startswith('PROJ63_')}
-    expected = set() if arm in ('N','O') else set(OPTIONS[:4] if arm=='B' else OPTIONS)
+    expected = set() if arm in ('N','O','Z') else set(OPTIONS[:4] if arm=='B' else OPTIONS)
     require(enabled == expected and all(config['PROJ63_'+k]=='y' for k in enabled), 'PI switches')
     require(all(config.get(k)=='y' for k in ('X86_64','SMP','PREEMPT','RT_MUTEXES','KVM_GUEST')) and
             not any(k in config for k in ('PREEMPT_RT','LOCK_STAT','DEBUG_RT_MUTEXES')), 'control config')
     baseconf = {k:v for k,v in config.items() if not k.startswith('PROJ63_')}
     spec = manifest(P0/('preimage.sha256' if arm=='N' else 'postimage.sha256'))
     cand = None
-    if arm == 'C':
+    if arm in ('C','Z'):
         cand = json.loads((d/'candidate.json').read_text())
         replay = compose([p[:2] for p in cand['patches']], cand['us'] or 32, True)
         require(replay['patches']==cand['patches'] and all(
             replay['output'][p]==v for p,v in cand['output'].items()), 'candidate mismatch')
+        if arm=='Z':
+            from candidate import SELECTED
+            require(cand==compose(SELECTED,32,True),'wrong disabled source')
         spec.update(replay['output'])
     fixture_info = fixture(d)
     spec['kernel/locking/p63bench.c'] = fixture_info['sha256']
