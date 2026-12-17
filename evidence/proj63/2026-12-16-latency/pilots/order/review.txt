@@ -1,0 +1,3 @@
+ordinary-order5 PASS boots=16 stages=128 failed_resolution=67 splits=101
+only-idle-order5 PASS boots=16 stages=128 failed_resolution=64 splits=97
+polling-order5 PASS boots=16 stages=256 failed_resolution=27 splits=168
