@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
-from candidate import LAB, SELECTED
+from candidate import LAB, PATCH, SELECTED
 from series import sha, order
 from verify_images import verify
 
@@ -28,6 +28,16 @@ CASES = {
     'backend': ('NBPL', '0xf1ff200', 320000, 1600000, 4000000),
     'extra': ('NPCF', '0xf004040c', 320000, 1600000, 4000000),
 }
+# Confirm a single selected patch stack with and without its explicitly
+# provisioned service. v2multi uses the extra-medium fixture in all arms.
+V2 = {
+    'v2main':  ('NPCL', '0xfffffff',  320000, 1600000, 4000000),
+    'v2brief': ('NPCL', '0xfffffff',   32000,  320000, 1500000),
+    'v2long':  ('NPCL', '0xc1a5a4e', 3200000, 4800000, 12000000),
+    'v2multi': ('NPFC', '0xf004040c', 320000, 1600000, 4000000),
+}
+CASES.update(V2)
+XM = {'extra','aged','v2multi'}
 # Reader comparisons keep the same role placement and fixed work budgets.
 # G runs unassisted. L and T are prior service controls for specific variants.
 DUAL_TRIALS = {
@@ -40,7 +50,7 @@ DUAL_TRIALS = {
 }
 for study, (arms, _, _) in DUAL_TRIALS.items():
     CASES[study] = (arms, '0xf121200', 1600000, 3200000, 8000000)
-POLL_STUDIES = {'stress', 'aged', 'agedplain', 'idleassist', 'chainassist', *DUAL_TRIALS}
+POLL_STUDIES = {'stress', 'v2long', 'aged', 'agedplain', 'idleassist', 'chainassist', *DUAL_TRIALS}
 PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111', Q='11111', T='11111', A='11111',G='11111',Y='11111',Z='11111',J='11111',K='11111')
 
 
@@ -57,10 +67,26 @@ def selection():
     return spec
 
 
+def v2():
+    # Always check both the published series and the effective build.
+    spec=json.loads((HERE/'v2.json').read_text())
+    files=(PATCH/'series-v2').read_text().splitlines()
+    check(files == [next(PATCH.glob(k+'-*.patch')).name for k in spec['patches']],
+          'v2 patch order')
+    check(spec['patches'][:len(SELECTED)] == list(SELECTED), 'v2 frozen prefix')
+    return spec
+
+
 def image_paths(arms, study):
     groups = {k:'apic1/'+k for k in 'NOPBC'}
     groups['L']='apicservice/C'
-    if study in DUAL_TRIALS:
+    if study in V2:
+        profile=v2()
+        family='xm5' if study in XM else 'aligned5'
+        groups=dict(N=family+'/N', P=family+'/P', F=family+'/C',
+                    C=profile['extra' if study in XM else 'ordinary']+'/C',
+                    L=profile['service']+'/C')
+    elif study in DUAL_TRIALS:
         label,variant,_=DUAL_TRIALS[study]
         check(label==arms,'dual trial labels')
         groups=dict(N='aligned5/N',P='aligned5/P',F='aligned5/C',L='aligned5-service/C',T='chain-assist/C')
@@ -90,9 +116,11 @@ def validate(plan, images, arms, study):
     for key, img in images.items():
         check(img['arm'] == ('C' if key in 'FLAQTGYZJK' else key), key + ' build')
         opts=dict(SERVICE=3 if (key in 'LQTYZJK' or (key=='C' and study=='readerselect')) else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
-        if 'F' in arms or study in ('backend','idleassist','chainassist') or study in DUAL_TRIALS:
+        if study in V2:
+            check('~22.04.5)' in img['toolchain'], key+' toolchain')
+        if 'F' in arms or study in ('backend','idleassist','chainassist') or study in DUAL_TRIALS or study in V2:
             opts['SEPARATE_LINES']=1
-        if study in ('extra','aged'):
+        if study in XM:
             opts['EXTRA_MEDIUM']=1
         if key=='A':
             opts['AGED_ONCE']=1
@@ -100,6 +128,8 @@ def validate(plan, images, arms, study):
         if key in 'CFLAQTGYZJK':
             spec = img['candidate']
             keys = selection()['patches'] if (key in 'FL' and ('F' in arms or study in ('backend','idleassist','chainassist'))) else LOCKS
+            if study in V2 and key in 'CL':
+                keys=v2()['patches']
             if study in DUAL_TRIALS:
                 label,_,suffix=DUAL_TRIALS[study]
                 keys=selection()['patches'] + (suffix if key==label[-1] else [])
@@ -147,7 +177,7 @@ def run(study, action, prefix):
                     sha256={k:sha(p) for k,p in paths.items()})
         validate(spec, verify(spec), arms, study)
         invoke('series.py', out, params, *(f'{k}={v}' for k,v in paths.items()),
-               '--blocks', str(blocks), '--timeout', '780' if study=='stress' else '520')
+               '--blocks', str(blocks), '--timeout', '780' if study in ('stress','v2long') else '520')
     plan = json.loads((out/'plan.json').read_text())
     check(plan['order'] == order(arms, blocks) and plan['params'] == params, 'plan')
     images = verify(plan)
@@ -162,7 +192,7 @@ def run(study, action, prefix):
         cfg = boot['config']
         log = (Path(boot['path'])/'serial.log').read_text()
         check(('using polling idle threads' in log)==(study in POLL_STUDIES), 'guest idle mode')
-        check(bool(cfg.get('extra_medium')) == (study in ('extra','aged')), 'extra workload')
+        check(bool(cfg.get('extra_medium')) == (study in XM), 'extra workload')
         check(bool(cfg.get('aged_once')) == (key=='A'), 'one aged deferral opt-in')
         check(cfg['pi'] == PI[key] and cfg['service_cpu'] == (2 if (key in 'LQTYZJK' or (key=='C' and study=='readerselect')) else None),
               'unexpected executed configuration ' + boot['path'])
