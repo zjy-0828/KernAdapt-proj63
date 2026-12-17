@@ -61,6 +61,7 @@ PY
  grep -q 'P63WAKECANCEL case=4 phase=1 pending=1 rc=0 drained=1 .*restored=1 reusable=1' "$src"
  echo "Recovery, exclusion, service, progress and pending wakes verified."
  low "$t/disabled.py"
+ low "$t/review/from_git.py"
  verify_six
  low "$t/review/release.py" "$dest/independent" |tee "$dest/independent.txt"
  low "$t/acceptance.py" "$dest"
