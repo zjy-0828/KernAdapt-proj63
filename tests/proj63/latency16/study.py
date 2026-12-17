@@ -23,6 +23,7 @@ CASES = {
     'stress': ('NPFL', '0xf1e5e4e', 1600000, 4800000, 12000000),
     'chainassist': ('NPQT', '0x121200', 1600000, 3200000, 8000000),
     'idleassist': ('NPLQ', '0x121200', 1600000, 3200000, 8000000),
+    'mutexowner': ('NPFC', '0xc', 32000, 1600000, 4000000),
     'agedplain': ('NPFA', '0x40400', 3200000, 4800000, 10000000),
     'aged': ('NPFA', '0x40400', 3200000, 4800000, 10000000),
     'backend': ('NBPL', '0xf1ff200', 320000, 1600000, 4000000),
@@ -37,10 +38,11 @@ V2 = {
     'v2multi': ('NPFC', '0xf004040c', 320000, 1600000, 4000000),
 }
 CASES.update(V2)
-XM = {'extra','aged','v2multi'}
+XM = {'extra','aged','v2multi','mutexowner'}
 # Reader comparisons keep the same role placement and fixed work budgets.
 # G runs unassisted. L and T are prior service controls for specific variants.
 DUAL_TRIALS = {
+    'readerexit': ('NPJD', 'retire-join/C', ['48','39','45','55','40','56']),
     'readerorder': ('NPFG', 'order-curr/C', ['48']),
     'readerjoin': ('NPTJ', 'select-join/C', ['48','39','45','55','40']),
     'readersplit': ('NPTK', 'eager-join/C', ['48','39','45','52','40']),
@@ -50,8 +52,10 @@ DUAL_TRIALS = {
 }
 for study, (arms, _, _) in DUAL_TRIALS.items():
     CASES[study] = (arms, '0xf121200', 1600000, 3200000, 8000000)
+# Match the piloted dual-interference loads and both single-sided spin controls.
+CASES['readerexit'] = ('NPJD','0xc121200',1600000,4800000,12000000)
 POLL_STUDIES = {'stress', 'v2long', 'aged', 'agedplain', 'idleassist', 'chainassist', *DUAL_TRIALS}
-PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111', Q='11111', T='11111', A='11111',G='11111',Y='11111',Z='11111',J='11111',K='11111')
+PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111', Q='11111', T='11111', A='11111',G='11111',Y='11111',Z='11111',J='11111',K='11111',D='11111')
 
 
 def check(ok, message):
@@ -91,6 +95,10 @@ def image_paths(arms, study):
         check(label==arms,'dual trial labels')
         groups=dict(N='aligned5/N',P='aligned5/P',F='aligned5/C',L='aligned5-service/C',T='chain-assist/C')
         groups[label[-1]]=variant
+        if study=='readerexit':
+            groups['J']='select-join/C'
+    elif study=='mutexowner':
+        groups=dict(N='xm5/N',P='xm5/P',F='xm5/C',C='late-owner-xm/C')
     elif study=='aged':
         groups=dict(N='xm5/N',P='xm5/P',F='xm5/C',A='aged-xm/C')
     elif study=='agedplain':
@@ -114,8 +122,8 @@ def image_paths(arms, study):
 def validate(plan, images, arms, study):
     check(''.join(images) == arms and len(set(plan['sha256'].values())) == len(arms), 'arms')
     for key, img in images.items():
-        check(img['arm'] == ('C' if key in 'FLAQTGYZJK' else key), key + ' build')
-        opts=dict(SERVICE=3 if (key in 'LQTYZJK' or (key=='C' and study=='readerselect')) else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
+        check(img['arm'] == ('C' if key in 'FLAQTGYZJKD' else key), key + ' build')
+        opts=dict(SERVICE=3 if (key in 'LQTYZJKD' or (key=='C' and study=='readerselect')) else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
         if study in V2:
             check('~22.04.5)' in img['toolchain'], key+' toolchain')
         if 'F' in arms or study in ('backend','idleassist','chainassist') or study in DUAL_TRIALS or study in V2:
@@ -125,7 +133,7 @@ def validate(plan, images, arms, study):
         if key=='A':
             opts['AGED_ONCE']=1
         check(img['fixture']['options'] == opts, key + ' fixture')
-        if key in 'CFLAQTGYZJK':
+        if key in 'CFLAQTGYZJKD':
             spec = img['candidate']
             keys = selection()['patches'] if (key in 'FL' and ('F' in arms or study in ('backend','idleassist','chainassist'))) else LOCKS
             if study in V2 and key in 'CL':
@@ -133,6 +141,10 @@ def validate(plan, images, arms, study):
             if study in DUAL_TRIALS:
                 label,_,suffix=DUAL_TRIALS[study]
                 keys=selection()['patches'] + (suffix if key==label[-1] else [])
+            if study=='readerexit' and key=='J':
+                keys=selection()['patches']+DUAL_TRIALS['readerjoin'][2]
+            if study=='mutexowner' and key=='C':
+                keys=selection()['patches']+['58']
             if key=='A':
                 keys=selection()['patches'] + ['37','38']
             if key=='Q':
@@ -194,7 +206,7 @@ def run(study, action, prefix):
         check(('using polling idle threads' in log)==(study in POLL_STUDIES), 'guest idle mode')
         check(bool(cfg.get('extra_medium')) == (study in XM), 'extra workload')
         check(bool(cfg.get('aged_once')) == (key=='A'), 'one aged deferral opt-in')
-        check(cfg['pi'] == PI[key] and cfg['service_cpu'] == (2 if (key in 'LQTYZJK' or (key=='C' and study=='readerselect')) else None),
+        check(cfg['pi'] == PI[key] and cfg['service_cpu'] == (2 if (key in 'LQTYZJKD' or (key=='C' and study=='readerselect')) else None),
               'unexpected executed configuration ' + boot['path'])
     if not pre:
         target = stats/'qualification.json'
