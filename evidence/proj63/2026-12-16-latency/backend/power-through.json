@@ -1,0 +1,18 @@
+{
+  "log": "System",
+  "provider": "Microsoft-Windows-Kernel-Power",
+  "start": "2026-12-16T00:00:00.0000000",
+  "through": "2026-12-17T13:44:50.3896111+08:00",
+  "events": [
+    {
+      "local": "2026-12-17T10:59:22.0726154+08:00",
+      "id": 105,
+      "ac_online": false
+    },
+    {
+      "local": "2026-12-17T11:40:51.8811734+08:00",
+      "id": 105,
+      "ac_online": true
+    }
+  ]
+}
