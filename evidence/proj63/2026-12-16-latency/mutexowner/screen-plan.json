@@ -1,0 +1,26 @@
+{
+  "images": {
+    "N": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/xm5/N/bzImage",
+    "P": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/xm5/P/bzImage",
+    "F": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/xm5/C/bzImage",
+    "C": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/late-owner-xm/C/bzImage"
+  },
+  "sha256": {
+    "N": "c40efd176f8470ebfcd2db03326853377035552664f8e8dcca63fc725f1e8ec6",
+    "P": "394b4d828a6b72889b0ad44e16c2f97242a0f82bc217d6211505278727008a4a",
+    "F": "a4a841fd5c3d2960a3d91d50a97ed352ea2dafb166f5e33dd7a3bd29e663e421",
+    "C": "e18fe05e3e64d26a124ef9c59204b525bae11d02364d98c6ee1ed5bb777b9754"
+  },
+  "params": "p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0xc p63.short=32000 p63.long=1600000 p63.med=4000000",
+  "order": [
+    "NPFC",
+    "CFPN"
+  ],
+  "timeout": 520,
+  "source": "263f11c4088f29a10e697364a55e9f6f6a7cbf21715c2a7d8c970ef39fd5b67d",
+  "launcher": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+  "protocol": "7df7cf951fae72bbbdf7ff792899c1cee714dbbdf204996e23c5eae8d6196a6c",
+  "prepared_ns": 1797521277167852328,
+  "prepared_mono_ns": 28242524892205,
+  "host_boot": "facf65b0f6502670765a7b791510eb611534ff5a2f871a19634069b90233555d"
+}

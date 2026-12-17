@@ -1,0 +1,25 @@
+id,loops,base,test,bad_gap,bad_pre_clock,bad_run_clock,timing_pass
+2,32000,N,P,,P,1 2 3 4 5 6 7 9 10 11 12,False
+2,32000,N,F,,F,1 2 3 5 6 7 8 9 10 11 12,False
+2,32000,N,C,C,C,1 2 3 4 5 6 7 8 9 10 11 12,False
+2,32000,P,F,,PF,1 2 3 4 5 6 7 8 9 10 11 12,False
+2,32000,P,C,C,PC,1 2 3 4 5 6 7 8 9 10 11 12,False
+2,32000,F,C,C,FC,1 2 3 4 5 6 7 8 9 10 11 12,False
+2,1600000,N,P,,,2,False
+2,1600000,N,F,,,,True
+2,1600000,N,C,,C,1,False
+2,1600000,P,F,,,2,False
+2,1600000,P,C,,C,1 2,False
+2,1600000,F,C,,C,1,False
+3,32000,N,P,,P,1 2 4 5 7 9 10,False
+3,32000,N,F,,F,5 6 7 9 10 11,False
+3,32000,N,C,C,C,1 2 6 9 10 11 12,False
+3,32000,P,F,,PF,1 2 4 5 6 7 9 10 11,False
+3,32000,P,C,C,PC,1 2 4 5 6 7 9 10 11 12,False
+3,32000,F,C,C,FC,1 2 5 6 7 9 10 11 12,False
+3,1600000,N,P,,,,True
+3,1600000,N,F,,,,True
+3,1600000,N,C,,C,1,False
+3,1600000,P,F,,,,True
+3,1600000,P,C,,C,1,False
+3,1600000,F,C,,C,1,False
