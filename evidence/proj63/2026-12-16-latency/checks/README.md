@@ -34,3 +34,15 @@ cmp "$r/images/notify/C/candidate.json" "$r/images/selected-core/C/candidate.jso
 python3 -B tests/proj63/latency16/general_check.py --diagnostic \
  "$r/raw/selected-diag" "$r/raw/selected-diag-tiers"
 ```
+
+## 取消与服务线程的独立核验
+
+[新增信号试验摘录](notify-cancel.txt) · [完整串口](../../../../results/dec16/raw/notify-cancel/serial.log) · [启动身份](../../../../results/dec16/raw/notify-cancel/identity.json)
+
+selected-diag 和 notify-cancel 的 24 片清单及 32 µs 观察参数均与 F 对应。为控制释放与唤醒的相对次序，两台诊断内核在 rwsem.c 和 rwbase_rt.c 另有诊断点。其余五个输出文件与冻结版相同。这些客体只用于正确性。计时镜像核对过链接对象，没有编入这些诊断用例。
+
+- 在待发唤醒与信号交叉时，两个强制顺序分别观察到返回 −4 和 0。两者的排空、恢复和实例重用均为 1。保护退出窗口的 32 轮额外检查全部通过。
+- CPU2、CPU5 分别运行两种锁的服务。每种组合重复 4 次。平行阶段两个读者的内核优先级为 19 和 49，分别来自 H 和额外的 FIFO50 服务。形成汇合链后为 19 和 19，最后恢复至 89 和 89。第四次均完成停止。数值越小代表实际内核优先级越高。
+- F 的 TIERS 直接记录中，两种锁、有无持续读者的四个场景全部通过。FIFO10 与 FIFO25 各自在每个一秒窗至少获取 466 次。另有 FAIR 六例。这里使用冻结版的单次诊断结果。历史[多轮预约实验](../pressure/README.md)测的是中间实现，其成功次数独立列示。由此无法推断任意任务数下的等待上界，也没有用服务机制的功能验证替代多人持续竞争。
+
+[一键核验](../reproduce.md)会读取三次诊断启动的原件，校验摘要、重放全部行，并检查上述串口信号。

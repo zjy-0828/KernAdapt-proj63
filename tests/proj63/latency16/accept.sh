@@ -24,6 +24,29 @@ verify_saved() {
  (cd "$r/images/selected-core/C" && sha256sum -c --quiet "$e/checks/selected-core.sha256")
  low "$t/checked.py" "$r/raw/selected-diag" --tiers
  low "$t/checked.py" "$r/raw/notify-cancel"
+ low "$t/general_check.py" --diagnostic "$r/raw/selected-diag" \
+       "$r/raw/selected-diag-tiers" "$r/raw/notify-cancel" >"$dest/regression.json"
+ low - "$dest/regression.json" <<'PY'
+import json,sys
+from pathlib import Path
+boots=json.loads(Path(sys.argv[1]).read_text())['boots']
+if len(boots)!=3 or not all(b['rows_ok'] for b in boots):
+    raise SystemExit('diagnostic replay failed')
+print('Diagnostic raw replays',len(boots),'consistent')
+PY
+ test "$(grep -c 'P63FAIR case .*loaded=1 .*both=1 restored=1 exclusive=1' "$r/raw/selected-diag/serial.log")" = 6
+ test "$(grep -c 'P63TIERS case .*loaded=1 .*both=1 restored=1 exclusive=1 timeout=0' "$r/raw/selected-diag-tiers/serial.log")" = 4
+ for src in "$r/raw/selected-diag/serial.log" "$r/raw/notify-cancel/serial.log";do
+  for testname in CHECK GUARD CHAIN WAKE MIXED ADMIT ASSIST;do
+   grep -q "P63$testname PASS" "$src"
+  done
+  grep -q 'P63REL PASS mode=protected rounds=32 parked=32 exposed=0 protected=32' "$src"
+  test "$(grep -c 'P63ASSIST cycle=4 pair=19,49 chain=19,19 readers=89,89 .*stopped=1' "$src")" = 4
+ done
+ src="$r/raw/notify-cancel/serial.log"
+ grep -q 'P63WAKECANCEL case=3 phase=0 pending=1 rc=-4 drained=1 .*restored=1 reusable=1' "$src"
+ grep -q 'P63WAKECANCEL case=4 phase=1 pending=1 rc=0 drained=1 .*restored=1 reusable=1' "$src"
+ echo "Recovery, exclusion, service, progress and pending wakes verified."
  low "$t/disabled.py"
  low "$t/review/release.py" "$dest/independent" |tee "$dest/independent.txt"
  low "$t/acceptance.py" "$dest"

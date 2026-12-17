@@ -1,0 +1,8 @@
+[    0.378725] P63WAKECANCEL case=3 phase=0 pending=1 rc=-4 drained=1 writer_nv=1 restored=1 reusable=1
+[    0.381077] P63WAKECANCEL case=4 phase=1 pending=1 rc=0 drained=1 writer_nv=1 restored=1 reusable=1
+[    0.382872] P63WAKECANCEL PASS
+[    0.481706] P63REL PASS mode=protected rounds=32 parked=32 exposed=0 protected=32 max_wait_ns=70112
+[    0.567237] P63ASSIST cycle=4 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=1 kind=typed cpu=5
+[    0.579202] P63ASSIST cycle=4 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=1 kind=typed cpu=2
+[    0.592827] P63ASSIST cycle=4 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=1 kind=rwsem cpu=5
+[    0.605816] P63ASSIST cycle=4 pair=19,49 chain=19,19 readers=89,89 medium=59,59 high=19 service=49 stopped=1 kind=rwsem cpu=2
