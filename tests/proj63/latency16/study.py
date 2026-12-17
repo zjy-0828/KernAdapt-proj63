@@ -29,9 +29,11 @@ CASES = {
     'extra': ('NPCF', '0xf004040c', 320000, 1600000, 4000000),
 }
 # Reader comparisons keep the same role placement and fixed work budgets.
-# G has no service. Y/Z are separate opt-ins and each needs the L control.
+# G runs unassisted. L and T are prior service controls for specific variants.
 DUAL_TRIALS = {
     'readerorder': ('NPFG', 'order-curr/C', ['48']),
+    'readerjoin': ('NPTJ', 'select-join/C', ['48','39','45','55','40']),
+    'readersplit': ('NPTK', 'eager-join/C', ['48','39','45','52','40']),
     'readerlate':  ('NPLY', 'running-peer/C', ['39','45','46','51']),
     'readerselect': ('NPLC', 'select-peer/C', ['48','39','45','55']),
     'readereager': ('NPLZ', 'eager-peer/C', ['39','45','52']),
@@ -39,7 +41,7 @@ DUAL_TRIALS = {
 for study, (arms, _, _) in DUAL_TRIALS.items():
     CASES[study] = (arms, '0xf121200', 1600000, 3200000, 8000000)
 POLL_STUDIES = {'stress', 'aged', 'agedplain', 'idleassist', 'chainassist', *DUAL_TRIALS}
-PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111', Q='11111', T='11111', A='11111',G='11111',Y='11111',Z='11111')
+PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111', Q='11111', T='11111', A='11111',G='11111',Y='11111',Z='11111',J='11111',K='11111')
 
 
 def check(ok, message):
@@ -61,7 +63,7 @@ def image_paths(arms, study):
     if study in DUAL_TRIALS:
         label,variant,_=DUAL_TRIALS[study]
         check(label==arms,'dual trial labels')
-        groups=dict(N='aligned5/N',P='aligned5/P',F='aligned5/C',L='aligned5-service/C')
+        groups=dict(N='aligned5/N',P='aligned5/P',F='aligned5/C',L='aligned5-service/C',T='chain-assist/C')
         groups[label[-1]]=variant
     elif study=='aged':
         groups=dict(N='xm5/N',P='xm5/P',F='xm5/C',A='aged-xm/C')
@@ -86,8 +88,8 @@ def image_paths(arms, study):
 def validate(plan, images, arms, study):
     check(''.join(images) == arms and len(set(plan['sha256'].values())) == len(arms), 'arms')
     for key, img in images.items():
-        check(img['arm'] == ('C' if key in 'FLAQTGYZ' else key), key + ' build')
-        opts=dict(SERVICE=3 if (key in 'LQTYZ' or (key=='C' and study=='readerselect')) else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
+        check(img['arm'] == ('C' if key in 'FLAQTGYZJK' else key), key + ' build')
+        opts=dict(SERVICE=3 if (key in 'LQTYZJK' or (key=='C' and study=='readerselect')) else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
         if 'F' in arms or study in ('backend','idleassist','chainassist') or study in DUAL_TRIALS:
             opts['SEPARATE_LINES']=1
         if study in ('extra','aged'):
@@ -95,7 +97,7 @@ def validate(plan, images, arms, study):
         if key=='A':
             opts['AGED_ONCE']=1
         check(img['fixture']['options'] == opts, key + ' fixture')
-        if key in 'CFLAQTGYZ':
+        if key in 'CFLAQTGYZJK':
             spec = img['candidate']
             keys = selection()['patches'] if (key in 'FL' and ('F' in arms or study in ('backend','idleassist','chainassist'))) else LOCKS
             if study in DUAL_TRIALS:
@@ -162,7 +164,7 @@ def run(study, action, prefix):
         check(('using polling idle threads' in log)==(study in POLL_STUDIES), 'guest idle mode')
         check(bool(cfg.get('extra_medium')) == (study in ('extra','aged')), 'extra workload')
         check(bool(cfg.get('aged_once')) == (key=='A'), 'one aged deferral opt-in')
-        check(cfg['pi'] == PI[key] and cfg['service_cpu'] == (2 if (key in 'LQTYZ' or (key=='C' and study=='readerselect')) else None),
+        check(cfg['pi'] == PI[key] and cfg['service_cpu'] == (2 if (key in 'LQTYZJK' or (key=='C' and study=='readerselect')) else None),
               'unexpected executed configuration ' + boot['path'])
     if not pre:
         target = stats/'qualification.json'

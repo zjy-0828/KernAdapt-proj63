@@ -80,10 +80,14 @@ def run(name):
               ('资格明细',stat.name+'/qualification.json'),('独立复算',ind.name+'/')]),'']
     if not any(int(row['loops']) == 0 for row in levels):
         fmt[2]=fmt[2].replace('，无竞争 120,000 次','，本批不含无竞争场景')
-    if name in ('readerorder','readerlate','readereager','readerselect'):
+    if name in ('readerorder','readerlate','readereager','readerselect','readerjoin','readersplit'):
         fmt+=['批次固定为两名读者和一名高优先级写者。9、17 无干扰，12、20 为双干扰，24、26 仅第一名读者受扰，25、27 仅第二名读者受扰。客体 idle=poll。N 为 Linux 6.18，P 为集成时的 PI 核心。','']
         if name=='readerorder':
             fmt+=['四组都不启用服务。F 为已冻结的 24 片，G 只增加 48，允许用第二名读者的切出迹象调整等待次序。','']
+        elif name in ('readerjoin','readersplit'):
+            fmt+=['T、候选均显式启用 CPU2 服务和 39、40。T 在汇合后继承链成立时有界观察远端读者。' + (
+                  'J 新增 48、45、55，区分直接等待与协助派发。' if name=='readerjoin' else
+                  'K 新增 48、45、52，第二名读者与服务同核时允许提前派单。'),'']
         else:
             fmt+=['L 使用 F 的锁层并启用 CPU2 的 FIFO50 服务。' + (
                   'Y 在相同服务条件下应用 39、45、46、51，实际排队后复查第二名读者。' if name=='readerlate' else

@@ -54,9 +54,9 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         raise ValueError('35 is a distinct dispatch experiment')
     if '40' in numbers and set(numbers) & {'35','24','18'}:
         raise ValueError('40 needs the normal service dispatch and join')
-    if '55' in numbers and set(numbers) & {'40', '46', '47', '49', '52'}:
+    if '55' in numbers and set(numbers) & {'46', '47', '49', '52'}:
         raise ValueError('55 chooses a separate direct-guard and local-service policy')
-    if '52' in numbers and set(numbers) & {'40','46','47'}:
+    if '52' in numbers and set(numbers) & {'46','47'}:
         raise ValueError('52 is a separate local-service dispatch strategy')
     if '46' in numbers and set(numbers) & {'35','40','44','47'}:
         raise ValueError('46 uses a separate first-guard observation')
