@@ -37,7 +37,7 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
                          ('26','20'),('27','08'),('28','05'),('28','21'),('28','22'),('29','25'),('30','22'),('31','23'),('32','30'),('33','11'),('34','30'),('35','31'),('35','25'),
                          ('36','21'),('36','22'),('38','16'),('38','30'),('38','37'),
                          ('39','36'),('39','20'),('40','39'),('40','25'),
-                         ('41','05'),('41','22'),('42','22'),('43','25'),('44','38'),('45','39')]:
+                         ('41','05'),('41','22'),('42','22'),('43','25'),('44','38'),('45','39'),('46','45'),('47','45')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -52,6 +52,10 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         raise ValueError('35 is a distinct dispatch experiment')
     if '40' in numbers and set(numbers) & {'35','24','18'}:
         raise ValueError('40 needs the normal service dispatch and join')
+    if '46' in numbers and set(numbers) & {'35','40','44','47'}:
+        raise ValueError('46 uses a separate first-guard observation')
+    if '47' in numbers and '40' in numbers:
+        raise ValueError('47 is measured separately from the assisted join trial')
     pieces=[]
     for number in numbers:
         path,=PATCH.glob(number+'-*.patch')

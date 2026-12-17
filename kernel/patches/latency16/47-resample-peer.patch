@@ -1,0 +1,69 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1791,7 +1791,39 @@
+ EXPORT_SYMBOL_GPL(proj63_guard_assist_stop);
+ #endif
+ 
+-static bool proj63_parallel_readers(struct rw_semaphore *sem, unsigned int state)
++/*
++ * A remote wake can be in flight before the running reader sees its
++ * reschedule flag. Take one more snapshot before either donation. Only
++ * the local service and a runnable peer off CPU justify the extra check.
++ * The direct path would visit guard 1 first, so watch reader 0 there.
++ * Both paths retain real guard waits and the final count drain.
++ */
++static bool proj63_resample_peer(struct proj63_guard_assist *a,
++				  struct task_struct *x, struct task_struct *y,
++				  bool direct)
++{
++	struct task_struct *running = direct ? x : y;
++	struct task_struct *other = direct ? y : x;
++	unsigned int left = 16;
++
++	if (!proj63_local_peer(a, y) || READ_ONCE(other->on_cpu) ||
++	    task_cpu(running) == raw_smp_processor_id() || need_resched())
++		return false;
++
++	if (owner_on_cpu(running) && task_curr(running) &&
++	    !test_tsk_need_resched(running)) {
++		do {
++			cpu_relax();
++		} while (--left && !need_resched());
++	}
++	return !need_resched() && !READ_ONCE(other->on_cpu) &&
++	       task_is_running(other) && task_is_running(running) &&
++	       (!READ_ONCE(running->on_cpu) || test_tsk_need_resched(running) ||
++		!task_curr(running));
++}
++
++static bool proj63_parallel_readers(struct rw_semaphore *sem, unsigned int state,
++				    bool direct)
+ {
+ 	struct proj63_rwsem_progress *p = sem->read_progress;
+ 	struct proj63_guard_assist *a;
+@@ -1831,13 +1863,14 @@
+ 			    * even before a switch. These observations can
+ 			    * go stale; both guards are always drained.
+ 			    */
+-			   (!READ_ONCE(y->on_cpu) || test_tsk_need_resched(y) ||
++			   ((!direct && (!READ_ONCE(y->on_cpu) || test_tsk_need_resched(y) ||
+ 			    /* A local service can cover a switch in progress.
+ 			     * Require signs of displacement on both CPUs.
+ 			     */
+ 			    (task_cpu(y) == a->cpu && !task_curr(y) &&
+ 			     (!READ_ONCE(x->on_cpu) || test_tsk_need_resched(x) ||
+-			      !task_curr(x)))) &&
++			      !task_curr(x))))) ||
++			    proj63_resample_peer(a, x, y, direct)) &&
+ 			   sched_task_on_rq(x) && sched_task_on_rq(y) &&
+ 			   task_cpu(x) != task_cpu(y) && task_cpu(x) != a->cpu &&
+ 			   /* Starting on reader 1's CPU may preempt it. The
+@@ -1876,7 +1909,7 @@
+ 		return 0;
+ 	first = proj63_second_reader_first(sem, state, &direct);
+ #ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
+-	if (!direct && proj63_parallel_readers(sem, state))
++	if (proj63_parallel_readers(sem, state, direct))
+ 		return 0;
+ #endif
+ 	/* Admission is closed and the caller owns the gate. Each actual

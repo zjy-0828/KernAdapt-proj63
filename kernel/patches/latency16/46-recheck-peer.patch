@@ -1,0 +1,186 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1791,8 +1791,14 @@
+ #endif
+ }
+ 
++struct proj63_followup;
++#if defined(PROJ63_RWSEM_LOCAL_PI) && defined(PROJ63_RWSEM_ASSIST_AVAILABLE)
++static void proj63_peer_after_donation(struct proj63_followup *peer);
++#endif
++
+ /**
+  * __rt_mutex_slowlock - Locking slowpath invoked with lock::wait_lock held
++ * @peer:	optional follow-up on a local service, only on the first guard
+  * @project:	only for selected non-RT mutex and rwsem entry points
+  * @lock:	The rtmutex to block lock
+  * @ww_ctx:	WW mutex context pointer
+@@ -1806,7 +1812,8 @@
+ 				       unsigned int state,
+ 				       enum rtmutex_chainwalk chwalk,
+ 				       struct rt_mutex_waiter *waiter,
+-				       struct wake_q_head *wake_q, bool project)
++				       struct wake_q_head *wake_q, bool project,
++				       struct proj63_followup *peer)
+ {
+ 	struct rt_mutex *rtm = container_of(lock, struct rt_mutex, rtmutex);
+ 	struct ww_mutex *ww = ww_container_of(rtm);
+@@ -1830,6 +1837,17 @@
+ 	trace_contention_begin(lock, LCB_F_RT);
+ 
+ 	ret = task_blocks_on_rt_mutex(lock, waiter, current, ww_ctx, chwalk, wake_q);
++#if defined(PROJ63_RWSEM_LOCAL_PI) && defined(PROJ63_RWSEM_ASSIST_AVAILABLE)
++	/* Never kick a service under the first guard's wait_lock.
++	 * Re-arm and retry under that lock, even on a racing wakeup.
++	 */
++	if (peer && !ret) {
++		raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
++		proj63_peer_after_donation(peer);
++		raw_spin_lock_irq(&lock->wait_lock);
++		set_current_state(state);
++	}
++#endif
+ 	if (!ret && project && state == TASK_UNINTERRUPTIBLE && !ww_ctx)
+ 		proj63_wait_remote(lock, waiter, wake_q);
+ 	if (likely(!ret))
+@@ -1874,7 +1892,7 @@
+ 	waiter.ww_ctx = ww_ctx;
+ 
+ 	ret = __rt_mutex_slowlock(lock, ww_ctx, state, RT_MUTEX_MIN_CHAINWALK,
+-				  &waiter, wake_q, project);
++				  &waiter, wake_q, project, NULL);
+ 
+ 	debug_rt_mutex_free_waiter(&waiter);
+ 	lockevent_cond_inc(rtmutex_slow_wake, !wake_q_empty(wake_q));
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1791,6 +1791,95 @@
+ EXPORT_SYMBOL_GPL(proj63_guard_assist_stop);
+ #endif
+ 
++/*
++ * Only a gate owner that saw a displaced first reader and a running
++ * peer can get here. Its initial observation has not submitted a job.
++ * Do not retain task pointers across the two RCU read sections.
++ */
++struct proj63_followup {
++	struct rw_semaphore *sem;
++	struct rt_mutex_base *join;
++};
++
++static void proj63_peer_after_donation(struct proj63_followup *peer)
++{
++	struct rw_semaphore *sem = peer->sem;
++	struct proj63_guard_assist *a = sem->read_progress->assist;
++	struct proj63_rwsem_reader *slots = sem->reader_pi;
++	struct task_struct *x, *y;
++	int prio = READ_ONCE(a->task->normal_prio);
++	bool offer = false;
++
++	if (!smp_load_acquire(&a->ready) || raw_smp_processor_id() == a->cpu ||
++	    READ_ONCE(current->policy) != SCHED_FIFO ||
++	    READ_ONCE(current->normal_prio) >= prio ||
++	    READ_ONCE(current->prio) >= prio || !rt_prio(READ_ONCE(current->prio)))
++		return;
++	rcu_read_lock();
++	x = rt_mutex_owner(&slots[0].guard);
++	y = rt_mutex_owner(&slots[1].guard);
++	if (x && y && x != y && x != current && y != current &&
++	    READ_ONCE(slots[0].task) == x && READ_ONCE(slots[1].task) == y) {
++		barrier();
++		offer = task_cpu(y) == a->cpu && task_cpu(x) != a->cpu &&
++			(!READ_ONCE(y->on_cpu) || test_tsk_need_resched(y) || !task_curr(y)) &&
++			task_is_running(x) && task_is_running(y) &&
++			sched_task_on_rq(x) && sched_task_on_rq(y) &&
++			READ_ONCE(x->normal_prio) > prio &&
++			READ_ONCE(x->prio) == READ_ONCE(current->prio) &&
++			READ_ONCE(y->prio) > prio &&
++			rt_mutex_owner(&slots[0].guard) == x &&
++			rt_mutex_owner(&slots[1].guard) == y &&
++			atomic_read(&sem->rwbase.readers) == 2;
++	}
++	rcu_read_unlock();
++	if (!offer)
++		return;
++	peer->join = &a->join[READ_ONCE(a->next)];
++	WRITE_ONCE(a->ready, false);
++	WRITE_ONCE(a->job, &slots[1].guard);
++	complete(&a->kick);
++}
++
++static noinline bool proj63_recheck_reader(struct rw_semaphore *sem)
++{
++	struct proj63_followup peer = { .sem = sem };
++	struct rt_mutex_base *g = &sem->reader_pi[0].guard;
++	struct rt_mutex_waiter waiter;
++	DEFINE_WAKE_Q(wake_q);
++	unsigned long flags;
++	int ret = 0;
++
++	lockdep_assert(!current->pi_blocked_on);
++	if (!rt_mutex_try_acquire(g)) {
++		rt_mutex_pre_schedule();
++		raw_spin_lock_irqsave(&g->wait_lock, flags);
++		rt_mutex_init_waiter(&waiter);
++		waiter.ww_ctx = NULL;
++		ret = __rt_mutex_slowlock(g, NULL, TASK_UNINTERRUPTIBLE,
++					  RT_MUTEX_MIN_CHAINWALK, &waiter, &wake_q,
++					  true, &peer);
++		debug_rt_mutex_free_waiter(&waiter);
++		lockevent_cond_inc(rtmutex_slow_wake, !wake_q_empty(&wake_q));
++		raw_spin_unlock_irqrestore_wake(&g->wait_lock, flags, &wake_q);
++		rt_mutex_post_schedule();
++	}
++	if (!ret)
++		__rt_mutex_unlock(g);
++	/* Always join an actual job. No job means no change to guard 1.
++	 * A failed first visit returns to the ordinary complete scan.
++	 */
++	if (peer.join) {
++		__rt_mutex_lock(peer.join, TASK_UNINTERRUPTIBLE);
++		__rt_mutex_unlock(peer.join);
++	} else if (!ret && atomic_read(&sem->rwbase.readers)) {
++		g = &sem->reader_pi[1].guard;
++		__rt_mutex_lock(g, TASK_UNINTERRUPTIBLE);
++		__rt_mutex_unlock(g);
++	}
++	return !ret;
++}
++
+ static bool proj63_parallel_readers(struct rw_semaphore *sem, unsigned int state)
+ {
+ 	struct proj63_rwsem_progress *p = sem->read_progress;
+@@ -1798,7 +1887,7 @@
+ 	struct proj63_rwsem_reader *slots = sem->reader_pi;
+ 	struct task_struct *x, *y;
+ 	struct rt_mutex_base *join;
+-	bool eligible = false;
++	bool eligible = false, recheck = false;
+ 	int prio;
+ 
+ 	if (!p || !p->assist || state != TASK_UNINTERRUPTIBLE ||
+@@ -1837,7 +1926,10 @@
+ 			     */
+ 			    (task_cpu(y) == a->cpu && !task_curr(y) &&
+ 			     (!READ_ONCE(x->on_cpu) || test_tsk_need_resched(x) ||
+-			      !task_curr(x)))) &&
++			      !task_curr(x))) ||
++			    (task_cpu(y) == a->cpu &&
++			     (!READ_ONCE(x->on_cpu) || test_tsk_need_resched(x) ||
++			      !task_curr(x)) && (recheck = true))) &&
+ 			   sched_task_on_rq(x) && sched_task_on_rq(y) &&
+ 			   task_cpu(x) != task_cpu(y) && task_cpu(x) != a->cpu &&
+ 			   /* Starting on reader 1's CPU may preempt it. The
+@@ -1854,6 +1946,12 @@
+ 	rcu_read_unlock();
+ 	if (!eligible)
+ 		return false;
++	if (recheck) {
++		if (irqs_disabled() || IS_ENABLED(CONFIG_DEBUG_RT_MUTEXES) ||
++		    IS_ENABLED(CONFIG_DEBUG_LOCK_ALLOC))
++			return false;
++		return proj63_recheck_reader(sem);
++	}
+ 	join = &a->join[READ_ONCE(a->next)];
+ 	WRITE_ONCE(a->ready, false);
+ 	WRITE_ONCE(a->job, &slots[1].guard);
