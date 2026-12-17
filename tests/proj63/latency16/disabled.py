@@ -8,7 +8,7 @@ import re
 from candidate import LAB, ROOT
 from checked import require_checked
 from general_check import replay
-from stats import capture, COLUMNS, EXTRA
+from stats import capture, COLUMNS, EXTRA, EXTENDED
 from verify_images import inspect, manifest, require
 
 def verify(label, dump=False):
@@ -40,6 +40,20 @@ def verify(label, dump=False):
     require(len(rows)==52 and len({k[0] for k in rows})==28, 'missing cases')
     require(all(v['pi']=='00000' for v in rows.values()), 'unexpected PI state')
     require(state['inputs'][str(path/'bzImage')]==info['image_sha256'], 'guest binary identity')
+    holders=references=0
+    for v in EXTENDED.iter_unpack((boot/'rows.bin').read_bytes()):
+        i=v[0]
+        if i in (0,5,13,21,22,23):
+            # The native RT reference retains its own PI when project PI is off.
+            if i==22 and v[13]==19 and v[14]==89:
+                references+=1
+            continue
+        dual=i in (9,12,17,20,24,25,26,27)
+        require((v[13],v[14])==(89,89) and
+                (v[21],v[22])==((89,89) if dual else (0,0)),
+                f'non-native priority sample {i} {v[1]} {v[2]}')
+        holders+=1
+    require(holders==22*2*72 and references>0,'disabled control or native RT reference absent')
     n=sum(g['count'] for g in rows.values())
     print('Disabled F / KVM / compatibility only')
     print('image',info['image_sha256'])
@@ -47,6 +61,7 @@ def verify(label, dump=False):
     print('patches',len(expected['patches']),'sources',len(expected['output']),
           'pi',cfg['pi'],'service',cfg['service_cpu'])
     print('cases=28 strata=52 measured=%d warmup=%d rows_ok=1' % (n,52*cfg['warm']))
+    print('native holder samples',holders,'native rt_mutex boost+restore',references)
     if dump:
         (boot/'image.json').write_text(json.dumps(info,indent=2)+'\n')
 

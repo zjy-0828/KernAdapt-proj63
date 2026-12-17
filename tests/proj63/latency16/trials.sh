@@ -131,6 +131,15 @@ print('Diagnostic invariants verified',r['path'])
 PY
 }
 case $mode in
+ release)
+  [[ $name == notify ]]
+  export SEPARATE_LINES=1
+  SERIES=$(cut -c1-2 kernel/patches/latency16/series | paste -sd,)
+  build_variant N separate
+  build_variant P separate
+  build_variant C notify
+  SERVICE=3 build_variant C notify-service
+  ;;
  refresh|refresh-xm)
   export SEPARATE_LINES=1
   SERIES=$(cut -c1-2 kernel/patches/latency16/series | paste -sd,)
