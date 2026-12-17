@@ -24,7 +24,7 @@ case $1 in
   ;;
  check) "$t/trials.sh" diag current-assist-diag "$core,39,45" 3 protected stress-tier ;;
  build)
-  test -s "$r/raw/current-assist-diag/checked.json"
+  python3 -B "$t/checked.py" "$r/raw/current-assist-diag" --tiers
   "$t/trials.sh" time current-assist "$core,39,45" 3
   ;;
  check-late) "$t/trials.sh" diag late-assist-diag "$core,39,45,46" 3 protected stress-tier ;;
@@ -33,7 +33,7 @@ case $1 in
   label=${1#build-}
   suffix=46
   if [[ $label == sample ]]; then suffix=47;fi
-  test -s "$r/raw/$label-assist-diag/checked.json"
+  python3 -B "$t/checked.py" "$r/raw/$label-assist-diag" --tiers
   "$t/trials.sh" time "$label-assist" "$core,39,45,$suffix" 3
   ;;
  pilot)

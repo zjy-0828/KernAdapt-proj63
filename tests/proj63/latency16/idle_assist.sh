@@ -9,9 +9,11 @@ series=$(cut -c1-2 kernel/patches/latency16/series | paste -sd,)
 export SEPARATE_LINES=1
 case $1 in
  check) "$t/trials.sh" diag idle-assist-diag "$series,39" 3 protected stress-tier ;;
- build) "$t/trials.sh" time idle-assist "$series,39" 3 ;;
+ build) python3 -B "$t/checked.py" "$r/raw/idle-assist-diag" --tiers
+  "$t/trials.sh" time idle-assist "$series,39" 3 ;;
  check-chain) "$t/trials.sh" diag chain-assist-diag "$series,39,40" 3 protected stress-tier ;;
- build-chain) "$t/trials.sh" time chain-assist "$series,39,40" 3 ;;
+ build-chain) python3 -B "$t/checked.py" "$r/raw/chain-assist-diag" --tiers
+  "$t/trials.sh" time chain-assist "$series,39,40" 3 ;;
  pilot|pilot-chain)
   root="$r/idle-assist-pilot"
   arms=(F="$images/aligned5/C/bzImage" L="$images/aligned5-service/C/bzImage" Q="$images/idle-assist/C/bzImage")

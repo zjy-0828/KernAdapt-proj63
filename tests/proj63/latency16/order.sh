@@ -27,7 +27,7 @@ case $1 in
  check-watch) "$t/trials.sh" diag order-watch-diag "$core,48,49" 0 protected stress-tier ;;
  build)
   for label in curr watch; do
-   test -s "$r/raw/order-$label-diag/checked.json"
+   python3 -B "$t/checked.py" "$r/raw/order-$label-diag" --tiers
    grep -q 'P63ORDER PASS' "$r/raw/order-$label-diag/serial.log"
    suffix=48
    if [[ $label == watch ]]; then suffix=48,49;fi

@@ -13,7 +13,9 @@ check_variant() {
 }
 
 measure_variant() {
- test -s "$r/raw/$1-diag/checked.json"
+ local flags=()
+ if [[ $1 != count-direct && $1 != count-hint ]]; then flags+=(--tiers); fi
+ python3 -B "$t/checked.py" "$r/raw/$1-diag" "${flags[@]}"
  "$t/trials.sh" time "$1" "$core,$2" 0
 }
 

@@ -51,6 +51,7 @@ case $1 in
   "$t/trials.sh" diag aged-diag "$series,37,38" 0 protected stress-tier
   ;;
  build)
+  python3 -B "$t/checked.py" "$r/raw/aged-diag" --tiers
   "$t/trials.sh" aged aged-xm "$series,37,38" 1 1 0
   "$t/trials.sh" aged aged-normal "$series,37,38" 1 0 0
   "$t/trials.sh" aged flush-xm "$series,37" 0 1 0
@@ -68,7 +69,7 @@ case $1 in
   "$t/trials.sh" diag early-diag "$series,37,38,44" 0 protected stress-tier
   ;;
  early-build)
-  test -s "$r/raw/early-diag/checked.json"
+  python3 -B "$t/checked.py" "$r/raw/early-diag" --tiers
   "$t/trials.sh" aged early-xm "$series,37,38,44" 1 1 0
   "$t/trials.sh" aged early-normal "$series,37,38,44" 1 0 0
   ;;
