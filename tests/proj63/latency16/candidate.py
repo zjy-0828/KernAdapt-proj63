@@ -38,7 +38,7 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
                          ('36','21'),('36','22'),('38','16'),('38','30'),('38','37'),
                          ('39','36'),('39','20'),('40','39'),('40','25'),
                          ('41','05'),('41','22'),('42','22'),('43','25'),('44','38'),('45','39'),('46','45'),('47','45'),
-                         ('48','08'),('48','23'),('49','48')]:
+                         ('48','08'),('48','23'),('49','48'),('50','43')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -59,6 +59,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         raise ValueError('47 is measured separately from the assisted join trial')
     if '27' in numbers and '48' in numbers:
         raise ValueError('48 replaces the older order hint')
+    if '50' in numbers and set(numbers) & {'35', '40', '44', '46'}:
+        raise ValueError('50 needs the unmodified writer-gate wrapper')
     pieces=[]
     for number in numbers:
         path,=PATCH.glob(number+'-*.patch')
@@ -162,6 +164,16 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
               b'\t\t\t\t}\n')
         before,after=tag.split(b'\n',1)
         files[rt]=files[rt].replace(tag,before+b'\n'+call+after)
+        if '50' in numbers:
+            for tag,phase in ((b'\t\tp63_poll_event(lock, waiter->proj63_polling);\n',
+                               b'waiter->proj63_polling ? 2 : 1'),
+                              (b'\t\t\t\t\tp63_poll_window(lock);\n', b'0')):
+                if files[rt].count(tag)!=1:
+                    raise ValueError('gate poll probe anchor')
+                pad=tag[:len(tag)-len(tag.lstrip())]
+                call=(pad+b'{\n'+pad+b'\textern void p63_gate_event(struct rt_mutex_base *, unsigned int);\n\n'
+                      +pad+b'\tp63_gate_event(lock, '+phase+b');\n'+pad+b'}\n')
+                files[rt]=files[rt].replace(tag,tag+call)
     if release_probe:
         # Deliberately widen one guard retirement in diagnostic kernels.
         rw='kernel/locking/rwsem.c'

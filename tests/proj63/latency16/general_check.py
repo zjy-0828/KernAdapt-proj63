@@ -224,7 +224,7 @@ def replay(path, diagnostic=False):
                   'fair':'FAIR DONE', 'tiers':'TIERS DONE', 'chaincheck':'CHAIN PASS',
                   'peercheck':'PEER PASS', 'wakecheck':'WAKE PASS',
                   'wakecancel':'WAKECANCEL PASS', 'wakeidle':'WAKEIDLE PASS jobs=0 cases=5',
-                  'spincheck':'SPIN PASS', 'latecheck':'LATE PASS', 'ordercheck':'ORDER PASS'}
+                  'gatecheck':'GATE PASS', 'spincheck':'SPIN PASS', 'latecheck':'LATE PASS', 'ordercheck':'ORDER PASS'}
         count_modes = [opt for opt in words if opt.startswith('p63.countcheck=')]
         if count_modes:
             check(len(count_modes) == 1 and count_modes[0][-2:] in ('=1', '=2', '=3') and

@@ -1,0 +1,139 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -554,15 +554,27 @@
+ 	}
+ }
+ 
+-/* Only public mutex_lock() can arm the handshake. Other builds of
+- * this translation unit retain the original unconditional wake.
++/* Only ordinary mutex_lock() and selected writer gates can arm this
++ * handshake. The local rwsem copy also handles guards, admission and
++ * service joins. Those retain the original project poll, never a tag.
+  */
+ #if defined(CONFIG_PROJ63_MUTEX_PI) && defined(CONFIG_SMP) && \
+-	defined(RT_MUTEX_BUILD_MUTEX) && !defined(PROJ63_RWSEM_LOCAL_PI) && \
++	defined(RT_MUTEX_BUILD_MUTEX) && \
+ 	!defined(WW_RT) && !defined(CONFIG_PREEMPT_RT) && \
+ 	!defined(CONFIG_DEBUG_RT_MUTEXES) && !defined(CONFIG_DEBUG_LOCK_ALLOC) && \
+ 	!defined(CONFIG_DEBUG_MUTEXES) && !defined(CONFIG_DEBUG_ATOMIC_SLEEP)
+ #define PROJ63_POLL_HANDOFF
++#endif
++
++/* The gate is identified by its caller, never by inferring an enclosing
++ * rwsem from an arbitrary rtmutex. Keep the native signatures unchanged.
++ */
++#if defined(PROJ63_POLL_HANDOFF) && defined(PROJ63_RWSEM_LOCAL_PI) && \
++	!defined(CONFIG_DEBUG_RWSEMS)
++#define PROJ63_GATE_POLL 2U
++typedef unsigned int proj63_policy_t;
++#else
++typedef bool proj63_policy_t;
+ #endif
+ 
+ static __always_inline void rt_mutex_wake_q_add(struct rt_wake_q_head *wqh,
+@@ -1660,7 +1672,7 @@
+ 					   unsigned int state,
+ 					   struct hrtimer_sleeper *timeout,
+ 					   struct rt_mutex_waiter *waiter,
+-					   struct wake_q_head *wake_q, bool project)
++					   struct wake_q_head *wake_q, proj63_policy_t project)
+ 	__releases(&lock->wait_lock) __acquires(&lock->wait_lock)
+ {
+ 	struct rt_mutex *rtm = container_of(lock, struct rt_mutex, rtmutex);
+@@ -1674,7 +1686,13 @@
+ #else
+ 	bool retry = false;
+ #endif
+-#ifdef PROJ63_POLL_HANDOFF
++#ifdef PROJ63_GATE_POLL
++	bool poll_once = project == PROJ63_GATE_POLL && !timeout && !ww_ctx &&
++			 state == TASK_UNINTERRUPTIBLE &&
++			 (READ_ONCE(current->policy) == SCHED_FIFO ||
++			  READ_ONCE(current->policy) == SCHED_RR) &&
++			 rt_prio(READ_ONCE(current->prio));
++#elif defined(PROJ63_POLL_HANDOFF)
+ 	bool poll_once = retry;
+ #endif
+ #ifdef CONFIG_PROJ63_LATENCY_EVENTS
+@@ -1868,7 +1886,7 @@
+ 				       unsigned int state,
+ 				       enum rtmutex_chainwalk chwalk,
+ 				       struct rt_mutex_waiter *waiter,
+-				       struct wake_q_head *wake_q, bool project)
++				       struct wake_q_head *wake_q, proj63_policy_t project)
+ {
+ 	struct rt_mutex *rtm = container_of(lock, struct rt_mutex, rtmutex);
+ 	struct ww_mutex *ww = ww_container_of(rtm);
+@@ -1927,7 +1945,7 @@
+ static inline int __rt_mutex_slowlock_policy(struct rt_mutex_base *lock,
+ 					     struct ww_acquire_ctx *ww_ctx,
+ 					     unsigned int state,
+-					     struct wake_q_head *wake_q, bool project)
++					     struct wake_q_head *wake_q, proj63_policy_t project)
+ {
+ 	struct rt_mutex_waiter waiter;
+ 	int ret;
+@@ -1960,7 +1978,7 @@
+  */
+ static int __sched rt_mutex_slowlock_policy(struct rt_mutex_base *lock,
+ 				     struct ww_acquire_ctx *ww_ctx,
+-				     unsigned int state, bool project)
++				     unsigned int state, proj63_policy_t project)
+ {
+ 	DEFINE_WAKE_Q(wake_q);
+ 	unsigned long flags;
+@@ -1985,7 +2003,7 @@
+ 	 */
+ 	raw_spin_lock_irqsave(&lock->wait_lock, flags);
+ 	ret = __rt_mutex_slowlock_policy(lock, ww_ctx, state, &wake_q,
+-					  project && !irqs_disabled_flags(flags));
++					  irqs_disabled_flags(flags) ? 0 : project);
+ 	raw_spin_unlock_irqrestore_wake(&lock->wait_lock, flags, &wake_q);
+ 	rt_mutex_post_schedule();
+ 
+--- a/kernel/locking/rtmutex_common.h
++++ b/kernel/locking/rtmutex_common.h
+@@ -44,7 +44,7 @@
+  * @task:		task reference to the blocked task
+  * @lock:		Pointer to the rt_mutex on which the waiter blocks
+  * @wake_state:		Wakeup state to use (TASK_NORMAL or TASK_RTLOCK_WAIT)
+- * @proj63_polling:	Ordinary project mutex spinner, protected by wait_lock
++ * @proj63_polling:	Mutex or writer gate spinner, protected by wait_lock
+  * @ww_ctx:		WW context pointer
+  *
+  * @tree is ordered by @lock->wait_lock
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1876,8 +1876,30 @@
+ #define rwbase_restore_current_state()			\
+ 	__set_current_state(TASK_RUNNING)
+ 
+-#define rwbase_rtmutex_lock_state(rtm, state)		\
+-	__rt_mutex_lock(rtm, state)
++#ifdef PROJ63_GATE_POLL
++/* Only rwbase_write_lock_mode() calls this hook. Its gate may have a
++ * reader or a writer as current owner. The normal PI queue still decides
++ * who acquires it and rwbase still drains every guard and read credit.
++ */
++static __always_inline int proj63_write_gate(struct rt_mutex_base *gate,
++					     unsigned int state)
++{
++	struct rwbase_rt *rwb = container_of(gate, struct rwbase_rt, rtmutex);
++	struct rw_semaphore *sem = container_of(rwb, struct rw_semaphore, rwbase);
++	struct proj63_rwsem_progress *p;
++
++	lockdep_assert(!current->pi_blocked_on);
++	if (likely(rt_mutex_try_acquire(gate)))
++		return 0;
++	p = sem->read_progress;
++	if (state == TASK_UNINTERRUPTIBLE && p && p->writer_admission_ready)
++		return rt_mutex_slowlock_policy(gate, NULL, state, PROJ63_GATE_POLL);
++	return rt_mutex_slowlock(gate, NULL, state);
++}
++#define rwbase_rtmutex_lock_state(rtm, state) proj63_write_gate(rtm, state)
++#else
++#define rwbase_rtmutex_lock_state(rtm, state) __rt_mutex_lock(rtm, state)
++#endif
+ 
+ #define rwbase_rtmutex_slowlock_locked(rtm, state, wq)	\
+ 	__rt_mutex_slowlock_locked(rtm, NULL, state, wq)

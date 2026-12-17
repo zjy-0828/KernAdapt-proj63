@@ -34,6 +34,7 @@ inspect_guest() {
  if [[ ,$SERIES, == *,43,* ]]; then extra="$extra p63.spincheck=1"; fi
  if [[ ,$SERIES, == *,46,* ]]; then extra="$extra p63.latecheck=1"; fi
  if [[ ,$SERIES, == *,48,* ]]; then extra="$extra p63.ordercheck=1"; fi
+ if [[ ,$SERIES, == *,50,* ]]; then extra="$extra p63.gatecheck=1"; fi
  local countmode=0
  if [[ ,$SERIES, == *,41,* ]]; then countmode=1; fi
  if [[ ,$SERIES, == *,42,* ]]; then countmode=$((countmode+2)); fi
@@ -63,6 +64,10 @@ inspect_guest() {
  if [[ ,$SERIES, == *,48,* ]]; then
   grep -q 'P63ORDER PASS' "$log"
   test "$(grep -c 'P63ORDER typed=.*no_service=1 restored=1 reusable=1' "$log")" = 6
+ fi
+ if [[ ,$SERIES, == *,50,* ]]; then
+  grep -q 'P63GATE PASS' "$log"
+  test "$(grep -c 'P63GATE case=.*restored=1 reusable=1' "$log")" = 8
  fi
  if ((countmode)); then grep -q 'P63COUNT PASS' "$log"; fi
  for key in CHECK GUARD CHAIN ASSIST ADMIT MIXED; do grep -q "P63$key PASS" "$log"; done

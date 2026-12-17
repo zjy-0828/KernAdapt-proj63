@@ -47,6 +47,13 @@ case $1 in
     I="$images/count-direct/C/bzImage" J="$images/count-hint/C/bzImage" K="$images/count-both/C/bzImage"
   python3 -B "$t/join_cost.py" "$r/count-cross" "$r/count-cross-stats/exit-order.csv"
   ;;
+ gate) check_variant gate-poll 43,50 stress-tier ;;
+ build-gate) measure_variant gate-poll 43,50 ;;
+ writers)
+  # Match a project-mutex-only build to the same tree with gate polling.
+  pilot gate-poll 0xecec0 'NP NS NU PS PU SU' N="$images/separate/N/bzImage" \
+    P="$images/separate/P/bzImage" S="$images/running-handoff/C/bzImage" U="$images/gate-poll/C/bzImage"
+  ;;
  spin) check_variant running-handoff 43 stress-tier ;;
  build-spin)
   measure_variant running-handoff 43
