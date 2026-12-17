@@ -23,6 +23,7 @@ def export(dest,rows):
 AFTER_REFRESH={
     'order': ('ordinary-order5', 'only-idle-order5', 'polling-order5'),
     'assist': ('idle-assist-pilot','chain-assist-pilot','dispatch-compare','peer-default','peer-window'),
+    'selection': ('select-default','select-window'),
     'handoff': ('count-cross','spin-handoff','spin-handoff-xm','gate-poll','guard-exit'),
     'mixed': ('aged-m','aged-no-m','early-m','early-no-m'),
 }

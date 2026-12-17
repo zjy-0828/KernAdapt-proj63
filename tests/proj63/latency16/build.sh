@@ -114,6 +114,8 @@ if [[ ${DIAG:-0} == 1 ]]; then
   [[ $src != fair && ( $a == N || $a == O || $a == B ) ]] && continue
   if [[ $a == C && $src == fair && ${ADMIT_WATCH:-0} == 1 ]]; then
    python3 -B "$t/admit_watch.py" >"$s/kernel/locking/p63fair.c"
+  elif [[ $src == reorder_check && ,${SERIES:-}, == *,55,* ]]; then
+   sed '1a#define P63_SELECT_CHECK 1' "$t/$src.c" >"$s/kernel/locking/p63$src.c"
   elif [[ $src == wake_check && ,${SERIES:-}, == *,5[34],* ]]; then
    {
     head -1 "$t/$src.c"

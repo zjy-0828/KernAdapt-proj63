@@ -38,7 +38,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
                          ('36','21'),('36','22'),('38','16'),('38','30'),('38','37'),
                          ('39','36'),('39','20'),('40','39'),('40','25'),
                          ('41','05'),('41','22'),('42','22'),('43','25'),('44','38'),('45','39'),('46','45'),('47','45'),
-                         ('48','08'),('48','23'),('49','48'),('50','43'),('51','46'),('52','45'),('53','36'),('54','36')]:
+                         ('48','08'),('48','23'),('49','48'),('50','43'),('51','46'),('52','45'),('53','36'),('54','36'),
+                         ('55','48'),('55','45')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -53,6 +54,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         raise ValueError('35 is a distinct dispatch experiment')
     if '40' in numbers and set(numbers) & {'35','24','18'}:
         raise ValueError('40 needs the normal service dispatch and join')
+    if '55' in numbers and set(numbers) & {'40', '46', '47', '49', '52'}:
+        raise ValueError('55 chooses a separate direct-guard and local-service policy')
     if '52' in numbers and set(numbers) & {'40','46','47'}:
         raise ValueError('52 is a separate local-service dispatch strategy')
     if '46' in numbers and set(numbers) & {'35','40','44','47'}:

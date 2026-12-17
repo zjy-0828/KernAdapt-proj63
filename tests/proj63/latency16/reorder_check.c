@@ -284,7 +284,7 @@ static void expect_donation(int id, bool second)
 		CHECK(!smp_load_acquire(&team[1 - id].boosted));
 }
 
-static void run_case(int which)
+static void run_case(int which, bool local)
 {
 	ktime_t limit;
 	int i;
@@ -293,6 +293,10 @@ static void run_case(int which)
 	stage = 0;
 	first = which == M_ON_L0 ? L0 : L1;
 	CHECK(!bank->progress.assist && sem->read_progress == &bank->progress);
+	if (local) {
+		CHECK(!proj63_rwsem_assist_start(sem, bank, 2));
+		CHECK(bank->progress.assist);
+	}
 	atomic_set(&inside, 0);
 	atomic_set(&writes, 0);
 	for (i = 0; i < NROLE; i++)
@@ -326,6 +330,8 @@ static void run_case(int which)
 		CHECK(!kthread_stop_put(team[i].task));
 	stage = 5;
 	CHECK(atomic_read(&writes) == 1 && !atomic_read(&inside));
+	if (local)
+		CHECK(!proj63_rwsem_assist_stop(sem, bank));
 	CHECK(!bank->progress.assist && !bank->progress.sleeping_for_count);
 	CHECK(!rt_mutex_base_is_locked(&sem->rwbase.rtmutex));
 	CHECK(!rt_mutex_has_waiters(&sem->rwbase.rtmutex));
@@ -338,6 +344,11 @@ static void run_case(int which)
 	take_write();
 	CHECK(rt_mutex_owner(&sem->rwbase.rtmutex) == current);
 	drop_write();
+	if (local) {
+		pr_info("P63SELECT typed=%d case=%d first=%d second=%d jobs=0 restored=1 reusable=1\n",
+			typed, which, first, 1 - first);
+		return;
+	}
 	pr_info("P63ORDER typed=%d case=%d medium_cpu=%d pending=%d first=%d second=%d no_service=1 restored=1 reusable=1\n",
 		typed, scenario, first + 1, which == M_PENDING_L1, first, 1 - first);
 }
@@ -361,7 +372,11 @@ static int __init order_check_init(void)
 		sem = typed ? &typed_lock.backend : &rw;
 		bank = typed ? &typed_lock.bank : &rw_bank;
 		for (i = M_ON_L0; i <= M_PENDING_L1; i++)
-			run_case(i);
+			run_case(i, false);
+#ifdef P63_SELECT_CHECK
+		for (i = M_ON_L0; i <= M_PENDING_L1; i++)
+			run_case(i, true);
+#endif
 	}
 	CHECK(!set_cpus_allowed_ptr(current, &saved));
 	pr_info("P63ORDER PASS\n");

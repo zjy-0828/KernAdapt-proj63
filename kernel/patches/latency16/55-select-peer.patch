@@ -1,0 +1,34 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1576,7 +1576,12 @@
+ 	if (!READ_ONCE(b->on_cpu))
+ 		return true;
+ #ifdef PROJ63_RWSEM_ASSIST_AVAILABLE
+-	if (sem->read_progress && sem->read_progress->assist)
++	/* With a local service, guard 1 can still be the best
++	 * direct target while the remote first owner makes progress.
++	 * The caller checks the first owner again before going direct.
++	 */
++	if (sem->read_progress && sem->read_progress->assist &&
++	    !proj63_local_peer(sem->read_progress->assist, b))
+ 		return false;
+ #endif
+ 	if (task_cpu(a) == task_cpu(b) ||
+@@ -1860,12 +1865,12 @@
+ 			    * go stale; both guards are always drained.
+ 			    */
+ 			   (!READ_ONCE(y->on_cpu) || test_tsk_need_resched(y) ||
+-			    /* A local service can cover a switch in progress.
+-			     * Require signs of displacement on both CPUs.
++			    /* An earlier snapshot did not select the direct
++			     * second-guard path. Recheck the peer at dispatch.
++			     * A switch can clear need_resched before on_cpu,
++			     * even when x has never been displaced.
+ 			     */
+-			    (task_cpu(y) == a->cpu && !task_curr(y) &&
+-			     (!READ_ONCE(x->on_cpu) || test_tsk_need_resched(x) ||
+-			      !task_curr(x)))) &&
++			    (task_cpu(y) == a->cpu && !task_curr(y))) &&
+ 			   sched_task_on_rq(x) && sched_task_on_rq(y) &&
+ 			   task_cpu(x) != task_cpu(y) && task_cpu(x) != a->cpu &&
+ 			   /* Starting on reader 1's CPU may preempt it. The

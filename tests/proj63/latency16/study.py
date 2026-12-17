@@ -33,6 +33,7 @@ CASES = {
 DUAL_TRIALS = {
     'readerorder': ('NPFG', 'order-curr/C', ['48']),
     'readerlate':  ('NPLY', 'running-peer/C', ['39','45','46','51']),
+    'readerselect': ('NPLC', 'select-peer/C', ['48','39','45','55']),
     'readereager': ('NPLZ', 'eager-peer/C', ['39','45','52']),
 }
 for study, (arms, _, _) in DUAL_TRIALS.items():
@@ -86,7 +87,7 @@ def validate(plan, images, arms, study):
     check(''.join(images) == arms and len(set(plan['sha256'].values())) == len(arms), 'arms')
     for key, img in images.items():
         check(img['arm'] == ('C' if key in 'FLAQTGYZ' else key), key + ' build')
-        opts=dict(SERVICE=3 if key in 'LQTYZ' else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
+        opts=dict(SERVICE=3 if (key in 'LQTYZ' or (key=='C' and study=='readerselect')) else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
         if 'F' in arms or study in ('backend','idleassist','chainassist') or study in DUAL_TRIALS:
             opts['SEPARATE_LINES']=1
         if study in ('extra','aged'):
@@ -108,7 +109,7 @@ def validate(plan, images, arms, study):
                 keys=selection()['patches'] + ['39','40']
             check(spec['us'] == 32 and [p[:2] for p in spec['patches']] == keys,
                   key + ' patches')
-    if 'L' in images and ('C' in images or 'F' in images):
+    if 'L' in images and ('C' in images or 'F' in images) and study not in DUAL_TRIALS:
         baseline='F' if 'F' in arms else 'C'
         check(images[baseline]['candidate'] == images['L']['candidate'],
               'L must have identical core')
@@ -161,7 +162,7 @@ def run(study, action, prefix):
         check(('using polling idle threads' in log)==(study in POLL_STUDIES), 'guest idle mode')
         check(bool(cfg.get('extra_medium')) == (study in ('extra','aged')), 'extra workload')
         check(bool(cfg.get('aged_once')) == (key=='A'), 'one aged deferral opt-in')
-        check(cfg['pi'] == PI[key] and cfg['service_cpu'] == (2 if key in 'LQTYZ' else None),
+        check(cfg['pi'] == PI[key] and cfg['service_cpu'] == (2 if (key in 'LQTYZ' or (key=='C' and study=='readerselect')) else None),
               'unexpected executed configuration ' + boot['path'])
     if not pre:
         target = stats/'qualification.json'
