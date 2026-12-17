@@ -37,6 +37,9 @@ case $1 in
  default)
   pilot ordinary-order 'p63.n=512 p63.u=10000 p63.warm=128 p63.mask=0xc120000 p63.short=32000 p63.long=1600000 p63.med=4000000'
   ;;
+ idle-only)
+  pilot only-idle-order 'idle=poll p63.n=512 p63.u=10000 p63.warm=128 p63.mask=0xc120000 p63.short=32000 p63.long=1600000 p63.med=4000000'
+  ;;
  poll)
   pilot polling-order 'idle=poll p63.n=256 p63.u=10000 p63.warm=64 p63.mask=0xf121200 p63.short=320000 p63.long=4800000 p63.med=12000000'
   ;;
