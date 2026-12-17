@@ -43,7 +43,7 @@ case $1 in
   root="$r/dispatch-compare"
   img="$r/images"
   params='idle=poll p63.n=256 p63.u=10000 p63.warm=64 p63.mask=0xc120000 p63.short=1600000 p63.long=4800000 p63.med=12000000'
-  python3 -B "$t/series.py" "$root" "$params" N="$img/separate/N/bzImage" \
+  "$t/pilot.sh" "$root" "$params" N="$img/aligned5/N/bzImage" \
     V="$img/current-assist/C/bzImage" D="$img/late-assist/C/bzImage" \
     W="$img/sample-assist/C/bzImage" --blocks 4 --timeout 220
   python3 -B "$t/stats.py" "$root" "$root-stats" --pairs NV ND NW VD VW DW

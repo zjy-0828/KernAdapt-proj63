@@ -1,0 +1,267 @@
+{
+  "ordinary": {
+    "N": {
+      "path": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/aligned5/N/bzImage",
+      "toolchain": "#define UTS_MACHINE\t\t\"x86_64\"\n#define LINUX_COMPILE_BY\t\"p63\"\n#define LINUX_COMPILE_HOST\t\"kvm\"\n#define LINUX_COMPILER\t\t\"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38\"",
+      "image_sha256": "237d8f2e93d9b1ff605582430f567ae0a5d990624d7b7ea115e4a893835370fa",
+      "config_sha256": "21f6c39c80000ccc788dd56068743dfaba67001ff4ce6dd56e70d0fc51af5270",
+      "common_config": "27bcd2ee7b87cbc4c4a6c23315f239e8a3de042fea6594bc9e96775a1902d81c",
+      "normalized_commands": {
+        "p63bench": "a4accdc2166c782ecb591a7a07cc9fc79f8586d692db7584a85c8434f2a80a5a",
+        "mutex": "822863c36fa551b9bfab060e1d59fa6c67c9a98fa94276435cd8c284e902006a",
+        "rtmutex_api": "8935b64806b69d760de852f633afb3f8ce58e25f51ac91966650b39d1815bed0",
+        "rwsem": "b0a4c00b20ce2335669d909d6391580a17d6a8e2fb27cbe8fbaa8adfb89368f1"
+      },
+      "pi": [],
+      "fixture": {
+        "options": {
+          "LOCAL_CASE": 0,
+          "CLOCK_LOCAL": 1,
+          "SERVICE": 0,
+          "EVENTS": 0,
+          "SEPARATE_LINES": 1
+        },
+        "sha256": "d89ddf9cdd9686d118178395a830573f524d25fcc99a57b816ba2c5b4ac674df"
+      }
+    },
+    "P": {
+      "path": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/aligned5/P/bzImage",
+      "toolchain": "#define UTS_MACHINE\t\t\"x86_64\"\n#define LINUX_COMPILE_BY\t\"p63\"\n#define LINUX_COMPILE_HOST\t\"kvm\"\n#define LINUX_COMPILER\t\t\"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38\"",
+      "image_sha256": "e6648c24631df31f60295e94403ad0472b6c32f074658ba5edaabd80a7ad87a9",
+      "config_sha256": "da963cc9ca6d6cdbdbe056db259f185f60c6a50626d59caefba41abd3e960a80",
+      "common_config": "27bcd2ee7b87cbc4c4a6c23315f239e8a3de042fea6594bc9e96775a1902d81c",
+      "normalized_commands": {
+        "p63bench": "a4accdc2166c782ecb591a7a07cc9fc79f8586d692db7584a85c8434f2a80a5a",
+        "mutex": "822863c36fa551b9bfab060e1d59fa6c67c9a98fa94276435cd8c284e902006a",
+        "rtmutex_api": "8935b64806b69d760de852f633afb3f8ce58e25f51ac91966650b39d1815bed0",
+        "rwsem": "b0a4c00b20ce2335669d909d6391580a17d6a8e2fb27cbe8fbaa8adfb89368f1"
+      },
+      "pi": [
+        "MUTEX_PI",
+        "RWLOCK_PI",
+        "RWLOCK_READER_PI",
+        "RWSEM_PI",
+        "RWSEM_READER_PI"
+      ],
+      "fixture": {
+        "options": {
+          "LOCAL_CASE": 0,
+          "CLOCK_LOCAL": 1,
+          "SERVICE": 0,
+          "EVENTS": 0,
+          "SEPARATE_LINES": 1
+        },
+        "sha256": "d89ddf9cdd9686d118178395a830573f524d25fcc99a57b816ba2c5b4ac674df"
+      }
+    },
+    "F": {
+      "path": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/aligned5/C/bzImage",
+      "toolchain": "#define UTS_MACHINE\t\t\"x86_64\"\n#define LINUX_COMPILE_BY\t\"p63\"\n#define LINUX_COMPILE_HOST\t\"kvm\"\n#define LINUX_COMPILER\t\t\"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38\"",
+      "image_sha256": "93b7ba69f25bbb9839772bcc8614bb79e13809a69b305379cdf03186c4f82563",
+      "config_sha256": "da963cc9ca6d6cdbdbe056db259f185f60c6a50626d59caefba41abd3e960a80",
+      "common_config": "27bcd2ee7b87cbc4c4a6c23315f239e8a3de042fea6594bc9e96775a1902d81c",
+      "normalized_commands": {
+        "p63bench": "a4accdc2166c782ecb591a7a07cc9fc79f8586d692db7584a85c8434f2a80a5a",
+        "mutex": "822863c36fa551b9bfab060e1d59fa6c67c9a98fa94276435cd8c284e902006a",
+        "rtmutex_api": "8935b64806b69d760de852f633afb3f8ce58e25f51ac91966650b39d1815bed0",
+        "rwsem": "b0a4c00b20ce2335669d909d6391580a17d6a8e2fb27cbe8fbaa8adfb89368f1"
+      },
+      "pi": [
+        "MUTEX_PI",
+        "RWLOCK_PI",
+        "RWLOCK_READER_PI",
+        "RWSEM_PI",
+        "RWSEM_READER_PI"
+      ],
+      "fixture": {
+        "options": {
+          "LOCAL_CASE": 0,
+          "CLOCK_LOCAL": 1,
+          "SERVICE": 0,
+          "EVENTS": 0,
+          "SEPARATE_LINES": 1
+        },
+        "sha256": "d89ddf9cdd9686d118178395a830573f524d25fcc99a57b816ba2c5b4ac674df"
+      }
+    },
+    "L": {
+      "path": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/aligned5-service/C/bzImage",
+      "toolchain": "#define UTS_MACHINE\t\t\"x86_64\"\n#define LINUX_COMPILE_BY\t\"p63\"\n#define LINUX_COMPILE_HOST\t\"kvm\"\n#define LINUX_COMPILER\t\t\"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38\"",
+      "image_sha256": "e2a9f6267f4dbb29304c530f05acc1d497a549d01146529c39d6e2581984f4b1",
+      "config_sha256": "da963cc9ca6d6cdbdbe056db259f185f60c6a50626d59caefba41abd3e960a80",
+      "common_config": "27bcd2ee7b87cbc4c4a6c23315f239e8a3de042fea6594bc9e96775a1902d81c",
+      "normalized_commands": {
+        "p63bench": "a4accdc2166c782ecb591a7a07cc9fc79f8586d692db7584a85c8434f2a80a5a",
+        "mutex": "822863c36fa551b9bfab060e1d59fa6c67c9a98fa94276435cd8c284e902006a",
+        "rtmutex_api": "8935b64806b69d760de852f633afb3f8ce58e25f51ac91966650b39d1815bed0",
+        "rwsem": "b0a4c00b20ce2335669d909d6391580a17d6a8e2fb27cbe8fbaa8adfb89368f1"
+      },
+      "pi": [
+        "MUTEX_PI",
+        "RWLOCK_PI",
+        "RWLOCK_READER_PI",
+        "RWSEM_PI",
+        "RWSEM_READER_PI"
+      ],
+      "fixture": {
+        "options": {
+          "LOCAL_CASE": 0,
+          "CLOCK_LOCAL": 1,
+          "SERVICE": 3,
+          "EVENTS": 0,
+          "SEPARATE_LINES": 1
+        },
+        "sha256": "5e2bce39426e8a5995faeb487c8d048da20a999b9da3ace0ec2055869d133cb5"
+      }
+    },
+    "G": {
+      "path": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/order-curr/C/bzImage",
+      "toolchain": "#define UTS_MACHINE\t\t\"x86_64\"\n#define LINUX_COMPILE_BY\t\"p63\"\n#define LINUX_COMPILE_HOST\t\"kvm\"\n#define LINUX_COMPILER\t\t\"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38\"",
+      "image_sha256": "761e3850a66eaa372a82d3f0eb3c03509411fdf7bd96bf43a34ed4797e073ec2",
+      "config_sha256": "da963cc9ca6d6cdbdbe056db259f185f60c6a50626d59caefba41abd3e960a80",
+      "common_config": "27bcd2ee7b87cbc4c4a6c23315f239e8a3de042fea6594bc9e96775a1902d81c",
+      "normalized_commands": {
+        "p63bench": "a4accdc2166c782ecb591a7a07cc9fc79f8586d692db7584a85c8434f2a80a5a",
+        "mutex": "822863c36fa551b9bfab060e1d59fa6c67c9a98fa94276435cd8c284e902006a",
+        "rtmutex_api": "8935b64806b69d760de852f633afb3f8ce58e25f51ac91966650b39d1815bed0",
+        "rwsem": "b0a4c00b20ce2335669d909d6391580a17d6a8e2fb27cbe8fbaa8adfb89368f1"
+      },
+      "pi": [
+        "MUTEX_PI",
+        "RWLOCK_PI",
+        "RWLOCK_READER_PI",
+        "RWSEM_PI",
+        "RWSEM_READER_PI"
+      ],
+      "fixture": {
+        "options": {
+          "LOCAL_CASE": 0,
+          "CLOCK_LOCAL": 1,
+          "SERVICE": 0,
+          "EVENTS": 0,
+          "SEPARATE_LINES": 1
+        },
+        "sha256": "d89ddf9cdd9686d118178395a830573f524d25fcc99a57b816ba2c5b4ac674df"
+      }
+    },
+    "H": {
+      "path": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/order-watch/C/bzImage",
+      "toolchain": "#define UTS_MACHINE\t\t\"x86_64\"\n#define LINUX_COMPILE_BY\t\"p63\"\n#define LINUX_COMPILE_HOST\t\"kvm\"\n#define LINUX_COMPILER\t\t\"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38\"",
+      "image_sha256": "4c7510c16fed4b7b089d34c0e04dc95cff1ec911d05dd7f036a77e2630e67968",
+      "config_sha256": "da963cc9ca6d6cdbdbe056db259f185f60c6a50626d59caefba41abd3e960a80",
+      "common_config": "27bcd2ee7b87cbc4c4a6c23315f239e8a3de042fea6594bc9e96775a1902d81c",
+      "normalized_commands": {
+        "p63bench": "a4accdc2166c782ecb591a7a07cc9fc79f8586d692db7584a85c8434f2a80a5a",
+        "mutex": "822863c36fa551b9bfab060e1d59fa6c67c9a98fa94276435cd8c284e902006a",
+        "rtmutex_api": "8935b64806b69d760de852f633afb3f8ce58e25f51ac91966650b39d1815bed0",
+        "rwsem": "b0a4c00b20ce2335669d909d6391580a17d6a8e2fb27cbe8fbaa8adfb89368f1"
+      },
+      "pi": [
+        "MUTEX_PI",
+        "RWLOCK_PI",
+        "RWLOCK_READER_PI",
+        "RWSEM_PI",
+        "RWSEM_READER_PI"
+      ],
+      "fixture": {
+        "options": {
+          "LOCAL_CASE": 0,
+          "CLOCK_LOCAL": 1,
+          "SERVICE": 0,
+          "EVENTS": 0,
+          "SEPARATE_LINES": 1
+        },
+        "sha256": "d89ddf9cdd9686d118178395a830573f524d25fcc99a57b816ba2c5b4ac674df"
+      }
+    }
+  },
+  "extra": {
+    "N": {
+      "path": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/xm5/N/bzImage",
+      "toolchain": "#define UTS_MACHINE\t\t\"x86_64\"\n#define LINUX_COMPILE_BY\t\"p63\"\n#define LINUX_COMPILE_HOST\t\"kvm\"\n#define LINUX_COMPILER\t\t\"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38\"",
+      "image_sha256": "c40efd176f8470ebfcd2db03326853377035552664f8e8dcca63fc725f1e8ec6",
+      "config_sha256": "21f6c39c80000ccc788dd56068743dfaba67001ff4ce6dd56e70d0fc51af5270",
+      "common_config": "27bcd2ee7b87cbc4c4a6c23315f239e8a3de042fea6594bc9e96775a1902d81c",
+      "normalized_commands": {
+        "p63bench": "a4accdc2166c782ecb591a7a07cc9fc79f8586d692db7584a85c8434f2a80a5a",
+        "mutex": "822863c36fa551b9bfab060e1d59fa6c67c9a98fa94276435cd8c284e902006a",
+        "rtmutex_api": "8935b64806b69d760de852f633afb3f8ce58e25f51ac91966650b39d1815bed0",
+        "rwsem": "b0a4c00b20ce2335669d909d6391580a17d6a8e2fb27cbe8fbaa8adfb89368f1"
+      },
+      "pi": [],
+      "fixture": {
+        "options": {
+          "LOCAL_CASE": 0,
+          "CLOCK_LOCAL": 1,
+          "SERVICE": 0,
+          "EVENTS": 0,
+          "SEPARATE_LINES": 1,
+          "EXTRA_MEDIUM": 1
+        },
+        "sha256": "66e4976f93ae9a6eb1be3fa0097f21a72da39a1a5dada7ba73b83a4cac0cc062"
+      }
+    },
+    "P": {
+      "path": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/xm5/P/bzImage",
+      "toolchain": "#define UTS_MACHINE\t\t\"x86_64\"\n#define LINUX_COMPILE_BY\t\"p63\"\n#define LINUX_COMPILE_HOST\t\"kvm\"\n#define LINUX_COMPILER\t\t\"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38\"",
+      "image_sha256": "394b4d828a6b72889b0ad44e16c2f97242a0f82bc217d6211505278727008a4a",
+      "config_sha256": "da963cc9ca6d6cdbdbe056db259f185f60c6a50626d59caefba41abd3e960a80",
+      "common_config": "27bcd2ee7b87cbc4c4a6c23315f239e8a3de042fea6594bc9e96775a1902d81c",
+      "normalized_commands": {
+        "p63bench": "a4accdc2166c782ecb591a7a07cc9fc79f8586d692db7584a85c8434f2a80a5a",
+        "mutex": "822863c36fa551b9bfab060e1d59fa6c67c9a98fa94276435cd8c284e902006a",
+        "rtmutex_api": "8935b64806b69d760de852f633afb3f8ce58e25f51ac91966650b39d1815bed0",
+        "rwsem": "b0a4c00b20ce2335669d909d6391580a17d6a8e2fb27cbe8fbaa8adfb89368f1"
+      },
+      "pi": [
+        "MUTEX_PI",
+        "RWLOCK_PI",
+        "RWLOCK_READER_PI",
+        "RWSEM_PI",
+        "RWSEM_READER_PI"
+      ],
+      "fixture": {
+        "options": {
+          "LOCAL_CASE": 0,
+          "CLOCK_LOCAL": 1,
+          "SERVICE": 0,
+          "EVENTS": 0,
+          "SEPARATE_LINES": 1,
+          "EXTRA_MEDIUM": 1
+        },
+        "sha256": "66e4976f93ae9a6eb1be3fa0097f21a72da39a1a5dada7ba73b83a4cac0cc062"
+      }
+    },
+    "F": {
+      "path": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/xm5/C/bzImage",
+      "toolchain": "#define UTS_MACHINE\t\t\"x86_64\"\n#define LINUX_COMPILE_BY\t\"p63\"\n#define LINUX_COMPILE_HOST\t\"kvm\"\n#define LINUX_COMPILER\t\t\"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38\"",
+      "image_sha256": "a4a841fd5c3d2960a3d91d50a97ed352ea2dafb166f5e33dd7a3bd29e663e421",
+      "config_sha256": "da963cc9ca6d6cdbdbe056db259f185f60c6a50626d59caefba41abd3e960a80",
+      "common_config": "27bcd2ee7b87cbc4c4a6c23315f239e8a3de042fea6594bc9e96775a1902d81c",
+      "normalized_commands": {
+        "p63bench": "a4accdc2166c782ecb591a7a07cc9fc79f8586d692db7584a85c8434f2a80a5a",
+        "mutex": "822863c36fa551b9bfab060e1d59fa6c67c9a98fa94276435cd8c284e902006a",
+        "rtmutex_api": "8935b64806b69d760de852f633afb3f8ce58e25f51ac91966650b39d1815bed0",
+        "rwsem": "b0a4c00b20ce2335669d909d6391580a17d6a8e2fb27cbe8fbaa8adfb89368f1"
+      },
+      "pi": [
+        "MUTEX_PI",
+        "RWLOCK_PI",
+        "RWLOCK_READER_PI",
+        "RWSEM_PI",
+        "RWSEM_READER_PI"
+      ],
+      "fixture": {
+        "options": {
+          "LOCAL_CASE": 0,
+          "CLOCK_LOCAL": 1,
+          "SERVICE": 0,
+          "EVENTS": 0,
+          "SEPARATE_LINES": 1,
+          "EXTRA_MEDIUM": 1
+        },
+        "sha256": "66e4976f93ae9a6eb1be3fa0097f21a72da39a1a5dada7ba73b83a4cac0cc062"
+      }
+    }
+  }
+}

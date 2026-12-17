@@ -102,6 +102,13 @@ print('Diagnostic invariants verified',r['path'])
 PY
 }
 case $mode in
+ refresh|refresh-xm)
+  export SEPARATE_LINES=1
+  SERIES=$(cut -c1-2 kernel/patches/latency16/series | paste -sd,)
+  if [[ $mode == refresh-xm ]]; then EXTRA_MEDIUM=1;fi
+  for ref in N P C;do build_variant "$ref" "$name";done
+  if [[ $mode == refresh ]];then SERVICE=3 build_variant C "$name-service";fi
+  ;;
  dispatch)
   SERIES=$3 DISPATCH_TRACE=1 SERVICE=3
   build_variant C "$name"

@@ -24,7 +24,7 @@ pilot() {
  local params="p63.n=512 p63.u=10000 p63.warm=128 p63.mask=$mask p63.short=32000 p63.long=1600000 p63.med=4000000"
  local -a compare
  read -ra compare <<< "$pairs"
- python3 -B "$t/series.py" "$path" "$params" "$@" --blocks 4 --timeout 160
+ "$t/pilot.sh" "$path" "$params" "$@" --blocks 4 --timeout 160
  python3 -B "$t/stats.py" "$path" "$path-stats" --pairs "${compare[@]}"
  python3 -B "$t/replay.py" "$path" "$path-stats"
  python3 -B "$t/verify_images.py" "$path" >"$path-stats/images.json"
@@ -43,7 +43,7 @@ case $1 in
   ;;
  count)
   # 8,9,12 and 16,17,20. Each component alone and together.
-  pilot count-cross 0x131300 'FI FJ FK IJ IK JK' F="$images/notify/C/bzImage" \
+  pilot count-cross 0x131300 'FI FJ FK IJ IK JK' F="$images/aligned5/C/bzImage" \
     I="$images/count-direct/C/bzImage" J="$images/count-hint/C/bzImage" K="$images/count-both/C/bzImage"
   python3 -B "$t/join_cost.py" "$r/count-cross" "$r/count-cross-stats/exit-order.csv"
   ;;
@@ -51,8 +51,8 @@ case $1 in
  build-gate) measure_variant gate-poll 43,50 ;;
  writers)
   # Match a project-mutex-only build to the same tree with gate polling.
-  pilot gate-poll 0xecec0 'NP NS NU PS PU SU' N="$images/separate/N/bzImage" \
-    P="$images/separate/P/bzImage" S="$images/running-handoff/C/bzImage" U="$images/gate-poll/C/bzImage"
+  pilot gate-poll 0xecec0 'NP NS NU PS PU SU' N="$images/aligned5/N/bzImage" \
+    P="$images/aligned5/P/bzImage" S="$images/running-handoff/C/bzImage" U="$images/gate-poll/C/bzImage"
   ;;
  spin) check_variant running-handoff 43 stress-tier ;;
  build-spin)
@@ -60,12 +60,12 @@ case $1 in
   "$t/trials.sh" aged running-handoff-xm "$core,43" 0 1 0
   ;;
  mutex)
-  pilot spin-handoff 0x1f 'NP NF NS PF PS FS' N="$images/separate/N/bzImage" \
-   P="$images/separate/P/bzImage" F="$images/notify/C/bzImage" S="$images/running-handoff/C/bzImage"
+  pilot spin-handoff 0x1f 'NP NF NS PF PS FS' N="$images/aligned5/N/bzImage" \
+   P="$images/aligned5/P/bzImage" F="$images/aligned5/C/bzImage" S="$images/running-handoff/C/bzImage"
   ;;
  mutex-xm)
-  pilot spin-handoff-xm 0xc 'NP NF NS PF PS FS' N="$images/xm1/N/bzImage" \
-   P="$images/xm1/P/bzImage" F="$images/xm1-final/C/bzImage" S="$images/running-handoff-xm/C/bzImage"
+  pilot spin-handoff-xm 0xc 'NP NF NS PF PS FS' N="$images/xm5/N/bzImage" \
+   P="$images/xm5/P/bzImage" F="$images/xm5/C/bzImage" S="$images/running-handoff-xm/C/bzImage"
   ;;
  *) exit 2 ;;
 esac

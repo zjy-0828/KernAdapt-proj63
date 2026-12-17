@@ -95,3 +95,14 @@ python3 -B "$t/comparison.py" "$r/final12-stats" F 1600000 "$dest/primary" \
 gdk-pixbuf-thumbnailer -s 1680 "$dest/primary.svg" "$dest/primary.png"
 "$t/terminal.sh" "$dest/sample.png" python3 -B "$t/sample.py" "$r/final12/01-F" 1 1600000
 ```
+
+## 编译器升级后的对照镜像
+
+新一轮先导使用 Ubuntu 11.4.0-1ubuntu1~22.04.5。旧批的 22.04.4 快照仅用于各自的内部对照。[变更记录和失效先导](toolchain/README.md) 保留升级前后实际输入。已有快照保留，以下为无同名输出时的复现顺序。
+
+```bash
+"$t/trials.sh" refresh aligned5
+"$t/trials.sh" refresh-xm xm5
+for a in check check-watch build; do "$t/order.sh" "$a"; done
+for a in default idle-only poll; do taskset -c 28,30 "$t/order.sh" "$a"; done
+```

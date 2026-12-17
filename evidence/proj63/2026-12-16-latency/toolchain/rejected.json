@@ -1,0 +1,11 @@
+{
+  "uniform": false,
+  "polling": false,
+  "params": "p63.n=512 p63.u=10000 p63.warm=128 p63.mask=0xc120000 p63.short=32000 p63.long=1600000 p63.med=4000000",
+  "arms": {
+    "N": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38",
+    "F": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38",
+    "G": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38",
+    "H": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38"
+  }
+}

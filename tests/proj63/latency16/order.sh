@@ -11,8 +11,8 @@ export SEPARATE_LINES=1
 
 pilot() {
  local root=$r/$1
- python3 -B "$t/series.py" "$root" "$2" N="$img/separate/N/bzImage" \
-  F="$img/notify/C/bzImage" G="$img/order-curr/C/bzImage" H="$img/order-watch/C/bzImage" \
+ "$t/pilot.sh" "$root" "$2" N="$img/aligned5/N/bzImage" \
+  F="$img/aligned5/C/bzImage" G="$img/order-curr/C/bzImage" H="$img/order-watch/C/bzImage" \
   --blocks 4 --timeout 220
  python3 -B "$t/stats.py" "$root" "$root-stats" --pairs NF NG NH FG FH GH
  python3 -B "$t/replay.py" "$root" "$root-stats"
@@ -35,13 +35,13 @@ case $1 in
   done
   ;;
  default)
-  pilot ordinary-order 'p63.n=512 p63.u=10000 p63.warm=128 p63.mask=0xc120000 p63.short=32000 p63.long=1600000 p63.med=4000000'
+  pilot ordinary-order5 'p63.n=512 p63.u=10000 p63.warm=128 p63.mask=0xc120000 p63.short=32000 p63.long=1600000 p63.med=4000000'
   ;;
  idle-only)
-  pilot only-idle-order 'idle=poll p63.n=512 p63.u=10000 p63.warm=128 p63.mask=0xc120000 p63.short=32000 p63.long=1600000 p63.med=4000000'
+  pilot only-idle-order5 'idle=poll p63.n=512 p63.u=10000 p63.warm=128 p63.mask=0xc120000 p63.short=32000 p63.long=1600000 p63.med=4000000'
   ;;
  poll)
-  pilot polling-order 'idle=poll p63.n=256 p63.u=10000 p63.warm=64 p63.mask=0xf121200 p63.short=320000 p63.long=4800000 p63.med=12000000'
+  pilot polling-order5 'idle=poll p63.n=256 p63.u=10000 p63.warm=64 p63.mask=0xf121200 p63.short=320000 p63.long=4800000 p63.med=12000000'
   ;;
  *) exit 2 ;;
 esac

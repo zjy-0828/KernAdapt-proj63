@@ -48,14 +48,14 @@ def image_paths(arms, study):
     groups = {k:'apic1/'+k for k in 'NOPBC'}
     groups['L']='apicservice/C'
     if study=='aged':
-        groups=dict(N='xm1/N',P='xm1/P',F='xm1-final/C',A='aged-xm/C')
+        groups=dict(N='xm5/N',P='xm5/P',F='xm5/C',A='aged-xm/C')
     elif study=='agedplain':
-        groups=dict(N='separate/N',P='separate/P',F='notify/C',A='aged-normal/C')
+        groups=dict(N='aligned5/N',P='aligned5/P',F='aligned5/C',A='aged-normal/C')
     elif study=='chainassist':
-        groups=dict(N='separate/N', P='separate/P', Q='idle-assist/C', T='chain-assist/C')
+        groups=dict(N='aligned5/N', P='aligned5/P', Q='idle-assist/C', T='chain-assist/C')
     elif study=='idleassist':
-        label=selection()['profile']
-        groups=dict(N='separate/N', P='separate/P', L=label+'-service/C', Q='idle-assist/C')
+        label='aligned5'
+        groups=dict(N='aligned5/N', P='aligned5/P', L=label+'-service/C', Q='idle-assist/C')
     elif study=='backend':
         label=selection()['profile']
         groups=dict(N='separate/N',B='separate/B',P='separate/P',L=label+'-service/C')
