@@ -1,0 +1,36 @@
+{
+  "images": {
+    "N": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/apic1/N/bzImage",
+    "P": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/apic1/P/bzImage",
+    "C": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/apic1/C/bzImage",
+    "L": "/home/zhoujingyi/kernadapt-dot-ab926dd-isolated/results/dec16/images/apicservice/C/bzImage"
+  },
+  "sha256": {
+    "N": "f6cae3695cfaa87c57460f8f0c79aed51a76f04c60a61c152c23c7bb2334f82c",
+    "P": "de5fa3c8ad256ca14a6b24b22080e2dde7defe6e529058843a8235819d4329b5",
+    "C": "a18beb6238d9a06159088b46eea64e98fc18d305f00cbb4fd9e0a510f8985566",
+    "L": "34570cc34e401cd74e0bbf65cc5dbe27d7f23979522c348d8a58be6adca18f02"
+  },
+  "params": "p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0xfffffff p63.short=32000 p63.long=320000 p63.med=1500000",
+  "order": [
+    "NPLC",
+    "PCNL",
+    "CLPN",
+    "LNCP",
+    "NPLC",
+    "PCNL",
+    "CLPN",
+    "LNCP",
+    "NPLC",
+    "PCNL",
+    "CLPN",
+    "LNCP"
+  ],
+  "timeout": 520,
+  "source": "263f11c4088f29a10e697364a55e9f6f6a7cbf21715c2a7d8c970ef39fd5b67d",
+  "launcher": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+  "protocol": "7df7cf951fae72bbbdf7ff792899c1cee714dbbdf204996e23c5eae8d6196a6c",
+  "prepared_ns": 1797486500198587834,
+  "prepared_mono_ns": 100606929744669,
+  "host_boot": "fc28d11fa39eb44de4fac1d5ec8a1e13984b63d7abfe0832cae8795857089ae3"
+}
