@@ -51,6 +51,7 @@ def chart(folder,service=False):
         x=339+j*106
         text(x,187,f'{axis*j/4:g}',17,sub,400,'middle')
         line(x,198,x,198+121*len(ids),'#e0e8ef')
+    failed=False
     for j,(i,batch) in enumerate(ids.items()):
         r=data[str(i)]
         check(int(r['loops'])==LARGE and r['study']==batch,'figure source mismatch')
@@ -72,14 +73,16 @@ def chart(folder,service=False):
                 info=effects[str(i),a,arms[-1],m]
                 val=pct(info['median_pct'])
                 mark='' if info['timing_pass']=='True' else '＊'
+                failed |= bool(mark)
                 text(center+off,y+53,val+mark,22,
                      red if float(info['median_pct'])<0 else '#006657',700,anc)
             text(center,y+52,'/',21,sub,400,'middle')
             text(center,y+86,'P99 改善 '+info['improved']+'/12 组',18,sub,400,'middle')
     bottom=198+121*len(ids)
     line(42,bottom,1636,bottom,navy,2)
-    text(43,bottom+38,'条形长度表示 P99。正值表示等待缩短，负值表示等待延长。＊ 表示该项未通过计时门槛。每项包括所有区组。',19,sub)
-    message=('rwsem 来自 stress，线程态 rwlock 来自 accept。L 与 F 的核心相同，L 另用一名绑在 CPU2 的 FIFO50 任务。' if service else
+    note='＊ 表示该项未通过计时检验。' if failed else '图中各项对照均已通过计时检验。'
+    text(43,bottom+38,'条形长度表示 P99。正值表示等待缩短，负值表示等待延长。'+note+'各项都保留全部 12 个区组。',19,sub)
+    message=('rwsem 来自 stress，线程态 rwlock 来自 accept。L 与 F 的锁实现相同，L 额外启用绑定到 CPU2 的 FIFO50 服务线程。' if service else
              'mutex 来自 stress，四项读写锁来自 accept。两批使用同一组镜像。项目的 rwlock 接口仅适用于允许睡眠的线程。')
     text(43,bottom+76,message,19,sub)
     svg+=['</g></svg>']

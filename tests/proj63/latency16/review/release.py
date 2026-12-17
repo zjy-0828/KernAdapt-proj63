@@ -194,15 +194,22 @@ for label in profiles:
   return ' / '.join(f"{r['median_pct']:+.2f}%"+(mark if each else '') for r in z)+('' if each else mark)
  for l in loops:
   sec=(ev/'all.md').read_text().split(f'## 每名持有者执行 {l:,} 次递推')[1].split('\n## ')[0]
+  assert [line for line in sec.splitlines() if line.startswith('| ID |')]==[
+   '| ID | 竞争场景 | 原生 N | 默认 F | 服务 L |',
+   '| ID | 默认 F → 服务 L | 原生 N → 默认 F | 原生 N → 服务 L |']
   for i in ids:
    v=[line.split('|')[2:-1] for line in sec.splitlines() if line.startswith(f'| {i} |')]
    assert len(v)==2
-   for a,actual in zip(arms,v[0][1:],strict=True):check((label,l,i,a,'all'),times(i,l,a,metrics,3),actual.strip())
-   for pair,actual in zip(['FL','NF','NL','NP','PF','PL'],v[1],strict=True):check((label,l,i,pair,'all'),delta(i,l,pair),actual.strip())
+   # Recompute and verify all four configurations from raw records above.
+   # The public tables show Linux, the default and the opt-in service.
+   for a,actual in zip('NFL',v[0][1:],strict=True):check((label,l,i,a,'all'),times(i,l,a,metrics,3),actual.strip())
+   for pair,actual in zip(['FL','NF','NL'],v[1],strict=True):check((label,l,i,pair,'all'),delta(i,l,pair),actual.strip())
   path=ev/('primary.md' if l==max(loops) else 'lower.md')
-  if path.exists() and label!='accept':
-   for i,line in zip(ids[:6],path.read_text().splitlines()[2:8],strict=True):
-    expect=[times(i,l,a,['p50','p99'],2) for a in 'NPF']+[delta(i,l,pair,True) for pair in ('NF','PF')]
+  if label!='accept' and (l==max(loops) or label=='stress'):
+   lines=path.read_text().splitlines()
+   assert lines[0]=='| 锁类型 | 测试场景 | 原生 N 时延 | 配置 F 时延 | 相对原生降幅 |'
+   for i,line in zip(ids[:6],lines[2:8],strict=True):
+    expect=[times(i,l,a,['p50','p99'],2) for a in 'NF']+[delta(i,l,'NF',True)]
     for want,got in zip(expect,line.split('|')[3:-1],strict=True):check((label,l,i,path.name),want,got.strip())
 for name,rows in [('levels',levels),('paired',effects),('timing',gates),('gaps',gaps)]:save(name+'.csv',rows)
 Path('diff.txt').write_text(f'checks={checks} differences={len(errors)}\n'+'\n'.join(map(str,errors)))
@@ -210,6 +217,6 @@ print(checks,len(errors),errors[:3])
 for label,l in dict.fromkeys((r['study'],r['loops']) for r in levels):
  part=lambda rows:[r for r in rows if (r['study'],r['loops'])==(label,l)]
  print(label,l,'stable',sum(r['stable'] for r in part(gaps)),'screen clock',sum(r['resolved'] for r in part(gaps)),'run clock',sum(r['resolution_pass'] for r in part(levels)),'pass',sum(r['timing_pass'] for r in part(gates)))
- for pair in ['NF','PF','FL']:
+ for pair in ['NF','NL','FL']:
   print(pair,[(r['id'],round(r['median_pct'],2),r['timing_pass']) for r in part(effects) if r['base']+r['test']==pair and r['metric']=='p99'])
 if errors:raise ValueError('acceptance comparison differs, see diff.txt')

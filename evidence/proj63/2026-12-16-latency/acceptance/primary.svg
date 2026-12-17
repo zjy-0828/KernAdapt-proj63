@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1044" viewBox="0 0 1680 1044">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<title>相同持锁工作量下的三类锁等待时延</title>
+<g font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+<text x="42" y="38" text-anchor="start" fill="#006657" font-size="18" font-weight="700">KERNADAPT    /    PROJ63     ·     LINUX 6.18     ·     QEMU / KVM</text>
+<text x="42" y="92" text-anchor="start" fill="#102a43" font-size="41" font-weight="700">相同持锁工作量下的三类锁等待时延</text>
+<text x="1634" y="48" text-anchor="end" fill="#102a43" font-size="23" font-weight="700">12 个配对冷启动区组</text>
+<text x="1634" y="88" text-anchor="end" fill="#425e70" font-size="20" font-weight="400">每次启动每场景 1,024 次争用    ·    480 万次递推    ·    idle=poll</text>
+<line x1="42" y1="119" x2="1636" y2="119" stroke="#102a43" stroke-width="2"/>
+<text x="43" y="157" text-anchor="start" fill="#102a43" font-size="22" font-weight="700">锁与场景</text>
+<text x="240" y="157" text-anchor="start" fill="#102a43" font-size="22" font-weight="700">实现</text>
+<text x="339" y="157" text-anchor="start" fill="#102a43" font-size="22" font-weight="700">P99 等待时延（ms）</text>
+<text x="1033" y="157" text-anchor="end" fill="#102a43" font-size="22" font-weight="700">P50  /  P99（µs）</text>
+<text x="1338" y="157" text-anchor="middle" fill="#102a43" font-size="22" font-weight="700">N → F 配对降幅</text>
+<text x="1338" y="187" text-anchor="middle" fill="#425e70" font-size="18" font-weight="400">P50   /   P99</text>
+<text x="339" y="187" text-anchor="middle" fill="#425e70" font-size="17" font-weight="400">0</text>
+<line x1="339" y1="198" x2="339" y2="924" stroke="#e0e8ef" stroke-width="1"/>
+<text x="445" y="187" text-anchor="middle" fill="#425e70" font-size="17" font-weight="400">4</text>
+<line x1="445" y1="198" x2="445" y2="924" stroke="#e0e8ef" stroke-width="1"/>
+<text x="551" y="187" text-anchor="middle" fill="#425e70" font-size="17" font-weight="400">8</text>
+<line x1="551" y1="198" x2="551" y2="924" stroke="#e0e8ef" stroke-width="1"/>
+<text x="657" y="187" text-anchor="middle" fill="#425e70" font-size="17" font-weight="400">12</text>
+<line x1="657" y1="198" x2="657" y2="924" stroke="#e0e8ef" stroke-width="1"/>
+<text x="763" y="187" text-anchor="middle" fill="#425e70" font-size="17" font-weight="400">16</text>
+<line x1="763" y1="198" x2="763" y2="924" stroke="#e0e8ef" stroke-width="1"/>
+<line x1="42" y1="198" x2="1636" y2="198" stroke="#d6e1e8" stroke-width="1"/>
+<text x="43" y="242" text-anchor="start" fill="#102a43" font-size="25" font-weight="700">mutex</text>
+<text x="43" y="276" text-anchor="start" fill="#425e70" font-size="20" font-weight="400">优先级反转</text>
+<text x="240" y="242" text-anchor="start" fill="#637a90" font-size="20" font-weight="700">原生 N</text>
+<rect x="339" y="227" width="388.94864875" height="16" fill="#637a90"/>
+<text x="1033" y="242" text-anchor="end" fill="#102a43" font-size="20" font-weight="400">13,862.57  /  14,677.31</text>
+<text x="240" y="287" text-anchor="start" fill="#007468" font-size="20" font-weight="700">默认 F</text>
+<rect x="339" y="272" width="113.62057850000002" height="16" fill="#007468"/>
+<text x="1033" y="287" text-anchor="end" fill="#102a43" font-size="20" font-weight="700">4,062.02  /  4,287.57</text>
+<text x="1326" y="251" text-anchor="end" fill="#006657" font-size="22" font-weight="700">+71.13%</text>
+<text x="1350" y="251" text-anchor="start" fill="#006657" font-size="22" font-weight="700">+70.68%</text>
+<text x="1338" y="250" text-anchor="middle" fill="#425e70" font-size="21" font-weight="400">/</text>
+<text x="1338" y="284" text-anchor="middle" fill="#425e70" font-size="18" font-weight="400">P99 改善 12/12 组</text>
+<line x1="42" y1="319" x2="1636" y2="319" stroke="#d6e1e8" stroke-width="1"/>
+<text x="43" y="363" text-anchor="start" fill="#102a43" font-size="25" font-weight="700">mutex</text>
+<text x="43" y="397" text-anchor="start" fill="#425e70" font-size="20" font-weight="400">多等待者</text>
+<text x="240" y="363" text-anchor="start" fill="#637a90" font-size="20" font-weight="700">原生 N</text>
+<rect x="339" y="348" width="219.23292325000003" height="16" fill="#637a90"/>
+<text x="1033" y="363" text-anchor="end" fill="#102a43" font-size="20" font-weight="400">7,996.26  /  8,272.94</text>
+<text x="240" y="408" text-anchor="start" fill="#007468" font-size="20" font-weight="700">默认 F</text>
+<rect x="339" y="393" width="110.79842125" height="16" fill="#007468"/>
+<text x="1033" y="408" text-anchor="end" fill="#102a43" font-size="20" font-weight="700">4,021.00  /  4,181.07</text>
+<text x="1326" y="372" text-anchor="end" fill="#006657" font-size="22" font-weight="700">+50.06%</text>
+<text x="1350" y="372" text-anchor="start" fill="#006657" font-size="22" font-weight="700">+49.54%</text>
+<text x="1338" y="371" text-anchor="middle" fill="#425e70" font-size="21" font-weight="400">/</text>
+<text x="1338" y="405" text-anchor="middle" fill="#425e70" font-size="18" font-weight="400">P99 改善 12/12 组</text>
+<line x1="42" y1="440" x2="1636" y2="440" stroke="#d6e1e8" stroke-width="1"/>
+<text x="43" y="484" text-anchor="start" fill="#102a43" font-size="25" font-weight="700">rwsem</text>
+<text x="43" y="518" text-anchor="start" fill="#425e70" font-size="20" font-weight="400">写等写</text>
+<text x="240" y="484" text-anchor="start" fill="#637a90" font-size="20" font-weight="700">原生 N</text>
+<rect x="339" y="469" width="112.51391199999999" height="16" fill="#637a90"/>
+<text x="1033" y="484" text-anchor="end" fill="#102a43" font-size="20" font-weight="400">4,052.30  /  4,245.81</text>
+<text x="240" y="529" text-anchor="start" fill="#007468" font-size="20" font-weight="700">默认 F</text>
+<rect x="339" y="514" width="111.26074025" height="16" fill="#007468"/>
+<text x="1033" y="529" text-anchor="end" fill="#102a43" font-size="20" font-weight="700">4,038.44  /  4,198.52</text>
+<text x="1326" y="493" text-anchor="end" fill="#006657" font-size="22" font-weight="700">+0.01%</text>
+<text x="1350" y="493" text-anchor="start" fill="#006657" font-size="22" font-weight="700">+0.69%</text>
+<text x="1338" y="492" text-anchor="middle" fill="#425e70" font-size="21" font-weight="400">/</text>
+<text x="1338" y="526" text-anchor="middle" fill="#425e70" font-size="18" font-weight="400">P99 改善 9/12 组</text>
+<line x1="42" y1="561" x2="1636" y2="561" stroke="#d6e1e8" stroke-width="1"/>
+<text x="43" y="605" text-anchor="start" fill="#102a43" font-size="25" font-weight="700">rwsem</text>
+<text x="43" y="639" text-anchor="start" fill="#425e70" font-size="20" font-weight="400">写等双读者</text>
+<text x="240" y="605" text-anchor="start" fill="#637a90" font-size="20" font-weight="700">原生 N</text>
+<rect x="339" y="590" width="113.36350200000001" height="16" fill="#637a90"/>
+<text x="1033" y="605" text-anchor="end" fill="#102a43" font-size="20" font-weight="400">4,043.54  /  4,277.87</text>
+<text x="240" y="650" text-anchor="start" fill="#007468" font-size="20" font-weight="700">默认 F</text>
+<rect x="339" y="635" width="113.61811399999999" height="16" fill="#007468"/>
+<text x="1033" y="650" text-anchor="end" fill="#102a43" font-size="20" font-weight="700">4,081.61  /  4,287.48</text>
+<text x="1326" y="614" text-anchor="end" fill="#a3331f" font-size="22" font-weight="700">−0.75%</text>
+<text x="1350" y="614" text-anchor="start" fill="#a3331f" font-size="22" font-weight="700">−0.64%</text>
+<text x="1338" y="613" text-anchor="middle" fill="#425e70" font-size="21" font-weight="400">/</text>
+<text x="1338" y="647" text-anchor="middle" fill="#425e70" font-size="18" font-weight="400">P99 改善 5/12 组</text>
+<line x1="42" y1="682" x2="1636" y2="682" stroke="#d6e1e8" stroke-width="1"/>
+<text x="43" y="726" text-anchor="start" fill="#102a43" font-size="25" font-weight="700">rwlock</text>
+<text x="43" y="760" text-anchor="start" fill="#425e70" font-size="20" font-weight="400">写等写</text>
+<text x="240" y="726" text-anchor="start" fill="#637a90" font-size="20" font-weight="700">原生 N</text>
+<rect x="339" y="711" width="110.81535475000001" height="16" fill="#637a90"/>
+<text x="1033" y="726" text-anchor="end" fill="#102a43" font-size="20" font-weight="400">4,032.71  /  4,181.71</text>
+<text x="240" y="771" text-anchor="start" fill="#007468" font-size="20" font-weight="700">默认 F</text>
+<rect x="339" y="756" width="111.92130575" height="16" fill="#007468"/>
+<text x="1033" y="771" text-anchor="end" fill="#102a43" font-size="20" font-weight="700">4,055.31  /  4,223.45</text>
+<text x="1326" y="735" text-anchor="end" fill="#006657" font-size="22" font-weight="700">+0.51%</text>
+<text x="1350" y="735" text-anchor="start" fill="#a3331f" font-size="22" font-weight="700">−0.01%</text>
+<text x="1338" y="734" text-anchor="middle" fill="#425e70" font-size="21" font-weight="400">/</text>
+<text x="1338" y="768" text-anchor="middle" fill="#425e70" font-size="18" font-weight="400">P99 改善 6/12 组</text>
+<line x1="42" y1="803" x2="1636" y2="803" stroke="#d6e1e8" stroke-width="1"/>
+<text x="43" y="847" text-anchor="start" fill="#102a43" font-size="25" font-weight="700">rwlock</text>
+<text x="43" y="881" text-anchor="start" fill="#425e70" font-size="20" font-weight="400">写等双读者</text>
+<text x="240" y="847" text-anchor="start" fill="#637a90" font-size="20" font-weight="700">原生 N</text>
+<rect x="339" y="832" width="112.47462574999999" height="16" fill="#637a90"/>
+<text x="1033" y="847" text-anchor="end" fill="#102a43" font-size="20" font-weight="400">4,071.62  /  4,244.33</text>
+<text x="240" y="892" text-anchor="start" fill="#007468" font-size="20" font-weight="700">默认 F</text>
+<rect x="339" y="877" width="114.48128525" height="16" fill="#007468"/>
+<text x="1033" y="892" text-anchor="end" fill="#102a43" font-size="20" font-weight="700">4,086.19  /  4,320.05</text>
+<text x="1326" y="856" text-anchor="end" fill="#a3331f" font-size="22" font-weight="700">−0.42%</text>
+<text x="1350" y="856" text-anchor="start" fill="#006657" font-size="22" font-weight="700">+0.88%</text>
+<text x="1338" y="855" text-anchor="middle" fill="#425e70" font-size="21" font-weight="400">/</text>
+<text x="1338" y="889" text-anchor="middle" fill="#425e70" font-size="18" font-weight="400">P99 改善 7/12 组</text>
+<line x1="42" y1="924" x2="1636" y2="924" stroke="#102a43" stroke-width="2"/>
+<text x="43" y="962" text-anchor="start" fill="#425e70" font-size="19" font-weight="400">条形长度表示 P99。正值表示等待缩短，负值表示等待延长。图中各项对照均已通过计时检验。各项都保留全部 12 个区组。</text>
+<text x="43" y="1000" text-anchor="start" fill="#425e70" font-size="19" font-weight="400">mutex 来自 stress，四项读写锁来自 accept。两批使用同一组镜像。项目的 rwlock 接口仅适用于允许睡眠的线程。</text>
+</g></svg>

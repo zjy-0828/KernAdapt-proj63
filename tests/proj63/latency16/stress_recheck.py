@@ -5,12 +5,11 @@ not confirmation of continued AC. Baseline = blocks 1..9 per arm/case/load.
 """
 import csv,sys,hashlib,json,os,struct,re,datetime,time
 from statistics import median
-import itertools
+import itertools, tempfile
 from pathlib import Path
 assert sys.flags.optimize==0
 repo=next(p for p in Path(__file__).resolve().parents if (p/'results/dec16/stress12/plan.json').exists())
-dest=repo/'results/dec16/stress-host-review'
-dest.mkdir(exist_ok=True)
+dest=Path(tempfile.mkdtemp(prefix='stress-host-review-',dir=repo/'results/dec16'))
 os.chdir(dest)
 root=Path('../stress12')
 def read(p):return json.loads(p.read_bytes())
@@ -136,24 +135,45 @@ for x in load(e/'paired.csv'):
  d=[100*(u-v)/u for u,v in zip(A,B)]
  assert d==list(map(float,x['each_pct'].split())) and median(d)==float(x['median_pct'])
  effects[a,b,i,l,m]=median(d)
-checked=0
+# Keep the complete historical matrix under audit even though the reader-facing
+# report only displays N, F and L. Compare all four levels and all six pairs.
+levels={}
+for x in load(e/'levels.csv'):
+ i,l,c=x['id'],x['loops'],x['arm']
+ group=[boots[f'{j:02}-{c}',i,l] for j in range(1,13)]
+ values=[(max if k=='Hmax' else median)(int(t[k]) for t in group) for k in ('H50','H95','H99','Hmax')]
+ assert values==[float(x[m]) for m in ('p50','p95','p99','max')]
+ assert (i,l,c) not in levels
+ levels[i,l,c]=' / '.join(f'{v/1000:.3f}' for v in values)
+assert len(gates)==204 and len(effects)==816 and len(levels)==136
+assert all((a,b,i,l,m) in effects for a,b,i,l in gates for m in ('p50','p95','p99','max'))
+assert len(levels)+len(gates)==340
+print('Evidence matches',len(pre),len(boots),len(gates),len(effects),len(levels)+len(gates))
+shown={'原生 N':'N','默认 F':'F','服务 L':'L'}
+checked=set()
+loads=set()
 for line in (e/'all.md').read_text().splitlines():
  if line.startswith('## 每名'):l=re.search(r'[\d,]+',line)[0].replace(',','')
  if line.startswith('| ID |'):cols=[x.strip() for x in line.split('|')[2:-1]]
  if re.match(r'^\| \d+ ',line):
   i=line.split('|')[1].strip()
   vals=[v.strip() for v in line.split('|')[2:-1]]
+  loads.add(l)
   if '→' in cols[0]:
-   for c,v in zip(cols,vals):
-    a,b=c.split(' → ')
+   assert cols==['默认 F → 服务 L','原生 N → 默认 F','原生 N → 服务 L']
+   for c,v in zip(cols,vals,strict=True):
+    a,b=[shown[s] for s in c.split(' → ')]
     assert v==' / '.join(f'{effects[a,b,i,l,m]:+.2f}%' for m in ['p50','p99'])+('' if gates[a,b,i,l] else '＊')
-    checked+=1
+    assert (i,l,a+b) not in checked
+    checked.add((i,l,a+b))
   else:
-   for c,v in zip(cols[1:],vals[1:]):
-    group=[boots[f'{j:02}-{c}',i,l] for j in range(1,13)]
-    assert v==' / '.join(f"{(max if m=='Hmax' else median)(int(t[m]) for t in group)/1000:.3f}" for m in ['H50','H95','H99','Hmax'])
-    checked+=1
-assert len(gates)==204 and len(effects)==816 and checked==340
-print('Evidence matches',len(pre),len(boots),len(gates),len(effects),checked)
+   assert cols==['竞争场景',*shown]
+   for c,v in zip(cols[1:],vals[1:],strict=True):
+    assert v==levels[i,l,shown[c]]
+    assert (i,l,shown[c]) not in checked
+    checked.add((i,l,shown[c]))
+assert loads=={'1600000','4800000'}
+assert checked=={(str(i),l,c) for i in ids for l in loads for c in ('N','F','L','FL','NF','NL')}
+print('Published cells verified:',len(checked))
 for l in ['1600000','4800000']:
  print(l,sum(y for k,y in gates.items() if k[3]==l),sum(1 for k,x in boots.items() if k[2]==l and x['clock_ok']=='0'))

@@ -13,6 +13,7 @@ def report(folder):
     print('12 paired blocks   |   1,024 waits and 256 warm-ups per boot   |   4.8M iterations per holder')
     print('N Linux native    F KernAdapt default    L KernAdapt with CPU 2, FIFO 50 service')
     print('Attempt to acquisition. Each entry shows P50/P99. Positive percentages mean shorter waits.')
+    failed=False
     for mapping,arms in ((PRIMARY,'NF'),(ASSIST,'NFL')):
         target=arms[-1]
         print()
@@ -32,10 +33,13 @@ def report(folder):
                 return '/'.join(f"{float(s['median_pct']):+.2f}" for s in x)+(
                     '' if all(s['timing_pass']=='True' for s in x) else '*')
             values=[level(a) for a in arms]+[effect(a) for a in arms[:-1]]
+            failed |= any(x.endswith('*') for x in values)
             check(all(len(x)<18 for x in values),'widen the terminal columns')
             print(names[key].ljust(13)+''.join(x.rjust(18) for x in values))
     print()
-    print('* Timing gate failed. All samples retained. Deltas are medians of 12 paired changes.')
+    print(('* Timing check failed for marked comparisons. All samples retained.' if failed else
+           'All displayed comparisons passed both timing checks. All samples retained.'))
+    print('Reductions are medians of 12 paired changes.')
     print('stress: mutex + rwsem/2M     accept: other rows     rwlock: explicit sleepable task context')
     print('Full P50/P95/P99/max and gates: latency.csv and effects.csv in the acceptance directory.')
 

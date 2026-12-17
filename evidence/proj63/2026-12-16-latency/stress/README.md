@@ -24,7 +24,7 @@ KVM 客体使用 6 个 vCPU，空闲策略为 `idle=poll`。N 为 Linux 6.18 原
 
 - 10-N 最后一次 CPU3 连续读钟最大间隔 49,569 ns，APIC 本地定时计数未变。本次启动中多个场景有样本未达到 100 倍条件。
 - 11-P 多等待者场景中，序号 632 的请求等待了 79,312,472 ns，持锁者工作窗口 75,570,600 ns，工作结束到 H 真正获取仅 1,594 ns。统计保留该极值。工作窗口内也可能有抢占或 vCPU 停顿。
-- [读钟与主表独立复核](host-verification.txt)、[各次启动的电源时间段](ac_boots.csv)、[分场景观测](ac_stages.csv)、[角色完工代价](role-pairs.csv)、[末次工作与交接](role-levels.csv)、[全量复算](review.txt)、[原件摘要](raw.sha256)。复核运行 `taskset -c 30 python3 -B tests/proj63/latency16/stress_recheck.py`，重新读取全部 56 次启动的二进制数据和串口记录，核对 204 项门槛、816 项配对统计及主表中 340 个单元格。
+- [读钟与原始统计复核](host-verification.txt)、[报告与全量数据复核](report-verification.txt)、[各次启动的电源时间段](ac_boots.csv)、[分场景观测](ac_stages.csv)、[角色完工代价](role-pairs.csv)、[末次工作与交接](role-levels.csv)、[全量复算](review.txt)、[原件摘要](raw.sha256)。复核运行 `taskset -c 30 python3 -B tests/proj63/latency16/stress_recheck.py`，重新读取全部 56 次启动的二进制数据和串口记录，核对 136 组分位数与最大值、204 项计时判定和 816 项配对统计，并逐一验证[报告表格](all.md)中的 204 个数据单元格。
 
 [实验记录：终端中的原生对照](terminal.png)
 

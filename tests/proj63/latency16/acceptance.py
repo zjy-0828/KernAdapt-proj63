@@ -106,6 +106,7 @@ def table(label,profile,root=LAB,prefix='',archived=True):
     for i,l in stages:
         case=int(i)
         lock,scene=CASES[case]
+        scene=scene.replace('优先级翻转','优先级反转')
         if sig.get('extra_medium') and case in (2,3,10,18):
             scene+='＋M0'
         meta=dict(study=label,id=case,lock=lock,case=scene,loops=int(l),med=sig['med'],
@@ -158,7 +159,7 @@ def summary(times,changes,service=False):
     focus='service_focus' if service else 'primary'
     selected=ASSIST if service else PRIMARY
     refs='NFL' if service else 'NF'
-    labels=['原生锁时延','默认版时延','服务版时延','相对原生降幅','启用服务降幅'] if service else [
+    labels=['Linux 6.18','默认配置 F','辅助服务 L','L 相对原生降幅','L 相对 F 降幅'] if service else [
         'Linux 6.18','KernAdapt','相对原生降幅']
     lines=['| 锁类型 | 测试场景 | '+' | '.join(labels)+' |','|---|---|'+'---:|'*len(labels)]
     rows={v['id']:v for v in times if v[focus]}
@@ -262,12 +263,15 @@ def generate(dest,studies,prefix='',archived=True):
         save(dest/'key-cases.csv',picks)
         (dest/'distribution.md').write_text(distribution(levels,effects))
         save(dest/'key-effects.csv',[r for r in effects if r['primary'] or r['service_focus']])
-        (dest/'primary.md').write_text(summary(levels,effects)+
-            '\n单位 µs，每格为 P50 / P99。正值表示等待缩短，负值表示等待延长。＊ 表示计时资格未通过。'
-            '两项 mutex 来自 stress，四项读写锁来自 accept。详情见 [验收报告](../README.md)。\n')
-        (dest/'service.md').write_text(summary(levels,effects,True)+
-            '\n单位 µs，每格为 P50 / P99。服务使用额外的 FIFO50 任务。＊ 表示计时资格未通过。'
-            'rwsem 来自 stress，线程态 rwlock 来自 accept。两项均由两名中优先级任务分别干扰两名读者。\n')
+        (dest/'primary.md').write_text('# 每名持锁者递推 480 万次时的原生锁对照\n\n'+summary(levels,effects)+
+            '\n单位 µs，每格为 P50 / P99。正值表示等待缩短，负值表示等待延长。标注＊的对照只作描述。'
+            '两项 mutex 来自 [stress](../stress/README.md)，四项读写锁来自 [accept](../accept/README.md)。'
+            '按 12 个区组计算配对降幅的中位数。[对照图](primary.png) · [分布、极值和最差区组](distribution.md) · [实验报告](../README.md)\n')
+        (dest/'service.md').write_text('# 双读者同时受干扰时的辅助服务对照\n\n'+summary(levels,effects,True)+
+            '\n单位 µs，每格为 P50 / P99。服务使用额外的 FIFO50 任务。标注＊的对照只作描述。'
+            'rwsem 来自 [stress](../stress/README.md)，线程态 rwlock 来自 [accept](../accept/README.md)。'
+            '两名读者各执行 480 万次递推。各自同核的中优先级任务分别执行 1,200 万次递推。'
+            '服务线程绑定 CPU2，按 12 个区组计算配对降幅的中位数。[对照图](service.png) · [分布、极值和最差区组](distribution.md)\n')
 
 if __name__=='__main__':
     app=argparse.ArgumentParser(description=__doc__)

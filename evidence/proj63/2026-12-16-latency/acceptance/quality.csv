@@ -1,0 +1,8 @@
+study,arms,measured,stages,resolved,within_5pct,repeats,passed,comparisons,toolchain,params
+brief,NPFL,4279296,2496,1060,162,208,0,312,"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38",p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0xfffffff p63.short=32000 p63.long=320000 p63.med=1500000
+final,NPFL,4279296,2496,1893,198,208,4,312,"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38",p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0xfffffff p63.short=320000 p63.long=1600000 p63.med=4000000
+extra,NPCF,786432,768,649,63,64,3,96,"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38",p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0xf004040c p63.short=320000 p63.long=1600000 p63.med=4000000
+stress,NPFL,1671168,1632,1583,133,136,102,204,"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38",idle=poll p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0xf1e5e4e p63.short=1600000 p63.long=4800000 p63.med=12000000
+readerorder,NPFG,786432,768,768,63,64,93,96,"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38",idle=poll p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0xf121200 p63.short=1600000 p63.long=3200000 p63.med=8000000
+mutexowner,NPFC,196608,192,135,14,16,4,24,"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38",p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0xc p63.short=32000 p63.long=1600000 p63.med=4000000
+accept,NPFL,491520,480,480,39,40,57,60,"gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38",idle=poll p63.n=1024 p63.u=10000 p63.warm=256 p63.mask=0x124240 p63.short=1600000 p63.long=4800000 p63.med=12000000
