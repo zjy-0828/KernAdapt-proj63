@@ -58,6 +58,8 @@ for label,arms,mask in [('count-cross','FIJK','131300'),('gate-poll','NPSU','ece
  add(label,arms,mask,160)
 add('retire-ordinary','NJDW','c121200',290,256,320000)
 add('retire-poll','NJDW','c121200',290,256,1600000,4800000,12000000,True)
+add('owner-ordinary','NPFC','1f',160)
+add('owner-xm','NPFC','c',160)
 add('join-window','NTJK','f121200',290,256,1600000,4800000,12000000,True)
 add('join-default','NTJK','f121200',290,256,320000)
 add('select-window','NVCZ','f121200',290,256,1600000,4800000,12000000,True)
@@ -76,7 +78,10 @@ def run(label):
  arms,params,timeout=groups[label]
  kseries=suffix.copy()
  assisted='LQTVDWYZC'
- if label.startswith('join-'):
+ if label.startswith('owner-'):
+  kseries['C']='58'
+  assisted=assisted.replace('C','')
+ elif label.startswith('join-'):
   kseries.update(J='48 39 45 55 40',K='48 39 45 52 40')
   assisted+='JK'
  elif label.startswith('retire-'):

@@ -39,7 +39,7 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
                          ('39','36'),('39','20'),('40','39'),('40','25'),
                          ('41','05'),('41','22'),('42','22'),('43','25'),('44','38'),('45','39'),('46','45'),('47','45'),
                          ('48','08'),('48','23'),('49','48'),('50','43'),('51','46'),('52','45'),('53','36'),('54','36'),
-                         ('55','48'),('55','45'),('56','40'),('57','56')]:
+                         ('55','48'),('55','45'),('56','40'),('57','56'),('58','25')]:
         if child in numbers and parent not in numbers[:numbers.index(child)]:
             raise ValueError(f'{child} requires {parent} first')
     if '18' in numbers and set(numbers) & {'19', '20'}:
@@ -64,6 +64,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         raise ValueError('47 is measured separately from the assisted join trial')
     if '27' in numbers and '48' in numbers:
         raise ValueError('48 replaces the older order hint')
+    if '58' in numbers and '43' in numbers:
+        raise ValueError('58 tests the original waiter spin, without 43')
     if '50' in numbers and set(numbers) & {'35', '40', '44', '46'}:
         raise ValueError('50 needs the unmodified writer-gate wrapper')
     pieces=[]
@@ -195,6 +197,9 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
                 call=(pad+b'{\n'+pad+b'\textern void p63_gate_event(struct rt_mutex_base *, unsigned int);\n\n'
                       +pad+b'\tp63_gate_event(lock, '+phase+b');\n'+pad+b'}\n')
                 files[rt]=files[rt].replace(tag,tag+call)
+    if release_probe and '58' in numbers:
+        from owner_probe import probe
+        probe(files)
     if release_probe:
         # Deliberately widen one guard retirement in diagnostic kernels.
         rw='kernel/locking/rwsem.c'

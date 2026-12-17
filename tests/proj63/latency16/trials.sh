@@ -70,6 +70,10 @@ inspect_guest() {
  if [[ ,$SERIES, == *,55,* ]]; then
   test "$(grep -c 'P63SELECT typed=.*jobs=0 restored=1 reusable=1' "$log")" = 6
  fi
+ if [[ ,$SERIES, == *,58,* && $expected != none ]]; then
+  grep -q 'P63LATEOWNER parked=0 retry=1 restored=1 clean=1 reusable=1' "$log"
+  grep -q 'P63LATEOWNER parked=1 retry=0 restored=1 clean=1 reusable=1' "$log"
+ fi
  if [[ ,$SERIES, == *,53,* ]]; then
   grep -q 'P63TAG stale=1 rc=-4 restored=1 reusable=1' "$log"
  fi

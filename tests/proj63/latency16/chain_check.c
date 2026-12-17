@@ -17,7 +17,7 @@
 #include "rtmutex_common.h"
 
 enum role { OWNER_A, BRIDGE, SECOND, HIGHEST, NR_ROLES };
-enum trial { HANDOFF, WITHDRAW_BOTH };
+enum trial { HANDOFF, WITHDRAW_BOTH, OWNER_RETRY, OWNER_SLEEP };
 static const int fifo[] = { 10, 20, 55, 80 };
 
 struct actor {
@@ -76,6 +76,50 @@ static void restored(struct actor *a)
 	CHECK(clear && a->final == a->base);
 }
 
+static int actor_cpu(int id)
+{
+#ifdef P63_LATE_OWNER_CHECK
+	if (trial >= OWNER_RETRY && id == SECOND)
+		return 1;
+#endif
+	return id + 1;
+}
+
+#ifdef P63_LATE_OWNER_CHECK
+/* Only the bridge on A writes these observations. Never take a second
+ * lock or sleep inside the observer, including the wait_lock site.
+ */
+static bool observed[4], resume_bridge, stop_medium;
+void p63_owner_event(struct rt_mutex_base *lock, unsigned int event);
+void p63_owner_event(struct rt_mutex_base *lock, unsigned int event)
+{
+	unsigned long until;
+
+	if (lock != &lock_a.rtmutex || trial < OWNER_RETRY ||
+	    current != team[BRIDGE].task)
+		return;
+	CHECK(event < ARRAY_SIZE(observed));
+	smp_store_release(&observed[event], true);
+	if (event != 1 || trial != OWNER_RETRY)
+		return;
+	until = jiffies + LIMIT;
+	while (!smp_load_acquire(&resume_bridge)) {
+		CHECK(time_before(jiffies, until));
+		cpu_relax();
+	}
+}
+
+static void wait_observed(unsigned int event)
+{
+	unsigned long until = jiffies + LIMIT;
+
+	while (!smp_load_acquire(&observed[event])) {
+		CHECK(time_before(jiffies, until));
+		usleep_range(10, 30);
+	}
+}
+#endif
+
 static int worker(void *arg)
 {
 	struct actor *a = arg;
@@ -83,7 +127,7 @@ static int worker(void *arg)
 
 	a->base = current->normal_prio;
 	CHECK(current->prio == a->base && a->base == MAX_RT_PRIO - 1 - fifo[a->id]);
-	CHECK(raw_smp_processor_id() == a->id + 1);
+	CHECK(raw_smp_processor_id() == actor_cpu(a->id));
 	if (a->id == HIGHEST || (a->id == SECOND && trial == WITHDRAW_BOTH))
 		allow_signal(SIGUSR1);
 	complete(&a->ready);
@@ -93,7 +137,7 @@ static int worker(void *arg)
 		mutex_lock(&lock_a);
 		enter_lock(&lock_a, &a_inside, a->id);
 		complete(&a->acquired);
-		if (trial == HANDOFF) {
+		if (trial != WITHDRAW_BOTH) {
 			/* A runnable remote holder permits X's optimistic spin.
 			 * No other actor or controller shares this CPU.
 			 */
@@ -120,6 +164,18 @@ static int worker(void *arg)
 		leave_lock(&lock_b, &b_inside, a->id);
 		break;
 	default:
+#ifdef P63_LATE_OWNER_CHECK
+		if (trial >= OWNER_RETRY && a->id == SECOND) {
+			/* A real FIFO55 interferer on the owner's CPU. */
+			until = jiffies + LIMIT;
+			complete(&a->acquired);
+			while (!smp_load_acquire(&stop_medium)) {
+				CHECK(time_before(jiffies, until));
+				cpu_relax();
+			}
+			break;
+		}
+#endif
 		if (a->id == SECOND && trial == HANDOFF)
 			mutex_lock(&lock_b);
 		else
@@ -152,7 +208,7 @@ static void prepare(int id)
 	t = kthread_create(worker, a, "p63chain/%d", id);
 	CHECK(!IS_ERR(t));
 	a->task = get_task_struct(t);
-	kthread_bind(t, id + 1);
+	kthread_bind(t, actor_cpu(id));
 	CHECK(!sched_setscheduler_nocheck(t, SCHED_FIFO, &param));
 	wake_up_process(t);
 	await_event(&a->ready);
@@ -337,6 +393,77 @@ static void run_case(int which)
 		trial, team[HIGHEST].rc, s->rc, x->after_a, x->order, s->order);
 }
 
+#ifdef P63_LATE_OWNER_CHECK
+static void late_case(bool parked)
+{
+	struct actor *l = &team[OWNER_A], *x = &team[BRIDGE];
+	struct actor *m = &team[SECOND], *h = &team[HIGHEST];
+	unsigned long until;
+	int i;
+
+	trial = parked ? OWNER_SLEEP : OWNER_RETRY;
+	phase = 0;
+	park_owner = resume_bridge = stop_medium = false;
+	memset(observed, 0, sizeof(observed));
+	atomic_set(&sequence, 0);
+	for (i = 0; i < NR_ROLES; i++)
+		prepare(i);
+	complete(&l->start);
+	await_event(&l->acquired);
+	complete(&x->start);
+	wait_observed(0);
+	expect_chain(BRIDGE, -1);
+	phase = 1;
+	complete(&m->start);
+	await_event(&m->acquired);
+	wait_observed(1);
+	if (parked) {
+		wait_observed(3);
+		until = jiffies + LIMIT;
+		while (smp_load_acquire(&x->task->on_cpu) ||
+		       READ_ONCE(x->task->__state) != TASK_UNINTERRUPTIBLE) {
+			CHECK(time_before(jiffies, until));
+			usleep_range(10, 30);
+		}
+	}
+	phase = 2;
+	complete(&h->start);
+	expect_chain(HIGHEST, -1);
+	until = jiffies + LIMIT;
+	while (!task_curr(l->task) || !READ_ONCE(l->task->on_cpu)) {
+		CHECK(time_before(jiffies, until));
+		usleep_range(10, 30);
+	}
+	if (!parked) {
+		smp_store_release(&resume_bridge, true);
+		wait_observed(2);
+	}
+	CHECK(observed[2] == !parked && observed[3] == parked);
+	phase = 3;
+	smp_store_release(&stop_medium, true);
+	smp_store_release(&park_owner, true);
+	finish(OWNER_A, false);
+	await_event(&x->acquired);
+	CHECK(x->order == 1 && x->after_a == h->base);
+	CHECK(edge(&lock_b, BRIDGE, HIGHEST, -1, h->base));
+	check_free(&lock_a);
+	finish(BRIDGE, false);
+	await_event(&h->acquired);
+	CHECK(h->order == 2);
+	finish(HIGHEST, false);
+	finish(SECOND, false);
+	CHECK(!atomic_read(&a_inside) && !atomic_read(&b_inside));
+	check_free(&lock_a);
+	check_free(&lock_b);
+	CHECK(mutex_trylock(&lock_b));
+	CHECK(mutex_trylock(&lock_a));
+	mutex_unlock(&lock_a);
+	mutex_unlock(&lock_b);
+	pr_info("P63LATEOWNER parked=%u retry=%u restored=1 clean=1 reusable=1\n",
+		parked, observed[2]);
+}
+#endif
+
 static int __init chain_check_init(void)
 {
 	cpumask_t saved;
@@ -351,6 +478,10 @@ static int __init chain_check_init(void)
 	CHECK(!set_cpus_allowed_ptr(current, cpumask_of(0)));
 	run_case(HANDOFF);
 	run_case(WITHDRAW_BOTH);
+#ifdef P63_LATE_OWNER_CHECK
+	late_case(false);
+	late_case(true);
+#endif
 	CHECK(!set_cpus_allowed_ptr(current, &saved));
 	pr_info("P63CHAIN PASS\n");
 	return 0;

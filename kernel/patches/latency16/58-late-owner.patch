@@ -1,0 +1,97 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1622,6 +1622,59 @@
+ 	raw_spin_lock_irq(&lock->wait_lock);
+ }
+
++#if defined(CONFIG_PROJ63_MUTEX_PI) && defined(CONFIG_SMP) && \
++	defined(RT_MUTEX_BUILD_MUTEX) && !defined(PROJ63_RWSEM_LOCAL_PI) && \
++	!defined(WW_RT) && !defined(CONFIG_PREEMPT_RT) && \
++	!defined(CONFIG_DEBUG_MUTEXES) && !defined(CONFIG_DEBUG_ATOMIC_SLEEP)
++#define PROJ63_LATE_OWNER
++/*
++ * The original optimistic spin can lose an initially running owner
++ * after enqueue. Allow one bounded off-CPU wait for an already boosted
++ * remote owner. A later donation can rekey this waiter while it spins.
++ * Never use a lockless observation as a grant or touch a remote waiter.
++ */
++static noinline bool proj63_late_owner(struct rt_mutex_base *lock,
++				      struct rt_mutex_waiter *waiter,
++				      struct task_struct *owner)
++{
++	unsigned int left = 8192;
++	u64 until = ktime_get_ns() + 128000;
++	bool retry = false;
++	int cpu, prio;
++
++	rcu_read_lock();
++	do {
++		if (need_resched())
++			break;
++		if (!rt_mutex_waiter_is_top_waiter(lock, waiter)) {
++			/* A transient empty tree can be a PI rekey. */
++			retry = !READ_ONCE(lock->waiters.rb_leftmost);
++			break;
++		}
++		if (rt_mutex_owner(lock) != owner) {
++			retry = true;
++			break;
++		}
++		barrier();
++		cpu = task_cpu(owner);
++		if (cpu == raw_smp_processor_id() || vcpu_is_preempted(cpu))
++			break;
++		if (READ_ONCE(owner->on_cpu)) {
++			retry = true;
++			break;
++		}
++		prio = READ_ONCE(current->prio);
++		if (!task_is_running(owner) || !READ_ONCE(owner->on_rq) ||
++		    !rt_prio(prio) || READ_ONCE(owner->normal_prio) <= prio ||
++		    READ_ONCE(owner->prio) > READ_ONCE(current->normal_prio))
++			break;
++		cpu_relax();
++	} while (--left && ((left & 7) || ktime_get_ns() < until));
++	rcu_read_unlock();
++	return retry;
++}
++#endif
++
+ /**
+  * rt_mutex_slowlock_block() - Perform the wait-wake-try-to-take loop
+  * @lock:		 the rt_mutex to take
+@@ -1654,6 +1707,9 @@
+ #else
+ 	bool retry = false;
+ #endif
++#ifdef PROJ63_LATE_OWNER
++	bool late_once = retry;
++#endif
+ #ifdef CONFIG_PROJ63_LATENCY_EVENTS
+ 	bool probe_retry = retry;
+ #endif
+@@ -1686,9 +1742,24 @@
+ 			owner = rt_mutex_owner(lock);
+ 		else
+ 			owner = NULL;
++#ifdef PROJ63_LATE_OWNER
++		/* An initially off-CPU owner already had the enqueue poll. */
++		if (late_once && (!owner || !owner_on_cpu(owner)))
++			late_once = false;
++#endif
+ 		raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
+
+ 		if (!owner || !rtmutex_spin_on_owner_retry(lock, waiter, owner, &retry)) {
++#ifdef PROJ63_LATE_OWNER
++			if (owner && late_once) {
++				late_once = false;
++				if (proj63_late_owner(lock, waiter, owner)) {
++					raw_spin_lock_irq(&lock->wait_lock);
++					set_current_state(state);
++					continue;
++				}
++			}
++#endif
+ 			lockevent_inc(rtmutex_slow_sleep);
+ 			rt_mutex_schedule();
+ 		}
