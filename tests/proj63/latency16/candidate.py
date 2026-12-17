@@ -109,6 +109,9 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         hook('rwsem',tag,b'\tif (kick) {\n\t\tp63_peer_event(3);\n\t\tcomplete(kick);\n\t}')
         tag=b'\t__rt_mutex_unlock(join);\n\treturn visited;'
         hook('rwsem',tag,b'\t__rt_mutex_unlock(join);\n\tif (delayed)\n\t\tp63_peer_event(4);\n\treturn visited;')
+    if wake and '46' in numbers:
+        from late_probe import probe
+        probe(files)
     if wake:
         if '36' not in numbers:
             raise ValueError('last wake probe needs #36')
@@ -182,6 +185,8 @@ def compose(numbers,us,check_only,release_probe=False,watch=False,peer=False,wak
         record['peer']=True
     if wake:
         record["wake_probe"]=True
+        if '46' in numbers:
+            record['late_probe']=True
     if grant:
         record['grant_probe']=True
     if poll:
