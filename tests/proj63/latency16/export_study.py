@@ -108,6 +108,10 @@ def run(name):
                   'Y 在相同服务条件下应用 39、45、46、51，实际排队后复查第二名读者。' if name=='readerlate' else
                   'C 在相同服务条件下应用 48、39、45、55，先识别第二名读者是否适合直接等待，必要时复核服务派发。' if name=='readerselect' else
                   'Z 在相同服务条件下应用 39、45、52，满足条件时提前并行等待两名读者。'),'']
+    if name in ('joinrepeat','joinpoll'):
+        fmt+=['N 为原生，D 为启用 CPU2 协助的 56 方案，Q 在 D 上仅加 63，Y 在 Q 上仅加 64。'
+              '各组均使用两名读者、两名同核干扰者，检验有界观察的迭代和时间上限。'
+              '本批在入选前独立复测已有候选，与[四区组先导](../pilots/budget/README.md)分开。','']
     if name=='readerexit':
         fmt+=['N 是 Linux 6.18，P 是 1ffef4f 集成实现。J 在 F 的基础上增加 48、39、45、55、40，D 仅在 J 基础上增加 56。两者都启用 CPU2 的 FIFO50 服务。9、17 无干扰，12、20 有 M0 和 M1，26、27 各只有 M0 或 M1。每个 M 执行 1,200 万次递推，客体使用 idle=poll。','']
     if name=='mutexowner':

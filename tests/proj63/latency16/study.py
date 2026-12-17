@@ -57,7 +57,12 @@ for study, (arms, _, _) in DUAL_TRIALS.items():
     CASES[study] = (arms, '0xf121200', 1600000, 3200000, 8000000)
 # Match the piloted dual-interference loads and both single-sided spin controls.
 CASES['readerexit'] = ('NPJD','0xc121200',1600000,4800000,12000000)
-POLL_STUDIES = {'stress', 'v2long', *V2_AGED, 'aged', 'agedplain', 'idleassist', 'chainassist', *DUAL_TRIALS}
+JOIN_BUDGETS = {
+    'joinrepeat': ('NDQY','0x101000',320000,1600000,4000000),
+    'joinpoll': ('NDQY','0x101000',1600000,4800000,12000000),
+}
+CASES.update(JOIN_BUDGETS)
+POLL_STUDIES = {'joinpoll', 'stress', 'v2long', *V2_AGED, 'aged', 'agedplain', 'idleassist', 'chainassist', *DUAL_TRIALS}
 PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111', Q='11111', T='11111', A='11111',G='11111',Y='11111',Z='11111',J='11111',K='11111',D='11111')
 
 
@@ -102,6 +107,8 @@ def image_paths(arms, study):
         groups[label[-1]]=variant
         if study=='readerexit':
             groups['J']='select-join/C'
+    elif study in JOIN_BUDGETS:
+        groups=dict(N='aligned5/N', D='retire-join/C', Q='join-iterations/C', Y='join-budget/C')
     elif study=='mutexowner':
         groups=dict(N='xm5/N',P='xm5/P',F='xm5/C',C='late-owner-xm/C')
     elif study=='aged':
@@ -129,9 +136,9 @@ def validate(plan, images, arms, study):
     for key, img in images.items():
         check(img['arm'] == ('C' if key in 'FLAQTGYZJKD' else key), key + ' build')
         opts=dict(SERVICE=3 if (key in 'LQTYZJKD' or (key=='C' and study=='readerselect')) else 0,CLOCK_LOCAL=1,EVENTS=0,LOCAL_CASE=0)
-        if study in V2:
+        if study in V2 or study in JOIN_BUDGETS:
             check('~22.04.5)' in img['toolchain'], key+' toolchain')
-        if 'F' in arms or study in ('backend','idleassist','chainassist') or study in DUAL_TRIALS or study in V2:
+        if 'F' in arms or study in ('backend','idleassist','chainassist') or study in DUAL_TRIALS or study in V2 or study in JOIN_BUDGETS:
             opts['SEPARATE_LINES']=1
         if study in XM:
             opts['EXTRA_MEDIUM']=1
@@ -156,6 +163,8 @@ def validate(plan, images, arms, study):
                 keys=selection()['patches'] + ['39']
             if key=='T':
                 keys=selection()['patches'] + ['39','40']
+            if study in JOIN_BUDGETS:
+                keys=selection()['patches']+DUAL_TRIALS['readerexit'][2]+{'D':[],'Q':['63'],'Y':['63','64']}[key]
             check(spec['us'] == 32 and [p[:2] for p in spec['patches']] == keys,
                   key + ' patches')
     if study in V2_AGED:
