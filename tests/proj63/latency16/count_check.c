@@ -9,6 +9,7 @@
 #include <linux/ktime.h>
 #include <linux/rwsem.h>
 #include <linux/sched/task.h>
+#include <linux/sched/signal.h>
 #include <uapi/linux/sched/types.h>
 #include "rtmutex_common.h"
 
@@ -211,6 +212,59 @@ static void run_case(unsigned int at)
 		mode, trigger, atomic_read(&events), sleeps);
 }
 
+static int cancel_high(void *unused)
+{
+	unsigned long before;
+
+	allow_signal(SIGKILL);
+	before = current->nvcsw;
+	CHECK(down_write_killable(&subject) == -EINTR);
+	sleeps = current->nvcsw - before;
+	CHECK(sleeps && fatal_signal_pending(current));
+	CHECK(READ_ONCE(current->__state) == TASK_RUNNING);
+	CHECK(current->prio == 19 && current->normal_prio == 19);
+	CHECK(!current->pi_blocked_on && !task_has_pi_waiters(current) && !current->pi_top_task);
+	complete(&high_done);
+	return 0;
+}
+
+static void cancel_parked_writer(void)
+{
+	struct rt_mutex_base *g = &subject.rwbase.rtmutex;
+	unsigned long flags;
+	u64 until;
+	bool parked;
+
+	trigger = 7;
+	check_idle();
+	reinit_completion(&high_done);
+	high = make_actor(cancel_high, 3, 80);
+	/* CPU0 holds the sole anonymous read count until cancellation returns. */
+	CHECK(down_read_trylock(&subject));
+	wake_up_process(high);
+	until = ktime_get_ns() + 500000000ULL;
+	do {
+		raw_spin_lock_irqsave(&g->wait_lock, flags);
+		parked = bank.progress.sleeping_for_count && rt_mutex_owner(g) == high &&
+			 atomic_read(&subject.rwbase.readers) == 1 &&
+			 READ_ONCE(high->__state) == TASK_KILLABLE && !READ_ONCE(high->on_cpu);
+		raw_spin_unlock_irqrestore(&g->wait_lock, flags);
+		CHECK(ktime_get_ns() < until);
+		cpu_relax();
+	} while (!parked);
+	CHECK(!send_sig(SIGKILL, high, 1));
+	CHECK(wait_for_completion_timeout(&high_done, 5 * HZ));
+	CHECK(!kthread_stop_put(high));
+	CHECK(!bank.progress.sleeping_for_count && !rt_mutex_base_is_locked(g));
+	CHECK(!rt_mutex_has_waiters(g) && atomic_read(&subject.rwbase.readers) == READER_BIAS + 1);
+	up_read(&subject);
+	check_idle();
+	CHECK(down_write_trylock(&subject));
+	up_write(&subject);
+	check_idle();
+	pr_info("P63COUNT cancel parked=1 writer_nv=%lu restored=1 reusable=1\n", sleeps);
+}
+
 static int __init count_check_init(void)
 {
 	cpumask_t saved;
@@ -227,6 +281,7 @@ static int __init count_check_init(void)
 		run_case(2);
 		run_case(3);
 	}
+	cancel_parked_writer();
 	CHECK(!set_cpus_allowed_ptr(current, &saved));
 	pr_info("P63COUNT PASS mode=%u\n", mode);
 	return 0;

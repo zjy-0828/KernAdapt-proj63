@@ -67,9 +67,12 @@ inspect_guest() {
  fi
  if [[ ,$SERIES, == *,50,* ]]; then
   grep -q 'P63GATE PASS' "$log"
-  test "$(grep -c 'P63GATE case=.*restored=1 reusable=1' "$log")" = 8
+  test "$(grep -c 'P63GATE case=.*restored=1 reusable=1' "$log")" = 9
  fi
- if ((countmode)); then grep -q 'P63COUNT PASS' "$log"; fi
+ if ((countmode)); then
+  grep -q 'P63COUNT PASS' "$log"
+  grep -q 'P63COUNT cancel parked=1 writer_nv=.* restored=1 reusable=1' "$log"
+ fi
  for key in CHECK GUARD CHAIN ASSIST ADMIT MIXED; do grep -q "P63$key PASS" "$log"; done
  if [[ $expected != none ]]; then
   grep -E "P63REL PASS mode=$expected rounds=32 parked=32 $([[ $expected == exposed ]] && echo exposed=32 || echo 'exposed=0 protected=32')" "$log"

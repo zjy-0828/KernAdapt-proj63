@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /* KernAdapt #50 diagnostic. CPU0 checks real PI nodes during contention.
- * The extra poll hooks only count arm, normal wake path and skipped wake.
+ * The extra poll hooks also stretch the unlocked arm window for GP_CANCEL.
  */
 #include <linux/completion.h>
 #include <linux/cpu.h>
@@ -10,6 +10,7 @@
 #include <linux/proj63_thread_rwlock_reader.h>
 #include <linux/rwsem.h>
 #include <linux/sched/task.h>
+#include <linux/sched/signal.h>
 #include <uapi/linux/sched/types.h>
 
 #if defined(CONFIG_PROJ63_MUTEX_PI) && defined(PROJ63_GUARD_ASSIST_AVAILABLE) && \
@@ -17,7 +18,7 @@
 #include "rtmutex_common.h"
 
 enum trial_id { GP_WRITE, GP_TYPED, GP_GUARD, GP_READ, GP_KILLABLE,
-		GP_STATIC, GP_PLAIN, GP_PAIR, GP_COUNT };
+		GP_STATIC, GP_PLAIN, GP_PAIR, GP_CANCEL, GP_COUNT };
 enum actor_id { GP_LOW, GP_HIGH, GP_EXTRA };
 struct actor {
 	struct task_struct *task;
@@ -35,8 +36,9 @@ static struct proj63_rwsem_reader_bank bank;
 static struct rw_semaphore *subject;
 static struct rt_mutex_base *watched;
 static atomic_t counts[3], bad, inside, seq;
-static bool enabled, entered, release_low;
+static bool enabled, entered, release_low, resume_high;
 static int trial, stage;
+static DECLARE_COMPLETION(unpark_low);
 
 #define CHECK(x) do { if (!(x)) panic("P63GATE FAIL case=%d stage=%d line=%d arm=%d normal=%d skip=%d bad=%d", \
 	trial, stage, __LINE__, atomic_read(&counts[0]), atomic_read(&counts[1]), \
@@ -50,7 +52,7 @@ static int __init gate_select(char *arg)
 __setup("p63.gatecheck=", gate_select);
 
 /* Phase 0 is outside wait_lock. Phases 1/2 hold wait_lock and pi_lock.
- * Do not log, wait or acquire any lock in this callback.
+ * Only phase 0 may spin. Never sleep or take locks here.
  */
 void p63_gate_event(struct rt_mutex_base *lock, unsigned int phase);
 void p63_gate_event(struct rt_mutex_base *lock, unsigned int phase)
@@ -64,6 +66,17 @@ void p63_gate_event(struct rt_mutex_base *lock, unsigned int phase)
 		return;
 	}
 	atomic_inc(&counts[phase]);
+	if (!phase && trial == GP_CANCEL) {
+		u64 until = ktime_get_ns() + 650000000ULL;
+
+		while (!smp_load_acquire(&resume_high)) {
+			if (ktime_get_ns() >= until) {
+				atomic_set(&bad, 1);
+				return;
+			}
+			cpu_relax();
+		}
+	}
 }
 
 static void await(struct completion *c)
@@ -80,9 +93,17 @@ static int run_actor(void *data)
 	bool clean;
 
 	CHECK(raw_smp_processor_id() == cpus[a->id] && current->prio == a->base);
+	if (trial == GP_CANCEL && a->id == GP_EXTRA)
+		allow_signal(SIGKILL);
 	complete(&a->ready);
 	await(&a->start);
 	nv = current->nvcsw;
+	if (trial == GP_CANCEL && a->id == GP_EXTRA) {
+		CHECK(down_write_killable(subject) == -EINTR);
+		CHECK(fatal_signal_pending(current) && current->nvcsw > nv);
+		CHECK(READ_ONCE(current->__state) == TASK_RUNNING);
+		goto restored;
+	}
 	if (trial == GP_TYPED)
 		proj63_thread_reader_write_lock(&typed);
 	else if (reader)
@@ -106,6 +127,8 @@ static int run_actor(void *data)
 			CHECK(ktime_before(ktime_get(), limit));
 			cpu_relax();
 		}
+		if (trial == GP_CANCEL)
+			await(&unpark_low);
 	}
 	CHECK(atomic_cmpxchg(&inside, a->id + 1, 0) == a->id + 1);
 	if (trial == GP_TYPED)
@@ -114,6 +137,7 @@ static int run_actor(void *data)
 		up_read(subject);
 	else
 		up_write(subject);
+restored:
 	raw_spin_lock_irqsave(&current->pi_lock, flags);
 	clean = current->prio == a->base && current->normal_prio == a->base &&
 		!current->pi_blocked_on && !task_has_pi_waiters(current) && !current->pi_top_task;
@@ -125,11 +149,12 @@ static int run_actor(void *data)
 
 static void prepare(int id)
 {
-	struct sched_param param = { .sched_priority = fifo[id] };
+	int priority = trial == GP_CANCEL && id == GP_EXTRA ? 90 : fifo[id];
+	struct sched_param param = { .sched_priority = priority };
 	struct actor *a = &team[id];
 	struct task_struct *t;
 
-	*a = (struct actor){ .id = id, .base = MAX_RT_PRIO - 1 - fifo[id] };
+	*a = (struct actor){ .id = id, .base = MAX_RT_PRIO - 1 - priority };
 	init_completion(&a->ready);
 	init_completion(&a->start);
 	init_completion(&a->done);
@@ -166,9 +191,15 @@ static bool edge(int id, bool pair, bool poll)
 		goto out;
 	if (pair) {
 		struct rt_mutex_waiter *other = rb_entry(next, struct rt_mutex_waiter, tree.entry);
+		bool cancel = trial == GP_CANCEL;
+		struct actor *second = &team[cancel ? GP_HIGH : GP_EXTRA];
 
-		if (rb_next(next) || other->task != team[GP_EXTRA].task ||
-		    other->proj63_polling || READ_ONCE(other->task->pi_blocked_on) != other)
+		if (cancel && (READ_ONCE(w->task->__state) != TASK_KILLABLE ||
+			       READ_ONCE(w->task->on_cpu)))
+			goto out;
+		if (rb_next(next) || other->task != second->task || other->lock != g ||
+		    other->tree.prio != second->base || other->proj63_polling != cancel ||
+		    READ_ONCE(other->task->pi_blocked_on) != other)
 			goto out;
 	}
 	if (trial == GP_GUARD && rt_mutex_owner(&subject->rwbase.rtmutex) != w->task)
@@ -195,9 +226,10 @@ static void contend(int id, bool pair, bool poll)
 
 static void run_case(int which)
 {
-	bool poll = which == GP_WRITE || which == GP_TYPED;
+	bool cancel = which == GP_CANCEL;
+	bool poll = cancel || which == GP_WRITE || which == GP_TYPED;
 	bool pair = which == GP_PAIR;
-	int i, nr = pair ? 3 : 2;
+	int i, nr = (pair || cancel) ? 3 : 2;
 	ktime_t limit;
 
 	trial = which;
@@ -205,7 +237,7 @@ static void run_case(int which)
 	subject = which == GP_TYPED ? &typed.backend : which == GP_STATIC ? &fixed :
 		  which == GP_PLAIN ? &plain : &selected;
 	WRITE_ONCE(watched, which == GP_GUARD ? &bank.slots[0].guard : &subject->rwbase.rtmutex);
-	entered = release_low = false;
+	entered = release_low = resume_high = false;
 	atomic_set(&bad, 0);
 	atomic_set(&seq, 0);
 	for (i = 0; i < 3; i++)
@@ -226,7 +258,27 @@ static void run_case(int which)
 		contend(GP_EXTRA, false, false);
 	stage = 2;
 	contend(GP_HIGH, pair, poll);
+	if (cancel) {
+		/* Park the owner so X can stop spinning and actually sleep. */
+		smp_store_release(&release_low, true);
+		contend(GP_EXTRA, true, false);
+		CHECK(!send_sig(SIGKILL, team[GP_EXTRA].task, 1));
+		await(&team[GP_EXTRA].done);
+		CHECK(!team[GP_EXTRA].order && edge(GP_HIGH, false, true));
+		CHECK(!atomic_read(&counts[1]) && !atomic_read(&counts[2]));
+		CHECK(!kthread_stop_put(team[GP_EXTRA].task));
+		nr = 2;
+	}
 	smp_store_release(&release_low, true);
+	if (cancel) {
+		complete(&unpark_low);
+		limit = ktime_add_ms(ktime_get(), 200);
+		while (!atomic_read(&counts[2])) {
+			CHECK(ktime_before(ktime_get(), limit));
+			cpu_relax();
+		}
+		smp_store_release(&resume_high, true);
+	}
 	stage = 3;
 	for (i = 0; i < nr; i++) {
 		await(&team[i].done);
