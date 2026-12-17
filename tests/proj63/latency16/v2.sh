@@ -10,12 +10,12 @@ args=$(PYTHONPATH=$t python3 -B - <<'PY'
 from study import v2
 import re
 spec=v2()
-names=[spec[key] for key in ('diagnostic','ordinary','service','extra')]
+names=[spec[key] for key in ('diagnostic','ordinary','service','extra','aged','plain')]
 assert all(re.fullmatch('[a-z0-9-]+',name) for name in names)
 print(','.join(spec['patches']),*names)
 PY
 )
-read -r keys diag ordinary service extra <<<"$args"
+read -r keys diag ordinary service extra aged plain <<<"$args"
 check_diag() {
  python3 -B "$t/checked.py" "$r/raw/$diag" --tiers
  PYTHONPATH=$t python3 -B - "$r/images/$diag/C" "$keys" <<'PY'
@@ -33,11 +33,12 @@ PY
  (cd "$r/images/$diag/C" && sha256sum --quiet -c SHA256SUMS)
 }
 verify_timing() {
- PYTHONPATH=$t python3 -B - <<'PY'
+ PYTHONPATH=$t python3 -B - "$@" <<'PY'
+import sys
 from study import V2,image_paths,check,validate
 from series import sha
 from verify_images import verify
-for name in ('v2main','v2multi'):
+for name in ('v2main','v2multi',*sys.argv[1:]):
  arms=V2[name][0]
  paths=image_paths(arms,name)
  plan=dict(images={k:str(v) for k,v in paths.items()},sha256={k:sha(v) for k,v in paths.items()})
@@ -63,6 +64,13 @@ case $1 in
   if [[ ! -d $r/images/$service/C ]]; then "$t/trials.sh" time "$service" "$keys" 3;fi
   if [[ ! -d $r/images/$extra/C ]]; then "$t/trials.sh" aged "$extra" "$keys" 0 1 0;fi
   verify_timing
+  ;;
+ policy)
+  check_diag
+  [[ ,$keys, == *,38,* ]]
+  if [[ ! -d $r/images/$aged/C ]]; then "$t/trials.sh" aged "$aged" "$keys" 1 1 0;fi
+  if [[ ! -d $r/images/$plain/C ]]; then "$t/trials.sh" aged "$plain" "$keys" 1 0 0;fi
+  verify_timing v2aged v2plain
   ;;
  verify) check_diag;verify_timing ;;
  core)

@@ -80,11 +80,16 @@ def run(name):
               ('资格明细',stat.name+'/qualification.json'),('独立复算',ind.name+'/')]),'']
     if not any(int(row['loops']) == 0 for row in levels):
         fmt[2]=fmt[2].replace('，无竞争 120,000 次','，本批不含无竞争场景')
-    if name in ('v2main','v2brief','v2long','v2multi'):
+    if name in ('v2main','v2brief','v2long','v2multi','v2aged','v2plain'):
         from study import v2
         fmt+=['N 为 Linux 6.18 原树，P 为 1ffef4f 的集成实现，C 采用[本轮锁层](../../../../kernel/patches/latency16/series-v2)。C 不启用服务。新增片号为 '+
               '、'.join(v2()['patches'][24:])+'。四臂使用同一 11.4.0 Ubuntu 22.04.5 工具链。','']
-        if name=='v2multi':
+        if name in ('v2aged','v2plain'):
+            extra='M0 与持有者 L 同核，每次执行 1,000 万次递推。' if name=='v2aged' else '没有中优先级干扰。'
+            fmt+=['本批独立考察混合竞争，X 是早到的低优先级读者，H 是随后请求的高优先级写者。'+extra+
+                  'A 和 C 锁层完全相同。A 仅在初始化时显式允许已经等待 2 ms 的唯一未获授读者向严格更高优先级的实时写者让行一次。'
+                  '对照 C→A 检查顺序和两名等待者的代价。两组均不启用协助线程。','']
+        elif name=='v2multi':
             fmt+=['F 采用原先的 24 片。四臂均使用扩展夹具，2、3、10、18、30、31 中加入 M0，28 和 29 为没有 M0 的两个写者等写。','']
         else:
             fmt+=['L 在与 C 相同的锁层上，显式启用 CPU2 的 FIFO50 读者服务。线程态 rwlock 只用于允许睡眠的任务。非 RT 原生 rwlock_t 持锁期间保持禁抢占。','']

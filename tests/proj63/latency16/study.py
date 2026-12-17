@@ -37,8 +37,11 @@ V2 = {
     'v2long':  ('NPCL', '0xc1a5a4e', 3200000, 4800000, 12000000),
     'v2multi': ('NPFC', '0xf004040c', 320000, 1600000, 4000000),
 }
+# Keep the same C lock binary sources for the optional priority policy.
+V2_AGED = ('v2aged','v2plain')
+V2.update({name:('NPCA','0x40400',3200000,4800000,10000000) for name in V2_AGED})
 CASES.update(V2)
-XM = {'extra','aged','v2multi','mutexowner'}
+XM = {'extra','aged','v2aged','v2multi','mutexowner'}
 # Reader comparisons keep the same role placement and fixed work budgets.
 # G runs unassisted. L and T are prior service controls for specific variants.
 DUAL_TRIALS = {
@@ -54,7 +57,7 @@ for study, (arms, _, _) in DUAL_TRIALS.items():
     CASES[study] = (arms, '0xf121200', 1600000, 3200000, 8000000)
 # Match the piloted dual-interference loads and both single-sided spin controls.
 CASES['readerexit'] = ('NPJD','0xc121200',1600000,4800000,12000000)
-POLL_STUDIES = {'stress', 'v2long', 'aged', 'agedplain', 'idleassist', 'chainassist', *DUAL_TRIALS}
+POLL_STUDIES = {'stress', 'v2long', *V2_AGED, 'aged', 'agedplain', 'idleassist', 'chainassist', *DUAL_TRIALS}
 PI = dict(N='00000', O='00000', B='11110', P='11111', C='11111', L='11111', F='11111', Q='11111', T='11111', A='11111',G='11111',Y='11111',Z='11111',J='11111',K='11111',D='11111')
 
 
@@ -90,6 +93,8 @@ def image_paths(arms, study):
         groups=dict(N=family+'/N', P=family+'/P', F=family+'/C',
                     C=profile['extra' if study in XM else 'ordinary']+'/C',
                     L=profile['service']+'/C')
+        if study in V2_AGED:
+            groups['A']=profile['aged' if study in XM else 'plain']+'/C'
     elif study in DUAL_TRIALS:
         label,variant,_=DUAL_TRIALS[study]
         check(label==arms,'dual trial labels')
@@ -146,13 +151,16 @@ def validate(plan, images, arms, study):
             if study=='mutexowner' and key=='C':
                 keys=selection()['patches']+['58']
             if key=='A':
-                keys=selection()['patches'] + ['37','38']
+                keys=v2()['patches'] if study in V2_AGED else selection()['patches'] + ['37','38']
             if key=='Q':
                 keys=selection()['patches'] + ['39']
             if key=='T':
                 keys=selection()['patches'] + ['39','40']
             check(spec['us'] == 32 and [p[:2] for p in spec['patches']] == keys,
                   key + ' patches')
+    if study in V2_AGED:
+        check('38' in v2()['patches'] and images['C']['candidate']==images['A']['candidate'],
+              'once requires an identical, supported core')
     if 'L' in images and ('C' in images or 'F' in images) and study not in DUAL_TRIALS:
         baseline='F' if 'F' in arms else 'C'
         check(images[baseline]['candidate'] == images['L']['candidate'],
