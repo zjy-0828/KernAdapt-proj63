@@ -63,6 +63,12 @@ python3 -B "$T/recount.py" --report "$DATA/rebuilt" "$DATA"/formal-{chain,quiet,
 
 `control-report/cycles.csv` 用开始观测和写入 `closed.json` 时的宿主单调钟时间戳，核对五次启动的跨度与其余时间。`before_targets_ns` 是观测、解码、三份决定及权限检查的合计。`outside_guests_ns` 还包括写入记录、目标之间切换与结果评估等开销。`whole_ns` 同时包含静态 A、B 两臂，不能单独算在 C 上。`tallies.csv` 中 `charged_ns` 仅含该臂的目标执行和归属该臂的前置开销，`confirmation_ns` 另列。只看各自的 `wall_ns` 会漏掉自适应策略的额外成本。
 
+## 同一请求中的事件顺序
+
+- [order_check.py](../../../tests/proj63/kernadapt-cooperation/order_check.py) 从 `samples.bin` 的同一条记录提取 X 首跑与获锁的 CPU。无后台单锁的 `X_anchor_both` 须同时命中 vCPU 1，`X_distinct_cpus` 统计两个位置不同的请求。双锁链的 `M_between_same_cpu` 另要求 M 在 L 解锁返回后开始，在 X 首跑前完成。
+- [reader_order.py](../../../tests/proj63/kernadapt-cooperation/reader_order.py) 读取 `readers.bin` 的初始等待节点、两次工作结束时间、M1 起跑及两名读者的优先级变化。`R1_after_R0` 只比较工作结束，不把公开解锁返回当作释放的精确时刻。`R1_19` 和 `R1_49` 分别计一轮内出现过对应有效优先级的记录，不按回调触发次数累计。读者的 `m.pi_up` 汇总 R0 的 19 和 R1 的 19、49 三种记录，不能当作 W 的捐赠次数或 L 的派工数。
+- 这些补充分析都对照原始文件、串口摘要、样本序号、预热标志与启动统计。原表的 `phase=screen` 是预检。`phase=blocks` 才进入文中计数，每配置 12 次启动各 1,024 次。它们解释已经发生的顺序，不改变先导、策略、时延分位数和录用条件。
+
 ## 持续竞争中时间花在了哪里
 
 吞吐结果出来后增加了[窗口分解](../../../tests/proj63/kernadapt-cooperation/stream_order.py)，用于解释可能的退化原因。按同一把锁上的实际获锁序号排列所有请求，将每段时间裁剪到本次客体的 30 秒测量窗口。`work_ns` 累计从公开获锁返回到解锁前的工作区间，`gap_ns` 累计从上一段工作结束到下一次获锁返回的间隔。窗口的首尾另计，四项之和必须恰好为 30,000,000,000 ns。区间包含调度等待和抢占，不能视为线程 CPU 用量。

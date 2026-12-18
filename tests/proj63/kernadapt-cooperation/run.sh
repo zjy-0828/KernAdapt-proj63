@@ -113,6 +113,7 @@ done
 timed_log formal-replay python3 -B "$t/stats.py" "$out/report" --all "${dirs[@]}"
 timed_log formal-recount python3 -B "$t/recount.py" --report "$out/report" "${dirs[@]}"
 timed_log chain-order python3 -B "$t/order_check.py" "$out/formal-chain" "$out/chain-order.csv"
+timed_log quiet-order python3 -B "$t/order_check.py" "$out/formal-quiet" "$out/quiet-order.csv"
 timed_log reader-order python3 -B "$t/reader_order.py" "$out/reader-order.csv" "${dirs[@]:4}"
 timed_log stream-order python3 -B "$t/stream_order.py" "$out/stream-order" "$out/formal-periodic" "$out/formal-hot"
 if [[ $op == study ]]; then exit 0; fi
