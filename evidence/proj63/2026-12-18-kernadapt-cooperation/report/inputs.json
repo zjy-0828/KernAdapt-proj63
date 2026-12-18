@@ -1,0 +1,202 @@
+{
+  "chain": {
+    "artifacts": {
+      ".config": "6d0e45ee67812997e938d2a72352b1b8be784f7ff46a75406d14b3040b1c14c9",
+      "bios-256k.bin": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot.py": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+      "bzImage": "e823854e00a89f94791ff72f46194851476f3ceb949da0c8f1eaa83accc53d2f",
+      "guest.cpio": "448095ed62b7173291f7fc98bf09c4c8462920cf8f82a9f8a56c7fdb4c21f86c",
+      "guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+      "init": "bab5972febd995bf6876f9bba71e4b069263dbbda55b5d0c1b960248061f07ba",
+      "qemu-system-x86_64": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "scx_lockcoop": "66c1351e53a6e0128d143e653a2f75b644747101442300da5087dbf1fd67b3b1",
+      "scx_lockcoop.bpf.o": "a78131f6c468af86b9efedac3a262550df91feb0ef248624dbb9e415535af5aa"
+    },
+    "host_boot": "b9d60144c22801d449608e48da5a426906dbc2aace7d4fd21d6f612db2bf4c4c",
+    "measurements": "ce691e635a8a7157f7cc8d9b5cde4decf644c3f8a877882a7866c06604738348",
+    "pin": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "plan": "7940e309d79b0496ff4ac41c5f506921ad7578814839970cf04dffec8cb667c0"
+  },
+  "hot": {
+    "artifacts": {
+      ".config": "6d0e45ee67812997e938d2a72352b1b8be784f7ff46a75406d14b3040b1c14c9",
+      "bios-256k.bin": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot.py": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+      "bzImage": "e823854e00a89f94791ff72f46194851476f3ceb949da0c8f1eaa83accc53d2f",
+      "guest.cpio": "448095ed62b7173291f7fc98bf09c4c8462920cf8f82a9f8a56c7fdb4c21f86c",
+      "guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+      "init": "bab5972febd995bf6876f9bba71e4b069263dbbda55b5d0c1b960248061f07ba",
+      "qemu-system-x86_64": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "scx_lockcoop": "66c1351e53a6e0128d143e653a2f75b644747101442300da5087dbf1fd67b3b1",
+      "scx_lockcoop.bpf.o": "a78131f6c468af86b9efedac3a262550df91feb0ef248624dbb9e415535af5aa"
+    },
+    "host_boot": "b9d60144c22801d449608e48da5a426906dbc2aace7d4fd21d6f612db2bf4c4c",
+    "measurements": "b0109415e095e155c43599047f7bfbc005335d90e3b7ec83d05d08cb76998c63",
+    "pin": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "plan": "7c86b9871e0efe1f916f5a871e7d2af4108ff7eb4a143b7b006005eeb0cfb0ef"
+  },
+  "periodic": {
+    "artifacts": {
+      ".config": "6d0e45ee67812997e938d2a72352b1b8be784f7ff46a75406d14b3040b1c14c9",
+      "bios-256k.bin": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot.py": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+      "bzImage": "e823854e00a89f94791ff72f46194851476f3ceb949da0c8f1eaa83accc53d2f",
+      "guest.cpio": "448095ed62b7173291f7fc98bf09c4c8462920cf8f82a9f8a56c7fdb4c21f86c",
+      "guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+      "init": "bab5972febd995bf6876f9bba71e4b069263dbbda55b5d0c1b960248061f07ba",
+      "qemu-system-x86_64": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "scx_lockcoop": "66c1351e53a6e0128d143e653a2f75b644747101442300da5087dbf1fd67b3b1",
+      "scx_lockcoop.bpf.o": "a78131f6c468af86b9efedac3a262550df91feb0ef248624dbb9e415535af5aa"
+    },
+    "host_boot": "b9d60144c22801d449608e48da5a426906dbc2aace7d4fd21d6f612db2bf4c4c",
+    "measurements": "15acf0c0189ad3a7c6e9c3b3d47fe3acded746318a4be1fafbc9b78bcaea949e",
+    "pin": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "plan": "36bf74ca7cb54cf5f92e99f657653eaaee6180172aff711a83b769aba84e1406"
+  },
+  "quiet": {
+    "artifacts": {
+      ".config": "6d0e45ee67812997e938d2a72352b1b8be784f7ff46a75406d14b3040b1c14c9",
+      "bios-256k.bin": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot.py": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+      "bzImage": "e823854e00a89f94791ff72f46194851476f3ceb949da0c8f1eaa83accc53d2f",
+      "guest.cpio": "448095ed62b7173291f7fc98bf09c4c8462920cf8f82a9f8a56c7fdb4c21f86c",
+      "guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+      "init": "bab5972febd995bf6876f9bba71e4b069263dbbda55b5d0c1b960248061f07ba",
+      "qemu-system-x86_64": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "scx_lockcoop": "66c1351e53a6e0128d143e653a2f75b644747101442300da5087dbf1fd67b3b1",
+      "scx_lockcoop.bpf.o": "a78131f6c468af86b9efedac3a262550df91feb0ef248624dbb9e415535af5aa"
+    },
+    "host_boot": "b9d60144c22801d449608e48da5a426906dbc2aace7d4fd21d6f612db2bf4c4c",
+    "measurements": "d4ddd7d2814540d4d6613846c182703cadd7b876901dcf9341bb172729ee18d7",
+    "pin": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "plan": "7eab8eb507c71658eff4bda921087e9861f281407ea50ad0aa18e10d903e0ff0"
+  },
+  "r8-ext": {
+    "artifacts": {
+      ".config": "6d0e45ee67812997e938d2a72352b1b8be784f7ff46a75406d14b3040b1c14c9",
+      "bios-256k.bin": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot.py": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+      "bzImage": "e823854e00a89f94791ff72f46194851476f3ceb949da0c8f1eaa83accc53d2f",
+      "guest.cpio": "448095ed62b7173291f7fc98bf09c4c8462920cf8f82a9f8a56c7fdb4c21f86c",
+      "guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+      "init": "bab5972febd995bf6876f9bba71e4b069263dbbda55b5d0c1b960248061f07ba",
+      "qemu-system-x86_64": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "scx_lockcoop": "66c1351e53a6e0128d143e653a2f75b644747101442300da5087dbf1fd67b3b1",
+      "scx_lockcoop.bpf.o": "a78131f6c468af86b9efedac3a262550df91feb0ef248624dbb9e415535af5aa"
+    },
+    "host_boot": "b9d60144c22801d449608e48da5a426906dbc2aace7d4fd21d6f612db2bf4c4c",
+    "measurements": "148430bfc8e3dce3c7a594ed6e1a51f69d8a1fc34a9cda0560b6b46591c38158",
+    "pin": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "plan": "603ffc9e9df5c8a99a180a665a32b947e8ee0beeb3c4f9683a26a8ff408bd930"
+  },
+  "r8-fifo": {
+    "artifacts": {
+      ".config": "6d0e45ee67812997e938d2a72352b1b8be784f7ff46a75406d14b3040b1c14c9",
+      "bios-256k.bin": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot.py": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+      "bzImage": "e823854e00a89f94791ff72f46194851476f3ceb949da0c8f1eaa83accc53d2f",
+      "guest.cpio": "448095ed62b7173291f7fc98bf09c4c8462920cf8f82a9f8a56c7fdb4c21f86c",
+      "guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+      "init": "bab5972febd995bf6876f9bba71e4b069263dbbda55b5d0c1b960248061f07ba",
+      "qemu-system-x86_64": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "scx_lockcoop": "66c1351e53a6e0128d143e653a2f75b644747101442300da5087dbf1fd67b3b1",
+      "scx_lockcoop.bpf.o": "a78131f6c468af86b9efedac3a262550df91feb0ef248624dbb9e415535af5aa"
+    },
+    "host_boot": "b9d60144c22801d449608e48da5a426906dbc2aace7d4fd21d6f612db2bf4c4c",
+    "measurements": "57149add02b6838d5c7ffbc6c58777203aff8312f245ffa35f996017cdd0a8f9",
+    "pin": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "plan": "748bab3fcc1e3b67aa6ca861f5531c731895d6277123f169851c217f5cfe429f"
+  },
+  "r9-ext": {
+    "artifacts": {
+      ".config": "6d0e45ee67812997e938d2a72352b1b8be784f7ff46a75406d14b3040b1c14c9",
+      "bios-256k.bin": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot.py": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+      "bzImage": "e823854e00a89f94791ff72f46194851476f3ceb949da0c8f1eaa83accc53d2f",
+      "guest.cpio": "448095ed62b7173291f7fc98bf09c4c8462920cf8f82a9f8a56c7fdb4c21f86c",
+      "guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+      "init": "bab5972febd995bf6876f9bba71e4b069263dbbda55b5d0c1b960248061f07ba",
+      "qemu-system-x86_64": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "scx_lockcoop": "66c1351e53a6e0128d143e653a2f75b644747101442300da5087dbf1fd67b3b1",
+      "scx_lockcoop.bpf.o": "a78131f6c468af86b9efedac3a262550df91feb0ef248624dbb9e415535af5aa"
+    },
+    "host_boot": "b9d60144c22801d449608e48da5a426906dbc2aace7d4fd21d6f612db2bf4c4c",
+    "measurements": "9b38f90970ef4585af472dc379f0fbdb9d944a7bf3cc99250637b2c5a3f03f4b",
+    "pin": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "plan": "b4a528083bb50cbb345870e2e60acad0df5932166d6dfafa873394dd0ff42bd3"
+  },
+  "r9-fifo": {
+    "artifacts": {
+      ".config": "6d0e45ee67812997e938d2a72352b1b8be784f7ff46a75406d14b3040b1c14c9",
+      "bios-256k.bin": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot.py": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+      "bzImage": "e823854e00a89f94791ff72f46194851476f3ceb949da0c8f1eaa83accc53d2f",
+      "guest.cpio": "448095ed62b7173291f7fc98bf09c4c8462920cf8f82a9f8a56c7fdb4c21f86c",
+      "guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+      "init": "bab5972febd995bf6876f9bba71e4b069263dbbda55b5d0c1b960248061f07ba",
+      "qemu-system-x86_64": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "scx_lockcoop": "66c1351e53a6e0128d143e653a2f75b644747101442300da5087dbf1fd67b3b1",
+      "scx_lockcoop.bpf.o": "a78131f6c468af86b9efedac3a262550df91feb0ef248624dbb9e415535af5aa"
+    },
+    "host_boot": "b9d60144c22801d449608e48da5a426906dbc2aace7d4fd21d6f612db2bf4c4c",
+    "measurements": "cf4c8e17f50d1b1e34269e7a123b5247a737df304d4824b061cd0247d7c664ec",
+    "pin": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "plan": "2c6f3dc3a52eb6248eda17408e6a69e22730f7aadd027552c9d3195da76e0ebf"
+  }
+}
