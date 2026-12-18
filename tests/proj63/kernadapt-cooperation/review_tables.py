@@ -72,6 +72,7 @@ class Scene:
                 self.migrations[r['pair']].append(int(float(r['raw_delta'])))
         check(all(len(v)==12 for v in self.migrations.values()),'missing raw migration contrasts')
         self.choices=source('tallies') if self.control else []
+        self.cycles=[r for r in source('cycles') if r['phase']=='blocks'] if self.control else []
         self.valid=sum(int(x['qualified']) for x in self.gates.values())
         check(all(int(x['n'])==12 for x in self.cells.values()) and
               {a for a,k in self.cells}==set(self.arms),'missing formal record')
@@ -270,6 +271,12 @@ class Scene:
                     yield [q['arm'],distribution,q['service'],q['unused_service'],q['jobs'],
                       q['result_default'],q['result_keep'],q['result_rollback'],q['regression']]
             table(self.lines,['臂','实际选择','启用 L','零派工 L','派工','默认','建议保留','建议退回','退化触发'],choices())
+            self.lines.extend(['以 A 为基准，按相同阈值检查 B 与 C。C 若选择默认，重复默认时的波动也可能超限。'
+                         '每组每臂有多项超限也只计一次。计时警告为本次结算的分辨率检查，可与超限重合。',''])
+            table(self.lines,['臂','增强超限','重复默认超限','合计','计时警告'],(
+                  [q['arm'],q['regression'],q['natural_exceeds'],q['threshold_exceeded'],q['clock_warning']]
+                  for q in self.choices if q['arm']!='A'))
+            self.lines.extend(['各类用时均为 12 个正式区组的累计数，单位为秒。',''])
             def cost():
                 for q in self.choices:
                     yield [q['arm'],*[fmt(q[k],1e9,5) for k in (
@@ -277,6 +284,12 @@ class Scene:
             table(self.lines,['臂','前置观察 s','解码 s','决策与守卫 s','目标 s','合计不含确认 s','确认 s'],cost())
             self.lines.extend(['这些用时来自宿主单调钟。合计只包含表列四项，尚有写账、比较和复验。'
                        '静态策略的回退只是同口径评价，不代表另有确认启动。',''])
+            check(len(self.cycles)==12,'not all five-boot cycles')
+            def total(k):
+                return fmt(sum(int(q[k]) for q in self.cycles),1e9,3)
+            self.lines.extend([f'这 12 组从观察启动到写入确认记录共 {total("whole_ns")} 秒。'
+                f'五个客体的执行累计 {total("guests_ns")} 秒，客体以外累计 {total("outside_guests_ns")} 秒。'
+                f'全流程含 A 与 B，详见[逐组记录]({ROOT}/control-report/cycles.csv)。',''])
 
     def save(self,out):
         self.pairs()

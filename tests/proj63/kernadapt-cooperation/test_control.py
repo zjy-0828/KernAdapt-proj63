@@ -9,6 +9,7 @@ from copy import deepcopy
 import shutil
 import inspect
 import verify_decisions as audit
+from control_stats import flags
 from control import (ka,job,write,passive,read,extract,sha,transition,check,
                      receipt_status,REJECTION,batches,SETUPS,STRATEGY)
 
@@ -139,11 +140,26 @@ class Policy(unittest.TestCase):
             self.assertEqual(len(set(orders)),6)
             self.assertTrue(all(orders.count(x)==2 for x in orders))
 
+    def test_default_comparison(self):
+        # Exercise the reporting convention on two real default boots with
+        # different inputs. This is a parser test, never a treatment comparison.
+        left,right=(self.pilots[k] for k in ('quiet-K0','chain-K0'))
+        v=transition(left,right,'K0')
+        z=flags(v)
+        self.assertEqual(v['decision'],'default')
+        self.assertFalse(v['regression'])
+        self.assertEqual(z['natural_exceeds'],1)
+        self.assertEqual(z['threshold_exceeded'],1)
+        self.assertIn('wait_p50_regression',z['default_variation'])
+        self.assertEqual(flags(transition(left,left,'K0'))['threshold_exceeded'],0)
+
     def test_effect_preserves_cost(self):
         for left,right,op in (('chain-K0','chain-K2','K2'),('quiet-K0','quiet-K3','K3'),
                 ('periodic-K0','periodic-K4','K4'),('r9-fifo-F','r9-fifo-L','L'),
                 ('r8-ext-F','r8-ext-C','C')):
             v=transition(self.pilots[left],self.pilots[right],op)
+            self.assertEqual(flags(v)['threshold_exceeded'],int(v['regression']))
+            self.assertEqual(flags(v)['natural_exceeds'],0)
             second=audit.outcome(self.pilots[left],self.pilots[right],op)
             self.assertEqual(second,(v['decision'],v['next'],sorted(v['reasons']),[]))
             self.assertEqual(v['next'],'K0' if v['reasons'] else op)

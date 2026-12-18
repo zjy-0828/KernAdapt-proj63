@@ -22,6 +22,25 @@ def comparisons(record):
     return v
 
 
+def flags(verdict):
+    """Keep the same limits when two unchanged defaults are compared.
+
+    A default never triggers a policy rollback. A variation can still cross the
+    same measured thresholds. Expose it so a policy avoiding actions does not
+    mechanically appear to remove all variation from the underlying workload.
+    """
+    natural=verdict.get('default_variation',[])
+    reasons=verdict['reasons']
+    require(not natural or (verdict['decision']=='default' and not reasons),
+            'natural variation on an intervention')
+    active=any(r.endswith('_regression') for r in reasons)
+    require(active==verdict['regression'],'wrong intervention flag')
+    variation=any(r.endswith('_regression') for r in natural)
+    return dict(default_variation='|'.join(natural),natural_exceeds=int(variation),
+                threshold_exceeded=int(active or variation),
+                clock_warning=int(any(r.endswith('clock') for r in reasons+natural)))
+
+
 def make(root,out,replay=True):
     ctl=Controller(root,True)
     if replay:
@@ -31,6 +50,7 @@ def make(root,out,replay=True):
     tab={}
     decisions=[]
     timing=[]
+    spans=[]
     tallies=[]
     second=0
     for c in ctl.plan['batches']:
@@ -44,10 +64,13 @@ def make(root,out,replay=True):
         plans=read(base/'committed.json')
         mark=read(base/'assessed.json')
         require(plans['mono_ns'] < mark['mono_ns'],'late decision')
+        boot_ns={}
         for label in ['observe',*c['order'],'confirm']:
             d=base/label
             sample=read(d/'measurement.json')
             serial=sample['meta']['serial']
+            boot_ns[label]=(sample['start'],sample['end'])
+            require(sample['end']-sample['start']==sample['elapsed_ns'],'boot duration changed')
             actual='K1' if label=='observe' else read(d/'decision.json')['guest_profile']
             if replay:
                 second+=second_boot(d/'boot',sample,job(name,actual,label in ('observe','confirm')))
@@ -75,7 +98,7 @@ def make(root,out,replay=True):
                 'applied_next':cycle['next'] if label=='C' else '',
                 'confirmation_ns':cycle['confirmation_ns'] if label=='C' else '',
                 'verdict':verdict['decision'],'regression':int(verdict['regression']),
-                'reasons':'|'.join(verdict['reasons']),
+                'reasons':'|'.join(verdict['reasons']),**flags(verdict),
                 'profile_ns':cycle['profile_ns'] if label=='C' else 0,
                 'decode_ns':cycle['decode_ns'] if label=='C' else 0,
                 'decision_and_guard_ns':cycle['decision_and_guard_ns'] if label=='C' else 0,
@@ -86,6 +109,19 @@ def make(root,out,replay=True):
                 'writes':a.get('write',0),'placements':a.get('nest_dsq',0),'peer':a.get('peer_grants',0),
                 **{'effect.'+k:x for k,x in verdict['effects'].items()}})
         require(read(base/'C/profile.json')['signals']==features,'observation mismatch')
+        # Common experimental cost, including A and B. It is never charged only to C.
+        opened=boot_ns['observe'][0]
+        closed=read(base/'closed.json')['mono_ns']
+        full=closed-opened
+        guests=sum(stop-start for start,stop in boot_ns.values())
+        pre=cycle['profile_ns']+cycle['decode_ns']+cycle['decision_and_guard_ns']
+        require(len(boot_ns)==5 and closed>boot_ns['confirm'][1] and full>=guests
+                and plans['mono_ns']-opened==pre,'inconsistent control cycle')
+        spans.append(dict(path=key,scene=name,phase=phase,block=idx,order=c['order'],
+                          start_ns=opened,closed_ns=closed,whole_ns=full,guests_ns=guests,
+                          outside_guests_ns=full-guests,before_targets_ns=pre,
+                          decision_and_guard_ns=cycle['decision_and_guard_ns'],
+                          confirmation_ns=cycle['confirmation_ns']))
     for name in ctl.plan['names']:
         report.manifest[name]=dict(plan=ctl.protocol,artifacts=ctl.plan['artifacts'],host_boot=ctl.plan['host'],
                                    prior=ctl.plan['pilot'],qual=ctl.plan['qa'])
@@ -95,6 +131,7 @@ def make(root,out,replay=True):
             require(len(rows)==12,'wrong workload count')
             totals={k:sum(r[k] for r in rows) for k in
                     ('service','jobs','unused_service','service_cpu','lockcoop','regression','writes',
+                     'threshold_exceeded','natural_exceeds','clock_warning',
                      'placements','peer','profile_ns','decode_ns','decision_and_guard_ns',
                      'activation_ns','wall_ns')}
             q=dict(scene=name,arm=arm,n=len(rows),**totals)
@@ -104,6 +141,7 @@ def make(root,out,replay=True):
             q['charged_ns']=sum(q[k] for k in ('profile_ns','decode_ns','decision_and_guard_ns','wall_ns'))
             tallies.append(q)
     report.export(out)
+    out_csv(out/'cycles.csv',spans,['scene','phase','block','order','path'])
     out_csv(out/'decisions.csv',decisions,['scene','phase','block','pos','arm','chosen','verdict','applied_next'])
     out_csv(out/'tallies.csv',tallies,['scene','arm','n'])
     out_csv(out/'signals.csv',timing,['scene','phase','block','arm','chosen'])

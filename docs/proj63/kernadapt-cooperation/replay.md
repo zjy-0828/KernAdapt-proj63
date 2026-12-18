@@ -53,6 +53,16 @@ python3 -B "$T/recount.py" --report "$DATA/rebuilt" "$DATA"/formal-{chain,quiet,
 
 `control-check.csv` 每个区组一行，给出观测与确认的串口 SHA-256、自适应选择、结算和实际应用。加载失败注入不纳入正常选择分母，由[故障核验](../../../tests/proj63/kernadapt-cooperation/recovery.py)单独处理。程序检查的是可重放的一致性，不能证明观测时钟已经过外部校准。
 
+### 对默认 PI 也使用同一条观察线
+
+`control-report/decisions.csv` 中，`regression` 只记录增强配置触发的退化条件。自适应臂若本来就选了默认配置，已经没有增强可退回，但它和同组 A 的测量仍会不同。为避免把少开增强直接解释为波动消失，下列字段单独报告。
+
+- `default_variation` 逐项列出重复默认时超出同样阈值或未通过读钟检查的原因。`natural_exceeds` 只数其中超出时延、完成时间或吞吐约定的区组。
+- `threshold_exceeded` 合并增强触发和默认波动，每组每个策略至多计一次。A 是自身基准，不用于估计两次独立默认的差异。
+- `clock_warning` 记录该组结算时的精度异常，和超限标记可同时出现。跨全部启动的性能资格另查 `gates.csv`。这些列只解释已封存的结果，不改变决定。
+
+`control-report/cycles.csv` 用开始观测和写入 `closed.json` 时的宿主单调钟时间戳，核对五次启动的跨度与其余时间。`before_targets_ns` 是观测、解码、三份决定及权限检查的合计。`outside_guests_ns` 还包括写入记录、目标之间切换与结果评估等开销。`whole_ns` 同时包含静态 A、B 两臂，不能单独算在 C 上。`tallies.csv` 中 `charged_ns` 仅含该臂的目标执行和归属该臂的前置开销，`confirmation_ns` 另列。只看各自的 `wall_ns` 会漏掉自适应策略的额外成本。
+
 ## 持续竞争中时间花在了哪里
 
 吞吐结果出来后增加了[窗口分解](../../../tests/proj63/kernadapt-cooperation/stream_order.py)，用于解释可能的退化原因。按同一把锁上的实际获锁序号排列所有请求，将每段时间裁剪到本次客体的 30 秒测量窗口。`work_ns` 累计从公开获锁返回到解锁前的工作区间，`gap_ns` 累计从上一段工作结束到下一次获锁返回的间隔。窗口的首尾另计，四项之和必须恰好为 30,000,000,000 ns。区间包含调度等待和抢占，不能视为线程 CPU 用量。
