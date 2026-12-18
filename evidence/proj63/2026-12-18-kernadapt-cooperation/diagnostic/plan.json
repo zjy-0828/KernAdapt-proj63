@@ -1,0 +1,1598 @@
+{
+  "off-default": {
+    "mode": "K0",
+    "flavor": "off",
+    "test": "sanity",
+    "timeout": 120,
+    "params": []
+  },
+  "off-legacy": {
+    "mode": "base",
+    "flavor": "off",
+    "test": "sanity",
+    "timeout": 120,
+    "params": []
+  },
+  "macro-off-actions": {
+    "mode": "base",
+    "flavor": "diag",
+    "test": "regress",
+    "timeout": 120,
+    "params": []
+  },
+  "bare": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "regress",
+    "timeout": 120,
+    "params": []
+  },
+  "reject": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "reject",
+    "timeout": 120,
+    "params": []
+  },
+  "recovered": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "sanity",
+    "timeout": 120,
+    "params": []
+  },
+  "online": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "regress",
+    "timeout": 120,
+    "params": []
+  },
+  "logout": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "life",
+    "timeout": 120,
+    "params": []
+  },
+  "kind1": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=1",
+      "ka.n=8"
+    ]
+  },
+  "kind2": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=2",
+      "ka.n=8"
+    ]
+  },
+  "kind3": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=3",
+      "ka.n=8"
+    ]
+  },
+  "kind4": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=4",
+      "ka.n=8"
+    ]
+  },
+  "kind5": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=5",
+      "ka.n=8"
+    ]
+  },
+  "kind6": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=6",
+      "ka.n=8"
+    ]
+  },
+  "chain-K0": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=3",
+      "ka.n=8",
+      "ka.trylock=1"
+    ]
+  },
+  "chain-K1": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=3",
+      "ka.n=8",
+      "ka.trylock=1"
+    ]
+  },
+  "chain-K2": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=3",
+      "ka.n=8",
+      "ka.trylock=1"
+    ]
+  },
+  "chain-K3": {
+    "mode": "K3",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=3",
+      "ka.n=8",
+      "ka.trylock=1"
+    ]
+  },
+  "chain-K4": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=3",
+      "ka.n=8",
+      "ka.trylock=1"
+    ]
+  },
+  "chain-K5": {
+    "mode": "K5",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=3",
+      "ka.n=8",
+      "ka.trylock=1"
+    ]
+  },
+  "mask": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=1",
+      "ka.mask=12",
+      "ka.n=8"
+    ]
+  },
+  "stale": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.expiry=1",
+      "ka.kind=1",
+      "ka.n=8",
+      "ka.pause=12"
+    ]
+  },
+  "budget": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=1",
+      "ka.n=8",
+      "ka.task_pct=1"
+    ]
+  },
+  "reinit": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=1",
+      "ka.n=8",
+      "ka.reuse=1"
+    ]
+  },
+  "actors": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.flag=1",
+      "ka.kind=4",
+      "ka.n=8",
+      "ka.reuse=1",
+      "ka.trylock=1"
+    ]
+  },
+  "repeat": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.bg=0",
+      "ka.kind=1",
+      "ka.n=64",
+      "ka.work=400000"
+    ]
+  },
+  "wronglock": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.fault=1",
+      "ka.kind=1",
+      "ka.n=8"
+    ]
+  },
+  "wrongowner": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.fault=2",
+      "ka.kind=1",
+      "ka.n=8"
+    ]
+  },
+  "wrongbirth": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.fault=3",
+      "ka.kind=1",
+      "ka.n=8"
+    ]
+  },
+  "wrongepoch": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.fault=4",
+      "ka.kind=1",
+      "ka.n=8"
+    ]
+  },
+  "hotlegacy": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=1",
+      "ka.n=8"
+    ]
+  },
+  "public5": {
+    "mode": "K5",
+    "flavor": "diag",
+    "test": "mutex",
+    "timeout": 120,
+    "params": [
+      "ka.kind=1",
+      "ka.n=8"
+    ]
+  },
+  "stream-K4": {
+    "mode": "K4",
+    "flavor": "diag",
+    "test": "stream",
+    "timeout": 120,
+    "params": [
+      "ka.flag=32768",
+      "ka.hot=4096",
+      "ka.kind=7",
+      "ka.pause=22",
+      "ka.window=1",
+      "ka.work=4000000"
+    ]
+  },
+  "stream-K5": {
+    "mode": "K5",
+    "flavor": "diag",
+    "test": "stream",
+    "timeout": 120,
+    "params": [
+      "ka.flag=32768",
+      "ka.hot=4096",
+      "ka.kind=7",
+      "ka.pause=22",
+      "ka.window=1",
+      "ka.work=4000000"
+    ]
+  },
+  "stream-K2": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "stream",
+    "timeout": 120,
+    "params": [
+      "ka.flag=32768",
+      "ka.hot=4096",
+      "ka.kind=7",
+      "ka.pause=22",
+      "ka.window=1",
+      "ka.work=4000000"
+    ]
+  },
+  "stream-K1": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "stream",
+    "timeout": 120,
+    "params": [
+      "ka.flag=32768",
+      "ka.hot=4096",
+      "ka.kind=7",
+      "ka.pause=22",
+      "ka.window=1",
+      "ka.work=4000000"
+    ]
+  },
+  "r8-quiet-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=0",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-quiet-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=0",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-quiet-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=0",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-quiet-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=0",
+      "ka.flag=16",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-left-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-left-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-left-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-left-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=16",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-right-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.mask=4",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-right-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.mask=4",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-right-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.mask=4",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-right-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=16",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.mask=4",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-both-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-both-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-both-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-both-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=16",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-fifo-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=1",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-fifo-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=1",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-fifo-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=1",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-fifo-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=17",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r8-short-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=2500000"
+    ]
+  },
+  "r8-short-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=2500000"
+    ]
+  },
+  "r8-short-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=2500000"
+    ]
+  },
+  "r8-short-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=16",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=2500000"
+    ]
+  },
+  "r8-early-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=2",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r8-early-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=2",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r8-early-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=2",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r8-early-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=18",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r8-signal-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=4",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r8-signal-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=4",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r8-signal-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=4",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r8-signal-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=20",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r8-third-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=8",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r8-third-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=8",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r8-third-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=8",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r8-third-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=24",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r8-fifo_short-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=1",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=4000000"
+    ]
+  },
+  "r8-fifo_short-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=1",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=4000000"
+    ]
+  },
+  "r8-fifo_short-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=1",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=4000000"
+    ]
+  },
+  "r8-fifo_short-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=17",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=4000000"
+    ]
+  },
+  "r8-budget-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=8",
+      "ka.n=8",
+      "ka.task_pct=1",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-quiet-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=0",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-quiet-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=0",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-quiet-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=0",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-quiet-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=0",
+      "ka.flag=16",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-left-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-left-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-left-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-left-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=16",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-right-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.mask=4",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-right-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.mask=4",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-right-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.mask=4",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-right-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=16",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.mask=4",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-both-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-both-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-both-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-both-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=16",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-fifo-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=1",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-fifo-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=1",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-fifo-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=1",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-fifo-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=17",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  },
+  "r9-short-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=2500000"
+    ]
+  },
+  "r9-short-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=2500000"
+    ]
+  },
+  "r9-short-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=2500000"
+    ]
+  },
+  "r9-short-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=16",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=2500000"
+    ]
+  },
+  "r9-early-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=2",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r9-early-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=2",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r9-early-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=2",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r9-early-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=18",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r9-signal-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=4",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r9-signal-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=4",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r9-signal-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=4",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r9-signal-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=20",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.mask=2",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r9-third-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=8",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r9-third-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=8",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r9-third-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=8",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r9-third-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=24",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=3000000"
+    ]
+  },
+  "r9-fifo_short-F": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=1",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=4000000"
+    ]
+  },
+  "r9-fifo_short-O": {
+    "mode": "K1",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=1",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=4000000"
+    ]
+  },
+  "r9-fifo_short-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=1",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=4000000"
+    ]
+  },
+  "r9-fifo_short-L": {
+    "mode": "K0",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.flag=17",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.window=94",
+      "ka.work=4000000"
+    ]
+  },
+  "r9-budget-C": {
+    "mode": "K2",
+    "flavor": "diag",
+    "test": "reader",
+    "timeout": 120,
+    "params": [
+      "ka.bg=6500000",
+      "ka.grant=3500",
+      "ka.kind=9",
+      "ka.n=8",
+      "ka.task_pct=1",
+      "ka.window=94",
+      "ka.work=29000000"
+    ]
+  }
+}

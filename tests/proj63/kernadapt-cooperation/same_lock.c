@@ -36,6 +36,7 @@ static DECLARE_COMPLETION(allowed);
 static atomic_t inside_a, inside_b;
 static unsigned int hot[16384];
 static bool chain;
+static u64 premature[WORKERS];
 static unsigned int normal_class;
 
 static bool used(int role)
@@ -57,14 +58,24 @@ static void notrace on_switch(void *arg, bool preempt, struct task_struct *prev,
 	struct sample *s = READ_ONCE(live);
 	struct task_struct *x = READ_ONCE(actor[X].task);
 
-	if (!s || !x || !READ_ONCE(s->x_try) || READ_ONCE(s->x_got))
+	if (!s)
+		return;
+	/* A wakeup can still show both on_rq and on_cpu clear. Pair the
+	 * actual switch on this iteration with the controller's acquire. */
+	if (!preempt && (state & TASK_INTERRUPTIBLE) && READ_ONCE(prev->pi_blocked_on)) {
+		if (prev == READ_ONCE(actor[H].task) && READ_ONCE(s->h_try) && !READ_ONCE(s->h_block))
+			smp_store_release(&s->h_block, ktime_get_ns());
+		if (prev == READ_ONCE(actor[D].task) && READ_ONCE(s->d_try) && !READ_ONCE(s->d_block))
+			smp_store_release(&s->d_block, ktime_get_ns());
+	}
+	if (!x || !READ_ONCE(s->x_try) || READ_ONCE(s->x_got))
 		return;
 	if (prev == x && !preempt && (state & TASK_UNINTERRUPTIBLE) &&
 	    READ_ONCE(prev->pi_blocked_on)) {
 		s->x_sleep_count++;
 		if (!s->x_sleep) {
 			s->x_sleep_cpu = raw_smp_processor_id();
-			s->x_sleep = ktime_get_ns();
+			smp_store_release(&s->x_sleep, ktime_get_ns());
 		}
 	}
 	if (next == x && s->x_sleep && !s->x_switch) {
@@ -214,6 +225,7 @@ static int worker(void *arg)
 static void blocked(int id, struct mutex *m, int owner_id, u64 *stamp)
 {
 	struct task_struct *p = actor[id].task;
+	u64 *switched = id == X ? &live->x_sleep : stamp;
 	unsigned long end = jiffies + 5 * HZ;
 
 	while (READ_ONCE(p->on_cpu) || READ_ONCE(p->on_rq) ||
@@ -221,7 +233,15 @@ static void blocked(int id, struct mutex *m, int owner_id, u64 *stamp)
 		KA_CHECK(time_before(jiffies, end));
 		cpu_relax();
 	}
-	if (stamp && !*stamp)
+	if (!smp_load_acquire(switched))
+		premature[id]++;
+	while (!smp_load_acquire(switched) ||
+	       smp_load_acquire(&p->on_cpu) || READ_ONCE(p->on_rq)) {
+		KA_CHECK(time_before(jiffies, end));
+		cpu_relax();
+	}
+	KA_CHECK(ka_edge(p, &m->rtmutex, actor[owner_id].task));
+	if (id == X)
 		*stamp = ktime_get_ns();
 }
 static void start_donor(int id, u64 *stamp)
@@ -241,6 +261,10 @@ static void snapshot(u64 *pl, u64 *px, u64 *cl, u64 *cx, int priority, bool x)
 
 	*pl = READ_ONCE(l->prio);
 	*cl = ka_class(l);
+	if (*pl != priority || *cl != (priority < 100 ? KA_RT : normal_class))
+		pr_err("KA_SNAPSHOT row=%llu expected=%d pl=%llu cl=%llu px=%d cx=%d hs=%llu hr=%llu ds=%llu dr=%llu\n",
+			live->index, priority, *pl, *cl, t ? t->prio : -1, t ? ka_class(t) : 0,
+			live->h_block, live->h_return, live->d_block, live->d_return);
 	KA_CHECK(*pl == priority && *cl == (priority < 100 ? KA_RT : normal_class));
 	if (x) {
 		int expected = chain ? priority : t->normal_prio;
@@ -387,6 +411,7 @@ void ka_mutex_run(void)
 	unregister_trace_sched_switch(on_switch, NULL);
 	tracepoint_synchronize_unregister();
 	stop_actors();
+	pr_info("KA_SYNC early_x=%llu early_h=%llu early_d=%llu\n", premature[X], premature[H], premature[D]);
 	pr_info("KA_DUMP samples addr=%llx bytes=%zu rows=%u stride=%zu\n",
 		(u64)__pa(rows), i * sizeof(*rows), i, sizeof(*rows));
 }
