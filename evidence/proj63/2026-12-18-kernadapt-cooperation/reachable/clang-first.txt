@@ -1,0 +1,71 @@
+make: Entering directory '/home/zhoujingyi/ka-coop-1218/repo/results/coop/linux/tools/sched_ext'
+Makefile:148: warning: overriding recipe for target '/home/zhoujingyi/ka-coop-1218/repo/results/coop/bpf/build/obj/libbpf/libbpf.a'
+Makefile:139: warning: ignoring old recipe for target '/home/zhoujingyi/ka-coop-1218/repo/results/coop/bpf/build/obj/libbpf/libbpf.a'
+make: Leaving directory '/home/zhoujingyi/ka-coop-1218/repo/results/coop/linux/tools/sched_ext'
+In file included from /home/zhoujingyi/ka-coop-1218/repo/src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c:2414:
+/home/zhoujingyi/ka-coop-1218/repo/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:130:5: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+int ka_block(struct bpf_raw_tracepoint_args *ctx)
+    ^
+/home/zhoujingyi/ka-coop-1218/repo/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:130:5: note: could not determine the original source location for src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:0:0
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:146:22: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+        struct ka_event e = { .lock = addr, .backend = lc_backend(addr),
+                            ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:146:22: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:34:8: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+        e->ns = bpf_ktime_get_ns();
+              ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:34:10: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+        e->ns = bpf_ktime_get_ns();
+                ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:130:5: note: could not determine the original source location for src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi.bpf.h:0:0
+int ka_block(struct bpf_raw_tracepoint_args *ctx)
+    ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:130:5: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+int ka_block(struct bpf_raw_tracepoint_args *ctx)
+    ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:130:5: note: could not determine the original source location for src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi.bpf.h:0:0
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:34:8: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+        e->ns = bpf_ktime_get_ns();
+              ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:34:10: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+        e->ns = bpf_ktime_get_ns();
+                ^
+In file included from /home/zhoujingyi/ka-coop-1218/repo/src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c:2413:
+src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi.bpf.h:82:64: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+        return w && blocked && BPF_CORE_READ(blocked, task) == waiter &&
+                                                                      ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi.bpf.h:86:6: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+                w->waiter == BPF_CORE_READ(waiter, pid) &&
+                   ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi.bpf.h:87:6: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+                w->waiter_start == BPF_CORE_READ(waiter, start_boottime) &&
+                   ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:130:5: note: could not determine the original source location for src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:0:0
+int ka_block(struct bpf_raw_tracepoint_args *ctx)
+    ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:130:5: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+int ka_block(struct bpf_raw_tracepoint_args *ctx)
+    ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:130:5: note: could not determine the original source location for src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:0:0
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:184:14: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+        if (cpu < 0 || cpu >= 6)
+                    ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:192:11: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+        e.anchor = cpu;
+                 ^
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:194:28: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+        add_waiter(tid, &key, x.w.owner, true, cpu, LOCK_SRC_MUTEX_OWNER, state);
+                                  ^
+src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c:2233:30: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+        struct waiter_info waiter = {
+                                    ^
+src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c:2233:30: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+In file included from src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c:2414:
+src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h:195:27: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+        refresh_anchor(&key, x.w.owner, cpu, LOCK_SRC_MUTEX_OWNER, true, true);
+                                 ^
+src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c:2053:20: error: Looks like the BPF stack limit of 512 bytes is exceeded. Please move large on stack variables into BPF per-cpu array map.
+        if (!nest_enabled || cpu < 0)
+                          ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated.

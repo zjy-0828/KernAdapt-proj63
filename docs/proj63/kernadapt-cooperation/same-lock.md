@@ -16,3 +16,12 @@
 |6|只有 H 等 A 后撤销|无剩余等待者|
 
 [第一批原始记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/fixtures/) 中 `m00` 为 K0 五轮。`m01–06` 采用继承版 base，三次 (`02/05/06`) 的串口行交织导致在线回执被拒，整组不采用。PID 1 在 printk 和终端写入之间增加 40 ms 排空时间，仅在夹具之外。`m11–16` 六个冷启动各六轮均通过。解包后在仓库根目录运行 `python3 -B tests/proj63/kernadapt-cooperation/raw.py /解包目录/m1?`，可从小端 64 位记录重查状态、时间顺序、首跑和掩码。这批只证明可达性，未启用本轮独立动作开关。
+## 同一份 LockCoop 上的动作与证据
+
+只有实验构建 `-DLOCKCOOP_KA_LAB` 加上客体显式 `LOCKCOOP_KA=K1…K5` 才启用。Linux 6.18 的 F 分支提供 `proj63_mutex_lock_slowpath` 和 `__mutex_rt_init`。原始候选沿用公开成功返回时的 `lock_owners` 和失败快路径后的查表方式，另存这次持锁者的出生时间。PI 探针用 `lockcoop_mutex_pi.bpf.h` 的实际 backend、contention_begin、可中断调用表、sched_pi_setprio 和返回路径。旧适配器原先在 contention_begin 就写入压力，这时 Linux 还没有完成入树。实验中先留作候选，等真实 sched_switch 挂起时，由 `lockcoop_ka.bpf.h:ka_block` 核对普通公开调用、后端 owner、阻塞节点、双向 TID 与 start_boottime 后，才复用 `add_waiter` 和 `refresh_anchor`。可中断请求只作独立诊断。`ka_slow` 保留原作查表途径，PI 补充只在原作没有对应候选时生效。K5 始终关闭补充，仍核验实时阻塞与优先级。K5 是移植到同一 F 的受控对照，不能当作 c69ae749 原版。
+
+预算前还要过 `lc_skip_slice` 和 `ka_live`，要求 owner 仍有同一代际、同一对象的普通 top waiter。使用原 `boost_owner_on_run`、`lockcoop_tick`、`boost_budget_allowed` 和 `apply_owner_boost_budget`，每次默认申请 1.8 ms，基础 20 ms，最多额外 4 ms，100 ms 令牌桶上限依次 20/40/40%，保留 5 ms 连续服务检查。授权延长可用 slice，任务会提前睡眠、释放或被抢占，授权量不得记成实际 CPU 收益。`ka_result` 和原 `LC_PI_SLICE` 交叉核实写入前后。`lockcoop_select_cpu` 先清除等待，再校验身份、代际、时效和在线允许集合；默认路径仍由原调度器处理。`nest_plan` 在调用之前，`nest_dsq` 在发出 void DSQ 插入调用之后，是否首跑及获锁仍看内核独立记录。固定的六个 CPU 与启动期公布的两个对象是此原型边界。
+
+保留 `boost_enabled`、`nest_enabled` 和非 sensor 路径，避免 `lockcoop_stopping` 旁路基础记账。K1–K5 同用原 completion_worker 中的实际运行量差值计入虚拟时间，按目标 CPU、TID 和出生时间配对，报告未配对次数。未用授权超过默认 slice 时原公式会记满一个默认片，故仅实验模式改用这个统一口径。紧急入队、虚拟时间提前、抢占 kick、优先派发、额外 helper 的动作开关各自关闭且计数，原默认共享 DSQ 仍正常派发。K0 的整体差异包括 FAIR 与 EXT 更换和整个观测体系，不能单独归因于一条探针。
+
+[动作可达性归档](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/reachable/) 提供串口、QMP、样本、镜像指纹及首次 clang 栈上限错误。改用 sched_switch 专属 per-CPU 暂存后可加载。解包后执行 `python3 -B tests/proj63/kernadapt-cooperation/actions.py /解包目录/b*`。b00 为首条完整记录。b101 的 trylock 持有在 6/6 轮通过 PI 增量写片、下发、首跑及获锁命中，b102 的 K5 同场为零，b103 的 K5 普通 lock 路径 6/6 命中。b104 正常 RT 交接无 EXT 动作，不能说主动拒绝；b105/106 两种撤销后分别 6/6。b107/108 为普通和空等待，b109/110 掩码、过期，b111 任务桶 1% 的 11 次拒绝，b112 静止重初始化两锁共 12 次。b113–116 只破坏局部候选的锁、owner、出生时间或代际，诊断故障模式保守拒绝，不修改 Linux。b117–119 验证 K1/2/3。b120 关闭逐条 BPF 跟踪，只报告计数，表中两个 trace 列零表示无可连接事件。全部是六轮功能检查，未作性能推断。使用 K4 也能观察到后台 M 抢先消耗同一核、X 首跑等待增加的情形。

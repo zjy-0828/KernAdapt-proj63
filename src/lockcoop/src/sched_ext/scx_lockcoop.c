@@ -1435,8 +1435,14 @@ static int print_rwsem_pi_event(void *ctx, void *data, size_t size)
 	       e->ns,e->kind,e->site,e->sem,e->backend,e->role,e->mode,e->owner,e->waiter,e->donor,e->before,e->after,e->result);
 	return 0;
 }
+#include <scx/lockcoop_ka_loader.h>
+
 static int print_mutex_pi_event(void *ctx, void *data, size_t size)
 {
+#ifdef LOCKCOOP_KA_LAB
+	if (size == sizeof(struct ka_event))
+		return ka_event_print(data);
+#endif
 	const struct lc_pi_event *e = data;
 	if (size != sizeof(*e))
 		return -EINVAL;
@@ -2109,6 +2115,10 @@ restart:
 	if (switch_partial)
 		skel->struct_ops.LOCKCOOP_OPS->flags |= SCX_OPS_SWITCH_PARTIAL;
 
+#ifdef LOCKCOOP_KA_LAB
+	ka_configure(skel, ordinary_tracing && interrupt_target && !mutex_slow_only &&
+		     sync_path_profile == SYNC_PATH_MUTEX && !rwsem_pi && !typed);
+#endif
 	SCX_OPS_LOAD(skel, LOCKCOOP_OPS, LOCKCOOP_SKEL, uei);
 	if(typed_trace){typed_ring=ring_buffer__new(bpf_map__fd(skel->maps.typed_events),print_typed_event,NULL,NULL);if(!typed_ring)SCX_BUG("Failed to open typed events");}
 	if (rwsem_pi_trace) {
@@ -2125,6 +2135,13 @@ restart:
 		SCX_BUG("Failed to populate evidence scope allow map");
 	link = SCX_OPS_ATTACH(skel, LOCKCOOP_OPS, LOCKCOOP_SKEL);
     if (!link) SCX_BUG("Failed to attach BPF program");
+#ifdef LOCKCOOP_KA_LAB
+	if (skel->rodata->ka_lab) {
+		if (!skel->links.ka_block || !skel->links.ka_slow || !skel->links.ka_reset)
+			SCX_BUG("Missing KA probe");
+		puts("KA_ATTACHED slow=1 block=1 reset=1");
+	}
+#endif
 	if (ordinary_tracing) {
 		printf("MUTEX_ORDINARY_TARGET symbol=%s slow_only=%u\n", lock_site, mutex_slow_only);
 		check_mutex_link("MUTEX_ORDINARY_LINK", skel->links.handle_mutex_lock_enter_btf, BPF_TRACE_FENTRY, lock_target, "lock_enter");
@@ -2269,6 +2286,9 @@ restart:
 		ring_buffer__free(pi_ring);
 		pi_ring = NULL;
 	}
+#ifdef LOCKCOOP_KA_LAB
+	ka_report(skel);
+#endif
 	if (skel->rodata->pi_gate_urgent)
 		printf("MUTEX_PI_URGENT denied=%llu\n", (unsigned long long)skel->bss->pi_urgent_denials);
 	if (mutex_pi)

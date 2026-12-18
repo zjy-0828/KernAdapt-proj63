@@ -220,7 +220,8 @@ int lc_mutex_begin(struct bpf_raw_tracepoint_args *ctx)
 	/* The actual wait edge is now registered. Publish this witness before
 	 * add_waiter makes the derived pressure visible to a concurrent tick. */
 	lc_record(LC_PI_WAIT, LC_PI_EVENT, &w, 0, 0, 0, flags);
-	if (interruptible)
+	/* Lab pressure is committed by ka_block only after a real sleep. */
+	if (interruptible || ka_lab)
 		return 0;
 	struct owner_info *observed = bpf_map_lookup_elem(&lock_owners, &public_key);
 	s32 cpu = observed && observed->tid == w.owner ? observed->cpu : -1;
@@ -307,7 +308,7 @@ static __always_inline void lc_mutex_releasing(u32 owner, const struct lock_key 
 SEC("fentry/mutex_lock_interruptible")
 int BPF_PROG(handle_mutex_interrupt_enter, struct mutex *lock)
 {
-	if (!evidence_allowed(SCOPE_EVENT_MUTEX_ENTER))
+	if (!ka_object((u64)lock) || !evidence_allowed(SCOPE_EVENT_MUTEX_ENTER))
 		return 0;
 	u32 tid = current_tid();
 	struct task_struct *p = (void *)bpf_get_current_task_btf();

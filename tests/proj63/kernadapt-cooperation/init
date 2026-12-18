@@ -28,6 +28,7 @@ fail() {
 [ -s /sys/kernel/btf/vmlinux ] || fail btf
 "$b" taskset -p 1 $$ >/dev/null || fail affinity
 mode=none
+fault=0 task_pct=20 expiry=2000 grant=1800 trace=1
 testcase=none
 kind=1 n=1 warm=0 work=1000000 bg=1500000 mask=6 pause=0 trylock=0 reuse=0 hot=128 window=0 flag=0
 for arg in $("$b" cat /proc/cmdline); do
@@ -44,6 +45,11 @@ for arg in $("$b" cat /proc/cmdline); do
         ka.hot=*) hot=${arg#*=};;
         ka.window=*) window=${arg#*=};;
         ka.flag=*) flag=${arg#*=};;
+        ka.fault=*) fault=${arg#*=};;
+        ka.task_pct=*) task_pct=${arg#*=};;
+        ka.expiry=*) expiry=${arg#*=};;
+        ka.grant=*) grant=${arg#*=};;
+        ka.trace=*) trace=${arg#*=};;
         ka.mode=*) mode=${arg#*=};;
         ka.test=*) testcase=${arg#*=};;
     esac
@@ -59,6 +65,16 @@ echo KA_BEGIN mode="$mode" test="$testcase" state="$(state)" seq="$(seqno)" rt_u
 ulimit -l unlimited || fail memlock
 case "$mode" in
     K0) ;;
+    K[1-5])
+        read -r la lb < /sys/kernel/ka_lab/objects || fail scope
+        export LOCKCOOP_REPORT_READY=1 LOCKCOOP_KA="$mode" LOCKCOOP_KA_A="$la" LOCKCOOP_KA_B="$lb" LOCKCOOP_KA_FAULT="$fault"
+        opt=--mutex-pi
+        [ "$trace" != 1 ] || opt=--mutex-pi-trace
+        /bin/scx_lockcoop --sync-path-profile mutex "$opt" --stats-only --boost-profile bounded \
+            --pi-gate-urgent --boost-grant-us "$grant" --boost-cap-us 4000 -e "$expiry" \
+            --boost-task-budget-pct "$task_pct" --boost-lock-budget-pct 40 --boost-cgroup-budget-pct 40 \
+            --boost-window-ms 100 --boost-max-continuous-us 5000 >"$out" 2>"$err" &
+        pid=$!;;
     base)
         export LOCKCOOP_REPORT_READY=1
         /bin/scx_lockcoop --sync-path-profile mutex --mutex-pi-trace --stats-only --boost-profile short --pi-gate-urgent --boost-grant-us 500 --boost-cap-us 1000 --boost-task-budget-pct 20 --boost-lock-budget-pct 40 --boost-cgroup-budget-pct 40 --boost-window-ms 100 --boost-max-continuous-us 5000 >"$out" 2>"$err" &

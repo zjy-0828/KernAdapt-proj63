@@ -596,6 +596,7 @@ const volatile u32 high_contention_threshold = 4;
 const volatile u64 decay_timeout_ns = 200 * 1000 * 1000;
 const volatile u64 nest_expiry_ns = 2 * 1000 * 1000 * 1000;
 const volatile u32 weak_anchor_queue_limit = ~0U;
+#include <scx/lockcoop_ka_config.bpf.h>
 const volatile bool adaptive_nest;
 const volatile bool nest_prefer_idle_prev;
 const volatile u32 adaptive_anchor_queue_limit = ~0U;
@@ -2183,7 +2184,7 @@ static __always_inline void dispatch_runnable_owner_soon(u32 owner_tid,
 	};
 	u32 cpu;
 
-	if (!boost_enabled || boost_profile == BOOST_PROFILE_NONE || owner_cpu < 0)
+	if ((ka_lab && !ka_dispatch) || !boost_enabled || boost_profile == BOOST_PROFILE_NONE || owner_cpu < 0)
 		return;
 	cpu = (u32)owner_cpu;
 	if (cpu >= scx_bpf_nr_cpu_ids())
@@ -2197,7 +2198,10 @@ static __always_inline void dispatch_runnable_owner_soon(u32 owner_tid,
 		return;
 	}
 	stat_inc(STAT_URGENT_OWNER_MARK);
-	scx_bpf_kick_cpu(owner_cpu, SCX_KICK_PREEMPT);
+	if (!ka_lab || ka_kick) {
+		ka_count(KA_KICK);
+		scx_bpf_kick_cpu(owner_cpu, SCX_KICK_PREEMPT);
+	}
 }
 
 #include <scx/lockcoop_mutex_pi.h>
@@ -2407,6 +2411,7 @@ static __always_inline u32 resolve_pthread_owner(u64 uaddr, u32 waiter_tid,
 #include <scx/lockcoop_rwsem_pi.bpf.h>
 #include <scx/lockcoop_thread_rwlock.bpf.h>
 #include <scx/lockcoop_mutex_pi.bpf.h>
+#include <scx/lockcoop_ka.bpf.h>
 
 static __always_inline void observe_pressure(u32 phase, u32 owner, u32 waiter, u64 lock, u64 stamp, u64 decision, int count)
 {
@@ -2420,7 +2425,7 @@ static __always_inline int observe_mutex_enter(struct mutex *lock)
 	u32 tid = current_tid();
 	struct lock_key key = lock_kernel_mutex_key((u64)lock);
 
-	if (!evidence_allowed(SCOPE_EVENT_MUTEX_ENTER))
+	if (!ka_object((u64)lock) || !evidence_allowed(SCOPE_EVENT_MUTEX_ENTER))
 		return 0;
 	if (bpf_map_update_elem(&active_mutex_lock, &tid, &key, BPF_ANY))
 		stat_inc(STAT_MAP_UPDATE_FAIL);
@@ -2463,6 +2468,7 @@ static __always_inline int observe_mutex_return(void)
 		if (w && lock_key_equal(&w->key, key))
 			remove_waiter_value(tid, w);
 		lc_mutex_got(tid, key);
+		ka_acquired(tid, key->addr);
 	} else {
 		remove_waiter(tid);
 	}
@@ -2498,6 +2504,9 @@ static __always_inline int observe_mutex_unlock(struct mutex *lock)
 	bool allowed = evidence_allowed(SCOPE_EVENT_MUTEX_UNLOCK);
 	u64 now = bpf_ktime_get_ns();
 
+	if (!ka_object((u64)lock))
+		return 0;
+	ka_release(tid, key.addr);
 	lc_mutex_releasing(tid, &key);
 	owner = bpf_map_lookup_elem(&lock_owners, &key);
 	/* A holder which entered before attach can still be observed by the
@@ -3949,10 +3958,19 @@ static __always_inline void boost_owner_on_run(struct task_struct *p)
 		return;
 	grant = short_boost_grant_ns();
 	if (!grant || lc_skip_slice(p, &info->active_key, LC_PI_RUNNING) ||
-	    !boost_budget_allowed(info, now, grant))
+	    !ka_allow(p, &info->active_key, LC_PI_RUNNING))
 		return;
+	if (ka_lab && p->scx.slice >= short_boost_cap_ns()) {
+		ka_count(KA_NO_CAP);
+		return;
+	}
+	if (!boost_budget_allowed(info, now, grant)) {
+		ka_result(p, &info->active_key, LC_PI_RUNNING, p->scx.slice, 0);
+		return;
+	}
 	u64 before = p->scx.slice;
 	apply_owner_boost_budget(p, grant, short_boost_cap_ns());
+	ka_result(p, &info->active_key, LC_PI_RUNNING, before, grant);
 	lc_slice(p, &info->active_key, LC_PI_RUNNING, before, p->scx.slice);
 	account_successful_boost(info, BOOST_KIND_SHORT, now);
 	stat_inc(STAT_BOOST_RUNNING_APPLIED);
@@ -3970,6 +3988,8 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 	s32 diag_anchor_cpu = -1;
 	u32 diag_fallback_reason = 0;
 	u32 tid = p->pid;
+	u32 ka_reason = 0;
+	s32 ka_anchor = -1;
 
 	if (is_percpu_kthread(p))
 		goto fallback;
@@ -3980,6 +4000,18 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 		goto fallback;
 	copy = *waiter;
 	remove_waiter(tid);
+	if (ka_lab) {
+		ka_anchor = copy.anchor_cpu;
+		ka_reason = KA_NEST_DEFAULT;
+		if (!ka_placement_valid(p, &copy)) {
+			ka_reason = KA_NEST_REJECT;
+			goto fallback;
+		}
+		if (!ka_do_nest) {
+			ka_reason = KA_NEST_OFF;
+			goto fallback;
+		}
+	}
 	if (!nest_enabled)
 		goto fallback;
 	if (copy.anchor_cpu == ANCHOR_CPU_DISABLED)
@@ -3987,6 +4019,8 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 	now = bpf_ktime_get_ns();
 	resolve_requeue_destination(&copy, now);
 	if (now - copy.observed_ns > nest_expiry_ns) {
+		if (ka_lab)
+			ka_reason = KA_NEST_STALE;
 		stat_inc(STAT_STALE_NEST);
 		goto fallback;
 	}
@@ -3999,10 +4033,14 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 	}
 	if (nest)
 		copy.anchor_cpu = nest->anchor_cpu;
+	if (ka_lab)
+		ka_anchor = copy.anchor_cpu;
 	if (copy.anchor_cpu < 0 ||
 	    !bpf_cpumask_test_cpu(copy.anchor_cpu, p->cpus_ptr)) {
 		if (copy.anchor_cpu >= 0) {
 			stat_inc(STAT_ANCHOR_CPUMASK_REJECT);
+			if (ka_lab)
+				ka_reason = KA_NEST_MASK;
 			diag_anchor_cpu = copy.anchor_cpu;
 			diag_fallback_reason = DIAG_FALLBACK_CPUMASK;
 		}
@@ -4015,11 +4053,13 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 		if (cpu >= 0) {
 			diag_record_fallback(p, copy.anchor_cpu, cpu,
 					     DIAG_FALLBACK_MATURITY);
+			ka_place(p, copy.anchor_cpu, cpu, KA_NEST_DEFAULT, prev_cpu);
 			return cpu;
 		}
 		cpu = dispatch_default(p, prev_cpu, wake_flags);
 		diag_record_fallback(p, copy.anchor_cpu, cpu,
 				     DIAG_FALLBACK_MATURITY);
+		ka_place(p, copy.anchor_cpu, cpu, KA_NEST_DEFAULT, prev_cpu);
 		return cpu;
 	}
 	if (nest_prefer_idle_prev && prev_cpu != copy.anchor_cpu) {
@@ -4027,6 +4067,7 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 		if (cpu >= 0) {
 			stat_inc(STAT_LOCALITY_FALLBACK);
 			diag_record_fallback(p, copy.anchor_cpu, cpu, DIAG_FALLBACK_IDLE_PREV);
+			ka_place(p, copy.anchor_cpu, cpu, KA_NEST_DEFAULT, prev_cpu);
 			return cpu;
 		}
 	}
@@ -4037,8 +4078,10 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 			stat_inc(STAT_LOCALITY_HIT);
 			stat_inc(STAT_PATH_NEST_ACTION);
 			diag_record_anchor_direct(p, copy.anchor_cpu);
+			ka_place(p, copy.anchor_cpu, copy.anchor_cpu, KA_NEST_PLAN, prev_cpu);
 			scx_bpf_dsq_insert(p, SCX_DSQ_LOCAL_ON | copy.anchor_cpu,
 					   SCX_SLICE_DFL, 0);
+			ka_place(p, copy.anchor_cpu, copy.anchor_cpu, KA_NEST_DSQ, prev_cpu);
 			return copy.anchor_cpu;
 		}
 		stat_inc(STAT_LOCALITY_FALLBACK);
@@ -4049,6 +4092,7 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 		}
 		diag_record_fallback(p, copy.anchor_cpu, cpu,
 				     DIAG_FALLBACK_PRESSURE);
+		ka_place(p, copy.anchor_cpu, cpu, KA_NEST_DEFAULT, prev_cpu);
 		return cpu;
 	}
 	if (anchor_in_cooldown(nest, now)) {
@@ -4058,6 +4102,7 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 		if (cpu >= 0) {
 			diag_record_fallback(p, copy.anchor_cpu, cpu,
 					     DIAG_FALLBACK_COOLDOWN);
+			ka_place(p, copy.anchor_cpu, cpu, KA_NEST_DEFAULT, prev_cpu);
 			return cpu;
 		}
 		diag_anchor_cpu = copy.anchor_cpu;
@@ -4071,8 +4116,10 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 		stat_inc(STAT_PATH_NEST_ACTION);
 		mark_anchor_direct(nest);
 		diag_record_anchor_direct(p, copy.anchor_cpu);
+		ka_place(p, copy.anchor_cpu, copy.anchor_cpu, KA_NEST_PLAN, prev_cpu);
 		scx_bpf_dsq_insert(p, SCX_DSQ_LOCAL_ON | copy.anchor_cpu,
 				   SCX_SLICE_DFL, 0);
+		ka_place(p, copy.anchor_cpu, copy.anchor_cpu, KA_NEST_DSQ, prev_cpu);
 		return copy.anchor_cpu;
 	}
 	stat_inc(STAT_LOCALITY_FALLBACK);
@@ -4082,16 +4129,20 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
 	if (cpu >= 0) {
 		diag_record_fallback(p, copy.anchor_cpu, cpu,
 				     DIAG_FALLBACK_PRESSURE);
+		ka_place(p, copy.anchor_cpu, cpu, KA_NEST_DEFAULT, prev_cpu);
 		return cpu;
 	}
 	cpu = dispatch_default(p, prev_cpu, wake_flags);
 	diag_record_fallback(p, copy.anchor_cpu, cpu,
 			     DIAG_FALLBACK_PRESSURE);
+	ka_place(p, copy.anchor_cpu, cpu, KA_NEST_DEFAULT, prev_cpu);
 	return cpu;
 
 fallback:
 	stat_inc(STAT_LOCALITY_FALLBACK);
 	cpu = dispatch_default(p, prev_cpu, wake_flags);
+	if (ka_reason)
+		ka_place(p, ka_anchor, cpu, ka_reason, prev_cpu);
 	diag_record_fallback(p, diag_anchor_cpu, cpu, diag_fallback_reason);
 	return cpu;
 }
@@ -4252,10 +4303,14 @@ void BPF_STRUCT_OPS(lockcoop_enqueue, struct task_struct *p, u64 enq_flags)
 
 	stat_inc(STAT_GLOBAL);
 	mark_owner_runnable(p);
-	if (pi_helper_v2 && dispatch_registered_helper(p, enq_flags))
+	if ((!ka_lab || ka_helper) && pi_helper_v2 && dispatch_registered_helper(p, enq_flags)) {
+		ka_count(KA_HELPER);
 		return;
-	if (pi_helper_enabled && dispatch_completion_helper(p, enq_flags))
+	}
+	if ((!ka_lab || ka_helper) && pi_helper_enabled && dispatch_completion_helper(p, enq_flags)) {
+		ka_count(KA_HELPER);
 		return;
+	}
 	if (is_percpu_kthread(p)) {
 		scx_bpf_dsq_insert(p, SCX_DSQ_LOCAL, SCX_SLICE_DFL, enq_flags);
 		return;
@@ -4268,7 +4323,7 @@ void BPF_STRUCT_OPS(lockcoop_enqueue, struct task_struct *p, u64 enq_flags)
 
 		if (time_before(vtime, vtime_now - SCX_SLICE_DFL))
 			vtime = vtime_now - SCX_SLICE_DFL;
-		if (boost_enabled && boost_profile != BOOST_PROFILE_NONE) {
+		if ((!ka_lab || ka_urgent) && boost_enabled && boost_profile != BOOST_PROFILE_NONE) {
 			owner_info = bpf_map_lookup_elem(&contended_tasks, &tid);
 			now = bpf_ktime_get_ns();
 			if (owner_info &&
@@ -4285,7 +4340,11 @@ void BPF_STRUCT_OPS(lockcoop_enqueue, struct task_struct *p, u64 enq_flags)
 					    lc_skip_slice(p, &owner_info->active_key, LC_PI_ENQUEUE)) {
 						__sync_fetch_and_add(&pi_urgent_denials, 1);
 					} else {
-						vtime = vtime_now - (SCX_SLICE_DFL << 1);
+						ka_count(KA_URGENT);
+						if (!ka_lab || ka_vtime) {
+							ka_count(KA_VTIME);
+							vtime = vtime_now - (SCX_SLICE_DFL << 1);
+						}
 						owner_info->last_owner_kick_ns = now;
 						owner_urgent = true;
 					}
@@ -4304,8 +4363,10 @@ void BPF_STRUCT_OPS(lockcoop_enqueue, struct task_struct *p, u64 enq_flags)
 			lc_slice(p, &owner_info->active_key, LC_PI_ENQUEUE, SCX_SLICE_DFL, slice);
 		if (owner_urgent) {
 			target_cpu = scx_bpf_task_cpu(p);
-			if (target_cpu >= 0)
+			if (target_cpu >= 0 && (!ka_lab || ka_kick)) {
+				ka_count(KA_KICK);
 				scx_bpf_kick_cpu(target_cpu, SCX_KICK_PREEMPT);
+			}
 			stat_inc(STAT_URGENT_OWNER_DISPATCH);
 		}
 	}
@@ -4322,7 +4383,7 @@ void BPF_STRUCT_OPS(lockcoop_dispatch, s32 cpu, struct task_struct *prev)
 	struct lock_key cause;
 	bool moved;
 
-	if (!boost_enabled) {
+	if ((ka_lab && !ka_dispatch) || !boost_enabled) {
 		scx_bpf_dsq_move_to_local(SHARED_DSQ);
 		return;
 	}
@@ -4354,6 +4415,7 @@ void BPF_STRUCT_OPS(lockcoop_dispatch, s32 cpu, struct task_struct *prev)
 						SCX_ENQ_PREEMPT);
 					bpf_iter_scx_dsq_destroy(&iterator);
 					if (moved) {
+						ka_count(KA_DISPATCH);
 						bpf_task_release(owner);
 						stat_inc(STAT_URGENT_OWNER_DISPATCH);
 						return;
@@ -4396,6 +4458,7 @@ void BPF_STRUCT_OPS(lockcoop_running, struct task_struct *p)
             r->tid = p->pid;
         }
     }
+	ka_running(p);
 	diag_task_running(p);
 	mark_owner_running(p);
 	boost_owner_on_run(p);
@@ -4422,6 +4485,7 @@ void BPF_STRUCT_OPS(lockcoop_stopping, struct task_struct *p, bool runnable)
             r->tid = 0;
         }
     }
+	slice_used = ka_used(p, slice_used);
 	p->scx.dsq_vtime += slice_used * 100 / p->scx.weight;
 }
 
@@ -4472,10 +4536,14 @@ void BPF_STRUCT_OPS(lockcoop_tick, struct task_struct *p)
 		return;
 	}
 	if (boost_longcs_blocked(info, now)) {
-		p->scx.slice = 0;
+		ka_count(KA_LONG);
+		if (!ka_lab)
+			p->scx.slice = 0;
 		return;
 	}
 	if (kind == BOOST_KIND_INF) {
+		if (ka_lab)
+			return;
 		if (lc_skip_slice(p, &info->active_key, LC_PI_TICK))
 			return;
 		u64 before = p->scx.slice;
@@ -4500,10 +4568,15 @@ void BPF_STRUCT_OPS(lockcoop_tick, struct task_struct *p)
 	if (p->scx.slice >= cap)
 		return;
 	if (lc_skip_slice(p, &info->active_key, LC_PI_TICK) ||
-	    !boost_budget_allowed(info, now, grant))
+	    !ka_allow(p, &info->active_key, LC_PI_TICK))
 		return;
+	if (!boost_budget_allowed(info, now, grant)) {
+		ka_result(p, &info->active_key, LC_PI_TICK, p->scx.slice, 0);
+		return;
+	}
 	u64 before = p->scx.slice;
 	apply_owner_boost_budget(p, grant, cap);
+	ka_result(p, &info->active_key, LC_PI_TICK, before, grant);
 	if (info->active_key.kind == LOCK_KEY_KERNEL_MUTEX)
 		observe_pressure(LC_PI_PRESSURE_SAMPLE, tid, 0, info->active_key.addr, pressure_stamp, now, pressure_count);
 	lc_slice(p, &info->active_key, LC_PI_TICK, before, p->scx.slice);
