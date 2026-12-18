@@ -17,6 +17,13 @@ static __always_inline void ka_count(u32 what)
 	if (ka_lab && what < KA_FINAL)
 		__sync_fetch_and_add(&ka_counts[what], 1);
 }
+u64 ka_integrity[KA_ERROR_SITES];
+static __always_inline void ka_error(u32 why)
+{
+	if (why < KA_ERROR_SITES)
+		__sync_fetch_and_add(&ka_integrity[why], 1);
+	ka_count(KA_PROOF_ERR);
+}
 #else
 #define ka_lab false
 #define ka_do_slice true

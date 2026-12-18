@@ -78,7 +78,7 @@ static __always_inline void ka_acquired(u32 tid, u64 addr)
 	bpf_map_delete_elem(&ka_original, &tid);
 	bpf_map_delete_elem(&ka_proven, &tid);
 	if (bpf_map_update_elem(&ka_owner_start, &addr, &start, BPF_ANY))
-		ka_count(KA_PROOF_ERR);
+		ka_error(KA_OWNER_MAP);
 }
 
 static __always_inline void ka_release(u32 tid, u64 addr)
@@ -119,7 +119,7 @@ int BPF_PROG(ka_slow, struct mutex *lock)
 		.epoch = ka_epoch(addr), .via = KA_ORIGINAL,
 	};
 	if (bpf_map_update_elem(&ka_original, &tid, &x, BPF_ANY))
-		ka_count(KA_PROOF_ERR);
+		ka_error(KA_ORIG_MAP);
 	return 0;
 }
 
@@ -154,7 +154,7 @@ int ka_block(struct bpf_raw_tracepoint_args *ctx)
 	u32 zero = 0;
 	struct ka_scratch *buf = bpf_map_lookup_elem(&ka_tmp, &zero);
 	if (!buf) {
-		ka_count(KA_PROOF_ERR);
+		ka_error(KA_SWITCH_BUF);
 		return 0;
 	}
 	struct ka_edge *x = &buf->edge;
@@ -195,7 +195,7 @@ int ka_block(struct bpf_raw_tracepoint_args *ctx)
 	}
 	/* Fail the boot audit if a corrupted candidate ever passed the real check. */
 	if (ka_fault) {
-		ka_count(KA_PROOF_ERR);
+		ka_error(KA_INJECTED);
 		return 0;
 	}
 	if (bpf_map_lookup_elem(&ka_proven, &tid)) {
@@ -208,7 +208,7 @@ int ka_block(struct bpf_raw_tracepoint_args *ctx)
 	u32 state = BPF_CORE_READ(owner, on_cpu) ? OWNER_STATE_RUNNING :
 		(BPF_CORE_READ(owner, on_rq) ? OWNER_STATE_RUNNABLE : OWNER_STATE_SLEEPING);
 	if (bpf_map_update_elem(&ka_proven, &tid, x, BPF_NOEXIST)) {
-		ka_count(KA_PROOF_ERR);
+		ka_error(KA_PROVEN_MAP);
 		return 0;
 	}
 	e->anchor = cpu;
@@ -270,7 +270,7 @@ int BPF_PROG(ka_recheck, struct mutex *lock)
 	u32 one = 1;
 	struct ka_scratch *buf = bpf_map_lookup_elem(&ka_tmp, &one);
 	if (!buf) {
-		ka_count(KA_PROOF_ERR);
+		ka_error(KA_REBIND_BUF);
 		return 0;
 	}
 	struct ka_edge *x = &buf->edge;
@@ -292,7 +292,7 @@ int BPF_PROG(ka_recheck, struct mutex *lock)
 		.normal = BPF_CORE_READ(owner,normal_prio), .before = old->owner,
 		.after = old->owner_start };
 	if (bpf_map_update_elem(&ka_proven, &tid, x, BPF_ANY)) {
-		ka_count(KA_PROOF_ERR);
+		ka_error(KA_REBIND_MAP);
 		return 0;
 	}
 	/* An old released owner may have another lock by now. Remove its
@@ -350,7 +350,7 @@ static __always_inline void ka_result(struct task_struct *p, struct lock_key *ke
 		if (after > before)
 			__sync_fetch_and_add(&ka_total_ns, after - before);
 		if (!x || p->prio < 100 || after <= before || after - before > debit)
-			ka_count(KA_PROOF_ERR);
+			ka_error(!x ? KA_WRITE_EDGE : p->prio < 100 ? KA_WRITE_RT : KA_WRITE_DELTA);
 	}
 	ka_emit(&e, x, debit ? KA_WRITE : KA_DENY);
 }
@@ -379,7 +379,7 @@ static __always_inline void ka_place(struct task_struct *p, s32 anchor, s32 cpu,
 		.normal = p->normal_prio, .mask = BPF_CORE_READ(p, cpus_ptr, bits[0]) };
 	if (what == KA_NEST_DSQ && (!x || p->prio < 100 || cpu < 0 ||
 	     cpu >= 6 || cpu != anchor || !(e.mask & (1ULL << (cpu & 63)))))
-		ka_count(KA_PROOF_ERR);
+		ka_error(!x ? KA_PLACE_MISSING : p->prio < 100 ? KA_PLACE_PRIO : KA_PLACE_CPU);
 	ka_emit(&e, x, what);
 }
 

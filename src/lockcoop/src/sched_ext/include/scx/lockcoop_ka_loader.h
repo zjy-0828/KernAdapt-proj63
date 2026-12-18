@@ -122,7 +122,14 @@ static void ka_report(struct LOCKCOOP_SKEL *skel)
 		       (unsigned long long)skel->bss->ka_peer_invalid,
 		       (unsigned long long)skel->bss->ka_peer_lost);
 	}
-	printf("KA_ACTION");
+	static const char *const why[KA_ERROR_SITES] = {
+		"owner_map", "orig_map", "switch_buf", "injected", "proven_map", "rebind_buf",
+		"rebind_map", "write_edge", "write_rt", "write_delta", "place_missing", "place_prio", "place_cpu"
+	};
+	printf("KA_INTEGRITY");
+	for (int n = 0; n < KA_ERROR_SITES; n++)
+		printf(" %s=%llu", why[n], (unsigned long long)skel->bss->ka_integrity[n]);
+	printf("\nKA_ACTION");
 	for (int n = 1; n < KA_FINAL; n++)
 		printf(" %s=%llu", ka_names[n], (unsigned long long)skel->bss->ka_counts[n]);
 	printf(" total_ns=%llu debited_ns=%llu lost=%llu\n",
