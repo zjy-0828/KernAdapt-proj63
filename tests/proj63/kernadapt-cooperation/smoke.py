@@ -42,6 +42,24 @@ def smoke(d,replay):
     print(len(output),'cold boots verified; smoke only')
 
 
+def lock_inputs(out, root):
+    """Verify the rebuild used the accepted postimages, including the F series."""
+    kernel=root/'kernel/patches'
+    study=root/'evidence/proj63/2026-12-16-latency/checks/selected-core.json'
+    frozen=read(study)
+    stage=kernel/'latency16'
+    expected={f:h for h,f in (v.split() for v in
+        (kernel/'p0-1215/postimage.sha256').read_text().splitlines())}
+    expected.update(frozen['output'])
+    recorded=(out/'lock-files.sha256').read_text().splitlines()
+    require(len(recorded)==len(expected)==28 and
+            {f:h for h,f in (r.split() for r in recorded)}==expected,
+            'rebuild lock layer differs from frozen F')
+    require(list(frozen['patches'])==(stage/'series').read_text().splitlines() and
+            all(sha(stage/f)==h for f,h in frozen['patches'].items()),
+            'rebuild patch input drift')
+
+
 def clean_rebuild(out,*,snapshot=False):
     """Check the archived, freshly built, short run separately from the study."""
     root=Path(__file__).resolve().parents[3]
@@ -50,6 +68,7 @@ def clean_rebuild(out,*,snapshot=False):
     git=['git','--no-replace-objects','-C',str(root)]
     if not snapshot:
         check_output([*git,'merge-base','--is-ancestor',revision,'HEAD'])
+    lock_inputs(out,root)
     sources=read(out/'sources.json')
     require(all((root/k).resolve().is_relative_to(root) and sha(root/k)==h
                 for k,h in sources.items()), 'deployment input drift')
@@ -57,7 +76,13 @@ def clean_rebuild(out,*,snapshot=False):
     require(loader in sources and any(k.endswith('/same_lock.c') for k in sources),
             'incomplete build fingerprint')
     ready={k:v for v,k in (s.split() for s in (out/'ready.sha256').read_text().splitlines())}
+    lines=(out/'verified-build.txt').read_text().splitlines()
+    require(len(ready)==len(lines) and set(lines)=={k+': OK' for k in ready},
+            'missing build check')
     meta=check(out/'plain-guest')
+    plain=read(out/'plain-guest/identity.json')
+    previous=read(out/'plain-guest/result.json')['end_mono_ns']
+    periods=[]
     require(meta['mode']=='base' and meta['test']=='regress' and
             ready['diag/arch/x86/boot/bzImage']==meta['kernel'] and
             ready['bpf/scx_lockcoop.bpf.o']!=meta['bpf'], 'legacy guest provenance')
@@ -68,7 +93,11 @@ def clean_rebuild(out,*,snapshot=False):
         item=read(d)
         hashes={Path(k).name:h for k,h in item['sha256'].items()}
         flavor=item['flavor']
-        recorded=read(d.parent/'result.json')['files']['serial.log']
+        receipt=read(d.parent/'result.json')
+        recorded=receipt['files']['serial.log']
+        require(item['host_boot']==plain['host_boot'] and check(d.parent)['pin']==host['pin'],
+                'rebuild guest topology or host changed')
+        periods.append((receipt['start_mono_ns'],receipt['end_mono_ns']))
         require(hashes['bzImage']==ready[flavor+'/arch/x86/boot/bzImage'] and
                 hashes['.config']==ready[flavor+'/.config'] and
                 all(hashes[Path(k).name]==ready[k] for k in
@@ -76,6 +105,9 @@ def clean_rebuild(out,*,snapshot=False):
                 recorded not in ids, 'mixed or repeated deployment boot')
         ids.add(recorded)
     require(len(ids)==31, 'incomplete cold rebuild')
+    for begin,end in sorted(periods):
+        require(previous<begin<end, 'rebuild admission overlap')
+        previous=end
     smoke(out/'smoke',True)
     print('Rebuild record (ancestry unchecked)' if snapshot else 'Clean rebuild',revision,'includes the separate legacy loader and 30 admission boots')
 
