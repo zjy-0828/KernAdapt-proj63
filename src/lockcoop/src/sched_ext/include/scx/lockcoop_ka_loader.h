@@ -7,7 +7,7 @@ static const char *const ka_names[KA_FINAL] = {
 	"off", "deny", "offer", "write", "reject", "nest_off", "nest_stale",
 	"nest_mask", "nest_plan", "nest_dsq", "nest_default", "nest_reject",
 	"urgent", "vtime", "kick", "dispatch", "helper", "longcs", "no_cap",
-	"proof_err", "charge", "missed", "duplicate", "slow",
+	"proof_err", "charge", "missed", "duplicate", "slow", "rebind",
 };
 static int ka_event_print(const struct ka_event *e)
 {
@@ -41,6 +41,7 @@ static void ka_configure(struct LOCKCOOP_SKEL *skel, bool hooks)
 	typeof(skel->rodata) r = skel->rodata;
 	bool active = mode != NULL;
 
+	bpf_program__set_autoload(skel->progs.ka_recheck, active);
 	bpf_program__set_autoload(skel->progs.ka_slow, active);
 	bpf_program__set_autoload(skel->progs.ka_block, active);
 	bpf_program__set_autoload(skel->progs.ka_reset, active);

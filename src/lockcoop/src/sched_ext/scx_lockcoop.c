@@ -2137,9 +2137,9 @@ restart:
     if (!link) SCX_BUG("Failed to attach BPF program");
 #ifdef LOCKCOOP_KA_LAB
 	if (skel->rodata->ka_lab) {
-		if (!skel->links.ka_block || !skel->links.ka_slow || !skel->links.ka_reset)
+		if (!skel->links.ka_recheck || !skel->links.ka_block || !skel->links.ka_slow || !skel->links.ka_reset)
 			SCX_BUG("Missing KA probe");
-		puts("KA_ATTACHED slow=1 block=1 reset=1");
+		puts("KA_ATTACHED slow=1 block=1 reset=1 recheck=1");
 	}
 #endif
 	if (ordinary_tracing) {

@@ -10,7 +10,7 @@ from raw import load, records, sample_check, single, require
 
 UNUSED = 'urgent vtime kick dispatch helper proof_err missed lost'.split()
 EVENTS = ('original bridge no_source bad_edge reset release off deny offer write reject '
-          'nest_off nest_stale nest_mask nest_plan nest_dsq nest_default nest_reject').split()
+          'nest_off nest_stale nest_mask nest_plan nest_dsq nest_default nest_reject rebind').split()
 
 
 def config(folder, raw, cfg):

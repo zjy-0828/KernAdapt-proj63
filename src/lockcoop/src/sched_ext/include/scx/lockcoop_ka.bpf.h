@@ -128,7 +128,7 @@ int BPF_PROG(ka_slow, struct mutex *lock)
 struct ka_scratch { struct ka_edge edge; struct ka_event evt; };
 struct {
 	__uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
-	__uint(max_entries, 1);
+	__uint(max_entries, 2);
 	__type(key, u32);
 	__type(value, struct ka_scratch);
 } ka_tmp SEC(".maps");
@@ -214,6 +214,70 @@ int ka_block(struct bpf_raw_tracepoint_args *ctx)
 	e->anchor = cpu;
 	ka_emit(e, x, x->via);
 	add_waiter(tid, &key, x->w.owner, true, cpu, LOCK_SRC_MUTEX_OWNER, state);
+	refresh_anchor(&key, x->w.owner, cpu, LOCK_SRC_MUTEX_OWNER, true, true);
+	stat_inc(STAT_MUTEX_OWNER_HIT);
+	stat_inc(STAT_OWNER_HIT);
+	return 0;
+}
+
+/* Ordinary waiters can remain queued through several releases. Rebind only
+ * the current top of this very lock, never the whole old pressure count.
+ * The original data is left untouched for independent PI diagnostics.
+ * This fexit is separate so the original pressure constructor fits the
+ * verifier stack in both the public return path and the sleep path. */
+SEC("fexit/mutex_lock")
+int BPF_PROG(ka_recheck, struct mutex *lock)
+{
+	u64 addr = (u64)lock;
+	if (!ka_lab || !ka_bridge || ka_fault || !ka_object(addr))
+		return 0;
+	struct task_struct *owner = (void *)bpf_get_current_task_btf();
+	struct task_struct *top = BPF_CORE_READ(owner, pi_top_task);
+	if (!top || BPF_CORE_READ(top, on_cpu) || BPF_CORE_READ(top, on_rq) ||
+	    !(BPF_CORE_READ(top, __state) & 2) || BPF_CORE_READ(top, prio) < 100)
+		return 0;
+	u32 tid = BPF_CORE_READ(top, pid);
+	struct lock_key *active = bpf_map_lookup_elem(&active_mutex_lock, &tid);
+	if (!active || active->addr != addr)
+		return 0;
+	struct lock_key key = *active;
+	const struct lc_pi_wait *old = bpf_map_lookup_elem(&mutex_pi_waits, &tid);
+	if (!old || old->interruptible || old->lock != addr ||
+	    old->backend != lc_backend(addr) || old->waiter != tid)
+		return 0;
+	u32 one = 1;
+	struct ka_scratch *buf = bpf_map_lookup_elem(&ka_tmp, &one);
+	if (!buf) {
+		ka_count(KA_PROOF_ERR);
+		return 0;
+	}
+	struct ka_edge *x = &buf->edge;
+	struct ka_event *e = &buf->evt;
+	x->w = *old;
+	x->w.owner = BPF_CORE_READ(owner, pid);
+	x->w.owner_start = BPF_CORE_READ(owner, start_boottime);
+	x->epoch = ka_epoch(addr);
+	x->via = KA_REBIND;
+	if (!lc_edge_matches(&x->w, owner, top))
+		return 0;
+	struct ka_edge *prev = bpf_map_lookup_elem(&ka_proven, &tid);
+	if (prev && prev->w.lock==addr && prev->w.owner == x->w.owner &&
+	    prev->w.owner_start == x->w.owner_start && prev->epoch == x->epoch &&
+	    prev->w.waiter_start == x->w.waiter_start)
+		return 0;
+	s32 cpu = bpf_get_smp_processor_id();
+	*e = (struct ka_event){ .anchor = cpu, .prio = BPF_CORE_READ(owner,prio),
+		.normal = BPF_CORE_READ(owner,normal_prio), .before = old->owner,
+		.after = old->owner_start };
+	if (bpf_map_update_elem(&ka_proven, &tid, x, BPF_ANY)) {
+		ka_count(KA_PROOF_ERR);
+		return 0;
+	}
+	/* An old released owner may have another lock by now. Remove its
+	 * waiter record without subtracting pressure from that unrelated lock. */
+	bpf_map_delete_elem(&waiters, &tid);
+	ka_emit(e, x, KA_REBIND);
+	add_waiter(tid, &key, x->w.owner, true, cpu, LOCK_SRC_MUTEX_OWNER, OWNER_STATE_RUNNING);
 	refresh_anchor(&key, x->w.owner, cpu, LOCK_SRC_MUTEX_OWNER, true, true);
 	stat_inc(STAT_MUTEX_OWNER_HIT);
 	stat_inc(STAT_OWNER_HIT);
