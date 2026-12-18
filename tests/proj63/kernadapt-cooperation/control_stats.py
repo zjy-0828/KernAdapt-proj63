@@ -16,7 +16,8 @@ def comparisons(record):
     # Keep missing probe counters absent from the strategy-level table. Raw
     # measurement.json still contains every available scheduler counter.
     v={k:value for k,value in values.items() if not k.startswith('a.')}
-    for k in ['write','nest_dsq','total_ns','debited_ns','deny','peer_grants','peer_denies','peer_ns']:
+    for k in ['write','nest_dsq','total_ns','debited_ns','cancel','restore','restored_ns','retry_rt',
+              'deny','peer_grants','peer_denies','peer_ns']:
         v['a.'+k]=values.get('a.'+k,0)
     return v
 

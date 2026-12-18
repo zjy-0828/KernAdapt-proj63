@@ -213,6 +213,7 @@ class Scene:
             ('候选核验不符','bad_edge'),('实时资格不符','reject'),('关闭加片','off'),
             ('尝试加片','offer'),('实际写片','write'),('预算拒绝','deny'),('任务预算拒绝','deny_task'),
             ('锁预算拒绝','deny_lock'),('组预算拒绝','deny_group'),('无容量','no_cap'),
+            ('写前取消','cancel'),('暂写后恢复','restore'),('撤回后见 RT 队首','retry_rt'),
             ('计划放置','nest_plan'),('提交 DSQ','nest_dsq'),('掩码拒绝','nest_mask'),
             ('锚过期','nest_stale'),('放置拒绝','nest_reject'),('基础记账','charge'),('未配对','missed'),
             ('重复','duplicate'),('证明错误','proof_err'),('事件丢失','lost')]
@@ -224,7 +225,7 @@ class Scene:
         info=[(label,'a.'+k,1) for label,k in groups]
         info.extend([(label,'a.'+k,1e6) for label,k in (
             [('第二读者授权 ms','peer_ns')] if self.reader else
-            [('写片额度 ms','total_ns'),('扣账 ms','debited_ns')])])
+            [('写片额度 ms','total_ns'),('扣账 ms','debited_ns'),('撤回暂写 ms','restored_ns')])])
         if self.reader:
             info.extend([('L 实际派工','m.jobs',1),('L 被调度次数','m.helper_runs',1),
                          ('L 实际 CPU 毫秒','m.helper_cpu',1e6)])

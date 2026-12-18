@@ -40,6 +40,7 @@ python3 -B "$t/../latency16/review/from_git.py" | tee "$scratch/six.txt"
 cmp "$scratch/six.txt" "$e/freeze/six-replay.txt"
 verify witnesses "$q/qa3" "$scratch/witness"
 diff -rq "$scratch/witness" "$e/witness"
+verify illustrations --quick
 verify pilot "$q/pilotB" --replay
 verify recount --pilot "$q/pilotB"
 verify test_control "$q/pilotB" "$q/qa3"
@@ -48,6 +49,7 @@ if [[ $mode == quick ]]; then
   echo 'Quick mode does not decode the full-size formal, control, development or legacy batches.'
   exit 0
 fi
+verify prior "$scratch/prior"
 verify archive dev "$scratch/development.json"
 cmp "$scratch/development.json" "$e/development.json"
 echo "[$(date -u +%T)] historical regressions including expected failures"
@@ -70,6 +72,9 @@ verify order_check "$scratch/chain/formal-chain" "$scratch/chain-order.csv"
 cmp "$scratch/chain-order.csv" "$e/analyses/chain-order.csv"
 verify control_stats "$scratch/held/control" "$scratch/control-report"
 diff -rq "$scratch/control-report" "$e/control-report"
+verify recovery "$scratch/held/control" "$scratch/control-recovery.json"
+cmp "$scratch/control-recovery.json" "$e/analyses/control-recovery.json"
+verify illustrations
 verify clock_domains "$scratch/domains" "${dirs[@]}" --control "$scratch/held/control"
 diff -rq "$scratch/domains" "$e/analyses/domains"
 verify review_tables "$scratch/tables" "$scratch/report" "$scratch/control-report"
