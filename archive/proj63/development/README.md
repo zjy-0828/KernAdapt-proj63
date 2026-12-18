@@ -7,5 +7,6 @@
 |[项目进度](PROJECT_PROGRESS.md)|早期版本、日期及证据索引|
 |[研究路线](PROJECT_ROADMAP.md) · [长期目标](GOAL_MODE.md)|当时的取舍和假设|
 |[待办](OPTIMIZATION_BACKLOG.md) · [续接说明](NEXT_SESSION.md)|复核历史判断时的背景|
+|[12 月 12 日 Mixed 11 复核页](Mixed11-1212.md)|候选包与首版容器复现实验的历史背景|
 
-迁移自 `cd8fd1f21c1cbea006d4436ff505e80a8b135623` 的仓库根目录。仅调整指向目录之外的相对链接，完整原件可按该提交读取。本目录不随早期的 `review-export` 精简树导出。
+以上材料来自 `cd8fd1f21c1cbea006d4436ff505e80a8b135623` 的仓库根目录与 `docs/proj63`。仅调整指向目录之外的相对链接，完整原件可按该提交读取。本目录不随早期的 `review-export` 精简树导出。

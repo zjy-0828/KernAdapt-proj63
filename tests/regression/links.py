@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.parse import unquote
 base=Path(__file__).resolve().parents[2]
 docset=[base/f for f in ('README.md','NOTICE.md','proj63-Linux锁优先级传递.md','ATTRIBUTION-PROJ63.md')]
+docset.extend([base/'tests/README.md',base/'docs/proj63/JUDGE_QUICKSTART.zh.md'])
 for d in ('kernel','scheduler','include','img','envr','docs/交接'):
     docset.extend((base/d).rglob('*.md'))
 for name in ['原作与本届增量说明','第三方来源与许可证','测试与验收说明','AI辅助开发说明','已知问题与适用范围','环境配置与复现','参照作品与答辩素材']:
