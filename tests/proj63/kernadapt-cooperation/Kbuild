@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+obj-y += sanity.o
+ccflags-y += -I$(srctree)/kernel/locking
+ifeq ($(KA_MODE),diag)
+ccflags-y += -DKA_DIAG=1
+obj-y += regress.o chain_check.o guard.o assist_check.o
+endif

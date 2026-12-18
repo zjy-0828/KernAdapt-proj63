@@ -1,0 +1,83 @@
+#!/bin/busybox sh
+# SPDX-License-Identifier: MIT
+# Runs only as PID 1 in a disposable x86 guest.
+[ "$$" = 1 ] || exit 125
+export PATH=/bin LANG=C LC_ALL=C
+set -u -f
+b=/bin/busybox
+sc=/sys/kernel/sched_ext
+out=/run/loader
+err=/run/error
+pid=
+finish() {
+    echo KA_DONE rc="$1"
+    exec "$b" sleep 600
+}
+fail() {
+    echo KA_FAIL stage="$1"
+    if [ -n "$pid" ]; then kill -TERM "$pid" 2>/dev/null || :; fi
+    for f in "$err" "$out"; do [ ! -f "$f" ] || "$b" cat "$f"; done
+    finish 1
+}
+"$b" mount -t proc proc /proc || fail proc
+"$b" mount -t sysfs sysfs /sys || fail sysfs
+"$b" mount -t tracefs tracefs /sys/kernel/tracing || fail tracefs
+"$b" mount -t devtmpfs devtmpfs /dev || fail devtmpfs
+"$b" mount -t cgroup2 none /sys/fs/cgroup || fail cgroup
+[ "$("$b" uname -r)" = 6.18.0 ] && [ "$("$b" cat /sys/devices/system/cpu/online)" = 0-5 ] || fail kernel
+[ -s /sys/kernel/btf/vmlinux ] || fail btf
+"$b" taskset -p 1 $$ >/dev/null || fail affinity
+mode=none
+testcase=none
+for arg in $("$b" cat /proc/cmdline); do
+    case "$arg" in
+        ka.mode=*) mode=${arg#*=};;
+        ka.test=*) testcase=${arg#*=};;
+    esac
+done
+state() { "$b" cat "$sc/state"; }
+seqno() { "$b" cat "$sc/enable_seq"; }
+online() {
+    [ "$(state)" = enabled ] && [ "$(seqno)" = 1 ] &&
+        [ "$("$b" cat "$sc/root/ops")" = lockcoop ] && kill -0 "$pid"
+}
+[ "$(state)" = disabled ] && [ "$(seqno)" = 0 ] || fail dirty
+echo KA_BEGIN mode="$mode" test="$testcase" state="$(state)" seq="$(seqno)" rt_us="$("$b" cat /proc/sys/kernel/sched_rt_runtime_us)"
+ulimit -l unlimited || fail memlock
+case "$mode" in
+    K0) ;;
+    base)
+        export LOCKCOOP_REPORT_READY=1
+        /bin/scx_lockcoop --sync-path-profile mutex --mutex-pi-trace --stats-only --boost-profile short --pi-gate-urgent --boost-grant-us 500 --boost-cap-us 1000 --boost-task-budget-pct 20 --boost-lock-budget-pct 40 --boost-cgroup-budget-pct 40 --boost-window-ms 100 --boost-max-continuous-us 5000 >"$out" 2>"$err" &
+        pid=$!;;
+    *) fail unknown-mode;;
+esac
+if [ -n "$pid" ]; then
+    for i in $("$b" seq 1 500); do
+        "$b" grep -q '^LOCKCOOP_READY attached=1' "$out" && break
+        kill -0 "$pid" 2>/dev/null || fail early-exit
+        "$b" sleep 0.02
+    done
+    "$b" grep -q '^LOCKCOOP_READY attached=1' "$out" && online || fail attach
+fi
+echo KA_ONLINE pid="${pid:-0}" state="$(state)" seq="$(seqno)"
+case "$testcase" in
+    sanity|regress) "$b" cat /sys/kernel/ka_smoke/sanity || fail sanity;;
+    life) "$b" sleep 0.2;;
+    *) fail unknown-test;;
+esac
+echo KA_AFTER pid="${pid:-0}" state="$(state)" seq="$(seqno)"
+if [ -n "$pid" ]; then
+    online || fail offline
+    kill -INT "$pid" || fail signal
+    wait "$pid"; rc=$?
+    pid=
+    echo KA_UNLOAD rc="$rc" state="$(state)" seq="$(seqno)"
+    [ "$rc" = 0 ] && [ "$(seqno)" = 1 ] || fail unload
+    "$b" cat "$out" "$err"
+else
+    [ "$(seqno)" = 0 ] || fail baseline
+fi
+[ "$(state)" = disabled ] || fail residual
+echo KA_CLEAN state="$(state)" seq="$(seqno)"
+finish 0
