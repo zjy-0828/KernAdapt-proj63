@@ -287,6 +287,10 @@ class Scene:
             self.lines.extend(['这些用时来自宿主单调钟。合计只包含表列四项，尚有写账、比较和复验。'
                        '静态策略的回退只是同口径评价，不代表另有确认启动。',''])
             check(len(self.cycles)==12,'not all five-boot cycles')
+            active,=[q for q in self.choices if q['arm']=='C']
+            check(int(active['confirmation_ns'])==sum(int(q['confirmation_ns']) for q in self.cycles) and
+                  all(q['confirmation_ns']=='' for q in self.choices if q['arm']!='C'),
+                  'actual confirmation cost must only appear for C')
             def total(k):
                 return fmt(sum(int(q[k]) for q in self.cycles),1e9,3)
             self.lines.extend([f'这 12 组从观察启动到写入确认记录共 {total("whole_ns")} 秒。'

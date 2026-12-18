@@ -139,6 +139,13 @@ def make(root,out,replay=True):
             q.update({'result_'+k:sum(r['verdict']==k for r in rows) for k in ('default','rollback','keep')})
             q.update({'actual_'+k:sum(r['applied_next']==k for r in rows) for k in ka.OPS})
             q['charged_ns']=sum(q[k] for k in ('profile_ns','decode_ns','decision_and_guard_ns','wall_ns'))
+            # Confirmation belongs to the next independent boot, only for C.
+            q['confirmation_ns']=''
+            if arm=='C':
+                q['confirmation_ns']=sum(r['confirmation_ns'] for r in rows)
+                require(q['confirmation_ns']==sum(r['wall'] for r in timing
+                        if r['scene']==name and r['phase']=='blocks' and r['arm']=='confirm')>0,
+                        'confirmation durations do not reconcile')
             tallies.append(q)
     report.export(out)
     out_csv(out/'cycles.csv',spans,['scene','phase','block','order','path'])
