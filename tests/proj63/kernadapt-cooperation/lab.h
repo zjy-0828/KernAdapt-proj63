@@ -137,4 +137,7 @@ extern struct mutex ka_lock_a, ka_lock_b;
 void ka_clocks(int phase);
 void ka_mutex_run(void);
 void ka_stream_run(void);
+extern struct rw_semaphore ka_sem;
+extern struct proj63_thread_rwlock_reader ka_typed;
+void ka_reader_run(void);
 #endif

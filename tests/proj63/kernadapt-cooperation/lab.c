@@ -17,7 +17,7 @@ void ka_clocks(int phase)
 
 static ssize_t objects_show(struct kobject *k, struct kobj_attribute *a, char *buf)
 {
-	return sysfs_emit(buf, "%px %px\n", &ka_lock_a, &ka_lock_b);
+	return sysfs_emit(buf, "%px %px %px %px\n", &ka_lock_a, &ka_lock_b, &ka_sem, &ka_typed.backend);
 }
 static struct kobj_attribute objects_attr = __ATTR_RO(objects);
 
@@ -42,6 +42,8 @@ static ssize_t run_store(struct kobject *k, struct kobj_attribute *a,
 		ka_mutex_run();
 	else if (cfg.kind == 7)
 		ka_stream_run();
+	else if (cfg.kind == 8 || cfg.kind == 9)
+		ka_reader_run();
 	else
 		return -EINVAL;
 	pr_info("KA_FINISHED clean=1\n");
