@@ -35,6 +35,11 @@ struct read_sample {
 };
 static struct read_sample samples[KA_MAX] __aligned(PAGE_SIZE);
 static struct read_sample *live;
+/* Only CPU5 can run the single original FIFO50 service in this guest.
+ * Read sum_exec_runtime at context switches under the scheduler's rq lock.
+ * Exclude creation and shutdown from the work-phase CPU measurement. */
+static u64 service_in, service_cpu_ns, service_runs;
+static u32 service_tid;
 
 static bool present(int id)
 {
@@ -80,6 +85,17 @@ static void notrace switched(void *arg, bool preempt, struct task_struct *prev,
 	struct read_sample *s = READ_ONCE(live);
 	int i;
 
+	if ((cfg.flag & ASSIST) && raw_smp_processor_id() == 5) {
+		if (service_in && prev->pid == service_tid) {
+			service_cpu_ns += prev->se.sum_exec_runtime - service_in;
+			service_in = 0;
+		}
+		if (!strcmp(next->comm, "p63-assist/5") && next->normal_prio == 49) {
+			service_in = next->se.sum_exec_runtime;
+			service_tid = next->pid;
+			service_runs++;
+		}
+	}
 	if (!s)
 		return;
 	for (i = R0; i <= R1; i++) {
@@ -369,6 +385,13 @@ void ka_reader_run(void)
 	}
 	if (clocks)
 		ka_clocks(1);
+	if (service) {
+		unsigned long deadline = jiffies + HZ;
+		while (READ_ONCE(service_in)) {
+			KA_CHECK(time_before(jiffies, deadline));
+			usleep_range(50,100);
+		}
+	}
 	unregister_trace_sched_pi_setprio(change, NULL);
 	unregister_trace_sched_switch(switched, NULL);
 	tracepoint_synchronize_unregister();
@@ -382,6 +405,7 @@ void ka_reader_run(void)
 	}
 	KA_CHECK(!bank->progress.assist);
 	i = cfg.n + cfg.warm;
+	pr_info("KA_SERVICE_CPU tid=%u slices=%llu runtime=%llu\n", service_tid, service_runs, service_cpu_ns);
 	pr_info("KA_SERVICE configured=%u start_ns=%llu stop_ns=%llu jobs=%llu clean=1\n",
 		service, cost, stop, jobs);
 	pr_info("KA_DUMP readers addr=%llx bytes=%zu rows=%u stride=%zu\n",

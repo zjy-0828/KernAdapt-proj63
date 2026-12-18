@@ -63,6 +63,9 @@ online() {
 [ "$(state)" = disabled ] && [ "$(seqno)" = 0 ] || fail dirty
 echo KA_BEGIN mode="$mode" test="$testcase" state="$(state)" seq="$(seqno)" rt_us="$("$b" cat /proc/sys/kernel/sched_rt_runtime_us)"
 ulimit -l unlimited || fail memlock
+meter=/sys/kernel/ka_smoke/clock
+activate=0 deactivate=0
+read -r launch < "$meter" || fail clock
 case "$mode" in
     K0) ;;
     K[1-5])
@@ -78,10 +81,22 @@ case "$mode" in
         fi
         opt=--mutex-pi
         [ "$trace" != 1 ] || opt=--mutex-pi-trace
-        /bin/scx_lockcoop --sync-path-profile mutex "$opt" --stats-only --boost-profile bounded \
+        set -- /bin/scx_lockcoop --sync-path-profile mutex "$opt" --stats-only --boost-profile bounded \
             --pi-gate-urgent --boost-grant-us "$grant" --boost-cap-us 4000 -e "$expiry" \
             --boost-task-budget-pct "$task_pct" --boost-lock-budget-pct 40 --boost-cgroup-budget-pct 40 \
-            --boost-window-ms 100 --boost-max-continuous-us 5000 >"$out" 2>"$err" &
+            --boost-window-ms 100 --boost-max-continuous-us 5000
+        if [ "$testcase" = reject ]; then
+            [ "$mode" = K4 ] || fail wrong-rejection-target
+            (ulimit -c 0 && ulimit -n 16 && exec "$@") >"$out" 2>"$err"
+            code=$?
+            [ "$code" -ne 0 ] && [ "$(state)" = disabled ] && [ "$(seqno)" = 0 ] || fail unsafe-recovery
+            "$b" cat "$out" "$err"
+            echo KA_REJECT code="$code" limit=16 state="$(state)" seq="$(seqno)"
+            "$b" cat /sys/kernel/ka_smoke/sanity || fail recovery
+            echo KA_CLEAN state="$(state)" seq="$(seqno)"
+            finish 0
+        fi
+        "$@" >"$out" 2>"$err" &
         pid=$!;;
     base)
         export LOCKCOOP_REPORT_READY=1
@@ -96,6 +111,8 @@ if [ -n "$pid" ]; then
         "$b" sleep 0.02
     done
     "$b" grep -q '^LOCKCOOP_READY attached=1' "$out" && online || fail attach
+    read -r attached < "$meter" || fail attach-clock
+    activate=$((attached-launch))
 fi
 echo KA_ONLINE pid="${pid:-0}" state="$(state)" seq="$(seqno)"
 # Keep the serial console TX queue clear across printk / PID 1 boundaries.
@@ -111,8 +128,11 @@ echo KA_AFTER pid="${pid:-0}" state="$(state)" seq="$(seqno)"
 if [ -n "$pid" ]; then
     "$b" sleep 0.04
     online || fail offline
+    read -r leaving < "$meter" || fail detach-clock
     kill -INT "$pid" || fail signal
     wait "$pid"; rc=$?
+    read -r detached < "$meter" || fail stop-clock
+    deactivate=$((detached-leaving))
     pid=
     "$b" sleep 0.04
     echo KA_UNLOAD rc="$rc" state="$(state)" seq="$(seqno)"
@@ -122,5 +142,8 @@ else
     [ "$(seqno)" = 0 ] || fail baseline
 fi
 [ "$(state)" = disabled ] || fail residual
+echo KA_METER attach_ns="$activate" detach_ns="$deactivate"
+post=$("$b" cat /sys/kernel/ka_smoke/sanity) || fail post-check
+echo KA_POST "$post"
 echo KA_CLEAN state="$(state)" seq="$(seqno)"
 finish 0

@@ -32,6 +32,12 @@ def replay(d,meta,raw,cfg):
     require(svc['configured']==obj['service']==assist and svc['clean']==1 and
             bool(svc['start_ns'])==bool(svc['stop_ns'])==assist and
             0<=svc['jobs']<=len(rows)*assist,'service')
+    if 'KA_SERVICE_CPU ' in raw:
+        service=single(raw,'KA_SERVICE_CPU')
+        require(bool(service['tid'])==bool(service['slices'])==bool(service['runtime']) and
+                (not svc['jobs'] or service['runtime']>0) and
+                (assist or not service['slices']), 'service CPU accounting')
+        svc.update(service)
     require(len(rows)==cfg['warm']+cfg['n'], 'reader rounds')
     present=['R0','R1','W']+(['Z'] if anon else [])+[
         f'M{i}' for i in range(2) if cfg['bg'] and cfg['mask'] & (2<<i)]

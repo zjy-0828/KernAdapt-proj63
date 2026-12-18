@@ -61,6 +61,12 @@ static ssize_t sanity_show(struct kobject *k, struct kobj_attribute *a, char *bu
 }
 static struct kobj_attribute smoke_attr = __ATTR_RO(sanity);
 
+static ssize_t clock_show(struct kobject *k, struct kobj_attribute *a, char *buf)
+{
+	return sysfs_emit(buf, "%llu\n", ktime_get_ns());
+}
+static struct kobj_attribute clock_attr = __ATTR_RO(clock);
+
 static int __init ka_smoke_init(void)
 {
 	proj63_thread_rwlock_init(&simple);
@@ -68,6 +74,6 @@ static int __init ka_smoke_init(void)
 	directory = kobject_create_and_add("ka_smoke", kernel_kobj);
 	if (!directory)
 		return -ENOMEM;
-	return sysfs_create_file(directory, &smoke_attr.attr);
+	return sysfs_create_file(directory, &smoke_attr.attr) ?: sysfs_create_file(directory, &clock_attr.attr);
 }
 late_initcall(ka_smoke_init);
