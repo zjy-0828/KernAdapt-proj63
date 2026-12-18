@@ -1,0 +1,1102 @@
+{
+  "kernel": "6.18.58.1-microsoft-standard-WSL2-scx",
+  "machine": "x86_64",
+  "kvm_api": 12,
+  "wsl": true,
+  "cpu_model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+  "ram": "MemTotal:       15969348 kB",
+  "available_cores": 16,
+  "topology": [
+    {
+      "cpu": 0,
+      "package": "0",
+      "die": "0",
+      "core": "0",
+      "siblings": "0-1",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "0-1"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "0-1"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "0-1"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 1,
+      "package": "0",
+      "die": "0",
+      "core": "0",
+      "siblings": "0-1",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "0-1"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "0-1"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "0-1"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 2,
+      "package": "0",
+      "die": "0",
+      "core": "1",
+      "siblings": "2-3",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "2-3"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "2-3"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "2-3"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 3,
+      "package": "0",
+      "die": "0",
+      "core": "1",
+      "siblings": "2-3",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "2-3"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "2-3"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "2-3"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 4,
+      "package": "0",
+      "die": "0",
+      "core": "2",
+      "siblings": "4-5",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "4-5"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "4-5"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "4-5"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 5,
+      "package": "0",
+      "die": "0",
+      "core": "2",
+      "siblings": "4-5",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "4-5"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "4-5"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "4-5"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 6,
+      "package": "0",
+      "die": "0",
+      "core": "3",
+      "siblings": "6-7",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "6-7"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "6-7"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "6-7"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 7,
+      "package": "0",
+      "die": "0",
+      "core": "3",
+      "siblings": "6-7",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "6-7"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "6-7"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "6-7"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 8,
+      "package": "0",
+      "die": "0",
+      "core": "4",
+      "siblings": "8-9",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "8-9"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "8-9"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "8-9"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 9,
+      "package": "0",
+      "die": "0",
+      "core": "4",
+      "siblings": "8-9",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "8-9"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "8-9"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "8-9"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 10,
+      "package": "0",
+      "die": "0",
+      "core": "5",
+      "siblings": "10-11",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "10-11"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "10-11"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "10-11"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 11,
+      "package": "0",
+      "die": "0",
+      "core": "5",
+      "siblings": "10-11",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "10-11"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "10-11"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "10-11"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 12,
+      "package": "0",
+      "die": "0",
+      "core": "6",
+      "siblings": "12-13",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "12-13"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "12-13"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "12-13"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 13,
+      "package": "0",
+      "die": "0",
+      "core": "6",
+      "siblings": "12-13",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "12-13"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "12-13"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "12-13"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 14,
+      "package": "0",
+      "die": "0",
+      "core": "7",
+      "siblings": "14-15",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "14-15"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "14-15"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "14-15"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 15,
+      "package": "0",
+      "die": "0",
+      "core": "7",
+      "siblings": "14-15",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "14-15"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "14-15"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "14-15"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 16,
+      "package": "0",
+      "die": "0",
+      "core": "8",
+      "siblings": "16-17",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "16-17"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "16-17"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "16-17"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 17,
+      "package": "0",
+      "die": "0",
+      "core": "8",
+      "siblings": "16-17",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "16-17"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "16-17"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "16-17"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 18,
+      "package": "0",
+      "die": "0",
+      "core": "9",
+      "siblings": "18-19",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "18-19"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "18-19"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "18-19"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 19,
+      "package": "0",
+      "die": "0",
+      "core": "9",
+      "siblings": "18-19",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "18-19"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "18-19"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "18-19"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 20,
+      "package": "0",
+      "die": "0",
+      "core": "10",
+      "siblings": "20-21",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "20-21"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "20-21"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "20-21"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 21,
+      "package": "0",
+      "die": "0",
+      "core": "10",
+      "siblings": "20-21",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "20-21"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "20-21"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "20-21"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 22,
+      "package": "0",
+      "die": "0",
+      "core": "11",
+      "siblings": "22-23",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "22-23"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "22-23"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "22-23"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 23,
+      "package": "0",
+      "die": "0",
+      "core": "11",
+      "siblings": "22-23",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "22-23"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "22-23"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "22-23"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 24,
+      "package": "0",
+      "die": "0",
+      "core": "12",
+      "siblings": "24-25",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "24-25"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "24-25"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "24-25"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 25,
+      "package": "0",
+      "die": "0",
+      "core": "12",
+      "siblings": "24-25",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "24-25"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "24-25"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "24-25"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 26,
+      "package": "0",
+      "die": "0",
+      "core": "13",
+      "siblings": "26-27",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "26-27"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "26-27"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "26-27"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 27,
+      "package": "0",
+      "die": "0",
+      "core": "13",
+      "siblings": "26-27",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "26-27"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "26-27"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "26-27"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 28,
+      "package": "0",
+      "die": "0",
+      "core": "14",
+      "siblings": "28-29",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "28-29"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "28-29"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "28-29"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 29,
+      "package": "0",
+      "die": "0",
+      "core": "14",
+      "siblings": "28-29",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "28-29"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "28-29"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "28-29"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 30,
+      "package": "0",
+      "die": "0",
+      "core": "15",
+      "siblings": "30-31",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "30-31"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "30-31"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "30-31"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    },
+    {
+      "cpu": 31,
+      "package": "0",
+      "die": "0",
+      "core": "15",
+      "siblings": "30-31",
+      "node": "node0",
+      "cache": [
+        {
+          "level": "1",
+          "type": "Data",
+          "shared": "30-31"
+        },
+        {
+          "level": "1",
+          "type": "Instruction",
+          "shared": "30-31"
+        },
+        {
+          "level": "2",
+          "type": "Unified",
+          "shared": "30-31"
+        },
+        {
+          "level": "3",
+          "type": "Unified",
+          "shared": "0-31"
+        }
+      ],
+      "governor": null
+    }
+  ],
+  "main": 0,
+  "pin": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "numa": "0",
+  "smt": "1",
+  "perf_paranoid": "2",
+  "perf_devices": [
+    "breakpoint",
+    "cpu",
+    "kprobe",
+    "msr",
+    "software",
+    "tracepoint",
+    "uprobe"
+  ],
+  "host_btf": true,
+  "host_scx": "disabled",
+  "versions": {
+    "gcc": {
+      "code": 0,
+      "first_line": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0"
+    },
+    "clang-14": {
+      "code": 0,
+      "first_line": "Ubuntu clang version 14.0.0-1ubuntu1.1"
+    },
+    "make": {
+      "code": 0,
+      "first_line": "GNU Make 4.3"
+    },
+    "pahole": {
+      "code": 0,
+      "first_line": "v1.25"
+    },
+    "ld": {
+      "code": 0,
+      "first_line": "GNU ld (GNU Binutils for Ubuntu) 2.38"
+    },
+    "python3": {
+      "code": 0,
+      "first_line": "Python 3.10.12"
+    },
+    "perf": {
+      "code": 2,
+      "first_line": "WARNING: perf not found for kernel 6.18.58.1-microsoft"
+    }
+  },
+  "tools": {
+    "make": "/usr/bin/make",
+    "gcc": "/usr/bin/gcc",
+    "clang-14": "/usr/bin/clang-14",
+    "llvm-strip-14": "/usr/bin/llvm-strip-14",
+    "ar": "/usr/bin/ar",
+    "ld": "/usr/bin/ld",
+    "objcopy": "/usr/bin/objcopy",
+    "nm": "/usr/bin/nm",
+    "perl": "/usr/bin/perl",
+    "bc": "/usr/bin/bc",
+    "bison": "/usr/bin/bison",
+    "flex": "/usr/bin/flex",
+    "pahole": "/usr/bin/pahole",
+    "file": "/usr/bin/file",
+    "patch": "/usr/bin/patch",
+    "xz": "/usr/bin/xz",
+    "tar": "/usr/bin/tar",
+    "gzip": "/usr/bin/gzip",
+    "git": "/usr/bin/git",
+    "sha256sum": "/usr/bin/sha256sum",
+    "pkg-config": "/usr/bin/pkg-config",
+    "python3": "/usr/bin/python3",
+    "awk": "/usr/bin/awk",
+    "sed": "/usr/bin/sed",
+    "grep": "/usr/bin/grep",
+    "ldd": "/usr/bin/ldd",
+    "taskset": "/usr/bin/taskset",
+    "flock": "/usr/bin/flock"
+  },
+  "firmware": "/home/zhoujingyi/proj63-runtime/qemu/usr",
+  "qemu": {
+    "code": 0,
+    "first_line": "QEMU emulator version 6.2.0 (Debian 1:6.2+dfsg-2ubuntu6.32)"
+  },
+  "busybox": {
+    "code": 0,
+    "first_line": "/usr/bin/busybox: ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=166d9d43481364b52b4d2beb2cdbe9cf3973d5ee, for GNU/Linux 3.2.0, stripped"
+  },
+  "archive": "/home/zhoujingyi/proj63-runtime/cache/linux-6.18.tar.xz",
+  "lab": "/home/zhoujingyi/ka-coop-1218/repo/results/coop",
+  "free_bytes": 839934627840,
+  "notes": [
+    "perf unavailable; do not infer cache events"
+  ],
+  "errors": []
+}
