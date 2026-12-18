@@ -78,6 +78,7 @@ cmp "$scratch/control-recovery.json" "$e/analyses/control-recovery.json"
 verify verify_decisions "$scratch/held/control" "$q/pilotB" "$scratch/control-check.csv"
 cmp "$scratch/control-check.csv" "$e/analyses/control-check.csv"
 verify illustrations
+verify plot_chain --folder "$scratch/report"
 verify clock_domains "$scratch/domains" "${dirs[@]}" --control "$scratch/held/control"
 diff -rq "$scratch/domains" "$e/analyses/domains"
 verify review_tables "$scratch/tables" "$scratch/report" "$scratch/control-report"

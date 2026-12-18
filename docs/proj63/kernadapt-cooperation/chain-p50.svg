@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="442" viewBox="0 0 1140 442" role="img" aria-labelledby="title desc">
+  <title id="title">双锁链中的三段时间，单位毫秒</title>
+  <desc id="desc">六个配置在相同横轴上对照。条长为 12 次正式启动各自 P50 的中位数，误差线仅给最小和最大值。K2 与 K4 缩短了持锁者工作段，仅 K2 同时缩短等待者的请求。K0 的后台最早完成。</desc>
+  <style>
+    text {font: 18px 'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif; fill:#1f2834;text-anchor:middle}
+    .heading {font-size:20px;font-weight:600}
+    .num {font:18px 'DejaVu Sans','Arial',sans-serif;text-anchor:end}
+    .tick {font-size:16px;fill:#394b5c}
+    .start {text-anchor:start}
+  </style>
+  <rect width="1140" height="442" fill="white"/>
+  <text class="heading" x="88" y="30">配置</text>
+  <text x="28" y="77" font-weight="600">K0</text>
+  <text class="start" x="53" y="77">默认 PI</text>
+  <text x="28" y="123" font-weight="600">K1</text>
+  <text class="start" x="53" y="123">仅观测</text>
+  <text x="28" y="169" font-weight="600">K2</text>
+  <text class="start" x="53" y="169">仅加片</text>
+  <text x="28" y="215" font-weight="600">K3</text>
+  <text class="start" x="53" y="215">仅放置</text>
+  <text x="28" y="261" font-weight="600">K4</text>
+  <text class="start" x="53" y="261">加片与放置</text>
+  <text x="28" y="307" font-weight="600">K5</text>
+  <text class="start" x="53" y="307">关闭增量依据</text>
+  <g id="owner">
+    <text class="heading" x="338" y="30">(a)　持锁者 L 工作段</text>
+    <path d="M190 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="190" y="348">0</text>
+    <path d="M228 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="228" y="348">5</text>
+    <path d="M266 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="266" y="348">10</text>
+    <path d="M304 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="304" y="348">15</text>
+    <path d="M342 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="342" y="348">20</text>
+    <path d="M380 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="380" y="348">25</text>
+    <path d="M418 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="418" y="348">30</text>
+    <path d="M190 47V326h228" fill="none" stroke="#252c36" stroke-width="1.5"/>
+    <rect x="190" y="60" width="203.5301" height="22" stroke="#275f91" stroke-width="1.4" fill="#e0edf9"/>
+    <path d="M389.0691 71H395.1498M389.0691 65v12M395.1498 65v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="481" y="77">26.78</text>
+    <rect x="190" y="106" width="204.3171" height="22" stroke="#275f91" stroke-width="1.4" fill="#e0edf9"/>
+    <path d="M389.9916 117H395.3113M389.9916 111v12M395.3113 111v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="481" y="123">26.88</text>
+    <rect x="190" y="152" width="164.8898" height="22" stroke="#275f91" stroke-width="1.4" fill="#e0edf9"/>
+    <path d="M350.1089 163H356.1622M350.1089 157v12M356.1622 157v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="481" y="169">21.70</text>
+    <rect x="190" y="198" width="204.6770" height="22" stroke="#275f91" stroke-width="1.4" fill="#e0edf9"/>
+    <path d="M390.5690 209H396.1671M390.5690 203v12M396.1671 203v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="481" y="215">26.93</text>
+    <rect x="190" y="244" width="164.7199" height="22" stroke="#275f91" stroke-width="1.4" fill="#e0edf9"/>
+    <path d="M350.7968 255H356.2301M350.7968 249v12M356.2301 249v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="481" y="261">21.67</text>
+    <rect x="190" y="290" width="203.7577" height="22" stroke="#275f91" stroke-width="1.4" fill="#e0edf9"/>
+    <path d="M389.4146 301H396.2410M389.4146 295v12M396.2410 295v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="481" y="307">26.81</text>
+  </g>
+  <g id="wait">
+    <text class="heading" x="657" y="30">(b)　等待者 X 请求至获锁</text>
+    <path d="M509 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="509" y="348">0</text>
+    <path d="M547 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="547" y="348">5</text>
+    <path d="M585 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="585" y="348">10</text>
+    <path d="M623 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="623" y="348">15</text>
+    <path d="M661 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="661" y="348">20</text>
+    <path d="M699 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="699" y="348">25</text>
+    <path d="M737 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="737" y="348">30</text>
+    <path d="M509 47V326h228" fill="none" stroke="#252c36" stroke-width="1.5"/>
+    <rect x="509" y="60" width="205.4406" height="22" stroke="#995310" stroke-width="1.4" fill="#ffefc4"/>
+    <path d="M709.4640 71H715.9319M709.4640 65v12M715.9319 65v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="800" y="77">27.03</text>
+    <rect x="509" y="106" width="206.4734" height="22" stroke="#995310" stroke-width="1.4" fill="#ffefc4"/>
+    <path d="M710.9557 117H716.6751M710.9557 111v12M716.6751 111v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="800" y="123">27.17</text>
+    <rect x="509" y="152" width="167.2061" height="22" stroke="#995310" stroke-width="1.4" fill="#ffefc4"/>
+    <path d="M671.1379 163H677.5171M671.1379 157v12M677.5171 157v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="800" y="169">22.00</text>
+    <rect x="509" y="198" width="206.6182" height="22" stroke="#995310" stroke-width="1.4" fill="#ffefc4"/>
+    <path d="M711.0688 209H717.0267M711.0688 203v12M717.0267 203v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="800" y="215">27.19</text>
+    <rect x="509" y="244" width="205.8682" height="22" stroke="#995310" stroke-width="1.4" fill="#ffefc4"/>
+    <path d="M709.7656 255H716.9486M709.7656 249v12M716.9486 249v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="800" y="261">27.09</text>
+    <rect x="509" y="290" width="205.7250" height="22" stroke="#995310" stroke-width="1.4" fill="#ffefc4"/>
+    <path d="M709.9928 301H717.4992M709.9928 295v12M717.4992 295v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="800" y="307">27.07</text>
+  </g>
+  <g id="M_finish">
+    <text class="heading" x="976" y="30">(c)　后台 M 放行至完成</text>
+    <path d="M828 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="828" y="348">0</text>
+    <path d="M866 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="866" y="348">5</text>
+    <path d="M904 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="904" y="348">10</text>
+    <path d="M942 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="942" y="348">15</text>
+    <path d="M980 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="980" y="348">20</text>
+    <path d="M1018 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="1018" y="348">25</text>
+    <path d="M1056 47V326" stroke="#d2d9e0" stroke-dasharray="4 4"/>
+    <text class="tick" x="1056" y="348">30</text>
+    <path d="M828 47V326h228" fill="none" stroke="#252c36" stroke-width="1.5"/>
+    <rect x="828" y="60" width="62.4301" height="22" stroke="#5e4786" stroke-width="1.4" fill="#ece6f6"/>
+    <path d="M889.3425 71H890.7308M889.3425 65v12M890.7308 65v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="1119" y="77">8.21</text>
+    <rect x="828" y="106" width="194.9327" height="22" stroke="#5e4786" stroke-width="1.4" fill="#ece6f6"/>
+    <path d="M1022.3963 117H1023.4762M1022.3963 111v12M1023.4762 111v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="1119" y="123">25.65</text>
+    <rect x="828" y="152" width="204.5598" height="22" stroke="#5e4786" stroke-width="1.4" fill="#ece6f6"/>
+    <path d="M1026.5115 163H1034.2026M1026.5115 157v12M1034.2026 157v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="1119" y="169">26.92</text>
+    <rect x="828" y="198" width="195.0529" height="22" stroke="#5e4786" stroke-width="1.4" fill="#ece6f6"/>
+    <path d="M1022.6028 209H1023.7167M1022.6028 203v12M1023.7167 203v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="1119" y="215">25.66</text>
+    <rect x="828" y="244" width="204.3620" height="22" stroke="#5e4786" stroke-width="1.4" fill="#ece6f6"/>
+    <path d="M1027.2927 255H1034.1302M1027.2927 249v12M1034.1302 249v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="1119" y="261">26.89</text>
+    <rect x="828" y="290" width="194.8403" height="22" stroke="#5e4786" stroke-width="1.4" fill="#ece6f6"/>
+    <path d="M1022.1710 301H1023.3992M1022.1710 295v12M1023.3992 295v12" stroke="#141c23" stroke-width="1.5"/>
+    <text class="num" x="1119" y="307">25.64</text>
+  </g>
+  <path d="M18 371H1122" stroke="#a3afb9"/>
+  <text x="570" y="412">时间（ms）　条长与数字为 12 次启动各自 P50 的中位数，黑线标出最小值与最大值。三段时间有重叠。</text>
+</svg>
