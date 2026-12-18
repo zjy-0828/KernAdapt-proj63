@@ -1,0 +1,28 @@
+KernAdapt  |  Linux 6.18  |  6-vCPU KVM  |  Dual mutex  /  chain-K4  /  diagnostic
+--------------------------------------------------------------------------------------
+qa3/chain-K4   index=0   lock A=0xffffffff82094000   lock B=0xffffffff82093fe0
+TID@birth(ns)  L 104@420575327   X 105@421816512   H 106@423090219   M 107@424443023
+
+  delta us    record          kernel / scheduler observation
+     0.000    l_held          L holds A after mutex_trylock
+    40.401    x_b_held        X holds B
+    80.367    bridge          PI observer verifies the X -> A -> L edge
+    90.522    x_block         X sleeps on A
+   130.075    pi_2            H waits on B -> X: 120 -> 19 (RT)
+   133.111    pi_2            X waits on A -> L: 120 -> 19 (RT)
+   134.465    h_signal        H cancellation requested
+   141.587    pi_3            H priority withdrawn on B -> X: 19 -> 120 (EXT)
+   142.108    pi_9            H priority withdrawn on A -> L: 19 -> 120 (EXT)
+   143.821    h_return        H returns -EINTR; X still needs A
+   188.206    write           L slice: 20.0 -> 21.8 ms (credit only)
+   984.677    release         L enters mutex_unlock(A)
+   987.302    nest_dsq        X mask=0x6  anchor=1  DSQ target=1
+   988.033    l_drop          L returns from mutex_unlock(A)
+  1012.911    m_start         M starts on vCPU 1
+  2226.502    m_end           M completes its work
+  2228.526    x_switch        X first runs on vCPU 1
+  2232.123    x_got           X acquires A on vCPU 1
+  2235.379    x_b_drop        X has released both locks
+--------------------------------------------------------------------------------------
+serial SHA-256  f876facf23d49514190d43744b7e5727320d446750f4cb0c7166a521059474da
+First diagnostic sample only. Separate measurement guest for latency.

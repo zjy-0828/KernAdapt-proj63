@@ -29,15 +29,17 @@ python3 -B "$t/receipt.py" "$w"/{life01,s0?} | diff - "$e/gates.txt"
 | life01 | 原加载器、原 PI 观察器加载与退出 | 正常链接并注销，lost=map_failed=0 |
 | s01、s02、s05、s06 | 原 regress、chain_check、guard、assist_check 在 late_initcall 阶段按原断言执行 | 四组 PASS 各 4 次，辅助服务只在原专门回归显式启停，结束时已停 |
 | s01、s07 | 开五项 PI，未加载调度器 | FAIR，256 轮接口、降级、IRQ/BH 恢复均通过 |
-| s02、s03、s05、s06、s08 | 挂载原 LockCoop 后执行接口回归 | EXT，五靴均正常退出，零丢失与 map 错误 |
+| s02、s03、s05、s06、s08 | 挂载原 LockCoop 后执行接口回归 | EXT，五次启动均正常退出，零丢失与 map 错误 |
 | s04、s09 | 五项 PI 宏关闭 | FAIR，三类公开接口与原生 IRQ/BH 回归通过 |
 
 原回归在 /init 之前，在线的 `sanity` 覆盖调用和状态，不声称已在 SCX 下复跑所有争用。真实同锁依赖、可取消场景及主矩阵另有门槛。重建入口按 `kernel.sh diag`、`kernel.sh off`、`loader.sh diag`、`pack.sh`、`python3 -B guest.py 新目录 diag base regress` 顺序执行。仅在隔离客体内挂载。
 
-## 最终输入与编译时类型的区别
+## 如何核对受测映像
 
-[本机验收用输入](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/inputs/)留有三份压缩内核、统一 initramfs、实际编译头文件和由最终三份 vmlinux 的 BTF 导出的头文件。`binding.py` 在临时目录只读解析 x86 启动头、gzip 内嵌配置和 newc 结构。它检查 `/init` 与仓库源码一致，并从 `/bin/scx_lockcoop` 的字节偏移 493984 解析唯一的 ELF64 EM_BPF 对象。按节头表计算的大小为 3,508,688 B。三份镜像内嵌的 `.config` 均须与 [qualification](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/qualification/) 逐字节一致。除编译、输入和输出的摘要外，还核对每份正式计划及资格启动记录。此验证不执行归档中的任何二进制。
+诊断、测量和五项宏关闭的内核分别以 `daf32cab`、`e823854e`、`7c58eebc` 开头。两轮共用这三个内核，原始字节只在[首轮映像](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/first-run/inputs/)保留一份。该归档中的 `guest.cpio` 仅对应已停用的首轮。修订版从[本轮输入](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/inputs/)另取 `guest.cpio.gz`，解压后 SHA-256 以 `448095ed` 开头。[完整指纹](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/inputs/current.sha256)同时列出三个 vmlinux、三个 bzImage、编译头、压缩前的 initramfs、加载器与 BPF 对象。
 
-`qualification/loader.sha256` 首行的编译时 vmlinux 是 e7cee0f1…，最终诊断 vmlinux 是 49b695be…。触发同步断言后又构建了夹具，复用已装入客体测试的统一调度器。为避免把两次构建混为一谈，`inputs/current.sha256` 另列最后的三份 vmlinux 摘要。`bpftool btf dump file … format c` 的 [原始差异](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/inputs/diag.diff) 只有 `swap_iocb` 与 `iomap_ops` 两个前置声明换序。测量和宏关内核各自有不同对象集合，靠 BPF CO-RE 在加载时适配。没有声称构建产物跨环境逐字节可重现。新构建生成自己的输入摘要，不与本批合并。
+[独立解析器](../../../tests/proj63/kernadapt-cooperation/binding.py) 只读取字节。它核对 x86 启动头、压缩映像内嵌配置、newc、PID 1 脚本与源码。在加载器 `/bin/scx_lockcoop` 的字节偏移 494208 有唯一的 ELF64 EM_BPF 对象，按节头表得 3,536,176 字节。BPF SHA-256 为 `a78131f6c468af86b9efedac3a262550df91feb0ef248624dbb9e415535af5aa`。实际加载器指纹、三份完整配置、资格验证和先导摘要见[资格归档](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/qualification/)。
 
-该二进制包仅供本机独立验收。测试内核基于 Linux 6.18 与本仓 GPL 补丁、夹具，cpio 含 BusyBox 和加载器的动态依赖，各自许可不变。尚未授权对外发布，本包不作参赛发布包。将来整理对外版本时应取源码、补丁和构建步骤，逐一核对第三方再分发条件与源码提供义务。
+本轮编译和诊断都用 `49b695be` 开头的 vmlinux。诊断 BTF 导出的头文件与实际编译头逐字节一致。测量和宏关闭镜像各自有不同对象集合，加载时由 CO-RE 适配。首轮曾重编诊断夹具并复用先前的调度器，两个前置声明的次序[有差异](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/first-run/inputs/diag.diff)，由首轮解析器核对。复测时使用新实例的摘要，不假设跨机器编译产物逐字节相同。
+
+归档仅用于核对这组实验。内核基于 Linux 6.18、本仓补丁与测试夹具，initramfs 还含 BusyBox 和加载器所依赖的动态库。第三方来源及许可各自保留。重新运行从源码构建，脚本不会把归档文件装到宿主。对外发布或另作可执行包前，应独立核对相关组件版本、许可证与所需的配套源码。

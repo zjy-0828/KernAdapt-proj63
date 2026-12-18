@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="470" viewBox="0 0 1140 470" role="img" aria-labelledby="t d">
+  <title id="t">双读者中的真实优先级继承与额外调度服务</title>
+  <desc id="d">左图写者 W 等待登记读者 R0 的 guard，R0 进入 RT。R1 同时持有读锁，仍为 EXT，可获有界服务。右图是 rwsem 的 r8-both-C 第一轮，写者等待 23.655 毫秒，R1 得到 3.5 毫秒的额外可用时间片。时间条表示墙钟区间。</desc>
+  <defs>
+    <marker id="red" markerWidth="7" markerHeight="7" refX="6.7" refY="3.5" orient="auto"><path fill="#a52e30" d="M0 0 7 3.5 0 7Z"/></marker>
+    <marker id="violet" markerWidth="7" markerHeight="7" refX="6.7" refY="3.5" orient="auto"><path fill="#574580" d="M0 0 7 3.5 0 7Z"/></marker>
+    <style>
+      text {font-family:'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif; font-size:20px; fill:#17202b; text-anchor:middle}
+      .item {font-size:21px; font-weight:600}
+      .note {font-size:18px}
+      .axis {font-family:'DejaVu Sans','Arial',sans-serif; font-size:17px}
+      .left {text-anchor:start}
+      .right {text-anchor:end}
+      .red {fill:#962829}
+      .purple {fill:#473277}
+      .sub {font-weight:600; font-size:21px}
+    </style>
+  </defs>
+  <rect width="1140" height="470" fill="white"/>
+  <!-- Panel a. Only the solid red edge carries a real PI donation. -->
+  <g id="guards" stroke-width="1.6">
+    <rect x="152" y="26" width="218" height="52" fill="#f9b3ad" stroke="#aa322d"/>
+    <text x="261" y="60" class="item">写者 W · FIFO80</text>
+    <path stroke="#a52e30" fill="none" stroke-width="2.1" d="M192 78V101H128V187" marker-end="url(#red)"/>
+    <path stroke="#606b77" fill="none" stroke-width="1.7" stroke-dasharray="5 5" d="M330 78V101H394V187"/>
+    <path d="M119 120H137V169H119Z M385 120H403V169H385Z" fill="white"/>
+    <text class="red" x="128" y="138">等待 guard 0</text><text x="128" y="164" class="red">真实 PI 捐赠</text>
+    <text x="394" y="138">仍须等待读者退出</text><text x="394" y="164" class="note">无第二条捐赠</text>
+    <rect x="25" y="187" width="206" height="74" fill="#a9d5f1" stroke="#226491"/>
+    <rect x="291" y="187" width="206" height="74" fill="#ffe3a0" stroke="#ae7210"/>
+    <text x="128" y="218" class="item">R0 · RT</text><text x="128" y="246" class="note">guard 0　prio 19</text>
+    <text x="394" y="218" class="item">R1 · EXT</text><text x="394" y="246" class="note">guard 1　prio 120</text>
+    <path stroke="#574580" fill="none" stroke-width="2.1" d="M394 349V261" marker-end="url(#violet)"/>
+    <text x="372" y="302" class="right purple">核对身份和同核竞争</text>
+    <text x="372" y="330" class="right purple">通过预算检查才加片</text>
+    <rect x="291" y="349" width="206" height="48" fill="#e9e5f7" stroke="#66588a"/>
+    <text x="394" y="381" class="item">LockBoost</text>
+    <text x="261" y="448" class="sub">(a)　同一 rwsem 上的两名读者</text>
+  </g>
+  <path d="M527 27V398" stroke="#a0a8b3" stroke-width="1.2"/>
+  <!-- Panel b. Wall time from W's attempt. Scale = 17 px per millisecond. -->
+  <g id="time">
+    <path d="M620.00 31V352 M705.00 31V352 M790.00 31V352 M875.00 31V352 M960.00 31V352 M1045.00 31V352" stroke="#c3cbd4" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <g stroke-width="1.5">
+      <rect x="620" y="45" width="402.14" height="35" fill="#f9b3ad" stroke="#aa322d"/>
+      <rect x="620.15" y="112" width="401.91" height="35" fill="#a9d5f1" stroke="#226491"/>
+      <rect x="620.24" y="179" width="376.23" height="35" fill="#ffe3a0" stroke="#ae7210"/>
+      <rect x="996.54" y="288" width="88.30" height="35" fill="#dbe1e8" stroke="#586673"/>
+    </g>
+    <text x="581" y="71" class="item">W</text>
+    <text x="581" y="138" class="item">R0</text>
+    <text x="581" y="205" class="item">R1</text>
+    <text x="581" y="314" class="item">M1</text>
+    <text x="820" y="70" class="note">请求至获锁　23.655 ms</text>
+    <text x="820" y="137" class="note">继承优先级　23.642 ms</text>
+    <text x="752" y="204" class="note">读段工作　22.131 ms</text>
+    <path d="M885.36 179V232H771" stroke="#574580" stroke-width="2.1" fill="none"/>
+    <circle cx="885.36" cy="196.5" r="5.2" fill="#574580"/>
+    <text x="808" y="258" class="purple note">15.609–15.639 ms　加片 3.5 ms</text>
+    <text x="979" y="313" class="note right">后台工作区间</text>
+    <path d="M620 25V352H1100 M620.00 352v7 M705.00 352v7 M790.00 352v7 M875.00 352v7 M960.00 352v7 M1045.00 352v7" fill="none" stroke="#343b45" stroke-width="1.7"/>
+    <text class="axis" x="620.00" y="381">0</text>
+    <text class="axis" x="705.00" y="381">5</text>
+    <text class="axis" x="790.00" y="381">10</text>
+    <text class="axis" x="875.00" y="381">15</text>
+    <text class="axis" x="960.00" y="381">20</text>
+    <text class="axis" x="1045.00" y="381">25</text>
+    <text class="note" x="1090" y="381">ms</text>
+    <text x="833" y="448" class="sub">(b)　以写者请求为零点的实测时间区间</text>
+  </g>
+</svg>

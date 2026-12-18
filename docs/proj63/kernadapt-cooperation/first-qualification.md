@@ -41,16 +41,4 @@ L 的放行前、真实捐赠中和撤销后状态按 `cls_l/ac_l/sc_l` 等字�
 
 [readers.csv](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/first-run/witness/readers.csv) 保留 656 轮，[peer.csv](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/first-run/witness/peer.csv) 保留主动和被动共 80 条可判定事件。`epoch=index+1`。两类的 8 轮测试结果分别独立一致。只干扰第二侧及双普通后台时，O 各观察到 8 轮延迟，C 各写入 8 次。只干扰第一侧、无干扰、短临界区、早退、第三名匿名读者和此次信号场景均无实写。FIFO 长短工作各 8 轮都没有 C 动作，L 则分别 8 个 jobs。1% 的 C 预算各拒绝 8 次。rwsem 的信号例是真正的取消；显式线程锁的信号例仍完成公开的不可中断写。这一差异不能被汇总计数抹掉。
 
-从仓库根目录复核。`witnesses.py` 先重验所有诊断，再按原记录建表。
-
-```bash
-T=tests/proj63/kernadapt-cooperation
-E=evidence/proj63/2026-12-18-kernadapt-cooperation
-tmp=$(mktemp -d)
-(cd "$E/qualification" && sha256sum -c SHA256SUMS)
-tar xf "$E/qualification/boots.tar.xz" -C "$tmp"
-python3 -B "$T/witnesses.py" "$tmp/qa3" "$tmp/events"
-diff -rq "$tmp/events" "$E/witness"
-python3 -B "$T/pilot.py" "$tmp/pilotB" --replay
-python3 -B "$T/recount.py" --pilot "$tmp/pilotB"
-```
+本版归档使用旧事件格式。[prior.py](../../../tests/proj63/kernadapt-cooperation/prior.py) 固定使用首轮提交里的校验器，并重现热锁预检拒绝。执行 `bash tests/proj63/kernadapt-cooperation/offline.sh all` 可同时复核两版，分别出表。

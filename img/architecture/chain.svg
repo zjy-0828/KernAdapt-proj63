@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="882" viewBox="0 0 1140 882" role="img" aria-labelledby="t d">
+  <title id="t">双锁链中的优先级撤销和后继交接</title>
+  <desc id="d">诊断样本 chain-K4 第 0 轮。H 等 B 时，X 和 L 的有效优先级相继从 120 变为 19。H 取消后两者恢复 120，X 仍在等待 L 释放 A。LockBoost 为 L 增加可用时间片。LockNest 为 X 选择 vCPU 1，但 M 先运行，随后 X 才在 1 上获锁。左列单位微秒，按事件排序，间距不反映时长。</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" orient="auto" refX="6.6" refY="3.5"><path fill="#262b34" d="M0 0 7 3.5 0 7Z"/></marker>
+    <marker id="pi" markerWidth="7" markerHeight="7" orient="auto" refX="6.6" refY="3.5"><path fill="#a42a2c" d="M0 0 7 3.5 0 7Z"/></marker>
+    <marker id="scx" markerWidth="7" markerHeight="7" orient="auto" refX="6.6" refY="3.5"><path fill="#59468c" d="M0 0 7 3.5 0 7Z"/></marker>
+    <style>
+      text {font-family:'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif; font-size:20px; fill:#1b212b; text-anchor:middle}
+      .small {font-size:18px}
+      .name {font-weight:600; font-size:21px}
+      .clock {font-family:'DejaVu Sans Mono','Consolas',monospace; font-size:18px; text-anchor:end; fill:#3b4351}
+      .lane {stroke:#9199a5; stroke-width:1.35; stroke-dasharray:6 5; fill:none}
+      .event {stroke:#262b34; stroke-width:1.9; fill:none; marker-end:url(#arr)}
+      .pi {stroke:#a42a2c; stroke-width:2; fill:none; marker-end:url(#pi)}
+      .p {fill:#982528}
+      .scx {stroke:#59468c; stroke-width:2.1; stroke-dasharray:7 4; fill:none; marker-end:url(#scx)}
+      .s {fill:#48346f}
+      .l {text-anchor:start}
+      .r {text-anchor:end}
+    </style>
+  </defs>
+  <rect width="1140" height="882" fill="white"/>
+  <g id="lanes" stroke-width="1.6">
+    <path class="lane" d="M230 73V465 M450 73V846 M670 73V555 M850 73V86 M850 119V164 M850 195V494 M850 523V579 M850 612V846 M1040 73V846"/>
+    <rect x="147" y="17" width="166" height="56" fill="#f9b3ad" stroke="#aa322d"/>
+    <rect x="367" y="17" width="166" height="56" fill="#ffe3a0" stroke="#ae7210"/>
+    <rect x="587" y="17" width="166" height="56" fill="#a9d5f1" stroke="#226491"/>
+    <rect x="772" y="17" width="156" height="56" fill="#eff1f4" stroke="#546372"/>
+    <rect x="962" y="17" width="156" height="56" fill="#e9e5f7" stroke="#66588a"/>
+    <text x="230" y="52" class="name">H · FIFO80</text>
+    <text x="450" y="52" class="name">X · 中继</text>
+    <text x="670" y="52" class="name">L · 持有 A</text>
+    <text x="850" y="52" class="name">M · 后台</text>
+    <text x="1040" y="52" class="name">LockCoop</text>
+    <text x="76" y="40" class="small">相对时间</text><text x="76" y="65" class="small">（μs）</text>
+    <path class="event" d="M21 90V842"/>
+    <rect x="443" y="156" width="14" height="597" stroke="#a66a09" fill="#fff1c6"/>
+    <rect x="663" y="102" width="14" height="460" stroke="#226491" fill="#d8edfc"/>
+  </g>
+  <g id="chain">
+    <text x="126" y="109" class="clock">0.000</text>
+    <circle cx="670" cy="102" r="4.5" fill="#1b212b"/><text x="693" y="109" class="l">L 通过 trylock 获得 A</text>
+    <text x="126" y="163" class="clock">40.451</text>
+    <path class="event" d="M457 156H663"/><text x="560" y="144">X 持 B 请求 A</text>
+    <text x="126" y="203" class="clock">80.367</text>
+    <path class="scx" d="M457 196H1040"/><text x="849" y="185" class="s">确认 X 在同一把 A 上等待 L</text>
+    <text x="126" y="253" class="clock">130.075</text>
+    <path class="pi" d="M230 246H443"/><text x="335" y="234" class="p">H 等 B，捐赠给 X</text>
+    <text x="473" y="253" class="p l">X 进入 RT</text>
+    <text x="126" y="301" class="clock">133.111</text>
+    <path class="pi" d="M457 294H663"/><text x="560" y="283" class="p">沿 A 传递</text>
+    <text x="695" y="301" class="p l">L 进入 RT</text>
+    <text x="126" y="346" class="clock">134.465</text>
+    <path class="pi" d="M230 339H414"/><path stroke="#a42a2c" stroke-width="2.6" d="M421 331L437 347M421 347L437 331"/>
+    <text x="323" y="327" class="p">取消对 B 的请求</text>
+    <text x="126" y="388" class="clock">141.587</text>
+    <circle cx="450" cy="381" r="4.5" fill="#1b212b"/><text x="473" y="388" class="l">X 恢复 EXT</text>
+    <text x="126" y="425" class="clock">142.108</text>
+    <circle cx="670" cy="418" r="4.5" fill="#1b212b"/><text x="694" y="425" class="l">L 恢复 EXT</text>
+    <g transform="translate(0 80)">
+    <text x="126" y="390" class="clock">143.821</text>
+    <circle cx="230" cy="383" r="4.5" fill="#1b212b"/><text x="249" y="390" class="l small">H 返回 −EINTR</text>
+    <path class="event" d="M457 383H663"/><text x="560" y="373">X 仍等 A</text>
+    </g>
+  </g>
+  <g id="boost-and-handoff" transform="translate(0 80)">
+    <text x="126" y="449" class="clock">188.206</text>
+    <path class="scx" d="M1040 442H677"/><text x="861" y="429" class="s">LockBoost　20.0 → 21.8 ms</text>
+    <text x="126" y="489" class="clock">984.677</text>
+    <circle cx="670" cy="482" r="4.5" fill="#1b212b"/><text x="692" y="489" class="l">L 开始解锁 A</text>
+    <text x="126" y="541" class="clock">987.302</text>
+    <path class="scx" d="M1040 534H457"/><text x="746" y="521" class="s">LockNest　将 X 提交到 vCPU 1 的本地队列</text>
+    <text x="126" y="585" class="clock">1012.911</text>
+    <rect x="839" y="578" width="22" height="46" fill="#d6dce4" stroke="#465465" stroke-width="1.4"/>
+    <text x="818" y="585" class="r">M 先在 vCPU 1 运行</text>
+    <text x="126" y="631" class="clock">2226.502</text>
+    <text x="818" y="631" class="r">M 完成工作</text>
+    <text x="126" y="680" class="clock">2228.526</text>
+    <circle cx="450" cy="673" r="5" fill="#765414"/><text x="475" y="680" class="l">X 首次在 vCPU 1 运行</text>
+    <text x="126" y="722" class="clock">2232.123</text>
+    <circle cx="450" cy="715" r="5" fill="#765414"/><text x="475" y="722" class="l">X 在 vCPU 1 获得 A</text>
+    <text x="126" y="764" class="clock">2235.379</text>
+    <circle cx="450" cy="757" r="5" fill="#765414"/><text x="475" y="764" class="l">X 已依次释放 A、B</text>
+  </g>
+</svg>
