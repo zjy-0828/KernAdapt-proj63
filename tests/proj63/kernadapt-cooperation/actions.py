@@ -67,8 +67,9 @@ def trace(raw, a):
 
 
 def witness(cfg, roles, locks, rows, p, a, obs, pi):
-    t = {k:v['tid'] for k,v in roles.items()}
-    birth = {v['tid']:v['birth'] for v in roles.values()}
+    groups = roles if cfg['flag'] else {0:roles}
+    t = groups[0]
+    birth = {v['tid']:v['birth'] for g in groups.values() for v in g.values()}
     A,B = locks['a'],locks['b']
     require(A==p['a'] and B==p['b'] and a['reset']==2*len(rows)*cfg['reuse'], 'scope and generation')
     k=cfg['kind']
@@ -86,6 +87,7 @@ def witness(cfg, roles, locks, rows, p, a, obs, pi):
     joined=[]
     for s in rows:
         i=s['index']
+        t = {k:v['tid'] for k,v in groups[i if cfg['flag'] else 0].items()}
         end = rows[i+1]['l_held'] if i+1<len(rows) else (1<<64)
         events = [e for e in obs if s['l_held']<=e['ns']<end and e['action']!='reset']
         legacy = [e for e in pi if s['l_held']<=e['ns']<end]
@@ -97,6 +99,8 @@ def witness(cfg, roles, locks, rows, p, a, obs, pi):
             return hits[0]
         def inrange(e, start, stop):
             require(s[start] <= e['ns'] <= s[stop], f'{i} {e} outside {start} {stop}')
+        require(all(all(not e[v] or e[v] in t.values() for v in ('owner','waiter'))
+                    for e in events+legacy), 'prior actor reused')
         require(all(e['epoch']==cfg['reuse']*(i+1) for e in events),'object reuse')
         release=find('release',owner=t['L'],lock=A)
         inrange(release,'l_end','l_drop')

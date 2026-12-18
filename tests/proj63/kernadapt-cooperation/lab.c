@@ -40,6 +40,8 @@ static ssize_t run_store(struct kobject *k, struct kobj_attribute *a,
 		ka_class(current), IS_ENABLED(KA_DIAG));
 	if (cfg.kind >= 1 && cfg.kind <= 6)
 		ka_mutex_run();
+	else if (cfg.kind == 7)
+		ka_stream_run();
 	else
 		return -EINVAL;
 	pr_info("KA_FINISHED clean=1\n");

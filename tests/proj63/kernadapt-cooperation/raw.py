@@ -53,12 +53,14 @@ def ordered(row, fields):
 
 def sample_check(folder, raw, cfg, mode):
     actors = records(raw, 'KA_ACTOR')
-    byname = {r['role']: r for r in actors}
     k = cfg['kind']
     normal = 1 if mode == 'K0' else 2
     chain = k in (2,3,4)
     roles = {'L','X','H','D','M'} - {r for r,v in [('X',k==6),('D',k!=4),('H',k==5),('M',not cfg['bg'])] if v}
-    require(set(byname) == roles and len(actors) == len({r['tid'] for r in actors}) == len(roles), 'actor set')
+    members = {i:{r['role']:r for r in actors if r.get('first',0)==i}
+               for i in range(cfg['n'] if cfg['flag'] else 1)}
+    require(all(set(group)==roles for group in members.values()) and
+            len(actors)==len({(r['tid'],r['birth']) for r in actors})==len(roles)*len(members), 'actor set')
     for r in actors:
         who = r['role']
         require(r['birth'] > 0 and r['normal'] == {'D':49, 'H':19}.get(who,120) and
@@ -108,7 +110,7 @@ def sample_check(folder, raw, cfg, mode):
         if cfg['bg']:
             ordered(s,'l_start m_go m_start m_end')
             require(s['m_gap'] and s['m_cpu'], 'M progress')
-    return byname, obj, rows
+    return members if cfg['flag'] else members[0], obj, rows
 
 
 def load(folder):

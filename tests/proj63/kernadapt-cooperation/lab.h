@@ -136,4 +136,5 @@ extern struct ka_config cfg;
 extern struct mutex ka_lock_a, ka_lock_b;
 void ka_clocks(int phase);
 void ka_mutex_run(void);
+void ka_stream_run(void);
 #endif

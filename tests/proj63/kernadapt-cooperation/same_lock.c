@@ -16,6 +16,7 @@ struct actor {
 	struct task_struct *task;
 	struct completion ready, start, done;
 	int role;
+	u32 first, last;
 };
 struct sample {
 	u64 index, warm, l_held, x_b_held, h_try, h_block, h_signal, h_return, h_drop;
@@ -186,7 +187,7 @@ static int worker(void *arg)
 	if (p->role == H || p->role == D)
 		allow_signal(SIGUSR1);
 	complete(&p->ready);
-	for (i = 0; i < cfg.n + cfg.warm; i++) {
+	for (i = p->first; i < p->last; i++) {
 		struct sample *s = &rows[i];
 		struct ka_usage *u = &s->usage[p->role];
 
@@ -319,16 +320,10 @@ static void run_one(struct sample *s)
 	KA_CHECK(!used(H) || (s->pi_up && s->pi_down));
 }
 
-void ka_mutex_run(void)
+static void make_actors(u32 first)
 {
 	int j;
-	u32 i;
-	bool clock_check = !IS_ENABLED(KA_DIAG) || cfg.warm;
 
-	chain = cfg.kind >= HANDOFF && cfg.kind <= RETAIN;
-	normal_class = ka_class(current);
-	KA_CHECK(normal_class == KA_EXT || normal_class == KA_FAIR);
-	pr_info("KA_LOCK a=%px ab=%px b=%px bb=%px\n", A, &A->rtmutex, B, &B->rtmutex);
 	for (j = 0; j < WORKERS; ++j) {
 		struct actor *p = &actor[j];
 		struct task_struct *t;
@@ -339,12 +334,40 @@ void ka_mutex_run(void)
 		init_completion(&p->start);
 		init_completion(&p->done);
 		p->role = j;
+		p->first = first;
+		p->last = cfg.flag ? first + 1 : cfg.n + cfg.warm;
 		t = p->task = ka_start(worker, p, cpu[j], fifo[j], names[j]);
 		ka_wait(&p->ready);
-		pr_info("KA_ACTOR role=%s tid=%d birth=%llu normal=%d class=%u cpu=%u\n",
-			names[j], t->pid, t->start_boottime, t->normal_prio, ka_class(t), cpu[j]);
+		pr_info("KA_ACTOR role=%s tid=%d birth=%llu normal=%d class=%u cpu=%u first=%u\n",
+			names[j], t->pid, t->start_boottime, t->normal_prio, ka_class(t), cpu[j], first);
 		KA_CHECK(ka_class(t) == (fifo[j] ? KA_RT : normal_class));
 	}
+}
+
+static void stop_actors(void)
+{
+	int j;
+
+	for (j = 0; j < WORKERS; ++j)
+		if (used(j)) {
+			struct task_struct *t = actor[j].task;
+
+			WRITE_ONCE(actor[j].task, NULL);
+			KA_CHECK(!kthread_stop_put(t));
+		}
+}
+
+void ka_mutex_run(void)
+{
+	u32 i;
+	bool clock_check = !IS_ENABLED(KA_DIAG) || cfg.warm;
+
+	chain = cfg.kind >= HANDOFF && cfg.kind <= RETAIN;
+	normal_class = ka_class(current);
+	KA_CHECK(normal_class == KA_EXT || normal_class == KA_FAIR);
+	pr_info("KA_LOCK a=%px ab=%px b=%px bb=%px\n", A, &A->rtmutex, B, &B->rtmutex);
+	KA_CHECK(!cfg.flag || (IS_ENABLED(KA_DIAG) && cfg.flag == 1 && cfg.n <= 16 && !cfg.warm));
+	make_actors(0);
 	KA_CHECK(!register_trace_sched_switch(on_switch, NULL));
 	KA_CHECK(!register_trace_sched_pi_setprio(on_pi, NULL));
 	if (clock_check)
@@ -353,15 +376,17 @@ void ka_mutex_run(void)
 		rows[i].index = i;
 		rows[i].warm = i < cfg.warm;
 		run_one(&rows[i]);
+		if (cfg.flag && i + 1 < cfg.n) {
+			stop_actors();
+			make_actors(i + 1);
+		}
 	}
 	if (clock_check)
 		ka_clocks(1);
 	unregister_trace_sched_pi_setprio(on_pi, NULL);
 	unregister_trace_sched_switch(on_switch, NULL);
 	tracepoint_synchronize_unregister();
-	for (j = 0; j < WORKERS; ++j)
-		if (used(j))
-			KA_CHECK(!kthread_stop_put(actor[j].task));
+	stop_actors();
 	pr_info("KA_DUMP samples addr=%llx bytes=%zu rows=%u stride=%zu\n",
 		(u64)__pa(rows), i * sizeof(*rows), i, sizeof(*rows));
 }

@@ -188,9 +188,14 @@ int ka_block(struct bpf_raw_tracepoint_args *ctx)
 	if (ka_fault == 4)
 		x->epoch++;
 	if (x->w.lock != addr || x->w.backend != e->backend || x->epoch != e->epoch ||
-	    !lc_edge_matches(&x->w, owner, self) || ka_fault) {
+	    !lc_edge_matches(&x->w, owner, self)) {
 		e->detail = ka_fault;
 		ka_emit(e, NULL, KA_BAD_EDGE);
+		return 0;
+	}
+	/* Fail the boot audit if a corrupted candidate ever passed the real check. */
+	if (ka_fault) {
+		ka_count(KA_PROOF_ERR);
 		return 0;
 	}
 	if (bpf_map_lookup_elem(&ka_proven, &tid)) {

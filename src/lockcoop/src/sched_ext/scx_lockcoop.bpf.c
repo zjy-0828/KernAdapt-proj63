@@ -4510,6 +4510,11 @@ void BPF_STRUCT_OPS(lockcoop_tick, struct task_struct *p)
 		info->boosted = false;
 		info->boost_start_ns = 0;
 		if (!info->waiter_count) {
+			/* Preserve the task bucket while it could still owe credits
+			 * across consecutive acquisitions in the scoped experiment. */
+			if (ka_lab && info->task_budget_refill_ns &&
+			    now - info->task_budget_refill_ns < budget_window())
+				return;
 			bpf_map_delete_elem(&contended_tasks, &tid);
 			stat_inc(STAT_DECAY_CLEANUP);
 			return;
@@ -4521,6 +4526,9 @@ void BPF_STRUCT_OPS(lockcoop_tick, struct task_struct *p)
 	u32 pressure_count = info->waiter_count;
 	if (!pressure_count ||
 	    now - pressure_stamp > decay_timeout_ns) {
+		if (ka_lab && !pressure_count && info->task_budget_refill_ns &&
+		    now - info->task_budget_refill_ns < budget_window())
+			return;
 		if (info->boosted && info->last_boost_kind == BOOST_KIND_INF)
 			p->scx.slice = 0;
 		bpf_map_delete_elem(&contended_tasks, &tid);
