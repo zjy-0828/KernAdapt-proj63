@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="500" viewBox="0 0 1140 500" role="img" aria-labelledby="t d">
+  <title id="t">KernAdapt 批次控制与留出负载验证</title>
+  <desc id="d">来自先导的候选集合和被动画像用于选择策略。预检通过后冻结 A、B、C 三份清单，按平衡顺序串行启动，收集测量，再评价 C 并用新客体确认结果。失败或收益不达标时恢复默认 PI。</desc>
+  <defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6.5" refY="3.5" orient="auto"><path fill="#222934" d="M0 0 7 3.5 0 7Z"/></marker>
+    <marker id="ret" markerWidth="7" markerHeight="7" refX="6.5" refY="3.5" orient="auto"><path fill="#9c3230" d="M0 0 7 3.5 0 7Z"/></marker>
+    <style>
+      text {font-family:'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif; fill:#18202a; font-size:20px; text-anchor:middle}
+      .label {font-size:21px; font-weight:600}
+      .note {font-size:18px}
+      .muted {fill:#424f62; font-size:18px}
+      .edge {fill:none; stroke:#222934; stroke-width:1.9; marker-end:url(#arr)}
+      .return {fill:none; stroke:#9c3230; stroke-width:1.9; marker-end:url(#ret)}
+      .line {fill:none; stroke:#475161; stroke-width:1.4}
+      .node {fill:#f0f2f6; stroke:#344350; stroke-width:1.5}
+      .right {text-anchor:end}
+      .red {fill:#962829}
+    </style>
+  </defs>
+  <rect width="1140" height="500" fill="white"/>
+  <path class="line" d="M27 33H144 M334 33H1109"/>
+  <text x="239" y="40" class="label">宿主控制面</text>
+  <g id="select">
+    <rect class="node" x="27" y="66" width="218" height="50"/>
+    <text x="136" y="99">40 次先导的证据</text>
+    <rect x="27" y="158" width="218" height="50" fill="#e9e5f7" stroke="#655786" stroke-width="1.5"/>
+    <text x="136" y="191">被动画像与账本</text>
+    <path class="edge" d="M245 91H290V136H337"/>
+    <path class="edge" d="M245 183H290V136H337"/>
+    <rect class="node" x="337" y="100" width="176" height="72"/>
+    <text x="425" y="130" class="label">策略选择</text><text x="425" y="157" class="note">限已验证配置</text>
+    <path class="edge" d="M513 136H616"/>
+    <text x="564" y="121" class="note">候选</text>
+    <rect class="node" x="616" y="100" width="189" height="72"/>
+    <text x="711" y="130" class="label">RuntimeGuard</text><text x="711" y="157" class="note">白名单与静止检查</text>
+    <path class="edge" d="M805 136H905"/>
+    <text x="855" y="121" class="note">允许</text>
+    <path class="return" d="M711 172V201H640"/>
+    <text x="626" y="207" class="right red note">拒绝则停批</text>
+    <rect class="node" x="905" y="100" width="204" height="72"/>
+    <text x="1007" y="130" class="label">冻结执行清单</text><text x="1007" y="157" class="note">A、B、C 及摘要</text>
+  </g>
+  <path d="M27 261H1110" stroke="#526072" stroke-width="1.4" stroke-dasharray="11 5 2 5" fill="none"/>
+  <text x="570" y="291" class="muted">每组 5 次独立冷启动</text>
+  <g id="trial">
+    <path class="edge" d="M136 319V208"/>
+    <text x="213" y="242" class="note">仅观测</text>
+    <rect x="27" y="319" width="218" height="70" fill="#e9e5f7" stroke="#655786" stroke-width="1.5"/>
+    <text x="136" y="348" class="label">观察启动</text><text x="136" y="375" class="note">K1 或 O</text>
+    <path class="edge" d="M1007 172V235H342V319"/>
+    <text x="896" y="222" class="note">按预登记顺序执行</text>
+    <rect x="277" y="319" width="130" height="70" fill="#f0f2f6" stroke="#344350" stroke-width="1.5"/>
+    <text x="342" y="348" class="label">A</text><text x="342" y="375" class="note">默认 PI</text>
+    <path class="edge" d="M407 354H449"/>
+    <rect x="449" y="319" width="130" height="70" fill="#ffe9b4" stroke="#a66a0e" stroke-width="1.5"/>
+    <text x="514" y="348" class="label">B</text><text x="514" y="375" class="note">固定增强</text>
+    <path class="edge" d="M579 354H621"/>
+    <rect x="621" y="319" width="130" height="70" fill="#cce6f7" stroke="#26668e" stroke-width="1.5"/>
+    <text x="686" y="348" class="label">C</text><text x="686" y="375" class="note">自适应</text>
+    <path class="line" d="M277 405V419H751V405"/>
+    <text x="514" y="450" class="note">三臂轮换次序，图示为 ABC</text>
+    <path class="edge" d="M751 354H894"/>
+    <text x="824" y="340" class="note">通过评价</text>
+    <rect x="894" y="319" width="215" height="70" fill="#d7efea" stroke="#397568" stroke-width="1.5"/>
+    <text x="1002" y="348" class="label">独立确认</text><text x="1002" y="375" class="note">核验实际配置</text>
+    <path class="return" d="M779 354V443H1002V389"/>
+    <text x="891" y="469" class="note red">退化或收益不足，恢复 K0</text>
+  </g>
+</svg>

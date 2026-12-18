@@ -32,6 +32,8 @@ def verify():
     overview=strings(figure('proj63'))
     check(all(k in overview for k in ('mutex','rwsem','线程态 rwlock','LockBoost','LockNest')),
           'architecture labels')
+    policy=strings(figure('control'))
+    check(all(k in policy for k in ('A','B','C','RuntimeGuard','独立确认')),'policy labels')
     chain=figure('chain')
     actual=[x.text for x in chain.findall('.//{*}text') if x.get('class')=='clock']
     chosen='l_held x_try bridge pi_2 pi_2 h_signal pi_3 pi_9 h_return write release nest_dsq m_start m_end x_switch x_got x_b_drop'.split()

@@ -1,16 +1,12 @@
-# 锁层与调度层的责任边界
+# 系统架构与机制插图
 
-```mermaid
-flowchart LR
-  H[等待线程] --> L[内核锁与共享读者槽]
-  L --> PI[rtmutex 有效捐赠与恢复]
-  PI --> RT[Linux RT 类执行]
-  L -.同任务和锁标识.-> O[LockCoop 事件]
-  O --> B[LockBoost 有界加片]
-  O --> N[LockNest CPU 选择]
-  B --> S[可由 sched_ext 调度的任务]
-  N --> S
-  F[FlowCausal] --> C[KernAdapt 控制面]
-```
+|图|内容|数据或设计说明|
+|---|---|---|
+|[1　KernAdapt 总体架构](proj63.svg)|锁层、真实依赖核验、调度动作与批次控制|[架构与来源](../../docs/proj63/kernadapt-cooperation/architecture.md)|
+|[2　递归捐赠与取消](chain.svg)|H 等 B、X 等 A 的两次传递，撤销后 L 获得额度，X 首跑及获锁|[chain-K4 第 0 轮](../../docs/proj63/kernadapt-cooperation/qualification.md)|
+|[3　共享读者的两类服务](readers.svg)|W 的真实等待对象与额外服务对象，以及四个同轮时间区间|[r8-both-C 第 0 轮](../../docs/proj63/kernadapt-cooperation/readers.md)|
+|[4　控制面按批次执行](control.svg)|被动画像、策略检查、三臂轮换评测和独立确认|[策略与执行路径](../../docs/proj63/kernadapt-cooperation/policy.md)|
 
-图中 RT 与 EXT 由实际调度类区分。[真实捐赠窗口](../../log/cooperation/current-c-workload.json)只能检验观察到的线程。
+SVG 文件本身可编辑，无脚本、外部图像或外部字体下载。优先使用 Noto Sans CJK SC、微软雅黑或苹方。图 2 的纵向间隔只表示先后，图 3 右半部分的横坐标与时间成正比。`python3 -B tests/proj63/kernadapt-cooperation/illustrations.py --quick` 复核示例时间、条形位置与诊断截图旁的文字稿。
+
+构图参考了原作 [LockCoop 论文](../../papers/E1-LockCoop.pdf)、[KernAdapt 论文](../../papers/E2-KernAdapt.pdf)的组件划分，以及华中科技大学 [PriChain 技术报告](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/blob/74f8f597ff8665265832a959b5d7253a46af9684/proj62-Linux%20%E9%94%81%E4%BC%98%E5%85%88%E7%BA%A7%E4%BC%A0%E9%80%92.md)的任务关系与时序表达。四图按本项目源码和实验重新绘制。工作流调度 FlowCausal 是独立模块，保留在[原作总体设计](../../docs/architecture.md)中。
