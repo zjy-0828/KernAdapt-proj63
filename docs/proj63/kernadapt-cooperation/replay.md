@@ -66,7 +66,7 @@ python3 -B "$T/recount.py" --report "$DATA/rebuilt" "$DATA"/formal-{chain,quiet,
 ## 同一请求中的事件顺序
 
 - [order_check.py](../../../tests/proj63/kernadapt-cooperation/order_check.py) 从 `samples.bin` 的同一条记录提取 X 首跑与获锁的 CPU。无后台单锁的 `X_anchor_both` 须同时命中 vCPU 1，`X_distinct_cpus` 统计两个位置不同的请求。双锁链的 `M_between_same_cpu` 另要求 M 在 L 解锁返回后开始，在 X 首跑前完成。
-- [reader_order.py](../../../tests/proj63/kernadapt-cooperation/reader_order.py) 读取 `readers.bin` 的初始等待节点、两次工作结束时间、M1 起跑及两名读者的优先级变化。`R1_after_R0` 只比较工作结束，不把公开解锁返回当作释放的精确时刻。`R1_19` 和 `R1_49` 分别计一轮内出现过对应有效优先级的记录，不按回调触发次数累计。读者的 `m.pi_up` 汇总 R0 的 19 和 R1 的 19、49 三种记录，不能当作 W 的捐赠次数或 L 的派工数。
+- [reader_order.py](../../../tests/proj63/kernadapt-cooperation/reader_order.py) 读取 `readers.bin` 的初始等待节点、两次工作结束时间、M1 起跑及两名读者的优先级变化。`R1_after_R0` 只比较工作结束，不把公开解锁返回当作释放的精确时刻。`R1_19` 和 `R1_49` 分别计一轮内出现过对应有效优先级的记录，不按回调触发次数累计。读者的 `m.pi_up` 汇总 R0 的 19 和 R1 的 19、49 三种记录，不能当作 W 的捐赠次数或 L 的派工数。另取 M0、M1 在各次启动中完成最晚的一轮，按共同放行至本人起跑、本人起跑至完成两段拆开，同时列出 W 在哪一刻发起请求。比较实际耗时，若并列取序号最小的一轮。
 - 这些补充分析都对照原始文件、串口摘要、样本序号、预热标志与启动统计。原表的 `phase=screen` 是预检。`phase=blocks` 才进入文中计数，每配置 12 次启动各 1,024 次。它们解释已经发生的顺序，不改变先导、策略、时延分位数和录用条件。
 
 ## 持续竞争中时间花在了哪里

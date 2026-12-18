@@ -47,6 +47,18 @@ def analyze(root):
         # metrics.shared includes R1's helper priority in this aggregate.
         require(r['R0_19'] + r['R1_19'] + r['R1_49'] == rec['metrics']['pi_up'],
                 'PI disagreement')
+        # Split each background task's maximum completion duration at the
+        # first work instruction. With FIFO interference W can be released
+        # only after both neighbours have run. Keep each observation separate.
+        for label, start in (('M0', 13), ('M1', 17)):
+            x = max(part, key=lambda s: s[start+1] - s[12])
+            peak = x[start+1] - x[12]
+            require(peak == rec['cells'][label+'_finish']['maximum'], 'background maximum')
+            r.update({label+'_peak_index': x[0], label+'_peak_ns': peak,
+                      label+'_peak_to_start_ns': x[start] - x[12],
+                      label+'_peak_after_start_ns': x[start+1] - x[start],
+                      label+'_peak_to_request_ns': x[2] - x[12],
+                      label+'_peak_wait_ns': x[8] - x[2]})
         rows.append(r)
     expected = {(phase, i+1, a) for phase, n in (('screen', 2), ('blocks', 12))
                 for i in range(n) for a in ARMS}
@@ -55,7 +67,7 @@ def analyze(root):
     for arm in ARMS:
         group = [r for r in rows if r['phase'] == 'blocks' and r['arm'] == arm]
         print(group[0]['scene'], arm, {k: sum(r[k] for r in group)
-                                      for k in list(group[0])[6:]})
+                                      for k in list(group[0])[6:] if '_peak_' not in k})
     return rows
 
 
