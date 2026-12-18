@@ -14,19 +14,44 @@ docset.extend(base/'docs'/name for name in (
     'README.md', 'README.en.md', 'faq.md', 'openharmony.md',
     '源码与文档对应关系.md', '项目文档.md'))
 docset.append(base/'tests/lockcoop/openharmony-rk3568/README.md')
+# Include both active studies and the withdrawn documents that explain the stop.
+study=[base/name for name in ('docs/proj63/kernadapt-cooperation',
+                              'evidence/proj63/2026-12-18-kernadapt-cooperation',
+                              'tests/proj63/kernadapt-cooperation')]
+for folder in study:
+    docset.extend(sorted(folder.rglob('*.md')))
+
+def anchored(target, fragment):
+    if not target.is_file():
+        return False
+    body=target.read_text(encoding='utf-8')
+    match=re.fullmatch(r'L(\d+)(?:-L(\d+))?',fragment)
+    if match:
+        first,last=match.groups()
+        return 1<=int(first)<=int(last or first)<=len(body.splitlines())
+    # The study uses explicit HTML ids and simple unformatted heading links.
+    if f'id="{fragment}"' in body:
+        return True
+    names=re.findall(r'^#{1,6} +(.+)$',body,re.M)
+    return any(name.lower().replace(' ','-')==fragment for name in names)
+
 count=0
 errors=[]
 for path in docset:
     if path.name == "proj63-Linux锁优先级传递.md":
-        page=path.read_text()
+        page=path.read_text(encoding='utf-8')
         anchors=re.findall(r'<a id="(sec\d+)"></a>', page)
         sections=re.findall(r'\]\(#(sec\d+)\)', page)
         if anchors!=sections or anchors!=[f"sec{x:02}" for x in range(2,20)]:
             errors.append((path.name,"design TOC / section IDs"))
-    for link in re.findall(r'\]\(([^)\s]+)\)',path.read_text()):
-        if '://' in link or link.startswith('#') or link.startswith('mailto:'):continue
-        q=(path.parent/unquote(link.split('#')[0])).resolve()
-        if not q.is_relative_to(base) or not q.exists(): errors.append((str(path.relative_to(base)),link))
+    for link in re.findall(r'\]\(([^)\s]+)\)',path.read_text(encoding='utf-8')):
+        if '://' in link or link.startswith('mailto:'):continue
+        location,_,fragment=unquote(link).partition('#')
+        q=(path.parent/location).resolve() if location else path
+        strict=path.parent==base or any(path.is_relative_to(d) for d in study)
+        if (not q.is_relative_to(base) or not q.exists() or
+                (strict and fragment and not anchored(q,fragment))):
+            errors.append((str(path.relative_to(base)),link))
         count+=1
 if errors: raise SystemExit(f'broken local links: {errors}')
 print('navigation:',len(docset),'documents,',count,'local links')

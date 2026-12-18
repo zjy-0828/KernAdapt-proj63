@@ -38,14 +38,14 @@
 
 | 目录末段 | 可以复用 | 不能外推 |
 |---|---|---|
-| 07-pressure-final | 12 靴、32 FIFO 等待、537 次同锁加片，按注册时刻追溯独立来源 | joint 11/12，不能拼接两批。未覆盖新 F |
+| 07-pressure-final | 12 次启动、32 FIFO 等待、537 次同锁加片，按注册时刻追溯独立来源 | joint 11/12，不能拼接两批。未覆盖新 F |
 | 07-kernel-nest-boundary | separate 组 32 个内核交接，宏开 16 个真实 120→19→120 | H 为 FIFO 且绑核，交接区间无该选核回调 |
 | 07-nest-placement | 32 个用户锁请求，直放与掩码拒绝各半，sched_switch 核对 | pthread 与内核 mutex 的对象不同 |
-| 07-phase3-four-mode | 16 靴、128 个反转，诊断正控 30/243 个关联动作，ready 单列 1039 | TCG 中观测整体开销很大，调度器与探针同时变动 |
-| 07-phase4-kernel | 128 个场景、80 条具名等待，反转受益主要来自 PI | 4 靴/臂，无可靠 P99，多等待与双锁链未同向改善 |
-| 07-phase4-search | 28 靴 140 窗及 8 靴敏感性试验，三个参数方案均未入选 | pthread、3 秒窗口、直方图上界 |
+| 07-phase3-four-mode | 16 次启动、128 个反转，诊断正控 30/243 个关联动作，ready 单列 1039 | TCG 中观测整体开销很大，调度器与探针同时变动 |
+| 07-phase4-kernel | 128 个场景、80 条具名等待，反转受益主要来自 PI | 每臂 4 次启动，无可靠 P99，多等待与双锁链未同向改善 |
+| 07-phase4-search | 28 次启动、140 个窗口及 8 次敏感性试验，三个参数方案均未入选 | pthread、3 秒窗口、直方图上界 |
 | 08-nest-idle-prev | 8 次合格关移动 2→1，8 次合格开保留 2。早批有编译干扰，后批独立 | 另有真实三类锁旧镜像，未启普通读者自动 PI |
-| 09-k-factorial | 42 靴正式对照，另有 owner 证明与逐操作诊断 | completion helper 的票据服务不代表同锁普通等待 |
+| 09-k-factorial | 42 次正式对照启动，另有 owner 证明与逐操作诊断 | completion helper 的票据服务不代表同锁普通等待 |
 | 16-latency | 126 份串口、322,560 条记录复算全部六项，前五 F、最后 L | SCX 关闭，最后一项 L 的 jobs 为 0。原有时延和复现入口保持原样 |
 | `tests/cooperation` 和 `log/cooperation` | 生命周期、旧四模式、读者捐赠、取消与 guard 原型均按原判据重放 | clean C 单线程 TCG、MTTCG panic、运行读者超时和独立 opt-in 原型分别处理，不移入 F |
 

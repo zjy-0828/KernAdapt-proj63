@@ -41,6 +41,7 @@ cmp "$scratch/six.txt" "$e/freeze/six-replay.txt"
 verify witnesses "$q/qa3" "$scratch/witness"
 diff -rq "$scratch/witness" "$e/witness"
 verify illustrations --quick
+python3 -B tests/regression/links.py
 verify pilot "$q/pilotB" --replay
 verify recount --pilot "$q/pilotB"
 verify test_control "$q/pilotB" "$q/qa3"
