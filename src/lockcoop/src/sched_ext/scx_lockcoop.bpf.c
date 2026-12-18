@@ -3959,20 +3959,24 @@ static __always_inline void boost_owner_on_run(struct task_struct *p)
 	    boost_longcs_blocked(info, now))
 		return;
 	grant = short_boost_grant_ns();
+	struct ka_ticket ticket __attribute__((unused)) = {};
 	if (!grant || lc_skip_slice(p, &info->active_key, LC_PI_RUNNING) ||
-	    !ka_allow(p, &info->active_key, LC_PI_RUNNING))
+	    !ka_allow(p, &info->active_key, LC_PI_RUNNING, &ticket))
 		return;
 	if (ka_lab && p->scx.slice >= short_boost_cap_ns()) {
 		ka_count(KA_NO_CAP);
 		return;
 	}
 	if (!boost_budget_allowed(info, now, grant)) {
-		ka_result(p, &info->active_key, LC_PI_RUNNING, p->scx.slice, 0);
+		(void)ka_stage(p, &info->active_key, &ticket, LC_PI_RUNNING, p->scx.slice, 0, false);
 		return;
 	}
 	u64 before = p->scx.slice;
+	if (!ka_stage(p, &info->active_key, &ticket, LC_PI_RUNNING, before, grant, false))
+		return;
 	apply_owner_boost_budget(p, grant, short_boost_cap_ns());
-	ka_result(p, &info->active_key, LC_PI_RUNNING, before, grant);
+	if (!ka_stage(p, &info->active_key, &ticket, LC_PI_RUNNING, before, grant, true))
+		return;
 	lc_slice(p, &info->active_key, LC_PI_RUNNING, before, p->scx.slice);
 	account_successful_boost(info, BOOST_KIND_SHORT, now);
 	stat_inc(STAT_BOOST_RUNNING_APPLIED);
@@ -4578,16 +4582,20 @@ void BPF_STRUCT_OPS(lockcoop_tick, struct task_struct *p)
 		return;
 	if (p->scx.slice >= cap)
 		return;
+	struct ka_ticket ticket __attribute__((unused)) = {};
 	if (lc_skip_slice(p, &info->active_key, LC_PI_TICK) ||
-	    !ka_allow(p, &info->active_key, LC_PI_TICK))
+	    !ka_allow(p, &info->active_key, LC_PI_TICK, &ticket))
 		return;
 	if (!boost_budget_allowed(info, now, grant)) {
-		ka_result(p, &info->active_key, LC_PI_TICK, p->scx.slice, 0);
+		(void)ka_stage(p, &info->active_key, &ticket, LC_PI_TICK, p->scx.slice, 0, false);
 		return;
 	}
 	u64 before = p->scx.slice;
+	if (!ka_stage(p, &info->active_key, &ticket, LC_PI_TICK, before, grant, false))
+		return;
 	apply_owner_boost_budget(p, grant, cap);
-	ka_result(p, &info->active_key, LC_PI_TICK, before, grant);
+	if (!ka_stage(p, &info->active_key, &ticket, LC_PI_TICK, before, grant, true))
+		return;
 	if (info->active_key.kind == LOCK_KEY_KERNEL_MUTEX)
 		observe_pressure(LC_PI_PRESSURE_SAMPLE, tid, 0, info->active_key.addr, pressure_stamp, now, pressure_count);
 	lc_slice(p, &info->active_key, LC_PI_TICK, before, p->scx.slice);

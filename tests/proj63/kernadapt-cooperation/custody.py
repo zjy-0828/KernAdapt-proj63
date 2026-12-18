@@ -83,10 +83,10 @@ def custody(qualified,data=None):
     require(all((p['host_boot'],p['artifacts'],p['pin'])==
                 (host,plans[0]['artifacts'],plans[0]['pin']) for p in plans),'mixed design')
     seen=set()
-    end=phase(qa,seen,host,0,118)
+    end=phase(qa,seen,host,0,120)
     end=phase(pilot,seen,host,end,40)
     require(end<min(p['prepared_mono'] for p in plans),'plan preceded qualification')
-    print('Eight frozen plans, code revisions and 158 prior boots verified')
+    print('Eight frozen plans, code revisions and 160 prior boots verified')
     if data is None:
         return
     end=max(p['prepared_mono'] for p in plans)

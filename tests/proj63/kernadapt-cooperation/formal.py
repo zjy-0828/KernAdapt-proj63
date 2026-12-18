@@ -57,7 +57,7 @@ def artifacts():
 
 def prepare(root,names,qa,pilot):
     require(not root.exists() and names and len(set(names))==len(names),'new plan directory required')
-    require(len(read(qa/'summary.json'))==118 and len(read(pilot/'summary.json'))==40,'qualification not complete')
+    require(len(read(qa/'summary.json'))==120 and len(read(pilot/'summary.json'))==40,'qualification not complete')
     arts=artifacts()
     for v in read(pilot/'summary.json').values():
         require(v['meta']['kernel']==arts['bzImage'] and v['loader']==arts['scx_lockcoop'] and

@@ -70,7 +70,7 @@ def diagnostic():
     for label,args in dict(mask=dict(mask=12),stale=dict(pause=12,expiry=1),budget=dict(task_pct=1),
             reinit=dict(reuse=1),actors=dict(kind=4,trylock=1,flag=1,reuse=1),repeat=dict(n=64,work=400000,bg=0),
             wronglock=dict(fault=1),wrongowner=dict(fault=2),wrongbirth=dict(fault=3),wrongepoch=dict(fault=4),
-            hotlegacy=dict(),public5=dict()).items():
+            precommit=dict(fault=5),undo=dict(fault=6),hotlegacy=dict(),public5=dict()).items():
         put(label,spec('mutex','K5' if label=='public5' else 'K4',dict({'kind':1,'n':8},**args)))
     for arm in ('K4','K5','K2','K1'):
         put('stream-'+arm,spec('stream',arm,dict(kind=7,window=1,work=4000000,pause=22,hot=4096,flag=32768)))
@@ -103,6 +103,12 @@ def verify_case(tag,d,job):
             require(not a['write'] and not a['nest_dsq'],'unexpected action')
         if tag=='chain-K5':
             require(a['no_source']==n and a['slow']==n,'missing K5 observation')
+        if tag in ('precommit','undo'):
+            x,y=('restore','cancel') if tag=='undo' else ('cancel','restore')
+            require(a[x] and not a[y] and not a['write'] and not a['total_ns'] and
+                    a['debited_ns']==p['grant']*a[x] and a['nest_dsq']==n, 'abort path failed')
+            result.update(cancel=a['cancel'],restore=a['restore'],restored_ns=a['restored_ns'],
+                          debited_ns=a['debited_ns'])
         if tag.startswith('wrong'):
             require(a['bad_edge']==n and not a['write'] and not a['nest_dsq'],'fault accepted')
         if tag in ('stale','mask'):

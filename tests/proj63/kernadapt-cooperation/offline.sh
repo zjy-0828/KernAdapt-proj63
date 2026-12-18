@@ -44,7 +44,7 @@ verify pilot "$q/pilotB" --replay
 verify recount --pilot "$q/pilotB"
 verify test_control "$q/pilotB" "$q/qa3"
 if [[ $mode == quick ]]; then
-  echo 'QUICK PASS: byte manifests, six legacy results, 118 qualification and 40 pilot boots.'
+  echo 'QUICK PASS: byte manifests, six legacy results, 120 qualification and 40 pilot boots.'
   echo 'Quick mode does not decode the full-size formal, control, development or legacy batches.'
   exit 0
 fi

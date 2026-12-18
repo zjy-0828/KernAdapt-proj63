@@ -7,7 +7,7 @@ const volatile bool ka_lab, ka_do_slice, ka_do_nest, ka_bridge;
 const volatile bool ka_urgent, ka_vtime, ka_kick, ka_dispatch, ka_helper;
 const volatile u32 ka_fault;
 const volatile u64 ka_a, ka_b;
-u64 ka_counts[KA_FINAL], ka_total_ns, ka_debited_ns, ka_epoch_a, ka_epoch_b;
+u64 ka_counts[KA_FINAL], ka_total_ns, ka_debited_ns, ka_restored_ns, ka_epoch_a, ka_epoch_b;
 static __always_inline bool ka_object(u64 lock)
 {
 	return !ka_lab || (lock && (lock == ka_a || lock == ka_b));

@@ -194,7 +194,7 @@ int ka_block(struct bpf_raw_tracepoint_args *ctx)
 		return 0;
 	}
 	/* Fail the boot audit if a corrupted candidate ever passed the real check. */
-	if (ka_fault) {
+	if (ka_fault && ka_fault <= 4) {
 		ka_error(KA_INJECTED);
 		return 0;
 	}
@@ -320,7 +320,8 @@ static __always_inline struct ka_edge *ka_live(struct task_struct *p, u64 lock)
 	return x;
 }
 
-static __always_inline bool ka_allow(struct task_struct *p, struct lock_key *key, u32 site)
+static __always_inline bool ka_allow(struct task_struct *p, struct lock_key *key, u32 site,
+				     struct ka_ticket *t)
 {
 	if (!ka_lab)
 		return true;
@@ -332,27 +333,64 @@ static __always_inline bool ka_allow(struct task_struct *p, struct lock_key *key
 		ka_emit(&e, x, KA_REJECT);
 		return false;
 	}
+	t->lock = x->w.lock;
+	t->epoch = x->epoch;
+	t->waiter = x->w.waiter;
+	t->wbirth = x->w.waiter_start;
 	ka_emit(&e, x, ka_do_slice ? KA_OFFER : KA_OFF);
 	return ka_do_slice;
 }
-static __always_inline void ka_result(struct task_struct *p, struct lock_key *key,
-				      u32 site, u64 before, u64 debit)
+/* The caller holds the local runqueue lock in running/tick. A different
+ * CPU may still change the lock's waiter tree while we check the budgets.
+ * Do not count or expose a boost to the task until the same identity passes
+ * both checks. An abandoned reservation never refunds or reuses credits. */
+static __always_inline bool ka_stage(struct task_struct *p, struct lock_key *key,
+				     const struct ka_ticket *t, u32 site, u64 before,
+				     u64 debit, bool applied)
 {
 	if (!ka_lab)
-		return;
-	struct ka_edge *x = ka_live(p, key->addr);
-	u64 after = p->scx.slice;
-	struct ka_event e = { .lock = key->addr, .backend = lc_backend(key->addr),
-		.site = site, .owner = p->pid, .obirth = BPF_CORE_READ(p, start_boottime),
-		.prio = p->prio, .normal = p->normal_prio, .before = before, .after = after };
-	if (debit) {
-		__sync_fetch_and_add(&ka_debited_ns, debit);
-		if (after > before)
-			__sync_fetch_and_add(&ka_total_ns, after - before);
-		if (!x || p->prio < 100 || after <= before || after - before > debit)
-			ka_error(!x ? KA_WRITE_EDGE : p->prio < 100 ? KA_WRITE_RT : KA_WRITE_DELTA);
+		return true;
+	u64 current = p->scx.slice;
+	struct ka_event e = { .lock = t->lock, .backend = lc_backend(t->lock),
+		.epoch = t->epoch, .waiter = t->waiter, .wbirth = t->wbirth, .site = site,
+		.owner = p->pid, .obirth = BPF_CORE_READ(p, start_boottime),
+		.prio = p->prio, .normal = p->normal_prio, .before = before, .after = current };
+	if (!debit) {
+		ka_emit(&e, NULL, KA_DENY);
+		return false;
 	}
-	ka_emit(&e, x, debit ? KA_WRITE : KA_DENY);
+	if (!applied)
+		__sync_fetch_and_add(&ka_debited_ns, debit);
+	bool bad_delta = applied && (current <= before || current - before > debit);
+	if (bad_delta)
+		ka_error(KA_WRITE_DELTA);
+	struct ka_edge *x = ka_live(p, t->lock);
+	if (bad_delta || !x || key->addr != t->lock || key->kind != LOCK_KEY_KERNEL_MUTEX ||
+	    x->w.waiter != t->waiter || x->w.waiter_start != t->wbirth ||
+	    x->epoch != t->epoch || p->prio < 100 || ka_fault == (applied ? 6 : 5)) {
+		if (applied) {
+			e.tentative = current;
+			p->scx.slice = before;
+			e.after = *(volatile u64 *)&p->scx.slice;
+			if (e.after != before)
+				ka_error(KA_RESTORE_ERR);
+			if (!bad_delta)
+				__sync_fetch_and_add(&ka_restored_ns, current - before);
+		}
+		/* Diagnostic snapshot only. Never authorize from this later read. */
+		struct task_struct *latest = ka_head(t->lock);
+		if (latest && BPF_CORE_READ(latest, prio) < 100) {
+			ka_count(KA_RETRY_RT);
+			e.detail = 1;
+		}
+		ka_emit(&e, NULL, applied ? KA_RESTORE : KA_CANCEL);
+		return false;
+	}
+	if (applied) {
+		__sync_fetch_and_add(&ka_total_ns, current - before);
+		ka_emit(&e, x, KA_WRITE);
+	}
+	return true;
 }
 
 static __always_inline bool ka_placement_valid(struct task_struct *p,
@@ -425,8 +463,8 @@ static __always_inline u64 ka_used(struct task_struct *p, u64 fallback)
 #define ka_used(p, fallback) (fallback)
 #define ka_acquired(tid, addr) ((void)0)
 #define ka_release(tid, addr) ((void)0)
-#define ka_allow(p, key, site) true
-#define ka_result(p, key, site, before, grant) ((void)0)
+#define ka_allow(p, key, site, t) true
+#define ka_stage(p, key, t, site, before, grant, applied) true
 #define ka_placement_valid(p, copy) true
 #define ka_place(p, anchor, cpu, what, prev) ((void)0)
 #endif

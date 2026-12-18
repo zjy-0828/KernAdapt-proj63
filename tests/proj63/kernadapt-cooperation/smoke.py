@@ -12,7 +12,7 @@ from metrics import extract
 def subset():
     source=diagnostic()
     measures=dict(tests())
-    tags=('off-default','off-legacy','macro-off-actions','bare','online','logout','reject','recovered',
+    tags=('off-default','off-legacy','macro-off-actions','bare','online','logout','reject','recovered','precommit','undo',
           'kind1','kind2','kind3','kind4','kind6','chain-K2','chain-K3','chain-K4','chain-K5',
           'wrongbirth','mask','budget','reinit','stream-K4','r8-both-C','r9-both-C','r8-signal-C',
           'r9-fifo_short-L','r9-third-C')

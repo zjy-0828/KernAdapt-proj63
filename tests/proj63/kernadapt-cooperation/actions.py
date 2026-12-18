@@ -10,7 +10,7 @@ from raw import load, records, sample_check, single, require
 
 UNUSED = 'urgent vtime kick dispatch helper proof_err missed lost'.split()
 EVENTS = ('original bridge no_source bad_edge reset release off deny offer write reject '
-          'nest_off nest_stale nest_mask nest_plan nest_dsq nest_default nest_reject rebind').split()
+          'nest_off nest_stale nest_mask nest_plan nest_dsq nest_default nest_reject rebind cancel restore').split()
 
 
 def config(folder, raw, cfg):
@@ -34,10 +34,18 @@ def config(folder, raw, cfg):
             p['window']==100000000 and p['lock_pct']==p['cg_pct']==40 and
             all(p[k]==0 for k in UNUSED[:5]), 'wrong policy')
     require('KA_ATTACHED slow=1 block=1 reset=1' in raw, 'hooks')
+    safety = single(raw,'KA_INTEGRITY')
+    require(set(safety)==set(('owner_map orig_map switch_buf injected proven_map rebind_buf rebind_map '
+                              'write_edge write_rt write_delta place_missing place_prio place_cpu restore_err').split())
+            and not any(safety.values()), f'integrity errors {safety}')
     a = single(raw,'KA_ACTION')
+    abort = a['cancel']+a['restore']
     require(all(a[k] == 0 for k in UNUSED) and a['charge']>0 and a['nest_dsq']==a['nest_plan']
-            and a['offer']==a['deny']+a['write']+a['no_cap']
-            and a['debited_ns']==p['grant']*a['write'] and 0 <= a['total_ns']<=a['debited_ns']
+            and a['offer']==a['deny']+a['write']+a['no_cap']+abort
+            and a['debited_ns']==p['grant']*(a['write']+abort)
+            and 0 <= a['retry_rt'] <= abort
+            and a['restore'] <= a['restored_ns'] <= p['grant']*a['restore']
+            and 0 <= a['total_ns']<=p['grant']*a['write']
             and (a['total_ns'] >= a['write']), f'counter mismatch {a}')
     if not p['bridge']:
         require(not a['bridge'], 'K5 bridge')
@@ -66,6 +74,13 @@ def trace(raw, a):
     require(all(e['lock']==e['backend'] for e in obs), 'F backend')
     require(sum(e['after']-e['before'] for e in obs if e['action']=='write')==a['total_ns'], 'slice total')
     require(sum(e['kind']==8 for e in pi)==a['write'], 'legacy slice counts')
+    undo=[e for e in obs if e['action'] in ('cancel','restore')]
+    require(sum(e['detail']==1 for e in undo)==a['retry_rt'], 'inconsistent abort snapshot')
+    require(all(e['before']==e['after'] and e['waiter'] and e['owner'] and
+                (e['tentative']>e['before'] if e['action']=='restore' else not e['tentative'])
+                for e in undo), 'aborted grant persisted')
+    require(sum(e['tentative']-e['before'] for e in undo if e['action']=='restore')==
+            a['restored_ns'], 'incorrect tentative debit')
     return obs,pi
 
 
@@ -136,7 +151,7 @@ def witness(cfg, roles, locks, rows, p, a, obs, pi):
         edge = dict(lock=A,owner=t['L'],waiter=t['X'])
         inrange(find(1,result=8,**edge),'x_try','x_block')
         inrange(find(5,result=t['X'],**edge),'x_switch','x_got')
-        source = ('bad_edge' if p['fault'] else ('bridge' if p['bridge'] else 'no_source')
+        source = ('bad_edge' if p['fault'] in range(1,5) else ('bridge' if p['bridge'] else 'no_source')
                   if cfg['trylock'] else 'original')
         x = find(source,**edge)
         inrange(x,'x_try','x_block')
@@ -148,6 +163,10 @@ def witness(cfg, roles, locks, rows, p, a, obs, pi):
         if not active or k==2:
             require(not (writes or moves or any(e['action'] in ('offer','deny','off') for e in events)),
                     'unproven or RT action')
+        for u in (e for e in events if e['action'] in ('cancel','restore')):
+            inrange(u,'l_allow','l_end')
+            require(all(u[key]==val for key,val in edge.items()) and u['ns']<release['ns']
+                    and u['tentative']<=u['before']+p['grant'], 'invalid cancellation')
         for w in writes:
             inrange(w,'l_allow','l_end')
             require(all(w[key]==val for key,val in edge.items()) and w['prio']==w['normal']==120
