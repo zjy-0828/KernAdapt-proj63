@@ -628,7 +628,7 @@ python3 -B "$t/from_git.py" --case 18
 
 ### 独立复核同锁协同
 
-在完整 Git 检出中执行。`quick` 核验来源、历史时延、资格记录及先导。`all` 另解码完整的串口、请求、退化、失败和恢复记录。现场 KVM 从源码重建的要求和入口见[实验手册](tests/proj63/kernadapt-cooperation/README.md)。
+在完整 Git 检出中执行。`quick` 核验来源、历史时延、资格记录及先导。`all` 另解码完整的串口、请求、退化、失败和恢复记录。只有源码压缩包时用 `make verify-coop-data` 解码修订版数据，此模式不检查提交祖先与首轮历史解析器。现场 KVM 从源码重建的要求和入口见[实验手册](tests/proj63/kernadapt-cooperation/README.md)。
 
 ~~~bash
 make verify-coop-quick

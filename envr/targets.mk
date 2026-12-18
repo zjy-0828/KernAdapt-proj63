@@ -8,6 +8,7 @@ export LC_ALL := C.UTF-8
 
 help:
 	@echo 'Lock cooperation | verify-coop-quick, verify-coop (offline, full Git checkout)'
+	@echo 'Offline source ZIP | verify-coop-data (current data only, no Git provenance)'
 	@echo '6-vCPU KVM | check-coop (no boot), smoke-coop, retest-coop (all new measurements)'
 	@echo 'Dec 16 | replay-kvm-1216 verify-kvm-1216 (offline) | check-kvm-inputs-1216 preflight-chain-1216 (no boot)'
 	@echo 'Optional TCG archive | verify-cloud-1215 DOT_REFERENCE=/path/to/pinned/review/repo'
@@ -126,9 +127,11 @@ verify-cloud-1215: replay-cloud-1215
 
 # Keep the archived studies and live guest commands separate.
 COOP_TEST := tests/proj63/kernadapt-cooperation
-.PHONY: verify-coop-quick verify-coop check-coop smoke-coop retest-coop
+.PHONY: verify-coop-quick verify-coop-data verify-coop check-coop smoke-coop retest-coop
 verify-coop-quick:
 	@bash $(COOP_TEST)/offline.sh quick
+verify-coop-data:
+	@bash $(COOP_TEST)/offline.sh data
 verify-coop:
 	@bash $(COOP_TEST)/offline.sh all
 check-coop:

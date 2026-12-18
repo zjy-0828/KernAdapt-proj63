@@ -10,7 +10,7 @@ case "$op" in
   offline) exec bash "$t/offline.sh" "${2:-all}" ;;
   *)
     echo 'Usage: bash run.sh {check|build|smoke|qualify|study|full} [NEW_OUTPUT_DIRECTORY]'
-    echo '       bash run.sh offline [all|quick]'
+    echo '       bash run.sh offline [all|quick|data]'
     echo 'check is read-only; smoke through full build into a new tree by default.'
     echo 'To reuse an existing completed private build set KA_REUSE=/absolute/build.'
     [[ $op = help ]] && exit 0 || exit 2 ;;

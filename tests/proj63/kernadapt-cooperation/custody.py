@@ -72,7 +72,7 @@ def compare(folder,name,control=False):
         require(sha(folder/k)==sha(REG/name/k),'registration mismatch '+name+' '+k)
 
 
-def custody(qualified,data=None):
+def custody(qualified,data=None,*,snapshot=False):
     qa,pilot=[qualified/n for n in ('qa3','pilotB')]
     sources=[sha(d/'summary.json') for d in (qa,pilot)]
     require(sources==[sha(SOURCE/'qualification'/n) for n in ('diagnostic.json','pilot.json')],
@@ -84,9 +84,10 @@ def custody(qualified,data=None):
                 'different qualification or scene '+n)
         scripts={'formal','guest','metrics','raw','pilot','suite','receipt','actions','reader','stream'}
         require(p['code']=={s+'.py':sha(HERE/(s+'.py')) for s in scripts},'frozen source drift')
-        for k,h in p['code'].items():
-            require(git('show',p['revision']+':'+str(HERE.relative_to(ROOT)/k))==
-                    (HERE/k).read_bytes(),'worktree mismatch vs pre-registration '+k)
+        if not snapshot:
+            for k in p['code']:
+                require(git('show',p['revision']+':'+str(HERE.relative_to(ROOT)/k))==
+                        (HERE/k).read_bytes(),'worktree mismatch vs pre-registration '+k)
         plans.append(p)
     host=plans[0]['host_boot']
     require(all((p['host_boot'],p['artifacts'],p['pin'])==
@@ -95,7 +96,7 @@ def custody(qualified,data=None):
     end=phase(qa,seen,host,0,120)
     end=phase(pilot,seen,host,end,40)
     require(end<min(p['prepared_mono'] for p in plans),'plan preceded qualification')
-    print('Eight frozen plans, code revisions and 160 prior boots verified')
+    print('Eight frozen plans, source digests and 160 prior boots verified')
     if data is None:
         return
     end=max(p['prepared_mono'] for p in plans)
@@ -119,6 +120,10 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('qualified',type=Path)
     parser.add_argument('--data',type=Path)
+    parser.add_argument('--snapshot',action='store_true',help='compare current data only, no Git ancestry')
     args=parser.parse_args()
-    provenance()
-    custody(args.qualified,args.data)
+    if args.snapshot:
+        print('Snapshot only: no Git object, historical tree, or ancestry checks')
+    else:
+        provenance()
+    custody(args.qualified,args.data,snapshot=args.snapshot)

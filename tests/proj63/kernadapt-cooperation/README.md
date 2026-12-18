@@ -2,11 +2,12 @@
 
 [设计与实测](../../../docs/proj63/kernadapt-cooperation/README.md) · [原始记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) · [正式协议](protocol.md) · [七种留出负载](control-protocol.md) · [物理机准备](../../../docs/proj63/kernadapt-cooperation/physical.md)
 
-以下命令均从完整 Git 仓库根目录执行。已有观察结果在 `evidence/` 下。重新实测只向一个新目录写入，默认放在 `results/coop-runs/`。离线复算不需要 KVM，也不执行归档中的内核和加载器。
+从仓库根目录执行。建议保留完整 Git 历史。若只有下载解压的源码或审阅副本，使用 `make verify-coop-data`。已有观察结果在 `evidence/` 下。重新实测只向一个新目录写入，默认放在 `results/coop-runs/`。离线复算不需要 KVM，也不执行归档中的内核和加载器。
 
 |从仓库根目录运行|对应脚本|启动客体|
 |---|---|---|
 |`make verify-coop-quick`|`offline.sh quick`|否|
+|`make verify-coop-data`|`offline.sh data`|否，适用于无 Git 历史的源码目录|
 |`make verify-coop`|`offline.sh all`|否|
 |`make check-coop`|`run.sh check`|否|
 |`make smoke-coop`|`run.sh smoke`|是，默认独立编译并完成短回归|
@@ -14,7 +15,10 @@
 
 ## 1　仅用仓库材料复核
 
-在 Linux 本地文件系统检出完整历史，使用 Bash、Git、Python 3.10 以上标准库、tar、xz、gzip、diff、coreutils。保留 LF 和 Git 文件模式。离线复算需要继承提交和首轮检查器，单独下载源码 ZIP 或只取最后一个提交会缺少历史对象。
+使用 Linux 本地文件系统、Bash、Python 3.10 以上标准库、tar、xz、gzip、diff、coreutils。使用 Make 入口时另需 GNU Make。保留 LF。来源和历史检查需要 Git 及完整提交历史。
+
+- **下载的源码或审阅副本。** `make verify-coop-data` 逐字节核对证据，复算保留的六项时延、修订版资格与先导、开发拒收、重新构建记录、正式消融、留出实验与确认。程序还会比对冻结的文件摘要、预注册输入、对照表和插图。`DATA PASS` 表示当前材料互相吻合。它不验证提交祖先和版本间差异，不调用首轮历史解析器及往期实验的回放链。运行这一命令无需另装 Git。
+- **完整 Git 检出。** 选择下面一条命令。`all` 包含 `quick`，还会从历史提交取回旧版工具。源码 ZIP 或浅克隆缺少历史对象时，这两种模式会明确报错，不自动降级。
 
 ```bash
 T=tests/proj63/kernadapt-cooperation

@@ -42,13 +42,14 @@ def smoke(d,replay):
     print(len(output),'cold boots verified; smoke only')
 
 
-def clean_rebuild(out):
+def clean_rebuild(out,*,snapshot=False):
     """Check the archived, freshly built, short run separately from the study."""
     root=Path(__file__).resolve().parents[3]
     revision=(out/'source.txt').read_text().strip()
     require(re.fullmatch('[0-9a-f]{40}',revision), 'dirty source receipt')
     git=['git','--no-replace-objects','-C',str(root)]
-    check_output([*git,'merge-base','--is-ancestor',revision,'HEAD'])
+    if not snapshot:
+        check_output([*git,'merge-base','--is-ancestor',revision,'HEAD'])
     sources=read(out/'sources.json')
     require(all((root/k).resolve().is_relative_to(root) and sha(root/k)==h
                 for k,h in sources.items()), 'deployment input drift')
@@ -76,7 +77,7 @@ def clean_rebuild(out):
         ids.add(recorded)
     require(len(ids)==31, 'incomplete cold rebuild')
     smoke(out/'smoke',True)
-    print('Clean rebuild',revision,'includes the separate legacy loader and 30 admission boots')
+    print('Rebuild record (ancestry unchecked)' if snapshot else 'Clean rebuild',revision,'includes the separate legacy loader and 30 admission boots')
 
 
 if __name__=='__main__':
@@ -84,9 +85,12 @@ if __name__=='__main__':
     p.add_argument('root',type=Path)
     p.add_argument('--replay',action='store_true')
     p.add_argument('--clean-replay',action='store_true',help='replay a packaged clean deployment')
+    p.add_argument('--snapshot',action='store_true',help='check deployment data without Git ancestry')
     arg=p.parse_args()
+    if arg.snapshot and not arg.clean_replay:
+        p.error('snapshot requires --clean-replay')
     if arg.clean_replay:
-        clean_rebuild(arg.root)
+        clean_rebuild(arg.root,snapshot=arg.snapshot)
     else:
         with (nullcontext() if arg.replay else lane()):
             smoke(arg.root,arg.replay)
