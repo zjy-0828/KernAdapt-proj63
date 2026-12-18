@@ -111,7 +111,7 @@ class Scene:
                       't.ordinary_wait.p50','t.ordinary_wait.p99','t.H_wait.p99']
         elif self.reader:
             measures=['t.wait.p50','t.wait.p95','t.wait.p99','t.R1_work_wall.p50',
-                      't.M0_finish.p50','t.M1_finish.p50']
+                      't.M0_finish.p50','t.M1_finish.p50','m.M0_max_gap','m.M1_max_gap']
         else:
             measures=['t.wait.p50','t.wait.p95','t.wait.p99','t.owner.p50','t.M_finish.p50','m.same_pct']
         measures.extend(['m.cpu','m.switches','m.migrations'])
@@ -165,7 +165,9 @@ class Scene:
         table(self.lines,['端点','臂','最小','P50','P95','P99','最大','漂移 %','读钟失败','资格'],results())
         if self.reader:
             self.lines.extend(['写者可能先于某次公开读解锁调用返回，所以末读解锁返回至 W 获锁可为负。'
-                '交叠时长和可观察窗口不定义越小越好。',''])
+                '交叠时长和可观察窗口不定义越小越好。后台计时从共同放行开始。'
+                '最长无进展间隔取放行至首个计算检查点以及后续相邻检查点之间的最大间隔，'
+                '两次记录之间最多执行 32,768 次迭代。各自的工作完成时间另作时延检验。',''])
         if self.stream:
             self.lines.extend(['等待按 30 秒内发起的请求筛选。完成数按窗口内已释放统计。'
                 '紧随 H 的等待从该普通请求最初发起计，可能早于 H 的获锁。'

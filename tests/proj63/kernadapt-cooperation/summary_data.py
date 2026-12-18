@@ -21,6 +21,7 @@ METRICS={
     'm.same_pct':('同 vCPU 交接率','%',1),
     't.ordinary_wait.p50':('普通等待 P50','ms',1e6),'t.ordinary_wait.p99':('普通等待 P99','ms',1e6),
     't.H_wait.p99':('H 等待 P99','ms',1e6),'m.M_rate':('M 完成速率','份/s',1),
+    'm.M0_max_gap':('M0 最长无进展间隔','ms',1e6),'m.M1_max_gap':('M1 最长无进展间隔','ms',1e6),
     'm.M_max_gap':('后台最长无进展间隔','ms',1e6),
     't.R0_work_wall.p50':('R0 工作段 P50','ms',1e6),'t.R1_work_wall.p50':('R1 工作段 P50','ms',1e6),
     't.M0_finish.p50':('M0 完成 P50','ms',1e6),'t.M1_finish.p50':('M1 完成 P50','ms',1e6),
