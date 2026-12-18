@@ -15,7 +15,17 @@
 
 ## 1　仅用仓库材料复核
 
-使用 Linux 本地文件系统、Bash、Python 3.10 以上标准库、tar、xz、gzip、diff、coreutils。使用 Make 入口时另需 GNU Make。保留 LF。来源和历史检查需要 Git 及完整提交历史。
+使用 Linux 本地文件系统、Bash、Python 3.10 以上标准库、tar、xz、gzip、diff、coreutils。使用 Make 入口时另需 GNU Make。来源和历史检查需要 Git 及完整提交历史。Windows 上建议直接在 WSL 的 Linux 主目录获取代码。不要在复算前转换换行符，预登记源码和二进制证据均按原字节校验。
+
+已有完整检出的读者可跳过以下步骤。远端仓库需要相应读取权限。
+
+~~~bash
+cd "$HOME"
+git -c core.autocrlf=false clone --single-branch --branch audit/dot-integration-1215 \
+    https://github.com/zjy-0828/KernAdapt-proj63.git KernAdapt-proj63
+cd KernAdapt-proj63
+git rev-parse HEAD
+~~~
 
 - **下载的源码或审阅副本。** `make verify-coop-data` 逐字节核对证据，复算保留的六项时延、修订版资格与先导、开发拒收、重新构建记录、正式消融、留出实验与确认。程序还会比对冻结的文件摘要、预注册输入、对照表和插图。`DATA PASS` 表示当前材料互相吻合。它不验证提交祖先和版本间差异，不调用首轮历史解析器及往期实验的回放链。运行这一命令无需另装 Git。
 - **完整 Git 检出。** 选择下面一条命令。`all` 包含 `quick`，还会从历史提交取回旧版工具。源码 ZIP 或浅克隆缺少历史对象时，这两种模式会明确报错，不自动降级。
@@ -84,4 +94,5 @@ python3 -B "$T/recount.py" --report "$out/report" "$out/chain/formal-chain"
 |[guest.py](guest.py)、[receipt.py](receipt.py)、[suite.py](suite.py)|QMP、串口、内存导出、环境与功能检查|
 |[formal.py](formal.py)、[stats.py](stats.py)、[recount.py](recount.py)|预登记、平衡区组、启动级分位数、独立复算|
 |[控制适配](../../../src/agent/lock_batch.py)、[control.py](control.py)、[control_stats.py](control_stats.py)、[独立核验](verify_decisions.py)|先导筛选、观测、策略检查、真实客体运行、回退与留出比较|
+|[互斥锁顺序](order_check.py)、[连续请求区间](stream_order.py)、[两位读者顺序](reader_order.py)|从同一请求中核对首跑、获锁、后台开始与结束，或按持续窗口拆解时间|
 |[custody.py](custody.py)、[binding.py](binding.py)、[prior.py](prior.py)|版本与先后顺序、实际装入的内核和 BPF、重现首轮拒绝|

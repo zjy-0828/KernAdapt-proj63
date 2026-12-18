@@ -4,7 +4,7 @@
 
 新疆大学　·　-xju-　·　周璟逸、李睿林、程杨旭辉
 
-[技术文档](proj63-Linux锁优先级传递.md)　[赛题与实现](evidence/proj63/2026-12-16-latency/acceptance/topic.md)　[锁时延报告](evidence/proj63/2026-12-16-latency/README.md)　[调度协同报告](docs/proj63/kernadapt-cooperation/README.md)　[实验复现](tests/proj63/kernadapt-cooperation/README.md)　[来源与贡献](docs/原作与本届增量说明.md)
+[评审速查](docs/proj63/JUDGE_QUICKSTART.zh.md)　[技术文档](proj63-Linux锁优先级传递.md)　[赛题与实现](evidence/proj63/2026-12-16-latency/acceptance/topic.md)　[锁时延报告](evidence/proj63/2026-12-16-latency/README.md)　[调度协同报告](docs/proj63/kernadapt-cooperation/README.md)　[实验复现](tests/proj63/kernadapt-cooperation/README.md)　[来源与贡献](docs/原作与本届增量说明.md)
 
 **KernAdapt 是面向 Linux 锁优先级传递的依赖感知协同调度系统。** 在 Linux 6.18 上，mutex、rwsem 和显式线程态 rwlock 依据真实等待关系传递优先级。持锁者释放锁或等待者取消请求时，内核保留仍然有效的捐赠，逐级恢复优先级。
 
@@ -60,24 +60,23 @@
 
 ## 数据复验
 
-在完整 Git 仓库的根目录执行。第一条只需要 Python 3.10 以上标准库。第二条在 Linux 上检查来源、历史结果、协同资格和先导。两条均不启动虚拟机。
+下列复算命令都在仓库根目录执行，无需启动虚拟机。使用 Linux 或 WSL，保留 LF 换行符。仅查看六项原生锁时延需要 Python 3.10 以上标准库。
 
 ~~~bash
 python3 -B tests/proj63/latency16/review/from_git.py
-bash tests/proj63/kernadapt-cooperation/offline.sh quick
+
+# 完整 Git 检出，含历史提交
+make verify-coop-quick   # 先查摘要、构建身份、资格与先导
+make verify-coop         # 完整重放、独立复算与历史回归
+
+# 只有源码 ZIP 时，解压后用这条命令检查修订版数据
+make verify-coop-data
 ~~~
 
 - **原生锁对照**　[真实终端截图](evidence/proj63/2026-12-16-latency/acceptance/six-git.png) · [126 份串口和 322,560 条请求](evidence/proj63/2026-12-16-latency/acceptance/portable/README.md) · [固定工作量和退化场景](evidence/proj63/2026-12-16-latency/acceptance/fixed/README.md) · [重新实测](evidence/proj63/2026-12-16-latency/reproduce.md)
 - **协同实验**　[诊断截图](evidence/proj63/2026-12-18-kernadapt-cooperation/screens/trace.png) · [原始记录与停批说明](evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) · [复算方法](docs/proj63/kernadapt-cooperation/replay.md) · [KVM 构建与复测](docs/proj63/kernadapt-cooperation/physical.md)
 
-~~~bash
-# 从仓库解码原始记录并独立复算
-bash tests/proj63/kernadapt-cooperation/offline.sh all
-
-# 另行实测时使用，需备齐 Linux 6.18 源码包与 KVM 环境
-bash tests/proj63/kernadapt-cooperation/run.sh check
-bash tests/proj63/kernadapt-cooperation/run.sh smoke
-~~~
+源码 ZIP 缺少 Git 历史，无法核验版本祖先及首轮历史解析器。若要**重新实测**，在[准备 Linux 6.18 源码包和 KVM](tests/proj63/kernadapt-cooperation/README.md)后依次运行 `make check-coop` 和 `make smoke-coop`。完整实验使用 `make retest-coop`，耗时数小时，写入新目录。
 
 ## 代码与文档
 
