@@ -220,6 +220,28 @@ int ka_block(struct bpf_raw_tracepoint_args *ctx)
 	return 0;
 }
 
+/* try_to_take_rt_mutex() may enqueue a remaining ordinary waiter on the
+ * new owner's pi_waiters tree without refreshing the pi_top_task cache.
+ * CO-RE read the backend's cached leftmost node, then validate the
+ * reciprocal waiter link again in lc_edge_matches(). No tree mutation. */
+static __always_inline struct task_struct *ka_head(u64 addr)
+{
+	struct rt_mutex_base *lock = (void *)lc_backend(addr);
+	struct rb_node *n = BPF_CORE_READ(lock, waiters.rb_leftmost);
+	if (!n)
+		return NULL;
+	struct rt_mutex_waiter *entry = (void *)((u64)n -
+		__builtin_preserve_field_info(((struct rt_mutex_waiter *)0)->tree.entry,
+					      BPF_FIELD_BYTE_OFFSET));
+	if (BPF_CORE_READ(entry, lock) != lock)
+		return NULL;
+	struct task_struct *task = BPF_CORE_READ(entry, task);
+	if (!task || BPF_CORE_READ(task, pi_blocked_on) != entry ||
+	    BPF_CORE_READ(lock, waiters.rb_leftmost) != n)
+		return NULL;
+	return task;
+}
+
 /* Ordinary waiters can remain queued through several releases. Rebind only
  * the current top of this very lock, never the whole old pressure count.
  * The original data is left untouched for independent PI diagnostics.
@@ -232,7 +254,7 @@ int BPF_PROG(ka_recheck, struct mutex *lock)
 	if (!ka_lab || !ka_bridge || ka_fault || !ka_object(addr))
 		return 0;
 	struct task_struct *owner = (void *)bpf_get_current_task_btf();
-	struct task_struct *top = BPF_CORE_READ(owner, pi_top_task);
+	struct task_struct *top = ka_head(addr);
 	if (!top || BPF_CORE_READ(top, on_cpu) || BPF_CORE_READ(top, on_rq) ||
 	    !(BPF_CORE_READ(top, __state) & 2) || BPF_CORE_READ(top, prio) < 100)
 		return 0;
@@ -287,7 +309,7 @@ int BPF_PROG(ka_recheck, struct mutex *lock)
 /* Only live top waiters from the same ordinary call may pay for a grant. */
 static __always_inline struct ka_edge *ka_live(struct task_struct *p, u64 lock)
 {
-	struct task_struct *top = BPF_CORE_READ(p, pi_top_task);
+	struct task_struct *top = ka_head(lock);
 	if (!top || !ka_object(lock))
 		return NULL;
 	u32 tid = BPF_CORE_READ(top, pid);

@@ -138,3 +138,81 @@ def summarize(usage,window,table,seq):
         groups['after_H_wait']=[b['wait'] for a,b in zip(arrivals,arrivals[1:])
                                 if a['role']=='H' and b['role']!='H']
     return metrics,groups
+
+def trace_checks(p,a,roles,seq,raw):
+    events,pi=trace(raw,a)
+    bytid={v['tid']:v for v in roles.values()}
+    counts=Counter()
+    timeline=[]
+    proof=defaultdict(list)
+    def request(e,role):
+        hits=[s for s in seq if s['tid']==e[role] and s['request']<=e['ns']<=s['done']]
+        require(len(hits)==1,f'{role} outside transaction {e}')
+        return hits[0]
+    for e in sorted(events,key=lambda e:e['ns']):
+        what=e['action']
+        require(e['lock']==p['a'] and e['epoch']==0,'stream A only')
+        for who in ('owner','waiter'):
+            require(not e[who] or bytid[e[who]]['birth']==e[who[0]+'birth'],'generation')
+        if what=='release':
+            tx=request(e,'owner')
+            require(tx['finish']<=e['ns']<=tx['done'],'release order')
+        if what in ('original','bridge','rebind'):
+            w=request(e,'waiter')
+            require(e['ns']<=w['got'] and w['slept'] and w['role']!='H','no ordinary sleep')
+            if what=='rebind':
+                require(e['before'] in bytid and bytid[e['before']]['birth']==e['after'] and
+                        w['slept']<=e['ns'], 'handoff generation')
+                if e['before']!=e['owner']:
+                    counts['changed_owner']+=1
+            proof[e['owner'],e['waiter']].append((e['ns'],w['serial'],what))
+        if what in ('write','nest_dsq'):
+            w=request(e,'waiter')
+            links=[x for x in proof[e['owner'],e['waiter']] if x[1]==w['serial']]
+            require(links and e['ns']<w['got'] and e['prio']>=100, 'no current pressure')
+            origin=links[-1][2]
+            counts[what+'_'+origin]+=1
+            if what=='write':
+                o=request(e,'owner')
+                require(o['role']!='H' and o['got']<=e['ns']<=o['done'] and
+                        0<e['after']-e['before']<=p['grant'] and e['after']<=20000000+p['cap']
+                        and e['cpu'] in range(6) and bytid[e['owner']]['mask'] & (1<<e['cpu']),
+                        f'bad actual running grant {e} {o}')
+                require(any(q['kind']==8 and q['owner']==e['owner'] and q['before']==e['before']
+                            and q['after']==e['after'] and e['ns']<=q['ns']<=o['done'] for q in pi),
+                        'unpaired grant')
+                following=next((s for s in seq if s['role']=='H' and s['request']>e['ns']),None)
+                if following and following['request'] < o['finish']:
+                    counts['write_before_H_inside']+=1
+            else:
+                require(e['mask']==bytid[e['waiter']]['mask'] and e['selected']==e['anchor'] and
+                        e['mask'] & 1<<e['selected'],'unallowed CPU')
+                counts['dsq_first_run']+=int(e['ns']<=w['sw'] and w['sw_cpu']==e['selected'])
+                counts['dsq_got']+=int(w['cpu']==e['selected'])
+                if w['serial']>1 and seq[w['serial']-2]['role']=='H':
+                    counts['dsq_after_H']+=1
+            timeline.append(e)
+    require(len(timeline)==a['write']+a['nest_dsq'], 'actions')
+    return dict(counts)
+
+
+def analyze(folder):
+    meta,raw,cfg=load(folder)
+    p,a=config(folder,raw,cfg)
+    actors,usage,window,table,seq=stream_records(folder,meta,raw,cfg)
+    if meta['mode']!='K0':
+        require(a['release']==len(seq), 'missing release')
+        if meta['mode']=='K5':
+            require(not a['rebind'],'K5 rebind')
+    metrics,groups=summarize(usage,window,table,seq)
+    if p['trace']:
+        metrics.update(trace_checks(p,a,actors,seq,raw))
+    return meta,raw,cfg,p,a,metrics,groups
+
+
+if __name__=='__main__':
+    for d in sys.argv[1:]:
+        m,_,c,p,a,v,g=analyze(d)
+        print(Path(d).name,p['mode'],v['requests'],v['pi_up'],v['ordinary_rate'],
+              v['M_rate'],a['rebind'],a['write'],a['nest_dsq'],a['deny'],
+              {k:v[k] for k in v if k.startswith(('write_','dsq','nest_dsq','changed_'))})
