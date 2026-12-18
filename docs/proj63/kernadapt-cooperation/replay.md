@@ -34,3 +34,11 @@ python3 -B "$T/recount.py" --pilot "$DATA/pilotB"
 python3 -B "$T/stats.py" "$DATA/rebuilt" --all "$DATA"/formal-{chain,quiet,periodic,hot,r8-ext,r9-ext,r8-fifo,r9-fifo}
 python3 -B "$T/recount.py" --report "$DATA/rebuilt" "$DATA"/formal-{chain,quiet,periodic,hot,r8-ext,r9-ext,r8-fifo,r9-fifo}
 ```
+
+## 四种时间各自回答的问题
+
+本地 WSL 的 `time.time_ns()`、`time.monotonic_ns()`、`/proc/.../schedstat` 及客户 Linux 6.18 的 `ktime_get_ns()` 并不总是彼此一致。例如预检 `periodic/screen/02-6-K0` 的串口中，`KA_WINDOW` 从 426,679,522 到 30,426,679,522 ns。整个启动在宿主日历钟记录为 31.254 秒，在宿主单调钟却为 29.166 秒。其 vCPU 对应的单线程调度运行量也有超过宿主单调钟总跨度的记录。没有外部校准，不能确定是哪一个钟产生偏差。不能把 WSL 输出换算成精确物理秒，也不能把这个差说成调度器收益。
+
+观察到不一致后增加 [clock_domains.py](../../../tests/proj63/kernadapt-cooperation/clock_domains.py) 作审计。它不改资格、不删样本、不重新缩放时间。`analyses/domains/clocks.csv` 每个定量启动一行，给出日历钟与单调钟原差、同一组七个宿主线程的总运行量、单线程最大运行量、最大排队量，以及哪个钟短于客体窗口。`domains.csv` 按负载、阶段和配置汇总。控制部分含观察和确认，不含另行注入失败的三次启动。`boot.wall_ns`、控制器决策与启动成本是宿主单调钟的原始跨度，限描述本机执行记录。客体内启停成本另计。时间排序只在同一个钟域内做。
+
+预注册的逐请求主要指标两端都在客体内，仍要求 6144 个读钟差值及两次预检通过。吞吐分母始终为客体 `end - begin = 30,000,000,000 ns`；完成数逐条按客体同一时钟筛选。脚本单独核实每个窗口。读钟检查能发现分辨率不足、时钟源变化或不稳定，不能单独证明与外部参考时钟等速。后续物理宿主应同时留存 CLOCK_MONOTONIC_RAW、外部实耗时间和计数器，先复核时基再解释绝对速度。

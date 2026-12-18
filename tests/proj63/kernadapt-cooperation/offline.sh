@@ -70,4 +70,6 @@ verify order_check "$scratch/chain/formal-chain" "$scratch/chain-order.csv"
 cmp "$scratch/chain-order.csv" "$e/analyses/chain-order.csv"
 verify control_stats "$scratch/held/control" "$scratch/control-report"
 diff -rq "$scratch/control-report" "$e/control-report"
+verify clock_domains "$scratch/domains" "${dirs[@]}" --control "$scratch/held/control"
+diff -rq "$scratch/domains" "$e/analyses/domains"
 echo 'FULL PASS: raw records agree with the complete registered tables and control decisions.'
