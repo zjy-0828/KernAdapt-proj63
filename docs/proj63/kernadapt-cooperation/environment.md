@@ -4,6 +4,12 @@
 
 宿主为 WSL2 Ubuntu 22.04，WSL Linux 6.18.58.1，32 个逻辑处理器。QEMU 6.2 使用 `pc,accel=kvm`、`-cpu host`、512 MiB、六个 vCPU、无网络无磁盘。QMP 先在 prelaunch 读取实际 KVM 状态和线程，再把主线程绑到宿主逻辑 CPU0，vCPU0–5 分别绑到 2、4、6、8、10、12。前后保存亲和性与 schedstat，退出前暂停。不能据此推断 Windows 最终物理核或缓存命中。客体 Linux 6.18.0，GCC 11.4.0 Ubuntu 22.04.5，非 PREEMPT_RT，保留 950000 µs 的 RT 运行时限制。
 
+### 哪些资源做了隔离
+
+修订版按计划串行运行客体，正式采样期间不同时构建内核或运行另一组虚拟机。文档整理、文件检索和阶段性统计等辅助命令在 WSL 侧用 `taskset` 指定逻辑 CPU 16，避开上述七个线程。Windows 环境仍在使用，也有文件访问和远端版本核对。绑定线程不能隔离共享内存带宽、缓存、宿主 I/O、系统中断或上层调度。没有 Windows 物理核独占或全程系统负载追踪的证据。
+
+每次启动保留原始起止时间、固定线程的前后运行统计和读钟对照。所有慢请求、后台长间隔与预检波动都参与原定统计，未按事后归因剔除。不同时间来源的偏差见[时钟核验](replay.md#四种时间各自回答的问题)。物理机复验应另起一批，单独控制核拓扑、同胞线程和其他作业。
+
 ## 与锁层时延实验的配置差异
 
 - `prepare.sh` 对 [Linux 6.18 压缩包、P0 五片和 24 片 F](../../../kernel/patches/latency16/README.md) 校验内容，逐片零模糊应用。先比较 28 个 P0 产物，再以 `selected-core.json` 的 7 个结果覆盖对应预期，检查 [全部 28 项](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/environment/lock-files.sha256)。锁层文件保持 F 字节。测试只向生成树 `kernel/Makefile` 追加 `ka/`，测量和回归对象在 `kernel/ka`，不改 `kernel/locking`。
