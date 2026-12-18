@@ -1,0 +1,13 @@
+M	src/agent/critic.py
+A	src/agent/lock_batch.py
+M	src/agent/scx_executor.py
+M	src/agent/state_ledger.py
+A	src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h
+A	src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.h
+A	src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_config.bpf.h
+A	src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_loader.h
+A	src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_reader.bpf.h
+M	src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi.bpf.h
+M	src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c
+M	src/lockcoop/src/sched_ext/scx_lockcoop.c
+A	src/skills/proj63_lock_cards.json
