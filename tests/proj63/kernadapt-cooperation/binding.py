@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Offline identity binding. No archived executable is run or installed."""
 from pathlib import Path
+import gzip
 import hashlib
 import re
 import struct
@@ -67,9 +68,11 @@ def ikconfig(boot):
 def audit(folder,qualified):
     inp=SOURCE/'inputs'
     env=SOURCE/'qualification'
-    unpack(inp/'guest-files.tar.gz',folder)
+    # Three kernel binaries and their BTF headers are unchanged. Store only
+    # the new initramfs in this round, and pin the common bytes separately.
+    unpack(SOURCE/'first-run/inputs/guest-files.tar.gz',folder)
     expected={k:h for h,k in (line.split() for line in (inp/'current.sha256').read_text().splitlines())}
-    archive=(folder/'guest.cpio').read_bytes()
+    archive=gzip.decompress((inp/'guest.cpio.gz').read_bytes())
     names=initramfs(archive)
     loader=names['bin/scx_lockcoop']
     at,program=embedded_program(loader)
@@ -86,13 +89,12 @@ def audit(folder,qualified):
     require(printed['scx_lockcoop']==digest(loader) and printed['scx_lockcoop.bpf.o']==digest(program),
             'compilation record mismatch')
     print('ELF in loader at',at,len(program),'bytes',digest(program))
-    old=folder/'bpf/build/include/vmlinux.h'
-    require(sha(old)==expected['bpf/build/include/vmlinux.h'],'compilation header')
-    new=folder/'diag-current-header.h'
-    require(old.read_text().replace('struct swap_iocb;\n\nstruct iomap_ops;',
-            'struct iomap_ops;\n\nstruct swap_iocb;')==new.read_text(),'BTF header differences')
-    print('Compilation vmlinux',printed['vmlinux'],'later diagnostic',expected['diag/vmlinux'])
-    print('Compilation vs later diagnostic header: only two forward declarations reordered')
+    require(sha(folder/'diag-current-header.h')==expected['bpf/build/include/vmlinux.h']
+            and printed['vmlinux']==expected['diag/vmlinux'],'BTF header or kernel drift')
+    for v in ('diag','measure','off'):
+        name=v+'-current-header.h'
+        require(sha(folder/name)==expected[name],'BTF provenance')
+    print('Compilation BTF and current diagnostic BTF agree byte-for-byte')
     pins={'scx_lockcoop':digest(loader),'scx_lockcoop.bpf.o':digest(program),'guest.cpio':digest(archive)}
     images={}
     for variant in ('diag','measure','off'):
