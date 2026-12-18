@@ -1,0 +1,1008 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="776" viewBox="0 0 1140 776" role="img" aria-labelledby="title desc">
+  <title id="title">两名读者分别受干扰时，写者和后台的 P50</title>
+  <desc id="desc">依次对照默认锁、仅观测、读者协同和独立辅助服务。每行显示各次启动的中位等待或完成时间，单位毫秒。同行三列使用同一刻度。带星号的计时仅供描述。</desc>
+  <style>
+    text {font:18px 'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif;fill:#1f2834;text-anchor:middle}
+    .heading {font-size:21px;font-weight:600}
+    .num {font:18px 'DejaVu Sans',Arial,sans-serif;text-anchor:end}
+    .tick {font-size:15px;fill:#435161}
+    .arm {font-weight:600}
+  </style>
+  <rect width="1140" height="776" fill="white"/>
+  <text class="heading" x="96" y="30">负载与配置</text>
+  <text class="heading" x="334" y="30">(a)　写者 W 等待</text>
+  <text class="heading" x="650" y="30">(b)　后台 M0 完成</text>
+  <text class="heading" x="966" y="30">(c)　后台 M1 完成</text>
+  <g id="r8-ext">
+    <path d="M16 42H1124" stroke="#9aa6b1"/>
+    <text x="79" y="99" class="arm">rwsem</text>
+    <text x="79" y="127">普通后台</text>
+    <text class="arm" x="166" y="71">F</text>
+    <text class="arm" x="166" y="101">O</text>
+    <text class="arm" x="166" y="131">C</text>
+    <text class="arm" x="166" y="161">L</text>
+    <path d="M196 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="196" y="192">0</text>
+    <path d="M250 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="250" y="192">8</text>
+    <path d="M304 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="304" y="192">16</text>
+    <path d="M358 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="358" y="192">24</text>
+    <path d="M412 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="412" y="192">32</text>
+    <path d="M196 49v121h216" fill="none" stroke="#3a4755"/>
+    <g id="r8-ext-F-wait">
+      <circle cx="389.033" cy="55.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.805" cy="57.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="388.145" cy="59.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.086" cy="60.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.784" cy="62.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="388.466" cy="64.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="388.154" cy="65.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="386.393" cy="67.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.901" cy="69.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="388.208" cy="70.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.459" cy="72.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="385.131" cy="74.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M385.131 65H389.033" stroke="#155e96"/>
+      <path d="M387.853 59l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="71">28.42</text>
+    </g>
+    <g id="r8-ext-O-wait">
+      <circle cx="368.107" cy="85.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="368.716" cy="87.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="369.062" cy="89.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="368.130" cy="90.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="370.082" cy="92.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="368.205" cy="94.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="368.819" cy="95.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="366.963" cy="97.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="369.450" cy="99.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="367.147" cy="100.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="368.081" cy="102.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="369.023" cy="104.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M366.963 95H370.082" stroke="#155e96"/>
+      <path d="M368.460 89l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="101">25.55</text>
+    </g>
+    <g id="r8-ext-C-wait">
+      <circle cx="354.763" cy="115.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="356.248" cy="117.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="356.691" cy="119.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="354.079" cy="120.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="356.994" cy="122.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="354.640" cy="124.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="355.354" cy="125.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="357.064" cy="127.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="354.448" cy="129.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="354.711" cy="130.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="354.207" cy="132.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="355.722" cy="134.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M354.079 125H357.064" stroke="#155e96"/>
+      <path d="M355.058 119l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="131">23.56</text>
+    </g>
+    <g id="r8-ext-L-wait">
+      <circle cx="387.285" cy="145.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.167" cy="147.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="386.889" cy="149.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.551" cy="150.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="388.133" cy="152.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.533" cy="154.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.536" cy="155.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="386.901" cy="157.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.125" cy="159.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="386.883" cy="160.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="386.939" cy="162.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.109" cy="164.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M386.883 155H388.133" stroke="#155e96"/>
+      <path d="M387.146 149l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="161">28.32</text>
+    </g>
+    <path d="M512 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="512" y="192">0</text>
+    <path d="M566 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="566" y="192">8</text>
+    <path d="M620 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="620" y="192">16</text>
+    <path d="M674 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="674" y="192">24</text>
+    <path d="M728 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="728" y="192">32</text>
+    <path d="M512 49v121h216" fill="none" stroke="#3a4755"/>
+    <g id="r8-ext-F-M0_finish">
+      <circle cx="703.207" cy="55.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="700.737" cy="57.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="702.362" cy="59.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="699.555" cy="60.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="595.345" cy="62.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.761" cy="64.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="702.281" cy="65.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="699.927" cy="67.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="613.008" cy="69.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.851" cy="70.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.790" cy="72.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="589.530" cy="74.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M589.530 65H703.207" stroke="#684b8d"/>
+      <path d="M701.249 59l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="71">28.04</text>
+    </g>
+    <g id="r8-ext-O-M0_finish">
+      <circle cx="707.661" cy="85.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="708.085" cy="87.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="707.706" cy="89.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="707.144" cy="90.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="709.339" cy="92.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="707.826" cy="94.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="709.793" cy="95.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="706.107" cy="97.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="708.617" cy="99.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="706.329" cy="100.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="709.037" cy="102.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="707.301" cy="104.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M706.107 95H709.793" stroke="#684b8d"/>
+      <path d="M707.766 89l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="101">29.00</text>
+    </g>
+    <g id="r8-ext-C-M0_finish">
+      <circle cx="706.628" cy="115.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="708.738" cy="117.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="709.192" cy="119.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="705.998" cy="120.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="709.766" cy="122.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="706.608" cy="124.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="707.378" cy="125.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="709.783" cy="127.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="706.529" cy="129.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="706.550" cy="130.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="706.081" cy="132.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="707.963" cy="134.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M705.998 125H709.783" stroke="#684b8d"/>
+      <path d="M707.003 119l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="131">28.89</text>
+    </g>
+    <g id="r8-ext-L-M0_finish">
+      <circle cx="700.837" cy="145.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.404" cy="147.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="700.923" cy="149.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="702.303" cy="150.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="703.052" cy="152.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="702.591" cy="154.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="702.027" cy="155.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="700.426" cy="157.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.536" cy="159.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.551" cy="160.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.681" cy="162.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="700.853" cy="164.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M700.426 155H703.052" stroke="#684b8d"/>
+      <path d="M701.543 149l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="161">28.08</text>
+    </g>
+    <path d="M828 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="828" y="192">0</text>
+    <path d="M882 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="882" y="192">8</text>
+    <path d="M936 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="936" y="192">16</text>
+    <path d="M990 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="990" y="192">24</text>
+    <path d="M1044 49v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="1044" y="192">32</text>
+    <path d="M828 49v121h216" fill="none" stroke="#3a4755"/>
+    <g id="r8-ext-F-M1_finish">
+      <circle cx="925.515" cy="55.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="929.487" cy="57.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="906.054" cy="59.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="905.897" cy="60.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="905.728" cy="62.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="925.220" cy="64.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="905.903" cy="65.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="905.711" cy="67.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="928.597" cy="69.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="906.295" cy="70.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="907.684" cy="72.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="935.552" cy="74.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M905.711 65H935.552" stroke="#9b5013"/>
+      <path d="M906.989 59l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="71">11.70</text>
+      <text x="1114" y="68">*</text>
+    </g>
+    <g id="r8-ext-O-M1_finish">
+      <circle cx="1014.386" cy="85.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.547" cy="87.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1015.625" cy="89.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.686" cy="90.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.609" cy="92.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.103" cy="94.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.103" cy="95.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.057" cy="97.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1015.391" cy="99.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.111" cy="100.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1013.946" cy="102.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1015.779" cy="104.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M1013.946 95H1015.779" stroke="#9b5013"/>
+      <path d="M1014.466 89l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="101">27.62</text>
+    </g>
+    <g id="r8-ext-C-M1_finish">
+      <circle cx="1014.612" cy="115.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1013.655" cy="117.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.323" cy="119.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.209" cy="120.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1013.698" cy="122.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.143" cy="124.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.274" cy="125.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.779" cy="127.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.579" cy="129.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1013.529" cy="130.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1013.882" cy="132.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.397" cy="134.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M1013.529 125H1014.779" stroke="#9b5013"/>
+      <path d="M1014.242 119l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="131">27.59</text>
+    </g>
+    <g id="r8-ext-L-M1_finish">
+      <circle cx="928.017" cy="145.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="927.581" cy="147.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="908.659" cy="149.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="928.129" cy="150.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="909.203" cy="152.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="906.227" cy="154.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="906.922" cy="155.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="906.691" cy="157.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="929.376" cy="159.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="905.846" cy="160.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="930.480" cy="162.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="927.792" cy="164.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M905.846 155H930.480" stroke="#9b5013"/>
+      <path d="M918.392 149l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="161">13.39</text>
+    </g>
+  </g>
+  <g id="r9-ext">
+    <path d="M16 201H1124" stroke="#9aa6b1"/>
+    <text x="79" y="258" class="arm">线程态 rwlock</text>
+    <text x="79" y="286">普通后台</text>
+    <text class="arm" x="166" y="230">F</text>
+    <text class="arm" x="166" y="260">O</text>
+    <text class="arm" x="166" y="290">C</text>
+    <text class="arm" x="166" y="320">L</text>
+    <path d="M196 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="196" y="351">0</text>
+    <path d="M250 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="250" y="351">8</text>
+    <path d="M304 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="304" y="351">16</text>
+    <path d="M358 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="358" y="351">24</text>
+    <path d="M412 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="412" y="351">32</text>
+    <path d="M196 208v121h216" fill="none" stroke="#3a4755"/>
+    <g id="r9-ext-F-wait">
+      <circle cx="382.979" cy="214.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="383.703" cy="216.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="383.598" cy="218.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="383.439" cy="219.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="389.084" cy="221.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.412" cy="223.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="388.724" cy="224.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.888" cy="226.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="386.612" cy="228.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="388.294" cy="229.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="387.112" cy="231.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="385.466" cy="233.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M382.979 224H389.084" stroke="#155e96"/>
+      <path d="M386.862 218l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="230">28.28</text>
+    </g>
+    <g id="r9-ext-O-wait">
+      <circle cx="358.996" cy="244.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="360.370" cy="246.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="359.491" cy="248.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="368.877" cy="249.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="369.474" cy="251.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="374.216" cy="253.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="367.916" cy="254.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="368.028" cy="256.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="367.824" cy="258.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="364.968" cy="259.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="364.675" cy="261.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="364.257" cy="263.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M358.996 254H374.216" stroke="#155e96"/>
+      <path d="M366.396 248l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="260">25.24</text>
+    </g>
+    <g id="r9-ext-C-wait">
+      <circle cx="351.421" cy="274.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="349.765" cy="276.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="350.280" cy="278.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="354.491" cy="279.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="355.843" cy="281.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="355.241" cy="283.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="354.385" cy="284.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="354.073" cy="286.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="354.474" cy="288.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="353.267" cy="289.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="355.892" cy="291.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="353.004" cy="293.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M349.765 284H355.892" stroke="#155e96"/>
+      <path d="M354.229 278l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="290">23.44</text>
+    </g>
+    <g id="r9-ext-L-wait">
+      <circle cx="383.473" cy="304.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="384.687" cy="306.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="383.236" cy="308.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="382.584" cy="309.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="388.376" cy="311.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="389.489" cy="313.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="388.637" cy="314.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="386.850" cy="316.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="388.140" cy="318.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="386.083" cy="319.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="386.673" cy="321.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="385.291" cy="323.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M382.584 314H389.489" stroke="#155e96"/>
+      <path d="M386.378 308l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="320">28.20</text>
+    </g>
+    <path d="M512 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="512" y="351">0</text>
+    <path d="M566 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="566" y="351">8</text>
+    <path d="M620 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="620" y="351">16</text>
+    <path d="M674 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="674" y="351">24</text>
+    <path d="M728 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="728" y="351">32</text>
+    <path d="M512 208v121h216" fill="none" stroke="#3a4755"/>
+    <g id="r9-ext-F-M0_finish">
+      <circle cx="697.398" cy="214.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="696.821" cy="216.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="591.520" cy="218.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="698.172" cy="219.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="702.725" cy="221.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.576" cy="223.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="702.373" cy="224.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="702.168" cy="226.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.534" cy="228.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="699.935" cy="229.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="609.930" cy="231.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="588.891" cy="233.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M588.891 224H702.725" stroke="#684b8d"/>
+      <path d="M699.054 218l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="230">27.71</text>
+      <text x="798" y="227">*</text>
+    </g>
+    <g id="r9-ext-O-M0_finish">
+      <circle cx="701.053" cy="244.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="702.168" cy="246.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.516" cy="248.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="709.925" cy="249.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="708.060" cy="251.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="711.255" cy="253.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="706.673" cy="254.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="706.948" cy="256.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="708.038" cy="258.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="705.754" cy="259.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="705.056" cy="261.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="704.871" cy="263.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M701.053 254H711.255" stroke="#684b8d"/>
+      <path d="M706.213 248l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="260">28.77</text>
+    </g>
+    <g id="r9-ext-C-M0_finish">
+      <circle cx="702.836" cy="274.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="700.822" cy="276.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.428" cy="278.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="706.328" cy="279.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="708.104" cy="281.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="707.275" cy="283.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="706.387" cy="284.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="705.957" cy="286.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="706.483" cy="288.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="704.863" cy="289.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="708.365" cy="291.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="704.642" cy="293.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M700.822 284H708.365" stroke="#684b8d"/>
+      <path d="M706.143 278l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="290">28.76</text>
+    </g>
+    <g id="r9-ext-L-M0_finish">
+      <circle cx="698.215" cy="304.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="699.229" cy="306.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="697.268" cy="308.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="697.549" cy="309.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="702.760" cy="311.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="702.118" cy="313.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="703.302" cy="314.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.929" cy="316.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="701.764" cy="318.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="590.096" cy="319.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="700.265" cy="321.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="698.910" cy="323.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M590.096 314H703.302" stroke="#684b8d"/>
+      <path d="M699.747 308l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="320">27.81</text>
+    </g>
+    <path d="M828 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="828" y="351">0</text>
+    <path d="M882 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="882" y="351">8</text>
+    <path d="M936 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="936" y="351">16</text>
+    <path d="M990 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="990" y="351">24</text>
+    <path d="M1044 208v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="1044" y="351">32</text>
+    <path d="M828 208v121h216" fill="none" stroke="#3a4755"/>
+    <g id="r9-ext-F-M1_finish">
+      <circle cx="905.360" cy="214.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="924.199" cy="216.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="907.729" cy="218.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="906.336" cy="219.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="906.555" cy="221.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="907.597" cy="223.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="932.628" cy="224.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="908.101" cy="226.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="906.082" cy="228.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="923.223" cy="229.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="920.661" cy="231.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="931.017" cy="233.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M905.360 224H932.628" stroke="#9b5013"/>
+      <path d="M907.915 218l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="230">11.84</text>
+      <text x="1114" y="227">*</text>
+    </g>
+    <g id="r9-ext-O-M1_finish">
+      <circle cx="1009.288" cy="244.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1009.747" cy="246.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1009.600" cy="248.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1013.985" cy="249.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1015.723" cy="251.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1016.723" cy="253.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.909" cy="254.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.540" cy="256.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.041" cy="258.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1012.862" cy="259.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1013.246" cy="261.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1012.599" cy="263.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M1009.288 254H1016.723" stroke="#9b5013"/>
+      <path d="M1013.615 248l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="260">27.50</text>
+    </g>
+    <g id="r9-ext-C-M1_finish">
+      <circle cx="1009.443" cy="274.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1008.731" cy="276.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1009.256" cy="278.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1013.169" cy="279.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.923" cy="281.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.079" cy="283.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1014.167" cy="284.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1013.749" cy="286.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1013.406" cy="288.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1013.260" cy="289.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1012.732" cy="291.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1013.352" cy="293.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M1008.731 284H1014.923" stroke="#9b5013"/>
+      <path d="M1013.306 278l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="290">27.45</text>
+    </g>
+    <g id="r9-ext-L-M1_finish">
+      <circle cx="918.045" cy="304.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="932.193" cy="306.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="907.761" cy="308.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="921.941" cy="309.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="926.596" cy="311.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="1008.800" cy="313.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="929.418" cy="314.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="906.026" cy="316.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="946.234" cy="318.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="932.036" cy="319.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="924.556" cy="321.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="907.704" cy="323.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M906.026 314H1008.800" stroke="#9b5013"/>
+      <path d="M925.576 308l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="320">14.46</text>
+    </g>
+  </g>
+  <g id="r8-fifo">
+    <path d="M16 360H1124" stroke="#9aa6b1"/>
+    <text x="79" y="417" class="arm">rwsem</text>
+    <text x="79" y="445">FIFO40 后台</text>
+    <text class="arm" x="166" y="389">F</text>
+    <text class="arm" x="166" y="419">O</text>
+    <text class="arm" x="166" y="449">C</text>
+    <text class="arm" x="166" y="479">L</text>
+    <path d="M196 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="196" y="510">0</text>
+    <path d="M250 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="250" y="510">3</text>
+    <path d="M304 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="304" y="510">6</text>
+    <path d="M358 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="358" y="510">9</text>
+    <path d="M412 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="412" y="510">12</text>
+    <path d="M196 367v121h216" fill="none" stroke="#3a4755"/>
+    <g id="r8-fifo-F-wait">
+      <circle cx="309.937" cy="373.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.690" cy="375.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.970" cy="377.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="310.307" cy="378.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.745" cy="380.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="310.364" cy="382.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.317" cy="383.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.963" cy="385.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.852" cy="387.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.343" cy="388.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.299" cy="390.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.779" cy="392.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M308.963 383H310.364" stroke="#155e96"/>
+      <path d="M309.762 377l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="389">6.32</text>
+    </g>
+    <g id="r8-fifo-O-wait">
+      <circle cx="310.417" cy="403.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.097" cy="405.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="310.734" cy="407.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="310.100" cy="408.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="310.103" cy="410.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="310.992" cy="412.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.354" cy="413.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.538" cy="415.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.730" cy="417.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.269" cy="418.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.335" cy="420.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.506" cy="422.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M309.097 413H310.992" stroke="#155e96"/>
+      <path d="M309.634 407l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="419">6.31</text>
+      <text x="482" y="416">*</text>
+    </g>
+    <g id="r8-fifo-C-wait">
+      <circle cx="309.579" cy="433.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="310.350" cy="435.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.909" cy="437.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.991" cy="438.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="310.577" cy="440.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.858" cy="442.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.312" cy="443.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.716" cy="445.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.265" cy="447.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.531" cy="448.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.958" cy="450.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.705" cy="452.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M308.705 443H310.577" stroke="#155e96"/>
+      <path d="M309.787 437l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="449">6.32</text>
+    </g>
+    <g id="r8-fifo-L-wait">
+      <circle cx="256.845" cy="463.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="256.062" cy="465.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.828" cy="467.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="256.495" cy="468.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="256.232" cy="470.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="256.695" cy="472.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="256.382" cy="473.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.694" cy="475.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.856" cy="477.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.885" cy="478.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.821" cy="480.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.914" cy="482.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M255.694 473H256.845" stroke="#155e96"/>
+      <path d="M255.988 467l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="479">3.33</text>
+    </g>
+    <path d="M512 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="512" y="510">0</text>
+    <path d="M566 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="566" y="510">3</text>
+    <path d="M620 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="620" y="510">6</text>
+    <path d="M674 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="674" y="510">9</text>
+    <path d="M728 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="728" y="510">12</text>
+    <path d="M512 367v121h216" fill="none" stroke="#3a4755"/>
+    <g id="r8-fifo-F-M0_finish">
+      <circle cx="666.468" cy="373.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.431" cy="375.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="666.142" cy="377.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="666.193" cy="378.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.960" cy="380.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="666.135" cy="382.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.160" cy="383.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.125" cy="385.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.912" cy="387.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.437" cy="388.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.375" cy="390.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="666.324" cy="392.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M664.125 383H666.468" stroke="#684b8d"/>
+      <path d="M665.936 377l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="389">8.55</text>
+    </g>
+    <g id="r8-fifo-O-M0_finish">
+      <circle cx="666.593" cy="403.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.925" cy="405.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="667.286" cy="407.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.936" cy="408.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="666.923" cy="410.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="667.258" cy="412.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.095" cy="413.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.458" cy="415.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.652" cy="417.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.853" cy="418.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.150" cy="420.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.771" cy="422.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M664.771 413H667.286" stroke="#684b8d"/>
+      <path d="M665.555 407l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="419">8.53</text>
+    </g>
+    <g id="r8-fifo-C-M0_finish">
+      <circle cx="665.559" cy="433.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="667.015" cy="435.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.817" cy="437.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="666.277" cy="438.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="667.372" cy="440.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="666.501" cy="442.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.400" cy="443.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="666.213" cy="445.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.494" cy="447.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.366" cy="448.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.737" cy="450.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="663.974" cy="452.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M663.974 443H667.372" stroke="#684b8d"/>
+      <path d="M665.777 437l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="449">8.54</text>
+    </g>
+    <g id="r8-fifo-L-M0_finish">
+      <circle cx="666.426" cy="463.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.621" cy="465.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.492" cy="467.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="666.322" cy="468.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.459" cy="470.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="667.097" cy="472.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.691" cy="473.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="663.959" cy="475.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.054" cy="477.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.622" cy="478.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.579" cy="480.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.655" cy="482.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M663.959 473H667.097" stroke="#684b8d"/>
+      <path d="M665.256 467l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="479">8.51</text>
+    </g>
+    <path d="M828 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="828" y="510">0</text>
+    <path d="M882 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="882" y="510">3</text>
+    <path d="M936 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="936" y="510">6</text>
+    <path d="M990 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="990" y="510">9</text>
+    <path d="M1044 367v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="1044" y="510">12</text>
+    <path d="M828 367v121h216" fill="none" stroke="#3a4755"/>
+    <g id="r8-fifo-F-M1_finish">
+      <circle cx="979.696" cy="373.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.638" cy="375.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.086" cy="377.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.502" cy="378.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.275" cy="380.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="981.161" cy="382.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.936" cy="383.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.207" cy="385.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.779" cy="387.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.422" cy="388.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.189" cy="390.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.293" cy="392.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M978.207 383H981.161" stroke="#9b5013"/>
+      <path d="M979.667 377l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="389">8.43</text>
+    </g>
+    <g id="r8-fifo-O-M1_finish">
+      <circle cx="981.267" cy="403.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.425" cy="405.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="981.734" cy="407.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.929" cy="408.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.504" cy="410.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="981.765" cy="412.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.560" cy="413.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.783" cy="415.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.238" cy="417.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.414" cy="418.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.183" cy="420.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.114" cy="422.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M979.183 413H981.765" stroke="#9b5013"/>
+      <path d="M980.176 407l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="419">8.45</text>
+    </g>
+    <g id="r8-fifo-C-M1_finish">
+      <circle cx="979.860" cy="433.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.960" cy="435.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.256" cy="437.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="981.034" cy="438.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="981.182" cy="440.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.961" cy="442.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.304" cy="443.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.745" cy="445.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.938" cy="447.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.767" cy="448.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.357" cy="450.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.119" cy="452.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M979.119 443H981.182" stroke="#9b5013"/>
+      <path d="M979.949 437l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="449">8.44</text>
+    </g>
+    <g id="r8-fifo-L-M1_finish">
+      <circle cx="980.795" cy="463.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.398" cy="465.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.367" cy="467.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.575" cy="468.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.620" cy="470.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.822" cy="472.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.849" cy="473.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.013" cy="475.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.883" cy="477.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.409" cy="478.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.562" cy="480.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.998" cy="482.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M978.883 473H980.822" stroke="#9b5013"/>
+      <path d="M979.591 467l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="479">8.42</text>
+    </g>
+  </g>
+  <g id="r9-fifo">
+    <path d="M16 519H1124" stroke="#9aa6b1"/>
+    <text x="79" y="576" class="arm">线程态 rwlock</text>
+    <text x="79" y="604">FIFO40 后台</text>
+    <text class="arm" x="166" y="548">F</text>
+    <text class="arm" x="166" y="578">O</text>
+    <text class="arm" x="166" y="608">C</text>
+    <text class="arm" x="166" y="638">L</text>
+    <path d="M196 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="196" y="669">0</text>
+    <path d="M250 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="250" y="669">3</text>
+    <path d="M304 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="304" y="669">6</text>
+    <path d="M358 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="358" y="669">9</text>
+    <path d="M412 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="412" y="669">12</text>
+    <path d="M196 526v121h216" fill="none" stroke="#3a4755"/>
+    <g id="r9-fifo-F-wait">
+      <circle cx="309.752" cy="532.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.817" cy="534.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.707" cy="536.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.158" cy="537.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.566" cy="539.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.892" cy="541.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.480" cy="542.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.482" cy="544.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.903" cy="546.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.878" cy="547.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.044" cy="549.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.659" cy="551.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M308.158 542H309.878" stroke="#155e96"/>
+      <path d="M309.481 536l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="548">6.30</text>
+    </g>
+    <g id="r9-fifo-O-wait">
+      <circle cx="310.403" cy="562.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.999" cy="564.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.735" cy="566.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.731" cy="567.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.911" cy="569.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.290" cy="571.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.522" cy="572.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.566" cy="574.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="310.086" cy="576.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.555" cy="577.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.777" cy="579.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.118" cy="581.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M308.290 572H310.403" stroke="#155e96"/>
+      <path d="M309.544 566l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="578">6.31</text>
+    </g>
+    <g id="r9-fifo-C-wait">
+      <circle cx="309.525" cy="592.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.364" cy="594.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.669" cy="596.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.558" cy="597.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.606" cy="599.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.291" cy="601.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.529" cy="602.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="310.671" cy="604.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="308.784" cy="606.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.931" cy="607.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.002" cy="609.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="309.720" cy="611.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M308.558 602H310.671" stroke="#155e96"/>
+      <path d="M309.328 596l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="608">6.30</text>
+    </g>
+    <g id="r9-fifo-L-wait">
+      <circle cx="256.246" cy="622.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.894" cy="624.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.969" cy="626.05" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.720" cy="627.75" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.500" cy="629.45" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.924" cy="631.15" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="256.274" cy="632.85" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.977" cy="634.55" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="256.010" cy="636.25" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.860" cy="637.95" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="256.020" cy="639.65" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <circle cx="255.660" cy="641.35" r="1.65" fill="#155e96" fill-opacity=".52"/>
+      <path d="M255.500 632H256.274" stroke="#155e96"/>
+      <path d="M255.947 626l6 6-6 6-6-6z" fill="#155e96" stroke="white" stroke-width="1"/>
+      <text class="num" x="475" y="638">3.33</text>
+      <text x="482" y="635">*</text>
+    </g>
+    <path d="M512 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="512" y="669">0</text>
+    <path d="M566 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="566" y="669">3</text>
+    <path d="M620 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="620" y="669">6</text>
+    <path d="M674 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="674" y="669">9</text>
+    <path d="M728 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="728" y="669">12</text>
+    <path d="M512 526v121h216" fill="none" stroke="#3a4755"/>
+    <g id="r9-fifo-F-M0_finish">
+      <circle cx="665.621" cy="532.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.046" cy="534.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.064" cy="536.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="663.266" cy="537.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.387" cy="539.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.009" cy="541.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.143" cy="542.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.885" cy="544.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.391" cy="546.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.039" cy="547.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.101" cy="549.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.241" cy="551.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M663.266 542H665.621" stroke="#684b8d"/>
+      <path d="M664.962 536l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="548">8.50</text>
+    </g>
+    <g id="r9-fifo-O-M0_finish">
+      <circle cx="666.725" cy="562.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="666.158" cy="564.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.833" cy="566.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.001" cy="567.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.541" cy="569.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="663.392" cy="571.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.578" cy="572.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.051" cy="574.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="666.946" cy="576.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.110" cy="577.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.223" cy="579.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.539" cy="581.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M663.392 572H666.946" stroke="#684b8d"/>
+      <path d="M665.137 566l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="578">8.51</text>
+    </g>
+    <g id="r9-fifo-C-M0_finish">
+      <circle cx="665.539" cy="592.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.779" cy="594.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.200" cy="596.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.200" cy="597.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.117" cy="599.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.765" cy="601.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.317" cy="602.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="667.286" cy="604.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.154" cy="606.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="666.657" cy="607.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.624" cy="609.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.427" cy="611.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M664.117 602H667.286" stroke="#684b8d"/>
+      <path d="M665.235 596l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="608">8.51</text>
+    </g>
+    <g id="r9-fifo-L-M0_finish">
+      <circle cx="665.849" cy="622.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.278" cy="624.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="663.779" cy="626.05" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="663.488" cy="627.75" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="663.455" cy="629.45" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.169" cy="631.15" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.721" cy="632.85" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="665.709" cy="634.55" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.815" cy="636.25" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.760" cy="637.95" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="664.457" cy="639.65" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <circle cx="663.854" cy="641.35" r="1.65" fill="#684b8d" fill-opacity=".52"/>
+      <path d="M663.455 632H665.849" stroke="#684b8d"/>
+      <path d="M664.609 626l6 6-6 6-6-6z" fill="#684b8d" stroke="white" stroke-width="1"/>
+      <text class="num" x="791" y="638">8.48</text>
+    </g>
+    <path d="M828 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="828" y="669">0</text>
+    <path d="M882 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="882" y="669">3</text>
+    <path d="M936 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="936" y="669">6</text>
+    <path d="M990 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="990" y="669">9</text>
+    <path d="M1044 526v121" stroke="#cad1d9" stroke-dasharray="3 3"/>
+    <text class="tick" x="1044" y="669">12</text>
+    <path d="M828 526v121h216" fill="none" stroke="#3a4755"/>
+    <g id="r9-fifo-F-M1_finish">
+      <circle cx="979.575" cy="532.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.723" cy="534.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.768" cy="536.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="977.748" cy="537.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.120" cy="539.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.638" cy="541.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.695" cy="542.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.334" cy="544.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.262" cy="546.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.709" cy="547.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.568" cy="549.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.662" cy="551.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M977.748 542H979.768" stroke="#9b5013"/>
+      <path d="M979.227 536l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="548">8.40</text>
+    </g>
+    <g id="r9-fifo-O-M1_finish">
+      <circle cx="981.223" cy="562.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.173" cy="564.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.806" cy="566.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.631" cy="567.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.089" cy="569.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.501" cy="571.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.305" cy="572.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.784" cy="574.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.838" cy="576.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.600" cy="577.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.414" cy="579.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.528" cy="581.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M978.501 572H981.223" stroke="#9b5013"/>
+      <path d="M979.795 566l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="578">8.43</text>
+    </g>
+    <g id="r9-fifo-C-M1_finish">
+      <circle cx="979.982" cy="592.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.865" cy="594.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.909" cy="596.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.936" cy="597.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.622" cy="599.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.605" cy="601.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.689" cy="602.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.909" cy="604.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.862" cy="606.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.018" cy="607.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.173" cy="609.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.619" cy="611.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M978.622 602H980.909" stroke="#9b5013"/>
+      <path d="M979.612 596l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="608">8.42</text>
+    </g>
+    <g id="r9-fifo-L-M1_finish">
+      <circle cx="980.596" cy="622.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.400" cy="624.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.502" cy="626.05" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.115" cy="627.75" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="977.910" cy="629.45" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.230" cy="631.15" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="980.375" cy="632.85" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.909" cy="634.55" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.402" cy="636.25" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="979.510" cy="637.95" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.876" cy="639.65" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <circle cx="978.177" cy="641.35" r="1.65" fill="#9b5013" fill-opacity=".52"/>
+      <path d="M977.910 632H980.596" stroke="#9b5013"/>
+      <path d="M979.053 626l6 6-6 6-6-6z" fill="#9b5013" stroke="white" stroke-width="1"/>
+      <text class="num" x="1107" y="638">8.39</text>
+    </g>
+  </g>
+  <path d="M16 693H1124" stroke="#9aa6b1"/>
+  <text x="570" y="724">F　默认 PI　　　O　仅观测　　　C　读者协同　　　L　独立 FIFO50 服务</text>
+  <text x="570" y="758">单位 ms　　散点为 12 次启动各自的 P50，菱形与数字为其中位数。* 表示计时未通过完整检验。</text>
+</svg>
