@@ -12,8 +12,13 @@
 |[inputs](inputs/) · [qualification](qualification/)|本轮 initramfs 及脚本摘要，三种内核的配置，120 次诊断和 40 次先导。两版共用内核。详见[镜像核验](../../../docs/proj63/kernadapt-cooperation/environment.md)与[运行文件来源](../../../docs/proj63/kernadapt-cooperation/inputs.md)|
 |[witness](witness/)|每次启动、任务代际、锁和后端、PI 与 SCX 事件。可从 [chain-K4](witness/timeline.csv) 第 0 轮逐行跟踪|
 |[registration](registration/)|每项先导摘要、输入、顺序、程序版本、计时和录用规则。重新运行将生成新的计划|
+|[formal](formal/)|8 组机制对照，共 560 次冷启动。每项封存完整计划、预检、正式区组、启动收据、QMP、串口、逐请求二进制、启动级结果和运行日志|
+|[report](report/)|[每次启动](report/boots.csv) · [逐端点分位数](report/times.csv) · [时钟与预检](report/gates.csv) · [各配置](report/arms.csv) · [逐组变化](report/differences.csv) · [配对汇总](report/pairs.csv)|
+|[analyses](analyses/)|[双锁链](analyses/chain-order.csv)、[安静交接](analyses/quiet-order.csv)、[双读者](analyses/reader-order.csv)的事件顺序，[连续请求的时间划分](analyses/stream-order/summary.csv)。|
 |[screens](screens/)|真实 XTerm 中运行复算查看器的截图及文本。截图便于读数，原始取证以串口、QMP 和二进制为准|
 |[deployment](deployment/)|本地环境探测、复现与部署验证。外部物理机需要另行运行|
+
+八组消融的两套解码程序对照了 560 次启动、3,440,640 对读钟、3,034,661 个请求、424 项计时资格和 8,900 项配对统计。请求数包含两轮预检，固定轮次仅计预热后样本，连续请求按客体窗口内的到达计。分位数和配对统计只取正式区组，见[各组表格](../../../docs/proj63/kernadapt-cooperation/tables/README.md)。本次计时合格 170 项，包括不同配置和端点。未过的短时段与预检漂移会使相应时延对照降为描述性。
 
 ## 首轮与不利结果
 
