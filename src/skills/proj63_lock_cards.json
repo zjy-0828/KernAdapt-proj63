@@ -1,0 +1,242 @@
+{
+  "schema_version": "0.1",
+  "skills": [
+    {
+      "name": "proj63_default",
+      "version": "0.1",
+      "status": "candidate",
+      "extends": "fallback_default_for_non_lock_bound",
+      "applicability": {
+        "workload_family": [
+          "lock_intensive"
+        ],
+        "required_signals": [
+          "blocked_fraction"
+        ]
+      },
+      "action": {
+        "scheduler": "default",
+        "tunables": {
+          "guest_profile": "K0"
+        }
+      },
+      "expected_effect": {
+        "hypothesis": "avoid unneeded instrumentation"
+      },
+      "validation_plan": [
+        "paired K0 or F comparison in new KVM boots",
+        "check action receipt and work costs"
+      ],
+      "rollback_conditions": [
+        "load or integrity failure",
+        "material foreground or background regression",
+        "missing action or unsupported benefit",
+        "uncertain timing where timing is the goal"
+      ],
+      "known_failures": [
+        "remaining ordinary dependencies receive no extra action"
+      ],
+      "validated_on": []
+    },
+    {
+      "name": "proj63_residual",
+      "version": "0.1",
+      "status": "candidate",
+      "extends": "choose_contention_for_high_waiter_fanin",
+      "applicability": {
+        "workload_family": [
+          "lock_intensive"
+        ],
+        "required_signals": [
+          "owner_preempt_score",
+          "owner_cpu_ms",
+          "ext_fraction",
+          "proof"
+        ]
+      },
+      "action": {
+        "scheduler": "scx_lockcoop",
+        "tunables": {
+          "guest_profile": "K2"
+        }
+      },
+      "expected_effect": {
+        "hypothesis": "let a runnable holder finish across a slice boundary"
+      },
+      "validation_plan": [
+        "paired K0 or F comparison in new KVM boots",
+        "check action receipt and work costs"
+      ],
+      "rollback_conditions": [
+        "load or integrity failure",
+        "material foreground or background regression",
+        "missing action or unsupported benefit",
+        "uncertain timing where timing is the goal"
+      ],
+      "known_failures": [
+        "may delay a background client"
+      ],
+      "validated_on": []
+    },
+    {
+      "name": "proj63_place",
+      "version": "0.1",
+      "status": "candidate",
+      "extends": "choose_affinity_for_handoff_locality_only",
+      "applicability": {
+        "workload_family": [
+          "lock_intensive"
+        ],
+        "required_signals": [
+          "handoff_distance",
+          "hot_lock_fanin",
+          "owner_boost_risk",
+          "allowed_anchor"
+        ]
+      },
+      "action": {
+        "scheduler": "scx_lockcoop",
+        "tunables": {
+          "guest_profile": "K3"
+        }
+      },
+      "expected_effect": {
+        "hypothesis": "raise same-vCPU handoffs on eligible successor masks"
+      },
+      "validation_plan": [
+        "paired K0 or F comparison in new KVM boots",
+        "check action receipt and work costs"
+      ],
+      "rollback_conditions": [
+        "load or integrity failure",
+        "material foreground or background regression",
+        "missing action or unsupported benefit",
+        "uncertain timing where timing is the goal"
+      ],
+      "known_failures": [
+        "may put the successor behind queued work"
+      ],
+      "validated_on": []
+    },
+    {
+      "name": "proj63_joint",
+      "version": "0.1",
+      "status": "candidate",
+      "extends": "choose_contention_for_high_waiter_fanin",
+      "applicability": {
+        "workload_family": [
+          "lock_intensive"
+        ],
+        "required_signals": [
+          "owner_preempt_score",
+          "handoff_distance",
+          "allowed_anchor",
+          "proof"
+        ]
+      },
+      "action": {
+        "scheduler": "scx_lockcoop",
+        "tunables": {
+          "guest_profile": "K4"
+        }
+      },
+      "expected_effect": {
+        "hypothesis": "combine bounded advancement and handoff when both effects survive"
+      },
+      "validation_plan": [
+        "paired K0 or F comparison in new KVM boots",
+        "check action receipt and work costs"
+      ],
+      "rollback_conditions": [
+        "load or integrity failure",
+        "material foreground or background regression",
+        "missing action or unsupported benefit",
+        "uncertain timing where timing is the goal"
+      ],
+      "known_failures": [
+        "a shorter owner segment may leave end-to-end wait unchanged"
+      ],
+      "validated_on": []
+    },
+    {
+      "name": "proj63_peer",
+      "version": "0.1",
+      "status": "candidate",
+      "extends": "choose_contention_for_high_waiter_fanin",
+      "applicability": {
+        "workload_family": [
+          "lock_intensive"
+        ],
+        "required_signals": [
+          "dual_fraction",
+          "delayed_fraction",
+          "passive_fraction",
+          "peer_cpu_ms"
+        ]
+      },
+      "action": {
+        "scheduler": "scx_lockcoop",
+        "tunables": {
+          "guest_profile": "C"
+        }
+      },
+      "expected_effect": {
+        "hypothesis": "advance the eligible peer without starting a helper"
+      },
+      "validation_plan": [
+        "paired K0 or F comparison in new KVM boots",
+        "check action receipt and work costs"
+      ],
+      "rollback_conditions": [
+        "load or integrity failure",
+        "material foreground or background regression",
+        "missing action or unsupported benefit",
+        "uncertain timing where timing is the goal"
+      ],
+      "known_failures": [
+        "EXT cannot preempt FIFO"
+      ],
+      "validated_on": []
+    },
+    {
+      "name": "proj63_assist",
+      "version": "0.1",
+      "status": "candidate",
+      "extends": "choose_contention_for_high_waiter_fanin",
+      "applicability": {
+        "workload_family": [
+          "lock_intensive"
+        ],
+        "required_signals": [
+          "dual_fraction",
+          "fifo_competitors",
+          "delayed_fraction",
+          "reserved_cpus"
+        ]
+      },
+      "action": {
+        "scheduler": "default",
+        "tunables": {
+          "guest_profile": "L"
+        }
+      },
+      "expected_effect": {
+        "hypothesis": "use the existing dedicated service for competing FIFO tasks"
+      },
+      "validation_plan": [
+        "paired K0 or F comparison in new KVM boots",
+        "check action receipt and work costs"
+      ],
+      "rollback_conditions": [
+        "load or integrity failure",
+        "material foreground or background regression",
+        "missing action or unsupported benefit",
+        "uncertain timing where timing is the goal"
+      ],
+      "known_failures": [
+        "reserves a CPU and consumes service runtime"
+      ],
+      "validated_on": []
+    }
+  ]
+}

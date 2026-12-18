@@ -12,7 +12,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from runtime_guard import postflight, preflight
 
@@ -167,6 +167,28 @@ def write_manifest(outdir: Path, manifest: dict[str, Any]) -> None:
 def write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def execute_lock_guest(
+    outdir: Path,
+    approved: dict[str, Any],
+    guard: dict[str, Any],
+    boot: Callable[..., dict[str, Any]],
+) -> dict[str, Any]:
+    """Codex-assisted cold-boot transport, without any host scheduler operation.
+
+    The trusted caller supplies the in-memory policy result and the internal
+    guest function. Never run a command string, host scx, or a path from disk.
+    """
+    if (guard.get("verdict") != "allow" or guard.get("blocking_reasons") != []
+            or guard.get("manifest") != approved or approved.get("target") != "diskless-kvm"
+            or read_json(outdir / "manifest.json") != approved
+            or read_json(outdir / "preflight.json") != guard):
+        raise ValueError("unapproved guest manifest")
+    job = approved["job"]
+    if set(job) != {"mode", "test", "params", "flavor", "timeout"}:
+        raise ValueError("unsupported guest job")
+    return boot(outdir / "boot", **job)
 
 
 def main(argv: list[str]) -> int:

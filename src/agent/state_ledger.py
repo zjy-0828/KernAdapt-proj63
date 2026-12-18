@@ -174,6 +174,27 @@ def collect_ledger(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+def lock_guest_ledger(meta: dict[str, Any], clean: bool, collection_status: str,
+                      qualification_sha256: str) -> dict[str, Any]:
+    """Codex-assisted proj63 guest scope. Never query a host DB or its sched_ext."""
+    return {
+        "lock_guest": {
+            "collection_status": collection_status,
+            "disabled_after_profile": clean,
+            "kvm_cpus": len(meta["pin"]),
+            "pin": meta["pin"],
+            "serial_sha256": meta["serial"],
+            "kernel": meta["kernel"],
+            "initrd": meta["initrd"],
+            "bpf": meta["bpf"],
+            "qa": qualification_sha256,
+        },
+        "sched_ext": {"allowed_schedulers": [s for s in ("default", "scx_lockcoop")
+                                            if s in ALLOWED_SCHEDULERS]},
+        "benchmark": {"protocol": "proj63-6.18-fresh-diskless-kvm"},
+    }
+
+
 def write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")

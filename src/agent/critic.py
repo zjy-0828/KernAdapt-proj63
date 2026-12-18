@@ -38,7 +38,7 @@ def add(categories: list[str], category: str) -> None:
         categories.append(category)
 
 
-def infer_failures(args: argparse.Namespace) -> tuple[list[str], list[str]]:
+def infer_failures(args: argparse.Namespace, *, lock_batch: bool = False) -> tuple[list[str], list[str]]:
     failures: list[str] = []
     invalid_reasons: list[str] = []
     ledger = load_json(args.ledger)
@@ -55,6 +55,17 @@ def infer_failures(args: argparse.Namespace) -> tuple[list[str], list[str]]:
     if ledger is None:
         add(failures, "environment_mismatch")
         invalid_reasons.append("missing_state_ledger")
+    elif lock_batch:
+        # Codex-assisted opt-in for the proj63 diskless guest. Existing database
+        # callers keep their original checks, irrespective of ledger contents.
+        lock_status = ledger.get("lock_guest") or {}
+        if (lock_status.get("collection_status") != "ok"
+                or lock_status.get("disabled_after_profile") is not True
+                or lock_status.get("kvm_cpus") != 6
+                or not lock_status.get("serial_sha256")
+                or (profile or {}).get("basis_serial") != lock_status.get("serial_sha256")):
+            add(failures, "environment_mismatch")
+            invalid_reasons.append("lock_guest_receipt_invalid")
     elif ledger.get("database", {}).get("collection_status") != "ok":
         add(failures, "environment_mismatch")
         invalid_reasons.append("database_state_unknown")
@@ -119,8 +130,8 @@ def infer_failures(args: argparse.Namespace) -> tuple[list[str], list[str]]:
     return failures, sorted(set(invalid_reasons))
 
 
-def build_reports(args: argparse.Namespace) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
-    failures, invalid_reasons = infer_failures(args)
+def build_reports(args: argparse.Namespace, *, lock_batch: bool = False) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    failures, invalid_reasons = infer_failures(args, lock_batch=lock_batch)
     status = load_json(args.status)
     decision = load_json(args.decision)
     valid = not failures and bool(status and status.get("returncode") == 0)
