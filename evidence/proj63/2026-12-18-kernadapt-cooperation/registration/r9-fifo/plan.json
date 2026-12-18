@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "revision": "1a06d7ccb5084f52762c96acf67c9ce56c730624",
+  "prepared_ns": 1797591082120566149,
+  "prepared_mono": 12805650368469,
+  "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-scx-x86_64-with-glibc2.35",
+  "host_boot": "b9d60144c22801d449608e48da5a426906dbc2aace7d4fd21d6f612db2bf4c4c",
+  "pin": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "artifacts": {
+    "qemu-system-x86_64": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+    "bios-256k.bin": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+    "bzImage": "e823854e00a89f94791ff72f46194851476f3ceb949da0c8f1eaa83accc53d2f",
+    "guest.cpio": "448095ed62b7173291f7fc98bf09c4c8462920cf8f82a9f8a56c7fdb4c21f86c",
+    ".config": "6d0e45ee67812997e938d2a72352b1b8be784f7ff46a75406d14b3040b1c14c9",
+    "scx_lockcoop": "66c1351e53a6e0128d143e653a2f75b644747101442300da5087dbf1fd67b3b1",
+    "scx_lockcoop.bpf.o": "a78131f6c468af86b9efedac3a262550df91feb0ef248624dbb9e415535af5aa",
+    "guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+    "init": "bab5972febd995bf6876f9bba71e4b069263dbbda55b5d0c1b960248061f07ba",
+    "boot.py": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34"
+  },
+  "qualifications": [
+    "08d22ea687a91f5d3abad9977d8a2acee03e87d4e6d6d384a0bcc7e5d28e2b99",
+    "e7bfd0a77531cea56bff6aa67fc09a410028c15d8c2f08924bc0a6cdf05b6ac1"
+  ],
+  "code": {
+    "actions.py": "e65336c2d7bd086bc2f44f965d05eb736734b7dc690da8f20258484531bd1bf9",
+    "formal.py": "906c6f762d4e9e968d8b753e991d2767aac47c8c3f9afcd9136ca940d4489a47",
+    "guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+    "metrics.py": "49050328068467cd9f90e822f5b60a3e6462e9f15afb3c9c0d0c5a4fa01b662d",
+    "pilot.py": "dd7baa389c28865445b33e5d0528921bf13727a0434bef1215e466fdfa8afac1",
+    "raw.py": "89b4e48afbe07ecb3170ceaf4386b4f7588525de83ebb510d34be722ca3f632a",
+    "reader.py": "a25ea3d0b9c034ce5b3aa1e5c79a8adcb779dd2ee7889d4fb02ca7e5301499b0",
+    "receipt.py": "93bb9549a2fa7cfc92d2debb6869f35269d2cdf5e6c6ea0af097829b962d6f0c",
+    "stream.py": "6ed71f181b1c991bd3abd2d217d201beca9704c9a62f572212543394ba3192d2",
+    "suite.py": "7e5d6b0b5856069f047bda0c53057a17fa70e0d2978e15af640b64b36208b04a"
+  },
+  "probe": "45a3d2ba66b59519365b20197b696f7b3a8a4ae349ee2ab66bd3f6adf2bf6e56",
+  "protocol": "09a7b7b98792c25c8d23090576824ecf219c0b92c274fe2ce1276c9dc643f82c",
+  "names": [
+    "r9-fifo"
+  ],
+  "scenes": {
+    "r9-fifo": {
+      "arms": [
+        "F",
+        "O",
+        "C",
+        "L"
+      ],
+      "screen": [
+        [
+          "F",
+          "O",
+          "C",
+          "L"
+        ],
+        [
+          "L",
+          "C",
+          "O",
+          "F"
+        ]
+      ],
+      "blocks": [
+        [
+          "F",
+          "O",
+          "L",
+          "C"
+        ],
+        [
+          "O",
+          "C",
+          "F",
+          "L"
+        ],
+        [
+          "C",
+          "L",
+          "O",
+          "F"
+        ],
+        [
+          "L",
+          "F",
+          "C",
+          "O"
+        ],
+        [
+          "C",
+          "L",
+          "O",
+          "F"
+        ],
+        [
+          "L",
+          "F",
+          "C",
+          "O"
+        ],
+        [
+          "F",
+          "O",
+          "L",
+          "C"
+        ],
+        [
+          "O",
+          "C",
+          "F",
+          "L"
+        ],
+        [
+          "F",
+          "O",
+          "L",
+          "C"
+        ],
+        [
+          "O",
+          "C",
+          "F",
+          "L"
+        ],
+        [
+          "C",
+          "L",
+          "O",
+          "F"
+        ],
+        [
+          "L",
+          "F",
+          "C",
+          "O"
+        ]
+      ],
+      "pairs": [
+        "F/O",
+        "O/C",
+        "F/C",
+        "F/L",
+        "L/C"
+      ],
+      "jobs": {
+        "F": {
+          "mode": "K0",
+          "flavor": "measure",
+          "test": "reader",
+          "timeout": 180,
+          "params": [
+            "ka.bg=6500000",
+            "ka.flag=1",
+            "ka.grant=3500",
+            "ka.kind=9",
+            "ka.n=1024",
+            "ka.trace=0",
+            "ka.warm=256",
+            "ka.window=94",
+            "ka.work=4000000"
+          ]
+        },
+        "O": {
+          "mode": "K1",
+          "flavor": "measure",
+          "test": "reader",
+          "timeout": 180,
+          "params": [
+            "ka.bg=6500000",
+            "ka.flag=1",
+            "ka.grant=3500",
+            "ka.kind=9",
+            "ka.n=1024",
+            "ka.trace=0",
+            "ka.warm=256",
+            "ka.window=94",
+            "ka.work=4000000"
+          ]
+        },
+        "C": {
+          "mode": "K2",
+          "flavor": "measure",
+          "test": "reader",
+          "timeout": 180,
+          "params": [
+            "ka.bg=6500000",
+            "ka.flag=1",
+            "ka.grant=3500",
+            "ka.kind=9",
+            "ka.n=1024",
+            "ka.trace=0",
+            "ka.warm=256",
+            "ka.window=94",
+            "ka.work=4000000"
+          ]
+        },
+        "L": {
+          "mode": "K0",
+          "flavor": "measure",
+          "test": "reader",
+          "timeout": 180,
+          "params": [
+            "ka.bg=6500000",
+            "ka.flag=17",
+            "ka.grant=3500",
+            "ka.kind=9",
+            "ka.n=1024",
+            "ka.trace=0",
+            "ka.warm=256",
+            "ka.window=94",
+            "ka.work=4000000"
+          ]
+        }
+      }
+    }
+  }
+}
