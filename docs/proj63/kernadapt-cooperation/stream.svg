@@ -1,0 +1,463 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="950" viewBox="0 0 1160 950" role="img" aria-labelledby="title desc">
+  <title id="title">持续竞争中每个正式区组的完成速率和交接位置</title>
+  <desc id="desc">每幅图六行。每行从上至下为十二次冷启动，每个点来自一次三十秒窗口，各行右侧是中位数。上排有后台，比较普通请求与后台。下排无后台，比较普通请求与同核率。不同横轴独立标度，不能据同核率推断缓存命中。</desc>
+  <style>
+    text {font:19px 'Noto Sans CJK SC','Microsoft YaHei','PingFang SC',sans-serif; fill:#192430}
+    .head {font-weight:600;font-size:21px}
+    .middle {font-weight:600;text-anchor:middle}
+    .num {font:19px 'DejaVu Sans',Arial,sans-serif;text-anchor:end}
+    .tick {font-size:17px;text-anchor:middle;fill:#414c57}
+    .legend {font-size:18px;text-anchor:middle}
+  </style>
+  <rect width="1160" height="950" fill="white"/>
+  <g id="periodic">
+    <text class="head" x="14" y="29">周期请求　H 每 22 ms，后台 M 持续计算</text>
+    <text class="middle" x="84" y="54">配置</text>
+    <path d="M14 66H1144" stroke="#cbd2da"/>
+    <text x="15" y="101">K0　默认 PI</text>
+    <path d="M14 124H1144" stroke="#cbd2da"/>
+    <text x="15" y="159">K1　仅观测</text>
+    <path d="M14 182H1144" stroke="#cbd2da"/>
+    <text x="15" y="217">K2　仅加片</text>
+    <path d="M14 240H1144" stroke="#cbd2da"/>
+    <text x="15" y="275">K3　仅放置</text>
+    <path d="M14 298H1144" stroke="#cbd2da"/>
+    <text x="15" y="333">K4　加片与放置</text>
+    <path d="M14 356H1144" stroke="#cbd2da"/>
+    <text x="15" y="391">K5　关闭增量依据</text>
+    <path d="M14 414H1144" stroke="#cbd2da"/>
+    <text class="middle" x="373" y="54">(a)　普通请求完成数 / 秒</text>
+    <text class="tick" x="609" y="54">中位数</text>
+    <path d="M196 66v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="196" y="437">0</text>
+    <path d="M267 66v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="267" y="437">50</text>
+    <path d="M338 66v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="338" y="437">100</text>
+    <path d="M409 66v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="409" y="437">150</text>
+    <path d="M480 66v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="480" y="437">200</text>
+    <path d="M551 66v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="551" y="437">250</text>
+    <g id="periodic-K0-ordinary_rate" fill="#215d92">
+      <circle cx="541.249" cy="69.7" r="2.15"><title>periodic · K0 · 01 · ordinary_rate = 243.1333</title></circle>
+      <circle cx="541.912" cy="74.3" r="2.15"><title>periodic · K0 · 02 · ordinary_rate = 243.6000</title></circle>
+      <circle cx="454.440" cy="78.9" r="2.15"><title>periodic · K0 · 03 · ordinary_rate = 182.0000</title></circle>
+      <circle cx="437.684" cy="83.5" r="2.15"><title>periodic · K0 · 04 · ordinary_rate = 170.2000</title></circle>
+      <circle cx="442.465" cy="88.1" r="2.15"><title>periodic · K0 · 05 · ordinary_rate = 173.5667</title></circle>
+      <circle cx="439.246" cy="92.7" r="2.15"><title>periodic · K0 · 06 · ordinary_rate = 171.3000</title></circle>
+      <circle cx="520.470" cy="97.3" r="2.15"><title>periodic · K0 · 07 · ordinary_rate = 228.5000</title></circle>
+      <circle cx="524.399" cy="101.9" r="2.15"><title>periodic · K0 · 08 · ordinary_rate = 231.2667</title></circle>
+      <circle cx="523.831" cy="106.5" r="2.15"><title>periodic · K0 · 09 · ordinary_rate = 230.8667</title></circle>
+      <circle cx="526.813" cy="111.1" r="2.15"><title>periodic · K0 · 10 · ordinary_rate = 232.9667</title></circle>
+      <circle cx="529.463" cy="115.7" r="2.15"><title>periodic · K0 · 11 · ordinary_rate = 234.8333</title></circle>
+      <circle cx="517.772" cy="120.3" r="2.15"><title>periodic · K0 · 12 · ordinary_rate = 226.6000</title></circle>
+      <text class="num" x="650" y="101">229.68</text>
+    </g>
+    <g id="periodic-K1-ordinary_rate" fill="#215d92">
+      <circle cx="373.547" cy="127.7" r="2.15"><title>periodic · K1 · 01 · ordinary_rate = 125.0333</title></circle>
+      <circle cx="373.547" cy="132.3" r="2.15"><title>periodic · K1 · 02 · ordinary_rate = 125.0333</title></circle>
+      <circle cx="366.731" cy="136.9" r="2.15"><title>periodic · K1 · 03 · ordinary_rate = 120.2333</title></circle>
+      <circle cx="363.039" cy="141.5" r="2.15"><title>periodic · K1 · 04 · ordinary_rate = 117.6333</title></circle>
+      <circle cx="364.696" cy="146.1" r="2.15"><title>periodic · K1 · 05 · ordinary_rate = 118.8000</title></circle>
+      <circle cx="364.317" cy="150.7" r="2.15"><title>periodic · K1 · 06 · ordinary_rate = 118.5333</title></circle>
+      <circle cx="373.358" cy="155.3" r="2.15"><title>periodic · K1 · 07 · ordinary_rate = 124.9000</title></circle>
+      <circle cx="373.500" cy="159.9" r="2.15"><title>periodic · K1 · 08 · ordinary_rate = 125.0000</title></circle>
+      <circle cx="373.263" cy="164.5" r="2.15"><title>periodic · K1 · 09 · ordinary_rate = 124.8333</title></circle>
+      <circle cx="373.216" cy="169.1" r="2.15"><title>periodic · K1 · 10 · ordinary_rate = 124.8000</title></circle>
+      <circle cx="373.263" cy="173.7" r="2.15"><title>periodic · K1 · 11 · ordinary_rate = 124.8333</title></circle>
+      <circle cx="373.453" cy="178.3" r="2.15"><title>periodic · K1 · 12 · ordinary_rate = 124.9667</title></circle>
+      <text class="num" x="650" y="159">124.83</text>
+    </g>
+    <g id="periodic-K2-ordinary_rate" fill="#215d92">
+      <circle cx="373.547" cy="185.7" r="2.15"><title>periodic · K2 · 01 · ordinary_rate = 125.0333</title></circle>
+      <circle cx="373.500" cy="190.3" r="2.15"><title>periodic · K2 · 02 · ordinary_rate = 125.0000</title></circle>
+      <circle cx="365.785" cy="194.9" r="2.15"><title>periodic · K2 · 03 · ordinary_rate = 119.5667</title></circle>
+      <circle cx="364.743" cy="199.5" r="2.15"><title>periodic · K2 · 04 · ordinary_rate = 118.8333</title></circle>
+      <circle cx="364.365" cy="204.1" r="2.15"><title>periodic · K2 · 05 · ordinary_rate = 118.5667</title></circle>
+      <circle cx="364.649" cy="208.7" r="2.15"><title>periodic · K2 · 06 · ordinary_rate = 118.7667</title></circle>
+      <circle cx="371.843" cy="213.3" r="2.15"><title>periodic · K2 · 07 · ordinary_rate = 123.8333</title></circle>
+      <circle cx="373.453" cy="217.9" r="2.15"><title>periodic · K2 · 08 · ordinary_rate = 124.9667</title></circle>
+      <circle cx="373.500" cy="222.5" r="2.15"><title>periodic · K2 · 09 · ordinary_rate = 125.0000</title></circle>
+      <circle cx="373.311" cy="227.1" r="2.15"><title>periodic · K2 · 10 · ordinary_rate = 124.8667</title></circle>
+      <circle cx="373.311" cy="231.7" r="2.15"><title>periodic · K2 · 11 · ordinary_rate = 124.8667</title></circle>
+      <circle cx="373.547" cy="236.3" r="2.15"><title>periodic · K2 · 12 · ordinary_rate = 125.0333</title></circle>
+      <text class="num" x="650" y="217">124.87</text>
+    </g>
+    <g id="periodic-K3-ordinary_rate" fill="#215d92">
+      <circle cx="373.547" cy="243.7" r="2.15"><title>periodic · K3 · 01 · ordinary_rate = 125.0333</title></circle>
+      <circle cx="366.447" cy="248.3" r="2.15"><title>periodic · K3 · 02 · ordinary_rate = 120.0333</title></circle>
+      <circle cx="278.691" cy="252.9" r="2.15"><title>periodic · K3 · 03 · ordinary_rate = 58.2333</title></circle>
+      <circle cx="367.678" cy="257.5" r="2.15"><title>periodic · K3 · 04 · ordinary_rate = 120.9000</title></circle>
+      <circle cx="276.987" cy="262.1" r="2.15"><title>periodic · K3 · 05 · ordinary_rate = 57.0333</title></circle>
+      <circle cx="280.253" cy="266.7" r="2.15"><title>periodic · K3 · 06 · ordinary_rate = 59.3333</title></circle>
+      <circle cx="364.649" cy="271.3" r="2.15"><title>periodic · K3 · 07 · ordinary_rate = 118.7667</title></circle>
+      <circle cx="373.547" cy="275.9" r="2.15"><title>periodic · K3 · 08 · ordinary_rate = 125.0333</title></circle>
+      <circle cx="373.405" cy="280.5" r="2.15"><title>periodic · K3 · 09 · ordinary_rate = 124.9333</title></circle>
+      <circle cx="310.594" cy="285.1" r="2.15"><title>periodic · K3 · 10 · ordinary_rate = 80.7000</title></circle>
+      <circle cx="372.885" cy="289.7" r="2.15"><title>periodic · K3 · 11 · ordinary_rate = 124.5667</title></circle>
+      <circle cx="303.494" cy="294.3" r="2.15"><title>periodic · K3 · 12 · ordinary_rate = 75.7000</title></circle>
+      <text class="num" x="650" y="275">119.40</text>
+    </g>
+    <g id="periodic-K4-ordinary_rate" fill="#215d92">
+      <circle cx="373.453" cy="301.7" r="2.15"><title>periodic · K4 · 01 · ordinary_rate = 124.9667</title></circle>
+      <circle cx="373.547" cy="306.3" r="2.15"><title>periodic · K4 · 02 · ordinary_rate = 125.0333</title></circle>
+      <circle cx="278.833" cy="310.9" r="2.15"><title>periodic · K4 · 03 · ordinary_rate = 58.3333</title></circle>
+      <circle cx="364.459" cy="315.5" r="2.15"><title>periodic · K4 · 04 · ordinary_rate = 118.6333</title></circle>
+      <circle cx="280.585" cy="320.1" r="2.15"><title>periodic · K4 · 05 · ordinary_rate = 59.5667</title></circle>
+      <circle cx="363.844" cy="324.7" r="2.15"><title>periodic · K4 · 06 · ordinary_rate = 118.2000</title></circle>
+      <circle cx="365.075" cy="329.3" r="2.15"><title>periodic · K4 · 07 · ordinary_rate = 119.0667</title></circle>
+      <circle cx="373.453" cy="333.9" r="2.15"><title>periodic · K4 · 08 · ordinary_rate = 124.9667</title></circle>
+      <circle cx="337.716" cy="338.5" r="2.15"><title>periodic · K4 · 09 · ordinary_rate = 99.8000</title></circle>
+      <circle cx="372.932" cy="343.1" r="2.15"><title>periodic · K4 · 10 · ordinary_rate = 124.6000</title></circle>
+      <circle cx="373.263" cy="347.7" r="2.15"><title>periodic · K4 · 11 · ordinary_rate = 124.8333</title></circle>
+      <circle cx="327.255" cy="352.3" r="2.15"><title>periodic · K4 · 12 · ordinary_rate = 92.4333</title></circle>
+      <text class="num" x="650" y="333">118.85</text>
+    </g>
+    <g id="periodic-K5-ordinary_rate" fill="#215d92">
+      <circle cx="373.405" cy="359.7" r="2.15"><title>periodic · K5 · 01 · ordinary_rate = 124.9333</title></circle>
+      <circle cx="373.547" cy="364.3" r="2.15"><title>periodic · K5 · 02 · ordinary_rate = 125.0333</title></circle>
+      <circle cx="366.447" cy="368.9" r="2.15"><title>periodic · K5 · 03 · ordinary_rate = 120.0333</title></circle>
+      <circle cx="366.353" cy="373.5" r="2.15"><title>periodic · K5 · 04 · ordinary_rate = 119.9667</title></circle>
+      <circle cx="362.897" cy="378.1" r="2.15"><title>periodic · K5 · 05 · ordinary_rate = 117.5333</title></circle>
+      <circle cx="295.921" cy="382.7" r="2.15"><title>periodic · K5 · 06 · ordinary_rate = 70.3667</title></circle>
+      <circle cx="373.074" cy="387.3" r="2.15"><title>periodic · K5 · 07 · ordinary_rate = 124.7000</title></circle>
+      <circle cx="373.405" cy="391.9" r="2.15"><title>periodic · K5 · 08 · ordinary_rate = 124.9333</title></circle>
+      <circle cx="339.988" cy="396.5" r="2.15"><title>periodic · K5 · 09 · ordinary_rate = 101.4000</title></circle>
+      <circle cx="373.263" cy="401.1" r="2.15"><title>periodic · K5 · 10 · ordinary_rate = 124.8333</title></circle>
+      <circle cx="373.547" cy="405.7" r="2.15"><title>periodic · K5 · 11 · ordinary_rate = 125.0333</title></circle>
+      <circle cx="345.147" cy="410.3" r="2.15"><title>periodic · K5 · 12 · ordinary_rate = 105.0333</title></circle>
+      <text class="num" x="650" y="391">122.37</text>
+    </g>
+    <text class="middle" x="863" y="54">(b)　后台工作单元 / 秒</text>
+    <text class="tick" x="1099" y="54">中位数</text>
+    <path d="M686 66v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="686" y="437">300</text>
+    <path d="M757 66v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="757" y="437">400</text>
+    <path d="M828 66v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="828" y="437">500</text>
+    <path d="M899 66v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="899" y="437">600</text>
+    <path d="M970 66v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="970" y="437">700</text>
+    <path d="M1041 66v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="1041" y="437">800</text>
+    <g id="periodic-K0-M_rate" fill="#624790">
+      <circle cx="907.023" cy="69.7" r="2.15"><title>periodic · K0 · 01 · M_rate = 611.3000</title></circle>
+      <circle cx="907.686" cy="74.3" r="2.15"><title>periodic · K0 · 02 · M_rate = 612.2333</title></circle>
+      <circle cx="774.632" cy="78.9" r="2.15"><title>periodic · K0 · 03 · M_rate = 424.8333</title></circle>
+      <circle cx="754.728" cy="83.5" r="2.15"><title>periodic · K0 · 04 · M_rate = 396.8000</title></circle>
+      <circle cx="756.479" cy="88.1" r="2.15"><title>periodic · K0 · 05 · M_rate = 399.2667</title></circle>
+      <circle cx="752.574" cy="92.7" r="2.15"><title>periodic · K0 · 06 · M_rate = 393.7667</title></circle>
+      <circle cx="887.569" cy="97.3" r="2.15"><title>periodic · K0 · 07 · M_rate = 583.9000</title></circle>
+      <circle cx="890.788" cy="101.9" r="2.15"><title>periodic · K0 · 08 · M_rate = 588.4333</title></circle>
+      <circle cx="892.799" cy="106.5" r="2.15"><title>periodic · K0 · 09 · M_rate = 591.2667</title></circle>
+      <circle cx="895.166" cy="111.1" r="2.15"><title>periodic · K0 · 10 · M_rate = 594.6000</title></circle>
+      <circle cx="897.083" cy="115.7" r="2.15"><title>periodic · K0 · 11 · M_rate = 597.3000</title></circle>
+      <circle cx="886.599" cy="120.3" r="2.15"><title>periodic · K0 · 12 · M_rate = 582.5333</title></circle>
+      <text class="num" x="1140" y="101">586.17</text>
+    </g>
+    <g id="periodic-K1-M_rate" fill="#624790">
+      <circle cx="989.336" cy="127.7" r="2.15"><title>periodic · K1 · 01 · M_rate = 727.2333</title></circle>
+      <circle cx="971.609" cy="132.3" r="2.15"><title>periodic · K1 · 02 · M_rate = 702.2667</title></circle>
+      <circle cx="836.118" cy="136.9" r="2.15"><title>periodic · K1 · 03 · M_rate = 511.4333</title></circle>
+      <circle cx="789.707" cy="141.5" r="2.15"><title>periodic · K1 · 04 · M_rate = 446.0667</title></circle>
+      <circle cx="800.618" cy="146.1" r="2.15"><title>periodic · K1 · 05 · M_rate = 461.4333</title></circle>
+      <circle cx="798.748" cy="150.7" r="2.15"><title>periodic · K1 · 06 · M_rate = 458.8000</title></circle>
+      <circle cx="952.581" cy="155.3" r="2.15"><title>periodic · K1 · 07 · M_rate = 675.4667</title></circle>
+      <circle cx="959.847" cy="159.9" r="2.15"><title>periodic · K1 · 08 · M_rate = 685.7000</title></circle>
+      <circle cx="965.787" cy="164.5" r="2.15"><title>periodic · K1 · 09 · M_rate = 694.0667</title></circle>
+      <circle cx="960.249" cy="169.1" r="2.15"><title>periodic · K1 · 10 · M_rate = 686.2667</title></circle>
+      <circle cx="962.876" cy="173.7" r="2.15"><title>periodic · K1 · 11 · M_rate = 689.9667</title></circle>
+      <circle cx="967.657" cy="178.3" r="2.15"><title>periodic · K1 · 12 · M_rate = 696.7000</title></circle>
+      <text class="num" x="1140" y="159">685.98</text>
+    </g>
+    <g id="periodic-K2-M_rate" fill="#624790">
+      <circle cx="985.928" cy="185.7" r="2.15"><title>periodic · K2 · 01 · M_rate = 722.4333</title></circle>
+      <circle cx="981.455" cy="190.3" r="2.15"><title>periodic · K2 · 02 · M_rate = 716.1333</title></circle>
+      <circle cx="846.507" cy="194.9" r="2.15"><title>periodic · K2 · 03 · M_rate = 526.0667</title></circle>
+      <circle cx="803.458" cy="199.5" r="2.15"><title>periodic · K2 · 04 · M_rate = 465.4333</title></circle>
+      <circle cx="800.641" cy="204.1" r="2.15"><title>periodic · K2 · 05 · M_rate = 461.4667</title></circle>
+      <circle cx="796.713" cy="208.7" r="2.15"><title>periodic · K2 · 06 · M_rate = 455.9333</title></circle>
+      <circle cx="930.429" cy="213.3" r="2.15"><title>periodic · K2 · 07 · M_rate = 644.2667</title></circle>
+      <circle cx="958.569" cy="217.9" r="2.15"><title>periodic · K2 · 08 · M_rate = 683.9000</title></circle>
+      <circle cx="960.178" cy="222.5" r="2.15"><title>periodic · K2 · 09 · M_rate = 686.1667</title></circle>
+      <circle cx="958.522" cy="227.1" r="2.15"><title>periodic · K2 · 10 · M_rate = 683.8333</title></circle>
+      <circle cx="957.883" cy="231.7" r="2.15"><title>periodic · K2 · 11 · M_rate = 682.9333</title></circle>
+      <circle cx="974.094" cy="236.3" r="2.15"><title>periodic · K2 · 12 · M_rate = 705.7667</title></circle>
+      <text class="num" x="1140" y="217">683.38</text>
+    </g>
+    <g id="periodic-K3-M_rate" fill="#624790">
+      <circle cx="967.397" cy="243.7" r="2.15"><title>periodic · K3 · 01 · M_rate = 696.3333</title></circle>
+      <circle cx="949.079" cy="248.3" r="2.15"><title>periodic · K3 · 02 · M_rate = 670.5333</title></circle>
+      <circle cx="834.414" cy="252.9" r="2.15"><title>periodic · K3 · 03 · M_rate = 509.0333</title></circle>
+      <circle cx="846.815" cy="257.5" r="2.15"><title>periodic · K3 · 04 · M_rate = 526.5000</title></circle>
+      <circle cx="789.281" cy="262.1" r="2.15"><title>periodic · K3 · 05 · M_rate = 445.4667</title></circle>
+      <circle cx="804.783" cy="266.7" r="2.15"><title>periodic · K3 · 06 · M_rate = 467.3000</title></circle>
+      <circle cx="797.565" cy="271.3" r="2.15"><title>periodic · K3 · 07 · M_rate = 457.1333</title></circle>
+      <circle cx="962.379" cy="275.9" r="2.15"><title>periodic · K3 · 08 · M_rate = 689.2667</title></circle>
+      <circle cx="965.267" cy="280.5" r="2.15"><title>periodic · K3 · 09 · M_rate = 693.3333</title></circle>
+      <circle cx="957.031" cy="285.1" r="2.15"><title>periodic · K3 · 10 · M_rate = 681.7333</title></circle>
+      <circle cx="948.771" cy="289.7" r="2.15"><title>periodic · K3 · 11 · M_rate = 670.1000</title></circle>
+      <circle cx="967.113" cy="294.3" r="2.15"><title>periodic · K3 · 12 · M_rate = 695.9333</title></circle>
+      <text class="num" x="1140" y="275">670.32</text>
+    </g>
+    <g id="periodic-K4-M_rate" fill="#624790">
+      <circle cx="968.178" cy="301.7" r="2.15"><title>periodic · K4 · 01 · M_rate = 697.4333</title></circle>
+      <circle cx="981.100" cy="306.3" r="2.15"><title>periodic · K4 · 02 · M_rate = 715.6333</title></circle>
+      <circle cx="828.000" cy="310.9" r="2.15"><title>periodic · K4 · 03 · M_rate = 500.0000</title></circle>
+      <circle cx="812.759" cy="315.5" r="2.15"><title>periodic · K4 · 04 · M_rate = 478.5333</title></circle>
+      <circle cx="830.509" cy="320.1" r="2.15"><title>periodic · K4 · 05 · M_rate = 503.5333</title></circle>
+      <circle cx="797.636" cy="324.7" r="2.15"><title>periodic · K4 · 06 · M_rate = 457.2333</title></circle>
+      <circle cx="811.291" cy="329.3" r="2.15"><title>periodic · K4 · 07 · M_rate = 476.4667</title></circle>
+      <circle cx="971.231" cy="333.9" r="2.15"><title>periodic · K4 · 08 · M_rate = 701.7333</title></circle>
+      <circle cx="962.001" cy="338.5" r="2.15"><title>periodic · K4 · 09 · M_rate = 688.7333</title></circle>
+      <circle cx="952.179" cy="343.1" r="2.15"><title>periodic · K4 · 10 · M_rate = 674.9000</title></circle>
+      <circle cx="964.888" cy="347.7" r="2.15"><title>periodic · K4 · 11 · M_rate = 692.8000</title></circle>
+      <circle cx="955.729" cy="352.3" r="2.15"><title>periodic · K4 · 12 · M_rate = 679.9000</title></circle>
+      <text class="num" x="1140" y="333">677.40</text>
+    </g>
+    <g id="periodic-K5-M_rate" fill="#624790">
+      <circle cx="979.727" cy="359.7" r="2.15"><title>periodic · K5 · 01 · M_rate = 713.7000</title></circle>
+      <circle cx="976.769" cy="364.3" r="2.15"><title>periodic · K5 · 02 · M_rate = 709.5333</title></circle>
+      <circle cx="832.946" cy="368.9" r="2.15"><title>periodic · K5 · 03 · M_rate = 506.9667</title></circle>
+      <circle cx="830.225" cy="373.5" r="2.15"><title>periodic · K5 · 04 · M_rate = 503.1333</title></circle>
+      <circle cx="786.157" cy="378.1" r="2.15"><title>periodic · K5 · 05 · M_rate = 441.0667</title></circle>
+      <circle cx="812.238" cy="382.7" r="2.15"><title>periodic · K5 · 06 · M_rate = 477.8000</title></circle>
+      <circle cx="962.805" cy="387.3" r="2.15"><title>periodic · K5 · 07 · M_rate = 689.8667</title></circle>
+      <circle cx="958.285" cy="391.9" r="2.15"><title>periodic · K5 · 08 · M_rate = 683.5000</title></circle>
+      <circle cx="965.740" cy="396.5" r="2.15"><title>periodic · K5 · 09 · M_rate = 694.0000</title></circle>
+      <circle cx="956.463" cy="401.1" r="2.15"><title>periodic · K5 · 10 · M_rate = 680.9333</title></circle>
+      <circle cx="968.462" cy="405.7" r="2.15"><title>periodic · K5 · 11 · M_rate = 697.8333</title></circle>
+      <circle cx="950.451" cy="410.3" r="2.15"><title>periodic · K5 · 12 · M_rate = 672.4667</title></circle>
+      <text class="num" x="1140" y="391">682.22</text>
+    </g>
+  </g>
+  <g id="hot">
+    <text class="head" x="14" y="481">热数据交接　H 每 9 ms，无后台 M</text>
+    <text class="middle" x="84" y="506">配置</text>
+    <path d="M14 518H1144" stroke="#cbd2da"/>
+    <text x="15" y="553">K0　默认 PI</text>
+    <path d="M14 576H1144" stroke="#cbd2da"/>
+    <text x="15" y="611">K1　仅观测</text>
+    <path d="M14 634H1144" stroke="#cbd2da"/>
+    <text x="15" y="669">K2　仅加片</text>
+    <path d="M14 692H1144" stroke="#cbd2da"/>
+    <text x="15" y="727">K3　仅放置</text>
+    <path d="M14 750H1144" stroke="#cbd2da"/>
+    <text x="15" y="785">K4　加片与放置</text>
+    <path d="M14 808H1144" stroke="#cbd2da"/>
+    <text x="15" y="843">K5　关闭增量依据</text>
+    <path d="M14 866H1144" stroke="#cbd2da"/>
+    <text class="middle" x="373" y="506">(c)　普通请求完成数 / 秒</text>
+    <text class="tick" x="609" y="506">中位数</text>
+    <path d="M196 518v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="196" y="889">700</text>
+    <path d="M267 518v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="267" y="889">720</text>
+    <path d="M338 518v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="338" y="889">740</text>
+    <path d="M409 518v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="409" y="889">760</text>
+    <path d="M480 518v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="480" y="889">780</text>
+    <path d="M551 518v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="551" y="889">800</text>
+    <g id="hot-K0-ordinary_rate" fill="#215d92">
+      <circle cx="312.677" cy="521.7" r="2.15"><title>hot · K0 · 01 · ordinary_rate = 732.8667</title></circle>
+      <circle cx="370.660" cy="526.3" r="2.15"><title>hot · K0 · 02 · ordinary_rate = 749.2000</title></circle>
+      <circle cx="360.957" cy="530.9" r="2.15"><title>hot · K0 · 03 · ordinary_rate = 746.4667</title></circle>
+      <circle cx="362.022" cy="535.5" r="2.15"><title>hot · K0 · 04 · ordinary_rate = 746.7667</title></circle>
+      <circle cx="384.623" cy="540.1" r="2.15"><title>hot · K0 · 05 · ordinary_rate = 753.1333</title></circle>
+      <circle cx="505.797" cy="544.7" r="2.15"><title>hot · K0 · 06 · ordinary_rate = 787.2667</title></circle>
+      <circle cx="357.762" cy="549.3" r="2.15"><title>hot · K0 · 07 · ordinary_rate = 745.5667</title></circle>
+      <circle cx="384.742" cy="553.9" r="2.15"><title>hot · K0 · 08 · ordinary_rate = 753.1667</title></circle>
+      <circle cx="459.647" cy="558.5" r="2.15"><title>hot · K0 · 09 · ordinary_rate = 774.2667</title></circle>
+      <circle cx="357.052" cy="563.1" r="2.15"><title>hot · K0 · 10 · ordinary_rate = 745.3667</title></circle>
+      <circle cx="384.032" cy="567.7" r="2.15"><title>hot · K0 · 11 · ordinary_rate = 752.9667</title></circle>
+      <circle cx="437.518" cy="572.3" r="2.15"><title>hot · K0 · 12 · ordinary_rate = 768.0333</title></circle>
+      <text class="num" x="650" y="553">751.08</text>
+    </g>
+    <g id="hot-K1-ordinary_rate" fill="#215d92">
+      <circle cx="308.772" cy="579.7" r="2.15"><title>hot · K1 · 01 · ordinary_rate = 731.7667</title></circle>
+      <circle cx="359.300" cy="584.3" r="2.15"><title>hot · K1 · 02 · ordinary_rate = 746.0000</title></circle>
+      <circle cx="326.995" cy="588.9" r="2.15"><title>hot · K1 · 03 · ordinary_rate = 736.9000</title></circle>
+      <circle cx="403.083" cy="593.5" r="2.15"><title>hot · K1 · 04 · ordinary_rate = 758.3333</title></circle>
+      <circle cx="492.425" cy="598.1" r="2.15"><title>hot · K1 · 05 · ordinary_rate = 783.5000</title></circle>
+      <circle cx="328.415" cy="602.7" r="2.15"><title>hot · K1 · 06 · ordinary_rate = 737.3000</title></circle>
+      <circle cx="422.372" cy="607.3" r="2.15"><title>hot · K1 · 07 · ordinary_rate = 763.7667</title></circle>
+      <circle cx="426.868" cy="611.9" r="2.15"><title>hot · K1 · 08 · ordinary_rate = 765.0333</title></circle>
+      <circle cx="463.907" cy="616.5" r="2.15"><title>hot · K1 · 09 · ordinary_rate = 775.4667</title></circle>
+      <circle cx="342.852" cy="621.1" r="2.15"><title>hot · K1 · 10 · ordinary_rate = 741.3667</title></circle>
+      <circle cx="348.650" cy="625.7" r="2.15"><title>hot · K1 · 11 · ordinary_rate = 743.0000</title></circle>
+      <circle cx="368.293" cy="630.3" r="2.15"><title>hot · K1 · 12 · ordinary_rate = 748.5333</title></circle>
+      <text class="num" x="650" y="611">747.27</text>
+    </g>
+    <g id="hot-K2-ordinary_rate" fill="#215d92">
+      <circle cx="403.557" cy="637.7" r="2.15"><title>hot · K2 · 01 · ordinary_rate = 758.4667</title></circle>
+      <circle cx="445.092" cy="642.3" r="2.15"><title>hot · K2 · 02 · ordinary_rate = 770.1667</title></circle>
+      <circle cx="323.327" cy="646.9" r="2.15"><title>hot · K2 · 03 · ordinary_rate = 735.8667</title></circle>
+      <circle cx="342.733" cy="651.5" r="2.15"><title>hot · K2 · 04 · ordinary_rate = 741.3333</title></circle>
+      <circle cx="393.498" cy="656.1" r="2.15"><title>hot · K2 · 05 · ordinary_rate = 755.6333</title></circle>
+      <circle cx="458.345" cy="660.7" r="2.15"><title>hot · K2 · 06 · ordinary_rate = 773.9000</title></circle>
+      <circle cx="475.503" cy="665.3" r="2.15"><title>hot · K2 · 07 · ordinary_rate = 778.7333</title></circle>
+      <circle cx="386.043" cy="669.9" r="2.15"><title>hot · K2 · 08 · ordinary_rate = 753.5333</title></circle>
+      <circle cx="389.002" cy="674.5" r="2.15"><title>hot · K2 · 09 · ordinary_rate = 754.3667</title></circle>
+      <circle cx="343.798" cy="679.1" r="2.15"><title>hot · K2 · 10 · ordinary_rate = 741.6333</title></circle>
+      <circle cx="396.930" cy="683.7" r="2.15"><title>hot · K2 · 11 · ordinary_rate = 756.6000</title></circle>
+      <circle cx="294.690" cy="688.3" r="2.15"><title>hot · K2 · 12 · ordinary_rate = 727.8000</title></circle>
+      <text class="num" x="650" y="669">755.00</text>
+    </g>
+    <g id="hot-K3-ordinary_rate" fill="#215d92">
+      <circle cx="427.223" cy="695.7" r="2.15"><title>hot · K3 · 01 · ordinary_rate = 765.1333</title></circle>
+      <circle cx="435.625" cy="700.3" r="2.15"><title>hot · K3 · 02 · ordinary_rate = 767.5000</title></circle>
+      <circle cx="378.115" cy="704.9" r="2.15"><title>hot · K3 · 03 · ordinary_rate = 751.3000</title></circle>
+      <circle cx="386.398" cy="709.5" r="2.15"><title>hot · K3 · 04 · ordinary_rate = 753.6333</title></circle>
+      <circle cx="411.485" cy="714.1" r="2.15"><title>hot · K3 · 05 · ordinary_rate = 760.7000</title></circle>
+      <circle cx="486.745" cy="718.7" r="2.15"><title>hot · K3 · 06 · ordinary_rate = 781.9000</title></circle>
+      <circle cx="536.208" cy="723.3" r="2.15"><title>hot · K3 · 07 · ordinary_rate = 795.8333</title></circle>
+      <circle cx="432.667" cy="727.9" r="2.15"><title>hot · K3 · 08 · ordinary_rate = 766.6667</title></circle>
+      <circle cx="430.537" cy="732.5" r="2.15"><title>hot · K3 · 09 · ordinary_rate = 766.0667</title></circle>
+      <circle cx="431.247" cy="737.1" r="2.15"><title>hot · K3 · 10 · ordinary_rate = 766.2667</title></circle>
+      <circle cx="395.747" cy="741.7" r="2.15"><title>hot · K3 · 11 · ordinary_rate = 756.2667</title></circle>
+      <circle cx="444.973" cy="746.3" r="2.15"><title>hot · K3 · 12 · ordinary_rate = 770.1333</title></circle>
+      <text class="num" x="650" y="727">766.17</text>
+    </g>
+    <g id="hot-K4-ordinary_rate" fill="#215d92">
+      <circle cx="452.902" cy="753.7" r="2.15"><title>hot · K4 · 01 · ordinary_rate = 772.3667</title></circle>
+      <circle cx="404.385" cy="758.3" r="2.15"><title>hot · K4 · 02 · ordinary_rate = 758.7000</title></circle>
+      <circle cx="452.783" cy="762.9" r="2.15"><title>hot · K4 · 03 · ordinary_rate = 772.3333</title></circle>
+      <circle cx="381.073" cy="767.5" r="2.15"><title>hot · K4 · 04 · ordinary_rate = 752.1333</title></circle>
+      <circle cx="444.145" cy="772.1" r="2.15"><title>hot · K4 · 05 · ordinary_rate = 769.9000</title></circle>
+      <circle cx="542.953" cy="776.7" r="2.15"><title>hot · K4 · 06 · ordinary_rate = 797.7333</title></circle>
+      <circle cx="544.965" cy="781.3" r="2.15"><title>hot · K4 · 07 · ordinary_rate = 798.3000</title></circle>
+      <circle cx="441.897" cy="785.9" r="2.15"><title>hot · K4 · 08 · ordinary_rate = 769.2667</title></circle>
+      <circle cx="480.947" cy="790.5" r="2.15"><title>hot · K4 · 09 · ordinary_rate = 780.2667</title></circle>
+      <circle cx="367.583" cy="795.1" r="2.15"><title>hot · K4 · 10 · ordinary_rate = 748.3333</title></circle>
+      <circle cx="441.068" cy="799.7" r="2.15"><title>hot · K4 · 11 · ordinary_rate = 769.0333</title></circle>
+      <circle cx="439.293" cy="804.3" r="2.15"><title>hot · K4 · 12 · ordinary_rate = 768.5333</title></circle>
+      <text class="num" x="650" y="785">769.58</text>
+    </g>
+    <g id="hot-K5-ordinary_rate" fill="#215d92">
+      <circle cx="444.973" cy="811.7" r="2.15"><title>hot · K5 · 01 · ordinary_rate = 770.1333</title></circle>
+      <circle cx="414.680" cy="816.3" r="2.15"><title>hot · K5 · 02 · ordinary_rate = 761.6000</title></circle>
+      <circle cx="408.645" cy="820.9" r="2.15"><title>hot · K5 · 03 · ordinary_rate = 759.9000</title></circle>
+      <circle cx="370.305" cy="825.5" r="2.15"><title>hot · K5 · 04 · ordinary_rate = 749.1000</title></circle>
+      <circle cx="411.603" cy="830.1" r="2.15"><title>hot · K5 · 05 · ordinary_rate = 760.7333</title></circle>
+      <circle cx="388.647" cy="834.7" r="2.15"><title>hot · K5 · 06 · ordinary_rate = 754.2667</title></circle>
+      <circle cx="390.777" cy="839.3" r="2.15"><title>hot · K5 · 07 · ordinary_rate = 754.8667</title></circle>
+      <circle cx="419.058" cy="843.9" r="2.15"><title>hot · K5 · 08 · ordinary_rate = 762.8333</title></circle>
+      <circle cx="491.005" cy="848.5" r="2.15"><title>hot · K5 · 09 · ordinary_rate = 783.1000</title></circle>
+      <circle cx="415.508" cy="853.1" r="2.15"><title>hot · K5 · 10 · ordinary_rate = 761.8333</title></circle>
+      <circle cx="414.207" cy="857.7" r="2.15"><title>hot · K5 · 11 · ordinary_rate = 761.4667</title></circle>
+      <circle cx="453.138" cy="862.3" r="2.15"><title>hot · K5 · 12 · ordinary_rate = 772.4333</title></circle>
+      <text class="num" x="650" y="843">761.53</text>
+    </g>
+    <text class="middle" x="863" y="506">(d)　相邻请求同核率（%）</text>
+    <text class="tick" x="1099" y="506">中位数</text>
+    <path d="M686 518v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="686" y="889">0</text>
+    <path d="M774.75 518v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="774.75" y="889">10</text>
+    <path d="M863.5 518v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="863.5" y="889">20</text>
+    <path d="M952.25 518v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="952.25" y="889">30</text>
+    <path d="M1041 518v348" stroke="#c3cfda" stroke-dasharray="3 4"/>
+    <text class="tick" x="1041" y="889">40</text>
+    <g id="hot-K0-same_pct" fill="#a6500b">
+      <circle cx="686.000" cy="521.7" r="2.15"><title>hot · K0 · 01 · same_pct = 0.0000</title></circle>
+      <circle cx="686.000" cy="526.3" r="2.15"><title>hot · K0 · 02 · same_pct = 0.0000</title></circle>
+      <circle cx="735.223" cy="530.9" r="2.15"><title>hot · K0 · 03 · same_pct = 5.5463</title></circle>
+      <circle cx="686.000" cy="535.5" r="2.15"><title>hot · K0 · 04 · same_pct = 0.0000</title></circle>
+      <circle cx="713.554" cy="540.1" r="2.15"><title>hot · K0 · 05 · same_pct = 3.1046</title></circle>
+      <circle cx="857.224" cy="544.7" r="2.15"><title>hot · K0 · 06 · same_pct = 19.2928</title></circle>
+      <circle cx="686.000" cy="549.3" r="2.15"><title>hot · K0 · 07 · same_pct = 0.0000</title></circle>
+      <circle cx="742.885" cy="553.9" r="2.15"><title>hot · K0 · 08 · same_pct = 6.4096</title></circle>
+      <circle cx="823.988" cy="558.5" r="2.15"><title>hot · K0 · 09 · same_pct = 15.5479</title></circle>
+      <circle cx="686.000" cy="563.1" r="2.15"><title>hot · K0 · 10 · same_pct = 0.0000</title></circle>
+      <circle cx="800.412" cy="567.7" r="2.15"><title>hot · K0 · 11 · same_pct = 12.8915</title></circle>
+      <circle cx="904.275" cy="572.3" r="2.15"><title>hot · K0 · 12 · same_pct = 24.5943</title></circle>
+      <text class="num" x="1140" y="553">4.33</text>
+    </g>
+    <g id="hot-K1-same_pct" fill="#a6500b">
+      <circle cx="686.000" cy="579.7" r="2.15"><title>hot · K1 · 01 · same_pct = 0.0000</title></circle>
+      <circle cx="686.000" cy="584.3" r="2.15"><title>hot · K1 · 02 · same_pct = 0.0000</title></circle>
+      <circle cx="686.000" cy="588.9" r="2.15"><title>hot · K1 · 03 · same_pct = 0.0000</title></circle>
+      <circle cx="902.355" cy="593.5" r="2.15"><title>hot · K1 · 04 · same_pct = 24.3780</title></circle>
+      <circle cx="896.070" cy="598.1" r="2.15"><title>hot · K1 · 05 · same_pct = 23.6699</title></circle>
+      <circle cx="686.000" cy="602.7" r="2.15"><title>hot · K1 · 06 · same_pct = 0.0000</title></circle>
+      <circle cx="901.687" cy="607.3" r="2.15"><title>hot · K1 · 07 · same_pct = 24.3028</title></circle>
+      <circle cx="686.000" cy="611.9" r="2.15"><title>hot · K1 · 08 · same_pct = 0.0000</title></circle>
+      <circle cx="907.083" cy="616.5" r="2.15"><title>hot · K1 · 09 · same_pct = 24.9107</title></circle>
+      <circle cx="686.000" cy="621.1" r="2.15"><title>hot · K1 · 10 · same_pct = 0.0000</title></circle>
+      <circle cx="686.000" cy="625.7" r="2.15"><title>hot · K1 · 11 · same_pct = 0.0000</title></circle>
+      <circle cx="686.000" cy="630.3" r="2.15"><title>hot · K1 · 12 · same_pct = 0.0000</title></circle>
+      <text class="num" x="1140" y="611">0.00</text>
+    </g>
+    <g id="hot-K2-same_pct" fill="#a6500b">
+      <circle cx="903.138" cy="637.7" r="2.15"><title>hot · K2 · 01 · same_pct = 24.4663</title></circle>
+      <circle cx="902.739" cy="642.3" r="2.15"><title>hot · K2 · 02 · same_pct = 24.4213</title></circle>
+      <circle cx="686.000" cy="646.9" r="2.15"><title>hot · K2 · 03 · same_pct = 0.0000</title></circle>
+      <circle cx="686.000" cy="651.5" r="2.15"><title>hot · K2 · 04 · same_pct = 0.0000</title></circle>
+      <circle cx="688.014" cy="656.1" r="2.15"><title>hot · K2 · 05 · same_pct = 0.2269</title></circle>
+      <circle cx="686.000" cy="660.7" r="2.15"><title>hot · K2 · 06 · same_pct = 0.0000</title></circle>
+      <circle cx="686.000" cy="665.3" r="2.15"><title>hot · K2 · 07 · same_pct = 0.0000</title></circle>
+      <circle cx="686.000" cy="669.9" r="2.15"><title>hot · K2 · 08 · same_pct = 0.0000</title></circle>
+      <circle cx="832.458" cy="674.5" r="2.15"><title>hot · K2 · 09 · same_pct = 16.5023</title></circle>
+      <circle cx="686.000" cy="679.1" r="2.15"><title>hot · K2 · 10 · same_pct = 0.0000</title></circle>
+      <circle cx="846.025" cy="683.7" r="2.15"><title>hot · K2 · 11 · same_pct = 18.0310</title></circle>
+      <circle cx="686.000" cy="688.3" r="2.15"><title>hot · K2 · 12 · same_pct = 0.0000</title></circle>
+      <text class="num" x="1140" y="669">0.00</text>
+    </g>
+    <g id="hot-K3-same_pct" fill="#a6500b">
+      <circle cx="876.740" cy="695.7" r="2.15"><title>hot · K3 · 01 · same_pct = 21.4919</title></circle>
+      <circle cx="978.983" cy="700.3" r="2.15"><title>hot · K3 · 02 · same_pct = 33.0121</title></circle>
+      <circle cx="835.517" cy="704.9" r="2.15"><title>hot · K3 · 03 · same_pct = 16.8470</title></circle>
+      <circle cx="866.620" cy="709.5" r="2.15"><title>hot · K3 · 04 · same_pct = 20.3515</title></circle>
+      <circle cx="860.914" cy="714.1" r="2.15"><title>hot · K3 · 05 · same_pct = 19.7087</title></circle>
+      <circle cx="902.442" cy="718.7" r="2.15"><title>hot · K3 · 06 · same_pct = 24.3879</title></circle>
+      <circle cx="918.753" cy="723.3" r="2.15"><title>hot · K3 · 07 · same_pct = 26.2257</title></circle>
+      <circle cx="948.054" cy="727.9" r="2.15"><title>hot · K3 · 08 · same_pct = 29.5272</title></circle>
+      <circle cx="887.565" cy="732.5" r="2.15"><title>hot · K3 · 09 · same_pct = 22.7116</title></circle>
+      <circle cx="947.365" cy="737.1" r="2.15"><title>hot · K3 · 10 · same_pct = 29.4495</title></circle>
+      <circle cx="852.430" cy="741.7" r="2.15"><title>hot · K3 · 11 · same_pct = 18.7526</title></circle>
+      <circle cx="938.632" cy="746.3" r="2.15"><title>hot · K3 · 12 · same_pct = 28.4655</title></circle>
+      <text class="num" x="1140" y="727">23.55</text>
+    </g>
+    <g id="hot-K4-same_pct" fill="#a6500b">
+      <circle cx="956.543" cy="753.7" r="2.15"><title>hot · K4 · 01 · same_pct = 30.4837</title></circle>
+      <circle cx="960.929" cy="758.3" r="2.15"><title>hot · K4 · 02 · same_pct = 30.9779</title></circle>
+      <circle cx="974.869" cy="762.9" r="2.15"><title>hot · K4 · 03 · same_pct = 32.5486</title></circle>
+      <circle cx="936.394" cy="767.5" r="2.15"><title>hot · K4 · 04 · same_pct = 28.2134</title></circle>
+      <circle cx="935.072" cy="772.1" r="2.15"><title>hot · K4 · 05 · same_pct = 28.0645</title></circle>
+      <circle cx="964.713" cy="776.7" r="2.15"><title>hot · K4 · 06 · same_pct = 31.4043</title></circle>
+      <circle cx="905.761" cy="781.3" r="2.15"><title>hot · K4 · 07 · same_pct = 24.7618</title></circle>
+      <circle cx="959.343" cy="785.9" r="2.15"><title>hot · K4 · 08 · same_pct = 30.7992</title></circle>
+      <circle cx="914.753" cy="790.5" r="2.15"><title>hot · K4 · 09 · same_pct = 25.7750</title></circle>
+      <circle cx="920.980" cy="795.1" r="2.15"><title>hot · K4 · 10 · same_pct = 26.4766</title></circle>
+      <circle cx="974.708" cy="799.7" r="2.15"><title>hot · K4 · 11 · same_pct = 32.5305</title></circle>
+      <circle cx="940.941" cy="804.3" r="2.15"><title>hot · K4 · 12 · same_pct = 28.7257</title></circle>
+      <text class="num" x="1140" y="785">29.60</text>
+    </g>
+    <g id="hot-K5-same_pct" fill="#a6500b">
+      <circle cx="904.896" cy="811.7" r="2.15"><title>hot · K5 · 01 · same_pct = 24.6643</title></circle>
+      <circle cx="903.206" cy="816.3" r="2.15"><title>hot · K5 · 02 · same_pct = 24.4739</title></circle>
+      <circle cx="921.664" cy="820.9" r="2.15"><title>hot · K5 · 03 · same_pct = 26.5537</title></circle>
+      <circle cx="903.267" cy="825.5" r="2.15"><title>hot · K5 · 04 · same_pct = 24.4808</title></circle>
+      <circle cx="924.933" cy="830.1" r="2.15"><title>hot · K5 · 05 · same_pct = 26.9220</title></circle>
+      <circle cx="686.000" cy="834.7" r="2.15"><title>hot · K5 · 06 · same_pct = 0.0000</title></circle>
+      <circle cx="927.577" cy="839.3" r="2.15"><title>hot · K5 · 07 · same_pct = 27.2199</title></circle>
+      <circle cx="918.910" cy="843.9" r="2.15"><title>hot · K5 · 08 · same_pct = 26.2433</title></circle>
+      <circle cx="932.157" cy="848.5" r="2.15"><title>hot · K5 · 09 · same_pct = 27.7359</title></circle>
+      <circle cx="904.334" cy="853.1" r="2.15"><title>hot · K5 · 10 · same_pct = 24.6010</title></circle>
+      <circle cx="900.968" cy="857.7" r="2.15"><title>hot · K5 · 11 · same_pct = 24.2217</title></circle>
+      <circle cx="927.495" cy="862.3" r="2.15"><title>hot · K5 · 12 · same_pct = 27.2107</title></circle>
+      <text class="num" x="1140" y="843">25.45</text>
+    </g>
+  </g>
+  <path d="M14 904H1144" stroke="#a6b3bf"/>
+  <text class="legend" x="580" y="934">每行 12 点，从上到下按区组 1–12 排列。每点为一次冷启动的 30 秒窗口。横轴范围不同，(b)、(c) 不从零开始。</text>
+</svg>
