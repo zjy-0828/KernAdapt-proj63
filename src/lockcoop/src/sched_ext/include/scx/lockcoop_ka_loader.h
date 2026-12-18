@@ -13,10 +13,10 @@ static int ka_print_peer(const struct ka_peer_event *e)
 {
 	printf("KA_PEER ns=%llu end=%llu epoch=%llu sem=%llx primary_guard=%llx peer_guard=%llx "
 	       "primary=%u primary_birth=%llu peer=%u peer_birth=%llu writer=%u writer_birth=%llu "
-	       "before=%llu after=%llu tokens=%llu cpu=%u queued=%u action=%u peer_prio=%u primary_prio=%u\n",
+	       "before=%llu after=%llu tokens=%llu cpu=%u queued=%u action=%u peer_prio=%u primary_prio=%u load_tid=%u load_birth=%llu\n",
 	       e->ns, e->end, e->epoch, e->sem, e->primary_guard, e->peer_guard, e->primary,
 	       e->primary_birth, e->peer, e->peer_birth, e->writer, e->writer_birth, e->before,
-	       e->after, e->tokens, e->cpu, e->queued, e->action, e->peer_prio, e->primary_prio);
+	       e->after, e->tokens, e->cpu, e->queued, e->action, e->peer_prio, e->primary_prio, e->load_tid, e->load_birth);
 	return 0;
 }
 static int ka_event_print(const struct ka_event *e)
@@ -51,6 +51,7 @@ static void ka_configure(struct LOCKCOOP_SKEL *skel, bool hooks)
 	typeof(skel->rodata) r = skel->rodata;
 	bool active = mode != NULL;
 	bool reader = active && getenv("LOCKCOOP_KA_READER");
+	bpf_program__set_autoload(skel->progs.ka_enrol, reader);
 	bpf_program__set_autoload(skel->progs.ka_open_writer, reader);
 	bpf_program__set_autoload(skel->progs.ka_close_reader, reader);
 	bpf_program__set_autoload(skel->progs.ka_close_writer, reader);

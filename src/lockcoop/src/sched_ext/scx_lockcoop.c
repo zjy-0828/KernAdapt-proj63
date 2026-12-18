@@ -2145,7 +2145,7 @@ restart:
 		if (!skel->links.ka_recheck || !skel->links.ka_block || !skel->links.ka_slow || !skel->links.ka_reset)
 			SCX_BUG("Missing KA probe");
 		if (skel->rodata->ka_peer_on &&
-		    (!skel->links.ka_open_writer || !skel->links.ka_close_reader || !skel->links.ka_close_writer))
+		    (!skel->links.ka_enrol || !skel->links.ka_open_writer || !skel->links.ka_close_reader || !skel->links.ka_close_writer))
 			SCX_BUG("Missing reader probes");
 		puts("KA_ATTACHED slow=1 block=1 reset=1 recheck=1");
 	}

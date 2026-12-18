@@ -331,6 +331,16 @@ static void one_round(struct read_sample *s)
 	KA_CHECK(s->h_rc == ((!typed && (cfg.flag & SIGNAL)) ? EINTR : 0));
 }
 
+/* One-time identity declaration before publication. This is a real,
+ * referenced client task, never a declaration that it is competing. */
+noinline bool ka_register_load(struct rw_semaphore *sem, struct task_struct *p)
+{
+	barrier_data(sem);
+	barrier_data(p);
+	return sem == target && p->nr_cpus_allowed == 1 && task_cpu(p) > 0 &&
+	       task_cpu(p) < 3 && (p == act[B0].task || p == act[B1].task);
+}
+
 void ka_reader_run(void)
 {
 	u32 i;
@@ -370,6 +380,8 @@ void ka_reader_run(void)
 		init_completion(&act[i].done);
 		p = act[i].task = ka_start(participant, (void *)(long)i, home[i], rtprio(i), role[i]);
 		ka_wait(&act[i].ready);
+		if (i == B0 || i == B1)
+			KA_CHECK(ka_register_load(target, p));
 		KA_CHECK(ka_class(p) == (rtprio(i) ? KA_RT : ka_class(current)));
 		pr_info("KA_ACTOR role=%s tid=%d birth=%llu normal=%d class=%u cpu=%d\n",
 			role[i], p->pid, p->start_boottime, p->normal_prio, ka_class(p), home[i]);

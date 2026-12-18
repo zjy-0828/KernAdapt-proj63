@@ -139,5 +139,6 @@ void ka_mutex_run(void);
 void ka_stream_run(void);
 extern struct rw_semaphore ka_sem;
 extern struct proj63_thread_rwlock_reader ka_typed;
+bool ka_register_load(struct rw_semaphore *sem, struct task_struct *p);
 void ka_reader_run(void);
 #endif

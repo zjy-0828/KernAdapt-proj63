@@ -21,7 +21,8 @@ struct ka_reader_stamp {
 };
 struct ka_peer_event {
 	unsigned long long ns, end, epoch, sem, primary_guard, peer_guard;
-	unsigned long long primary_birth, peer_birth, writer_birth, before, after, tokens;
+	unsigned long long primary_birth, peer_birth, writer_birth, before, after, tokens, load_birth;
+	unsigned int load_tid;
 	unsigned int primary, peer, writer, cpu, queued, action, peer_prio, primary_prio;
 };
 #endif

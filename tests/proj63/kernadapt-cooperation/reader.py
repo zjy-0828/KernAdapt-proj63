@@ -151,6 +151,10 @@ def verify_peer(raw,c,p,a,obj,roles,rows):
         require(0<e['before']<=5000000 and e['after']-e['before']==(p['grant'] if e['action']==2 else 0)
                 and e['tokens']<=p['task_pct']*1000000, 'peer budget')
         require(f'M{k}' in roles and e['ns']<s[f'm{k}_end'], 'no actual competing client')
+        if 'load_tid' in e:
+            load=roles[f'M{k}']
+            require(load['normal']==120 and e['load_tid']==load['tid'] and e['load_birth']==load['birth']
+                    and load['cpu']==e['cpu'] and e['end']<s[f'm{k}_start'], 'background generation')
 
 
 def analyze(d):

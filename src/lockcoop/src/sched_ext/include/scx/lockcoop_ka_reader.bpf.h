@@ -11,6 +11,43 @@ u64 ka_peer_candidates, ka_peer_granted, ka_peer_denied, ka_peer_lost, ka_peer_n
 u64 ka_peer_passive, ka_peer_ineligible, ka_peer_noload;
 
 struct ka_reader_stamp ka_stamp;
+/* Enrolment identifies real background tasks, never an action or a hint
+ * that a task is actually runnable. Check that separately on every tick. */
+u32 ka_load_tid[3];
+u64 ka_load_birth[3];
+SEC("fentry/ka_register_load")
+int BPF_PROG(ka_enrol, struct rw_semaphore *sem, struct task_struct *load)
+{
+	if (!ka_peer_on || (u64)sem != ka_sem)
+		return 0;
+	u32 cpu = BPF_CORE_READ(load, thread_info.cpu);
+	if (cpu < 1 || cpu > 2 || BPF_CORE_READ(load,nr_cpus_allowed) != 1 ||
+	    BPF_CORE_READ(load,normal_prio) != 120)
+		return 0;
+	ka_load_birth[cpu] = BPF_CORE_READ(load,start_boottime);
+	ka_load_tid[cpu] = BPF_CORE_READ(load,pid);
+	return 0;
+}
+static __always_inline bool ka_competing(struct task_struct *p, struct ka_peer_event *e)
+{
+	u32 cpu = bpf_get_smp_processor_id();
+	if (cpu < 1 || cpu > 2 || !ka_load_tid[cpu] || p->pid == ka_load_tid[cpu])
+		return false;
+	struct task_struct *load = bpf_task_from_pid(ka_load_tid[cpu]);
+	if (!load)
+		return false;
+	bool ok = BPF_CORE_READ(load, start_boottime) == ka_load_birth[cpu] &&
+		  BPF_CORE_READ(load, thread_info.cpu) == cpu &&
+		  BPF_CORE_READ(load, nr_cpus_allowed) == 1 &&
+		  BPF_CORE_READ(load, on_rq) == 1 && !BPF_CORE_READ(load, on_cpu) &&
+		  BPF_CORE_READ(load, __state) == 0 && BPF_CORE_READ(load, prio) == 120 &&
+		  BPF_CORE_READ(load, sched_class) == BPF_CORE_READ(p, sched_class);
+	bpf_task_release(load);
+	e->load_tid = ka_load_tid[cpu];
+	e->load_birth = ka_load_birth[cpu];
+	return ok;
+}
+
 struct {
 	__uint(type, BPF_MAP_TYPE_ARRAY);
 	__uint(max_entries, 2);
@@ -85,6 +122,12 @@ int BPF_PROG(ka_close_reader, struct rw_semaphore *sem)
 static __always_inline bool ka_guard_live(struct task_struct *p, u32 id,
 					  struct ka_peer_event *e)
 {
+	/* Bound both CO-RE snapshot indexes explicitly after register spills. */
+	u32 partner = id ^ 1U;
+	barrier_var(id);
+	barrier_var(partner);
+	if (id > 1 || partner > 1)
+		return false;
 	struct rw_semaphore *sem = (void *)ka_sem;
 	struct proj63_rwsem_reader *a = BPF_CORE_READ(sem, reader_pi);
 	struct proj63_rwsem_reader *b = ka_slot_1(a);
@@ -103,8 +146,8 @@ static __always_inline bool ka_guard_live(struct task_struct *p, u32 id,
 		return false;
 	struct rt_mutex_waiter *blocked = BPF_CORE_READ(w, pi_blocked_on);
 	if (!blocked || BPF_CORE_READ(blocked,task) != w ||
-	    (u64)BPF_CORE_READ(blocked,lock) != g || BPF_CORE_READ(q,pid) != ka_stamp.owner[1-id] ||
-	    BPF_CORE_READ(q,start_boottime) != ka_stamp.owner_birth[1-id] ||
+	    (u64)BPF_CORE_READ(blocked,lock) != g || BPF_CORE_READ(q,pid) != ka_stamp.owner[partner] ||
+	    BPF_CORE_READ(q,start_boottime) != ka_stamp.owner_birth[partner] ||
 	    BPF_CORE_READ(p,start_boottime) != ka_stamp.owner_birth[id] ||
 	    p->prio != 120 || p->normal_prio != 120)
 		return false;
@@ -113,8 +156,8 @@ static __always_inline bool ka_guard_live(struct task_struct *p, u32 id,
 	e->peer_guard = ka_guard_addr(peer);
 	e->writer = ka_stamp.writer;
 	e->writer_birth = ka_stamp.writer_birth;
-	e->primary = ka_stamp.owner[1-id];
-	e->primary_birth = ka_stamp.owner_birth[1-id];
+	e->primary = ka_stamp.owner[partner];
+	e->primary_birth = ka_stamp.owner_birth[partner];
 	e->peer = p->pid;
 	e->peer_birth = ka_stamp.owner_birth[id];
 	e->cpu = bpf_get_smp_processor_id();
@@ -129,15 +172,16 @@ static __always_inline void ka_peer_tick(struct task_struct *p)
 	    p->scx.slice > 5000000 || !p->scx.slice)
 		return;
 	u32 id = p->pid == ka_stamp.owner[0] ? 0 : 1;
-	if (ka_stamp.owner[id] != p->pid)
+	barrier_var(id);
+	if (id > 1 || ka_stamp.owner[id] != p->pid)
 		return;
 	u64 epoch = ka_readable;
 	s32 local = scx_bpf_dsq_nr_queued(SCX_DSQ_LOCAL_ON | (u64)bpf_get_smp_processor_id());
-	if (local <= 0) {
+	struct ka_peer_event e = { .epoch = epoch, .queued = local };
+	if (local <= 0 || !ka_competing(p, &e)) {
 		__sync_fetch_and_add(&ka_peer_noload, 1);
 		return;
 	}
-	struct ka_peer_event e = { .epoch = epoch, .queued = local };
 	if (!epoch || !ka_guard_live(p,id,&e))
 		return;
 	struct contention_info *info = bpf_map_lookup_elem(&ka_buckets,&id);
