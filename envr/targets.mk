@@ -7,6 +7,8 @@ export LC_ALL := C.UTF-8
         docker-build build-kernel docker-demo build-rwlock test-all review-export
 
 help:
+	@echo 'Lock cooperation | verify-coop-quick, verify-coop (offline, full Git checkout)'
+	@echo '6-vCPU KVM | check-coop (no boot), smoke-coop, retest-coop (all new measurements)'
 	@echo 'Dec 16 | replay-kvm-1216 verify-kvm-1216 (offline) | check-kvm-inputs-1216 preflight-chain-1216 (no boot)'
 	@echo 'Optional TCG archive | verify-cloud-1215 DOT_REFERENCE=/path/to/pinned/review/repo'
 	@echo 'Dot offline | replay-p0 replay-p0-history replay-rwsem-abba test-p0 verify-dot'
@@ -121,3 +123,17 @@ replay-cloud-1215:
 .PHONY: verify-cloud-1215
 verify-cloud-1215: replay-cloud-1215
 	@$(P0_PY) $(P0_TEST)/test_replay_cloud.py "$(DOT_REFERENCE)"
+
+# Keep the archived studies and live guest commands separate.
+COOP_TEST := tests/proj63/kernadapt-cooperation
+.PHONY: verify-coop-quick verify-coop check-coop smoke-coop retest-coop
+verify-coop-quick:
+	@bash $(COOP_TEST)/offline.sh quick
+verify-coop:
+	@bash $(COOP_TEST)/offline.sh all
+check-coop:
+	@bash $(COOP_TEST)/run.sh check
+smoke-coop:
+	@bash $(COOP_TEST)/run.sh smoke
+retest-coop:
+	@bash $(COOP_TEST)/run.sh full

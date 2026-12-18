@@ -1,6 +1,13 @@
 # 版本记录
 
-## 统一项目材料
+## 2026-12-18　proj63 锁优先级传递与协同调度
+
+- 保留 Linux 6.18 三类锁、优先级传递和撤销的已有实现及[六项原生锁时延结果](README.md)。独立的六核 KVM 环境开启 sched_ext。
+- 在原 LockCoop 上核对锁、真实等待和任务代际，区分 PI 捐赠、额外时间片与选核。加入两名登记读者的受限协同与原控制面的批间配置。详见[设计与实验](docs/proj63/kernadapt-cooperation/README.md)。
+- 提供[离线复算与现场重测](tests/proj63/kernadapt-cooperation/README.md)、[来源说明](docs/proj63/kernadapt-cooperation/inputs.md)及图表。保留因热锁预检失败退出评定的[完整首轮档案](evidence/proj63/2026-12-18-kernadapt-cooperation/first-run/README.md)。
+- 五份过往研发记录移至 [archive/proj63/development](archive/proj63/development/README.md)，以下条目继续记录上游版本。
+
+## 原作 · 统一项目材料
 
 - 更新 57 页项目演示、逐页讲稿与配音视频，补充章节跳转。
 - 提供 90 页作品说明书和 14 页开发设计文档。

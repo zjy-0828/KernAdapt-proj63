@@ -4,6 +4,14 @@
 
 以下命令均从完整 Git 仓库根目录执行。已有观察结果在 `evidence/` 下。重新实测只向一个新目录写入，默认放在 `results/coop-runs/`。离线复算不需要 KVM，也不执行归档中的内核和加载器。
 
+|从仓库根目录运行|对应脚本|启动客体|
+|---|---|---|
+|`make verify-coop-quick`|`offline.sh quick`|否|
+|`make verify-coop`|`offline.sh all`|否|
+|`make check-coop`|`run.sh check`|否|
+|`make smoke-coop`|`run.sh smoke`|是，默认独立编译并完成短回归|
+|`make retest-coop`|`run.sh full`|是，重新构建和运行整个机制与控制实验，耗时数小时|
+
 ## 1　仅用仓库材料复核
 
 在 Linux 本地文件系统检出完整历史，使用 Bash、Git、Python 3.10 以上标准库、tar、xz、gzip、diff、coreutils。保留 LF 和 Git 文件模式。离线复算需要继承提交和首轮检查器，单独下载源码 ZIP 或只取最后一个提交会缺少历史对象。
@@ -71,5 +79,5 @@ python3 -B "$T/recount.py" --report "$out/report" "$out/chain/formal-chain"
 |[same_lock.c](same_lock.c)、[stream.c](stream.c)、[readers.c](readers.c)|互斥锁、持续请求与双登记读者夹具|
 |[guest.py](guest.py)、[receipt.py](receipt.py)、[suite.py](suite.py)|QMP、串口、内存导出、环境与功能检查|
 |[formal.py](formal.py)、[stats.py](stats.py)、[recount.py](recount.py)|预登记、平衡区组、启动级分位数、独立复算|
-|[控制适配](../../../src/agent/lock_batch.py)、[control.py](control.py)、[control_stats.py](control_stats.py)|先导筛选、观测、策略检查、真实客体运行、回退与留出比较|
+|[控制适配](../../../src/agent/lock_batch.py)、[control.py](control.py)、[control_stats.py](control_stats.py)、[独立核验](verify_decisions.py)|先导筛选、观测、策略检查、真实客体运行、回退与留出比较|
 |[custody.py](custody.py)、[binding.py](binding.py)、[prior.py](prior.py)|版本与先后顺序、实际装入的内核和 BPF、重现首轮拒绝|
