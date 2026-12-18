@@ -6,13 +6,13 @@
 
 [评审速查](docs/proj63/JUDGE_QUICKSTART.zh.md)　[技术文档](proj63-Linux锁优先级传递.md)　[赛题与实现](evidence/proj63/2026-12-16-latency/acceptance/topic.md)　[锁时延报告](evidence/proj63/2026-12-16-latency/README.md)　[调度协同报告](docs/proj63/kernadapt-cooperation/README.md)　[实验复现](tests/proj63/kernadapt-cooperation/README.md)　[来源与贡献](docs/原作与本届增量说明.md)
 
-**KernAdapt 是面向 Linux 锁优先级传递的依赖感知协同调度系统。** 在 Linux 6.18 上，mutex、rwsem 和显式线程态 rwlock 依据真实等待关系传递优先级。持锁者释放锁或等待者取消请求时，内核保留仍然有效的捐赠，逐级恢复优先级。
+**KernAdapt 在 Linux 6.18 上为 mutex、rwsem 和显式线程态 rwlock 实现优先级继承。** 高优先级线程因锁阻塞时，内核沿真实等待链提升持锁者的有效优先级。释放锁或取消请求后，内核逐级重算并保留仍然有效的捐赠。
 
-如果高优先级任务 H 取消请求，普通任务 X 可能还在等 L 放锁。此时 LockCoop 核对同一把锁和同一批任务，为仍有调度资格的 L 增加有限时间片，或为 X 选择允许的 CPU。控制面根据负载决定下一批是否开启这些动作。
+如果高优先级任务 H 取消请求，普通任务 X 可能还在等 L 放锁。LockCoop 核对锁对象、持锁者和等待者身份后，可为已恢复普通调度资格的 L 增加有限时间片，或为 X 选择允许的 CPU。控制面根据负载决定下一批是否开启这些动作。
 
 ![KernAdapt 系统架构。Linux 维护真实优先级继承，LockCoop 在同锁校验后提供有界服务和选核，宿主控制面按批次配置](img/architecture/proj63.svg)
 
-图中 H 等待 X 持有的 B，X 等待 L 持有的 A。实线表示依赖与动作，虚线表示观测与配置。[查看实测时序](docs/proj63/kernadapt-cooperation/qualification.md)　·　[架构与模块分工](docs/proj63/kernadapt-cooperation/architecture.md)
+图中 H 等待 X 持有的 B，X 等待 L 持有的 A。实线表示依赖与动作，虚线表示观测与配置。[放大架构图](img/architecture/proj63.svg) · [实测时序](docs/proj63/kernadapt-cooperation/qualification.md) · [模块分工](docs/proj63/kernadapt-cooperation/architecture.md)
 
 ## 与 Linux 原生锁的时延对比
 
@@ -49,14 +49,18 @@
 
 ## 优先级继承之后的调度协同
 
-上表的六项原生锁对照关闭了 `CONFIG_SCHED_CLASS_EXT`。以下机制在独立的六 vCPU QEMU/KVM 客体中验证。K1 到 K5 共用一份调度器和 BPF 对象，分别改变加片、放置和 PI 补充依据。K0 只使用默认锁层。
+上面的六项原生锁对照关闭了 `CONFIG_SCHED_CLASS_EXT`。本节使用独立的六 vCPU QEMU/KVM 客体，在相同的 PI 锁实现上比较调度策略。**单独给持锁者加片可以缩短特定等待，把后继也放到同一核却可能抵消这项收益。**
 
-|机制|实际作用|如何核验|
+|场景|12 个区组中的实测结果|代价与适用条件|
 |---|---|---|
-|[同锁 PI 适配](docs/proj63/kernadapt-cooperation/same-lock.md)|普通任务实际阻塞后核对锁对象、rtmutex、持有者及等待者代际。可补足 trylock 持有者信息|比较双开 K4 与关闭 PI 补充依据的 K5，另用普通获锁验证原作候选仍可用|
-|[LockBoost 与 LockNest](docs/proj63/kernadapt-cooperation/qualification.md)|前者为持锁者增加有上限的时间片，后者引导后继回到近期持锁 CPU|分别记录写入、预算拒绝、目标 CPU、首次运行和实际获锁。放置成功后仍可能有后台任务先运行|
-|[共享读者协同](docs/proj63/kernadapt-cooperation/readers.md)|写者向一名登记读者捐赠时，为另一名仍受普通竞争影响的 EXT 读者提供有限服务|分开比较默认、仅观测、读者加片与原 FIFO50 辅助服务。额外时间片不会产生第二条 PI 捐赠|
-|[自适应控制面](docs/proj63/kernadapt-cooperation/policy.md)|从被动观测中选择已验证配置，检查权限后在新客体执行，测量并确认保留或恢复|将默认、固定增强与按负载选择放在同一个平衡区组，单列额外启动、辅助线程和后台进展|
+|[双锁链，H 取消后 X 仍在等](docs/proj63/kernadapt-cooperation/chain.md)|仅开启 LockBoost 后，X 等待 P50 比仅观测缩短 **18.95%**，比默认 PI 缩短 **18.64%**|对默认 PI，后台 M 完成 P50 增加 **227.84%**。再开启 LockNest，M 经常先于 X 运行|
+|[没有后台竞争的单锁交接](docs/proj63/kernadapt-cooperation/quiet.md)|LockNest 使 X 在目标 vCPU 首跑并获锁的次数由 1 提高至 **12,288 / 12,288**|所比较的等待计时未过完整检验，同核交接也不能证明物理缓存命中增加|
+|[普通任务与周期性高优先级请求](docs/proj63/kernadapt-cooperation/stream.md)|双开时，无后台的热锁组普通吞吐比默认提高 **1.73%**，有后台的周期组下降 **48.25%**|两组输入不同，各自按 30 秒窗口计数。周期组仅接管与观测已下降 45.63%|
+|[双登记读者，双侧普通竞争](docs/proj63/kernadapt-cooperation/shared.md)|为另一名读者增加有限片额，相比仅观测，rwsem 和线程态 rwlock 写者等待 P50 分别缩短 **7.72%** 和 **7.35%**|两组各有 12 对改善，但第二名读者同核的后台任务最长无进展间隔也都变长。该服务不构成第二条捐赠|
+
+[同锁适配](docs/proj63/kernadapt-cooperation/same-lock.md)补足原探针无法识别的 `trylock` 持锁者。只对核验通过的真实依赖提供服务，写入前复核预算、等待关系与调度资格。原有 FIFO50 辅助服务另行比较。[完整配置与代价](docs/proj63/kernadapt-cooperation/tables/README.md)保留全部退化结果和计时未通过的样本。
+
+[控制面](docs/proj63/kernadapt-cooperation/policy.md)按批次选择策略，先观察和封存配置，再由隔离客体执行。等待、后台进展或计时可信度不满足条件时，在下一批恢复默认。
 
 ## 数据复验
 

@@ -34,6 +34,12 @@ python3 -B tests/proj63/latency16/review/from_git.py
 
 这条命令只需 Python 3.10 以上标准库。每个区组先算相对变化，再取 12 组的中位数。部署环境和测试目的不同的实验不混合。请求级计时条件见[时钟与计量](kernadapt-cooperation/replay.md)，开发失败与撤回的首轮见[拒收记录](kernadapt-cooperation/failures.md)。
 
+### 从现象回到原始记录
+
+- [双锁链](kernadapt-cooperation/chain.md)中，为什么加片有效，双开却更慢？看[交接顺序](../../evidence/proj63/2026-12-18-kernadapt-cooperation/analyses/chain-order.csv)的 `phase=blocks`，累加 K4 的 `M_between_same_cpu` 可得 12,113 次。K2 为零。
+- [正常周期请求](kernadapt-cooperation/stream.md)没有 H 取消。比较 K0 与 K1 的普通完成率和工作段间隔，再看同核后台完成的工作。先分清普通调度接管的代价，再评价加片或放置。
+- [双读者](kernadapt-cooperation/shared.md)中，普通竞争时先查 O → C，FIFO 竞争时先查 F → L。两个读者的工作量、额外片额、真实派工及资格在[完整对照表](kernadapt-cooperation/tables/README.md)单列。线程态读写锁的第 2 组 FIFO 干扰中，L 的读钟门槛失败，不能把表中 46.98% 当成通过检验的收益。
+
 ## 3　从原始记录复算
 
 选择一行执行。需 Linux、GNU Make、Bash、Python 3.10 以上和[手册所列系统工具](../../tests/proj63/kernadapt-cooperation/README.md)。
