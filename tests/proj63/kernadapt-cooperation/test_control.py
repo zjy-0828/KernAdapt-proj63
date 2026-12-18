@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from copy import deepcopy
 import shutil
 import inspect
+import verify_decisions as audit
 from control import (ka,job,write,passive,read,extract,sha,transition,check,
                      receipt_status,REJECTION,batches,SETUPS,STRATEGY)
 
@@ -23,6 +24,22 @@ class Policy(unittest.TestCase):
                 continue
             r=extract(root/name,settings)
             cls.batch[name]=passive(root/name,r,sha(qa/'summary.json'))
+
+    def test_second_policy_reader(self):
+        allowed=audit.approval(self.training,self.pilots)
+        for key,(_,p) in self.batch.items():
+            values=p['signals']
+            audit.observed(root/key,self.pilots[key],values)
+            self.assertEqual(audit.candidate(values,allowed),ka.select(values,self.training['support'])[0])
+        altered=deepcopy(self.training)
+        altered['support']['K2']=not altered['support']['K2']
+        with self.assertRaises(ValueError):
+            audit.approval(altered,self.pilots)
+        for key,metric in [('r8-ext-O','eligible_fraction'),('chain-K1','owner_cpu_ms'),
+                           ('periodic-K1','background_jobs')]:
+            s=self.batch[key][1]['signals']
+            with self.assertRaises(ValueError):
+                audit.observed(root/key,self.pilots[key],dict(s,**{metric:s[metric]+1}))
 
     def test_profile_contract(self):
         self.assertEqual(list(inspect.signature(ka.select).parameters),['signals','support'])
@@ -127,6 +144,8 @@ class Policy(unittest.TestCase):
                 ('periodic-K0','periodic-K4','K4'),('r9-fifo-F','r9-fifo-L','L'),
                 ('r8-ext-F','r8-ext-C','C')):
             v=transition(self.pilots[left],self.pilots[right],op)
+            second=audit.outcome(self.pilots[left],self.pilots[right],op)
+            self.assertEqual(second,(v['decision'],v['next'],sorted(v['reasons']),[]))
             self.assertEqual(v['next'],'K0' if v['reasons'] else op)
             self.assertEqual(v['decision']=='rollback',bool(v['reasons']))
             if 'M_finish' in v['effects'] and v['effects']['M_finish'] < -25:

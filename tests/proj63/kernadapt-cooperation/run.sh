@@ -112,8 +112,12 @@ for d in "${dirs[@]}"; do
 done
 timed_log formal-replay python3 -B "$t/stats.py" "$out/report" --all "${dirs[@]}"
 timed_log formal-recount python3 -B "$t/recount.py" --report "$out/report" "${dirs[@]}"
+timed_log chain-order python3 -B "$t/order_check.py" "$out/formal-chain" "$out/chain-order.csv"
 if [[ $op == study ]]; then exit 0; fi
 timed_log register-control python3 -B "$t/control.py" prepare "$out/control" --qa "$out/qa3" --pilot "$out/pilotB"
 timed_log control python3 -B "$t/control.py" run "$out/control"
 timed_log control-replay python3 -B "$t/control_stats.py" "$out/control" "$out/control-report"
+timed_log control-check python3 -B "$t/verify_decisions.py" "$out/control" "$out/pilotB" "$out/control-check.csv"
+timed_log recovery python3 -B "$t/recovery.py" "$out/control" "$out/control-recovery.json"
+timed_log clocks python3 -B "$t/clock_domains.py" "$out/domains" "${dirs[@]}" --control "$out/control"
 echo "All live batches verified. Separate estimates in $out/report and $out/control-report."

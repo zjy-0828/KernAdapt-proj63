@@ -75,6 +75,8 @@ verify control_stats "$scratch/held/control" "$scratch/control-report"
 diff -rq "$scratch/control-report" "$e/control-report"
 verify recovery "$scratch/held/control" "$scratch/control-recovery.json"
 cmp "$scratch/control-recovery.json" "$e/analyses/control-recovery.json"
+verify verify_decisions "$scratch/held/control" "$q/pilotB" "$scratch/control-check.csv"
+cmp "$scratch/control-check.csv" "$e/analyses/control-check.csv"
 verify illustrations
 verify clock_domains "$scratch/domains" "${dirs[@]}" --control "$scratch/held/control"
 diff -rq "$scratch/domains" "$e/analyses/domains"
