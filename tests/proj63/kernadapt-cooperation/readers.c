@@ -46,6 +46,10 @@ static bool present(int id)
 }
 static int rtprio(int id)
 {
+	/* Cancellation-only negative control. A fixed, bounded FIFO85 job
+	 * keeps slot 0 off CPU while W goes to sleep instead of spinning. */
+	if (id == B0 && !typed && (cfg.flag & SIGNAL))
+		return 85;
 	return id == WR ? 80 : (id >= B0 && (cfg.flag & FIFO_BG) ? 40 : 0);
 }
 static void notrace change(void *arg, struct task_struct *p, struct task_struct *donor)
@@ -235,7 +239,7 @@ static void one_round(struct read_sample *s)
 		if (!present(i))
 			continue;
 		complete(&act[i].work);
-		if (cfg.flag & FIFO_BG) {
+		if (rtprio(i)) {
 			u64 *started = i == B0 ? &s->m0_start : &s->m1_start;
 			while (!READ_ONCE(*started)) {
 				KA_CHECK(time_before(jiffies, stop));
@@ -256,6 +260,11 @@ static void one_round(struct read_sample *s)
 		KA_CHECK(time_before(jiffies, stop));
 		cpu_relax();
 	}
+	if ((cfg.flag & SIGNAL) && !typed)
+		while (READ_ONCE(act[WR].task->on_cpu) || READ_ONCE(act[WR].task->on_rq)) {
+			KA_CHECK(time_before(jiffies, stop));
+			cpu_relax();
+		}
 	s->h_guard = chosen;
 	s->h_cpu = READ_ONCE(act[WR].task->on_cpu);
 	s->count = atomic_read(&target->rwbase.readers);
@@ -283,13 +292,18 @@ static void one_round(struct read_sample *s)
 	if (cfg.flag & SIGNAL) {
 		s->sig = ktime_get_ns();
 		KA_CHECK(!send_sig(typed ? SIGUSR1 : SIGKILL, act[WR].task, 1));
+		if (!typed) {
+			ka_wait(&act[WR].done);
+			KA_CHECK(s->h_rc == EINTR && !act[WR].task->pi_blocked_on);
+		}
 	}
 	s->allow = ktime_get_ns();
 	for (i = R0; i <= R2; ++i)
 		if (present(i) && !(early && i == R1))
 			smp_store_release(&s->r[i].go, s->allow);
 	for (i = 0; i < N; ++i)
-		if (present(i) && !(early && i == R1))
+		if (present(i) && !(early && i == R1) &&
+		    !(i == WR && (cfg.flag & SIGNAL) && !typed))
 			ka_wait(&act[i].done);
 	WRITE_ONCE(live, NULL);
 	KA_CHECK(!atomic_read(&inside) && atomic_read(&target->rwbase.readers) == READER_BIAS);
@@ -310,6 +324,8 @@ void ka_reader_run(void)
 
 	KA_CHECK(!(cfg.flag & ~31) && !((cfg.flag & EARLY) && (cfg.flag & ANON)));
 	typed = cfg.kind == 9;
+	if (!typed && (cfg.flag & SIGNAL))
+		KA_CHECK(present(B0) && cfg.bg >= 6500000);
 	if (typed) {
 		proj63_thread_rwlock_reader_init(&ka_typed);
 		target = &ka_typed.backend;
