@@ -18,6 +18,9 @@ docset.append(base/'tests/lockcoop/openharmony-rk3568/README.md')
 study=[base/name for name in ('docs/proj63/kernadapt-cooperation',
                               'evidence/proj63/2026-12-18-kernadapt-cooperation',
                               'tests/proj63/kernadapt-cooperation')]
+if (base/'README.en.md').is_file():
+    docset.append(base/'README.en.md')
+docset.extend(sorted((base/'archive/proj63/development').glob('*.md')))
 for folder in study:
     docset.extend(sorted(folder.rglob('*.md')))
 
@@ -44,7 +47,11 @@ for path in docset:
         sections=re.findall(r'\]\(#(sec\d+)\)', page)
         if anchors!=sections or anchors!=[f"sec{x:02}" for x in range(2,20)]:
             errors.append((path.name,"design TOC / section IDs"))
-    for link in re.findall(r'\]\(([^)\s]+)\)',path.read_text(encoding='utf-8')):
+    source=path.read_text(encoding='utf-8')
+    links=re.findall(r'\]\(([^)\s]+)\)',source)
+    if path.parent==base:
+        links.extend(re.findall(r'<(?:a|img)\b[^>]*?(?:href|src)="([^"]+)"',source))
+    for link in links:
         if '://' in link or link.startswith('mailto:'):continue
         location,_,fragment=unquote(link).partition('#')
         q=(path.parent/location).resolve() if location else path

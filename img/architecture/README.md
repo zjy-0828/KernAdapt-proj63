@@ -9,4 +9,4 @@
 
 SVG 文件本身可编辑，无脚本、外部图像或外部字体下载。优先使用 Noto Sans CJK SC、微软雅黑或苹方。图 2 的纵向间隔只表示先后，图 3 右半部分的横坐标与时间成正比。`python3 -B tests/proj63/kernadapt-cooperation/illustrations.py --quick` 复核示例时间、条形位置与诊断截图旁的文字稿。
 
-构图参考了原作 [LockCoop 论文](../../papers/E1-LockCoop.pdf)、[KernAdapt 论文](../../papers/E2-KernAdapt.pdf)的组件划分，以及华中科技大学 [PriChain 技术报告](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/blob/74f8f597ff8665265832a959b5d7253a46af9684/proj62-Linux%20%E9%94%81%E4%BC%98%E5%85%88%E7%BA%A7%E4%BC%A0%E9%80%92.md)的任务关系与时序表达。四图按本项目源码和实验重新绘制。工作流调度 FlowCausal 是独立模块，保留在[原作总体设计](../../docs/architecture.md)中。
+构图参考了原作 [LockCoop 论文](https://github.com/zjy-0828/KernAdapt-proj63/blob/c69ae749f5a18ce993204f8be65c1d57e7a2da86/papers/E1-LockCoop.pdf)、[KernAdapt 论文](https://github.com/zjy-0828/KernAdapt-proj63/blob/c69ae749f5a18ce993204f8be65c1d57e7a2da86/papers/E2-KernAdapt.pdf)的组件划分，以及华中科技大学 [PriChain 技术报告](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/blob/74f8f597ff8665265832a959b5d7253a46af9684/proj62-Linux%20%E9%94%81%E4%BC%98%E5%85%88%E7%BA%A7%E4%BC%A0%E9%80%92.md)的任务关系与时序表达。四图按本项目源码和实验重新绘制。工作流调度 FlowCausal 是独立模块，保留在[原作总体设计](../../docs/architecture.md)中。

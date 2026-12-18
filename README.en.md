@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="README.md">中文</a> · <strong>English</strong><br>
-  <a href="docs/README.en.md">Documentation</a> · <a href="docs/quickstart.en.md">Get started</a> · <a href="docs/benchmarks.md">Results &amp; data</a> · <a href="presentation/">Slides</a> · <a href="CONTRIBUTING.en.md">Contribute</a>
+  <a href="docs/README.en.md">Documentation</a> · <a href="docs/quickstart.en.md">Get started</a> · <a href="docs/benchmarks.md">Results &amp; data</a> · <a href="archive/upstream/presentation/">Slides</a> · <a href="CONTRIBUTING.en.md">Contribute</a>
 </p>
 
 # KernAdapt
