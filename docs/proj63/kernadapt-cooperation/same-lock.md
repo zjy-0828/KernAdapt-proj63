@@ -16,6 +16,7 @@
 |6|只有 H 等 A 后撤销|无剩余等待者|
 
 [第一批原始记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/fixtures/) 中 `m00` 为 K0 五轮。`m01–06` 采用继承版 base，三次 (`02/05/06`) 的串口行交织导致在线回执被拒，整组不采用。PID 1 在 printk 和终端写入之间增加 40 ms 排空时间，仅在夹具之外。`m11–16` 六个冷启动各六轮均通过。解包后在仓库根目录运行 `python3 -B tests/proj63/kernadapt-cooperation/raw.py /解包目录/m1?`，可从小端 64 位记录重查状态、时间顺序、首跑和掩码。这批只证明可达性，未启用本轮独立动作开关。
+
 ## 同一份 LockCoop 上的动作与证据
 
 只有实验构建 `-DLOCKCOOP_KA_LAB` 加上客体显式 `LOCKCOOP_KA=K1…K5` 才启用。Linux 6.18 的 F 分支提供 `proj63_mutex_lock_slowpath` 和 `__mutex_rt_init`。原始候选沿用公开成功返回时的 `lock_owners` 和失败快路径后的查表方式，另存这次持锁者的出生时间。PI 探针用 `lockcoop_mutex_pi.bpf.h` 的实际 backend、contention_begin、可中断调用表、sched_pi_setprio 和返回路径。旧适配器原先在 contention_begin 就写入压力，这时 Linux 还没有完成入树。实验中先留作候选，等真实 sched_switch 挂起时，由 `lockcoop_ka.bpf.h:ka_block` 核对普通公开调用、后端 owner、阻塞节点、双向 TID 与 start_boottime 后，才复用 `add_waiter` 和 `refresh_anchor`。可中断请求只作独立诊断。`ka_slow` 保留原作查表途径，PI 补充只在原作没有对应候选时生效。K5 始终关闭补充，仍核验实时阻塞与优先级。K5 是移植到同一 F 的受控对照，不能当作 c69ae749 原版。
@@ -25,16 +26,19 @@
 保留 `boost_enabled`、`nest_enabled` 和非 sensor 路径，避免 `lockcoop_stopping` 旁路基础记账。K1–K5 同用原 completion_worker 中的实际运行量差值计入虚拟时间，按目标 CPU、TID 和出生时间配对，报告未配对次数。未用授权超过默认 slice 时原公式会记满一个默认片，故仅实验模式改用这个统一口径。紧急入队、虚拟时间提前、抢占 kick、优先派发、额外 helper 的动作开关各自关闭且计数，原默认共享 DSQ 仍正常派发。K0 的整体差异包括 FAIR 与 EXT 更换和整个观测体系，不能单独归因于一条探针。
 
 [动作可达性归档](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/reachable/) 提供串口、QMP、样本、镜像指纹及首次 clang 栈上限错误。改用 sched_switch 专属 per-CPU 暂存后可加载。本节对应较早的事件格式。按[开发记录核验](replay.md)查原始串口，不把这些记录送入修订版的正式汇总。b00 为首条完整记录。b101 的 trylock 持有在 6/6 轮通过 PI 增量写片、下发、首跑及获锁命中，b102 的 K5 同场为零，b103 的 K5 普通 lock 路径 6/6 命中。b104 正常 RT 交接无 EXT 动作，不能说主动拒绝；b105/106 两种撤销后分别 6/6。b107/108 为普通和空等待，b109/110 掩码、过期，b111 任务桶 1% 的 11 次拒绝，b112 静止重初始化两锁共 12 次。b113–116 只破坏局部候选的锁、owner、出生时间或代际，诊断故障模式保守拒绝，不修改 Linux。b117–119 验证 K1/2/3。b120 关闭逐条 BPF 跟踪，只报告计数，表中两个 trace 列零表示无可连接事件。全部是六轮功能检查，未作性能推断。使用 K4 也能观察到后台 M 抢先消耗同一核、X 首跑等待增加的情形。
+
 ## 跨请求与持续竞争
 
 [连续性归档](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/continuity/) 中 c01 每轮都替换四类调用者及后台线程并重初始化 A、B，五轮均匹配当轮 TID 和出生时间，没有人为制造 PID 碰撞。c02–05 分别破坏本地候选，真实校验如未拦截将触发 proof_err 并拒收。c06 的任务在撤销后重复工作，实验 tick 在 100 ms 补充窗口内保留任务桶，避免删除空压力时又给同一任务满桶。70 轮累计 16 次加片、71 次预算拒绝，其中同一轮可能多个 tick。c07 重复双捐赠者场景 24 次，17 次写片、14 次拒绝。
 
 `stream.c` 的三名普通客户执行固定工作量闭环，H 按绝对时刻周期性请求，一律正常交接，M 只做后台工作。普通 L 固定在 1，X、Y 分别可在 1/2 和 1/4 运行。真实工作序号和 32 位共享数组的校验和重建互斥次序。窗口以请求完成计吞吐，以发起时刻选等待，保留收尾未完成的请求，后台及最大进展间隔计入两端。CPU 记账包含每名客户最后一个请求排空，时钟门与正式统计另列。`stream1-K*` 四次 2 s 冷启动用于查错。K4 有 35 次定向放置，62 次实时证据不符，零加片。普通吞吐为 84.5 次/s，K1 为 136.0，K0 为 543.5。首次入队时的 owner 在多次交接中可能已经变化。此批保留为首版结果，后续检查重新关联的必要性。
+
 ## 多等待者交接时的 PI 增量
 
 仅靠任务缓存的首版在 [九次后续排查](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/queue/cache-only.tar.xz) 中重新关联次数全部为零。Linux 6.18 `kernel/locking/rtmutex.c:try_to_take_rt_mutex` 在普通交接时可将剩余队首加入新 owner 的 pi_waiters，未在此处直接刷新 `pi_top_task`。不能把这个缓存当作完整等待树。`ka_head` 用 CO-RE 取得当前锁的 `waiters.rb_leftmost`，核对 tree、lock、task、反向 pi_blocked_on 及第二次读到的队首。`ka_recheck` 在公开普通获锁返回时，只关联仍有同一次 PI 等待记录、已经睡眠且不在运行队列的真实普通队首。沿用原 add_waiter 和 refresh_anchor，不修改冻结锁层。新持锁者不会继承旧 pressure 总数，K5 始终没有此增量。上述“只用任务缓存”说明由此处取代，最终生效门使用同锁实际队首。所有观察都可能错过瞬态，故一次未通过就放弃，严禁据此推测捐赠。
 
 [修正后六次诊断](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/queue/verified-head.tar.xz) 中 st4-1 有 27 次已核对原主与现主的重新关联，26 次写入，其中 5 次在临界区结束前迎来下一名 H。13 次 DSQ 后的首跑、获锁 CPU 均命中，12 次发生在 H 之后的紧邻普通交接。H 固定每 22 ms 请求，全部正常完成。可用 `python3 -B tests/proj63/kernadapt-cooperation/stream.py /解包目录/st4-*` 重查；其他五次只有启动总数和逐请求内核记录。此处只证实触发与时序，不能根据这些动作数推断进展或物理缓存受益。
+
 ## 扩大重复次数后的同步边界
 
 e98f714 的 [qa2 诊断](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/diagnostic/) 已有 118 次冷启动通过，含修订后的读者竞争登记。随后 [pilotA](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/pilots/) 的 chain-K1 在较多次重复中触发 L 的快照断言，本批不采用。旧轮次中协调线程先读 on_cpu/on_rq，再查树，这两次读取不能给出同一时刻的快照。唤醒后标志尚未更新时有机会过早进入取样，原记录没有保留出错现场全部字段，不能据此断定唯一根因。新夹具在 H/D/X 相应公开调用内有真实 pi_blocked_on 且非抢占切出时才发布本轮标记，控制器用 acquire 读标记，再确认不在 CPU 与队列、树内仍有同一个节点。优先级和类检查保持不变。三次短工作压力每次启动含 256 预热与 1024 次，单锁、双锁、保留捐赠三种负载分别观察到旧判据提前 0、2、1 次，全部通过新判据。KA_SYNC 记录的是提前取样被拦截次数。

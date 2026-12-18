@@ -48,7 +48,8 @@
 
 1. **取消后的剩余捐赠。** [跨锁取消记录](log/mixed/docker-11/container-boot/01-11.serial.txt)显示，H 取消后，L2 的有效优先级由 19 调整为 59。内锁交接后，L2 才恢复到基础值 89。
 2. **登记读者与读计数。** [V5 读者实验 C 组](log/rwlock/round-1-C/guest.serial)中，写者先后向两名登记读者捐赠。在三读者用例中，两名登记读者退出后，第三名读者仍持有读权，写者继续等待。
-3. **调度动作的时序。** [LockCoop 协同实验 C 组](log/cooperation/current-c-workload.json)中，首次增加的 500,000 ns 运行时间片发生在 PI 生效前。四个有效捐赠窗口内均未观测到重复增加时间片。
+3. **调度动作的时序。** [早期 LockCoop 协同实验 C 组](log/cooperation/current-c-workload.json)中，首次增加的 500,000 ns 运行时间片发生在 PI 生效前。四个有效捐赠窗口内均未观测到重复增加时间片。
+4. **捐赠撤销后的交接。** [六 vCPU KVM 双锁实验](#cooperation)中，H 取消后，内核撤销对 X 和 L 的捐赠。X 仍在等 L 释放 A。此时 LockBoost 可以帮助 L 完成剩余临界区，LockNest 能改变 X 首次恢复运行的位置。放置目标与后台任务重合时，X 的等待反而可能变长。
 
 <details>
 <summary>查看各项测试的验证范围与限制</summary>
@@ -375,6 +376,8 @@ Mixed 11 与 V5 是两套独立的历史构建。Mixed 11 同时启用普通 mut
 
 ### 11.4 有效捐赠期间的时间片核验
 
+本小节引用早期单线程 TCG 的 C 组功能记录。第 11.5 至 11.7 节使用单独构建的六 vCPU KVM 客体，启动、配置和测量数据分开存放。
+
 LockCoop 按公开锁地址、内部 guard 和任务身份关联事件。[协同实验 C 组串口](log/cooperation/current-c-workload.serial)中，第一名读者为线程 181，等待者为线程 183。下列事件对应同一个 `sem` 和同一名持有者。
 
 | 时间戳 ns | 事件 | 判读 |
@@ -566,8 +569,10 @@ python3 -B "$t/from_git.py" --case 18
 |---|---|---|
 | 严格调试配置 C 下，BPF 程序挂载返回 `-ENOENT` | 该配置下无法按常规方式附着到 `mutex_lock`。加载器启用专用编译选项，在 `mutex_lock_nested` 上挂载 fentry/fexit，并按 `contention_begin` 的标志识别睡眠等待。运行环境同时挂载 tracefs 并补齐同步库 | [失败串口](log/cooperation/original-clean-c.serial) · [调度器生命周期](log/cooperation/current-c-lifecycle.json) · [负载事件](log/cooperation/current-c-workload.json) |
 | 负载已完成，观测记录中没有读者捐赠 | 仅跟踪原有线程态接口会遗漏读者接口内部的 rwsem 事件。观测程序增加后端对象与持有任务的身份匹配 | [零观测样本](log/cooperation/workload-typed-only.serial) · [事件匹配条件](tests/cooperation/validate-reader-workload.py) |
-| 多线程 TCG 运行期间出现内核 panic | 保留异常现场。LockCoop 功能联调的成功结论限于六个客体 vCPU、单线程 TCG 的实验配置 | [异常串口](log/cooperation/workload-rwsem-mttcg.serial) |
+| 多线程 TCG 运行期间出现内核 panic | 保留异常现场。该版 C 组成功记录仅覆盖单线程 TCG 上的六个客体 vCPU。后续 KVM 复验使用其他镜像 | [异常串口](log/cooperation/workload-rwsem-mttcg.serial) |
 | 写者取消实验出现五秒超时 | 写者已有待决信号，仍在 CPU 上运行，等待关系未解除。现象与持续检查运行中持有者的路径相符，因缺少逐指令采样，尚不能确定具体停留位置。另行构建允许写者睡眠的等待原型进行对照 | [诊断记录](log/cooperation/cancel/diagnostic/FINDINGS.md) · [原型复验范围](log/cooperation-cancel-v2/README.md) |
+| 双读者用例只干扰第一侧，第二侧仍获得额外片额 | 原版仅检查本地队列积压，未确认竞争者身份。停止使用该版，增加对登记后台任务代际、亲和性和实际排队状态的校验。另行验证无干扰、单侧与双侧竞争 | [读者检查](docs/proj63/kernadapt-cooperation/readers.md#拒收及最终竞争证据) |
+| 热锁首轮第五次预检出现完整性错误 | 撤回整版。补充定位试验观察到暂写后等待依据失效，无法回推首次错误的唯一原因。改为写前与暂写后核对同一普通队首。失效则取消或恢复原时间片，不退还预算 | [停批记录](evidence/proj63/2026-12-18-kernadapt-cooperation/first-run/README.md) · [失效保护](docs/proj63/kernadapt-cooperation/same-lock.md#热锁预检与修订) · [拒收索引](docs/proj63/kernadapt-cooperation/failures.md) |
 | SQLite 实验将 `BG=2,3` 误判为 `BG=2` | 校验程序改为比较完整的 CPU 集合。按实际放置情况复核八次启动，另发现一组对照的时钟源不一致 | [放置校验](tests/proj63/pi-completion/rq-sqlite-audit.py) · [原始批次](log/negative/sqlite-affinity/) |
 | 编译器版本不一致，部分日志缺失 | V5 统一使用 GCC 11.4 Ubuntu .4 重编，Mixed 11 固定使用 .3。Phase 3 缺失的三份日志均以摘要与原清单一致的副本恢复 | [混合工具链记录](log/negative/reader-mixed-toolchain/) · [原始摘要清单](evidence/proj63/2026-12-07-phase3-four-mode/SHA256SUMS) |
 
@@ -597,7 +602,7 @@ python3 -B "$t/from_git.py" --case 18
 
 - **调度与资源管理**　LockCoop、LockBoost、LockNest、FlowCausal 和资源控制模块沿用 KernAdapt 的设计。项目在锁层与调度器之间增加了优先级捐赠与恢复的协同验证。[模块来源与项目贡献](docs/原作与本届增量说明.md)给出对应版本与源码位置。
 - **Linux 内核与项目实现**　内核部分沿用 Linux 的 rtmutex、rwbase、调度器及优先级传播机制。项目在此基础上实现编译配置、普通锁接入、读者登记、观测适配与配套实验。各文件的授权范围见[第三方来源与许可证](docs/第三方来源与许可证.md)。
-- **AI 辅助开发**　Codex 及并行代理参与锁算法与代码实现、测试夹具和校验程序开发、实验编排与运行、独立复算、报告及演示素材制作。本设计文档由 AI 根据源码与实测记录起草。参赛队员须结合实际工作审阅、补充和修订文档，并在参赛前核实贡献归属、许可证和 AI 使用披露。详见[AI 参与范围](docs/AI辅助开发说明.md)和[原始署名](NOTICE.md)。
+- **AI 辅助开发**　此前多个阶段使用了 Codex 和并行代理。本地同锁协同专项由一个 Codex 会话编写并修改 BPF、加载器、控制面和测试程序，执行实验、复算并制作图表及终端截图。两套复算程序提供交叉检查，尚无参赛队员或另一台机器独立核签。本设计文档由 AI 根据源码与实测记录起草。参赛队员须结合实际工作审阅、补充和修订文档，并在参赛前核实贡献归属、许可证和 AI 使用披露。详见[AI 参与范围](docs/AI辅助开发说明.md)和[原始署名](NOTICE.md)。
 
 <a id="sec17"></a>
 
@@ -615,7 +620,7 @@ python3 -B "$t/from_git.py" --case 18
 2. [KernAdapt 源码与原作](https://gitcode.com/qq_51183872/KernAdapt)及[引用信息](CITATION.cff)。
 3. [Linux 6.18 源码包](https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.tar.xz)与 [rtmutex 设计说明](https://docs.kernel.org/locking/rt-mutex-design.html)。
 4. [Linux 锁类型与上下文约束](https://docs.kernel.org/locking/locktypes.html)。
-5. [PriChain 参考仓库](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/tree/74f8f597ff8665265832a959b5d7253a46af9684)，参考其[技术文档](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/blob/74f8f597ff8665265832a959b5d7253a46af9684/proj62-Linux%20%E9%94%81%E4%BC%98%E5%85%88%E7%BA%A7%E4%BC%A0%E9%80%92.md)分锁呈现实测和取证的组织方式。[公开值独立复算与负载差异](tests/proj63/latency16/prichain.md)单列。本届图表全部取自本项目实测。
+5. [PriChain 参考仓库](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/tree/74f8f597ff8665265832a959b5d7253a46af9684)，参考其[技术文档](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/blob/74f8f597ff8665265832a959b5d7253a46af9684/proj62-Linux%20%E9%94%81%E4%BC%98%E5%85%88%E7%BA%A7%E4%BC%A0%E9%80%92.md)分锁呈现实测和取证的组织方式。[公开值独立复算与负载差异](tests/proj63/latency16/prichain.md)单列。本届时序图和数据图取自本项目实测，系统架构与控制流程依据本项目代码绘制。
 
 <a id="sec19"></a>
 
@@ -626,8 +631,8 @@ python3 -B "$t/from_git.py" --case 18
 在完整 Git 检出中执行。`quick` 核验来源、历史时延、资格记录及先导。`all` 另解码完整的串口、请求、退化、失败和恢复记录。现场 KVM 从源码重建的要求和入口见[实验手册](tests/proj63/kernadapt-cooperation/README.md)。
 
 ~~~bash
-bash tests/proj63/kernadapt-cooperation/offline.sh quick
-bash tests/proj63/kernadapt-cooperation/offline.sh all
+make verify-coop-quick
+make verify-coop
 ~~~
 
 ### 时延专项原始数据与适用范围

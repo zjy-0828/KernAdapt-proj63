@@ -24,6 +24,7 @@
 |如何避免把普通请求或历史等待当作动作依据|[同锁校验、预算与重关联](same-lock.md) · [首轮热锁停批记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/first-run/README.md)|
 |两名读者只收到一次捐赠时，还能做什么|[读者窗口、竞争检查和退出](readers.md)|
 |如何将原控制面用于锁负载|[决策流程与候选](policy.md) · [新负载与事先约定的评价标准](../../../tests/proj63/kernadapt-cooperation/control-protocol.md)|
+|哪些数据遭到拒收，为什么没有采用|[七次开发拒收与首轮撤回](failures.md) · [已知限制](../../已知问题与适用范围.md)|
 |如何复算、重建和准备物理机|[字段与时钟](replay.md) · [实验脚本](../../../tests/proj63/kernadapt-cooperation/README.md) · [物理机准备与恢复](physical.md)|
 
 ## 一次离线核查
