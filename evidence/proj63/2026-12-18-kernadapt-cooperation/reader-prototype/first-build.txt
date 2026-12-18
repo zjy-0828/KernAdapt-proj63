@@ -1,0 +1,13 @@
+make: Entering directory '/home/zhoujingyi/ka-coop-1218/repo/results/coop/linux/tools/sched_ext'
+Makefile:148: warning: overriding recipe for target '/home/zhoujingyi/ka-coop-1218/repo/results/coop/bpf/build/obj/libbpf/libbpf.a'
+Makefile:139: warning: ignoring old recipe for target '/home/zhoujingyi/ka-coop-1218/repo/results/coop/bpf/build/obj/libbpf/libbpf.a'
+make: Leaving directory '/home/zhoujingyi/ka-coop-1218/repo/results/coop/linux/tools/sched_ext'
+In file included from /home/zhoujingyi/ka-coop-1218/repo/src/lockcoop/src/sched_ext/scx_lockcoop.c:69:
+/home/zhoujingyi/ka-coop-1218/repo/results/coop/bpf/scx_lockcoop.bpf.skel.h:433:40: error: field ‘ka_stamp’ has incomplete type
+  433 |                 struct ka_reader_stamp ka_stamp;
+      |                                        ^~~~~~~~
+In file included from /home/zhoujingyi/ka-coop-1218/repo/src/lockcoop/src/sched_ext/scx_lockcoop.c:69:
+/home/zhoujingyi/ka-coop-1218/repo/results/coop/bpf/scx_lockcoop.bpf.skel.h: In function ‘scx_lockcoop__assert’:
+/home/zhoujingyi/ka-coop-1218/repo/results/coop/bpf/scx_lockcoop.bpf.skel.h:141041:24: error: expression in static assertion is not an integer
+141041 |         _Static_assert(sizeof(s->bss->ka_stamp) == 40, "unexpected size of 'ka_stamp'");
+       |                        ^~~~~~

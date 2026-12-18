@@ -29,6 +29,9 @@
 #include <bpf/btf.h>
 #include <scx/common.h>
 #include <scx/lockcoop_mutex_pi.h>
+#ifdef LOCKCOOP_KA_LAB
+#include <scx/lockcoop_ka.h>
+#endif
 #include <scx/lockcoop_rwsem_pi.h>
 
 #ifdef __GLIBC__
@@ -1440,6 +1443,8 @@ static int print_rwsem_pi_event(void *ctx, void *data, size_t size)
 static int print_mutex_pi_event(void *ctx, void *data, size_t size)
 {
 #ifdef LOCKCOOP_KA_LAB
+	if (size == sizeof(struct ka_peer_event))
+		return ka_print_peer(data);
 	if (size == sizeof(struct ka_event))
 		return ka_event_print(data);
 #endif
@@ -2139,6 +2144,9 @@ restart:
 	if (skel->rodata->ka_lab) {
 		if (!skel->links.ka_recheck || !skel->links.ka_block || !skel->links.ka_slow || !skel->links.ka_reset)
 			SCX_BUG("Missing KA probe");
+		if (skel->rodata->ka_peer_on &&
+		    (!skel->links.ka_open_writer || !skel->links.ka_close_reader || !skel->links.ka_close_writer))
+			SCX_BUG("Missing reader probes");
 		puts("KA_ATTACHED slow=1 block=1 reset=1 recheck=1");
 	}
 #endif

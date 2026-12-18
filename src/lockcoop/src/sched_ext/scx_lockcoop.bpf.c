@@ -3932,6 +3932,8 @@ static __always_inline void account_successful_boost(struct contention_info *inf
 	}
 }
 
+#include <scx/lockcoop_ka_reader.bpf.h>
+
 static __always_inline void boost_owner_on_run(struct task_struct *p)
 {
 	struct contention_info *info;
@@ -4501,6 +4503,7 @@ void BPF_STRUCT_OPS(lockcoop_tick, struct task_struct *p)
 
 	if (fifo_sched || sensor_only_mode)
 		return;
+	ka_peer_tick(p);
 	info = bpf_map_lookup_elem(&contended_tasks, &tid);
 	if (!info)
 		return;

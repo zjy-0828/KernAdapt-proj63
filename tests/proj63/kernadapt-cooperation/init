@@ -68,6 +68,14 @@ case "$mode" in
     K[1-5])
         read -r la lb rsem rtyped < /sys/kernel/ka_lab/objects || fail scope
         export LOCKCOOP_REPORT_READY=1 LOCKCOOP_KA="$mode" LOCKCOOP_KA_A="$la" LOCKCOOP_KA_B="$lb" LOCKCOOP_KA_FAULT="$fault"
+        if [ "$testcase" = reader ]; then
+            [ $((flag & 16)) -eq 0 ] || fail mixed-service
+            case "$kind" in
+                8) export LOCKCOOP_KA_READER="$rsem";;
+                9) export LOCKCOOP_KA_READER="$rtyped";;
+                *) fail reader-type;;
+            esac
+        fi
         opt=--mutex-pi
         [ "$trace" != 1 ] || opt=--mutex-pi-trace
         /bin/scx_lockcoop --sync-path-profile mutex "$opt" --stats-only --boost-profile bounded \

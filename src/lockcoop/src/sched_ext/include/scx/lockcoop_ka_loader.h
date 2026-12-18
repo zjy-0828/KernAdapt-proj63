@@ -9,6 +9,16 @@ static const char *const ka_names[KA_FINAL] = {
 	"urgent", "vtime", "kick", "dispatch", "helper", "longcs", "no_cap",
 	"proof_err", "charge", "missed", "duplicate", "slow", "rebind",
 };
+static int ka_print_peer(const struct ka_peer_event *e)
+{
+	printf("KA_PEER ns=%llu end=%llu epoch=%llu sem=%llx primary_guard=%llx peer_guard=%llx "
+	       "primary=%u primary_birth=%llu peer=%u peer_birth=%llu writer=%u writer_birth=%llu "
+	       "before=%llu after=%llu tokens=%llu cpu=%u queued=%u action=%u peer_prio=%u primary_prio=%u\n",
+	       e->ns, e->end, e->epoch, e->sem, e->primary_guard, e->peer_guard, e->primary,
+	       e->primary_birth, e->peer, e->peer_birth, e->writer, e->writer_birth, e->before,
+	       e->after, e->tokens, e->cpu, e->queued, e->action, e->peer_prio, e->primary_prio);
+	return 0;
+}
 static int ka_event_print(const struct ka_event *e)
 {
 	if (!e->action || e->action >= KA_FINAL)
@@ -40,6 +50,10 @@ static void ka_configure(struct LOCKCOOP_SKEL *skel, bool hooks)
 	const char *mode = getenv("LOCKCOOP_KA");
 	typeof(skel->rodata) r = skel->rodata;
 	bool active = mode != NULL;
+	bool reader = active && getenv("LOCKCOOP_KA_READER");
+	bpf_program__set_autoload(skel->progs.ka_open_writer, reader);
+	bpf_program__set_autoload(skel->progs.ka_close_reader, reader);
+	bpf_program__set_autoload(skel->progs.ka_close_writer, reader);
 
 	bpf_program__set_autoload(skel->progs.ka_recheck, active);
 	bpf_program__set_autoload(skel->progs.ka_slow, active);
@@ -64,6 +78,12 @@ static void ka_configure(struct LOCKCOOP_SKEL *skel, bool hooks)
 	if (!r->ka_a || !r->ka_b || r->ka_a == r->ka_b || fault > 4 ||
 	    (fault && !r->mutex_pi_trace))
 		SCX_BUG("Invalid KA objects / diagnostic fault request");
+	if (reader) {
+		r->ka_sem = ka_arg("LOCKCOOP_KA_READER",16);
+		if (fault || !r->ka_sem || (mode[1]!='1' && mode[1]!='2'))
+			SCX_BUG("Reader cooperation needs the two-arm K1/K2 profile");
+		r->ka_peer_on = true;
+	}
 	r->ka_fault = fault;
 	r->ka_lab = true;
 	r->ka_do_slice = strchr("245", mode[1]) != NULL;
@@ -85,6 +105,22 @@ static void ka_report(struct LOCKCOOP_SKEL *skel)
 {
 	if (!skel->rodata->ka_lab)
 		return;
+	if (skel->rodata->ka_peer_on) {
+		printf("KA_PEER_TOTAL sem=%llx calls=%llu armed=%llu ineligible=%llu candidates=%llu "
+		       "passive=%llu grants=%llu denies=%llu no_load=%llu ns=%llu invalid=%llu lost=%llu\n",
+		       (unsigned long long)skel->rodata->ka_sem,
+		       (unsigned long long)skel->bss->ka_wseq,
+		       (unsigned long long)skel->bss->ka_peer_armed,
+		       (unsigned long long)skel->bss->ka_peer_ineligible,
+		       (unsigned long long)skel->bss->ka_peer_candidates,
+		       (unsigned long long)skel->bss->ka_peer_passive,
+		       (unsigned long long)skel->bss->ka_peer_granted,
+		       (unsigned long long)skel->bss->ka_peer_denied,
+		       (unsigned long long)skel->bss->ka_peer_noload,
+		       (unsigned long long)skel->bss->ka_peer_ns,
+		       (unsigned long long)skel->bss->ka_peer_invalid,
+		       (unsigned long long)skel->bss->ka_peer_lost);
+	}
 	printf("KA_ACTION");
 	for (int n = 1; n < KA_FINAL; n++)
 		printf(" %s=%llu", ka_names[n], (unsigned long long)skel->bss->ka_counts[n]);

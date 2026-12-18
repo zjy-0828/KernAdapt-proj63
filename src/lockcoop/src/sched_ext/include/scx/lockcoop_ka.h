@@ -15,4 +15,13 @@ struct ka_event {
 	unsigned int action, site, owner, waiter;
 	int cpu, anchor, selected, prio, normal, detail;
 };
+struct ka_reader_stamp {
+	unsigned long long owner_birth[2], writer_birth;
+	unsigned int owner[2], writer;
+};
+struct ka_peer_event {
+	unsigned long long ns, end, epoch, sem, primary_guard, peer_guard;
+	unsigned long long primary_birth, peer_birth, writer_birth, before, after, tokens;
+	unsigned int primary, peer, writer, cpu, queued, action, peer_prio, primary_prio;
+};
 #endif

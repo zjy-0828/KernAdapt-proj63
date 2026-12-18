@@ -50,7 +50,10 @@ def config(folder, raw, cfg):
     else:
         require('KA_EVENT ' not in raw and 'MUTEX_PI ns=' not in raw, 'unexpected trace')
     deny = list(map(int,re.findall(r'boost budget deny task/lock/cgroup=(\d+)/(\d+)/(\d+)',raw)[-1]))
-    require(sum(deny)==a['deny'], f'denials {deny} vs {a["deny"]}')
+    peer=single(raw,'KA_PEER_TOTAL',('sem',)) if 'KA_PEER_TOTAL ' in raw else {}
+    if peer:
+        require(cfg['kind'] in (8,9), 'unexpected reader programs')
+    require(sum(deny)==a['deny']+peer.get('denies',0), f'denials {deny} vs {a["deny"]}')
     a.update(zip(('deny_task','deny_lock','deny_group'),deny))
     return p, Counter(a)
 

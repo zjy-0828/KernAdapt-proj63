@@ -105,10 +105,53 @@ def characterize(s):
                 post=s['h_return']-max(s[f'r{i}_dropped'] for i in range(3)))
 
 
+def verify_peer(raw,c,p,a,obj,roles,rows):
+    if 'KA_PEER_TOTAL ' not in raw:
+        require('KA_PEER ' not in raw,'unbound peer trace')
+        return
+    z=single(raw,'KA_PEER_TOTAL',('sem',))
+    require(z['sem']==obj['sem'] and not z['invalid'] and not z['lost'] and
+            not obj['service'] and not a['write'] and not a['nest_dsq'],'bad peer profile')
+    calls=0 if c['kind']==8 and c['flag']&4 else len(rows)
+    expect=0 if c['flag']&(2|8) else calls
+    require(z['calls']==calls and z['armed']==expect and z['ineligible']==calls-expect and
+            z['candidates']==z['grants']+z['denies']+z['passive']<=expect,'eligibility')
+    require(z['passive']==(0 if p['slice'] else z['candidates']) and
+            z['ns']==p['grant']*z['grants'] and z['denies']==sum(a[k] for k in
+              ('deny_task','deny_lock','deny_group')), 'peer service budget')
+    if not c['bg']:
+        require(not z['candidates'], 'no competing thread')
+    a.update({'peer_'+k:v for k,v in z.items() if k!='sem'})
+    if not p['trace']:
+        require('KA_PEER ' not in raw,'trace in measurement')
+        return
+    events=records(raw,'KA_PEER',('sem','primary_guard','peer_guard'))
+    require(len(events)==len({e['epoch'] for e in events})==z['candidates'],'duplicate / lost')
+    require(Counter(e['action'] for e in events)==Counter({0:z['passive'],1:z['denies'],2:z['grants']}),
+            'reader counters')
+    for e in events:
+        require(1<=e['epoch']<=len(rows),'writer epoch')
+        s=rows[e['epoch']-1]
+        j=s['h_guard']
+        k=1-j
+        for key,role in [('writer','W'),('primary',f'R{j}'),('peer',f'R{k}')]:
+            require(e[key]==roles[role]['tid'] and e[key+'_birth']==roles[role]['birth'],'identity')
+        require(e['sem']==obj['sem'] and e['primary_guard']==obj[f'g{j}'] and
+                e['peer_guard']==obj[f'g{k}'] and e['cpu']==roles[f'R{k}']['cpu'] and
+                e['queued']>0 and e['peer_prio']==s[f'r{k}_prio']==120 and
+                e['primary_prio']==s[f'r{j}_prio']==19 and s['count']==2, 'peer guard mismatch')
+        require(s[f'r{j}_pi19']<=e['ns']<=e['end']<=min(s[f'r{j}_end'],s[f'r{k}_end'],s['h_return'])
+                and (not s[f'r{k}_pi19'] or e['end']<=s[f'r{k}_pi19']), 'expired service window')
+        require(0<e['before']<=5000000 and e['after']-e['before']==(p['grant'] if e['action']==2 else 0)
+                and e['tokens']<=p['task_pct']*1000000, 'peer budget')
+        require(f'M{k}' in roles and e['ns']<s[f'm{k}_end'], 'no actual competing client')
+
+
 def analyze(d):
     m,raw,c=load(d)
     p,a=config(d,raw,c)
     obj,svc,roles,rows=replay(d,m,raw,c)
+    verify_peer(raw,c,p,a,obj,roles,rows)
     return m,raw,c,p,a,obj,svc,roles,rows
 
 

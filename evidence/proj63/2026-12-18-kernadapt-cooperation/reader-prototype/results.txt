@@ -1,0 +1,17 @@
+boot lock flags mask rounds armed candidates grants denies passive grants_ns
+rp1 rwsem 0 6 8 8 8 8 0 0 28000000
+rp2-01 rwsem 0 6 12 12 12 0 0 12 0
+rp2-02 rwsem 0 6 12 12 12 12 0 0 42000000
+rp2-03 typed 0 6 12 12 12 12 0 0 42000000
+rp2-04 rwsem 0 6 12 12 0 0 0 0 0
+rp2-05 typed 0 6 12 12 0 0 0 0 0
+rp2-06 rwsem 0 2 12 12 0 0 0 0 0
+rp2-07 rwsem 0 4 12 12 12 12 0 0 42000000
+rp2-08 rwsem 1 6 12 12 0 0 0 0 0
+rp2-09 rwsem 2 6 12 0 0 0 0 0 0
+rp2-10 rwsem 4 2 12 0 0 0 0 0 0
+rp2-11 rwsem 8 6 12 0 0 0 0 0 0
+rp2-12 typed 8 6 12 0 0 0 0 0 0
+rp2-13 typed 0 6 12 12 12 0 12 0 0
+rp2-14 typed 4 6 12 12 12 12 0 0 42000000
+rp2-15 typed 1 6 12 12 0 0 0 0 0
