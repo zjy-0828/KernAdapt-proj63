@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: MIT
+"""Arithmetic and fail-closed cases only. Never part of a performance batch."""
+import unittest
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from stats import Analysis, compare, directions, pair_summary, qualify, spread, out_csv
+from metrics import quantiles
+from formal import series
+from recount import verify_summary
+
+
+def record(d):
+    return dict(meta=dict(host_cpu_ns=100*d),elapsed_ns=d,G=1,
+                cells=dict(wait=dict(**quantiles([d]*7),precise=d>=200)),
+                metrics=dict(throughput=1000/d,same_pct=d/10),meter={},actions={})
+
+
+class TestStats(unittest.TestCase):
+    def test_ranks(self):
+        q=quantiles(range(1,1025))
+        self.assertEqual((q['p50'],q['p95'],q['p99'],q['maximum']),(512,973,1014,1024))
+        self.assertEqual(spread(list(range(1,13)))['iqr'],6)
+        self.assertEqual(spread([30])['median'],30)
+        self.assertEqual(spread([]),{'n':0})
+
+    def test_precheck(self):
+        batch=[record(1000),record(1050)]+[record(200)]*12
+        self.assertEqual(list(qualify(batch))[0]['qualified'],1)
+        batch[1]=record(1051)
+        self.assertEqual(list(qualify(batch))[0]['qualified'],0)
+        batch[1]=record(1000)
+        batch[-1]=record(199)
+        g,=qualify(batch)
+        self.assertEqual((g['qualified'],g['stable'],g['failed_ids']),(0,1,'block-12'))
+        with self.assertRaises(ValueError):
+            list(qualify(batch[:-1]))
+
+    def test_units(self):
+        self.assertEqual(compare(5,1,directions('m.M_max_gap')),80)
+        self.assertEqual(compare(5,1,directions('m.M_rate')),-80)
+        self.assertEqual(compare(0,95,directions('m.same_pct')),95)
+        self.assertIsNone(compare(-1,100,'lower_pct'))
+        self.assertIsNone(compare(0,0,'higher_pct'))
+        self.assertEqual(compare(7,4,directions('a.nest_dsq')),-3)
+        data,_=pair_summary([0,20,20,25]*3,[20,18,20,30]*3,'lower_pct')
+        self.assertEqual([data[k] for k in ('n','improved','worse','equal','undefined','median')],
+                         [9,3,3,3,3,0])
+
+    def test_two_parsers(self):
+        analysis=Analysis()
+        spec=series('quiet')
+        name='numeric-unit'
+        table={}
+        g={}
+        from stats import flatten
+        for i,arm in enumerate(spec['arms']):
+            g[name,arm]=[]
+            for phase,n in [('screen',2),('blocks',12)]:
+                for j in range(1,n+1):
+                    r=record(1000+i*10+j)
+                    table[name,phase,j,arm]=r,flatten(r)
+                    g[name,arm].append(r)
+        analysis.one_scene(name,spec,table)
+        with TemporaryDirectory() as base:
+            root=Path(base)
+            for s in ('gates','pairs','arms'):
+                out_csv(root/(s+'.csv'),getattr(analysis,s))
+            verify_summary(root,g,{name:spec['pairs']})
+            bad=deepcopy(g)
+            bad[name,'K4'][2]['cells']['wait']['precise']=False
+            with self.assertRaises(ValueError):
+                verify_summary(root,bad,{name:spec['pairs']})
+
+
+if __name__=='__main__':
+    unittest.main()
