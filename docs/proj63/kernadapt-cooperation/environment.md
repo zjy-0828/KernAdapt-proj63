@@ -33,3 +33,11 @@ python3 -B "$t/receipt.py" "$w"/{life01,s0?} | diff - "$e/gates.txt"
 | s04、s09 | 五项 PI 宏关闭 | FAIR，三类公开接口与原生 IRQ/BH 回归通过 |
 
 原回归在 /init 之前，在线的 `sanity` 覆盖调用和状态，不声称已在 SCX 下复跑所有争用。真实同锁依赖、可取消场景及主矩阵另有门槛。重建入口按 `kernel.sh diag`、`kernel.sh off`、`loader.sh diag`、`pack.sh`、`python3 -B guest.py 新目录 diag base regress` 顺序执行。仅在隔离客体内挂载。
+
+## 最终输入与编译时类型的区别
+
+[本机验收用输入](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/inputs/)留有三份压缩内核、统一 initramfs、实际编译头文件和由最终三份 vmlinux 的 BTF 导出的头文件。`binding.py` 在临时目录只读解析 x86 启动头、gzip 内嵌配置和 newc 结构。它检查 `/init` 与仓库源码一致，并从 `/bin/scx_lockcoop` 的字节偏移 493984 解析唯一的 ELF64 EM_BPF 对象。按节头表计算的大小为 3,508,688 B。三份镜像内嵌的 `.config` 均须与 [qualification](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/qualification/) 逐字节一致。除编译、输入和输出的摘要外，还核对每份正式计划及资格启动记录。此验证不执行归档中的任何二进制。
+
+`qualification/loader.sha256` 首行的编译时 vmlinux 是 e7cee0f1…，最终诊断 vmlinux 是 49b695be…。触发同步断言后又构建了夹具，复用已装入客体测试的统一调度器。为避免把两次构建混为一谈，`inputs/current.sha256` 另列最后的三份 vmlinux 摘要。`bpftool btf dump file … format c` 的 [原始差异](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/inputs/diag.diff) 只有 `swap_iocb` 与 `iomap_ops` 两个前置声明换序。测量和宏关内核各自有不同对象集合，靠 BPF CO-RE 在加载时适配。没有声称构建产物跨环境逐字节可重现。新构建生成自己的输入摘要，不与本批合并。
+
+该二进制包仅供本机独立验收。测试内核基于 Linux 6.18 与本仓 GPL 补丁、夹具，cpio 含 BusyBox 和加载器的动态依赖，各自许可不变。尚未授权对外发布，本包不作参赛发布包。将来整理对外版本时应取源码、补丁和构建步骤，逐一核对第三方再分发条件与源码提供义务。

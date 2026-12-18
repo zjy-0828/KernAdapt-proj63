@@ -1,0 +1,8 @@
+--- compilation/vmlinux.h
++++ qualification/diag.h
+@@ -67906,2 +67905,0 @@
+-struct swap_iocb;
+-
+@@ -67908,0 +67907,2 @@
++
++struct swap_iocb;
