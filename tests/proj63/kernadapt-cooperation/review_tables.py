@@ -3,6 +3,7 @@
 """All registered workloads, including unsuccessful comparisons. Data never pooled."""
 import argparse
 from pathlib import Path
+from statistics import median
 from summary_data import DATA,LABELS,METRICS,load_csv,check
 
 ROOT='../../../../evidence/proj63/2026-12-18-kernadapt-cooperation'
@@ -62,6 +63,11 @@ class Scene:
         self.cells={(x['arm'],x['metric']):x for x in source('arms')}
         self.effects={(x['pair'],x['metric']):x for x in source('pairs')}
         self.gates={(x['arm'],x['endpoint']):x for x in source('gates')}
+        self.migrations={key:[] for key in self.moves}
+        for r in source('differences'):
+            if r['metric']=='m.migrations':
+                self.migrations[r['pair']].append(int(float(r['raw_delta'])))
+        check(all(len(v)==12 for v in self.migrations.values()),'missing raw migration contrasts')
         self.choices=source('tallies') if self.control else []
         self.valid=sum(int(x['qualified']) for x in self.gates.values())
         check(all(int(x['n'])==12 for x in self.cells.values()) and
@@ -94,8 +100,8 @@ class Scene:
     def pairs(self):
         self.lines.extend(['## 正式配对','',
             '百分比均按每组的左臂为基准，时延和成本下降为正，速率上升为正。同核率用百分点差，'
-            '只描述位置。括号内依次为 12 个变化值中的最小值和最大值。'
-            '缺项保留，基准非正的相对量不入中位数。',''])
+            '只描述位置。括号内为可计算配对的最小值与最大值。'
+            '基准非正时不计算相对量，表中列为缺项。有效配对少于 12 时在变化值旁标明数量。',''])
         if self.stream:
             measures=['m.ordinary_rate','m.throughput','m.same_pct','m.M_rate','m.M_max_gap',
                       't.ordinary_wait.p50','t.ordinary_wait.p99','t.H_wait.p99']
@@ -115,16 +121,27 @@ class Scene:
                     meter=METRICS[m][2]
                     change='—' if not int(q['n']) else (fmt(q['median'],1,2)+u+
                            ' （'+fmt(q['min'],1,2)+'，'+fmt(q['max'],1,2)+'）')
+                    if 0<int(q['n'])<12:
+                        change+=f" 〔{q['n']}/12〕"
                     counts=' / '.join(q[k] for k in ('improved','equal','worse','undefined'))
                     yield [p.replace('/',' → '),fmt(q['benchmark'],meter),fmt(q['treatment'],meter),
                       change,counts,{'0':'未过','1':'合格','':'不适用'}[q['qualified']]]
             rows=list(build())
-            if not rows or all(v[1]==v[2]=='0' for v in rows):
+            if not rows or all(float(q['min'])==float(q['max'])==0
+                               for (a,k),q in self.cells.items() if k==m):
                 continue
             label,unit,_=METRICS[m]
             self.lines.extend(['### '+label+'（'+unit+'）',''])
             title='增 / 平 / 减 / 缺' if m=='m.same_pct' else '改善 / 平 / 退化 / 缺'
             table(self.lines,['基准 → 干预','基准中位','干预中位','变化中位（最小，最大）',title,'计时'],rows)
+
+            if m=='m.migrations':
+                self.lines.extend(['迁移次数常有零基准。为避免误读少数非零基准的百分比，'
+                    '下表另列全部 12 对的实际次数差（干预减基准）。正数表示迁移增加。',''])
+                table(self.lines,['基准 → 干预','差值中位','最小','最大','减少 / 平 / 增加'],(
+                    [p.replace('/',' → '),fmt(median(v)),fmt(min(v)),fmt(max(v)),
+                     f"{sum(x<0 for x in v)} / {v.count(0)} / {sum(x>0 for x in v)}"]
+                    for p,v in self.migrations.items()))
 
     def timing(self):
         self.lines.extend(['## 所有计时端点','',
@@ -151,9 +168,9 @@ class Scene:
 
     def resources(self):
         self.lines.extend(['## 工作、进展与资源','',
-            '每一格为该配置 12 次正式启动的中位数，末列为最长一次。CPU 按任务的调度运行时间计，'
+            '表中给出该配置 12 次正式启动的中位数。分任务表另列全部启动的最长间隔。CPU 按任务的调度运行时间计，'
             '包含最后一次排空。工作量固定的夹具用任务检查点间隔，持续流用完成之间的间隔，'
-            '含观察窗口两端。空格标为 —，表示未产生该字段。',''])
+            '含观察窗口两端。缺少观测的字段以 — 标示。',''])
         if self.stream:
             roles='L X Y H M'
             self.metrics('窗口内完成、竞争与交接',[
@@ -192,7 +209,9 @@ class Scene:
                            val('max_gap',1e6),val('max_gap',1e6,'max')]
         table(self.lines,['任务','臂','完成数','CPU 秒','切换','迁移','最大进展间隔 ms','全组最长 ms'],work())
         if not self.stream:
-            self.lines.extend(['固定工作中 X、W 按成功获锁数计，H 按可中断请求正常取消并返回数计。'
+            self.lines.extend([('固定工作中 W 按成功获锁数计。' if self.reader else
+                 '固定工作中 X 按成功获锁数计。' if self.name=='handoff' else
+                 '固定工作中 X 按成功获锁数计，H 按可中断请求正常取消并返回数计。')+
                 '工作量相同无法单独证明持续公平性。',''])
         self.metrics('每次正式启动的资源中位数',[
             ('所有参与者 CPU 秒','m.cpu',1e9),('所有切换','m.switches',1),('所有迁移','m.migrations',1),
