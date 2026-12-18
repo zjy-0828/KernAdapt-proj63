@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""All registered workloads, including unsuccessful comparisons. Data never pooled."""
+import argparse
+from pathlib import Path
+from summary_data import DATA,LABELS,METRICS,load_csv,check
+
+ROOT='../../../../evidence/proj63/2026-12-18-kernadapt-cooperation'
+POLICY=('residual','handoff','short','clients','long-read','fifo-read','idle-read')
+ENDPOINTS={
+ 'wait':'请求至获锁','owner':'L 工作段','to_switch':'L 工作结束至 X 首跑',
+ 'handoff':'L 工作结束至 X 获锁','remaining':'放行 L 至 X 获锁','hot':'X 持有 A 读取热数据',
+ 'M_launch':'M 开始响应','M_finish':'M 工作完成','ordinary_wait':'普通等待',
+ 'owner_hold':'普通持有工作','after_H_wait':'紧随 H 的普通请求完整等待',
+ 'L_wait':'L 等待','X_wait':'X 等待','Y_wait':'Y 等待','H_wait':'H 等待',
+ 'window_ns':'双读者可观察时段','observed_gap':'干预时段内的离核下界','overlap':'双读者工作区间交叠',
+ 'tail':'末读段结束至 W 获锁','post':'末读解锁返回至 W 获锁'}
+for j in (0,1):
+    for k,t in [('compute','任务 CPU'),('work_wall','放行至结束'),('gap','计算进展间隔'),
+                ('off','最长离核')]:
+        ENDPOINTS[f'R{j}_'+k]=f'R{j} '+t
+    ENDPOINTS[f'M{j}_finish']=f'M{j} 工作完成'
+
+
+def fmt(v,scale=1,d=3):
+    if v in ('',None):
+        return '—'
+    if scale==1 and float(v).is_integer():
+        return f'{int(float(v)):,}'
+    return f'{float(v)/scale:,.{d}f}'.rstrip('0').rstrip('.') or '0'
+
+
+def duration(v):
+    return fmt(v,1e6,5)
+
+
+def table(lines,titles,rows):
+    records=list(rows)
+    if not records:
+        return
+    n=len(titles)
+    lines.extend(['|'+'|'.join(titles)+'|','|---|'+'---:|'*(n-1)])
+    for row in records:
+        check(len(row)==n,'incomplete table row')
+        lines.append('|'+'|'.join(str(q) for q in row)+'|')
+    lines.append('')
+
+
+class Scene:
+    def __init__(self,name,folder):
+        self.name=name
+        self.control=name in POLICY
+        self.reader=name.startswith(('r8-','r9-')) or name.endswith('-read')
+        self.stream=name in ('periodic','hot','clients')
+        self.arms=(list('ABC') if self.control else list('FOCL') if self.reader else
+                   ['K'+str(j) for j in range(6)])
+        self.moves=['A/B','A/C','B/C'] if self.control else (
+            ['F/O','O/C','F/C','F/L','L/C'] if self.reader else
+            ['K0/K1','K1/K2','K1/K3','K2/K4','K3/K4','K5/K4','K0/K4','K0/K2','K0/K3','K1/K5'])
+        def source(f):
+            return [r for r in load_csv(folder/(f+'.csv')) if r['scene']==name]
+        self.cells={(x['arm'],x['metric']):x for x in source('arms')}
+        self.effects={(x['pair'],x['metric']):x for x in source('pairs')}
+        self.gates={(x['arm'],x['endpoint']):x for x in source('gates')}
+        self.choices=source('tallies') if self.control else []
+        self.valid=sum(int(x['qualified']) for x in self.gates.values())
+        check(all(int(x['n'])==12 for x in self.cells.values()) and
+              {a for a,k in self.cells}==set(self.arms),'missing formal record')
+        check({a for a,k in self.effects}==set(self.moves),'missing contrast')
+        check(all(e in ENDPOINTS for a,e in self.gates),'new endpoint')
+        tag='control-report' if self.control else 'report'
+        boot='held' if self.control else 'formal/'+name
+        self.lines=[f'# {LABELS[name]}   ·   `{name}`','',
+            f'[总目录](README.md)　[原始归档]({ROOT}/{boot}/index.json)　[逐次启动]({ROOT}/{tag}/boots.csv)　'
+            f'[逐对原值]({ROOT}/{tag}/differences.csv)　[各项资格]({ROOT}/{tag}/gates.csv)','',
+            f'每臂 2 次预检、12 次独立正式启动，共 {len(self.arms)*14} 次目标测量。'
+            f'时延配置与端点组合共 {len(self.gates)} 项，{self.valid} 项合格。'
+            '预检仅用于判定资格。若有任何一侧计时未过门槛，整项对照只作描述。','']
+        self.lines.extend([('A、B、C 分别为默认、静态增强、自适应。选择可在不同组改变，下面按策略比较。'
+                      if self.control else
+                      'F 为默认 PI，O 挂载仅观测，C 为有界读者服务，L 为原 FIFO50 服务。'
+                      if self.reader else
+                      'K0 默认 PI，K1 仅观测，K2 只加片，K3 只放置，K4 双开，K5 保留双开并关闭 PI 新增关联。'),''])
+
+    def v(self,arm,metric,stat='median',scale=1):
+        return fmt(self.cells.get((arm,metric),{}).get(stat),scale)
+
+    def metrics(self,title,rows,stat='median'):
+        self.lines.extend(['### '+title,''])
+        table(self.lines,['字段',*self.arms],
+              ([label,*[self.v(a,k,stat,scale) for a in self.arms]] for label,k,scale in rows
+               if any((a,k) in self.cells for a in self.arms)))
+
+    def pairs(self):
+        self.lines.extend(['## 正式配对','',
+            '百分比均按每组的左臂为基准，时延和成本下降为正，速率上升为正。同核率用百分点差，'
+            '只描述位置。括号内依次为 12 个变化值中的最小值和最大值。'
+            '缺项保留，基准非正的相对量不入中位数。',''])
+        if self.stream:
+            measures=['m.ordinary_rate','m.throughput','m.same_pct','m.M_rate','m.M_max_gap',
+                      't.ordinary_wait.p50','t.ordinary_wait.p99','t.H_wait.p99']
+        elif self.reader:
+            measures=['t.wait.p50','t.wait.p95','t.wait.p99','t.R1_work_wall.p50',
+                      't.M0_finish.p50','t.M1_finish.p50']
+        else:
+            measures=['t.wait.p50','t.wait.p95','t.wait.p99','t.owner.p50','t.M_finish.p50','m.same_pct']
+        measures.extend(['m.cpu','m.switches','m.migrations'])
+        for m in measures:
+            def build():
+                for p in self.moves:
+                    q=self.effects.get((p,m))
+                    if q is None:
+                        continue
+                    u=' 百分点' if q['unit']=='pp' else '%'
+                    meter=METRICS[m][2]
+                    change='—' if not int(q['n']) else (fmt(q['median'],1,2)+u+
+                           ' （'+fmt(q['min'],1,2)+'，'+fmt(q['max'],1,2)+'）')
+                    counts=' / '.join(q[k] for k in ('improved','equal','worse','undefined'))
+                    yield [p.replace('/',' → '),fmt(q['benchmark'],meter),fmt(q['treatment'],meter),
+                      change,counts,{'0':'未过','1':'合格','':'不适用'}[q['qualified']]]
+            rows=list(build())
+            if not rows or all(v[1]==v[2]=='0' for v in rows):
+                continue
+            label,unit,_=METRICS[m]
+            self.lines.extend(['### '+label+'（'+unit+'）',''])
+            title='增 / 平 / 减 / 缺' if m=='m.same_pct' else '改善 / 平 / 退化 / 缺'
+            table(self.lines,['基准 → 干预','基准中位','干预中位','变化中位（最小，最大）',title,'计时'],rows)
+
+    def timing(self):
+        self.lines.extend(['## 所有计时端点','',
+            '单位 ms。分位值先在每次启动按最近秩计算，表列各臂 12 次分位值的中位数。'
+            '最小、最大是全部正式请求的极值。漂移用两次预检的 P50 差值除以较小值，'
+            '读钟失败数含预检，共 14 次。',''])
+        def results():
+            for end,label in ENDPOINTS.items():
+                for arm in self.arms:
+                    q=self.gates.get((arm,end))
+                    if not q:
+                        continue
+                    def t(k,field='median'):
+                        return duration(self.cells[arm,f't.{end}.{k}'][field])
+                    yield [label,arm,t('minimum','min'),t('p50'),t('p95'),t('p99'),t('maximum','max'),
+                           fmt(q['drift_pct'],1,2),q['failed_clock'],'合格' if q['qualified']=='1' else '未过']
+        table(self.lines,['端点','臂','最小','P50','P95','P99','最大','漂移 %','读钟失败','资格'],results())
+        if self.reader:
+            self.lines.extend(['写者可能先于某次公开读解锁调用返回，所以末读解锁返回至 W 获锁可为负。'
+                '交叠时长和可观察窗口不定义越小越好。',''])
+        if self.stream:
+            self.lines.extend(['等待按 30 秒内发起的请求筛选。完成数按窗口内已释放统计。'
+                '紧随 H 的等待从该普通请求最初发起计，可能早于 H 的获锁。',''])
+
+    def resources(self):
+        self.lines.extend(['## 工作、进展与资源','',
+            '每一格为该配置 12 次正式启动的中位数，末列为最长一次。CPU 按任务的调度运行时间计，'
+            '包含最后一次排空。工作量固定的夹具用任务检查点间隔，持续流用完成之间的间隔，'
+            '含观察窗口两端。空格标为 —，表示未产生该字段。',''])
+        if self.stream:
+            roles='L X Y H M'
+            self.metrics('窗口内完成、竞争与交接',[
+                ('所有已释放请求 / 秒','m.throughput',1),('普通已释放请求 / 秒','m.ordinary_rate',1),
+                ('发起请求','m.requests',1),('实际睡眠请求','m.blocked',1),
+                ('H 周期跳过','m.H_skipped',1),('窗口内开始但未完成','m.backlog',1),
+                ('收尾排空','m.drained',1),('H 前普通交接','m.before_H',1),('H 后普通交接','m.after_H',1),
+                ('同 vCPU 交接 %','m.same_pct',1),('实际 PI 提升','m.pi_up',1),('撤销','m.pi_down',1)])
+        elif self.reader:
+            roles='R0 R1 W M0 M1'
+            self.metrics('读者工作与干扰机会',[
+                ('每次启动请求数','m.requests',1),('R0 迭代','m.R0_iters',1),('R1 迭代','m.R1_iters',1),
+                ('M0 + M1 迭代','m.M_iters',1),('两位读者','m.dual',1),('有效 EXT 同伴','m.eligible',1),
+                ('同伴有后台入队','m.contended',1),('窗口 ≥2 ms','m.eligible_ms',1),
+                ('窗口内离核 ≥0.1 ms','m.delayed',1),('写获锁早于末解锁返回','m.negative_post',1)])
+        else:
+            roles='L X H M'
+            self.metrics('工作和依赖',[
+                ('测量轮次','m.samples',1),('L 迭代','m.L_iters',1),('X 热读取','m.X_hot_reads',1),
+                ('M 迭代','m.M_iters',1),('PI 提升','m.pi_up',1),('撤销','m.pi_down',1),
+                ('M 在 L 结束前已开始','m.preempted',1),('X 同核首跑','m.first_same',1),
+                ('X 同核获锁','m.got_same',1),('同核获锁 %','m.same_pct',1)])
+        def work():
+            for role in roles.split():
+                for a in self.arms:
+                    def val(key,scale=1,stat='median'):
+                        return self.v(a,'m.'+role+'_'+key,stat,scale)
+                    n=val('done')
+                    if n=='—' and role in ('H','X','W'):
+                        n=self.v(a,'m.requests')
+                    if self.name=='handoff' and role=='H':
+                        continue
+                    if n=='0' and val('cpu',1e9) in ('0','—'):
+                        continue
+                    yield [role,a,n,val('cpu',1e9),val('switches'),val('migrations'),
+                           val('max_gap',1e6),val('max_gap',1e6,'max')]
+        table(self.lines,['任务','臂','完成数','CPU 秒','切换','迁移','最大进展间隔 ms','全组最长 ms'],work())
+        if not self.stream:
+            self.lines.extend(['固定工作中 X、W 按成功获锁数计，H 按可中断请求正常取消并返回数计。'
+                '工作量相同无法单独证明持续公平性。',''])
+        self.metrics('每次正式启动的资源中位数',[
+            ('所有参与者 CPU 秒','m.cpu',1e9),('所有切换','m.switches',1),('所有迁移','m.migrations',1),
+            ('服务线程 CPU 毫秒，含预热','m.helper_cpu',1e6),('服务线程启用 ms','m.service_start',1e6),
+            ('服务线程退出 ms','m.service_stop',1e6),('调度器加载 ms','boot.attach_ns',1e6),
+            ('调度器卸载 ms','boot.detach_ns',1e6),('整次执行宿主单调钟秒','boot.wall_ns',1e9),
+            ('宿主所记七个线程 CPU 秒','boot.host_cpu_ns',1e9)])
+        self.lines.extend(['宿主单调钟与客户时钟的差异另有[独立检查](../replay.md)，'
+                           '二者不能相除推导 CPU 占用率。',''])
+
+    def actions(self):
+        self.lines.extend(['## 实际动作和拒绝','',
+            '以下为 12 次正式启动的累计计数，包含每次启动的预热和排空。'
+            '拒绝和写入按动作计，同一轮可以有多次检查。额度为可用时间片，不能当成 CPU 消耗。'
+            '未加载探针的配置不报告探针内部计数。控制策略层只对实际开销字段把无挂载、无动作记为零。',''])
+        groups=[
+            ('原候选','original'),('PI 补足','bridge'),('重新关联','rebind'),('缺少来源','no_source'),
+            ('候选核验不符','bad_edge'),('实时资格不符','reject'),('关闭加片','off'),
+            ('尝试加片','offer'),('实际写片','write'),('预算拒绝','deny'),('任务预算拒绝','deny_task'),
+            ('锁预算拒绝','deny_lock'),('组预算拒绝','deny_group'),('无容量','no_cap'),
+            ('计划放置','nest_plan'),('提交 DSQ','nest_dsq'),('掩码拒绝','nest_mask'),
+            ('锚过期','nest_stale'),('放置拒绝','nest_reject'),('基础记账','charge'),('未配对','missed'),
+            ('重复','duplicate'),('证明错误','proof_err'),('事件丢失','lost')]
+        if self.reader:
+            groups=[('登记受理','peer_armed'),('登记条件不足','peer_ineligible'),('机会','peer_candidates'),
+                    ('仅观测','peer_passive'),('实写','peer_grants'),('预算拒绝','peer_denies'),
+                    ('任务预算拒绝','deny_task'),('锁预算拒绝','deny_lock'),('组预算拒绝','deny_group'),
+                    ('无本地竞争','peer_no_load'),('无效','peer_invalid'),('事件丢失','peer_lost')]
+        info=[(label,'a.'+k,1) for label,k in groups]
+        info.extend([(label,'a.'+k,1e6) for label,k in (
+            [('第二读者授权 ms','peer_ns')] if self.reader else
+            [('写片额度 ms','total_ns'),('扣账 ms','debited_ns')])])
+        if self.reader:
+            info.extend([('L 实际派工','m.jobs',1),('L 被调度次数','m.helper_runs',1),
+                         ('L 实际 CPU 毫秒','m.helper_cpu',1e6)])
+        elif not self.control:
+            info.extend([(label,'a.'+k,1) for label,k in [('紧急入队','urgent'),('vtime 提前','vtime'),
+                         ('额外 kick','kick'),('优先派发','dispatch'),('原 helper','helper')]])
+        self.metrics('累计动作',info,'sum')
+        if self.control:
+            self.lines.extend(['控制策略的额外开销包括三份选择与授权，分别列出确认时间。'
+                'A 和 B 为静态对照，确认针对 C。选择 K0 时原本就保持默认。',''])
+            def choices():
+                for q in self.choices:
+                    distribution='、'.join(k[9:]+' × '+v for k,v in q.items()
+                        if k.startswith('selected_') and int(v))
+                    yield [q['arm'],distribution,q['service'],q['unused_service'],q['jobs'],
+                      q['result_default'],q['result_keep'],q['result_rollback'],q['regression']]
+            table(self.lines,['臂','实际选择','启用 L','零派工 L','派工','默认','建议保留','建议退回','退化触发'],choices())
+            def cost():
+                for q in self.choices:
+                    yield [q['arm'],*[fmt(q[k],1e9,5) for k in (
+                        'profile_ns','decode_ns','decision_and_guard_ns','wall_ns','charged_ns','confirmation_ns')]]
+            table(self.lines,['臂','前置观察 s','解码 s','决策与守卫 s','目标 s','合计不含确认 s','确认 s'],cost())
+            self.lines.extend(['这些用时来自宿主单调钟。合计只包含表列四项，尚有写账、比较和复验。'
+                       '静态策略的回退只是同口径评价，不代表另有确认启动。',''])
+
+    def save(self,out):
+        self.pairs()
+        self.resources()
+        self.actions()
+        self.timing()
+        (out/(self.name+'.md')).write_text('\n'.join(self.lines).rstrip()+'\n')
+
+
+def generate(out,folders):
+    out.mkdir(parents=True,exist_ok=False)
+    paths={}
+    for folder in folders:
+        for r in load_csv(folder/'gates.csv'):
+            check(paths.setdefault(r['scene'],folder)==folder,'duplicate dataset')
+    check(set(paths)<=set(LABELS),'unknown batch')
+    pages=[]
+    for name,title in LABELS.items():
+        if name not in paths:
+            continue
+        scene=Scene(name,paths[name])
+        scene.save(out)
+        pages.append([f'[{title}]({name}.md)','留出' if scene.control else '消融',
+                      '、'.join(scene.arms),len(scene.arms)*12,scene.valid,len(scene.gates)-scene.valid])
+    intro=['# 全部正式对照与计时资格','',
+           '按负载单列，包含全部不利对照。点开可核对逐臂分位数、极值、资源、动作与成对增减。'
+           '计时项按配置和端点去重，含很短的诊断分段，不能用合格比例代替正确率。'
+           '正式启动数不含预检、画像、确认和加载失败注入。','']
+    table(intro,['实验','用途','配置','正式启动','计时合格项','未合格项'],pages)
+    intro.extend(['[统计方法](../replay.md)　[原始证据]('+ROOT+'/)　'
+                  '[生成程序](../../../../tests/proj63/kernadapt-cooperation/review_tables.py)',''])
+    (out/'README.md').write_text('\n'.join(intro))
+    print(len(pages),'independent tables,',sum(int(q[3]) for q in pages),'formal target boots')
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('out',type=Path)
+    p.add_argument('folders',type=Path,nargs='*')
+    a=p.parse_args()
+    generate(a.out,a.folders or [DATA/'report',DATA/'control-report'])

@@ -72,6 +72,6 @@ verify control_stats "$scratch/held/control" "$scratch/control-report"
 diff -rq "$scratch/control-report" "$e/control-report"
 verify clock_domains "$scratch/domains" "${dirs[@]}" --control "$scratch/held/control"
 diff -rq "$scratch/domains" "$e/analyses/domains"
-verify exhibit "$scratch/exhibit"
-diff -rq "$scratch/exhibit" docs/proj63/kernadapt-cooperation/demo
+verify review_tables "$scratch/tables" "$scratch/report" "$scratch/control-report"
+diff -rq "$scratch/tables" docs/proj63/kernadapt-cooperation/tables
 echo 'FULL PASS: raw records agree with the complete registered tables and control decisions.'
