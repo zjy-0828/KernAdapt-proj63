@@ -28,7 +28,10 @@ def fmt(v,scale=1,d=3):
         return '—'
     if scale==1 and float(v).is_integer():
         return f'{int(float(v)):,}'
-    return f'{float(v)/scale:,.{d}f}'.rstrip('0').rstrip('.') or '0'
+    rounded=f'{float(v)/scale:,.{d}f}'.rstrip('0').rstrip('.')
+    if rounded in ('0','-0') and float(v)!=0:
+        return '≈0'
+    return rounded
 
 
 def duration(v):
@@ -147,7 +150,7 @@ class Scene:
         self.lines.extend(['## 所有计时端点','',
             '单位 ms。分位值先在每次启动按最近秩计算，表列各臂 12 次分位值的中位数。'
             '最小、最大是全部正式请求的极值。漂移用两次预检的 P50 差值除以较小值，'
-            '读钟失败数含预检，共 14 次。',''])
+            '读钟失败数含预检，共 14 次。≈0 表示数值非零，按表中精度显示为零。',''])
         def results():
             for end,label in ENDPOINTS.items():
                 for arm in self.arms:
@@ -164,13 +167,15 @@ class Scene:
                 '交叠时长和可观察窗口不定义越小越好。',''])
         if self.stream:
             self.lines.extend(['等待按 30 秒内发起的请求筛选。完成数按窗口内已释放统计。'
-                '紧随 H 的等待从该普通请求最初发起计，可能早于 H 的获锁。',''])
+                '紧随 H 的等待从该普通请求最初发起计，可能早于 H 的获锁。'
+                '同核率按本窗口内发起的请求排序，比较前一持有者工作结束前的 CPU 与下一位获锁时的 CPU。',''])
 
     def resources(self):
         self.lines.extend(['## 工作、进展与资源','',
             '表中给出该配置 12 次正式启动的中位数。分任务表另列全部启动的最长间隔。CPU 按任务的调度运行时间计，'
             '包含最后一次排空。工作量固定的夹具用任务检查点间隔，持续流用完成之间的间隔，'
-            '含观察窗口两端。缺少观测的字段以 — 标示。',''])
+            '含观察窗口两端。间隔列为各次启动内最大值的中位数，末列另取全部启动的最大值。'
+            '缺少观测的字段以 — 标示。',''])
         if self.stream:
             roles='L X Y H M'
             self.metrics('窗口内完成、竞争与交接',[
@@ -205,9 +210,12 @@ class Scene:
                         continue
                     if n=='0' and val('cpu',1e9) in ('0','—'):
                         continue
+                    # Reader checkpoint gaps also have per-request distributions.
+                    gaps=(f't.{role}_gap.maximum' if role in ('R0','R1')
+                          else f'm.{role}_max_gap')
                     yield [role,a,n,val('cpu',1e9),val('switches'),val('migrations'),
-                           val('max_gap',1e6),val('max_gap',1e6,'max')]
-        table(self.lines,['任务','臂','完成数','CPU 秒','切换','迁移','最大进展间隔 ms','全组最长 ms'],work())
+                           self.v(a,gaps,'median',1e6),self.v(a,gaps,'max',1e6)]
+        table(self.lines,['任务','臂','完成数','CPU 秒','切换','迁移','最大无进展间隔 ms','全组最长 ms'],work())
         if not self.stream:
             self.lines.extend([('固定工作中 W 按成功获锁数计。' if self.reader else
                  '固定工作中 X 按成功获锁数计。' if self.name=='handoff' else

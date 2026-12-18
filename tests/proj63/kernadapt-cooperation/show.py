@@ -169,7 +169,7 @@ def stream(data):
             print('   '.join(pieces))
     print(RULE)
     print('K0 PI | K1 observe | K2 Boost | K3 Nest | K4 both | K5 both without PI-added links')
-    print('Same CPU = adjacent acquisitions on the same vCPU as the previous release.')
+    print('Same CPU = previous end-of-work vCPU matches the next acquisition vCPU.')
     print('WSL host and guest clocks can disagree. No physical cache or bare-metal inference.')
 
 
