@@ -113,6 +113,7 @@ done
 timed_log formal-replay python3 -B "$t/stats.py" "$out/report" --all "${dirs[@]}"
 timed_log formal-recount python3 -B "$t/recount.py" --report "$out/report" "${dirs[@]}"
 timed_log chain-order python3 -B "$t/order_check.py" "$out/formal-chain" "$out/chain-order.csv"
+timed_log stream-order python3 -B "$t/stream_order.py" "$out/stream-order" "$out/formal-periodic" "$out/formal-hot"
 if [[ $op == study ]]; then exit 0; fi
 timed_log register-control python3 -B "$t/control.py" prepare "$out/control" --qa "$out/qa3" --pilot "$out/pilotB"
 timed_log control python3 -B "$t/control.py" run "$out/control"
