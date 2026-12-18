@@ -1,10 +1,10 @@
 # 六核协同客体与冻结锁层核验
 
-**阶段二 · 基础环境首轮 10/10 冷启动。这里仅报告对接前的可用性。**
+最初的客体环境检查通过 10 次冷启动。之后的[功能验证](qualification.md)和[正式对照](README.md)各自使用独立数据。运行软件的文件、源码包和许可见[客体构建输入](inputs.md)。
 
 宿主为 WSL2 Ubuntu 22.04，WSL Linux 6.18.58.1，32 个逻辑处理器。QEMU 6.2 使用 `pc,accel=kvm`、`-cpu host`、512 MiB、六个 vCPU、无网络无磁盘。QMP 先在 prelaunch 读取实际 KVM 状态和线程，再把主线程绑到宿主逻辑 CPU0，vCPU0–5 分别绑到 2、4、6、8、10、12。前后保存亲和性与 schedstat，退出前暂停。不能据此推断 Windows 最终物理核或缓存命中。客体 Linux 6.18.0，GCC 11.4.0 Ubuntu 22.04.5，非 PREEMPT_RT，保留 950000 µs 的 RT 运行时限制。
 
-## 哪些东西变了
+## 与锁层时延实验的配置差异
 
 - `prepare.sh` 对 [Linux 6.18 压缩包、P0 五片和 24 片 F](../../../kernel/patches/latency16/README.md) 校验内容，逐片零模糊应用。先比较 28 个 P0 产物，再以 `selected-core.json` 的 7 个结果覆盖对应预期，检查 [全部 28 项](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/environment/lock-files.sha256)。锁层文件保持 F 字节。测试只向生成树 `kernel/Makefile` 追加 `ka/`，测量和回归对象在 `kernel/ka`，不改 `kernel/locking`。
 - [配置增量](../../../tests/proj63/kernadapt-cooperation/scx.config)基于 latency16 tinyconfig。`BPF_SYSCALL/JIT/JIT_ALWAYS_ON` 启用 eBPF 路径，非特权 BPF 默认关。`DEBUG_KERNEL/DWARF4/BTF` 生成客体类型，`SCHED_CLASS_EXT` 允许挂载原调度器。`CGROUPS/CGROUP_SCHED/CGROUP_BPF` 支持资源域。`PERF_EVENTS/KPROBES/FTRACE/FUNCTION_TRACER/DYNAMIC_FTRACE/KPROBE_EVENTS/FTRACE_SYSCALLS/BPF_EVENTS/KALLSYMS_ALL` 支持跟踪、链接和实际调度观察。frame pointer 用于诊断。`NET/UNIX` 支持本地运行库，未配置虚拟网卡。`TMPFS/SHMEM/RD_GZIP/IKCONFIG_PROC/PROC_SYSCTL/SYSCTL` 支持 initramfs、接口和配置回读。`MULTIUSER/POSIX_TIMERS/EPOLL/EVENTFD/SIGNALFD/TIMERFD/MEMBARRIER/RSEQ` 提供加载器和 libc 所需运行环境。

@@ -1,0 +1,145 @@
+{
+  "busybox-static": {
+    "architecture": "amd64",
+    "binary_version": "1:1.30.1-7ubuntu3.1",
+    "copyright": "busybox-static-copyright",
+    "copyright_sha256": "336d995e819d3a7a3fdbf3f5041c07094f75ee849acb3bb742b7503d45786329",
+    "files": [
+      {
+        "bytes": 2193272,
+        "guest": "bin/busybox",
+        "installed": "bin/busybox",
+        "sha256": "b3c1009e1b5c927e537487c80639cdf404f69e3eb49371d9be5d841672be3ff9"
+      }
+    ],
+    "source": "busybox",
+    "source_files": [
+      {
+        "sha256": "c1140501b5666fcf2c29f371016290dfc52964a4c303b352c565a8ce78ce7a95",
+        "size": 2423,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/b/busybox/busybox_1.30.1-7ubuntu3.1.dsc"
+      },
+      {
+        "sha256": "3d1d04a4dbd34048f4794815a5c48ebb9eb53c5277e09ffffc060323b95dfbdc",
+        "size": 7793781,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/b/busybox/busybox_1.30.1.orig.tar.bz2"
+      },
+      {
+        "sha256": "5bc1660e21fb5a0b2ada3e26ae4e2d20d50477555e56df72503f0f091c4fd653",
+        "size": 69584,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/b/busybox/busybox_1.30.1-7ubuntu3.1.debian.tar.xz"
+      }
+    ],
+    "source_version": "1:1.30.1-7ubuntu3.1"
+  },
+  "libc6": {
+    "architecture": "amd64",
+    "binary_version": "2.35-0ubuntu3.19",
+    "copyright": "libc6-copyright",
+    "copyright_sha256": "d3c95b56fa33e28b57860580f0baf4e4f4de2a268a2b80f1d031a5191bade265",
+    "files": [
+      {
+        "bytes": 2220400,
+        "guest": "lib/x86_64-linux-gnu/libc.so.6",
+        "installed": "lib/x86_64-linux-gnu/libc.so.6",
+        "sha256": "fd9f181227edf8dbfa188b23bb67266f54af7682955073d019144609f41a6536"
+      },
+      {
+        "bytes": 240936,
+        "guest": "lib64/ld-linux-x86-64.so.2",
+        "installed": "lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+        "sha256": "f2e3050a5df4f9888b4140f6031712250b4d5650a3374fa31029a3150cff50a7"
+      }
+    ],
+    "source": "glibc",
+    "source_files": [
+      {
+        "sha256": "6d92cce9e459cc392e37506c1d686a757150daf80ee60e2471b32ffe9ab79b4e",
+        "size": 8888,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/g/glibc/glibc_2.35-0ubuntu3.19.dsc"
+      },
+      {
+        "sha256": "5123732f6b67ccd319305efd399971d58592122bcc2a6518a1bd2510dd0cf52e",
+        "size": 18165952,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/g/glibc/glibc_2.35.orig.tar.xz"
+      },
+      {
+        "sha256": "853aaaf17d7366817e814057a467625ee7c0b26240e8b878db0f33c389c7bcb6",
+        "size": 833,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/g/glibc/glibc_2.35.orig.tar.xz.asc"
+      },
+      {
+        "sha256": "2bfce7e90af197568ee0e176ab08bb0df5696a2b7c5927cae655ea3da4682d3e",
+        "size": 988084,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/g/glibc/glibc_2.35-0ubuntu3.19.debian.tar.xz"
+      }
+    ],
+    "source_version": "2.35-0ubuntu3.19"
+  },
+  "libelf1": {
+    "architecture": "amd64",
+    "binary_version": "0.186-1ubuntu0.2",
+    "copyright": "libelf1-copyright",
+    "copyright_sha256": "3094413c0f7d7db1bfd7aab16a086a209eb3c9c0e4b785218f58dc16e025cbd0",
+    "files": [
+      {
+        "bytes": 117400,
+        "guest": "lib/x86_64-linux-gnu/libelf.so.1",
+        "installed": "usr/lib/x86_64-linux-gnu/libelf-0.186.so",
+        "sha256": "5f3e97757ff258c6c66fe3037604503aa9169811bd8e973bc45922f6b3d7ee30"
+      }
+    ],
+    "source": "elfutils",
+    "source_files": [
+      {
+        "sha256": "95f5584739da340863ab6c971a8360aa8acb32ab123d17af6f179c8347369014",
+        "size": 3308,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/e/elfutils/elfutils_0.186-1ubuntu0.2.dsc"
+      },
+      {
+        "sha256": "7f6fb9149b1673d38d9178a0d3e0fb8a1ec4f53a9f4c2ff89469609879641177",
+        "size": 9230491,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/e/elfutils/elfutils_0.186.orig.tar.bz2"
+      },
+      {
+        "sha256": "3e3e82a1bda99014a3b4faf54128b979068b55d5225c96a3e4cf15996def7832",
+        "size": 41840,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/e/elfutils/elfutils_0.186-1ubuntu0.2.debian.tar.xz"
+      }
+    ],
+    "source_version": "0.186-1ubuntu0.2"
+  },
+  "zlib1g": {
+    "architecture": "amd64",
+    "binary_version": "1:1.2.11.dfsg-2ubuntu9.2",
+    "copyright": "zlib1g-copyright",
+    "copyright_sha256": "d77204eee882807240f6351c4f5ae2a4bcdb5b773ff77d10647b9b66b826b2fb",
+    "files": [
+      {
+        "bytes": 108936,
+        "guest": "lib/x86_64-linux-gnu/libz.so.1",
+        "installed": "lib/x86_64-linux-gnu/libz.so.1.2.11",
+        "sha256": "64c206f0146cc58bbddc4f22054436f4ff278f5a554aa3ce6921ddf7e9133370"
+      }
+    ],
+    "source": "zlib",
+    "source_files": [
+      {
+        "sha256": "ac50a5e5803c128eaef7eceda71fa13ffab3ed1e949008be244d8754d9c59e47",
+        "size": 2649,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/z/zlib/zlib_1.2.11.dfsg-2ubuntu9.2.dsc"
+      },
+      {
+        "sha256": "80c481411a4fe8463aeb8270149a0e80bb9eaf7da44132b6e16f2b5af01bc899",
+        "size": 370248,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/z/zlib/zlib_1.2.11.dfsg.orig.tar.gz"
+      },
+      {
+        "sha256": "5678d0b3d1e609297e5a3dedfcb3474bab1cafe82c0c29aec2cef01e49a88d39",
+        "size": 60140,
+        "url": "https://archive.ubuntu.com/ubuntu/pool/main/z/zlib/zlib_1.2.11.dfsg-2ubuntu9.2.debian.tar.xz"
+      }
+    ],
+    "source_version": "1:1.2.11.dfsg-2ubuntu9.2"
+  }
+}

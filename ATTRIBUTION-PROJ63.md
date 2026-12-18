@@ -32,3 +32,9 @@
 学长提供的 v3 `SERIES` 原件摘要以 `fa6efd4a827e2222` 开头。对列出的 10 个差分逐片做 `git apply --numstat`，累计 **+1260 / −127**，39 次路径记录、21 个不同路径。这里不采用旧说明里的 −427。该统计不证明补丁能连续应用，也不等于净增量、个人贡献或本候选采用了 v3 全套实现。
 
 **公开前待核。** 复验包的 `plain/init.c`、`reader/init.c`、`rebuild.py`、`guest.py`、`plain_events.py`、`reader_events.py` 未见 SPDX 声明；须核对其来源和适用授权，不自行指定许可证。若要补文件头，应另立版本并更新受影响的摘要、构建与复验记录，不覆盖已测原件。按[第三方清单](docs/第三方来源与许可证.md)核实 Linux、调度和观测组件、工具、预制二进制、BusyBox、MariaDB、sysbench、原作演示及校徽等实际分发项的版本、许可、对应源码、构建方式和授权；保留原始版权，在设计文档与对应源码头双向注明。未核清的项目不作为获准公开的材料。
+
+## 2026-12-18　依赖感知协同调度
+
+- [审计报告](docs/proj63/kernadapt-cooperation/audit.md)和[来源与贡献表](docs/proj63/kernadapt-cooperation/architecture.md)区分 Linux 6.18、孙健康的 KernAdapt、本届已有锁层和本次扩展。相对 `cd8fd1f`，本次保持 Linux 锁层、六项时延、旧原始数据及 FlowCausal 源码不变。[源码增量](evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/special-src.tsv)逐项列出控制面、策略卡、LockCoop 及其头文件。
+- [构建输入与软件来源](docs/proj63/kernadapt-cooperation/inputs.md)记录实测测试镜像、工具、源包、原始分发说明和获取方式。新协同实验使用单独生成的内核和加载器，镜像只作核验，默认离线复算不启动这些程序。
+- [四张技术图](img/architecture/README.md)按本项目实现与事件重绘，[双锁对照图](docs/proj63/kernadapt-cooperation/chain-p50.svg)由计时记录生成。没有将上游演示或 PriChain 的现成图片作为本次实测。设计、编程、测试及写作的工具参与范围见[AI 辅助记录](docs/AI辅助开发说明.md)。

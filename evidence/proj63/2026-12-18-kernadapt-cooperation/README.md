@@ -9,7 +9,7 @@
 |资料|用途|
 |---|---|
 |[freeze](freeze/)|开发基准、原作和本届源码差异、历史复验输出、六项原生锁复算|
-|[inputs](inputs/) · [qualification](qualification/)|本轮 initramfs 及脚本摘要，三种内核的配置，120 次诊断和 40 次先导。两版共用内核字节，参见[输入绑定](../../../docs/proj63/kernadapt-cooperation/environment.md)|
+|[inputs](inputs/) · [qualification](qualification/)|本轮 initramfs 及脚本摘要，三种内核的配置，120 次诊断和 40 次先导。两版共用内核。详见[镜像核验](../../../docs/proj63/kernadapt-cooperation/environment.md)与[运行文件来源](../../../docs/proj63/kernadapt-cooperation/inputs.md)|
 |[witness](witness/)|每次启动、任务代际、锁和后端、PI 与 SCX 事件。可从 [chain-K4](witness/timeline.csv) 第 0 轮逐行跟踪|
 |[registration](registration/)|每项先导摘要、输入、顺序、程序版本、计时和录用规则。重新运行将生成新的计划|
 |[screens](screens/)|真实 XTerm 中运行复算查看器的截图及文本。截图便于读数，原始取证以串口、QMP 和二进制为准|

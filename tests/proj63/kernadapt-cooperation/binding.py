@@ -65,6 +65,40 @@ def ikconfig(boot):
     return zlib.decompress(payload[start:end],31)
 
 
+def userspace(inp,folder,names):
+    old=initramfs((folder/'guest.cpio').read_bytes())
+    require(set(old)==set(names) and {k for k,v in old.items() if names[k]!=v}=={'bin/scx_lockcoop'},
+            'unexpected difference between initramfs images')
+    notes=folder/'ubuntu'
+    unpack(inp/'ubuntu-notices.tar.xz',notes)
+    packages=read(inp/'ubuntu.json')
+    verify_files={k for k,v in names.items() if v and k not in ('init','bin/scx_lockcoop')}
+    require(set(packages)=={'busybox-static','libc6','libelf1','zlib1g'},'package inventory')
+    for pkg,p in packages.items():
+        require(p['architecture']=='amd64' and p['copyright']==pkg+'-copyright' and
+                sha(notes/p['copyright'])==p['copyright_sha256'],'notice '+pkg)
+        src=p['source']
+        require(src.isalnum(),'source name')
+        prefix='https://archive.ubuntu.com/ubuntu/pool/main/'+src[0]+'/'+src+'/'
+        desc,*rest=p['source_files']
+        dsc=notes/Path(desc['url']).name
+        require(desc['url']==prefix+dsc.name and sha(dsc)==desc['sha256'] and
+                dsc.stat().st_size==desc['size'],'source description '+pkg)
+        text=dsc.read_text()
+        require(f'Source: {src}\n' in text and 'Version: '+p['source_version']+'\n' in text,
+                'source version '+pkg)
+        sums=[dict(url=prefix+f,sha256=h,size=int(n))
+              for h,n,f in re.findall(r'^ ([0-9a-f]{64}) (\d+) (\S+)$',text,re.M)]
+        require(len(sums)>=2 and sums==rest,'source hashes '+pkg)
+        for item in p['files']:
+            k=item['guest']
+            require(k in verify_files and len(names[k])==item['bytes'] and
+                    digest(names[k])==item['sha256'],'unmatched runtime file '+k)
+            verify_files.remove(k)
+    require(not verify_files,'incomplete userspace inventory')
+    print('Both initramfs images: five Ubuntu payloads, four source lists and notices match')
+
+
 def audit(folder,qualified):
     inp=SOURCE/'inputs'
     env=SOURCE/'qualification'
@@ -74,6 +108,7 @@ def audit(folder,qualified):
     expected={k:h for h,k in (line.split() for line in (inp/'current.sha256').read_text().splitlines())}
     archive=gzip.decompress((inp/'guest.cpio.gz').read_bytes())
     names=initramfs(archive)
+    userspace(inp,folder,names)
     loader=names['bin/scx_lockcoop']
     at,program=embedded_program(loader)
     require(names['init']==(HERE/'init').read_bytes(),'unmatched init')

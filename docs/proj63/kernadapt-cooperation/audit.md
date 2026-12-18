@@ -6,7 +6,7 @@
 
 ## 起点和资料链
 
-- [GitHub 比较记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/remote.json)显示 `audit/dot-integration-1215` 相对 `cd8fd1f21c1cbea006d4436ff505e80a8b135623` 前后均差 0 个提交。本地完整副本以此创建 `research/ka-cooperation-1218`。原目录、远端、参赛分支不作写入。
+- [GitHub 比较记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/remote.json)显示 `audit/dot-integration-1215` 相对 `cd8fd1f21c1cbea006d4436ff505e80a8b135623` 前后均差 0 个提交。本地完整副本以此创建 `research/ka-cooperation-1218`。起点核验在独立副本完成，此时未改写原目录或远端。
 - 孙健康／OSKernel [原仓](https://gitcode.com/qq_51183872/KernAdapt)对应本地 Git 对象 `c69ae749f5a18ce993204f8be65c1d57e7a2da86`，是开发基线祖先。按此对象导出源码、原讲稿、问答、演示和论文。PPTX 共 57 页，正文为 57 张 PNG，按每页关系提取，与同页 PDF 渲染结果和讲稿对读。[每页 PNG 指纹及缩略图灰度平均绝对差](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/slides.tsv)只作版本核查。演示主件、讲稿和问答在当前树 [archive/upstream/presentation](../../../archive/upstream/presentation/) 字节未变。
 - [原作逐文件摘要](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/original.sha256.gz)、[原作到起点改动](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/original-all.tsv.gz)、[源码子集](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/original-src.tsv)、[保护的树对象](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/base.txt)可逐层核对。起点相对原作 src 下 9 个文件修改、5 个新增，没有删除。主体差异集中在 PI 适配器、观测与加载器、owner-progress 负载和工具兼容。agent 与 skills 没有本届锁输入。FlowCausal 两处历史小改与此轮无关。用 `git diff --name-status cd8fd1f HEAD` 单独检查本轮。
 - 赛题关注优先级继承、沿链传递、撤销恢复和宏控制，协同消融为本队研究选择。[题面对照](../../../evidence/proj63/2026-12-16-latency/acceptance/topic.md)及 [PriChain 归档核验](../PriChain对照与指标核验.md)已交叉检查。PriChain `74f8f597` 使用 Linux 4.19.325 的独立锁，原生与候选中线程和睡眠安排不同，26.85% 不能用作同负载 P99 目标。沿用固定参与者、相同负载和逐次计时。不移植第三方锁或演示。
