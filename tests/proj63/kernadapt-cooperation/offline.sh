@@ -50,6 +50,8 @@ if [[ $mode == quick ]]; then
   echo 'Quick mode does not decode the full-size formal, control, development or legacy batches.'
   exit 0
 fi
+verify pack_data restore "$e/deployment/rebuild" "$scratch/rebuild"
+verify smoke "$scratch/rebuild" --clean-replay
 verify prior "$scratch/prior"
 verify archive dev "$scratch/development.json"
 cmp "$scratch/development.json" "$e/development.json"

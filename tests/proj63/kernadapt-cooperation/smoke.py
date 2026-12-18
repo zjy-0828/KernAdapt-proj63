@@ -4,6 +4,9 @@
 import argparse
 from contextlib import nullcontext
 from pathlib import Path
+from subprocess import check_output
+import re
+from receipt import check,sha
 from suite import lane, execute, save, require, diagnostic, verify_case, read
 from pilot import tests
 from metrics import extract
@@ -39,10 +42,51 @@ def smoke(d,replay):
     print(len(output),'cold boots verified; smoke only')
 
 
+def clean_rebuild(out):
+    """Check the archived, freshly built, short run separately from the study."""
+    root=Path(__file__).resolve().parents[3]
+    revision=(out/'source.txt').read_text().strip()
+    require(re.fullmatch('[0-9a-f]{40}',revision), 'dirty source receipt')
+    git=['git','--no-replace-objects','-C',str(root)]
+    check_output([*git,'merge-base','--is-ancestor',revision,'HEAD'])
+    sources=read(out/'sources.json')
+    require(all((root/k).resolve().is_relative_to(root) and sha(root/k)==h
+                for k,h in sources.items()), 'deployment input drift')
+    loader='src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c'
+    require(loader in sources and any(k.endswith('/same_lock.c') for k in sources),
+            'incomplete build fingerprint')
+    ready={k:v for v,k in (s.split() for s in (out/'ready.sha256').read_text().splitlines())}
+    meta=check(out/'plain-guest')
+    require(meta['mode']=='base' and meta['test']=='regress' and
+            ready['diag/arch/x86/boot/bzImage']==meta['kernel'] and
+            ready['bpf/scx_lockcoop.bpf.o']!=meta['bpf'], 'legacy guest provenance')
+    host=read(out/'host.json')
+    require(not host['errors'] and meta['pin']==host['pin'], 'different deployment topology')
+    ids={meta['serial']}
+    for d in (out/'smoke').glob('*/identity.json'):
+        item=read(d)
+        hashes={Path(k).name:h for k,h in item['sha256'].items()}
+        flavor=item['flavor']
+        recorded=read(d.parent/'result.json')['files']['serial.log']
+        require(hashes['bzImage']==ready[flavor+'/arch/x86/boot/bzImage'] and
+                hashes['.config']==ready[flavor+'/.config'] and
+                all(hashes[Path(k).name]==ready[k] for k in
+                    ('bpf/scx_lockcoop.bpf.o','bpf/scx_lockcoop','guest.cpio')) and
+                recorded not in ids, 'mixed or repeated deployment boot')
+        ids.add(recorded)
+    require(len(ids)==31, 'incomplete cold rebuild')
+    smoke(out/'smoke',True)
+    print('Clean rebuild',revision,'includes the separate legacy loader and 30 admission boots')
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('root',type=Path)
     p.add_argument('--replay',action='store_true')
+    p.add_argument('--clean-replay',action='store_true',help='replay a packaged clean deployment')
     arg=p.parse_args()
-    with (nullcontext() if arg.replay else lane()):
-        smoke(arg.root,arg.replay)
+    if arg.clean_replay:
+        clean_rebuild(arg.root)
+    else:
+        with (nullcontext() if arg.replay else lane()):
+            smoke(arg.root,arg.replay)
