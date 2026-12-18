@@ -1,0 +1,13 @@
+../runs/m00 K0 1 5 OK
+../runs/m01 base 1 6 OK
+../runs/m02 reject ^KA_ONLINE pid=(\d+) state=enabled seq=1$ matched 0 times
+../runs/m03 base 3 6 OK
+../runs/m04 base 4 6 OK
+../runs/m05 reject ^KA_ONLINE pid=(\d+) state=enabled seq=1$ matched 0 times
+../runs/m06 reject ^KA_ONLINE pid=(\d+) state=enabled seq=1$ matched 0 times
+../runs/m11 base 1 6 OK
+../runs/m12 base 2 6 OK
+../runs/m13 base 3 6 OK
+../runs/m14 base 4 6 OK
+../runs/m15 base 5 6 OK
+../runs/m16 base 6 6 OK

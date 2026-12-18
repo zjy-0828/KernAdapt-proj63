@@ -14,9 +14,12 @@ o=$lab/$flavor
 mkdir -p "$o"
 mkdir -p "$s/kernel/ka"
 grep -qxF 'obj-y += ka/' "$s/kernel/Makefile" || echo 'obj-y += ka/' >> "$s/kernel/Makefile"
-for f in "$t"/Kbuild "$t"/*.c "$t"/../latency16/{regress,guard,chain_check,assist_check}.c; do
+for f in "$t"/Kbuild "$t"/*.c "$t"/*.h "$t"/../latency16/{regress,guard,chain_check,assist_check}.c; do
   cmp -s "$f" "$s/kernel/ka/${f##*/}" || cp "$f" "$s/kernel/ka/"
 done
+sed -n '/^static enum hrtimer_restart never_arm(/,/^static int __init bench_init(/ { /^static int __init bench_init(/!p; }' "$t/../latency16/bench.c" > "$o/clock-probe"
+grep -q 'static void clocks(int phase)' "$o/clock-probe"
+cmp -s "$o/clock-probe" "$s/kernel/ka/latency_clocks.inc" || cp "$o/clock-probe" "$s/kernel/ka/latency_clocks.inc"
 kmake() { make -C "$s" O="$o" KA_MODE="$flavor" -j"${JOBS:-16}" "$@"; }
 if [[ ! -f $o/.config ]]; then
   kmake tinyconfig

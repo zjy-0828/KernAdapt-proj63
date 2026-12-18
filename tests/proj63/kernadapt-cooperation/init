@@ -29,8 +29,21 @@ fail() {
 "$b" taskset -p 1 $$ >/dev/null || fail affinity
 mode=none
 testcase=none
+kind=1 n=1 warm=0 work=1000000 bg=1500000 mask=6 pause=0 trylock=0 reuse=0 hot=128 window=0 flag=0
 for arg in $("$b" cat /proc/cmdline); do
     case "$arg" in
+        ka.kind=*) kind=${arg#*=};;
+        ka.n=*) n=${arg#*=};;
+        ka.warm=*) warm=${arg#*=};;
+        ka.work=*) work=${arg#*=};;
+        ka.bg=*) bg=${arg#*=};;
+        ka.mask=*) mask=${arg#*=};;
+        ka.pause=*) pause=${arg#*=};;
+        ka.trylock=*) trylock=${arg#*=};;
+        ka.reuse=*) reuse=${arg#*=};;
+        ka.hot=*) hot=${arg#*=};;
+        ka.window=*) window=${arg#*=};;
+        ka.flag=*) flag=${arg#*=};;
         ka.mode=*) mode=${arg#*=};;
         ka.test=*) testcase=${arg#*=};;
     esac
@@ -61,17 +74,23 @@ if [ -n "$pid" ]; then
     "$b" grep -q '^LOCKCOOP_READY attached=1' "$out" && online || fail attach
 fi
 echo KA_ONLINE pid="${pid:-0}" state="$(state)" seq="$(seqno)"
+# Keep the serial console TX queue clear across printk / PID 1 boundaries.
+"$b" sleep 0.04
 case "$testcase" in
     sanity|regress) "$b" cat /sys/kernel/ka_smoke/sanity || fail sanity;;
+    mutex|reader|stream) echo "$kind $n $warm $work $bg $mask $pause $trylock $reuse $hot $window $flag" >/sys/kernel/ka_lab/run || fail fixture;;
     life) "$b" sleep 0.2;;
     *) fail unknown-test;;
 esac
+"$b" sleep 0.04
 echo KA_AFTER pid="${pid:-0}" state="$(state)" seq="$(seqno)"
 if [ -n "$pid" ]; then
+    "$b" sleep 0.04
     online || fail offline
     kill -INT "$pid" || fail signal
     wait "$pid"; rc=$?
     pid=
+    "$b" sleep 0.04
     echo KA_UNLOAD rc="$rc" state="$(state)" seq="$(seqno)"
     [ "$rc" = 0 ] && [ "$(seqno)" = 1 ] || fail unload
     "$b" cat "$out" "$err"

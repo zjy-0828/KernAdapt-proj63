@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 obj-y += sanity.o
+ifneq ($(KA_MODE),off)
+obj-y += lab.o same_lock.o
+endif
 ccflags-y += -I$(srctree)/kernel/locking
 ifeq ($(KA_MODE),diag)
 ccflags-y += -DKA_DIAG=1
