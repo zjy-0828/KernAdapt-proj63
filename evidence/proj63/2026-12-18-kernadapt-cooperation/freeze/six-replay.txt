@@ -1,0 +1,16 @@
+KernAdapt  |  Linux 6.18  |  QEMU/KVM  |  Lock acquisition latency
+Verified 126 guest logs and 322,560 request records, including warm-ups.
+
+P99 wait (us)   |   12 paired blocks   |   1,024 measured waits per boot
+
+Case                      Mode        Linux     KernAdapt     Reduction   Improved
+----------------------------------------------------------------------------------
+mutex inversion              F    14,677.31      4,287.57       +70.68%      12/12
+mutex multiple waiters       F     8,272.94      4,181.07       +49.54%      12/12
+mutex chain with load        F     6,669.21      3,306.94       +50.43%      12/12
+rwsem writer with load       F    14,666.53      4,211.04       +71.49%      12/12
+rwsem 2 readers + load       F    14,700.49      8,315.53       +43.72%      12/12
+rwlock mixed access          L     3,172.04      1,841.32       +41.87%      12/12
+
+Timing checks passed for 6/6 native comparisons. Reductions use paired medians.
+F: default. L: CPU 2, FIFO 50 service enabled, zero jobs in the rwlock mixed case.

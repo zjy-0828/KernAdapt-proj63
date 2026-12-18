@@ -1,0 +1,295 @@
+Verified 140 samples / 28 cases against the archived openEuler report.
+{
+  "default": {
+    "throughput_ratio": 4.8723,
+    "p95_reduction_percent": 81.86
+  },
+  "scx_simple": {
+    "throughput_ratio": 4.8215,
+    "p95_reduction_percent": 82.25
+  }
+}
+checking 07-pressure-final
+12 cold boots; 32 traced FIFO waits; 537 same-object slice increases
+matched 07-pressure-final
+checking 07-kernel-nest-boundary
+matched 07-kernel-nest-boundary
+checking 07-nest-placement
+matched 07-nest-placement
+checking 07-phase3-four-mode
+Verified 16 independent guest boots, 128 kernel mutex trials, 16 original convoy runs.
+coop: 8 FIFO intervals; 30 positively linked ordinary EXT grants
+both: 8 FIFO intervals; 243 positively linked ordinary EXT grants
+12 cold boots; 32 traced FIFO waits; 1039 same-object slice increases
+unchanged control: 06-pi-trace
+wrong-donor: rejected (direct donor (0 matches))
+wrong-backend: rejected (owner at public return (0 matches))
+truncated: rejected (incomplete raw event: MUTEX_PI ns=3202869040 kind=2 site=0 lock=ffffffff8201fdc0 backend=ffffffff8201fdc0 owner=182 waiter=183 donor=183 before=120)
+wrong-owner: rejected (public wait (0 matches))
+missing-positive: rejected (no observed extra slice in designated positive-control trial)
+false-positive-backend: rejected (EXT waiter backend/flags (verified images have zero offset))
+missing-generation: rejected (unique published pressure generation (0 matches))
+empty-pressure: rejected (positive pressure at this tick)
+wrong-tick: rejected (positive pressure at this tick)
+stale-source-owner: rejected (unique published pressure generation (0 matches))
+foreign-source-waiter: rejected (source waiter identity)
+wrong-withdrawn-donor: rejected (cancel effective priority L 39->79 donor=0)
+failed-return-claims-acquired: rejected (failed public return and cleaned matching scope)
+failed-return-changes-owner: rejected (failed public return and cleaned matching scope)
+stale-cancelled-wait: rejected (failed public return and cleaned matching scope)
+stale-call-scope: rejected (failed public return and cleaned matching scope)
+ambiguous-public-call: rejected (ambiguous public scope)
+extra-unrequested-case: rejected (unexpected fixture event)
+retry-old-wait-survived: rejected (failed public return and cleaned matching scope)
+retry-signal-pending: rejected (chain_retry original oracle ['H.signal_cleared: (lock, eff, value)=(3, 19, 1), expected (3, 19, 0)'])
+retry-wrong-attempt: rejected (chain_retry original oracle ['H.retry_gate: (lock, eff, value)=(3, 19, 1), expected (3, 19, 2)'])
+retry-new-thread: rejected (chain_retry original oracle ['H: TID changed'])
+retry-false-block: rejected (chain_retry original oracle ['H.retry_blocked_A: (lock, eff, value)=(3, 19, 0), expected (3, 19, 1)'])
+retry-no-second-wait: rejected (exactly two interruptible invocations, no borrowed ordinary GOT)
+retry-wrong-backend: rejected (retry wait, lower success and actual public owner)
+retry-no-renewal: rejected (chain_retry effective priority L1 79->19 donor=256)
+retry-borrowed-got: rejected (exactly two interruptible invocations, no borrowed ordinary GOT)
+retry-wrong-public-owner: rejected (retry wait, lower success and actual public owner)
+retry-stale-public-call: rejected (retry wait, lower success and actual public owner)
+retry-lock-still-held: rejected (chain_retry original oracle ['H.after_retry_unlock: (lock, eff, value)=(3, 19, 256), expected (3, 19, 0)'])
+retry-missing-restoration: rejected (chain_retry original oracle ['L1.after_A_unlock: (lock, eff, value)=(3, 19, 0), expected (3, 79, 0)'])
+duplicate-plan: rejected (unique plan)
+duplicate-serial: rejected (repeated serial)
+coop: 8 FIFO intervals; 11 positively linked ordinary EXT grants
+both: 8 FIFO intervals; 252 positively linked ordinary EXT grants
+matched 07-phase3-four-mode
+checking 07-phase4-kernel
+16/16 boots; 128/128 fixture cases; 80 named waits; guests on 0,2,4,6
+matched 07-phase4-kernel
+checking 07-phase4-search
+28/28 cold boots; 140 workload windows; selected ref
+8 verified calibration boots
+matched 07-phase4-search
+checking 08-nest-idle-prev
+{
+  "P63ROUTE": 8,
+  "P63RW_FIFO": 8,
+  "typed_fifo": 6,
+  "mixed_cases": 3
+}
+{
+  "P63ROUTE": 8,
+  "P63RW_FIFO": 8,
+  "typed_fifo": 6,
+  "mixed_cases": 3
+}
+{
+  "P63ROUTE": 8,
+  "P63RW_FIFO": 8,
+  "typed_fifo": 6,
+  "mixed_cases": 3
+}
+matched 08-nest-idle-prev
+raw.tar.gz: OK
+35cbd3d7f0005921.cpio.xz: OK
+71c4c80a0865735d.cpio.xz: OK
+cost-overlay.cpio.xz: OK
+d5653be2158adf16.cpio.xz: OK
+matched 09-k-factorial
+{"guest_executed": false, "negative_count": 20, "positive_count": 3, "status": "synthetic_only_pass"}
+{"clean_powerdown": true, "crlf_pairs_normalized": 249, "host_exit_evaluated": false, "marker_count": 18, "observer_or_pi_claim": false, "owned_pid": 85, "performance_claim": false, "run_id": "clean-c-lockcoop-lifecycle-1212-01", "sched_ext_states": ["disabled:0", "enabled:1:lockcoop", "enabled:1:lockcoop", "disabled:1"], "scope": "serial-only guest lifecycle; host exit/lease/provenance require separate verification", "serial_bytes": 17999, "serial_sha256": "3fac4e9a40473b4d8ffcf3b91e69d8c3d0b463bddad64a56dd1557b9d2f72acf", "start_ticks": 247, "status": "ordinary_lockcoop_lifecycle_serial_pass", "stderr_bytes": 35, "stderr_sha256": "ba477c065323f9e25e1360dfc10d4854f9f0060a3143b4300ce27ca462bb51ac", "stdout_bytes": 789, "stdout_sha256": "0c504cc18fea7bda5d82190ad03dc31898d295f71c00af3229e1253185cda44c", "whole_product_claim": false}
+{"clean_powerdown": true, "crlf_pairs_normalized": 261, "host_exit_evaluated": false, "marker_count": 18, "observer_or_pi_claim": false, "owned_pid": 83, "performance_claim": false, "run_id": "clean-c-lockcoop-lifecycle-1212-01", "sched_ext_states": ["disabled:0", "enabled:1:lockcoop", "enabled:1:lockcoop", "disabled:1"], "scope": "serial-only guest lifecycle; host exit/lease/provenance require separate verification", "serial_bytes": 19175, "serial_sha256": "0116ac987cb4035fae7ca0936e33d79d5361c2a1f1d05282466148da2a58a766", "start_ticks": 392, "status": "ordinary_lockcoop_lifecycle_serial_pass", "stderr_bytes": 35, "stderr_sha256": "ba477c065323f9e25e1360dfc10d4854f9f0060a3143b4300ce27ca462bb51ac", "stdout_bytes": 789, "stdout_sha256": "66fa5b99c77145c67d9b42eaa4ebba64801d42be349c4fcaa9eb7a33626744d8", "whole_product_claim": false}
+{
+  "status": "PASS",
+  "kernel_fixture_cases": 2,
+  "windows": [
+    {
+      "readers": 2,
+      "slot": 0,
+      "owner": "206",
+      "waiter": "208",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c820",
+      "donate_ns": 10280705965,
+      "restore_ns": 10285036315,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 2,
+      "slot": 1,
+      "owner": "207",
+      "waiter": "208",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c888",
+      "donate_ns": 10290951195,
+      "restore_ns": 10297708595,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 0,
+      "owner": "209",
+      "waiter": "212",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c2c0",
+      "donate_ns": 10314907475,
+      "restore_ns": 10315700235,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 1,
+      "owner": "210",
+      "waiter": "212",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c328",
+      "donate_ns": 10316981955,
+      "restore_ns": 10317961435,
+      "outside_slice_ns": []
+    }
+  ],
+  "cancellation": "unverified",
+  "sha256": "2e5e05326761bb5c0763f95e6df3a524214992025ae46439bf6d74d50f7ae514"
+}
+{
+  "status": "PASS",
+  "kernel_fixture_cases": 2,
+  "windows": [
+    {
+      "readers": 2,
+      "slot": 0,
+      "owner": "181",
+      "waiter": "183",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c820",
+      "donate_ns": 15490187157,
+      "restore_ns": 15494701037,
+      "outside_slice_ns": [
+        15488539367
+      ]
+    },
+    {
+      "readers": 2,
+      "slot": 1,
+      "owner": "182",
+      "waiter": "183",
+      "sem": "ffffffff8205c760",
+      "guard": "ffffffff8205c888",
+      "donate_ns": 15498601847,
+      "restore_ns": 15499748847,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 0,
+      "owner": "184",
+      "waiter": "187",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c2c0",
+      "donate_ns": 15543549147,
+      "restore_ns": 15544304207,
+      "outside_slice_ns": []
+    },
+    {
+      "readers": 3,
+      "slot": 1,
+      "owner": "185",
+      "waiter": "187",
+      "sem": "ffffffff8205c200",
+      "guard": "ffffffff8205c328",
+      "donate_ns": 15546077597,
+      "restore_ns": 15547814767,
+      "outside_slice_ns": []
+    }
+  ],
+  "cancellation": "unverified",
+  "sha256": "bf15ed237187ffe39c97a957a4bd0ea03f3018f3024ada7cc8f47c9c6b42be1e"
+}
+{"status": "serial_rejected", "reason": "loader error or abnormal exit"}
+{"status": "serial_rejected", "reason": "kernel failure warning"}
+{"status": "serial_rejected", "reason": "loader error or abnormal exit"}
+{"status": "serial_rejected", "reason": "loader error or abnormal exit"}
+{"status": "FAIL", "reason": "PI counters: expected one, got 0"}
+{"status": "FAIL", "reason": "fault"}
+matching host and guest lifecycle
+matching host and guest workload
+positive control 181 15488539367 15490187157 15494701037
+rejected extra slice during PI
+rejected lost
+{
+  "status": "PASS",
+  "cases": {
+    "plain": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ],
+    "coop": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ],
+    "pi": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ],
+    "both": [
+      "uncontended",
+      "inversion",
+      "multiple",
+      "cancel",
+      "fatal",
+      "chain_release",
+      "chain_cancel",
+      "chain_retry"
+    ]
+  },
+  "scope": "one fresh functional block on historical kernel images; no performance comparison"
+}
+PASS ext=0 selected=81 writer=83 rc=-4 priorities=120,19,120
+{
+  "status": "PASS",
+  "object": "ffffffff84318760",
+  "guard": "ffffffff84318680",
+  "owner": "154",
+  "writer": "156",
+  "donate_ns": 5723037147,
+  "signal_ns": 5755757329,
+  "restore_ns": 5758808423,
+  "return_code": -4,
+  "in_window_grants": 0
+}
+PASS ext=1 selected=154 writer=156 rc=-4 priorities=120,19,120
+{"status": "FAIL", "reason": "fault"}
+{"status": "FAIL", "reason": "fault"}
+Registered guards only: prototype v1 online 4/4; v2 online 4/4, plain 3/3 twice, online grants 2/2; rejected unsupported v1 trigger
+Guard online grant validator: rejected all 8 in-memory controls
+matched cooperation including expected negatives
+KernAdapt  |  Linux 6.18  |  QEMU/KVM  |  Lock acquisition latency
+Verified 126 guest logs and 322,560 request records, including warm-ups.
+
+P99 wait (us)   |   12 paired blocks   |   1,024 measured waits per boot
+
+Case                      Mode        Linux     KernAdapt     Reduction   Improved
+----------------------------------------------------------------------------------
+mutex inversion              F    14,677.31      4,287.57       +70.68%      12/12
+mutex multiple waiters       F     8,272.94      4,181.07       +49.54%      12/12
+mutex chain with load        F     6,669.21      3,306.94       +50.43%      12/12
+rwsem writer with load       F    14,666.53      4,211.04       +71.49%      12/12
+rwsem 2 readers + load       F    14,700.49      8,315.53       +43.72%      12/12
+rwlock mixed access          L     3,172.04      1,841.32       +41.87%      12/12
+
+Timing checks passed for 6/6 native comparisons. Reductions use paired medians.
+F: default. L: CPU 2, FIFO 50 service enabled, zero jobs in the rwlock mixed case.
+matched 16-latency
