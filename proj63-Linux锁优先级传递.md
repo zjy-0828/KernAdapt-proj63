@@ -1,11 +1,13 @@
 [![新疆大学校徽与中英文校名 · Xinjiang University](img/xinjiang-university.png)](img/xinjiang-university.svg)
 
-# proj63-Linux 锁优先级传递
+# KernAdapt · Linux 锁优先级传递与协同调度
 
 - **赛题**　`Linux 锁优先级传递`
 - **队名**　`-xju-`
 - **成员**　`周璟逸`、`李睿林`、`程杨旭辉`
 - **学校**　`新疆大学`
+
+**阅读路径**　[锁层实现与时延](evidence/proj63/2026-12-16-latency/README.md)　[协同机制与实验](docs/proj63/kernadapt-cooperation/README.md)　[复算说明](docs/proj63/kernadapt-cooperation/replay.md)　[来源与贡献](docs/proj63/kernadapt-cooperation/architecture.md)
 
 ## 1. 目录
 
@@ -97,6 +99,10 @@ Linux 6.18 的 `init/Kconfig` 定义了 `RT_MUTEXES`，未定义 `RT_MUTEX_FULL`
 <a id="sec04"></a>
 
 ## 4. 方案设计与分析
+
+![KernAdapt 总体架构，左为 Linux 等待链，右为受资格和预算约束的 LockCoop，上为宿主批次控制器](img/architecture/proj63.svg)
+
+**图 1　锁优先级继承与协同调度的分工。** Linux 管理真实等待关系、锁所有权和优先级。LockCoop 只在普通任务仍有调度资格时介入。宿主上的控制器根据上一批客体观测选择下一批配置。具体的同锁校验、递归撤销、读者协同和执行恢复见[第 11.5 节](#cooperation)及[架构说明](docs/proj63/kernadapt-cooperation/architecture.md)。
 
 ### 4.1 三类锁如何传递优先级
 
@@ -358,8 +364,8 @@ Mixed 11 与 V5 是两套独立的历史构建。Mixed 11 同时启用普通 mut
 | 模块 | 输入与职责 | 与三类锁的关系 |
 |---|---|---|
 | [LockCoop](src/lockcoop/src/sched_ext/include/scx/lock_observe.bpf.h) | 关联公开锁地址、内部对象、持锁者、等待者和调度事件，区分请求、阻塞、捐赠与恢复 | 在严格 lockdep 配置下适配 Linux 6.18 的观测入口，按对象和线程匹配一次捐赠的起止时刻 |
-| [LockBoost](src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c#L3951) | 对仍由 sched_ext 调度且满足条件的持锁者，在预算内延长时间片 | 在追加时间片前检查 PI 状态。有效优先级与剩余时间片分开记录，避免把两种变化混为同一事件 |
-| [LockNest](src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c#L3961) | 记录同一把锁近期的运行位置，在允许的 CPU 集合内为后继线程选择执行位置 | 用独立调度切换记录核对线程首次实际运行的位置。若历史位置不再可用，按照亲和性限制重新选择 |
+| [LockBoost](src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c#L3937) | 对仍由 sched_ext 调度且满足条件的持锁者，在预算内延长时间片 | 在追加时间片前检查 PI 状态。有效优先级与剩余时间片分开记录，避免把两种变化混为同一事件 |
+| [LockNest](src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c#L3985) | 记录同一把锁近期的运行位置，在允许的 CPU 集合内为后继线程选择执行位置 | 用独立调度切换记录核对线程首次实际运行的位置。若历史位置不再可用，按照亲和性限制重新选择 |
 | [FlowCausal](src/flowcausal/src/bpf/scx_flowcausal.bpf.c) | 跟踪进程的实际阻塞、唤醒及退出。在会话预算内优先运行影响当前工具调用返回的任务 | 服务于工作流调度。工作流依赖不能直接推导内核锁的所有权 |
 | [资源控制模块](src/agent/run_kernadapt_online.py) | 结合应用目标和运行状态选择资源配置，检查权限和作用范围，记录执行结果及恢复条件 | 负责配置与运行管理，内核仍独立决定真实锁请求的等待和交接 |
 
@@ -379,11 +385,37 @@ LockCoop 按公开锁地址、内部 guard 和任务身份关联事件。[协同
 
 该次时间片写入早于 PI 生效。为识别重复提升，[校验程序](tests/cooperation/validate-reader-workload.py)按同一对象和同一持有者匹配四个捐赠窗口，若窗口内发生额外加片，则判定检查失败。[定向负例](tests/regression/coop_witness.py)覆盖窗口内加片及事件丢失。原始记录中，`donated`、`restored` 各为 4，`lost`、`failed`、`pressure_fault` 均为 0。
 
-
-
 协同实验以客体串口中的持有、等待和返回值为依据，按锁地址、读者 guard 和任务身份匹配 BPF 事件。只有确认调度器从启用到主动注销全程在线，并核对事件丢失计数，才能据此判断调度动作是否发生。
 
 一次实验中，QEMU 进程返回 0，客体[串口记录](log/cooperation/original-clean-c.serial)却显示 `Failed to attach skel`。该次运行未成功挂载 BPF 程序，因此未计入在线协同结果。
+
+<a id="cooperation"></a>
+
+### 11.5 真实捐赠撤销后，谁还在等锁？
+
+X 持有 B，在请求 L 所持的 A 时阻塞。H 再请求 B，X 和 L 都实际进入 RT。H 取消后，Linux 撤销由这次高优先级请求带来的提升。此时 X 仍然持有 B，仍需等待 A。L 恢复 EXT 后，核实这条普通依赖就有了意义。
+
+![H 取消后，L 得到额外时间片，X 进入目标 CPU 队列，随后才实际取得 A](img/architecture/chain.svg)
+
+**图 2　两把真实内核 mutex 的一次交接。** 取六核 KVM 诊断记录 `chain-K4` 第 0 轮，左列为相对微秒数，按事件顺序排版。X、L 的有效优先级依次 120 → 19 → 120。在 188.206 µs，L 的可用时间片增加 1.8 ms。在 987.302 µs，LockNest 按允许集合 {1, 2} 将 X 送到 vCPU 1。后台 M 先运行，X 在 2228.526 µs 首跑，2232.123 µs 才取得 A。[诊断原表与终端输出](docs/proj63/kernadapt-cooperation/qualification.md)可逐条核查。
+
+**依据从哪里来。** L 通过 `mutex_trylock` 获得 A，原有普通返回探针缺少持锁者候选。PI 适配器在真实切出时核对公开锁、rtmutex、等待节点以及两名任务的身份和代际，之后才更新原作压力表和锚点。交接后只对仍在队首且真实阻塞的普通等待者重新关联。错误身份、过期锚点和越界 CPU 均有独立拒绝测试。参见[同锁设计与热锁修订](docs/proj63/kernadapt-cooperation/same-lock.md)。
+
+**贡献如何分开。** 无调度器 K0、仅观察 K1、单开 Boost 的 K2、单开 Nest 的 K3、双开 K4、关闭增量依据但保留原候选与两种动作的 K5 分开测量。K1–K5 使用同一个 BPF 对象，保持虚拟时间记账一致。按同一条件核查紧急入队、虚拟时间提前、kick、额外派发与 helper。K0 与 K1 的差异包括普通调度类变化。
+
+### 11.6 第二名登记读者何时可以获得服务？
+
+![写者实际捐赠给第一名读者，第二名读者仍为 EXT，右侧为同一次实验的时间区间](img/architecture/readers.svg)
+
+**图 3　一个真实 PI 节点和一次额外服务。** 写者 W 正在等 R0 的 guard。R1 也持有读锁，但仍由 EXT 调度。额外服务要同时核对读者身份、持锁状态、W 的实际等待、同核竞争以及预算。图中 R1 的额外片为 3.5 ms，其有效优先级仍为 120。匿名读者只能通过真实读计数阻止写者提前进入。详细的退出动作、负例、FIFO 干扰及独立对照见[共享读者设计](docs/proj63/kernadapt-cooperation/readers.md)。
+
+### 11.7 如何避免对每种负载都开启增强？
+
+![观察、策略选择、权限校验、三次目标执行、一次独立恢复确认](img/architecture/control.svg)
+
+**图 4　控制器按批次选择。** 使用原作的画像构造、状态账本、策略卡、RuntimeGuard、执行器、Critic 和依赖图。A、B、C 分别表示默认 PI、固定增强和自适应策略。前置观测结束后先封存三份策略清单再执行目标测量。对照 A 评估 C 的收益、后台进展和资源代价，用全新客体确认保留或恢复。画像、检查和冷启动成本分别记录。参见[候选条件](docs/proj63/kernadapt-cooperation/policy.md)及[留出方案](tests/proj63/kernadapt-cooperation/control-protocol.md)。
+
+本节的诊断、消融和控制面实验均单独构建。下节六项原生锁对照关闭了 `CONFIG_SCHED_CLASS_EXT`，其中的降幅不能作为 LockCoop 的收益。
 
 <a id="sec12"></a>
 
@@ -555,6 +587,8 @@ python3 -B "$t/from_git.py" --case 18
 
 署名为 `Zhoujingyi` 的提交 [2f27f501](https://github.com/zjy-0828/KernAdapt-proj63/commit/2f27f501065f380720a4fd149a6f105350f85783)包含 Mixed 11 的容器构建配方、操作手册、来源说明和实验记录。该提交可用于核对所列文件的来源，不能据此认定全部补丁的作者。李睿林和程杨旭辉的个人贡献以各自的代码差异、实验原件及审阅记录为依据。上表说明职责分配，未据此估算个人完成量或贡献比例。
 
+本次同锁协同扩展由用户提出研究目标与限制，Codex 承担具体代码、测试、实验编排和文档起草。上述职责表不表示队员已独立完成本次增量。[AI 使用记录](docs/AI辅助开发说明.md)和[贡献对照](docs/proj63/kernadapt-cooperation/architecture.md)区分继承、增量与待核实的个人贡献。
+
 <a id="sec16"></a>
 
 ## 16. 代码来源与贡献说明
@@ -586,6 +620,15 @@ python3 -B "$t/from_git.py" --case 18
 <a id="sec19"></a>
 
 ## 19. 附录 · 复验入口
+
+### 独立复核同锁协同
+
+在完整 Git 检出中执行。`quick` 核验来源、历史时延、资格记录及先导。`all` 另解码完整的串口、请求、退化、失败和恢复记录。现场 KVM 从源码重建的要求和入口见[实验手册](tests/proj63/kernadapt-cooperation/README.md)。
+
+~~~bash
+bash tests/proj63/kernadapt-cooperation/offline.sh quick
+bash tests/proj63/kernadapt-cooperation/offline.sh all
+~~~
 
 ### 时延专项原始数据与适用范围
 

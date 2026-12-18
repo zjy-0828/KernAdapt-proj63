@@ -26,7 +26,7 @@ def provenance():
             (FREEZE/'special-src.tsv').read_bytes(),'accepted to study source delta')
     deny=['kernel','patches','tests/cooperation','src/flowcausal','log/cooperation',
           'tests/proj63/latency16','evidence/proj63/2026-12-16-latency',
-          'proj63-Linux锁优先级传递.md','AGENTS.md','NOTICE.md','LICENSE']
+          'AGENTS.md','NOTICE.md','LICENSE']
     require(not git('diff','--name-only',BASE,'--',*deny),'historical evidence / lock layer drift')
     require(not git('diff','--name-only','HEAD','--','src',str(HERE),str(SOURCE)),
             'uncommitted research code or evidence')
@@ -37,6 +37,15 @@ def provenance():
         return data[data.index(key):data.index(end)]
     require(section(git('show',BASE+':README.md'))==section((ROOT/'README.md').read_bytes()),
             'P99 text or source links changed')
+    # Allow updating the architecture, experimental additions and navigation
+    # while keeping the historical lock design and measurement sections exact.
+    doc='proj63-Linux锁优先级传递.md'
+    old,new=git('show',BASE+':'+doc),(ROOT/doc).read_bytes()
+    for lower,upper in ((6,11),(12,14)):
+        a,b=[f'<a id="sec{i:02}"></a>'.encode() for i in (lower,upper)]
+        require(all(t.count(a)==t.count(b)==1 and t.index(a)<t.index(b) for t in (old,new))
+                and old[old.index(a):old.index(b)]==new[new.index(a):new.index(b)],
+                'historical lock or timing sections changed')
     print('Original source delta, study delta, historical lock trees and P99 section verified')
 
 

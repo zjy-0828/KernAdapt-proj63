@@ -1,18 +1,18 @@
-# KernAdapt · Linux 锁优先级传递
+# KernAdapt · Linux 锁优先级传递与协同调度
 
 **2026 年全国大学生计算机系统能力大赛操作系统设计赛 · 西北区域赛功能挑战 · proj63**
 
 新疆大学　·　-xju-　·　周璟逸、李睿林、程杨旭辉
 
-[技术文档](proj63-Linux锁优先级传递.md)　[赛题要求与实现](evidence/proj63/2026-12-16-latency/acceptance/topic.md)　[实验报告](evidence/proj63/2026-12-16-latency/README.md)　[数据与复现](evidence/proj63/2026-12-16-latency/reproduce.md)
+[技术文档](proj63-Linux锁优先级传递.md)　[赛题与实现](evidence/proj63/2026-12-16-latency/acceptance/topic.md)　[锁时延报告](evidence/proj63/2026-12-16-latency/README.md)　[调度协同报告](docs/proj63/kernadapt-cooperation/README.md)　[实验复现](tests/proj63/kernadapt-cooperation/README.md)　[来源与贡献](docs/原作与本届增量说明.md)
 
-## 项目简介
+**KernAdapt 是面向 Linux 锁优先级传递的依赖感知协同调度系统。** 在 Linux 6.18 上，mutex、rwsem 和显式线程态 rwlock 依据真实等待关系传递优先级。持锁者释放锁或等待者取消请求时，内核保留仍然有效的捐赠，逐级恢复优先级。
 
-当低优先级线程持有锁时，中优先级线程可能抢占它，使正在等锁的高优先级线程迟迟无法运行。这种现象称为**优先级反转**。
+如果高优先级任务 H 取消请求，普通任务 X 可能还在等 L 放锁。此时 LockCoop 核对同一把锁和同一批任务，为仍有调度资格的 L 增加有限时间片，或为 X 选择允许的 CPU。控制面根据负载决定下一批是否开启这些动作。
 
-我们在 Linux 6.18 上为 **mutex、rwsem 和显式线程态 rwlock** 实现了优先级继承。高优先级线程阻塞后，内核沿等待链提升持锁者的有效优先级。锁释放或请求取消时，内核保留仍然有效的捐赠，逐级恢复优先级。
+![KernAdapt 系统架构。Linux 维护真实优先级继承，LockCoop 在同锁校验后提供有界服务和选核，宿主控制面按批次配置](img/architecture/proj63.svg)
 
-KernAdapt 还支持锁竞争下的协同调度（LockCoop，含 LockBoost 和 LockNest）、工作流调度（FlowCausal）和资源控制。
+图中 H 等待 X 持有的 B，X 等待 L 持有的 A。实线表示依赖与动作，虚线表示观测与配置。[查看实测时序](docs/proj63/kernadapt-cooperation/qualification.md)　·　[架构与模块分工](docs/proj63/kernadapt-cooperation/architecture.md)
 
 ## 与 Linux 原生锁的时延对比
 
@@ -45,70 +45,47 @@ KernAdapt 还支持锁竞争下的协同调度（LockCoop，含 LockBoost 和 Lo
 
 五项 [Kconfig 开关](proj63-Linux锁优先级传递.md#sec10)分别控制三类锁和两种读者扩展。测试覆盖互斥与读写排他、写锁降级、信号取消、优先级恢复和持续竞争下的任务进展。[回归记录](evidence/proj63/2026-12-16-latency/checks/README.md)附有串口原文和判定方法。
 
-### 取消一个请求，为什么不能直接恢复初始优先级？
+[一次跨锁取消](img/mechanism/mixed-cancel.svg)中，H 取消后 L1 仍在等待 L2 持有的 rwsem。L2 的内核优先级从 19 变为 59，直到释放写锁才回到 89。见[原始串口](log/mixed/docker-11/container-boot/01-11.serial.txt)和[逐阶段快照](log/mixed/docker-11/container-boot/snapshots.csv)。
 
-高优先级线程 H 等待 L1 持有的 mutex，L1 又在等待 L2 持有的 rwsem。H 取消请求后，L1 仍在等待。因此 L2 的内核优先级从 19 变为 59，直到释放写锁才恢复到初始值 89。Linux 内核优先级数值越小，表示优先级越高。
+## 优先级继承之后的调度协同
 
-![跨锁取消时的有效优先级变化](img/mechanism/mixed-cancel.svg)
+上表的六项原生锁对照关闭了 `CONFIG_SCHED_CLASS_EXT`。以下机制在独立的六 vCPU QEMU/KVM 客体中验证。K1 到 K5 共用一份调度器和 BPF 对象，分别改变加片、放置和 PI 补充依据。K0 只使用默认锁层。
 
-图中三个阶段均取自同一次[跨锁实验](log/mixed/docker-11/container-boot/01-11.serial.txt)，可对照[优先级快照](log/mixed/docker-11/container-boot/snapshots.csv)复核。
+|机制|实际作用|如何核验|
+|---|---|---|
+|[同锁 PI 适配](docs/proj63/kernadapt-cooperation/same-lock.md)|普通任务实际阻塞后核对锁对象、rtmutex、持有者及等待者代际。可补足 trylock 持有者信息|比较双开 K4 与关闭 PI 补充依据的 K5，另用普通获锁验证原作候选仍可用|
+|[LockBoost 与 LockNest](docs/proj63/kernadapt-cooperation/qualification.md)|前者为持锁者增加有上限的时间片，后者引导后继回到近期持锁 CPU|分别记录写入、预算拒绝、目标 CPU、首次运行和实际获锁。放置成功后仍可能有后台任务先运行|
+|[共享读者协同](docs/proj63/kernadapt-cooperation/readers.md)|写者向一名登记读者捐赠时，为另一名仍受普通竞争影响的 EXT 读者提供有限服务|分开比较默认、仅观测、读者加片与原 FIFO50 辅助服务。额外时间片不会产生第二条 PI 捐赠|
+|[自适应控制面](docs/proj63/kernadapt-cooperation/policy.md)|从被动观测中选择已验证配置，检查权限后在新客体执行，测量并确认保留或恢复|将默认、固定增强与按负载选择放在同一个平衡区组，单列额外启动、辅助线程和后台进展|
 
 ## 数据复验
 
-在仓库根目录运行以下命令即可复算六项成绩。只需 Python 3.10 或更新版本的标准库，无需启动虚拟机。
+在完整 Git 仓库的根目录执行。第一条只需要 Python 3.10 以上标准库。第二条在 Linux 上检查来源、历史结果、协同资格和先导。两条均不启动虚拟机。
 
 ~~~bash
 python3 -B tests/proj63/latency16/review/from_git.py
+bash tests/proj63/kernadapt-cooperation/offline.sh quick
 ~~~
 
-![从原始串口和逐请求时间戳复算六项锁等待结果的真实终端截图](evidence/proj63/2026-12-16-latency/acceptance/six-git.png)
-
-仓库保存[126 份串口日志与 322,560 条请求记录](evidence/proj63/2026-12-16-latency/acceptance/portable/README.md)，包含预检和预热。命令后加 `--case 12` 可查看双读者场景的首条正式请求、该次启动的 P50、P95、P99、最大值和全部区组的配对降幅。
-
-另可运行 `python3 -B tests/proj63/latency16/review/fixed.py`，从[固定负载和退化样本](evidence/proj63/2026-12-16-latency/acceptance/fixed/README.md)复核两档读写锁实验、辅助服务的实际派发次数，以及未达到计时要求的原始对照。
-
-[逐请求计算过程](proj63-Linux锁优先级传递.md#sec13)　[构建内核](kernel/patches/latency16/README.md)　[在 QEMU/KVM 中重新实测](evidence/proj63/2026-12-16-latency/reproduce.md)
-
-## 扩展设计与协同创新
-
-锁层独立完成优先级传递和恢复。在此基础上，项目将锁的等待关系与 KernAdapt 的调度机制关联起来，研究持锁者已经获得优先级继承时，调度器应如何避免重复干预。
-
-| 模块 | 分工 |
-|---|---|
-| [LockCoop](scheduler/LockCoop/README.md) | 按锁对象、持有者和等待者关联内核锁事件与调度事件，识别实际发生的捐赠和恢复 |
-| [LockBoost](src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c#L3951) | 在预算内延长符合条件的持锁者时间片。与内核 PI 协同时检查已有捐赠，避免同一持锁者重复获得提升 |
-| [LockNest](src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c#L3961) | 根据同一把锁近期的运行位置引导后继任务选择 CPU，尊重任务的 CPU 亲和性限制 |
-| [FlowCausal](src/flowcausal/README.md) | 跟踪工作流中的实际阻塞与唤醒，在会话预算内优先运行影响工具返回的进程 |
-| [资源控制模块](src/agent/README.md) | 根据应用目标选择资源配置，检查权限和作用范围，记录执行结果并支持恢复 |
-
-我们在[调度协同实验](tests/cooperation/README.md)中逐一核对锁对象、持锁线程和优先级变化，检查时间片是否重复分配。该实验独立开展，六项等待时延均来自内核锁测试。
-
-## 源码与实验索引
-
-| 目录 | 内容 |
-|---|---|
-| [kernel/patches](kernel/patches/README.md) | Linux 6.18 [基础补丁](kernel/patches/p0-1215/patches.sha256)、[项目补丁顺序](kernel/patches/latency16/series)和[构建方法](kernel/patches/latency16/README.md) |
-| [kernel/locking](kernel/locking/) | [mutex](kernel/locking/mutex/README.md)、[rwsem](kernel/locking/rwsem/README.md)、[线程态 rwlock](kernel/locking/rwlock/README.md)及[跨锁传递](kernel/locking/mixed/README.md) |
-| [tests/proj63/latency16](tests/proj63/latency16/) | [竞争场景与计时程序](tests/proj63/latency16/bench.c)、[独立核验](tests/proj63/latency16/review/six.py)与[一键复现](tests/proj63/latency16/accept.sh) |
-| [evidence/proj63](evidence/proj63/) | [实测结果](evidence/proj63/2026-12-16-latency/README.md)、[原始记录索引](evidence/proj63/2026-12-16-latency/acceptance/sources.md)、[计时检验](evidence/proj63/2026-12-16-latency/acceptance/qualified.md)及[未达标实验](log/negative/README.md) |
-| [src](src/) | [调度程序](src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c)、[加载器](src/lockcoop/src/sched_ext/scx_lockcoop.c)、[工作流调度](src/flowcausal/)与[资源管理](src/agent/) |
-
-<details>
-<summary>其他功能实验与历史记录</summary>
-
-- 普通 mutex 的[宏开关回归](log/mutex/cold-off-on/)覆盖 14 个场景。[20 对早期时延实验](evidence/proj63/2026-12-06-mutex-chain/summary.csv)使用同一补丁的宏开关对照，单独统计。
-- [rwsem 读写时序](log/rwsem/cold-on/serial.txt)、[写者取消](log/cooperation-cancel-v2/README.md)和[线程态读写锁兼容性](log/rwlock/)分别保留测试环境及原始串口。
-- [跨锁实验](log/mixed/docker-11/)验证两个方向的优先级传递和取消后的恢复。[调度协同记录](log/cooperation/current-c-workload.json)可核对有效捐赠期间有无额外时间片写入。
-- [早期内核构建与复验](docs/交接/Dot本地集成.md)、[同实现重复性测试](evidence/proj63/2026-12-16-latency/repeatability/version.md)和[测试日志索引](log/README.md)保留版本、输入、失败记录与诊断依据。
-
-以下命令复核早期功能实验。[测试与验收说明](docs/测试与验收说明.md)列出各项测试的覆盖范围，所需依赖见[环境配置与复现](docs/环境配置与复现.md)。
+- **原生锁对照**　[真实终端截图](evidence/proj63/2026-12-16-latency/acceptance/six-git.png) · [126 份串口和 322,560 条请求](evidence/proj63/2026-12-16-latency/acceptance/portable/README.md) · [固定工作量和退化场景](evidence/proj63/2026-12-16-latency/acceptance/fixed/README.md) · [重新实测](evidence/proj63/2026-12-16-latency/reproduce.md)
+- **协同实验**　[诊断截图](evidence/proj63/2026-12-18-kernadapt-cooperation/screens/trace.png) · [原始记录与停批说明](evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) · [复算方法](docs/proj63/kernadapt-cooperation/replay.md) · [KVM 构建与复测](docs/proj63/kernadapt-cooperation/physical.md)
 
 ~~~bash
-make replay-p0 replay-rwsem-abba
-make replay-mutex replay-rwsem replay-rwlock replay-mixed replay-cooperation
+# 从仓库解码原始记录并独立复算
+bash tests/proj63/kernadapt-cooperation/offline.sh all
+
+# 另行实测时使用，需备齐 Linux 6.18 源码包与 KVM 环境
+bash tests/proj63/kernadapt-cooperation/run.sh check
+bash tests/proj63/kernadapt-cooperation/run.sh smoke
 ~~~
 
-</details>
+## 代码与文档
+
+|入口|内容|
+|---|---|
+|[内核补丁](kernel/patches/latency16/README.md) · [锁接口](kernel/locking/)|Linux 6.18 的补丁次序、配置、三类锁接入和跨锁验证|
+|[LockCoop](src/lockcoop/src/sched_ext/) · [控制面](src/agent/lock_batch.py) · [策略卡](src/skills/proj63_lock_cards.json)|调度动作、同锁状态、资源约束、策略选择和恢复|
+|[原作融合审计](docs/proj63/kernadapt-cooperation/audit.md) · [历史验证](docs/测试与验收说明.md) · [已知边界](docs/已知问题与适用范围.md)|原作者孙健康的 KernAdapt、Linux、已有工作和本次扩展的对应关系。独立的 [FlowCausal](src/flowcausal/README.md) 保留原有工作流调度能力|
 
 ## 来源与说明
 

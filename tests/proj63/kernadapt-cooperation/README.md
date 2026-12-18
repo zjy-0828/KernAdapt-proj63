@@ -1,0 +1,75 @@
+# proj63 · 同锁协同实验
+
+[设计与实测](../../../docs/proj63/kernadapt-cooperation/README.md) · [原始记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) · [正式协议](protocol.md) · [七种留出负载](control-protocol.md) · [物理机准备](../../../docs/proj63/kernadapt-cooperation/physical.md)
+
+以下命令均从完整 Git 仓库根目录执行。已有观察结果在 `evidence/` 下。重新实测只向一个新目录写入，默认放在 `results/coop-runs/`。离线复算不需要 KVM，也不执行归档中的内核和加载器。
+
+## 1　仅用仓库材料复核
+
+在 Linux 本地文件系统检出完整历史，使用 Bash、Git、Python 3.10 以上标准库、tar、xz、gzip、diff、coreutils。保留 LF 和 Git 文件模式。离线复算需要继承提交和首轮检查器，单独下载源码 ZIP 或只取最后一个提交会缺少历史对象。
+
+```bash
+T=tests/proj63/kernadapt-cooperation
+bash "$T/offline.sh" quick
+bash "$T/offline.sh" all
+```
+
+- `quick` 逐字节核对本期证据清单，检查历史源码、六项原生锁 P99、客体配置、内嵌加载器和 BPF，重放 120 次资格验证和 40 次先导，执行统计、主机和策略测试。
+- `all` 包含上述步骤，再校验历史记录、开发阶段的已知拒绝、首轮停批、八个修订版负载、控制决策和真实回退。两种复算代码独立解码逐请求时间，核对完整报表和图注。使用系统临时目录，空间不足可将 `TMPDIR` 指向已有且可写的本地目录。失败时保留现场并输出位置。
+- 只需查看短表时，运行 `python3 -B "$T/show.py" trace`。最后一个参数可替换为 `mutex`、`stream`、`readers` 或 `control`。这些命令只读已导出的表，不能替代完整重放。
+
+## 2　只检查主机或从源码启动
+
+运行在 Linux x86_64 的隔离客体。建议在同一个 NUMA 节点为六个 vCPU 和 QEMU 主线程提供七个非 SMT 同胞的逻辑 CPU。具体工具及依赖见[环境说明](../../../docs/proj63/kernadapt-cooperation/physical.md)。实验需要 `/dev/kvm` 访问权和 Linux 6.18 原版源码包。脚本不会安装软件、调整宿主内核、加载宿主调度器或联网。
+
+```bash
+T=tests/proj63/kernadapt-cooperation
+export LINUX_TAR="$HOME/proj63-runtime/cache/linux-6.18.tar.xz"
+bash "$T/run.sh" check
+bash "$T/run.sh" smoke
+```
+
+|`run.sh` 子命令|结束时应得到的内容|
+|---|---|
+|`check`|只读记录可见拓扑、绑核方案、KVM 接口、依赖和计数器可用性。没有可见 PMU 时不得作缓存结论|
+|`build`|校验 F 补丁与 28 个文件，生成 diag、measure、off 三套内核。单独编译和测试无实验宏的加载器，再生成实验加载器与初始文件系统|
+|`smoke`|完成构建，运行 30 次短检查并立即重放。只判功能与兼容性|
+|`qualify`|120 次资格检查、40 次先导、事件关联与独立复算、策略单元测试|
+|`study`|资格验证后先生成八份计划，随后串行执行 560 次启动，输出 `report/` 并独立核对|
+|`full`|完整机制实验后另生成七种留出负载的控制计划。进行 98 组各 5 次启动和 3 次启动的独立加载失败检查，输出 `control-report/`|
+
+完整重测可以单独执行。若已经完成一次 `smoke` 并要继续使用同一份构建，用以下两条命令指定不同的输出路径。默认每次新建输出。`KA_REUSE` 按内容摘要检查已有构建与输入，不能指向本仓保存的历史证据包。
+
+```bash
+bash "$T/run.sh" smoke "$HOME/ka-test/smoke-01"
+KA_REUSE="$HOME/ka-test/smoke-01/build" bash "$T/run.sh" full "$HOME/ka-test/full-01"
+```
+
+每次调用先核验 CPU 和依赖。默认使用 `JOBS=12` 编译。可用 `BUSYBOX`、`QEMU_ROOT` 指向静态 BusyBox 和包含 `bin`、`share/qemu`、`share/seabios` 的 QEMU 前缀。手工绑核时同时设置 `KA_MAIN_CPU` 与逗号分隔的 `KA_CPUS`，跨节点部署需独立报告。不要同时启动其他负载或编译。脚本在出错时停止，保留已经写入的记录。解决问题后另建目录，避免把两批输出拼成一个对照。
+
+## 3　检查单个负载
+
+下面从仓库归档恢复双锁链，按两套实现重建表格。`pack_data.py` 校验分片和总摘要，拒绝归档中的绝对路径、向上穿越、重复文件与链接。解包目录须事先不存在。
+
+```bash
+T=tests/proj63/kernadapt-cooperation
+E=evidence/proj63/2026-12-18-kernadapt-cooperation
+out=$(mktemp -d)
+python3 -B "$T/pack_data.py" restore "$E/formal/chain" "$out/chain"
+python3 -B "$T/stats.py" "$out/report" "$out/chain/formal-chain"
+python3 -B "$T/recount.py" --report "$out/report" "$out/chain/formal-chain"
+```
+
+检查同一任务的时间线时，先以 `boot` 和 `index` 过滤 [witness](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/witness/)，再查对象、TID 和出生时间。`write` 表示有效时间片增加，`nest_dsq` 表示已向 DSQ 提交。首跑和获锁 CPU 来自独立内核记录。读者额外服务 `peer_grants` 与辅助线程实际派工 `jobs` 分开计数。
+
+## 4　实现入口
+
+|代码|作用|
+|---|---|
+|[prepare.sh](prepare.sh)、[kernel.sh](kernel.sh)、[loader.sh](loader.sh)、[pack.sh](pack.sh)|锁层来源、内核配置、同一 BPF ELF、initramfs|
+|[同锁校验](../../../src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h)、[读者附加服务](../../../src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_reader.bpf.h)|增量接入原 LockCoop 的状态、时间片预算与放置入口|
+|[same_lock.c](same_lock.c)、[stream.c](stream.c)、[readers.c](readers.c)|互斥锁、持续请求与双登记读者夹具|
+|[guest.py](guest.py)、[receipt.py](receipt.py)、[suite.py](suite.py)|QMP、串口、内存导出、环境与功能检查|
+|[formal.py](formal.py)、[stats.py](stats.py)、[recount.py](recount.py)|预登记、平衡区组、启动级分位数、独立复算|
+|[控制适配](../../../src/agent/lock_batch.py)、[control.py](control.py)、[control_stats.py](control_stats.py)|先导筛选、观测、策略检查、真实客体运行、回退与留出比较|
+|[custody.py](custody.py)、[binding.py](binding.py)、[prior.py](prior.py)|版本与先后顺序、实际装入的内核和 BPF、重现首轮拒绝|
