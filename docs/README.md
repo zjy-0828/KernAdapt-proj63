@@ -7,6 +7,8 @@
 | [评审速查](proj63/JUDGE_QUICKSTART.zh.md) | 查一条继承与撤销记录，再从源码或完整历史复算 |
 | [设计文档](../proj63-Linux锁优先级传递.md) | 锁依赖、继承与恢复，调度协同和实验分析 |
 | [锁与调度协同](proj63/kernadapt-cooperation/README.md) | 高优先级请求退出后的普通依赖、读者服务、动作消融与批次策略 |
+| [专项验收清单](proj63/kernadapt-cooperation/acceptance.md) | 16 项交付、七个问题及各项研究结论的证据边界 |
+| [实验对照表](proj63/kernadapt-cooperation/tables/README.md) | 按负载核对原值、动作、成对变化、代价和计时资格 |
 | [协同复验入口](../tests/proj63/kernadapt-cooperation/README.md) | 仓库数据离线复算，或在隔离的 KVM 客体重建与实测 |
 | [复现手册](环境配置与复现.md) | 离线复算、QEMU 启动与容器构建 |
 | [验收标准](测试与验收说明.md) | 通过条件与负例判读 |

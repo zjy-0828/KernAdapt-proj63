@@ -43,6 +43,26 @@ python3 -B "$T/recount.py" --report "$DATA/rebuilt" "$DATA"/formal-{chain,quiet,
 
 预注册的逐请求主要指标两端都在客体内，仍要求 6144 个读钟差值及两次预检通过。吞吐分母始终为客体 `end - begin = 30,000,000,000 ns`。完成数逐条按客体同一时钟筛选。脚本单独核实每个窗口。读钟检查能发现分辨率不足、时钟源变化或不稳定，不能单独证明与外部参考时钟等速。后续物理宿主应同时留存 CLOCK_MONOTONIC_RAW、外部实耗时间和计数器，先复核时基再解释绝对速度。
 
+## 如何复核中断前后的两段记录
+
+控制实验的计划从第 1 组排到第 98 组。初次运行在第 78 组的 A 臂暂停，原进程在 WSL 重启时退出。原[中断目录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/wip/README.md)缺少该臂的结束收据。该组已做的观察和已写的三个决定一并退出统计。续验从同一输入的完整新观察开始，顺序仍为 A、C、B。
+
+|归档中的相对路径|原计划序号|实际内容|核验重点|
+|---|---|---|---|
+|`control/`，不含 `resumed/`|1–77|14 组预检、63 组正式，另有独立故障处置 3 次启动，共 388 次|[原计划](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/registration/control/plan.json)与三个策略的封存时刻|
+|`control/resumed/`|78–98|21 组正式，共 105 次启动|[续验登记](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/registration/resumed/plan.json)中的父计划、前段汇总、暂停清单与驱动源码摘要|
+
+[续验驱动](../../../tests/proj63/kernadapt-cooperation/resume_control.py)按原控制器逐组重放前段。续验复制完整输入和顺序，只更新宿主身份、登记时间并记录中断关联。每段单独核验时钟，所有串口摘要跨段排重。工作量、策略、CPU 亲和性、内核、调度器和候选支持的摘要必须一致。新实测用常规 `run.sh full`。此次特定断点的入口只用于核对这份归档。
+
+**读控制面数据时需同时选定负载和阶段。** `initial` 对应同一工作量的第 1–9 个正式区组，`resumed` 对应第 10–12 个。各段内同组比较，不跨段合并时间、速率或成本。前段 `local_pass` 只检查两次预检的漂移及前段 11 次测量的读钟。续段没有独立的两次预检，漂移留空。两段都不符合原方案连续 12 个配对区组的条件，所有控制面时延列 `qualified=0`。逐组保留或回退仍由冻结的单组判据决定。八组机制消融独立完成，继续使用原计时规则。
+
+`segment-tallies.csv` 保留每段工作量、选择、动作和成本。`tallies.csv` 只合计执行次数等离散计数。逐组策略、真实设置和回退另由第二套程序核验。下列命令可检查现有 CSV 的段内配对计算，完整原始记录重放请用 `make verify-coop`。
+
+~~~bash
+python3 -B tests/proj63/kernadapt-cooperation/check_segments.py \
+  evidence/proj63/2026-12-18-kernadapt-cooperation/control-report
+~~~
+
 ## 如何发现控制决策记录与实际执行不符
 
 [控制面重放](../../../tests/proj63/kernadapt-cooperation/control_stats.py)先按原始程序还原画像、授权、候选、执行和结算，再独立读取所有定量启动的二进制数组。为了避免选择函数和重放函数共享同一处逻辑错误，另有[第二套决策核验](../../../tests/proj63/kernadapt-cooperation/verify_decisions.py)，只用 Python 标准库，不导入控制器、策略卡加载器或报表程序。
@@ -61,7 +81,7 @@ python3 -B "$T/recount.py" --report "$DATA/rebuilt" "$DATA"/formal-{chain,quiet,
 - `threshold_exceeded` 合并增强触发和默认波动，每组每个策略至多计一次。A 是自身基准，不用于估计两次独立默认的差异。
 - `clock_warning` 记录该组结算时的精度异常，和超限标记可同时出现。跨全部启动的性能资格另查 `gates.csv`。这些列只解释已封存的结果，不改变决定。
 
-`control-report/cycles.csv` 用开始观测和写入 `closed.json` 时的宿主单调钟时间戳，核对五次启动的跨度与其余时间。`before_targets_ns` 是观测、解码、三份决定及权限检查的合计。`outside_guests_ns` 还包括写入记录、目标之间切换与结果评估等开销。`whole_ns` 同时包含静态 A、B 两臂，不能单独算在 C 上。`tallies.csv` 中 `charged_ns` 仅含该臂的目标执行和归属该臂的前置开销，`confirmation_ns` 另列。只看各自的 `wall_ns` 会漏掉自适应策略的额外成本。
+`control-report/cycles.csv` 用开始观测和写入 `closed.json` 时的宿主单调钟时间戳，核对五次启动的跨度与其余时间。`before_targets_ns` 是观测、解码、三份决定及权限检查的合计。`outside_guests_ns` 还包括写入记录、目标之间切换与结果评估等开销。`whole_ns` 同时包含静态 A、B 两臂，不能单独算在 C 上。`segment-tallies.csv` 中 `charged_ns` 仅含该臂的目标执行和归属该臂的前置开销，`confirmation_ns` 另列。只看各自的 `wall_ns` 会漏掉自适应策略的额外成本。
 
 ## 同一请求中的事件顺序
 
