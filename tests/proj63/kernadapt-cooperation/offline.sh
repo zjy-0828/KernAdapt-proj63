@@ -93,6 +93,9 @@ verify reader_order "$scratch/reader-order.csv" "${dirs[@]:4}"
 cmp "$scratch/reader-order.csv" "$e/analyses/reader-order.csv"
 verify control_stats "$scratch/held/control" "$scratch/control-report"
 diff -rq "$scratch/control-report" "$e/control-report"
+if [[ -d "$scratch/held/control/resumed" ]]; then
+  verify check_segments "$scratch/control-report"
+fi
 verify recovery "$scratch/held/control" "$scratch/control-recovery.json"
 cmp "$scratch/control-recovery.json" "$e/analyses/control-recovery.json"
 verify verify_decisions "$scratch/held/control" "$q/pilotB" "$scratch/control-check.csv"

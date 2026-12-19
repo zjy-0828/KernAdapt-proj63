@@ -210,7 +210,7 @@ def control(data):
     decisions=[v for v in load_csv(folder/'decisions.csv') if v['phase']=='blocks' and v['arm']=='C']
     check(len(decisions)==84,'missing choices')
     title('Held-out loads  /  sealed decisions')
-    print('A default PI   B fixed enhanced   C adaptive   |   12 balanced blocks per workload')
+    print('A default PI   B fixed enhanced   C adaptive   |   12 choices per workload')
     print('One prior observation, three sealed choices, three target boots, one confirmation.')
     print()
     print('Workload      A    B    C selected             default  keep  revert   actual confirm')
@@ -225,7 +225,10 @@ def control(data):
               f" {c['result_keep']:>6} {c['result_rollback']:>6}     {counts('applied_next')}")
     print('K0 default | K2 Boost | K3 Nest | K4 both | C reader grant | L FIFO50 helper')
     print()
-    print('Protocol counts only. No pooling of latency across the different workloads.')
+    if (folder/'segment-tallies.csv').exists():
+        print('Counts only. Each workload: 9 blocks before host restart + 3 after. No pooled times.')
+    else:
+        print('Counts only. No pooling of latency across workloads.')
     print('Strategy       helper boots   zero-job boots    jobs   SCX boots   regression flags')
     for arm in 'ABC':
         total=lambda k:sum(int(r[k]) for (n,a),r in tally.items() if a==arm)

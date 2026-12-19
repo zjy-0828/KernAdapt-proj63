@@ -2,12 +2,15 @@
 # SPDX-License-Identifier: MIT
 """All registered workloads, including unsuccessful comparisons. Data never pooled."""
 import argparse
+from collections import defaultdict
 from pathlib import Path
 from statistics import median
 from summary_data import DATA,LABELS,METRICS,load_csv,check
 
 ROOT='../../../../evidence/proj63/2026-12-18-kernadapt-cooperation'
 POLICY=('residual','handoff','short','clients','long-read','fifo-read','idle-read')
+SEGMENTS=('initial','resumed')
+BLOCKS={None:range(1,13),'initial':range(1,10),'resumed':range(10,13)}
 ENDPOINTS={
  'wait':'请求至获锁','owner':'L 工作段','to_switch':'L 工作结束至 X 首跑',
  'handoff':'L 工作结束至 X 获锁','remaining':'放行 L 至 X 获锁','hot':'X 持有 A 读取热数据',
@@ -51,7 +54,10 @@ def table(lines,titles,rows):
 
 
 class Scene:
-    def __init__(self,name,folder):
+    def __init__(self,name,segment,records):
+        self.segment=segment
+        blocks=BLOCKS[segment]
+        self.n=len(blocks)
         self.name=name
         self.control=name in POLICY
         self.reader=name.startswith(('r8-','r9-')) or name.endswith('-read')
@@ -61,31 +67,54 @@ class Scene:
         self.moves=['A/B','A/C','B/C'] if self.control else (
             ['F/O','O/C','F/C','F/L','L/C'] if self.reader else
             ['K0/K1','K1/K2','K1/K3','K2/K4','K3/K4','K5/K4','K0/K4','K0/K2','K0/K3','K1/K5'])
-        def source(f):
-            return [r for r in load_csv(folder/(f+'.csv')) if r['scene']==name]
-        self.cells={(x['arm'],x['metric']):x for x in source('arms')}
-        self.effects={(x['pair'],x['metric']):x for x in source('pairs')}
-        self.gates={(x['arm'],x['endpoint']):x for x in source('gates')}
-        self.migrations={key:[] for key in self.moves}
-        for r in source('differences'):
-            if r['metric']=='m.migrations':
-                self.migrations[r['pair']].append(int(float(r['raw_delta'])))
-        check(all(len(v)==12 for v in self.migrations.values()),'missing raw migration contrasts')
-        self.choices=source('tallies') if self.control else []
-        self.cycles=[r for r in source('cycles') if r['phase']=='blocks'] if self.control else []
+        def indexed(key,label,identity):
+            rows=records[key]
+            items={(r[label],r[identity]):r for r in rows}
+            check(len(items)==len(rows),'duplicate '+key+' row')
+            return items
+        self.cells=indexed('arms','arm','metric')
+        self.effects=indexed('pairs','pair','metric')
+        self.gates=indexed('gates','arm','endpoint')
+        changes=defaultdict(dict)
+        for r in records['differences']:
+            key,block=r['pair'],int(r['block'])
+            check(key in self.moves and block in blocks and block not in changes[key],
+                  'misplaced or repeated migration contrast')
+            changes[key][block]=int(float(r['raw_delta']))
+        check(all(len(changes[k])==self.n for k in self.moves),'missing raw migration contrasts')
+        self.migrations={key:list(changes[key].values()) for key in self.moves}
+        if self.control:
+            self.choices=records['tallies']
+            self.cycles=[r for r in records['cycles'] if r['phase']=='blocks']
+            check(sorted(r['arm'] for r in self.choices)==self.arms and
+                  all(int(r['n'])==self.n for r in self.choices),'wrong strategy counts')
+            check(sorted(int(r['block']) for r in self.cycles)==list(blocks),'wrong five-boot cycles')
         self.valid=sum(int(x['qualified']) for x in self.gates.values())
-        check(all(int(x['n'])==12 for x in self.cells.values()) and
+        check(all(int(x['n'])==self.n for x in self.cells.values()) and
               {a for a,k in self.cells}==set(self.arms),'missing formal record')
         check({a for a,k in self.effects}==set(self.moves),'missing contrast')
         check(all(e in ENDPOINTS for a,e in self.gates),'new endpoint')
-        tag='control-report' if self.control else 'report'
-        boot='held' if self.control else 'formal/'+name
-        self.lines=[f'# {LABELS[name]}   ·   `{name}`','',
-            f'[总目录](README.md)　[原始归档]({ROOT}/{boot}/index.json)　[逐次启动]({ROOT}/{tag}/boots.csv)　'
-            f'[逐对原值]({ROOT}/{tag}/differences.csv)　[各项资格]({ROOT}/{tag}/gates.csv)','',
-            f'每臂 2 次预检、12 次独立正式启动，共 {len(self.arms)*14} 次目标测量。'
-            f'时延配置与端点组合共 {len(self.gates)} 项，{self.valid} 项合格。'
-            '预检仅用于判定资格。若有任何一侧计时未过门槛，整项对照只作描述。','']
+        check(set(self.gates)=={(a,key.split('.')[1]) for a,key in self.cells if key.startswith('t.')},
+              'timing gates and endpoints do not match')
+        self.lines=[]
+        if segment:
+            check(self.control and all(r['qualified']=='0' for r in self.gates.values()) and all(
+                row['qualified']=='0' for series in (self.cells,self.effects)
+                for (_,key),row in series.items() if key.startswith('t.')),
+                'split timings must remain descriptive')
+            local=sum(int(r['local_pass']) for r in self.gates.values())
+            if segment=='initial':
+                criteria=(f'每臂 2 次预检、9 次正式启动。{len(self.gates)} 项中 {local} 项通过本段的预检稳定性'
+                          '与读钟检查，仍缺同一宿主启动周期内的完整 12 个正式区组。')
+            else:
+                check(local==0 and all(not q['drift_pct'] for q in self.gates.values()),
+                      'cannot reuse earlier screens after a restart')
+                criteria='每臂 3 次正式启动。本段没有预检，漂移留空，只核对本段读钟精度。'
+            self.lines.extend([criteria+'所有时延仅供描述。',''])
+        else:
+            self.lines.extend([f'每臂 2 次预检、12 次独立正式启动，共 {len(self.arms)*14} 次目标测量。'
+                f'时延配置与端点组合共 {len(self.gates)} 项，{self.valid} 项合格。'
+                '预检仅用于判定资格。若有任何一侧计时未过门槛，整项对照只作描述。',''])
         self.lines.extend([('A、B、C 分别为默认、静态增强、自适应。选择可在不同组改变，下面按策略比较。'
                       if self.control else
                       'F 为默认 PI，O 挂载仅观测，C 为有界读者服务，L 为原 FIFO50 服务。'
@@ -105,7 +134,7 @@ class Scene:
         self.lines.extend(['## 正式配对','',
             '百分比均按每组的左臂为基准，时延和成本下降为正，速率上升为正。同核率用百分点差，'
             '只描述位置。括号内为可计算配对的最小值与最大值。'
-            '基准非正时不计算相对量，表中列为缺项。有效配对少于 12 时在变化值旁标明数量。',''])
+            f'基准非正时不计算相对量，表中列为缺项。有效配对少于 {self.n} 时在变化值旁标明数量。',''])
         if self.stream:
             measures=['m.ordinary_rate','m.throughput','m.same_pct','m.M_rate','m.M_max_gap',
                       't.ordinary_wait.p50','t.ordinary_wait.p99','t.H_wait.p99']
@@ -125,11 +154,11 @@ class Scene:
                     meter=METRICS[m][2]
                     change='—' if not int(q['n']) else (fmt(q['median'],1,2)+u+
                            ' （'+fmt(q['min'],1,2)+'，'+fmt(q['max'],1,2)+'）')
-                    if 0<int(q['n'])<12:
-                        change+=f" 〔{q['n']}/12〕"
+                    if 0<int(q['n'])<self.n:
+                        change+=f" 〔{q['n']}/{self.n}〕"
                     counts=' / '.join(q[k] for k in ('improved','equal','worse','undefined'))
                     yield [p.replace('/',' → '),fmt(q['benchmark'],meter),fmt(q['treatment'],meter),
-                      change,counts,{'0':'未过','1':'合格','':'不适用'}[q['qualified']]]
+                      change,counts,{'0':'仅描述' if self.segment else '未过','1':'合格','':'不适用'}[q['qualified']]]
             rows=list(build())
             if not rows or all(float(q['min'])==float(q['max'])==0
                                for (a,k),q in self.cells.items() if k==m):
@@ -141,17 +170,18 @@ class Scene:
 
             if m=='m.migrations':
                 self.lines.extend(['迁移次数常有零基准。为避免误读少数非零基准的百分比，'
-                    '下表另列全部 12 对的实际次数差（干预减基准）。正数表示迁移增加。',''])
+                    f'下表另列全部 {self.n} 对的实际次数差（干预减基准）。正数表示迁移增加。',''])
                 table(self.lines,['基准 → 干预','差值中位','最小','最大','减少 / 平 / 增加'],(
                     [p.replace('/',' → '),fmt(median(v)),fmt(min(v)),fmt(max(v)),
                      f"{sum(x<0 for x in v)} / {v.count(0)} / {sum(x>0 for x in v)}"]
                     for p,v in self.migrations.items()))
 
     def timing(self):
+        legend=('本段没有预检。读钟失败数只计 3 次正式启动。' if self.segment=='resumed' else
+                f'漂移用两次预检的 P50 差值除以较小值，读钟失败数含预检，共 {self.n+2} 次。')
         self.lines.extend(['## 所有计时端点','',
-            '单位 ms。分位值先在每次启动按最近秩计算，表列各臂 12 次分位值的中位数。'
-            '最小、最大是全部正式请求的极值。漂移用两次预检的 P50 差值除以较小值，'
-            '读钟失败数含预检，共 14 次。≈0 表示数值非零，按表中精度显示为零。',''])
+            f'单位 ms。分位值先在每次启动按最近秩计算，表列各臂 {self.n} 次分位值的中位数。'
+            '最小、最大是全部正式请求的极值。'+legend+'≈0 表示数值非零，按表中精度显示为零。',''])
         def results():
             for end,label in ENDPOINTS.items():
                 for arm in self.arms:
@@ -161,7 +191,8 @@ class Scene:
                     def t(k,field='median'):
                         return duration(self.cells[arm,f't.{end}.{k}'][field])
                     yield [label,arm,t('minimum','min'),t('p50'),t('p95'),t('p99'),t('maximum','max'),
-                           fmt(q['drift_pct'],1,2),q['failed_clock'],'合格' if q['qualified']=='1' else '未过']
+                           fmt(q['drift_pct'],1,2),q['failed_clock'],
+                           '仅描述' if self.segment else '合格' if q['qualified']=='1' else '未过']
         table(self.lines,['端点','臂','最小','P50','P95','P99','最大','漂移 %','读钟失败','资格'],results())
         if self.reader:
             self.lines.extend(['写者可能先于某次公开读解锁调用返回，所以末读解锁返回至 W 获锁可为负。'
@@ -175,7 +206,7 @@ class Scene:
 
     def resources(self):
         self.lines.extend(['## 工作、进展与资源','',
-            '表中给出该配置 12 次正式启动的中位数。分任务表另列全部启动的最长间隔。CPU 按任务的调度运行时间计，'
+            f'表中给出该配置 {self.n} 次正式启动的中位数。分任务表另列全部启动的最长间隔。CPU 按任务的调度运行时间计，'
             '包含最后一次排空。工作量固定的夹具用任务检查点间隔，持续流用完成之间的间隔，'
             '含观察窗口两端。间隔列为各次启动内最大值的中位数，末列另取全部启动的最大值。'
             '缺少观测的字段以 — 标示。',''])
@@ -235,7 +266,7 @@ class Scene:
 
     def actions(self):
         self.lines.extend(['## 实际动作和拒绝','',
-            '以下为 12 次正式启动的累计计数，包含每次启动的预热和排空。'
+            f'以下为 {self.n} 次正式启动的累计计数，包含每次启动的预热和排空。'
             '拒绝和写入按动作计，同一轮可以有多次检查。额度为可用时间片，不能当成 CPU 消耗。'
             '未加载探针的配置不报告探针内部计数。控制策略层只对实际开销字段把无挂载、无动作记为零。',''])
         groups=[
@@ -264,21 +295,27 @@ class Scene:
                          ('额外 kick','kick'),('优先派发','dispatch'),('原 helper','helper')]])
         self.metrics('累计动作',info,'sum')
         if self.control:
-            self.lines.extend(['控制策略的额外开销包括三份选择与授权，分别列出确认时间。'
-                'A 和 B 为静态对照，确认针对 C。选择 K0 时原本就保持默认。',''])
+            self.lines.extend(['A 和 B 为静态对照，第五次启动只确认自适应臂 C 的实际配置。'
+                               '默认表示初选 K0，退回表示评估增强后恢复 K0。',''])
+            if self.reader:
+                self.lines.extend(['臂名 C 表示自适应策略。配置名 C 表示给第二名读者加片，L 表示 FIFO50 辅助服务。',''])
+            def distribution(row,prefix):
+                counts={key[len(prefix):]:int(v) for key,v in row.items() if key.startswith(prefix)}
+                check(sum(counts.values())==self.n,'wrong '+prefix+' count')
+                return '、'.join(f'{k} × {v}' for k,v in counts.items() if v)
             def choices():
                 for q in self.choices:
-                    distribution='、'.join(k[9:]+' × '+v for k,v in q.items()
-                        if k.startswith('selected_') and int(v))
-                    yield [q['arm'],distribution,q['service'],q['unused_service'],q['jobs'],
-                      q['result_default'],q['result_keep'],q['result_rollback'],q['regression']]
-            table(self.lines,['臂','实际选择','启用 L','零派工 L','派工','默认','建议保留','建议退回','退化触发'],choices())
+                    yield [q['arm'],distribution(q,'selected_'),q['service'],q['unused_service'],q['jobs'],
+                           q['result_default'],q['result_keep'],q['result_rollback'],q['regression']]
+            table(self.lines,['臂','初选配置','启用 L','零派工 L','派工','默认','建议保留','建议退回','退化触发'],choices())
+            active,=[q for q in self.choices if q['arm']=='C']
+            self.lines.extend([f"自适应臂 C 的 {self.n} 次独立确认中，实际应用了 {distribution(active,'actual_')}。",''])
             self.lines.extend(['以 A 为基准，按相同阈值检查 B 与 C。C 若选择默认，重复默认时的波动也可能超限。'
                          '每组每臂有多项超限也只计一次。计时警告为本次结算的分辨率检查，可与超限重合。',''])
             table(self.lines,['臂','增强超限','重复默认超限','合计','计时警告'],(
                   [q['arm'],q['regression'],q['natural_exceeds'],q['threshold_exceeded'],q['clock_warning']]
                   for q in self.choices if q['arm']!='A'))
-            self.lines.extend(['各类用时均为 12 个正式区组的累计数，单位为秒。',''])
+            self.lines.extend([f'各类用时均为 {self.n} 个正式区组的累计数，单位为秒。决策与守卫用时包含三份计划的选择与授权。',''])
             def cost():
                 for q in self.choices:
                     yield [q['arm'],*[fmt(q[k],1e9,5) for k in (
@@ -286,49 +323,100 @@ class Scene:
             table(self.lines,['臂','前置观察 s','解码 s','决策与守卫 s','目标 s','合计不含确认 s','确认 s'],cost())
             self.lines.extend(['这些用时来自宿主单调钟。合计只包含表列四项，尚有写账、比较和复验。'
                        '静态策略的回退只是同口径评价，不代表另有确认启动。',''])
-            check(len(self.cycles)==12,'not all five-boot cycles')
-            active,=[q for q in self.choices if q['arm']=='C']
             check(int(active['confirmation_ns'])==sum(int(q['confirmation_ns']) for q in self.cycles) and
                   all(q['confirmation_ns']=='' for q in self.choices if q['arm']!='C'),
                   'actual confirmation cost must only appear for C')
             def total(k):
                 return fmt(sum(int(q[k]) for q in self.cycles),1e9,3)
-            self.lines.extend([f'这 12 组从观察启动到写入确认记录共 {total("whole_ns")} 秒。'
-                f'五个客体的执行累计 {total("guests_ns")} 秒，客体以外累计 {total("outside_guests_ns")} 秒。'
+            self.lines.extend([f'这 {self.n} 组从观察启动到写入确认记录共 {total("whole_ns")} 秒。'
+                f'每组五个客体，执行累计 {total("guests_ns")} 秒，客体以外累计 {total("outside_guests_ns")} 秒。'
                 f'全流程含 A 与 B，详见[逐组记录]({ROOT}/control-report/cycles.csv)。',''])
 
-    def save(self,out):
+    def render(self):
         self.pairs()
         self.resources()
         self.actions()
         self.timing()
-        (out/(self.name+'.md')).write_text('\n'.join(self.lines).rstrip()+'\n')
+        return self.lines
+
+
+def batches(folder):
+    # Use the same segment key in every table. The cross-segment tallies contain
+    # event totals only and cannot supply per-segment elapsed times.
+    records=defaultdict(lambda:defaultdict(list))
+    for row in load_csv(folder/'gates.csv'):
+        records[row['scene'],row.get('segment')]['gates'].append(row)
+    names={n for n,segment in records}
+    check(names and names<=set(LABELS),'unknown batch')
+    parts={k for n,k in records}
+    check(parts=={None} or (parts==set(SEGMENTS) and names<=set(POLICY)),'invalid segment set')
+    files=['arms','pairs','differences']
+    if names.intersection(POLICY):
+        files+=['cycles','tallies']
+    for field in files:
+        file='segment-tallies' if field=='tallies' and None not in parts else field
+        for row in load_csv(folder/(file+'.csv')):
+            if field=='differences' and row['metric']!='m.migrations':
+                continue
+            key=row['scene'],row.get('segment')
+            check(key in records,'missing gate or wrong segment for '+field)
+            records[key][field].append(row)
+    segments=(None,) if None in parts else SEGMENTS
+    for n in names:
+        check(all((n,k) in records for k in segments),'incomplete segment pair')
+        yield n,[Scene(n,k,records[n,k]) for k in segments]
 
 
 def generate(out,folders):
     out.mkdir(parents=True,exist_ok=False)
-    paths={}
+    studies={}
     for folder in folders:
-        for r in load_csv(folder/'gates.csv'):
-            check(paths.setdefault(r['scene'],folder)==folder,'duplicate dataset')
-    check(set(paths)<=set(LABELS),'unknown batch')
+        for name,scenes in batches(folder):
+            check(name not in studies,'duplicate dataset')
+            studies[name]=scenes
     pages=[]
     for name,title in LABELS.items():
-        if name not in paths:
+        if name not in studies:
             continue
-        scene=Scene(name,paths[name])
-        scene.save(out)
-        pages.append([f'[{title}]({name}.md)','留出' if scene.control else '消融',
-                      '、'.join(scene.arms),len(scene.arms)*12,scene.valid,len(scene.gates)-scene.valid])
+        scenes=studies[name]
+        tag='control-report' if name in POLICY else 'report'
+        boot='held' if name in POLICY else 'formal/'+name
+        lines=[f'# {title}   ·   `{name}`','',
+            f'[总目录](README.md)　[原始归档]({ROOT}/{boot}/index.json)　[逐次启动]({ROOT}/{tag}/boots.csv)　'
+            f'[逐对原值]({ROOT}/{tag}/differences.csv)　[各项资格]({ROOT}/{tag}/gates.csv)','']
+        if len(scenes)==2:
+            lines.extend(['[重启前 9 组](#initial)　[重启后 3 组](#resumed)　'
+                          f'[分段策略与开销]({ROOT}/{tag}/segment-tallies.csv)','',
+                          '本页按两次宿主启动分别列出各臂统计与同组配对。'
+                          '预检只属于前段，时延、吞吐及成本不跨段合并。',''])
+        for scene in scenes:
+            link=name+'.md'
+            purpose='留出' if scene.control else '消融'
+            if scene.segment:
+                before=scene.segment=='initial'
+                purpose='留出 · 前段' if before else '留出 · 续段'
+                link+='#'+scene.segment
+                label='重启前 · 第 1–9 组' if before else '重启后 · 第 10–12 组'
+                lines.extend([f'<a id="{scene.segment}"></a>','',f'## {label}',''])
+                lines.extend('#'+line if line.startswith('##') else line for line in scene.render())
+            else:
+                lines.extend(scene.render())
+            pages.append([f'[{title}]({link})',purpose,'、'.join(scene.arms),len(scene.arms)*scene.n,
+                          scene.valid,len(scene.gates)-scene.valid])
+        (out/(name+'.md')).write_text('\n'.join(lines).rstrip()+'\n')
     intro=['# 全部正式对照与计时资格','',
            '按负载单列，包含全部不利对照。点开可核对逐臂分位数、极值、资源、动作与成对增减。'
            '计时项按配置和端点去重，含很短的诊断分段，不能用合格比例代替正确率。'
            '正式启动数不含预检、画像、确认和加载失败注入。','']
+    if any(len(s)==2 for s in studies.values()):
+        intro.extend(['留出实验按宿主重启前后分列。前段每臂 9 次正式启动，续段 3 次。'
+                      '两段均未满足单一启动周期的完整计时条件，所有留出时延仅供描述。',''])
     table(intro,['实验','用途','配置','正式启动','计时合格项','未合格项'],pages)
     intro.extend(['[统计方法](../replay.md)　[原始证据]('+ROOT+'/)　'
                   '[生成程序](../../../../tests/proj63/kernadapt-cooperation/review_tables.py)',''])
     (out/'README.md').write_text('\n'.join(intro))
-    print(len(pages),'independent tables,',sum(int(q[3]) for q in pages),'formal target boots')
+    print(len(studies),'workload pages,',len(pages),'independent tables,',
+          sum(int(q[3]) for q in pages),'formal target boots')
 
 
 if __name__=='__main__':
