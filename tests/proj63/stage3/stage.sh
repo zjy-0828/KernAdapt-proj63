@@ -16,21 +16,27 @@ date -Is > "$KA_RUN/begin"
 cat /proc/sys/kernel/random/boot_id > "$KA_RUN/boot-id"
 if [[ $1 == prepare ]]; then
   test ! -e "$l"
-  bash tests/proj63/kernadapt-cooperation/prepare.sh
+  # GNU patch creates .orig files on offset matches even with zero fuzz.
+  # Limit this setting to a clean extraction. Keep all hash and reject checks.
+  (
+    patch() { command patch --no-backup-if-mismatch ""; }
+    export -f patch
+    bash tests/proj63/kernadapt-cooperation/prepare.sh
+  )
   cd "$l"
   files=(kernel/locking/{rtmutex,rwsem}.c fs/udf/{Kconfig,udf_sb.h,inode.c,super.c})
   sha256sum "${files[@]}" > "$KA_RUN/before"
   for patchfile in claim signal udf; do
-    patch -p1 --batch --fuzz=0 --forward < "$t/$patchfile.patch"
+    patch --no-backup-if-mismatch -p1 --batch --fuzz=0 --forward < "$t/$patchfile.patch"
   done
   sha256sum "${files[@]}" > "$KA_RUN/after"
   for patchfile in udf signal claim; do
-    patch -p1 --batch --fuzz=0 --reverse < "$t/$patchfile.patch"
+    patch --no-backup-if-mismatch -p1 --batch --fuzz=0 --reverse < "$t/$patchfile.patch"
   done
   sha256sum -c "$KA_RUN/before"
   sha256sum -c "$KA_LAB/lock-files.sha256"
   for patchfile in claim signal udf; do
-    patch -p1 --batch --fuzz=0 --forward < "$t/$patchfile.patch"
+    patch --no-backup-if-mismatch -p1 --batch --fuzz=0 --forward < "$t/$patchfile.patch"
   done
   sha256sum -c "$KA_RUN/after"
   if find kernel/locking fs/udf \( -name '*.orig' -o -name '*.rej' \) | grep .; then exit 1; fi
