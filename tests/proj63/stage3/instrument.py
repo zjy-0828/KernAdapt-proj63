@@ -48,6 +48,21 @@ if "late" in a.fixtures:
     once(x, "\tka_late_hook(sem, 5);\n"+x)
     x = "\t\t__rt_mutex_unlock(g);\n\t}\n\treturn 0;\n}\n#define rwbase_drain"
     once(x, x.replace("\treturn 0;", "\tka_late_hook(sem, 6);\n\treturn 0;"))
+if "cancel" in a.fixtures:
+    x = "static bool proj63_reader_releasing(struct rw_semaphore *sem, bool *published)\n{"
+    once(x, "extern void ka_cancel_probe(struct rw_semaphore *, int);\n"+x)
+    x = "\t\tpreempt_disable();\n\t\tWRITE_ONCE(s->task, NULL);"
+    once(x,x.replace("WRITE_ONCE", "ka_cancel_probe(sem, 1);\n\t\tWRITE_ONCE"))
+    x = "\t\tif (proj63_publish_before_wake(sem, &s->guard))\n\t\t\t*published = true;\n\t\telse\n\t\t\trt_mutex_slowunlock(&s->guard);"
+    once(x, """		if (proj63_publish_before_wake(sem, &s->guard)) {
+			*published = true;
+			ka_cancel_probe(sem, 3);
+		} else {
+			rt_mutex_slowunlock(&s->guard);
+			ka_cancel_probe(sem, 2);
+		}""")
+    once("\tif (restore_preemption)\n\t\tpreempt_enable();",
+         "\tif (restore_preemption) {\n\t\tka_cancel_probe(sem, 0);\n\t\tpreempt_enable();\n\t}")
 for f in a.fixtures:
     path = t / (f + ".c")
     if not path.exists():

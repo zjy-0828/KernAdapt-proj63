@@ -1,0 +1,17 @@
+--- a/kernel/locking/rtmutex.c
++++ b/kernel/locking/rtmutex.c
+@@ -1686,6 +1686,14 @@
+ 			owner = rt_mutex_owner(lock);
+ 		else
+ 			owner = NULL;
++#ifdef PROJ63_RWSEM_LOCAL_PI
++		/* A running reader may hold its guard until we cancel.
++		 * Use the normal signal-aware sleep for killable waits.
++		 * Keep PI enqueue, handoff and withdrawal under wait_lock.
++		 */
++		if (state == TASK_KILLABLE)
++			owner = NULL;
++#endif
+ 		raw_spin_unlock_irq_wake(&lock->wait_lock, wake_q);
+ 
+ 		if (!owner || !rtmutex_spin_on_owner_retry(lock, waiter, owner, &retry)) {
