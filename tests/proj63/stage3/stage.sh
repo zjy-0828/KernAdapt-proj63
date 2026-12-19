@@ -79,6 +79,36 @@ for f in "$@"; do
   cp "$file" "$KA_RUN/ka3_$f.c"
   echo "obj-y += ka3_$f.o" >> kernel/locking/Makefile
 done
+if [[ -n ${KA_LEGACY:-} ]]; then
+  # Byte-identical legacy fixtures, with one opt-in wrapper for compat.
+  obj=kernel/locking
+  list=(proj63_typed_reader_fixture)
+  if [[ $KA_LEGACY == on || $KA_LEGACY == off ]]; then
+    cmp "$obj/proj63_rwsem_fixture.c" "$t/../rwsem-vm/fixture.c"
+    cmp "$obj/proj63_rwlock_fixture.c" "$t/../rwlock-vm/fixture.c"
+    cp "$t/../mutex-vm/proj63_fixture.c" "$obj/ka3_mutex.c"
+    sed '/^late_initcall(compat);$/d' "$t/../compat-fair-vm/compat.c" > "$obj/ka3_compat.c"
+    cat >> "$obj/ka3_compat.c" <<'EOF'
+static bool do_compat;
+static int __init pick_compat(char *s)
+{
+	do_compat = !strcmp(s, "1");
+	return 1;
+}
+__setup("ka_compat=", pick_compat);
+static int __init optional_compat(void)
+{
+	return do_compat ? compat() : 0;
+}
+late_initcall(optional_compat);
+EOF
+    list+=(ka3_mutex proj63_rwsem_fixture proj63_rwlock_fixture ka3_compat)
+  fi
+  for x in "${list[@]}"; do
+    echo "obj-y += $x.o" >> "$obj/Makefile"
+    cp "$obj/$x.c" "$KA_RUN/"
+  done
+fi
 make O="$o" olddefconfig
 for i in 0 1 2 3 4; do
   x=0; if grep -qx "CONFIG_PROJ63_${fields[i]}=y" "$o/.config"; then x=1; fi
