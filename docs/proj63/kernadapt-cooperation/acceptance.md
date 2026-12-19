@@ -19,7 +19,7 @@
 |7|[原始记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/README.md)|核对按件摘要、串口、QMP、任务和调度事件、逐请求数组、分片与解包树。用[摘要核验程序](../../../tests/proj63/kernadapt-cooperation/archive.py)对照 `SHA256SUMS` 与实际文件集合|
 |8|[双锁](chain.md)、[单锁](quiet.md)、[持续竞争](stream.md)|K0 保留默认 PI。K1–K5 共用同一 BPF 对象，区分观测、加片、放置、组合与关闭增量。查[各臂原值及配对差异](tables/README.md)|
 |9|[双读者协同](readers.md)|从纯观察开始，分别在两种锁上比较默认、仅观测、第二读者加片和 FIFO50 服务。查两种干扰优先级与退出负例|
-|10|[策略依据](policy.md)与[留出方案](../../../tests/proj63/kernadapt-cooperation/control-protocol.md)|先核对三份清单均在首次目标启动前封存。分段验证实际配置、同组评价及第五次启动的结果，另查加载失败后的恢复|
+|10|[分段结果](holdout.md)、[策略依据](policy.md)与[留出方案](../../../tests/proj63/kernadapt-cooperation/control-protocol.md)|先核对三份清单均在首次目标启动前封存。分段验证实际配置、同组评价及第五次启动的结果，另查加载失败后的恢复|
 |11|[失败与撤回](failures.md)|重放七次开发期拒收及首轮热锁停批。保留所有正确但不利的对照、极值与未通过计时门槛的端点|
 |12|[离线复算](replay.md)|完整 Git 检出运行 `make verify-coop`。解压后的源码可用 `make verify-coop-data`，此路径不核验历史提交和首轮历史解析器|
 |13|[重新测试](../../../tests/proj63/kernadapt-cooperation/README.md)|准备环境后运行 `make smoke-coop` 或 `make retest-coop`，另建目录。独立运行产生新的数值与摘要|
@@ -56,6 +56,8 @@
 每个区组先启动只观测的客体。控制器将阻塞、锚点机会、竞争者和任务进展与[先导证据](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/registration/control/training.json)对照。例如，多名普通客户和后台工作同时出现时，[选择函数](../../../src/agent/lock_batch.py)保持 K0。两种动作单独获得支持，也要有同一先导中等待和同核率同时改善的证据才能推荐双开。
 
 A 为默认 PI，B 为固定增强，C 为自适应。三份计划在目标启动前封存。对 C 采用的增强，若相比同组 A，任一后台任务的完成时间 P50 增加超过 25%，或普通任务、后台任务中任何一类的吞吐下降超过 5%，即触发恢复。其他时延、放置和动作条件见[留出判据](../../../tests/proj63/kernadapt-cooperation/control-protocol.md)。第五次冷启动实际核验 C 的保留或恢复。比较策略时须另列画像、决策、授权和确认耗时，同时核对两次默认配置本身的波动。
+
+[正式记录](holdout.md)中，自适应选了 49 次默认、25 次保留增强、10 次回退。14 次固定增强空开辅助服务的情况在自适应臂没有发生。仍有 10 次长读段干预导致后台超限，确认启动全部回到默认。只采纳功能和退出结论。
 
 [加载失败复核](../../../tests/proj63/kernadapt-cooperation/recovery.py)单独检查文件描述符限制触发的 `EMFILE`。调度器未挂载，守卫拒绝本次执行。随后以新客体核对 K0、FAIR 和零辅助派工。这个检查只验证故障处置。
 
