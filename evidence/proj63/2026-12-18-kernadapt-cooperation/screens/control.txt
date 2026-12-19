@@ -1,0 +1,24 @@
+KernAdapt  |  Linux 6.18  |  6-vCPU KVM  |  Held-out loads  /  sealed decisions
+--------------------------------------------------------------------------------------
+A default PI   B fixed enhanced   C adaptive   |   12 choices per workload
+One prior observation, three sealed choices, three target boots, one confirmation.
+
+Workload      A    B    C selected             default  keep  revert   actual confirm
+residual      K0   K4   K0x12                      12      0      0     K0x12
+handoff       K0   K4   K3x12                       0     12      0     K3x12
+short         K0   K4   K0x12                      12      0      0     K0x12
+clients       K0   K4   K0x12                      12      0      0     K0x12
+long-read     K0   L    Cx11 K0x1                   1      1     10     Cx1 K0x11
+fifo-read     K0   L    Lx12                        0     12      0     Lx12
+idle-read     K0   L    K0x12                      12      0      0     K0x12
+K0 default | K2 Boost | K3 Nest | K4 both | C reader grant | L FIFO50 helper
+
+Counts only. Each workload: 9 blocks before host restart + 3 after. No pooled times.
+Strategy       helper boots   zero-job boots    jobs   SCX boots   regression flags
+   A                  0                0          0          0                0
+   B                 36               14     15,381         48               32
+   C                 12                0     15,357         23               10
+--------------------------------------------------------------------------------------
+Independent startup fault: EMFILE -> blocked, never attached -> fresh K0 / FAIR
+Recovery serial  4e9b74142fbe2b059036b39e42143068b407904ce8861538217e9e48398c4c9c
+C includes an extra profile boot; confirmation is separate. See control-report/.

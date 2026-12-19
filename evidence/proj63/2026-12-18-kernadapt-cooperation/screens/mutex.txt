@@ -1,0 +1,29 @@
+KernAdapt  |  Linux 6.18  |  6-vCPU KVM  |  Residual dependency  /  K0-K5
+--------------------------------------------------------------------------------------
+12 balanced blocks | 256 warm + 1,024 measured / boot | medians of boot values
+CHAIN   H -> B -> X -> A -> L   |   H cancels   |   M competes on vCPU 1
+
+Mode       X P50 ms   X P99 ms   L P50 ms   M P50 ms    grants    placed   X on L
+K0 PI         27.032     29.748     26.780      8.214         -         -    0.0%
+K1 observe    27.168     29.281     26.884     25.649         0         0    0.0%
+K2 Boost      22.001     23.672     21.696     26.916    15,360         0    0.0%
+K3 Nest       27.187     30.483     26.931     25.665         0    15,360  100.0%
+K4 both       27.088     29.401     21.674     26.890    15,360    15,360  100.0%
+K5 no link    27.069     29.084     26.810     25.637         0         0    0.0%
+K5 keeps original candidates only. Action counts include warm-ups. X on L = same vCPU.
+
+Baseline -> mode        X wait P50       L work P50      M finish P50    (wins / 12)
+K0 -> K1              -0.45%   3/12     -0.30%   4/12   -212.22%   0/12
+K1 -> K2             +18.95%  12/12    +19.17%  12/12     -4.91%   0/12
+K1 -> K3              +0.02%   6/12     -0.19%   5/12     -0.07%   5/12
+K2 -> K4             -23.29%   0/12     +0.03%   6/12     +0.06%   7/12
+K3 -> K4              +0.22%   8/12    +19.51%  12/12     -4.75%   0/12
+K5 -> K4              +0.02%   6/12    +19.25%  12/12     -4.89%   0/12
+K0 -> K4              -0.47%   3/12    +18.91%  12/12   -227.10%   0/12
+Positive = faster. * Timing gate failed, descriptive only. See gates.csv.
+--------------------------------------------------------------------------------------
+QUIET   regular acquisition, no M   |   same-vCPU first run and acquisition
+K1   first      1 / 12,288   acquire      1 / 12,288   X migrations      2
+K3   first 12,288 / 12,288   acquire 12,288 / 12,288   X migrations 24,573
+K5   first 12,288 / 12,288   acquire 12,288 / 12,288   X migrations 24,576
+K1 vs K3 timing gate failed. X resets to vCPU 2. No physical cache claim.

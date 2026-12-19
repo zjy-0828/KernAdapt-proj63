@@ -1,0 +1,34 @@
+KernAdapt  |  Linux 6.18  |  6-vCPU KVM  |  Periodic FIFO arrivals  /  no cancellation
+--------------------------------------------------------------------------------------
+12 blocks | 30 guest seconds / boot | medians of per-boot rates, gaps and counts
+Ordinary = L + X + Y. H = periodic FIFO80. M = background. Gap includes window edges.
+
+PERIODIC   22 ms period, M active
+Arm   ordinary/s     H/s    M units/s   M gap ms    same CPU    migrations   switches
+K0        229.68   45.47      586.17      7.159       0.00%           0.0   15,333.0
+K1        124.83   45.47      685.98      9.624       0.00%           0.0    6,357.0
+K2        124.87   45.47      683.38      8.211       0.00%           0.0    6,358.5
+K3        119.40   45.47      670.32     10.898       0.10%          27.0    6,156.5
+K4        118.85   45.47      677.40     14.670       0.03%           0.0    6,118.0
+K5        122.37   45.47      682.22     12.370       0.00%           0.5    6,258.0
+Ordinary throughput, paired change (improved blocks)
+K0->K1   -45.63% ( 0/12)   K1->K2    +0.01% ( 6/12)   K1->K3    -4.45% ( 3/12)
+K2->K4    -0.35% ( 1/12)   K3->K4    +0.23% ( 8/12)   K5->K4    -0.65% ( 3/12)
+K0->K4   -48.25% ( 0/12)
+
+HOT   9 ms period, no M
+Arm   ordinary/s     H/s    M units/s   M gap ms    same CPU    migrations   switches
+K0        751.08  111.10           -          -       4.33%           1.0   25,869.0
+K1        747.27  111.10           -          -       0.00%           0.0   25,750.0
+K2        755.00  111.10           -          -       0.00%           0.0   25,981.5
+K3        766.17  111.10           -          -      23.55%       3,530.5   26,318.0
+K4        769.58  111.10           -          -      29.60%       6,283.0   26,420.5
+K5        761.53  111.10           -          -      25.45%       2,982.5   26,179.0
+Ordinary throughput, paired change (improved blocks)
+K0->K1    -0.29% ( 5/12)   K1->K2    -0.05% ( 6/12)   K1->K3    +2.42% ( 9/12)
+K2->K4    +1.99% (11/12)   K3->K4    +0.64% ( 8/12)   K5->K4    +0.62% ( 8/12)
+K0->K4    +1.73% (12/12)
+--------------------------------------------------------------------------------------
+K0 PI | K1 observe | K2 Boost | K3 Nest | K4 both | K5 both without PI-added links
+Same CPU = previous end-of-work vCPU matches the next acquisition vCPU.
+WSL host and guest clocks can disagree. No physical cache or bare-metal inference.

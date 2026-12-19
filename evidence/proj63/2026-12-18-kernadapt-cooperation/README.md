@@ -14,9 +14,27 @@
 |[registration](registration/)|每项先导摘要、输入、顺序、程序版本、计时和录用规则。重新运行将生成新的计划|
 |[formal](formal/)|8 组机制对照，共 560 次冷启动。每项封存完整计划、预检、正式区组、启动收据、QMP、串口、逐请求二进制、启动级结果和运行日志|
 |[report](report/)|[每次启动](report/boots.csv) · [逐端点分位数](report/times.csv) · [时钟与预检](report/gates.csv) · [各配置](report/arms.csv) · [逐组变化](report/differences.csv) · [配对汇总](report/pairs.csv)|
-|[analyses](analyses/)|[双锁链](analyses/chain-order.csv)、[安静交接](analyses/quiet-order.csv)、[双读者](analyses/reader-order.csv)的事件顺序，[连续请求的时间划分](analyses/stream-order/summary.csv)。|
-|[screens](screens/)|真实 XTerm 中运行复算查看器的截图及文本。截图便于读数，原始取证以串口、QMP 和二进制为准|
-|[deployment](deployment/)|本地环境探测、复现与部署验证。外部物理机需要另行运行|
+|[held](held/)|7 项单独的留出负载，98 个五次启动的完整区组，另有 3 次启动检查加载失败与回退。原始决策及证据图保留在各区组目录|
+|[control-report](control-report/)|[策略选择](control-report/decisions.csv) · [负载与动作](control-report/signals.csv) · [策略结果](control-report/tallies.csv) · [完整周期](control-report/cycles.csv) · [逐次测量](control-report/boots.csv) · [成对比较](control-report/pairs.csv) · [计时资格](control-report/gates.csv)|
+|[analyses](analyses/)|[双锁链](analyses/chain-order.csv)、[安静交接](analyses/quiet-order.csv)、[双读者](analyses/reader-order.csv)的事件顺序，[连续请求的时间划分](analyses/stream-order/summary.csv)与[时钟对照](analyses/domains/domains.csv)。独立检查[决策](analyses/control-check.csv)和[真实恢复](analyses/control-recovery.json)|
+|[screens](screens/README.md)|真实 XTerm 中运行复算查看器的截图及文本。截图便于读数，原始取证以串口、QMP 和二进制为准|
+|[deployment](deployment/)|[干净检出重建](deployment/rebuild/index.json)，含三种内核、无实验宏加载器回归及 30 次短验证|
+|[中断现场](wip/README.md)|留出实验首次暂停的备份，含第 78 组不完整现场。不可将备份里的同一启动再次计入正式比较|
+
+### 怎样找到一次回退
+
+[留出结果](../../../docs/proj63/kernadapt-cooperation/holdout.md)的 98 个区组按原计划前 77 组、续验 21 组拆分。`initial` 组的根目录为 `control/`，`resumed` 组为 `control/resumed/`。前段与续段分别有 388 和 105 次有效启动，前者含三个单独的故障验证客体。时间和性能按段报告。留出登记见[原计划](registration/control/)与[续验计划](registration/resumed/)。
+
+在仓库根目录执行以下命令，可以找到续验第一组封存的三臂配置、事后评价和实际确认。其余 97 组用同样的目录结构。
+
+~~~bash
+T=tests/proj63/kernadapt-cooperation
+E=evidence/proj63/2026-12-18-kernadapt-cooperation
+base=$(mktemp -d)
+python3 -B "$T/pack_data.py" restore "$E/held" "$base/held"
+group="$base/held/control/resumed/long-read/blocks/10"
+cat "$group/committed.json" "$group/assessed.json" "$group/closed.json"
+~~~
 
 八组消融的两套解码程序对照了 560 次启动、3,440,640 对读钟、3,034,661 个请求、424 项计时资格和 8,900 项配对统计。请求数包含两轮预检，固定轮次仅计预热后样本，连续请求按客体窗口内的到达计。分位数和配对统计只取正式区组，见[各组表格](../../../docs/proj63/kernadapt-cooperation/tables/README.md)。本次计时合格 170 项，包括不同配置和端点。未过的短时段与预检漂移会使相应时延对照降为描述性。
 

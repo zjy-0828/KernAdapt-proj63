@@ -1,0 +1,30 @@
+KernAdapt  |  Linux 6.18  |  6-vCPU KVM  |  Two registered readers  /  writer W
+--------------------------------------------------------------------------------------
+12 blocks | 256 warm + 1,024 measured / boot | medians of per-boot values
+F default PI   O observe   C bounded EXT reader service   L FIFO50 helper
+
+Lock / load   Arm    W P50 ms   W P99 ms   R1 work ms   C grants   L jobs    L CPU ms
+rwsem EXT      F     28.423     30.497      26.527           -      0.0       0.000
+rwsem EXT      O     25.550     28.211      25.534         0.0      0.0       0.000
+rwsem EXT      C     23.564     25.161      22.234     1,280.0      0.0       0.000
+rwsem EXT      L     28.318     30.247      25.495           -      3.5      78.221
+rwlock EXT     F     28.276     29.799      26.409           -      0.0       0.000
+rwlock EXT     O     25.244     28.389      25.232         0.0      0.0       0.000
+rwlock EXT     C     23.441     24.938      22.130     1,280.0      0.0       0.000
+rwlock EXT     L     28.204     30.233      25.153*          -      2.0      44.890
+rwsem FIFO     F      6.320      7.529       6.300           -      0.0       0.000
+rwsem FIFO     O      6.313*     7.673*      6.292*        0.0      0.0       0.000
+rwsem FIFO     C      6.322      7.748       6.297         0.0      0.0       0.000
+rwsem FIFO     L      3.333      4.078       3.136           -  1,280.0    4041.235
+rwlock FIFO    F      6.304      6.909       6.285           -      0.0       0.000
+rwlock FIFO    O      6.308      7.553       6.286         0.0      0.0       0.000
+rwlock FIFO    C      6.296      8.167       6.274         0.0      0.0       0.000
+rwlock FIFO    L      3.330*     3.940*      3.126*          -  1,280.0    4024.713
+--------------------------------------------------------------------------------------
+W P50 paired reduction            O -> C           F -> C           F -> L
+rwsem EXT                     +7.72%  12/12    +17.17%  12/12     +0.33%   8/12
+rwlock EXT                    +7.35%  12/12    +17.17%  12/12     +0.14%   8/12
+rwsem FIFO                    +0.07%*  7/12     +0.03%   7/12    +47.16%  12/12
+rwlock FIFO                   +0.21%   7/12     -0.04%   5/12    +46.98%* 12/12
+* Timing gate failed, descriptive only. Counts and helper CPU include warm-ups.
+Positive = faster. C does not create a second PI donation. rwlock = thread API only.
