@@ -66,7 +66,18 @@ python3 -B tests/proj63/latency16/review/from_git.py
 
 K0 → K2 包括接管和观测成本。单独评价 LockBoost 的额外影响应看 K1 → K2。最后一行说明，仅看中位数可能遗漏部分区组的代价。完整口径见[预注册方案](../../tests/proj63/kernadapt-cooperation/protocol.md)。
 
-**验收范围。** [控制面留出实验](../../evidence/proj63/2026-12-18-kernadapt-cooperation/wip/README.md)仅完成 77/98 组，包含 14 组预检。上面的命令不读取未完成批次，不检查完整 Git 沿革、系统安装或独立重建。整包封存后才可使用 `make verify-coop-quick`、`make verify-coop-data` 和 `make verify-coop`，它们的原有校验条件保持不变。
+## 复核控制面和独立重建
+
+上面的 `make verify-proj63` 覆盖锁层和八组机制消融。查[七组新负载](kernadapt-cooperation/holdout.md)时，先看控制器把哪些配置实际交给客体，再看下一次启动是否照做。
+
+~~~bash
+python3 -B tests/proj63/kernadapt-cooperation/show.py control
+python3 -B tests/proj63/kernadapt-cooperation/check_segments.py evidence/proj63/2026-12-18-kernadapt-cooperation/control-report
+~~~
+
+- [终端留样](../../evidence/proj63/2026-12-18-kernadapt-cooperation/screens/README.md)给出策略和动作计数。84 个正式区组中，49 组直接用默认、25 组保留增强、10 组回退。回退全部出现在长读段。
+- [逐次核验记录](../../evidence/proj63/2026-12-18-kernadapt-cooperation/analyses/control-check.csv)将 98 次观察与 98 次确认一一配对。另有一次独立故障注入。控制面跨两次 WSL 启动，每个输入分 9 和 3 个正式区组报告，不能把时延合并为连续 12 对。
+- 完整 Git 检出执行 `make verify-coop`，核验[独立构建](kernadapt-cooperation/physical.md)、原始数据、两段计划与历史版本。在源码 ZIP 中可执行 `make verify-coop-data`，跳过 Git 祖先和历史回放。`make verify-coop-quick` 只用于快速核对清单、资格与先导。
 
 ## 4　从源码另做独立实测
 

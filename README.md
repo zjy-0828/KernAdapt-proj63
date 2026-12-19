@@ -1,7 +1,5 @@
 # KernAdapt · Linux 锁优先级传递与协同调度
 
-> **WIP · 研究分支暂停快照**　已保留原六项时延与八组协同消融。控制面留出验证完成 77 / 98 组，整包复验尚未完成。见[已保存的原始数据、未完成项与恢复说明](evidence/proj63/2026-12-18-kernadapt-cooperation/wip/README.md)。
-
 **2026 年全国大学生计算机系统能力大赛操作系统设计赛 · 西北区域赛功能挑战 · proj63**
 
 新疆大学　·　-xju-　·　周璟逸、李睿林、程杨旭辉
@@ -62,7 +60,7 @@
 
 [同锁适配](docs/proj63/kernadapt-cooperation/same-lock.md)补足原探针无法识别的 `trylock` 持锁者。只对核验通过的真实依赖提供服务，写入前复核预算、等待关系与调度资格。原有 FIFO50 辅助服务另行比较。[完整配置与代价](docs/proj63/kernadapt-cooperation/tables/README.md)保留全部退化结果和计时未通过的样本。
 
-[控制面](docs/proj63/kernadapt-cooperation/policy.md)按批次选择策略，先观察和封存配置，再由隔离客体执行。等待、后台进展或计时可信度不满足条件时，在下一批恢复默认。
+**哪些时候值得开启增强？** [七种新负载的 84 个正式区组](docs/proj63/kernadapt-cooperation/holdout.md)中，控制器直接选择默认 49 次、保留增强 25 次、回退 10 次。与固定增强相比，辅助服务启动从 36 次降到 12 次，零派工启动从 14 次降到 0 次。10 次回退都发生在长读段，后台任务完成过慢。每次选择都要承担观察和确认开销。实验跨两次 WSL 启动，时间与成本分段报告。
 
 ## 数据复验
 
@@ -73,10 +71,10 @@
 |取消后是否保留其余捐赠，六项 P99 和退化对照能否复算| `make verify-proj63-locks` |
 |八组协同消融中，前台改善时后台付出了什么代价| `make verify-proj63-coop` |
 
-两项合起来覆盖本快照已完成的锁层诊断、时延对照和八组协同消融。[评审速查](docs/proj63/JUDGE_QUICKSTART.zh.md)说明如何解读配对结果。[控制面留出验证](evidence/proj63/2026-12-18-kernadapt-cooperation/wip/README.md)尚未完成，`verify-coop-quick`、`verify-coop-data`、`verify-coop` 仍需完整封存材料。
+复核**控制面与独立重建**时，在完整 Git 检出执行 `make verify-coop`，只有源码 ZIP 时执行 `make verify-coop-data`。两者都会重放原始数据与恢复记录。详见[逐项验收](docs/proj63/kernadapt-cooperation/acceptance.md)与[命令范围](tests/proj63/kernadapt-cooperation/README.md)。
 
 - **原生锁对照**　[真实终端截图](evidence/proj63/2026-12-16-latency/acceptance/six-git.png) · [126 份串口和 322,560 条请求](evidence/proj63/2026-12-16-latency/acceptance/portable/README.md) · [固定工作量和退化场景](evidence/proj63/2026-12-16-latency/acceptance/fixed/README.md) · [重新实测](evidence/proj63/2026-12-16-latency/reproduce.md)
-- **协同实验**　[诊断截图](evidence/proj63/2026-12-18-kernadapt-cooperation/screens/trace.png) · [原始记录与停批说明](evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) · [复算方法](docs/proj63/kernadapt-cooperation/replay.md) · [KVM 构建与复测](docs/proj63/kernadapt-cooperation/physical.md)
+- **协同实验**　[五张实验截图及原表](evidence/proj63/2026-12-18-kernadapt-cooperation/screens/README.md) · [原始记录与停批说明](evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) · [复算方法](docs/proj63/kernadapt-cooperation/replay.md) · [KVM 构建与复测](docs/proj63/kernadapt-cooperation/physical.md)
 
 源码 ZIP 缺少 Git 历史，无法核验版本祖先及首轮历史解析器。若要**重新实测**，在[准备 Linux 6.18 源码包和 KVM](tests/proj63/kernadapt-cooperation/README.md)后依次运行 `make check-coop` 和 `make smoke-coop`。完整实验使用 `make retest-coop`，耗时数小时，写入新目录。
 
