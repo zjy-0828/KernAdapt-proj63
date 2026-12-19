@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """AI-assisted KVM runner. Reuse original per-case assertions, bind fresh inputs."""
+import contextlib
 import argparse
 import fcntl
 import importlib.util
@@ -164,7 +165,8 @@ def main():
         bz = b/"bzImage"
         rd = b/f"{mode}.cpio" if mode in ("v5","old") else lab.parent/"busy.cpio"
         if not folder.exists() and args.run:
-            boot(folder, bz, rd, n, params, tags, 120)
+            with contextlib.redirect_stdout(sys.stderr):
+                boot(folder, bz, rd, n, params, tags, 120)
         r = verify(folder, bz, rd, n, params, tags, mode, g)
         need(not records or records[-1]["end"] < r["start"], "overlap")
         records.append(r)

@@ -124,13 +124,13 @@ if [[ -n ${KA_UDF:-} ]]; then
     grep -qx "CONFIG_$f=y" "$o/.config" || { echo "Missing $f"; exit 2; }
   done
   if [[ $KA_UDF != native ]]; then grep -qx CONFIG_PROJ63_UDF_CRED_RWLOCK=y "$o/.config"; fi
-  if [[ -n ${KA_UDF_DIAG:-} ]]; then patch -p1 --batch --fuzz=0 --forward < "$t/udf-diag.patch"; fi
+  if [[ -n ${KA_UDF_DIAG:-} ]]; then patch -p1 --batch --fuzz=0 --forward < "${KA_DIAG_PATCH:-$t/udf-diag.patch}"; fi
 fi
 make O="$o" -j16 bzImage modules
 cp "$o/arch/x86/boot/bzImage" "$o/.config" "$o/System.map" "$o/Module.symvers" kernel/locking/{rwsem.c,rwbase_rt.c,rtmutex.c,Makefile} "$KA_RUN/"
 if [[ -n ${KA_UDF:-} ]]; then
   cp fs/udf/{Kconfig,udf_sb.h,inode.c,super.c} "$KA_RUN/"
-  if [[ -n ${KA_UDF_DIAG:-} ]]; then patch -R -p1 --batch --fuzz=0 < "$t/udf-diag.patch"; fi
+  if [[ -n ${KA_UDF_DIAG:-} ]]; then patch -R -p1 --batch --fuzz=0 < "${KA_DIAG_PATCH:-$t/udf-diag.patch}"; fi
 fi
 sha256sum -c "$KA_LAB/functional.sha256"
 cd "$KA_RUN"
