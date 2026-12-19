@@ -49,9 +49,18 @@ def provenance():
     print('Original source delta, study delta, historical lock trees and P99 section verified')
 
 
-def phase(folder,seen,host,prev,expected):
+def phase(folder,seen,host,prev,expected,*,exclude=None,cases=None):
     spans=[]
-    for f in folder.rglob('identity.json'):
+    files={f for f in folder.rglob('identity.json') if exclude is None or exclude not in f.parents}
+    if cases is not None:
+        paths={folder/case['key']/arm/'boot/identity.json' for case in cases
+               for arm in ('observe',*case['order'],'confirm')}
+        require(paths==files,'unexpected control paths in '+folder.name)
+        summary=read(folder/'summary.json')
+        require(set(summary)=={case['key'] for case in cases} and
+                all(summary[k]['closure']==sha(folder/k/'closed.json') for k in summary),
+                'missing or inconsistent batch closure in '+folder.name)
+    for f in files:
         ident=read(f)
         r=read(f.parent/'result.json')
         s=r['files']['serial.log']
@@ -112,8 +121,21 @@ def custody(qualified,data=None,*,snapshot=False):
             and c['artifacts']==plans[0]['artifacts'] and c['host']==host and c['pin']==plans[0]['pin']
             and c['ts']>end,'control source or chronology mismatch')
     require(read(held/'training.json')==ka.calibrate(read(pilot/'summary.json')),'pilot support mismatch')
-    phase(held,seen,host,c['ts'],493)
-    print('All',len(seen),'qualification, study and control serials unique and sequential')
+    resumed=held/'resumed'
+    if (REG/'resumed').exists() or resumed.exists():
+        from resume_control import CUT,REJECT,binding
+        compare(resumed,'resumed',True)
+        new=read(resumed/'plan.json')
+        require(new['host']!=host and new['utc']>c['utc'] and
+                new==dict(c,host=new['host'],ts=new['ts'],utc=new['utc'],continuation=binding(held)),
+                'unbound continuation or changed holdout design')
+        # Same serial set, distinct monotonic epochs. Only the first contains EMFILE.
+        phase(held,seen,host,c['ts'],388,exclude=resumed,cases=[REJECT,*c['batches'][:CUT]])
+        phase(resumed,seen,new['host'],new['ts'],105,cases=c['batches'][CUT:])
+        print('Two registered control segments verified: 388 initial and 105 resumed boots')
+    else:
+        phase(held,seen,host,c['ts'],493)
+    print('All',len(seen),'serials unique and sequential within each host boot')
 
 
 if __name__=='__main__':

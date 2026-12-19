@@ -12,7 +12,7 @@ from receipt import read,require,sha
 FIELDS='path phase scene arm serial window_ns'.split()
 
 
-def inspect(d,key,phase,scene,arm):
+def inspect(d,key,phase,scene,arm,host_boot=None):
     result=read(d/'result.json')
     host=result['end_mono_ns']-result['start_mono_ns']
     civil=result['end_ns']-result['start_ns']
@@ -27,7 +27,9 @@ def inspect(d,key,phase,scene,arm):
         start,end,total=map(int,windows[0])
         window=end-start
         require(window==30_000_000_000 and total>0,'wrong guest window')
-    require(bool(windows)==(read(d/'identity.json')['test']=='stream'),'missing window')
+    identity=read(d/'identity.json')
+    require(bool(windows)==(identity['test']=='stream'),'missing window')
+    require(host_boot is None or identity['host_boot']==host_boot,'wrong clock domain '+key)
     # schedstat is sampled after pinning the seven QEMU threads and again
     # while the guest is paused. Do not use it to normalize guest throughput.
     before,after=(read(d/('schedstat.'+s+'.json')) for s in ('before','after'))
@@ -53,10 +55,24 @@ def analyze(roots,control=None):
             scene,phase,label=key.split('/')
             records.append(inspect(root/key,key,phase,scene,label.split('-')[-1]))
     if control:
-        for c in read(control/'plan.json')['batches']:
-            for arm in ('observe',*c['order'],'confirm'):
-                key=c['key']+'/'+arm
-                records.append(inspect(control/key/'boot','control/'+key,c['phase'],c['name'],arm))
+        plan=read(control/'plan.json')
+        cases=plan['batches']
+        groups=[('',control,plan,cases)]
+        suffix=control/'resumed'
+        if suffix.exists():
+            new=read(suffix/'plan.json')
+            boundary=new['continuation']['first']-1
+            require(0<boundary<len(cases) and new['host']!=plan['host']
+                    and new['batches']==cases and new['continuation']['parent']==sha(control/'plan.json'),
+                    'unbound continuation')
+            groups=[('initial/',control,plan,cases[:boundary]),
+                    ('resumed/',suffix,new,cases[boundary:])]
+        for prefix,folder,protocol,batches in groups:
+            for c in batches:
+                for arm in ('observe',*c['order'],'confirm'):
+                    boot=folder/c['key']/arm/'boot'
+                    key='control/'+boot.parent.relative_to(control).as_posix()
+                    records.append(inspect(boot,key,c['phase'],prefix+c['name'],arm,protocol['host']))
     require(len({r['serial'] for r in records})==len(records),'duplicate serial')
     return sorted(records,key=lambda r:r['path'])
 

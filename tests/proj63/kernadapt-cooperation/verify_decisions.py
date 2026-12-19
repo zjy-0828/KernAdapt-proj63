@@ -238,28 +238,146 @@ def inspect_batch(d, permitted):
                 applied=target,confirmation=proof['meta']['serial'])
 
 
+def plan_at(home):
+    token=digest(home/'plan.json')
+    plan=read(home/'plan.json')
+    verify((home/'plan.sha256').read_text()==token+'  plan.json\n' and
+           plan['training']==digest(home/'training.json'),'unsealed plan or pilot basis '+str(home))
+    return plan,token
+
+
+def segments(root):
+    """Each host has its own monotonic clock. The schedule and inputs must not change."""
+    plan,token=plan_at(root)
+    cases=plan['batches']
+    verify(len(cases)==98 and 'continuation' not in plan,'wrong original plan')
+    suffix=root/'resumed'
+    if not suffix.exists():
+        return [('single',root,plan,token,cases)]
+    next_plan,next_token=plan_at(suffix)
+    verify(next_plan['host']!=plan['host'] and next_plan['utc']>plan['utc'] and
+           next_plan==dict(plan,**{k:next_plan[k] for k in ('host','ts','utc','continuation')}),
+           'incorrect continuation identity or changed experimental inputs')
+    script=Path(__file__).resolve()
+    wip=script.parents[3]/'evidence/proj63/2026-12-18-kernadapt-cooperation/wip'
+    verify(next_plan['continuation']==dict(parent=token,first=78,prefix=digest(root/'summary.json'),
+           driver=digest(script.with_name('resume_control.py')),interruption=digest(wip/'SHA256SUMS')),
+           'continuation not bound to original evidence')
+    verify(cases[77]['key']=='long-read/blocks/10' and cases[77]['order']=='ACB',
+           'wrong resumption boundary')
+    return [('initial',root,plan,token,cases[:77]),
+            ('resumed',suffix,next_plan,next_token,cases[77:])]
+
+
+def boot_identity(home,plan,seen,prev):
+    boot=home/'boot'
+    r=read(boot/'result.json')
+    ident=read(boot/'identity.json')
+    m=read(home/'measurement.json')
+    serial=digest(boot/'serial.log')
+    profile='diag' if ident['test']=='reject' else 'artifacts'
+    verify(r['ok'] is True and digest(boot/'identity.json')==r['files']['identity.json']
+           and serial==r['files']['serial.log']==m['meta']['serial'] and serial not in seen
+           and ident['host_boot']==plan['host'] and m['meta']['pin']==plan['pin']
+           and {Path(k).name:v for k,v in ident['sha256'].items()}==plan[profile],
+           'foreign or duplicated boot '+str(home))
+    seen.add(serial)
+    start,end=r['start_mono_ns'],r['end_mono_ns']
+    verify(prev<start==ident['start_mono_ns']<end and m['elapsed_ns']==end-start,
+           'overlapping or inconsistent boot '+str(home))
+    if profile=='artifacts':
+        verify((start,end,plan['host'])==(m['start'],m['end'],m['host_boot']),
+               'measurement clock mismatch '+str(home))
+    return ident,end
+
+
+def batch_identity(d,case,plan,token,seen,prev):
+    """Bind the five ordered boots to one input and one precommitted plan."""
+    committed=read(d/'committed.json')
+    review=read(d/'assessed.json')
+    confirmed=read(d/'confirm/committed.json')
+    closed=read(d/'closed.json')
+    verify(committed['order']==case['order'] and committed['sha']==digest(d/'collected.json')
+           and review['commit']==digest(d/'committed.json')
+           and confirmed['review']==digest(d/'assessed.json')
+           and closed['commit']==digest(d/'confirm/committed.json'),'broken journal '+str(d))
+    source=read(d/'observe/measurement.json')
+    ledger=read(d/'observe/ledger.json')['lock_guest']
+    verify(ledger['serial_sha256']==source['meta']['serial'] and ledger['qa']==plan['qa']
+           and ledger['pin']==plan['pin'],'foreign profile '+str(d))
+    test,parameters=plan['setups'][case['name']]
+    for arm in ('observe',*case['order'],'confirm'):
+        home=d/arm
+        if arm=='confirm':
+            verify(prev<review['mono_ns']<confirmed['mono_ns'],'late confirmation decision '+str(d))
+            prev=confirmed['mono_ns']
+        ident,prev=boot_identity(home,plan,seen,prev)
+        opts=dict(parameters,trace=0)
+        if test!='stream':
+            opts.update(dict(n=128,warm=32) if arm in ('observe','confirm') else dict(n=1024,warm=256))
+        if arm=='observe':
+            verify(prev<read(d/'collected.json')['mono_ns']<committed['mono_ns'],'late profile '+str(d))
+            prev=committed['mono_ns']
+            op='K1'
+        else:
+            seal=confirmed['pre'] if arm=='confirm' else committed['pre'][arm]
+            manifest=read(home/'manifest.json')
+            op=read(home/'decision.json')['guest_profile']
+            verify(manifest['protocol']==token and manifest['guest_profile']==op
+                   and all(seal[k]==digest(d/'observe'/(k+'.json')) for k in ('profile','ledger'))
+                   and all(ident[k]==manifest['job'][k] for k in ('mode','flavor','params','test','timeout'))
+                   and seal=={k:digest(home/(k+'.json')) for k in
+                                ('decision','ledger','profile','manifest','preflight')},
+                   'unbound plan or job '+str(home))
+            if arm=='confirm':
+                verify(op==closed['op'],'different confirmation policy '+str(home))
+        if op=='L':
+            opts['flag']=opts.get('flag',0)|16
+        args=[f'ka.{k}={v}' for k,v in sorted(opts.items())]
+        mode={'L':'K0','C':'K2'}.get(op,op)
+        verify(ident['test']==test and ident['mode']==mode and ident['params']==args and
+               [s for s in ident['command'][-1].split() if s.startswith('ka.')]==
+               ['ka.mode='+mode,'ka.test='+test,*args],'wrong input or mode '+str(home))
+    verify(prev<closed['mono_ns'],'premature closure '+str(d))
+    return closed['mono_ns']
+
+
 def verify_all(root,pilot,output):
     training=read(root/'training.json')
-    plan=read(root/'plan.json')
-    verify(plan['pilot']==digest(pilot/'summary.json') and
-           plan['training']==digest(root/'training.json'), 'different selection basis')
+    groups=segments(root)
+    verify(read(root/'plan.json')['pilot']==digest(pilot/'summary.json'),'different selection basis')
     permitted=approval(training,read(pilot/'summary.json'))
     counts=Counter()
     orders=Counter()
     rows=[]
-    for case in plan['batches']:
-        key=case['key']
-        d=root/key
-        result=inspect_batch(d,permitted)
-        rows.append(dict(batch=key,**result))
-        counts[case['name'],case['phase']]+=1
-        order=read(d/'committed.json')['order']
-        if case['phase']=='blocks':
-            orders[case['name'],order]+=1
+    seen=set()
+    closures={root/'rejection/closed.json'}
+    for segment,home,plan,token,cases in groups:
+        prev=plan['ts']
+        if home==root:
+            rejection=root/'rejection'
+            for arm in ('observe','B','confirm'):
+                _,prev=boot_identity(rejection/arm,plan,seen,prev)
+            end=read(rejection/'closed.json')['mono_ns']
+            verify(prev<end,'incomplete rejection sequence')
+            prev=end
+        for case in cases:
+            key=case['key']
+            d=home/key
+            verify(key==f"{case['name']}/{case['phase']}/{case['block']:02}",'unexpected batch key')
+            prev=batch_identity(d,case,plan,token,seen,prev)
+            result=inspect_batch(d,permitted)
+            closures.add(d/'closed.json')
+            rows.append(dict(batch=key,segment=segment,host=plan['host'],**result))
+            counts[case['name'],case['phase']]+=1
+            if case['phase']=='blocks':
+                orders[case['name'],case['order']]+=1
     verify(len(rows)==len({r['batch'] for r in rows})==98 and len(orders)==42 and
            set(orders.values())=={2} and len(counts)==14 and
            all(n==(2 if phase=='screen' else 12) for (_,phase),n in counts.items()),
            'wrong holdout cardinality')
+    verify(set(root.rglob('closed.json'))==closures and len(seen)==len(list(root.rglob('identity.json')))==493,
+           'unaccounted or missing guest or batch')
     with output.open('x',encoding='utf-8',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n')
         w.writeheader()
