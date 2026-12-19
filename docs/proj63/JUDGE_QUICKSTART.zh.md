@@ -2,7 +2,7 @@
 
 [项目首页](../../README.md)　[技术文档](../../proj63-Linux锁优先级传递.md)　[逐项实现](../../evidence/proj63/2026-12-16-latency/acceptance/topic.md)　[实验手册](../../tests/proj63/kernadapt-cooperation/README.md)　[原作与增量](kernadapt-cooperation/architecture.md)
 
-建议先核查一次撤销，再看相同工作量的对照。以下命令都在仓库根目录运行，前三节仅使用仓库记录，不需要虚拟机、网络或管理员权限。
+**当前快照可运行 `make verify-proj63`。** 在仓库根目录执行，使用 Linux 或 WSL、GNU Make 和 Python 3.10 及以上版本，临时目录建议预留 2 GiB。前三节只读仓内记录，不需要虚拟机、网络或管理员权限。若只看六项 P99，运行第 2 节的 Python 命令即可。
 
 ## 1　高优先级请求取消后，原持锁者应恢复到哪个优先级
 
@@ -42,13 +42,31 @@ python3 -B tests/proj63/latency16/review/from_git.py
 
 ## 3　从原始记录复算
 
-选择一行执行。需 Linux、GNU Make、Bash、Python 3.10 以上和[手册所列系统工具](../../tests/proj63/kernadapt-cooperation/README.md)。
+|命令|检查范围|
+|---|---|
+|`make verify-proj63-locks`|[三份诊断串口](../../tests/proj63/judge/pi.py)的事件次序、五项宏全开与全关、撤销、读者退出，以及六项时延、固定负载和退化对照|
+|`make verify-proj63-coop`|[重放协同实验](../../tests/proj63/judge/coop.py)，检查 120 次资格启动、40 次先导和八组消融的 80 次预检与 480 次正式启动，另用独立解析器复算，逐文件核对报表和交接顺序|
+|`make test-proj63-judge`|对核验程序做回归测试，包含保留 PASS 行却破坏捐赠顺序、重复请求和对照错配等负例。测试用例不计入实验样本|
 
-|可用材料|运行命令|结果标识及范围|
-|---|---|---|
-|完整 Git 历史，快速检查|`make verify-coop-quick`|`QUICK PASS`，核查来源、六项 P99、120 次资格和 40 次先导|
-|解压后的源码或审阅副本|`make verify-coop-data`|`DATA PASS`，重放本期数据、决策和图表。无 Git 祖先、首轮历史解析器或早期回放链验证|
-|完整 Git 历史，完整检查|`make verify-coop`|`FULL PASS`，包括来源、开发期失败、首轮拒收、修订版全部区组、策略确认和重建记录|
+**请求去重。** 六项展示与固定负载两份导出共享 28 次启动的 84 个场景与启动组合。[交叉检查](../../tests/proj63/judge/latency.py)核对重叠串口和每个请求的全部字段，包括预热。重叠的 107,520 条请求只计一次。两份导出合计 210 次不同的启动、1,254,400 条请求，排除预检和预热后有 860,160 条正式请求。每个场景仍按 12 对冷启动统计，不把这些请求当作独立重复实验。
+
+### 如何读同一区组内的收益与代价
+
+[联合分析](../../tests/proj63/judge/impact.py)从重新生成的 [differences.csv](../../evidence/proj63/2026-12-18-kernadapt-cooperation/report/differences.csv) 按负载、对照和区组匹配两个指标。第一项配置是基准。两列都以正数表示改善，时延和切换次数越少越好，吞吐和同核率越高越好。同核率用百分点，其余用百分比。两列分别取 12 个配对变化的中位数。
+
+`Wins` 统计主指标严格改善的区组数。`Wins with cost` 只统计主指标改善且另一指标在**同一区组**变差的次数。任一计时指标未过门槛则显示 `N/A`，不计算联合次数。以下是诊断性观察，未用于挑选样本、判定显著性或重新训练策略。
+
+|对照|主指标变化|同时观察的指标|伴随代价的改善组数 / 改善组数|
+|---|---|---|---|
+|双锁链 K0 → K1，默认 PI 到仅接管观测|X 等待 P50 增加 0.45%|M 完成 P50 增加 212.22%|3 / 3|
+|双锁链 K1 → K2，观测后开启加片|X 等待 P50 缩短 18.95%|M 完成 P50 增加 4.91%|12 / 12|
+|双锁链 K0 → K2，默认 PI 到单开加片|X 等待 P50 缩短 18.64%|M 完成 P50 增加 227.84%|12 / 12|
+|普通后台下的 rwsem，O → C|写者等待 P50 缩短 7.72%|第二个后台任务的最长无进展间隔增加 15.00%|12 / 12|
+|FIFO 干扰下的 rwsem，F → L|写者等待 P50 缩短 47.16%|同一后台指标缩短 0.13%|4 / 12|
+
+K0 → K2 包括接管和观测成本。单独评价 LockBoost 的额外影响应看 K1 → K2。最后一行说明，仅看中位数可能遗漏部分区组的代价。完整口径见[预注册方案](../../tests/proj63/kernadapt-cooperation/protocol.md)。
+
+**验收范围。** [控制面留出实验](../../evidence/proj63/2026-12-18-kernadapt-cooperation/wip/README.md)仅完成 77/98 组，包含 14 组预检。上面的命令不读取未完成批次，不检查完整 Git 沿革、系统安装或独立重建。整包封存后才可使用 `make verify-coop-quick`、`make verify-coop-data` 和 `make verify-coop`，它们的原有校验条件保持不变。
 
 ## 4　从源码另做独立实测
 

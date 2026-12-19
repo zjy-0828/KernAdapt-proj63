@@ -2,7 +2,9 @@
 
 [设计与实测](../../../docs/proj63/kernadapt-cooperation/README.md) · [原始记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) · [正式协议](protocol.md) · [七种留出负载](control-protocol.md) · [物理机准备](../../../docs/proj63/kernadapt-cooperation/physical.md)
 
-从仓库根目录执行。建议保留完整 Git 历史。若只有下载解压的源码或审阅副本，使用 `make verify-coop-data`。已有观察结果在 `evidence/` 下。重新实测只向一个新目录写入，默认放在 `results/coop-runs/`。离线复算不需要 KVM，也不执行归档中的内核和加载器。
+**当前快照**可在 Git 工作树或带齐归档的源码 ZIP 中运行 `make verify-proj63`。仅复算已经完成的八组协同消融可用 `make verify-proj63-coop`。两者均在仓库根目录执行，使用 GNU Make 和 Python 3.10 及以上标准库，无需 KVM，也不执行归档中的内核和加载器。系统临时目录建议留出 2 GiB。详见[评审速查](../../../docs/proj63/JUDGE_QUICKSTART.zh.md)。
+
+控制面留出、独立重建和专项总清单[尚未完成](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/wip/README.md)。下表前三行仅适用于完整封存版。重新实测只向一个新目录写入，默认放在 `results/coop-runs/`。
 
 |从仓库根目录运行|对应脚本|启动客体|
 |---|---|---|
@@ -17,15 +19,17 @@
 
 使用 Linux 本地文件系统、Bash、Python 3.10 以上标准库、tar、xz、gzip、diff、coreutils。使用 Make 入口时另需 GNU Make。来源和历史检查需要 Git 及完整提交历史。Windows 上建议直接在 WSL 的 Linux 主目录获取代码。不要在复算前转换换行符，预登记源码和二进制证据均按原字节校验。
 
-已有完整检出的读者可跳过以下步骤。远端仓库需要相应读取权限。
+已有检出可跳过克隆。请使用有读取权限的账号。下例指向项目研究分支，评审待合并的改动时请改用对应 PR 的源分支。
 
 ~~~bash
 cd "$HOME"
-git -c core.autocrlf=false clone --single-branch --branch audit/dot-integration-1215 \
+git -c core.autocrlf=false clone --single-branch --branch research/ka-cooperation-1218 \
     https://github.com/zjy-0828/KernAdapt-proj63.git KernAdapt-proj63
 cd KernAdapt-proj63
 git rev-parse HEAD
 ~~~
+
+### 完整封存后的复核命令
 
 - **下载的源码或审阅副本。** `make verify-coop-data` 逐字节核对证据，复算保留的六项时延、修订版资格与先导、开发拒收、重新构建记录、正式消融、留出实验与确认。程序还会比对冻结的文件摘要、预注册输入、对照表和插图。`DATA PASS` 表示当前材料互相吻合。它不验证提交祖先和版本间差异，不调用首轮历史解析器及往期实验的回放链。运行这一命令无需另装 Git。
 - **完整 Git 检出。** 选择下面一条命令。`all` 包含 `quick`，还会从历史提交取回旧版工具。源码 ZIP 或浅克隆缺少历史对象时，这两种模式会明确报错，不自动降级。
@@ -38,7 +42,7 @@ bash "$T/offline.sh" all
 
 - `quick` 逐字节核对本期证据清单，检查历史源码、六项原生锁 P99、客体配置、内嵌加载器和 BPF，重放 120 次资格验证和 40 次先导，执行统计、主机和策略测试。
 - `all` 包含上述步骤，再校验历史记录、开发阶段的已知拒绝、首轮停批、八个修订版负载、控制决策和真实回退。两种复算代码独立解码逐请求时间，核对完整报表和图注。使用系统临时目录，空间不足可将 `TMPDIR` 指向已有且可写的本地目录。失败时保留现场并输出位置。
-- 只需查看短表时，运行 `python3 -B "$T/show.py" trace`。最后一个参数可替换为 `mutex`、`stream`、`readers` 或 `control`。这些命令只读已导出的表，不能替代完整重放。
+- 只需查看短表时，运行 `python3 -B tests/proj63/kernadapt-cooperation/show.py trace`。当前快照还可用 `mutex`、`stream`、`readers`。待控制面封存后才可使用 `control`。短表只读已有结果。
 
 ## 2　只检查主机或从源码启动
 
