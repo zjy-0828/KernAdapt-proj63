@@ -1,0 +1,30 @@
+{
+  "digest": "671329a8530cc5900c91bb7195421685c3d0a7e2d04c3c2b9fb91998556d385b",
+  "files": 262,
+  "parts": {
+    "boots.tar.xz": "671329a8530cc5900c91bb7195421685c3d0a7e2d04c3c2b9fb91998556d385b"
+  },
+  "roots": [
+    "smoke",
+    "plain-guest",
+    "plain-receipt.txt",
+    "host.json",
+    "source.txt",
+    "verified-build.txt",
+    "seconds.tsv",
+    "kernel-diag.log",
+    "kernel-measure.log",
+    "kernel-off.log",
+    "loader.log",
+    "pack.log",
+    "plain-guest.log",
+    "plain-loader.log",
+    "plain-pack.log",
+    "smoke.log",
+    "ready.sha256",
+    "sources.json",
+    "lock-files.sha256"
+  ],
+  "size": 178284,
+  "tree": "752a0599a35b69dbf46f69ee2224c47a0c81421586bb9887511f05461fa9cafb"
+}
