@@ -3,7 +3,7 @@
 
 Use the project's two independent implementations and the registered order.
 Never execute unpacked files. This deliberately has no path to the live runner,
-the unfinished holdout, or the release acceptance commands.
+the control holdout, or the release acceptance commands.
 """
 import filecmp
 from hashlib import sha256

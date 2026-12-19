@@ -9,7 +9,8 @@ export LC_ALL := C.UTF-8
 help:
 	@echo 'Offline review | verify-proj63 (PI, native latency and 8 LockCoop studies; excludes holdout)'
 	@echo 'By scope | verify-proj63-locks, verify-proj63-coop, test-proj63-judge'
-	@echo 'Sealed archive only | verify-coop-quick, verify-coop-data, verify-coop (unavailable in WIP)'
+	@echo 'Offline with Git history | verify-coop-quick (qualification and pilots), verify-coop (full replay including split holdout)'
+	@echo 'Offline without Git | verify-coop-data (current archive including split holdout, no historical replay)'
 	@echo '6-vCPU KVM | check-coop (no boot), smoke-coop, retest-coop (all new measurements)'
 	@echo 'Dec 16 | replay-kvm-1216 verify-kvm-1216 (offline) | check-kvm-inputs-1216 preflight-chain-1216 (no boot)'
 	@echo 'Optional TCG archive | verify-cloud-1215 DOT_REFERENCE=/path/to/pinned/review/repo'
