@@ -26,6 +26,7 @@ def boot(out, bz, initrd, n, params, required, timeout):
     meta = dict(cmd=cmd, start=time.time_ns(), boot=digest(Path("/proc/sys/kernel/random/boot_id")),
                 kernel=digest(bz), initrd=digest(initrd), qemu=digest(QEMU), bios=digest(BIOS),
                 cpus=n, required=required, timeout=timeout, ok=False)
+    first_ns = time.monotonic_ns()
     save(out/"identity.json", meta)
     try:
         with (out/"stderr.log").open("wb") as err, (out/"qmp.jsonl").open("wb",buffering=0) as log:
@@ -71,6 +72,8 @@ def boot(out, bz, initrd, n, params, required, timeout):
     finally:
         meta["end"] = time.time_ns()
         save(out/"result.json",meta)
+        save(out/"monotonic.json", dict(start=first_ns, end=time.monotonic_ns(),
+                                        clock="CLOCK_MONOTONIC", boot=meta["boot"]))
     print(out.name, n, meta["kernel"][:12], "ok",flush=True)
 
 if __name__ == "__main__":
