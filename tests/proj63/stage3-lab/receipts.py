@@ -15,7 +15,7 @@ p.add_argument("lab", type=Path)
 p.add_argument("--archive", type=Path, help="write a new local ZIP of receipts, no bootable binaries")
 args = p.parse_args()
 s = args.lab.resolve()
-roots = re.compile(r"(?:logs|results|f01|c01|cancel\d+|joint\d+|team[1-6]|legacy\d+|ops\d+|u\d+-[a-z]+|press\d+-[NRW]|cfg\d+-[01-]+|prepare\d+|extra\d+|full\d+|compare\d+|attr\d+)")
+roots = re.compile(r"(?:logs|results|f01|c01|cancel\d+|joint\d+|team[1-6]|legacy\d+|ops\d+|u\d+-[a-z]+|press\d+-[NRW]|cfg\d+-[01-]+|prepare\d+|extra\d+|full\d+|compare\d+|first\d+|attr\d+)")
 skip = {"obj","linux","tree","src",".git","__pycache__","media","geniso","objects","build-tree","source","linux-6.18","cache","backups","scratch"}
 metadata = {"identity.json","result.json","monotonic.json","serial.log","qmp.jsonl","stderr.log",
             "schedstat.before.json","schedstat.after.json","checkout",".config","files.sha256",
