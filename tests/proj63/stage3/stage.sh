@@ -19,7 +19,7 @@ if [[ $1 == prepare ]]; then
   # GNU patch creates .orig files on offset matches even with zero fuzz.
   # Limit this setting to a clean extraction. Keep all hash and reject checks.
   (
-    patch() { command patch --no-backup-if-mismatch ""; }
+    patch() { command patch --no-backup-if-mismatch "$@"; }
     export -f patch
     bash tests/proj63/kernadapt-cooperation/prepare.sh
   )
