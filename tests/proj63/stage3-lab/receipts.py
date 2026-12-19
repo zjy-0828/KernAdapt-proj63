@@ -20,7 +20,7 @@ skip = {"obj","linux","tree","src",".git","__pycache__","media","geniso","object
 metadata = {"identity.json","result.json","monotonic.json","serial.log","qmp.jsonl","stderr.log",
             "schedstat.before.json","schedstat.after.json","checkout",".config","files.sha256",
             "boot-id","status","revision","begin","end","built","rc","passed","worktree",
-            "Makefile","inputs","before","after","patches","modinfo","imports","list",
+            "Makefile","inputs","before","after","kmsg.raw","patches","modinfo","imports","list",
             "check-claim","check-signal","check-udf","SHA256SUMS"}
 def rel(path):
     return str(path.relative_to(s))

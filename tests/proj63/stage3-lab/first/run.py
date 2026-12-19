@@ -86,6 +86,20 @@ for i,(arm,mode) in enumerate(order,1):
                       end-start <= w["max_full_ns"],"path")
                 events[name] = dict(reserved=held,cold=cold,enter_ns=a-start,
                                     gate_ns=b-a,drain_ns=end-b,total_ns=end-start)
+            actor = r["windows"][j]["readers"] + 2
+            public = re.findall(rf"KA_PRESSURE ROW {j} {actor} ([0-9 ]+)\n",raw)
+            check(len(public) == 1, "W2 public trace")
+            fields = list(map(int,public[0].split()))
+            first_request, last_request, last_grant = fields[7:10]
+            if n == 1:
+                check(details[2*j][2] == details[2*j+1][2] and
+                      first_request == last_request,"sole request")
+            for _,name,words in details[2*j:2*j+2]:
+                held,cold,start,a,b,end = map(int,words.split())
+                check(first_request <= start <= end <= last_grant and
+                      (arm != "Pd" or not cold or held),"request bounds and cold reservation")
+                if name == "first" and n > 1:
+                    check(end <= last_request, "first before last request")
             flow.append(dict(guest=g.name,arm=arm,window=j,requests=n,reservations=res,
                         service=w["service"],peak_ns=w["max_full_ns"],batches=batches,
                         grants=give,claimed=take,expired=expire,deferred=defer,**events))

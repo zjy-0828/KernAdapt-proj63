@@ -1,0 +1,77 @@
+{
+  "bit_order": [
+    "claim",
+    "signal"
+  ],
+  "cells": {
+    "00": {
+      "end": 1797712739852584604,
+      "grants": 4,
+      "host": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "kernel": "36a5f0d818d8ddc35f36b40a4c47b0e6a3cb17e64de528c237e43bea5933f266",
+      "reacquired": 8,
+      "serial": "535f6c290c32791bfa69bdb99d9492e2e0219ef57a5f9b3595956fb1c77fedca",
+      "signals": {
+        "run0-slot0": {
+          "response_ns": 139725,
+          "w_cpu": 0,
+          "within100ms": true
+        },
+        "run0-slot1": {
+          "response_ns": 34631,
+          "w_cpu": 0,
+          "within100ms": true
+        },
+        "run1-slot0": {
+          "response_ns": 1511315398,
+          "w_cpu": 1,
+          "within100ms": false
+        },
+        "run1-slot1": {
+          "response_ns": 1971562453,
+          "w_cpu": 1,
+          "within100ms": false
+        }
+      },
+      "start": 1797712735632064832
+    },
+    "11": {
+      "end": 1797712817480903402,
+      "grants": 4,
+      "host": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "kernel": "b9e897a35e43472f096241c967325cfa22a023836cfc7991c47bb6e1453fb94c",
+      "reacquired": 8,
+      "serial": "0263127f8491bdf3f6c701707850e3d6e4e22e48cad59bb5d556618dad272b23",
+      "signals": {
+        "run0-slot0": {
+          "response_ns": 30230,
+          "w_cpu": 0,
+          "within100ms": true
+        },
+        "run0-slot1": {
+          "response_ns": 84156,
+          "w_cpu": 0,
+          "within100ms": true
+        },
+        "run1-slot0": {
+          "response_ns": 35958,
+          "w_cpu": 0,
+          "within100ms": true
+        },
+        "run1-slot1": {
+          "response_ns": 28454,
+          "w_cpu": 1,
+          "within100ms": true
+        }
+      },
+      "start": 1797712816737451370
+    }
+  },
+  "descriptive_pairs": {},
+  "errors": {},
+  "missing": [
+    "01",
+    "10"
+  ],
+  "note": "one ordered observation per run/slot, not a timing distribution"
+}
