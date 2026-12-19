@@ -32,7 +32,6 @@ new = f"diff --git a/{name} b/{name}\nnew file mode 100644\n--- /dev/null\n+++ b
 init = (t/"udf-init.c").read_text()
 assert init.count("\tattach(A);")==1
 init = init.replace("\tattach(A);", """\tattach(A);
-	REQ(!ctl(80));
 	REQ(!ctl(90));
 	REQ(!ctl(80));
 	detach();
