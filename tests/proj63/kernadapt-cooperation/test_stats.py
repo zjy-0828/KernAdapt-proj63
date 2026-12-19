@@ -40,6 +40,30 @@ class TestStats(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(qualify(batch[:-1]))
 
+    def test_host_restart(self):
+        # An incomplete host period cannot grant the original timing qualification.
+        from stats import flatten
+        table={}
+        for arm in ('A','B'):
+            for phase,n in (('screen',2),('blocks',12)):
+                for block in range(1,n+1):
+                    value=1000 if block<10 else 4000
+                    r=record(value if arm=='A' else (value//2 if block<10 else value*2))
+                    table['x',phase,block,arm]=r,flatten(r)
+        study=Analysis()
+        spec=dict(arms=['A','B'],pairs=['A/B'])
+        for segment in ('initial','resumed'):
+            study.one_scene('x',spec,table,segment=segment)
+        rows=[r for r in study.pairs if r['metric']=='t.wait.p50']
+        self.assertEqual([(r['segment'],r['n'],r['median'],r['qualified']) for r in rows],
+                         [('initial',9,50,0),('resumed',3,-100,0)])
+        self.assertEqual([g['local_pass'] for g in study.gates],[1,1,0,0])
+        self.assertEqual([r['block'] for r in study.changes if r['metric']=='t.wait.p50'
+                          and r['segment']=='resumed'],[10,11,12])
+        self.assertIsNone(study.gates[-1]['stable'])
+        with self.assertRaises(ValueError):
+            pair_summary([2]*9,[1]*9,'lower_pct')
+
     def test_units(self):
         self.assertEqual(compare(5,1,directions('m.M_max_gap')),80)
         self.assertEqual(compare(5,1,directions('m.M_rate')),-80)

@@ -42,10 +42,19 @@ def flags(verdict):
 
 
 def make(root,out,replay=True):
-    ctl=Controller(root,True)
-    if replay:
-        ctl.run()
-    memo=read(root/'summary.json')
+    split=(root/'resumed').is_dir()
+    if split:
+        from resume_control import run
+        require(replay,'split evidence requires both segments to be replayed')
+        ctl,after=run(root)
+        segments={'initial':ctl,'resumed':after}
+        memo={**ctl.memo,**after.memo}
+    else:
+        ctl=Controller(root,True)
+        if replay:
+            ctl.run()
+        segments={None:ctl}
+        memo=read(root/'summary.json')
     report=Analysis()
     tab={}
     decisions=[]
@@ -55,7 +64,11 @@ def make(root,out,replay=True):
     second=0
     for c in ctl.plan['batches']:
         key=c['key']
-        base=root/key
+        segment=('initial' if key in ctl.memo else 'resumed') if split else None
+        source=segments[segment]
+        base=source.root/key
+        path=base.relative_to(root).as_posix()
+        tag=dict(segment=segment,host=source.plan['host']) if split else {}
         name=c['name']
         phase=c['phase']
         idx=c['block']
@@ -75,14 +88,14 @@ def make(root,out,replay=True):
             if replay:
                 second+=second_boot(d/'boot',sample,job(name,actual,label in ('observe','confirm')))
             signals=read(d/'signals.json')
-            timing.append(dict(path=key,scene=name,phase=phase,block=idx,arm=label,chosen=actual,
+            timing.append(dict(**tag,path=path,scene=name,phase=phase,block=idx,arm=label,chosen=actual,
               serial=serial,wall=sample['elapsed_ns'],host_cpu_ns=sample['meta']['host_cpu_ns'],
               **sample['meter'],**signals))
             if label not in STRATEGY:
                 continue
             require(plans['mono_ns']<sample['start']<sample['end']<mark['mono_ns'],'predecision')
             pos=c['order'].index(label)+1
-            meta=dict(scene=name,phase=phase,block=idx,pos=pos,arm=label,path=key+'/'+label,
+            meta=dict(**tag,scene=name,phase=phase,block=idx,pos=pos,arm=label,path=path+'/'+label,
                       chosen=actual,serial=serial,kernel=sample['meta']['kernel'])
             v=comparisons(sample)
             tab[name,phase,idx,label]=sample,v
@@ -117,39 +130,57 @@ def make(root,out,replay=True):
         pre=cycle['profile_ns']+cycle['decode_ns']+cycle['decision_and_guard_ns']
         require(len(boot_ns)==5 and closed>boot_ns['confirm'][1] and full>=guests
                 and plans['mono_ns']-opened==pre,'inconsistent control cycle')
-        spans.append(dict(path=key,scene=name,phase=phase,block=idx,order=c['order'],
+        spans.append(dict(**tag,path=path,scene=name,phase=phase,block=idx,order=c['order'],
                           start_ns=opened,closed_ns=closed,whole_ns=full,guests_ns=guests,
                           outside_guests_ns=full-guests,before_targets_ns=pre,
                           decision_and_guard_ns=cycle['decision_and_guard_ns'],
                           confirmation_ns=cycle['confirmation_ns']))
-    for name in ctl.plan['names']:
-        report.manifest[name]=dict(plan=ctl.protocol,artifacts=ctl.plan['artifacts'],host_boot=ctl.plan['host'],
-                                   prior=ctl.plan['pilot'],qual=ctl.plan['qa'])
-        report.one_scene(name,dict(arms=list(STRATEGY),pairs=['A/B','A/C','B/C']),tab)
-        for arm in STRATEGY:
-            rows=[r for r in decisions if r['scene']==name and r['phase']=='blocks' and r['arm']==arm]
-            require(len(rows)==12,'wrong workload count')
-            totals={k:sum(r[k] for r in rows) for k in
-                    ('service','jobs','unused_service','service_cpu','lockcoop','regression','writes',
-                     'threshold_exceeded','natural_exceeds','clock_warning',
-                     'placements','peer','profile_ns','decode_ns','decision_and_guard_ns',
-                     'activation_ns','wall_ns')}
-            q=dict(scene=name,arm=arm,n=len(rows),**totals)
-            q.update({'selected_'+k:sum(r['chosen']==k for r in rows) for k in ka.OPS})
-            q.update({'result_'+k:sum(r['verdict']==k for r in rows) for k in ('default','rollback','keep')})
-            q.update({'actual_'+k:sum(r['applied_next']==k for r in rows) for k in ka.OPS})
-            q['charged_ns']=sum(q[k] for k in ('profile_ns','decode_ns','decision_and_guard_ns','wall_ns'))
-            # Confirmation belongs to the next independent boot, only for C.
-            q['confirmation_ns']=''
-            if arm=='C':
-                q['confirmation_ns']=sum(r['confirmation_ns'] for r in rows)
-                require(q['confirmation_ns']==sum(r['wall'] for r in timing
-                        if r['scene']==name and r['phase']=='blocks' and r['arm']=='confirm')>0,
-                        'confirmation durations do not reconcile')
-            tallies.append(q)
+    for segment,source in segments.items():
+        n={None:12,'initial':9,'resumed':3}[segment]
+        for name in ctl.plan['names']:
+            label=segment+'/'+name if split else name
+            report.manifest[label]=dict(plan=source.protocol,artifacts=source.plan['artifacts'],
+                 host_boot=source.plan['host'],prior=source.plan['pilot'],qual=source.plan['qa'])
+            report.one_scene(name,dict(arms=list(STRATEGY),pairs=['A/B','A/C','B/C']),tab,segment=segment)
+            for arm in STRATEGY:
+                rows=[r for r in decisions if r['scene']==name and r['phase']=='blocks' and r['arm']==arm
+                      and r.get('segment')==segment]
+                require(len(rows)==n,'wrong workload count')
+                totals={k:sum(r[k] for r in rows) for k in
+                        ('service','jobs','unused_service','service_cpu','lockcoop','regression','writes',
+                         'threshold_exceeded','natural_exceeds','clock_warning',
+                         'placements','peer','profile_ns','decode_ns','decision_and_guard_ns',
+                         'activation_ns','wall_ns')}
+                q=dict(scene=name,arm=arm,n=len(rows),**totals)
+                if split:
+                    q['segment']=segment
+                q.update({'selected_'+k:sum(r['chosen']==k for r in rows) for k in ka.OPS})
+                q.update({'result_'+k:sum(r['verdict']==k for r in rows) for k in ('default','rollback','keep')})
+                q.update({'actual_'+k:sum(r['applied_next']==k for r in rows) for k in ka.OPS})
+                q['charged_ns']=sum(q[k] for k in ('profile_ns','decode_ns','decision_and_guard_ns','wall_ns'))
+                # Confirmation belongs to the next independent boot, only for C.
+                q['confirmation_ns']=''
+                if arm=='C':
+                    q['confirmation_ns']=sum(r['confirmation_ns'] for r in rows)
+                    require(q['confirmation_ns']==sum(r['wall'] for r in timing
+                            if r['scene']==name and r['phase']=='blocks' and r['arm']=='confirm'
+                            and r.get('segment')==segment)>0,
+                            'confirmation durations do not reconcile')
+                tallies.append(q)
     report.export(out)
     out_csv(out/'cycles.csv',spans,['scene','phase','block','order','path'])
     out_csv(out/'decisions.csv',decisions,['scene','phase','block','pos','arm','chosen','verdict','applied_next'])
+    if split:
+        out_csv(out/'segment-tallies.csv',tallies,['scene','segment','arm','n'])
+        # Only event counts can be added across the two host boots.
+        totals=[]
+        for name in ctl.plan['names']:
+            for arm in STRATEGY:
+                a,b=[q for q in tallies if q['scene']==name and q['arm']==arm]
+                counts={k:a[k]+b[k] for k in a if k not in
+                        ('scene','segment','arm','service_cpu') and not k.endswith('_ns')}
+                totals.append(dict(scene=name,arm=arm,**counts))
+        tallies=totals
     out_csv(out/'tallies.csv',tallies,['scene','arm','n'])
     out_csv(out/'signals.csv',timing,['scene','phase','block','arm','chosen'])
     if replay:

@@ -104,14 +104,35 @@ def qualify(boots):
                    precise=int(not bad),qualified=int(stable and not bad))
 
 
-def pair_summary(x,y,unit):
-    require(len(x)==len(y)==12,'missing paired arm')
+def segment_clocks(boots,segment):
+    """Separate precision diagnostics from the unfulfilled 14-boot gate."""
+    initial=segment=='initial'
+    labels=(['screen-1','screen-2'] if initial else [])+[
+        f'block-{n}' for n in (range(1,10) if initial else range(10,13))]
+    require(segment in ('initial','resumed') and len(boots)==len(labels),
+            'wrong number of measurements in restart segment')
+    endpoints=set(boots[0]['cells'])
+    require(all(set(r['cells'])==endpoints for r in boots),'segment endpoint drift')
+    for k in sorted(endpoints):
+        bad=[label for label,r in zip(labels,boots) if not r['cells'][k]['precise']]
+        p=q=drift=stable=None
+        if initial:
+            p,q=[r['cells'][k]['p50'] for r in boots[:2]]
+            stable=int(min(p,q)>0 and max(p,q)*100<=min(p,q)*105)
+            drift=abs(q-p)*100/min(p,q) if min(p,q)>0 else None
+        yield dict(endpoint=k,screen1=p,screen2=q,drift_pct=drift,stable=stable,
+                   failed_clock=len(bad),failed_ids='|'.join(bad),precise=int(not bad),
+                   local_pass=int(bool(stable) and not bad),qualified=0)
+
+
+def pair_summary(x,y,unit,*,expected=12):
+    require(len(x)==len(y)==expected,'missing paired arm')
     vals=[compare(a,b,unit) for a,b in zip(x,y)]
     head=dict(benchmark=median(x),treatment=median(y))
     signed=[v for v in vals if v is not None]
     if unit!='delta':
         head.update(improved=sum(v>0 for v in signed),equal=sum(v==0 for v in signed),
-                    worse=sum(v<0 for v in signed),undefined=12-len(signed))
+                    worse=sum(v<0 for v in signed),undefined=expected-len(signed))
     return {**head,**spread(signed)},vals
 
 
@@ -153,20 +174,27 @@ class Analysis:
                 artifacts=plan['artifacts'],host_boot=plan['host_boot'],pin=plan['pin'])
             self.one_scene(scene,plan['scenes'][scene],table)
 
-    def one_scene(self,name,spec,table):
+    def one_scene(self,name,spec,table,*,segment=None):
+        # The registered 12-pair analysis remains the only path with timing eligibility.
+        blocks={None:range(1,13),'initial':range(1,10),'resumed':range(10,13)}[segment]
+        screens=0 if segment=='resumed' else 2
+        meta={} if segment is None else {'segment':segment}
         gates={}
         values={}
         for arm in spec['arms']:
-            exposures=[table[name,p,i,arm] for p,n in (('screen',2),('blocks',12)) for i in range(1,n+1)]
-            for g in qualify([r for r,v in exposures]):
+            exposures=[table[name,'screen',i,arm] for i in range(1,screens+1)]
+            exposures.extend(table[name,'blocks',i,arm] for i in blocks)
+            records=[r for r,v in exposures]
+            diagnostics=qualify(records) if segment is None else segment_clocks(records,segment)
+            for g in diagnostics:
                 gates[arm,g['endpoint']]=g['qualified']
-                self.gates.append(dict(scene=name,arm=arm,**g))
-            series=[v for r,v in exposures[2:]]
+                self.gates.append(dict(scene=name,arm=arm,**meta,**g))
+            series=[v for r,v in exposures[screens:]]
             require(all(v.keys()==series[0].keys() for v in series),'boot measurement schema drift')
             values[arm]={k:[v[k] for v in series] for k in sorted(series[0])}
             for key,x in values[arm].items():
                 q=gates[arm,key.split('.')[1]] if key.startswith('t.') else None
-                self.arms.append(dict(scene=name,arm=arm,metric=key,qualified=q,sum=recorded_sum(x),**spread(x)))
+                self.arms.append(dict(scene=name,arm=arm,metric=key,qualified=q,**meta,sum=recorded_sum(x),**spread(x)))
         for pair in spec['pairs']:
             ref,new=pair.split('/')
             for key in sorted(values[ref].keys() & values[new].keys()):
@@ -177,10 +205,10 @@ class Analysis:
                     gate=min(gates[ref,ep],gates[new,ep])
                 else:
                     gate=None
-                label=dict(scene=name,pair=pair,metric=key,unit=unit,qualified=gate)
-                summary,vals=pair_summary(x,y,unit)
+                label=dict(scene=name,pair=pair,metric=key,unit=unit,qualified=gate,**meta)
+                summary,vals=pair_summary(x,y,unit,expected=len(blocks))
                 self.pairs.append({**label,**summary})
-                for i,(a,b,v) in enumerate(zip(x,y,vals),1):
+                for i,a,b,v in zip(blocks,x,y,vals):
                     self.changes.append(dict(**label,block=i,benchmark=a,treatment=b,
                                              change=v,raw_delta=b-a))
 
