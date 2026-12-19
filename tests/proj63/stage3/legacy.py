@@ -48,7 +48,7 @@ def trial(raw, g):
         chain = case in mx.CHAIN_CASES
         need(r["begin"][i] == dict(case=case, lock_id="3" if chain else "1") and
              r["end"][i] == dict(case=case, violations="0", in_lock="0"), case)
-        errors += (mx.check_chain if chain else mx.check_case)(case, e, on, {})
+        errors += (mx.check_chain if chain else mx.check_case)(case, e, on, {"mode": r["start"][0]["mode"]})
     need(re.findall(r"P63RW_BEGIN pi=(\d+)", raw) == [str(int(on))], "rwsem arm")
     need(re.findall(r"P63RW_END case=(\w+) violations=(\d+)", raw) ==
          [(k, "0") for k in rs.CASES], "rwsem violations")
