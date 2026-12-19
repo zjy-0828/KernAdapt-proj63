@@ -10,6 +10,7 @@ from receipt import read,require
 
 ORIGINAL='c69ae749f5a18ce993204f8be65c1d57e7a2da86'
 BASE='cd8fd1f21c1cbea006d4436ff505e80a8b135623'
+SEALED='6a5e8b2b2db6e75fa4e83ea9619a26ef936cac0e'
 FREEZE=SOURCE/'freeze'
 REG=SOURCE/'registration'
 
@@ -19,11 +20,17 @@ def git(*args):
 
 
 def provenance():
-    git('merge-base','--is-ancestor',BASE,'HEAD')
+    git('merge-base','--is-ancestor',BASE,SEALED)
+    git('merge-base','--is-ancestor',SEALED,'HEAD')
     require(git('diff','--name-status',ORIGINAL,BASE,'--','src')==
             (FREEZE/'original-src.tsv').read_bytes(),'original to accepted source delta')
-    require(git('diff','--name-status',BASE,'HEAD','--','src')==
+    require(git('diff','--name-status',BASE,SEALED,'--','src')==
             (FREEZE/'special-src.tsv').read_bytes(),'accepted to study source delta')
+    # Keep the experimental source inventory intact. Only the offline
+    # policy audit and its regression test changed after the study.
+    require(git('diff','--name-status',SEALED,'HEAD','--','src')==
+            b'M\tsrc/agent/policy_audit.py\nM\tsrc/agent/tests/test_policy_audit.py\n',
+            'unexpected post-study source delta')
     deny=['kernel','patches','tests/cooperation','src/flowcausal','log/cooperation',
           'tests/proj63/latency16','evidence/proj63/2026-12-16-latency',
           'AGENTS.md','NOTICE.md','LICENSE']

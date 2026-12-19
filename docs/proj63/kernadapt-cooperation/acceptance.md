@@ -12,7 +12,7 @@
 |---:|---|---|
 |1|[原作机制与本届融合审计](audit.md)|按原作提交核对源码、论文、原始讲稿与页码，重放旧版实测。保留[原作文件索引](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/)|
 |2|[架构问题与改动](architecture.md)|检查锁语义、任务调度资格和控制面权限三个边界，查清普通任务何时开始、何时停止等待|
-|3|[贡献对照](architecture.md#contributions)|对照 Linux、KernAdapt、验收基线与本轮增量。[本期源码表](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/special-src.tsv)在 `src/` 下含 6 个修改和 7 个新增|
+|3|[贡献对照](architecture.md#contributions)|对照 Linux、KernAdapt、验收基线与本轮增量。[实测源码表](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/special-src.tsv)在 `src/` 下含 6 个修改和 7 个新增。封存后另改[审计规则](../../../src/agent/policy_audit.py)和[对应测试](../../../src/agent/tests/test_policy_audit.py)，用 `make test-all` 核查|
 |4|[同锁 PI 与 LockCoop](same-lock.md)|以 [`chain-K4` 第 0 轮](qualification.md)核对 A、B、后端、TID、出生时间、真实优先级、时序、片额和首跑|
 |5|[源码与配置](../../源码与文档对应关系.md)|在[原 F 补丁](../../../kernel/patches/latency16/README.md)上增加独立的[实验配置](../../../tests/proj63/kernadapt-cooperation/scx.config)与夹具。核对默认关闭、无实验宏、三类锁与五宏全关|
 |6|[独立构建与运行脚本](../../../tests/proj63/kernadapt-cooperation/run.sh)|在新的 Git 检出从源码构建，分别启动无实验宏加载器与实验版。核对[部署记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/deployment/)中的宿主条件和[回放程序](../../../tests/proj63/kernadapt-cooperation/smoke.py)的判据|

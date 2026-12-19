@@ -142,6 +142,19 @@ BRANCH_CLASSIFICATION_RULES = [
         "executor_mechanics",
         "Suppresses benchmark side effects in dry-run mode.",
     ),
+    # Codex-assisted proj63 audit. Match only the reviewed guest handoff.
+    BranchClassificationRule(
+        "scx_executor.py",
+        "execute_lock_guest",
+        r"\A" + re.escape(
+            'guard.get("verdict") != "allow" or guard.get("blocking_reasons") != [] '
+            'or guard.get("manifest") != approved or approved.get("target") != "diskless-kvm" '
+            'or read_json(outdir / "manifest.json") != approved '
+            'or read_json(outdir / "preflight.json") != guard'
+        ) + r"\Z",
+        "executor_mechanics",
+        "Checks the guard verdict, guest target and saved records against the approved job before boot.",
+    ),
     BranchClassificationRule(
         "scx_executor.py",
         "main",

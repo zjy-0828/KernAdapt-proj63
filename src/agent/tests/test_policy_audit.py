@@ -42,6 +42,18 @@ def main() -> int:
     assert branch_audit["classification_counts"]["executor_mechanics"] >= 1, branch_audit
     assert branch_audit["classification_counts"]["artifact_fallback"] >= 1, branch_audit
 
+    # The guest executor binds its input to a prior decision. A different
+    # condition in that function must still require a separate audit.
+    guest, = [b for b in branch_audit["branches"] if b["function"] == "execute_lock_guest"]
+    assert guest["classification"] == "executor_mechanics", guest
+    for condition in (
+        guest["test"].split(" or ")[0],
+        guest["test"].replace('!= "allow"', '== "allow"'),
+        guest["test"] + " or scheduler is None",
+    ):
+        other = dict(guest, test=condition)
+        assert not any(rule.matches(other) for rule in policy_audit.BRANCH_CLASSIFICATION_RULES), other
+
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "policy_audit.json"
         rc = policy_audit.main(["--out", str(out)])

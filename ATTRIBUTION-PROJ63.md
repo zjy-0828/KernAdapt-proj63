@@ -35,6 +35,6 @@
 
 ## 2026-12-18　依赖感知协同调度
 
-- [审计报告](docs/proj63/kernadapt-cooperation/audit.md)和[来源与贡献表](docs/proj63/kernadapt-cooperation/architecture.md)区分 Linux 6.18、孙健康的 KernAdapt、本届已有锁层和本次扩展。相对 `cd8fd1f`，本次保持 Linux 锁层、六项时延、旧原始数据及 FlowCausal 源码不变。[源码增量](evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/special-src.tsv)逐项列出控制面、策略卡、LockCoop 及其头文件。
+- [审计报告](docs/proj63/kernadapt-cooperation/audit.md)和[来源与贡献表](docs/proj63/kernadapt-cooperation/architecture.md)区分 Linux 6.18、孙健康的 KernAdapt、本届已有锁层和本次扩展。相对 `cd8fd1f`，本次保持 Linux 锁层、六项时延、旧原始数据及 FlowCausal 源码不变。[源码增量](evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/special-src.tsv)逐项列出实测时的控制面、策略卡、LockCoop 及其头文件。封存后补充的两项离线审计改动见[增量说明](docs/原作与本届增量说明.md)。
 - [构建输入与软件来源](docs/proj63/kernadapt-cooperation/inputs.md)记录实测测试镜像、工具、源包、原始分发说明和获取方式。新协同实验使用单独生成的内核和加载器，镜像只作核验，默认离线复算不启动这些程序。
 - [四张技术图](img/architecture/README.md)按本项目实现与事件重绘，[双锁对照图](docs/proj63/kernadapt-cooperation/chain-p50.svg)由计时记录生成。没有将上游演示或 PriChain 的现成图片作为本次实测。设计、编程、测试及写作的工具参与范围见[AI 辅助记录](docs/AI辅助开发说明.md)。
