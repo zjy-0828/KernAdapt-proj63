@@ -33,6 +33,18 @@ def spread(v):
     return dict(n=len(x),median=median(x),min=x[0],max=x[-1],q1=q1,q3=q3,iqr=q3-q1)
 
 
+def recorded_sum(values):
+    """Preserve the archived left-to-right arm totals across Python versions.
+
+    Python 3.12 changed sum() for floats. Only the descriptive CSV total
+    needs the historical rounding order. Do not round individual observations.
+    """
+    total = 0
+    for value in values:
+        total += value
+    return total
+
+
 def flatten(record):
     v={'boot.wall_ns':record['elapsed_ns'],'boot.host_cpu_ns':record['meta']['host_cpu_ns'],
        'boot.G':record['G']}
@@ -154,7 +166,7 @@ class Analysis:
             values[arm]={k:[v[k] for v in series] for k in sorted(series[0])}
             for key,x in values[arm].items():
                 q=gates[arm,key.split('.')[1]] if key.startswith('t.') else None
-                self.arms.append(dict(scene=name,arm=arm,metric=key,qualified=q,sum=sum(x),**spread(x)))
+                self.arms.append(dict(scene=name,arm=arm,metric=key,qualified=q,sum=recorded_sum(x),**spread(x)))
         for pair in spec['pairs']:
             ref,new=pair.split('/')
             for key in sorted(values[ref].keys() & values[new].keys()):

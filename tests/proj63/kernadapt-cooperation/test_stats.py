@@ -4,7 +4,7 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from stats import Analysis, compare, directions, pair_summary, qualify, spread, out_csv
+from stats import Analysis, compare, directions, pair_summary, qualify, spread, out_csv, recorded_sum
 from metrics import quantiles
 from formal import series
 from recount import verify_summary
@@ -17,6 +17,10 @@ def record(d):
 
 
 class TestStats(unittest.TestCase):
+    def test_recorded_order(self):
+        self.assertEqual(recorded_sum([0.1] * 10 + [0.0, 0.0]), 0.9999999999999999)
+        self.assertEqual(recorded_sum([2**60, 1, 1]), 2**60 + 2)
+
     def test_ranks(self):
         q=quantiles(range(1,1025))
         self.assertEqual((q['p50'],q['p95'],q['p99'],q['maximum']),(512,973,1014,1024))

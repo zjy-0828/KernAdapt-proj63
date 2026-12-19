@@ -66,18 +66,14 @@
 
 ## 数据复验
 
-下列复算命令都在仓库根目录执行，无需启动虚拟机。使用 Linux 或 WSL，保留 LF 换行符。仅查看六项原生锁时延需要 Python 3.10 以上标准库。
+在 Linux 或 WSL 中，从仓库根目录运行 `make verify-proj63`。需要 GNU Make、Python 3.10 及以上版本的标准库和约 2 GiB 临时空间。无需网络、管理员权限或 KVM。使用 Git 检出或包含原始归档的源码 ZIP，保留 LF 换行。
 
-~~~bash
-python3 -B tests/proj63/latency16/review/from_git.py
+|要核对的问题|只运行这一部分|
+|---|---|
+|取消后是否保留其余捐赠，六项 P99 和退化对照能否复算| `make verify-proj63-locks` |
+|八组协同消融中，前台改善时后台付出了什么代价| `make verify-proj63-coop` |
 
-# 完整 Git 检出，含历史提交
-make verify-coop-quick   # 先查摘要、构建身份、资格与先导
-make verify-coop         # 完整重放、独立复算与历史回归
-
-# 只有源码 ZIP 时，解压后用这条命令检查修订版数据
-make verify-coop-data
-~~~
+两项合起来覆盖本快照已完成的锁层诊断、时延对照和八组协同消融。[评审速查](docs/proj63/JUDGE_QUICKSTART.zh.md)说明如何解读配对结果。[控制面留出验证](evidence/proj63/2026-12-18-kernadapt-cooperation/wip/README.md)尚未完成，`verify-coop-quick`、`verify-coop-data`、`verify-coop` 仍需完整封存材料。
 
 - **原生锁对照**　[真实终端截图](evidence/proj63/2026-12-16-latency/acceptance/six-git.png) · [126 份串口和 322,560 条请求](evidence/proj63/2026-12-16-latency/acceptance/portable/README.md) · [固定工作量和退化场景](evidence/proj63/2026-12-16-latency/acceptance/fixed/README.md) · [重新实测](evidence/proj63/2026-12-16-latency/reproduce.md)
 - **协同实验**　[诊断截图](evidence/proj63/2026-12-18-kernadapt-cooperation/screens/trace.png) · [原始记录与停批说明](evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) · [复算方法](docs/proj63/kernadapt-cooperation/replay.md) · [KVM 构建与复测](docs/proj63/kernadapt-cooperation/physical.md)

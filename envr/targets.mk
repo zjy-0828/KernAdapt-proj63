@@ -7,8 +7,9 @@ export LC_ALL := C.UTF-8
         docker-build build-kernel docker-demo build-rwlock test-all review-export
 
 help:
-	@echo 'Lock cooperation | verify-coop-quick, verify-coop (offline, full Git checkout)'
-	@echo 'Offline source ZIP | verify-coop-data (current data only, no Git provenance)'
+	@echo 'Offline review | verify-proj63 (PI, native latency and 8 LockCoop studies; excludes holdout)'
+	@echo 'By scope | verify-proj63-locks, verify-proj63-coop, test-proj63-judge'
+	@echo 'Sealed archive only | verify-coop-quick, verify-coop-data, verify-coop (unavailable in WIP)'
 	@echo '6-vCPU KVM | check-coop (no boot), smoke-coop, retest-coop (all new measurements)'
 	@echo 'Dec 16 | replay-kvm-1216 verify-kvm-1216 (offline) | check-kvm-inputs-1216 preflight-chain-1216 (no boot)'
 	@echo 'Optional TCG archive | verify-cloud-1215 DOT_REFERENCE=/path/to/pinned/review/repo'
@@ -124,6 +125,20 @@ replay-cloud-1215:
 .PHONY: verify-cloud-1215
 verify-cloud-1215: replay-cloud-1215
 	@$(P0_PY) $(P0_TEST)/test_replay_cloud.py "$(DOT_REFERENCE)"
+
+# Offline data checks are independent of the live build, holdout and release gates.
+JUDGE_DIR := tests/proj63/judge
+.PHONY: verify-proj63 verify-proj63-locks verify-proj63-coop test-proj63-judge
+verify-proj63: verify-proj63-locks verify-proj63-coop
+	@echo 'Verified archived lock and cooperation results only. No new guest runs or holdout verdict.'
+verify-proj63-locks:
+	@$(PYTHON) -B -S -X utf8 $(JUDGE_DIR)/pi.py
+	@$(PYTHON) -B -S -X utf8 $(JUDGE_DIR)/latency.py
+verify-proj63-coop:
+	@$(PYTHON) -B -S -X utf8 $(JUDGE_DIR)/coop.py
+test-proj63-judge:
+	@$(PYTHON) -B -S -X utf8 $(COOP_TEST)/test_stats.py
+	@$(PYTHON) -B -S -X utf8 -m unittest discover -s $(JUDGE_DIR)
 
 # Keep the archived studies and live guest commands separate.
 COOP_TEST := tests/proj63/kernadapt-cooperation
