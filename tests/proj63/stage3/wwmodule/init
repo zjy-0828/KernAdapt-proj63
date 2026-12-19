@@ -1,0 +1,7 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+set -e
+/bin/busybox insmod /ka_ww.ko
+/bin/busybox rmmod ka_ww
+echo KA_GUEST_DONE
+exec /bin/busybox sleep 15
