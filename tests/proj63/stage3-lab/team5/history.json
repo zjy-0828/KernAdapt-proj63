@@ -1,0 +1,295 @@
+{
+  "tcg_table": {
+    "native": {
+      "zero": 0,
+      "n": 6
+    },
+    "off": {
+      "zero": 4,
+      "n": 6
+    },
+    "on": {
+      "zero": 4,
+      "n": 6
+    },
+    "on_vs_off": {
+      "read": {
+        "n": 6,
+        "median_pct": -21.860229724240966,
+        "decreased": 6,
+        "by_block_pct": [
+          -23.58868335769696,
+          -18.895766722628636,
+          -20.13177609078497,
+          -18.172399012066485,
+          -25.030839347146895,
+          -23.78372927271609
+        ]
+      },
+      "write": {
+        "n": 6,
+        "median_pct": -12.09743546332494,
+        "decreased": 6,
+        "by_block_pct": [
+          -5.80566860700007,
+          -13.24287924284102,
+          -10.95199168380886,
+          -5.645018582016725,
+          -15.141628928976791,
+          -16.477813012155153
+        ]
+      },
+      "p99": {
+        "n": 6,
+        "median_pct": -2.617286775278199,
+        "decreased": 5,
+        "by_block_pct": [
+          -4.185379837553748,
+          -8.633631295356148,
+          -1.0491937130026496,
+          8.751329364426752,
+          -4.792293060072406,
+          -1.0236062598271478
+        ]
+      }
+    },
+    "on_vs_native": {
+      "read": {
+        "n": 6,
+        "median_pct": -23.733167698805644,
+        "decreased": 6,
+        "by_block_pct": [
+          -21.07224312122713,
+          -21.085093383595122,
+          -26.38124201401617,
+          -17.03453812248199,
+          -28.372837595818755,
+          -31.54847699036538
+        ]
+      },
+      "write": {
+        "n": 6,
+        "median_pct": -7.045557611075775,
+        "decreased": 5,
+        "by_block_pct": [
+          -6.980020903082817,
+          -5.997312082797269,
+          -14.395484158198812,
+          3.9506228091469087,
+          -7.111094319068734,
+          -15.695432002868081
+        ]
+      },
+      "p99": {
+        "n": 6,
+        "median_pct": 1.0325162107606145,
+        "decreased": 2,
+        "by_block_pct": [
+          -7.263310417116253,
+          -7.5130840532189875,
+          0.5684411435210146,
+          7.744864817892494,
+          3.3940470901821396,
+          1.4965912780002144
+        ]
+      }
+    }
+  },
+  "kvm_receipts": {
+    "native": {
+      "zero": 0,
+      "tsc_warning": 6,
+      "W2_max_ns": 1643610
+    },
+    "on": {
+      "zero": 3,
+      "tsc_warning": 4,
+      "W2_max_ns": 251301320
+    },
+    "on_vs_native": {
+      "read": {
+        "n": 6,
+        "median_pct": -11.444331079477315,
+        "decreased": 5,
+        "by_block_pct": [
+          17.071544802570738,
+          -12.775731051903993,
+          -11.444883527853133,
+          -12.210413928684238,
+          -11.443778631101498,
+          -11.034984447535923
+        ]
+      },
+      "p99": {
+        "n": 6,
+        "median_pct": -2.405134196719916,
+        "decreased": 4,
+        "by_block_pct": [
+          -2.553559022888152,
+          1.2170620508461516,
+          2.756280736533112,
+          -2.2567093705516794,
+          -8.70176335292614,
+          -12.80633361383503
+        ]
+      }
+    }
+  },
+  "skip_receipts": {
+    "reference": {
+      "zero": 3,
+      "tsc_warning": 6,
+      "W2_max_ns": 251226760
+    },
+    "candidate": {
+      "zero": 4,
+      "tsc_warning": 6,
+      "W2_max_ns": 252336540
+    },
+    "candidate_vs_reference": {
+      "read": {
+        "n": 6,
+        "median_pct": -13.643388219943297,
+        "decreased": 5,
+        "by_block_pct": [
+          -3.025858415592264,
+          -27.194895099399197,
+          -16.65134697520857,
+          -15.239793492548637,
+          -12.046982947337959,
+          10.436821750029424
+        ]
+      },
+      "p99": {
+        "n": 6,
+        "median_pct": -4.231106761936066,
+        "decreased": 4,
+        "by_block_pct": [
+          -18.17984361424848,
+          4.316569486471633,
+          -2.669812840028285,
+          74.74753018660812,
+          -5.792400683843846,
+          -37.91208476681683
+        ]
+      }
+    }
+  },
+  "tiers2_table": {
+    "N": {
+      "both": 16,
+      "min_service": 483,
+      "max_ns": {
+        "low": 125027221,
+        "mid": 134761375,
+        "high": 115416563
+      }
+    },
+    "P": {
+      "both": 0,
+      "min_service": 0,
+      "max_ns": {
+        "low": 2000246696,
+        "mid": 2000107733,
+        "high": 3654423
+      }
+    },
+    "D": {
+      "both": 16,
+      "min_service": 374,
+      "max_ns": {
+        "low": 224424170,
+        "mid": 4860149,
+        "high": 3286037
+      }
+    },
+    "T": {
+      "both": 16,
+      "min_service": 468,
+      "max_ns": {
+        "low": 5823783,
+        "mid": 5441414,
+        "high": 4029341
+      }
+    },
+    "T_vs_D": {
+      "n": 16,
+      "increased_fifo50_peak": 13,
+      "fifo50_service_pct": 0.1561488428701796
+    }
+  },
+  "failures": {
+    "clean-C": {
+      "sha256": "248f7fbbf6fff3744ffbe07275fb8345975ca71962d1a6c7dc83ce0c179b28ec",
+      "source_rows": {
+        "2": "[    0.000000] Command line: console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic p63lc.id=clean-c-lockcoop-lifecycle-1212-01",
+        "193": "[    1.369224] clocksource: Switched to clocksource tsc-early",
+        "225": "[    2.517124] clocksource: Switched to clocksource tsc",
+        "227": "[    7.512143] Oops: int3: 0000 [#1] SMP",
+        "228": "[    7.512965] CPU: 2 UID: 0 PID: 75 Comm: scx_lockcoop Not tainted 6.18.0 #1 PREEMPT ",
+        "229": "[    7.513193] RIP: 0010:__mutex_lock+0xaf5/0xed0",
+        "243": "[    7.514409]  ? arch_static_call_transform+0x24/0xa0",
+        "244": "[    7.514424]  ? __static_call_update+0x112/0x160",
+        "250": "[    7.514474]  ? arch_static_call_transform+0x24/0xa0",
+        "251": "[    7.514486]  arch_static_call_transform+0x24/0xa0",
+        "253": "[    7.514990]  __static_call_update+0x112/0x160",
+        "255": "[    7.515055]  tracepoint_add_func.constprop.0+0x373/0x3c0",
+        "259": "[    7.515138]  bpf_raw_tp_link_attach+0x102/0x250",
+        "278": "[    7.517686] Oops: int3: 0000 [#2] SMP",
+        "279": "[    7.517787] RIP: 0010:__mutex_lock+0xaf5/0xed0",
+        "290": "[    7.517964] Kernel panic - not syncing: Fatal exception in interrupt"
+      }
+    },
+    "transport": {
+      "sha256": "b8890bd3d4b18488eb5821dcaf00171fc71068038c07125b513d0af1d405c599",
+      "source_rows": {
+        "2": "[    0.000000] Command line: console=ttyS0,115200 loglevel=7 rdinit=/init panic=1 oops=panic nokaslr clocksource=hpet proj63.integration=on proj63.reader_perf=1 proj63.boot_id=s3-rt-b-1215-01-2-trampoline proj63.stage3_suite=latency",
+        "161": "[    0.837494] clocksource: Switched to clocksource hpet",
+        "193": "[    2.607938] clocksource: timekeeping watchdog on CPU4: Marking clocksource 'tsc' as unstable because the skew is too large:",
+        "198": "[    2.611208] tsc: Marking TSC unstable due to clocksource watchdog",
+        "200": "[    2.612493] sched_clock: Marking unstable (2593001832, 21302745)<-(2619831485, -8345356)",
+        "201": "[    3.340569] Oops: int3: 0000 [#1] SMP",
+        "202": "[    3.340580] CPU: 2 UID: 0 PID: 1 Comm: busybox Not tainted 6.18.0 #1 PREEMPT ",
+        "203": "[    3.340580] RIP: 0010:down_write+0x1/0x10",
+        "216": "[    3.340580]  dup_mmap+0xba/0x650",
+        "218": "[    3.340580]  copy_process+0xf3a/0x15f0",
+        "219": "[    3.340580]  kernel_clone+0x8a/0x390",
+        "233": "[    3.340580] RIP: 0010:down_write+0x1/0x10",
+        "244": "[    3.340580] Kernel panic - not syncing: Fatal exception in interrupt"
+      }
+    },
+    "archived_workload_cpio": "522c9c0a11d541574b58b21412baf1b9fdf6a1a4c6c7437c4768d43f2ce3f6f9"
+  },
+  "files": {
+    "evidence/proj63/2026-12-07-route-stage3/metrics.csv": "57f44df40a4274072e8278d85d1e69b010f2ca251c7bb4b84848ed6d2920fca6",
+    "evidence/proj63/2026-12-15-p0/diagnostics/kvm_check/timed/01-1-native/receipt.json": "e4b0a7ecb781fb3112ce8f6126004228768b6e1c8ae36d13eb5c6ecb7e9cb715",
+    "evidence/proj63/2026-12-15-p0/diagnostics/kvm_check/timed/01-2-on/receipt.json": "33fdf1b8f6d45e343228b32f7ce7357f8bb83d3a14d8ad811dc6c13919b050bc",
+    "evidence/proj63/2026-12-15-p0/diagnostics/kvm_check/timed/02-1-on/receipt.json": "5d7b7fe3c0fda2b8101a3091d9b9627556b1cf9c4e2f55163ed5170f5fb18569",
+    "evidence/proj63/2026-12-15-p0/diagnostics/kvm_check/timed/02-2-native/receipt.json": "546647e5bfd4bfb7ae1670c76009989244e259921f6b2e70a73e4ed7ea9c8e43",
+    "evidence/proj63/2026-12-15-p0/diagnostics/kvm_check/timed/03-1-native/receipt.json": "d5b67823e6451737e28090a4ee427898fe9d7dd2d1b76e81b44a1581da98e2bc",
+    "evidence/proj63/2026-12-15-p0/diagnostics/kvm_check/timed/03-2-on/receipt.json": "497387d18b1bd4088a004a8ab2d2d80e986f3b890e593802a085595485345cf1",
+    "evidence/proj63/2026-12-15-p0/diagnostics/kvm_check/timed/04-1-on/receipt.json": "ca14aecc7e7e98b74bc5758342cb8cabf0423e08fb858f10aa018e1b87fd454f",
+    "evidence/proj63/2026-12-15-p0/diagnostics/kvm_check/timed/04-2-native/receipt.json": "e688f9bf278e59060f20dab2a2dcc5d39c18042bcf739789896df1e61d4d3d1c",
+    "evidence/proj63/2026-12-15-p0/diagnostics/kvm_check/timed/05-1-native/receipt.json": "d1085e6fe3cbdadad670315ea6897b52932b7889617a6b0bc1ec23d502ca564b",
+    "evidence/proj63/2026-12-15-p0/diagnostics/kvm_check/timed/05-2-on/receipt.json": "906b10e4f2e6cd97e7b95c2a765a9fab90ef62fe0c97c0b48cb7778b6a8499ed",
+    "evidence/proj63/2026-12-15-p0/diagnostics/kvm_check/timed/06-1-on/receipt.json": "eda2bb9ebbbeeb5c2e12e067aaddfcb3000bf6b539ba1dd6caa4c8ec5eb0f40e",
+    "evidence/proj63/2026-12-15-p0/diagnostics/kvm_check/timed/06-2-native/receipt.json": "6dcd60d616a90abc8e5a31e908efc2b6d17036842f479de2b2ffd4c9e755ac41",
+    "evidence/proj63/2026-12-15-p0/diagnostics/skip_empty/timed/01-1-reference/receipt.json": "a3ef197dffde80767d4dfd4e5214eedd8d8bd4e677128708fa9b0deb037b423f",
+    "evidence/proj63/2026-12-15-p0/diagnostics/skip_empty/timed/01-2-candidate/receipt.json": "49dad1ecb3659197fd7c2e7cb0ccca352f3401be7ed6ec282ccee45786d75fdf",
+    "evidence/proj63/2026-12-15-p0/diagnostics/skip_empty/timed/02-1-candidate/receipt.json": "1f7c484002608929fd29e01cc300d1f17d8dcb5bb5ee1ac59aa17820d0f2ef04",
+    "evidence/proj63/2026-12-15-p0/diagnostics/skip_empty/timed/02-2-reference/receipt.json": "69990ac14c53dd3e57b27f290cb1ea418fe564e00660d3aeb59df2a972a747c7",
+    "evidence/proj63/2026-12-15-p0/diagnostics/skip_empty/timed/03-1-reference/receipt.json": "b49d5f3243be047b35dd18b25218bfbf87403d5a5b232f52e4510067f591059e",
+    "evidence/proj63/2026-12-15-p0/diagnostics/skip_empty/timed/03-2-candidate/receipt.json": "6684b7062a2cefabf948b4a4d08758c3e96764125f4ae3b12b875b6c2150d988",
+    "evidence/proj63/2026-12-15-p0/diagnostics/skip_empty/timed/04-1-candidate/receipt.json": "fee1b3c8526f8ae926e30a5de3af4cfc6f025f0e3d59d243cf1950fd28e45614",
+    "evidence/proj63/2026-12-15-p0/diagnostics/skip_empty/timed/04-2-reference/receipt.json": "e0228f1b720f91daca3a84cc9e58e6c38bef09df58f25314a6739ebf6a36cdad",
+    "evidence/proj63/2026-12-15-p0/diagnostics/skip_empty/timed/05-1-reference/receipt.json": "39a44b98111e8d9d933cab69f39d66494ebfbadaf3ad8c71b56dddd31ec622b6",
+    "evidence/proj63/2026-12-15-p0/diagnostics/skip_empty/timed/05-2-candidate/receipt.json": "891c19510e20844b5f593fadbccb7e5c192cd9b886e146aa03ba45106aa47a91",
+    "evidence/proj63/2026-12-15-p0/diagnostics/skip_empty/timed/06-1-candidate/receipt.json": "f9d1a2df4656367d127a47dcab874487a236e0b4ffd66ac5a83fb5e5ab10b6c6",
+    "evidence/proj63/2026-12-15-p0/diagnostics/skip_empty/timed/06-2-reference/receipt.json": "9e5ba306653231f563d914c694676abeb93888fd1828f5a86b3c0df2dd4e85fc",
+    "evidence/proj63/2026-12-16-latency/pressure/tiers2/tiers-cases.csv": "0f8c20d4052b8bbcafe678cdd2fa727ff9394d9d642b67ac528901987d901bf3",
+    "evidence/proj63/2026-12-16-latency/pressure/tiers2/paired50.csv": "ba2c886ed59df1691a899c0d98e6c4d7918a4380e9eb91dff4b60844aa571b82",
+    "log/cooperation/workload-rwsem-mttcg.serial": "248f7fbbf6fff3744ffbe07275fb8345975ca71962d1a6c7dc83ce0c179b28ec",
+    "evidence/proj63/2026-12-15-p0/diagnostics/transport_timed/01-2-trampoline.serial.txt": "b8890bd3d4b18488eb5821dcaf00171fc71068038c07125b513d0af1d405c599",
+    "tests/cooperation/clean-c-guests.tar.xz": "648de109caf67b46676d22383e6500bf8c4f2b8a52c8d3ba3f812a87f819fd4b"
+  }
+}

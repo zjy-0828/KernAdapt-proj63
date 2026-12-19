@@ -1,0 +1,68 @@
+{
+  "guest": "/home/zhoujingyi/ka-stage3-1220/joint03/joint",
+  "seconds": 0,
+  "elapsed_s": 0.049083008,
+  "host_s": 0.996841942,
+  "rounds": 100,
+  "trace_sha256": "eef01579e5353b681cbb19256cd6070ecfe815964899dad2fabe964e85095125",
+  "intervals": [],
+  "live_sample": false,
+  "min_rounds_per_interval": null,
+  "max_interval_s": null,
+  "median_interval_s": null,
+  "first_tick_s": 0.009208744,
+  "tail_s": 0.039874264,
+  "threads": [
+    {
+      "tid": 18700,
+      "cpu": 0,
+      "run_ns": 4054358,
+      "runnable_ns": 163570,
+      "schedules": 95
+    },
+    {
+      "tid": 18703,
+      "cpu": 2,
+      "run_ns": 667839502,
+      "runnable_ns": 355265,
+      "schedules": 311
+    },
+    {
+      "tid": 18704,
+      "cpu": 4,
+      "run_ns": 142157095,
+      "runnable_ns": 430518,
+      "schedules": 671
+    },
+    {
+      "tid": 18705,
+      "cpu": 6,
+      "run_ns": 107203119,
+      "runnable_ns": 610051,
+      "schedules": 686
+    },
+    {
+      "tid": 18706,
+      "cpu": 8,
+      "run_ns": 83517877,
+      "runnable_ns": 615328,
+      "schedules": 578
+    },
+    {
+      "tid": 18707,
+      "cpu": 10,
+      "run_ns": 40142807,
+      "runnable_ns": 223473,
+      "schedules": 637
+    },
+    {
+      "tid": 18708,
+      "cpu": 12,
+      "run_ns": 38537696,
+      "runnable_ns": 557618,
+      "schedules": 616
+    }
+  ],
+  "duration_30min": false,
+  "interval_only": true
+}

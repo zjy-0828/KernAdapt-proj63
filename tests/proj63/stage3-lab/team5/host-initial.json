@@ -1,0 +1,341 @@
+{
+  "local": "2026-12-20T05:23:49.027076+08:00",
+  "realtime_ns": 1797715429027111188,
+  "monotonic_ns": 5908225185700,
+  "kernel": "6.18.58.1-microsoft-standard-WSL2-scx",
+  "machine": "x86_64",
+  "boot": "6fada774-f4e1-4998-bd49-74787d68d76d",
+  "observer_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "online": "0-31",
+  "smt": "1",
+  "rt_period_us": "1000000",
+  "rt_runtime_us": "950000",
+  "clocksource": "tsc",
+  "cgroup": "0::/non-systemd",
+  "root_cpu_max": "max 100000",
+  "root_cpu_set": "0-31",
+  "cpus": {
+    "0": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "0",
+      "thread_siblings": "0-1",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "1": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "0",
+      "thread_siblings": "0-1",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "2": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "1",
+      "thread_siblings": "2-3",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "3": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "1",
+      "thread_siblings": "2-3",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "4": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "2",
+      "thread_siblings": "4-5",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "5": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "2",
+      "thread_siblings": "4-5",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "6": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "3",
+      "thread_siblings": "6-7",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "7": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "3",
+      "thread_siblings": "6-7",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "8": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "4",
+      "thread_siblings": "8-9",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "9": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "4",
+      "thread_siblings": "8-9",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "10": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "5",
+      "thread_siblings": "10-11",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "11": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "5",
+      "thread_siblings": "10-11",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "12": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "6",
+      "thread_siblings": "12-13",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "13": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "6",
+      "thread_siblings": "12-13",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "14": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "7",
+      "thread_siblings": "14-15",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "15": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "7",
+      "thread_siblings": "14-15",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "16": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "8",
+      "thread_siblings": "16-17",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "17": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "8",
+      "thread_siblings": "16-17",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "18": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "9",
+      "thread_siblings": "18-19",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "19": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "9",
+      "thread_siblings": "18-19",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "20": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "10",
+      "thread_siblings": "20-21",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "21": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "10",
+      "thread_siblings": "20-21",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "22": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "11",
+      "thread_siblings": "22-23",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "23": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "11",
+      "thread_siblings": "22-23",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "24": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "12",
+      "thread_siblings": "24-25",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "25": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "12",
+      "thread_siblings": "24-25",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "26": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "13",
+      "thread_siblings": "26-27",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "27": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "13",
+      "thread_siblings": "26-27",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "28": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "14",
+      "thread_siblings": "28-29",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "29": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "14",
+      "thread_siblings": "28-29",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "30": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "15",
+      "thread_siblings": "30-31",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    },
+    "31": {
+      "model": "AMD Ryzen 9 8945HX with Radeon Graphics",
+      "guest_reported_MHz": "2495.253",
+      "socket": "0",
+      "core": "15",
+      "thread_siblings": "30-31",
+      "scaling_cur_kHz": null,
+      "scaling_governor": null
+    }
+  },
+  "note": "WSL2 virtual CPU view. Host power policy, instantaneous silicon frequency and physical pinning unknown."
+}

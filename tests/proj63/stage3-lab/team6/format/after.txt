@@ -1,0 +1,1073 @@
+WARNING:FILE_PATH_CHANGES: added, moved or deleted file(s), does MAINTAINERS need updating?
+#160: 
+new file mode 100644
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#235: FILE: include/linux/proj63_thread_rwlock.h:72:
++}
++#ifdef CONFIG_PROJ63_THREAD_RWLOCK_OBSERVE
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#396: FILE: include/linux/rwsem.h:164:
++};
++#define PROJ63_COUNT_WAKE_AVAILABLE 1
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#417: FILE: include/linux/rwsem.h:185:
++};
++#define __PROJ63_RWSEM_FIFO_INIT(progress) .read_progress = (progress),
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#429: FILE: include/linux/rwsem.h:197:
++};
++#define PROJ63_RWSEM_READER_SLOTS 2
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#434: FILE: include/linux/rwsem.h:202:
++};
++#ifdef CONFIG_SMP
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#449: FILE: include/linux/rwsem.h:217:
++u64 proj63_rwsem_assist_stop(struct rw_semaphore *sem,
++			      struct proj63_rwsem_reader_bank *bank);
+
+CHECK:MACRO_ARG_REUSE: Macro argument reuse 'name' - possible side-effects?
+#452: FILE: include/linux/rwsem.h:220:
++#define __PROJ63_RWSEM_STATIC_SIDE(name)				\
++	((struct proj63_rwsem_reader[PROJ63_RWSEM_READER_SLOTS]) {	\
++		{ .guard.wait_lock = __RAW_SPIN_LOCK_INITIALIZER(name.reader_pi[0].guard.wait_lock) }, \
++		{ .guard.wait_lock = __RAW_SPIN_LOCK_INITIALIZER(name.reader_pi[1].guard.wait_lock) }, \
++	})
+
+WARNING:LONG_LINE: line length of 104 exceeds 100 columns
+#454: FILE: include/linux/rwsem.h:222:
++		{ .guard.wait_lock = __RAW_SPIN_LOCK_INITIALIZER(name.reader_pi[0].guard.wait_lock) }, \
+
+WARNING:LONG_LINE: line length of 104 exceeds 100 columns
+#455: FILE: include/linux/rwsem.h:223:
++		{ .guard.wait_lock = __RAW_SPIN_LOCK_INITIALIZER(name.reader_pi[1].guard.wait_lock) }, \
+
+WARNING:LONG_LINE: line length of 113 exceeds 100 columns
+#469: FILE: include/linux/rwsem.h:237:
++#if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
+
+CHECK:MACRO_ARG_REUSE: Macro argument reuse 'name' - possible side-effects?
+#479: FILE: include/linux/rwsem.h:246:
++#define __RWSEM_PI_INITIALIZER(name, side, progress)				\
+ 	{							\
+ 		.rwbase = __RWBASE_INITIALIZER(name),		\
++		__PROJ63_RWSEM_FIFO_INIT(progress)			\
++		__PROJ63_RWSEM_READERS_INIT(side)			\
+ 		__RWSEM_DEP_MAP_INIT(name)			\
+ 	}
+
+CHECK:COMPARISON_TO_NULL: Comparison to NULL could be written "READ_ONCE"
+#503: FILE: include/linux/rwsem.h:293:
++	       READ_ONCE(sem->rwbase.rtmutex.waiters.rb_root.rb_node) != NULL;
+
+CHECK:AVOID_EXTERNS: extern prototypes should be avoided in .h files
+#525: FILE: include/linux/rwsem.h:415:
++extern void down_read_non_owner(struct rw_semaphore *sem);
+
+CHECK:AVOID_EXTERNS: extern prototypes should be avoided in .h files
+#526: FILE: include/linux/rwsem.h:416:
++extern void up_read_non_owner(struct rw_semaphore *sem);
+
+CHECK:MACRO_ARG_REUSE: Macro argument reuse 'name' - possible side-effects?
+#569: FILE: include/linux/rwsem.h:459:
++#define DECLARE_RWSEM_READER_PI(name)					\
++	struct rw_semaphore name = __RWSEM_PI_INITIALIZER(name,		\
++					__PROJ63_RWSEM_STATIC_SIDE(name), __PROJ63_RWSEM_STATIC_PROGRESS)
+
+WARNING:LONG_LINE: line length of 105 exceeds 100 columns
+#571: FILE: include/linux/rwsem.h:461:
++					__PROJ63_RWSEM_STATIC_SIDE(name), __PROJ63_RWSEM_STATIC_PROGRESS)
+
+CHECK:MACRO_ARG_REUSE: Macro argument reuse 'name' - possible side-effects?
+#583: FILE: include/linux/rwsem.h:473:
++#define DECLARE_RWSEM_READER_PI(name) \
++	struct rw_semaphore name = __RWSEM_PI_INITIALIZER(name, NULL, __PROJ63_RWSEM_STATIC_PROGRESS)
+
+WARNING:LONG_LINE: line length of 101 exceeds 100 columns
+#584: FILE: include/linux/rwsem.h:474:
++	struct rw_semaphore name = __RWSEM_PI_INITIALIZER(name, NULL, __PROJ63_RWSEM_STATIC_PROGRESS)
+
+WARNING:CONFIG_DESCRIPTION: please write a help paragraph that fully describes the config symbol with at least 4 lines
+#637: FILE: init/Kconfig:2145:
++config PROJ63_MUTEX_PI
++	bool "Use priority inheritance for ordinary mutexes (experimental)"
++	depends on !PREEMPT_RT && !SCHED_PROXY_EXEC
++	select RT_MUTEXES
++	help
++	  Route ordinary sleeping mutexes and wound/wait mutexes through
++	  the rtmutex backend. Spinlocks and rwsems retain their native
++	  implementation. Leave disabled to use the native mutex backend.
++
+
+WARNING:CONFIG_DESCRIPTION: please write a help paragraph that fully describes the config symbol with at least 4 lines
+#681: FILE: kernel/Kconfig.locks:287:
++config PROJ63_RWSEM_VM_TEST
++	bool "Boot-time rwsem PI measurement fixture"
++	depends on SMP && RT_MUTEXES && !PREEMPT_RT
++	default n
++	help
++	  Run only upon receiving proj63.rwsem=1 in a disposable guest.
++
+
+WARNING:CONFIG_DESCRIPTION: please write a help paragraph that fully describes the config symbol with at least 4 lines
+#709: FILE: kernel/Kconfig.locks:315:
++config PROJ63_THREAD_RWLOCK_OBSERVE
++	bool "Expose opt-in thread rwlock operation symbols for LockCoop"
++	depends on PROJ63_RWSEM_PI && !PREEMPT_RT
++	default n
++	help
++	  Export the four operations on struct proj63_thread_rwlock for typed
++	  observation. Both macro arms keep their original synchronization
++	  and calling rules. Native rwlock_t, IRQ and BH users are unchanged.
++
+
+WARNING:CONFIG_DESCRIPTION: please write a help paragraph that fully describes the config symbol with at least 4 lines
+#718: FILE: kernel/Kconfig.locks:324:
++config PROJ63_RWLOCK_READER_VM_TEST
++	bool "Disposable guest test for explicit thread rwlock reader PI"
++	depends on X86_64 && SMP && PROJ63_RWSEM_PI && QUEUED_RWLOCKS && !PREEMPT_RT
++	default n
++	help
++	  Build only the six-CPU typed-reader functional fixture.
++	  It runs on explicit invocation from an isolated test guest.
++
+
+WARNING:CONFIG_DESCRIPTION: please write a help paragraph that fully describes the config symbol with at least 4 lines
+#726: FILE: kernel/Kconfig.locks:332:
++config PROJ63_RWLOCK_VM_TEST
++	bool "Boot-time opt-in thread rwlock comparison"
++	depends on X86_64 && SMP && PROJ63_RWSEM_PI && QUEUED_RWLOCKS
++	depends on DETECT_HUNG_TASK_BLOCKER && DEBUG_SPINLOCK
++	default n
++	help
++	  Measure opt-in locks only with proj63.rwlock=1 in a four-CPU guest.
++
+
+CHECK:UNDOCUMENTED_SETUP: __setup appears un-documented -- check Documentation/admin-guide/kernel-parameters.txt
+#912: FILE: kernel/locking/proj63_rwlock_direct_perf.c:90:
++__setup("proj63.rwlock_direct_perf=", opt_in);
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#924: FILE: kernel/locking/proj63_rwlock_direct_perf.c:102:
++static struct task_struct *prepare_worker(struct role *r, int id, int cpu, int fifo,
++					 int (*fn)(void *))
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#935: FILE: kernel/locking/proj63_rwlock_direct_perf.c:113:
++	BUG_ON(IS_ERR(task));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#937: FILE: kernel/locking/proj63_rwlock_direct_perf.c:115:
++	BUG_ON(sched_setscheduler_nocheck(task, SCHED_FIFO, &attr));
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#942: FILE: kernel/locking/proj63_rwlock_direct_perf.c:120:
++static void launch(struct role *r, int id, int cpu, int fifo,
++					 int (*fn)(void *))
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#949: FILE: kernel/locking/proj63_rwlock_direct_perf.c:127:
++	BUG_ON(raw_smp_processor_id() != r->cpu ||
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#982: FILE: kernel/locking/proj63_rwlock_direct_perf.c:160:
++	while (smp_load_acquire(&gate_seq) != round + 1)
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#1049: FILE: kernel/locking/proj63_rwlock_direct_perf.c:227:
++		BUG_ON(atomic_read(&active_readers) != 2);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1052: FILE: kernel/locking/proj63_rwlock_direct_perf.c:230:
++		smp_store_release(&gate_seq, n + 1);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#1057: FILE: kernel/locking/proj63_rwlock_direct_perf.c:235:
++		BUG_ON(atomic_read(&active_readers));
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1077: FILE: kernel/locking/proj63_rwlock_direct_perf.c:255:
++	while (!(start = smp_load_acquire(&f->start)))
+
+CHECK:MULTIPLE_ASSIGNMENTS: multiple assignments should be avoided
+#1096: FILE: kernel/locking/proj63_rwlock_direct_perf.c:274:
++	a->prime = now = ktime_get_ns();
+
+CHECK:OPEN_ENDED_LINE: Lines should not end with a '['
+#1099: FILE: kernel/locking/proj63_rwlock_direct_perf.c:277:
++			struct reader_bin *bin = &f->reader[r->id][
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#1150: FILE: kernel/locking/proj63_rwlock_direct_perf.c:328:
++		BUG_ON(n >= CAP || atomic_read(&active_readers));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#1198: FILE: kernel/locking/proj63_rwlock_direct_perf.c:376:
++	BUG_ON(atomic_read(&active_readers) != 2);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1201: FILE: kernel/locking/proj63_rwlock_direct_perf.c:379:
++	smp_store_release(&f->start, start);
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#1304: FILE: kernel/locking/proj63_rwlock_direct_perf.c:482:
++}
++static const struct kernel_param_ops run_ops = { .set = run };
+
+CHECK:UNDOCUMENTED_SETUP: __setup appears un-documented -- check Documentation/admin-guide/kernel-parameters.txt
+#1350: FILE: kernel/locking/proj63_rwlock_fixture.c:40:
++__setup("proj63.rwlock=", select_test);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1363: FILE: kernel/locking/proj63_rwlock_fixture.c:53:
++	while (!smp_load_acquire(word)) {
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1376: FILE: kernel/locking/proj63_rwlock_fixture.c:66:
++	smp_store_release(&a->started, 1);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1386: FILE: kernel/locking/proj63_rwlock_fixture.c:76:
++	smp_store_release(&a->entered, 1);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1454: FILE: kernel/locking/proj63_rwlock_fixture.c:144:
++	smp_store_release(&a->release, 1);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1497: FILE: kernel/locking/proj63_rwlock_fixture.c:187:
++			      blocker_match, contended, inactive, smp_load_acquire(&a->started),
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1498: FILE: kernel/locking/proj63_rwlock_fixture.c:188:
++			      smp_load_acquire(&a->entered), READ_ONCE(owner->task->on_cpu),
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1499: FILE: kernel/locking/proj63_rwlock_fixture.c:189:
++			      smp_load_acquire(&owner->release), atomic_read(&readers),
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1503: FILE: kernel/locking/proj63_rwlock_fixture.c:193:
++	check(!smp_load_acquire(&a->entered));
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1553: FILE: kernel/locking/proj63_rwlock_fixture.c:243:
++	smp_store_release(&p->active, 1);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1595: FILE: kernel/locking/proj63_rwlock_fixture.c:285:
++	active = smp_load_acquire(&pulse.active);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1598: FILE: kernel/locking/proj63_rwlock_fixture.c:288:
++	smp_store_release(&pulse.release, 1);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1627: FILE: kernel/locking/proj63_rwlock_fixture.c:317:
++	check(!smp_load_acquire(&high.entered));
+
+CHECK:UNDOCUMENTED_SETUP: __setup appears un-documented -- check Documentation/admin-guide/kernel-parameters.txt
+#1777: FILE: kernel/locking/proj63_rwlock_typed_perf.c:90:
++__setup("proj63.rwlock_typed_perf=", opt_in);
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#1789: FILE: kernel/locking/proj63_rwlock_typed_perf.c:102:
++static struct task_struct *prepare_worker(struct role *r, int id, int cpu, int fifo,
++					 int (*fn)(void *))
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#1800: FILE: kernel/locking/proj63_rwlock_typed_perf.c:113:
++	BUG_ON(IS_ERR(task));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#1802: FILE: kernel/locking/proj63_rwlock_typed_perf.c:115:
++	BUG_ON(sched_setscheduler_nocheck(task, SCHED_FIFO, &attr));
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#1807: FILE: kernel/locking/proj63_rwlock_typed_perf.c:120:
++static void launch(struct role *r, int id, int cpu, int fifo,
++					 int (*fn)(void *))
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#1814: FILE: kernel/locking/proj63_rwlock_typed_perf.c:127:
++	BUG_ON(raw_smp_processor_id() != r->cpu ||
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1847: FILE: kernel/locking/proj63_rwlock_typed_perf.c:160:
++	while (smp_load_acquire(&gate_seq) != round + 1)
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#1914: FILE: kernel/locking/proj63_rwlock_typed_perf.c:227:
++		BUG_ON(atomic_read(&active_readers) != 2);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1917: FILE: kernel/locking/proj63_rwlock_typed_perf.c:230:
++		smp_store_release(&gate_seq, n + 1);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#1922: FILE: kernel/locking/proj63_rwlock_typed_perf.c:235:
++		BUG_ON(atomic_read(&active_readers));
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#1942: FILE: kernel/locking/proj63_rwlock_typed_perf.c:255:
++	while (!(start = smp_load_acquire(&f->start)))
+
+CHECK:MULTIPLE_ASSIGNMENTS: multiple assignments should be avoided
+#1961: FILE: kernel/locking/proj63_rwlock_typed_perf.c:274:
++	a->prime = now = ktime_get_ns();
+
+CHECK:OPEN_ENDED_LINE: Lines should not end with a '['
+#1964: FILE: kernel/locking/proj63_rwlock_typed_perf.c:277:
++			struct reader_bin *bin = &f->reader[r->id][
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2015: FILE: kernel/locking/proj63_rwlock_typed_perf.c:328:
++		BUG_ON(n >= CAP || atomic_read(&active_readers));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2063: FILE: kernel/locking/proj63_rwlock_typed_perf.c:376:
++	BUG_ON(atomic_read(&active_readers) != 2);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#2066: FILE: kernel/locking/proj63_rwlock_typed_perf.c:379:
++	smp_store_release(&f->start, start);
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#2170: FILE: kernel/locking/proj63_rwlock_typed_perf.c:483:
++}
++static const struct kernel_param_ops run_ops = { .set = run };
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#2266: FILE: kernel/locking/proj63_rwsem_fifo.c:90:
++	while (!smp_load_acquire(&go)) {
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2281: FILE: kernel/locking/proj63_rwsem_fifo.c:105:
++	BUG_ON(IS_ERR(p));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2284: FILE: kernel/locking/proj63_rwsem_fifo.c:108:
++	BUG_ON(sched_setscheduler_nocheck(p, fifo ? SCHED_FIFO : SCHED_NORMAL, &param));
+
+CHECK:MULTIPLE_ASSIGNMENTS: multiple assignments should be avoided
+#2301: FILE: kernel/locking/proj63_rwsem_fifo.c:125:
++	medium_end = acquired_ns = owner_work_start = owner_before_unlock = 0;
+
+CHECK:SPACING: spaces preferred around that '*' (ctx:VxV)
+#2311: FILE: kernel/locking/proj63_rwsem_fifo.c:135:
++	until = ktime_get_ns() + 2ULL*NSEC_PER_SEC;
+ 	                             ^
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2319: FILE: kernel/locking/proj63_rwsem_fifo.c:143:
++	BUG_ON(!active);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#2326: FILE: kernel/locking/proj63_rwsem_fifo.c:150:
++	smp_store_release(&go, 1);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2327: FILE: kernel/locking/proj63_rwsem_fifo.c:151:
++	BUG_ON(kthread_stop_put(owner));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2328: FILE: kernel/locking/proj63_rwsem_fifo.c:152:
++	BUG_ON(kthread_stop_put(waiter));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2329: FILE: kernel/locking/proj63_rwsem_fifo.c:153:
++	BUG_ON(kthread_stop_put(medium));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2330: FILE: kernel/locking/proj63_rwsem_fifo.c:154:
++	BUG_ON(!acquired_ns || !medium_end || !owner_before_unlock);
+
+WARNING:VSPRINTF_SPECIFIER_PX: Using vsprintf specifier '%px' potentially exposes the kernel memory layout, if you don't really need the address please consider using '%p'.
+#2331: FILE: kernel/locking/proj63_rwsem_fifo.c:155:
++	pr_info("P63RW_FIFO trial=%d pi=%d sem=%px mode=%d low=%d high=%d base=%d before=%d class_before=%d waiting=%d class_wait=%d after=%d class_after=%d ns_req=%llu ns_release=%llu ns_low=%llu ns_unlock=%llu ns_acquire=%llu ns_medium_end=%llu low_chk=%u med_chk=%u\n",
++		n, IS_ENABLED(CONFIG_PROJ63_RWSEM_PI), &subject, high_is_reader, oid, hid, basic,
++		before_prio, before_class, waiting_prio, waiting_class, after_prio, after_class,
++		request_ns, release, owner_work_start, owner_before_unlock, acquired_ns,
++		medium_end,
++		owner_check, medium_check);
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#2352: FILE: kernel/locking/proj63_rwsem_fifo.c:176:
++}
++static const struct kernel_param_ops route_ops = { .set = route_run };
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#2378: FILE: kernel/locking/proj63_rwsem_fixture.c:20:
++};
++struct actor {
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#2384: FILE: kernel/locking/proj63_rwsem_fixture.c:26:
++};
++static struct rw_semaphore lock;
+
+CHECK:UNDOCUMENTED_SETUP: __setup appears un-documented -- check Documentation/admin-guide/kernel-parameters.txt
+#2394: FILE: kernel/locking/proj63_rwsem_fixture.c:36:
++__setup("proj63.rwsem=", select_test);
+
+WARNING:EMBEDDED_FUNCTION_NAME: Prefer using '"%s...", __func__' to using 'event', this function's name, in a string
+#2400: FILE: kernel/locking/proj63_rwsem_fixture.c:42:
++	pr_info("P63RW case=%s event=%s role=%s tid=%d cpu=%d base=%d eff=%d readers=%d writers=%d value=%d\n",
+
+WARNING:EMBEDDED_FUNCTION_NAME: Prefer using '"%s...", __func__' to using 'blocked', this function's name, in a string
+#2540: FILE: kernel/locking/proj63_rwsem_fixture.c:182:
++			panic("P63RW no blocked %s", a->role);
+
+WARNING:LEADING_SPACE: please, no spaces at the start of a line
+#2784: FILE: kernel/locking/proj63_typed_action.c:22:
++ return &subject.backend.rwbase.rtmutex;$
+
+WARNING:LEADING_SPACE: please, no spaces at the start of a line
+#2786: FILE: kernel/locking/proj63_typed_action.c:24:
++ return &subject.backend.raw_lock;$
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#2789: FILE: kernel/locking/proj63_typed_action.c:27:
++}
++static struct completion held_signal;
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#2803: FILE: kernel/locking/proj63_typed_action.c:41:
++};
++static struct actor waiters[NR_WAITERS];
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2843: FILE: kernel/locking/proj63_typed_action.c:81:
++		BUG_ON(ktime_get_ns() - held > TIMEOUT_NS);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#2848: FILE: kernel/locking/proj63_typed_action.c:86:
++	smp_store_release(&work_end, ktime_get_ns());
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#2851: FILE: kernel/locking/proj63_typed_action.c:89:
++	smp_store_release(&finished, 1);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#2863: FILE: kernel/locking/proj63_typed_action.c:101:
++	smp_store_release(&a->req, ktime_get_ns());
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#2881: FILE: kernel/locking/proj63_typed_action.c:119:
++	while (!smp_load_acquire(&finished)) {
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2884: FILE: kernel/locking/proj63_typed_action.c:122:
++		BUG_ON(ktime_get_ns() - a->req > TIMEOUT_NS);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2899: FILE: kernel/locking/proj63_typed_action.c:137:
++	BUG_ON(IS_ERR(p));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2903: FILE: kernel/locking/proj63_typed_action.c:141:
++	BUG_ON(sched_setscheduler_nocheck(p, SCHED_NORMAL, &param));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2909: FILE: kernel/locking/proj63_typed_action.c:147:
++	BUG_ON(!wait_for_completion_timeout(c, 10 * HZ));
+
+WARNING:TYPO_SPELLING: 'acknowledgement' may be misspelled - perhaps 'acknowledgment'?
+#2945: FILE: kernel/locking/proj63_typed_action.c:183:
++	 * needs a sampler acknowledgement to finish work or release the lock.
+ 	                   ^^^^^^^^^^^^^^^
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#2955: FILE: kernel/locking/proj63_typed_action.c:193:
++			if (!smp_load_acquire(&a->req))
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#2961: FILE: kernel/locking/proj63_typed_action.c:199:
++			    smp_load_acquire(&work_end))
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2981: FILE: kernel/locking/proj63_typed_action.c:219:
++	BUG_ON(kthread_stop_put(owner));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2984: FILE: kernel/locking/proj63_typed_action.c:222:
++		BUG_ON(kthread_stop_put(waiters[i].task));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#2991: FILE: kernel/locking/proj63_typed_action.c:229:
++		BUG_ON(kthread_stop_put(rival.task));
+
+WARNING:VSPRINTF_SPECIFIER_PX: Using vsprintf specifier '%px' potentially exposes the kernel memory layout, if you don't really need the address please consider using '%p'.
+#2992: FILE: kernel/locking/proj63_typed_action.c:230:
++	}
++	pr_info("P63T_ACTION trial=%d pi=%d lock=%px backend=%px owner=%d waiters=%d held=%llu work_end=%llu released=%llu cpu_ns=%llu class=%d end_class=%d prio=%d end_prio=%d max_issued=%d max_sleep=%d max_sleep_oncpu=%d oncpu_samples=%d hash=%u rival=%d rival_start=%llu rival_end=%llu rival_batches=%llu\n",
++		trial, IS_ENABLED(CONFIG_PROJ63_RWLOCK_PI), &subject, action_backend(), owner_tid,
++		NR_WAITERS, held, work_end, released, owner_cpu_end-owner_cpu_start,
++		owner_class, owner_end_class, owner_prio, owner_end_prio, max_issued,
++		max_sleep, max_sleep_oncpu, oncpu_samples, owner_hash, rival.tid,
++		rival.req, rival.rel, rival.work_units);
+
+CHECK:SPACING: spaces preferred around that '-' (ctx:VxV)
+#2995: FILE: kernel/locking/proj63_typed_action.c:233:
++		NR_WAITERS, held, work_end, released, owner_cpu_end-owner_cpu_start,
+ 		                                                   ^
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#3022: FILE: kernel/locking/proj63_typed_action.c:260:
++}
++static const struct kernel_param_ops run_ops = { .set = run };
+
+CHECK:SPACING: spaces preferred around that '*' (ctx:VxV)
+#3042: FILE: kernel/locking/proj63_typed_function.c:14:
++#define LIMIT (5ULL*NSEC_PER_SEC)
+                    ^
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3066: FILE: kernel/locking/proj63_typed_function.c:38:
++	while (!smp_load_acquire(v)) {
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3067: FILE: kernel/locking/proj63_typed_function.c:39:
++		BUG_ON(ktime_get_ns() - t > LIMIT);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3076: FILE: kernel/locking/proj63_typed_function.c:48:
++	while (!smp_load_acquire(v)) {
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3078: FILE: kernel/locking/proj63_typed_function.c:50:
++		BUG_ON(ktime_get_ns() - t > LIMIT);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3084: FILE: kernel/locking/proj63_typed_function.c:56:
++	BUG_ON(!wait_for_completion_timeout(c, 5 * HZ));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3093: FILE: kernel/locking/proj63_typed_function.c:65:
++	BUG_ON(IS_ERR(p));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3096: FILE: kernel/locking/proj63_typed_function.c:68:
++	BUG_ON(sched_setscheduler_nocheck(p, fifo ? SCHED_FIFO : SCHED_NORMAL, &sp));
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3106: FILE: kernel/locking/proj63_typed_function.c:78:
++	smp_store_release(&held, 1);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3119: FILE: kernel/locking/proj63_typed_function.c:91:
++	smp_store_release(&req_ns, ktime_get_ns());
+
+CHECK:MULTIPLE_ASSIGNMENTS: multiple assignments should be avoided
+#3168: FILE: kernel/locking/proj63_typed_function.c:140:
++	held = go = 0;
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3177: FILE: kernel/locking/proj63_typed_function.c:149:
++		if (smp_load_acquire(&req_ns) && queued(&subject, h) &&
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3180: FILE: kernel/locking/proj63_typed_function.c:152:
++		BUG_ON(ktime_get_ns() - t > LIMIT);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3190: FILE: kernel/locking/proj63_typed_function.c:162:
++	smp_store_release(&go, 1);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3193: FILE: kernel/locking/proj63_typed_function.c:165:
++	BUG_ON(kthread_stop_put(h));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3194: FILE: kernel/locking/proj63_typed_function.c:166:
++	BUG_ON(kthread_stop_put(l));
+
+WARNING:VSPRINTF_SPECIFIER_PX: Using vsprintf specifier '%px' potentially exposes the kernel memory layout, if you don't really need the address please consider using '%p'.
+#3195: FILE: kernel/locking/proj63_typed_function.c:167:
++	pr_info("P63T_FIFO trial=%d pi=%d read=%d lock=%px backend=%px L=%d H=%d base=%d before=%d eff=%d class=%d after=%d held=%llu req=%llu witness=%llu unlock=%llu rel=%llu acq=%llu hs=%d oncpu=%d onrq=%d\n",
++		n, PI, hm, &subject, backend(&subject), lo_id, hi_id, basic, lp0, pe, cl,
++		lp1, held_ns, req_ns, stamp, unlock_ns, rel_ns, acq_ns, hs, on, rq);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3205: FILE: kernel/locking/proj63_typed_function.c:177:
++	smp_store_release(&rready[i], 1);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3208: FILE: kernel/locking/proj63_typed_function.c:180:
++	smp_store_release(&rdone[i], 1);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3214: FILE: kernel/locking/proj63_typed_function.c:186:
++	smp_store_release(&req_ns, ktime_get_ns());
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3216: FILE: kernel/locking/proj63_typed_function.c:188:
++	smp_store_release(&entered, 1);
+
+CHECK:MULTIPLE_ASSIGNMENTS: multiple assignments should be avoided
+#3232: FILE: kernel/locking/proj63_typed_function.c:204:
++		rready[i] = rpermit[i] = rdone[i] = 0;
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3245: FILE: kernel/locking/proj63_typed_function.c:217:
++		ready = smp_load_acquire(&req_ns) &&
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3250: FILE: kernel/locking/proj63_typed_function.c:222:
++		ready = smp_load_acquire(&req_ns) &&
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3256: FILE: kernel/locking/proj63_typed_function.c:228:
++		BUG_ON(ktime_get_ns() - t > LIMIT);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3262: FILE: kernel/locking/proj63_typed_function.c:234:
++	BUG_ON(entered || e0 != 120 || e1 != 120);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3263: FILE: kernel/locking/proj63_typed_function.c:235:
++	smp_store_release(&rpermit[0], 1);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3265: FILE: kernel/locking/proj63_typed_function.c:237:
++	BUG_ON(entered);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3267: FILE: kernel/locking/proj63_typed_function.c:239:
++	smp_store_release(&rpermit[1], 1);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3271: FILE: kernel/locking/proj63_typed_function.c:243:
++		BUG_ON(kthread_stop_put(rs[i]));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3272: FILE: kernel/locking/proj63_typed_function.c:244:
++	BUG_ON(kthread_stop_put(h));
+
+WARNING:VSPRINTF_SPECIFIER_PX: Using vsprintf specifier '%px' potentially exposes the kernel memory layout, if you don't really need the address please consider using '%p'.
+#3273: FILE: kernel/locking/proj63_typed_function.c:245:
++	pr_info("P63T_SHARED pi=%d lock=%px backend=%px R0=%d R1=%d H=%d e0=%d e1=%d req=%llu both=%llu one=%llu entered=%d\n",
++		PI, &multi, backend(&multi), ids[0], ids[1], wid, e0, e1, req_ns, both,
++		one, entered);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3284: FILE: kernel/locking/proj63_typed_function.c:256:
++	BUG_ON(hard_try);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3296: FILE: kernel/locking/proj63_typed_function.c:268:
++	BUG_ON(soft_try || raw_value != 67);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3315: FILE: kernel/locking/proj63_typed_function.c:287:
++	BUG_ON(smp_call_function_single(4, hard_cb, NULL, 1));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3320: FILE: kernel/locking/proj63_typed_function.c:292:
++	BUG_ON(!hard || !disabled || !soft || raw_value != 68);
+
+WARNING:VSPRINTF_SPECIFIER_PX: Using vsprintf specifier '%px' potentially exposes the kernel memory layout, if you don't really need the address please consider using '%p'.
+#3321: FILE: kernel/locking/proj63_typed_function.c:293:
++	pr_info("P63T_IRQ lock=%px hard=%d disabled=%d hard_try=%d soft=%d soft_try=%d value=%d\n",
++		&raw, hard, disabled, hard_try, soft, soft_try, raw_value);
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#3378: FILE: kernel/locking/proj63_typed_reader_fixture.c:45:
++};
++struct tr_stage_witness {
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#3386: FILE: kernel/locking/proj63_typed_reader_fixture.c:53:
++};
++#ifdef CONFIG_PROJ63_RWLOCK_READER_PI
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3425: FILE: kernel/locking/proj63_typed_reader_fixture.c:92:
++	while (!smp_load_acquire(flag)) {
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3426: FILE: kernel/locking/proj63_typed_reader_fixture.c:93:
++		BUG_ON(ktime_get_ns() - start > LIMIT_NS);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3437: FILE: kernel/locking/proj63_typed_reader_fixture.c:104:
++		BUG_ON(ktime_get_ns() - start > LIMIT_NS);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3444: FILE: kernel/locking/proj63_typed_reader_fixture.c:111:
++	BUG_ON(!wait_for_completion_timeout(done, 5 * HZ));
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#3448: FILE: kernel/locking/proj63_typed_reader_fixture.c:115:
++static struct task_struct *spawn(int (*fn)(void *), void *arg, int cpu,
++				int fifo, const char *name)
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3453: FILE: kernel/locking/proj63_typed_reader_fixture.c:120:
++	BUG_ON(IS_ERR(p));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3456: FILE: kernel/locking/proj63_typed_reader_fixture.c:123:
++	BUG_ON(sched_setscheduler_nocheck(p, fifo ? SCHED_FIFO : SCHED_NORMAL,
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#3457: FILE: kernel/locking/proj63_typed_reader_fixture.c:124:
++	BUG_ON(sched_setscheduler_nocheck(p, fifo ? SCHED_FIFO : SCHED_NORMAL,
++					&param));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3466: FILE: kernel/locking/proj63_typed_reader_fixture.c:133:
++	BUG_ON(READ_ONCE(current->normal_prio) != BASE_PRIO);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3470: FILE: kernel/locking/proj63_typed_reader_fixture.c:137:
++	smp_store_release(&r->held, 1);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3475: FILE: kernel/locking/proj63_typed_reader_fixture.c:142:
++	smp_store_release(&r->released, 1);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3484: FILE: kernel/locking/proj63_typed_reader_fixture.c:151:
++	BUG_ON(READ_ONCE(current->normal_prio) != HIGH_PRIO);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3485: FILE: kernel/locking/proj63_typed_reader_fixture.c:152:
++	smp_store_release(&c->attempted, 1);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3487: FILE: kernel/locking/proj63_typed_reader_fixture.c:154:
++	BUG_ON(atomic_read(&c->readers));
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3488: FILE: kernel/locking/proj63_typed_reader_fixture.c:155:
++	smp_store_release(&c->entered, 1);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3545: FILE: kernel/locking/proj63_typed_reader_fixture.c:212:
++	BUG_ON(!ok);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3552: FILE: kernel/locking/proj63_typed_reader_fixture.c:219:
++	BUG_ON(l->backend.read_progress != &l->bank.progress);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3555: FILE: kernel/locking/proj63_typed_reader_fixture.c:222:
++	BUG_ON(l->backend.reader_pi != l->bank.slots);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3557: FILE: kernel/locking/proj63_typed_reader_fixture.c:224:
++	BUG_ON(l->backend.reader_pi != NULL);
+
+CHECK:COMPARISON_TO_NULL: Comparison to NULL could be written "l->backend.reader_pi"
+#3557: FILE: kernel/locking/proj63_typed_reader_fixture.c:224:
++	BUG_ON(l->backend.reader_pi != NULL);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3570: FILE: kernel/locking/proj63_typed_reader_fixture.c:237:
++	if (!smp_load_acquire(&c->attempted) || smp_load_acquire(&c->entered))
+
+WARNING:SUSPECT_CODE_INDENT: suspect code indent for conditional statements (8, 8)
+#3584: FILE: kernel/locking/proj63_typed_reader_fixture.c:251:
++	} else
+[...]
++	if (blocked_on(c->writer))
+
+CHECK:BRACES: Unbalanced braces around else statement
+#3584: FILE: kernel/locking/proj63_typed_reader_fixture.c:251:
++	} else
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3601: FILE: kernel/locking/proj63_typed_reader_fixture.c:268:
++		    (!smp_load_acquire(&c->r[i].released) ||
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3633: FILE: kernel/locking/proj63_typed_reader_fixture.c:300:
++	v->entered = smp_load_acquire(&c->entered);
+
+WARNING:SUSPECT_CODE_INDENT: suspect code indent for conditional statements (8, 8)
+#3654: FILE: kernel/locking/proj63_typed_reader_fixture.c:321:
++	} else
+[...]
++	if (v->blocked)
+
+CHECK:BRACES: Unbalanced braces around else statement
+#3654: FILE: kernel/locking/proj63_typed_reader_fixture.c:321:
++	} else
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3676: FILE: kernel/locking/proj63_typed_reader_fixture.c:343:
++		a->released = smp_load_acquire(&c->r[i].released);
+
+CHECK:UNNECESSARY_PARENTHESES: Unnecessary parentheses around 'i < first'
+#3677: FILE: kernel/locking/proj63_typed_reader_fixture.c:344:
++		if (a->base != BASE_PRIO || a->eff != (receiver ? HIGH_PRIO : BASE_PRIO) ||
++		    (receiver && a->class != 3) || a->released != (i < first))
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3692: FILE: kernel/locking/proj63_typed_reader_fixture.c:359:
++		BUG_ON(smp_load_acquire(&c->entered));
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3692: FILE: kernel/locking/proj63_typed_reader_fixture.c:359:
++		BUG_ON(smp_load_acquire(&c->entered));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3693: FILE: kernel/locking/proj63_typed_reader_fixture.c:360:
++		BUG_ON(ktime_get_ns() - start > LIMIT_NS);
+
+WARNING:VSPRINTF_SPECIFIER_PX: Using vsprintf specifier '%px' potentially exposes the kernel memory layout, if you don't really need the address please consider using '%p'.
+#3709: FILE: kernel/locking/proj63_typed_reader_fixture.c:376:
++		pr_info("P63TR_SLOT n=%d slot=%d reader=%d guard=%px owner=%d depth=%lu\n",
++			c->n, i, s->reader, s->guard, s->owner, s->depth);
+
+WARNING:VSPRINTF_SPECIFIER_PX: Using vsprintf specifier '%px' potentially exposes the kernel memory layout, if you don't really need the address please consider using '%p'.
+#3716: FILE: kernel/locking/proj63_typed_reader_fixture.c:383:
++		pr_info("P63TR_STAGE n=%d first=%d left=%d writer=%d backend=%px gate=%px blocked=%px entered=%d ns=%llu gate_owner=%d backend_count=%d raw_cnts=0x%x raw_wait_lock=%d\n",
++			c->n, v->first, v->left, v->writer, v->backend, v->gate,
++			v->blocked, v->entered, v->ns, v->gate_owner,
++			v->backend_count, v->raw_cnts, v->raw_wait_lock);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3755: FILE: kernel/locking/proj63_typed_reader_fixture.c:422:
++		BUG_ON(r->pre_prio != BASE_PRIO);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3761: FILE: kernel/locking/proj63_typed_reader_fixture.c:428:
++	BUG_ON(atomic_read(&c->readers) != n);
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3766: FILE: kernel/locking/proj63_typed_reader_fixture.c:433:
++		smp_store_release(&c->r[i].permit, 1);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3768: FILE: kernel/locking/proj63_typed_reader_fixture.c:435:
++		BUG_ON(c->r[i].post_prio != BASE_PRIO);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3770: FILE: kernel/locking/proj63_typed_reader_fixture.c:437:
++			BUG_ON(smp_load_acquire(&c->entered));
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3770: FILE: kernel/locking/proj63_typed_reader_fixture.c:437:
++			BUG_ON(smp_load_acquire(&c->entered));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3773: FILE: kernel/locking/proj63_typed_reader_fixture.c:440:
++	BUG_ON(!smp_load_acquire(&c->entered) || atomic_read(&c->readers));
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#3773: FILE: kernel/locking/proj63_typed_reader_fixture.c:440:
++	BUG_ON(!smp_load_acquire(&c->entered) || atomic_read(&c->readers));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3780: FILE: kernel/locking/proj63_typed_reader_fixture.c:447:
++		BUG_ON(r->final_prio != BASE_PRIO || r->post_prio != BASE_PRIO);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3781: FILE: kernel/locking/proj63_typed_reader_fixture.c:448:
++		BUG_ON(kthread_stop_put(r->task));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3783: FILE: kernel/locking/proj63_typed_reader_fixture.c:450:
++	BUG_ON(kthread_stop_put(c->writer));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3786: FILE: kernel/locking/proj63_typed_reader_fixture.c:453:
++		BUG_ON(!slot_matches(c, i, NULL));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3789: FILE: kernel/locking/proj63_typed_reader_fixture.c:456:
++	BUG_ON(rwsem_is_locked(&c->lock.backend));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3790: FILE: kernel/locking/proj63_typed_reader_fixture.c:457:
++	BUG_ON(!list_empty(&c->lock.bank.progress.reader_waiters) ||
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3807: FILE: kernel/locking/proj63_typed_reader_fixture.c:474:
++	BUG_ON(legacy.backend.read_progress != NULL);
+
+CHECK:COMPARISON_TO_NULL: Comparison to NULL could be written "legacy.backend.read_progress"
+#3807: FILE: kernel/locking/proj63_typed_reader_fixture.c:474:
++	BUG_ON(legacy.backend.read_progress != NULL);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3809: FILE: kernel/locking/proj63_typed_reader_fixture.c:476:
++	BUG_ON(legacy.backend.reader_pi != NULL);
+
+CHECK:COMPARISON_TO_NULL: Comparison to NULL could be written "legacy.backend.reader_pi"
+#3809: FILE: kernel/locking/proj63_typed_reader_fixture.c:476:
++	BUG_ON(legacy.backend.reader_pi != NULL);
+
+WARNING:VSPRINTF_SPECIFIER_PX: Using vsprintf specifier '%px' potentially exposes the kernel memory layout, if you don't really need the address please consider using '%p'.
+#3820: FILE: kernel/locking/proj63_typed_reader_fixture.c:487:
++	pr_info("P63TR_DISTINCT legacy=%px new=%px legacy_unchanged=1 uncontended=1\n",
++		&legacy, &other);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3832: FILE: kernel/locking/proj63_typed_reader_fixture.c:499:
++	BUG_ON(hard_try);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3843: FILE: kernel/locking/proj63_typed_reader_fixture.c:510:
++	BUG_ON(soft_try || raw_soft_value != 67);
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3867: FILE: kernel/locking/proj63_typed_reader_fixture.c:534:
++	BUG_ON(smp_call_function_single(5, hard_fn, NULL, 1));
+
+WARNING:AVOID_BUG: Do not crash the kernel unless it is absolutely unavoidable--use WARN_ON_ONCE() plus recovery code (if feasible) instead of BUG() or variants
+#3872: FILE: kernel/locking/proj63_typed_reader_fixture.c:539:
++	BUG_ON(!hard_seen || !irq_off || !hard_held || !hard_irq_held ||
+
+WARNING:VSPRINTF_SPECIFIER_PX: Using vsprintf specifier '%px' potentially exposes the kernel memory layout, if you don't really need the address please consider using '%p'.
+#3875: FILE: kernel/locking/proj63_typed_reader_fixture.c:542:
++	pr_info("P63TR_RAW hard_kind=raw_spinlock soft_kind=native_rwlock hard=%d irq_off=%d hard_held=%d hard_irq_held=%d hard_try=%d hard_released=%d soft=%d soft_try=%d hard_value=%d soft_value=%d hard_lock=%px soft_lock=%px\n",
++		hard_seen, irq_off, hard_held, hard_irq_held, hard_try, hard_released,
++		soft_seen, soft_try, raw_hard_value, raw_soft_value,
++		&raw_hard_control, &raw_soft_control);
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#3882: FILE: kernel/locking/proj63_typed_reader_fixture.c:549:
++}
++static const struct kernel_param_ops ops = { .set = run };
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#3903: FILE: kernel/locking/rtmutex.c:874:
++		if ((IS_ENABLED(CONFIG_PREEMPT_RT) || IS_ENABLED(CONFIG_PROJ63_MUTEX_PI)) &&
++	    orig_waiter && orig_waiter->ww_ctx)
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#3913: FILE: kernel/locking/rtmutex.c:1484:
++static bool rtmutex_spin_on_owner_retry(struct rt_mutex_base *lock,
+ 				  struct rt_mutex_waiter *waiter,
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#3964: FILE: kernel/locking/rtmutex.c:1545:
++static bool rtmutex_spin_on_owner_retry(struct rt_mutex_base *lock,
+ 				  struct rt_mutex_waiter *waiter,
+
+WARNING:AVOID_EXTERNS: externs should be avoided in .c files
+#4038: FILE: kernel/locking/rtmutex.c:1707:
++			extern void p63_top_recheck(struct task_struct *, bool);
+
+WARNING:FUNCTION_ARGUMENTS: function definition argument 'struct task_struct *' should also have an identifier name
+#4038: FILE: kernel/locking/rtmutex.c:1707:
++			extern void p63_top_recheck(struct task_struct *, bool);
+
+WARNING:FUNCTION_ARGUMENTS: function definition argument 'bool' should also have an identifier name
+#4038: FILE: kernel/locking/rtmutex.c:1707:
++			extern void p63_top_recheck(struct task_struct *, bool);
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#4042: FILE: kernel/locking/rtmutex.c:1711:
++			p63_top_recheck(rt_mutex_owner(lock),
++					 rt_mutex_top_waiter(lock) == waiter);
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#4180: FILE: kernel/locking/rtmutex.c:1908:
++static int __sched rt_mutex_slowlock_policy(struct rt_mutex_base *lock,
+ 				     struct ww_acquire_ctx *ww_ctx,
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#4192: FILE: kernel/locking/rtmutex.c:1934:
++	ret = __rt_mutex_slowlock_policy(lock, ww_ctx, state, &wake_q,
++					  project && !irqs_disabled_flags(flags));
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#4408: FILE: kernel/locking/rwbase_rt.c:197:
++static __always_inline void rwbase_read_unlock_mode(struct rwbase_rt *rwb,
++					       unsigned int state, bool private_gate)
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#4481: FILE: kernel/locking/rwbase_rt.c:303:
++static __always_inline int rwbase_write_lock_mode(struct rwbase_rt *rwb,
++						   unsigned int state, bool private_fast)
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#4673: FILE: kernel/locking/rwsem.c:1494:
++static noinline bool proj63_publish_before_wake(struct rw_semaphore *sem,
++					       struct rt_mutex_base *guard)
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#4849: FILE: kernel/locking/rwsem.c:1670:
++		smp_store_release(&a->ready, true);
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#4918: FILE: kernel/locking/rwsem.c:1739:
++u64 proj63_rwsem_assist_stop(struct rw_semaphore *sem,
++			      struct proj63_rwsem_reader_bank *bank)
+
+WARNING:MEMORY_BARRIER: memory barrier without comment
+#4969: FILE: kernel/locking/rwsem.c:1790:
++	if (!smp_load_acquire(&a->ready) || !rt_prio(READ_ONCE(current->prio)) ||
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#5053: FILE: kernel/locking/rwsem.c:1874:
++}
++#define rwbase_drain_reader_owners(rwb, state) proj63_drain_readers(rwb, state)
+
+CHECK:LINE_SPACING: Please use a blank line after function/struct/union/enum declarations
+#5181: FILE: kernel/locking/rwsem.c:2026:
++}
++#define rwbase_grant_deadline(rwb, deadline) proj63_grant_deadline(rwb, deadline)
+
+WARNING:LONG_LINE: line length of 113 exceeds 100 columns
+#5304: FILE: kernel/locking/rwsem.c:2149:
++#if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
+
+WARNING:MACRO_ARG_UNUSED: Argument 'sem' is not used in function-like macro
+#5314: FILE: kernel/locking/rwsem.c:2159:
++#define DEBUG_RWSEMS_WARN_ON(c, sem) WARN_ON_ONCE(c)
+
+WARNING:MACRO_ARG_UNUSED: Argument 'c' is not used in function-like macro
+#5316: FILE: kernel/locking/rwsem.c:2161:
++#define DEBUG_RWSEMS_WARN_ON(c, sem) do { } while (0)
+
+WARNING:MACRO_ARG_UNUSED: Argument 'sem' is not used in function-like macro
+#5316: FILE: kernel/locking/rwsem.c:2161:
++#define DEBUG_RWSEMS_WARN_ON(c, sem) do { } while (0)
+
+WARNING:LONG_LINE: line length of 113 exceeds 100 columns
+#5327: FILE: kernel/locking/rwsem.c:2172:
++#if defined(CONFIG_PROJ63_RWSEM_PI) && (defined(CONFIG_DETECT_HUNG_TASK_BLOCKER) || defined(CONFIG_DEBUG_RWSEMS))
+
+CHECK:PARENTHESIS_ALIGNMENT: Alignment should match open parenthesis
+#5497: FILE: kernel/locking/rwsem.c:2342:
++static atomic64_t *proj63_expiry(struct proj63_rwsem_progress *p,
++			       struct rt_mutex_base *slot)
+
+CHECK:BRACES: braces {} should be used on all arms of this statement
+#5559: FILE: kernel/locking/rwsem.c:2404:
++	if (proj63_empty_slot(a))
+[...]
++	else if (proj63_empty_slot(b))
+[...]
++	else {
+[...]
+
+CHECK:BRACES: Unbalanced braces around else statement
+#5563: FILE: kernel/locking/rwsem.c:2408:
++	else {
+
+CHECK:LINE_SPACING: Please don't use multiple blank lines
+#5795: FILE: kernel/locking/rwsem.c:2732:
+ 
++
+
+total: 0 errors, 169 warnings, 66 checks, 5632 lines checked
+
+NOTE: For some of the reported defects, checkpatch may be able to
+      mechanically convert to the typical style using --fix or --fix-inplace.
+
+"[LOCAL REVIEW] locking: show the isolated KernAdapt stage3 candidate" has style problems, please review.
+
+NOTE: If any of the errors are false positives, please report
+      them to the maintainer, see CHECKPATCH in MAINTAINERS.
