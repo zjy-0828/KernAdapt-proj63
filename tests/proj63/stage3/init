@@ -1,0 +1,3 @@
+#!/bin/sh
+echo KA_GUEST_DONE
+exec /bin/busybox sleep 15

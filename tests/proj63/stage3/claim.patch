@@ -1,0 +1,17 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1466,6 +1466,14 @@
+ 
+ 		if (READ_ONCE(s->task) || !__rt_mutex_trylock(&s->guard))
+ 			continue;
++		/* The writer can close admission and finish its guard visit
++		 * after our first check. Revalidate while holding the guard.
++		 * A closed gate leaves only the existing physical read hold.
++		 */
++		if (unlikely(atomic_read(&sem->rwbase.readers) >= 0)) {
++			__rt_mutex_unlock(&s->guard);
++			return;
++		}
+ 		s->depth = 1;
+ 		WRITE_ONCE(s->task, current);
+ 		return;

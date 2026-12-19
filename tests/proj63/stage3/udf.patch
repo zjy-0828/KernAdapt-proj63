@@ -1,0 +1,115 @@
+Subject: [LOCAL] udf: opt in to the proj63 task-context credential lock
+
+Use a single per-superblock type for initialization, read and write.
+The existing lock users run in the inode-load and reconfigure paths.
+Leave native rwlocks and the default UDF configuration unchanged.
+
+Linux 6.18 + KernAdapt F, AI-assisted local candidate. No sign-off.
+---
+diff --git a/fs/udf/Kconfig b/fs/udf/Kconfig
+--- a/fs/udf/Kconfig
++++ b/fs/udf/Kconfig
+@@ -17,3 +17,13 @@
+ 	  module will be called udf.
+ 
+ 	  If unsure, say N.
++
++config PROJ63_UDF_CRED_RWLOCK
++	bool "Use the proj63 task-context lock for UDF credentials"
++	depends on UDF_FS && !PREEMPT_RT
++	help
++	  Select a per-superblock lock for the UDF inode permission snapshot
++	  and remount updates. Both paths allow blocking at acquisition.
++	  Keep the sections short and free of nested lock acquisitions.
++	  PROJ63_RWLOCK_PI selects the sleeping backend. Otherwise the same
++	  interface uses the native spin backend. If unsure, say N.
+diff --git a/fs/udf/udf_sb.h b/fs/udf/udf_sb.h
+--- a/fs/udf/udf_sb.h
++++ b/fs/udf/udf_sb.h
+@@ -5,6 +5,9 @@
+ #include <linux/mutex.h>
+ #include <linux/bitops.h>
+ #include <linux/magic.h>
++#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++#include <linux/proj63_thread_rwlock_reader.h>
++#endif
+ 
+ /*
+  * Even UDF 2.6 media should have version <= 0x250 but apparently there are
+@@ -133,7 +136,11 @@
+ 	umode_t			s_fmode;
+ 	umode_t			s_dmode;
+ 	/* Lock protecting consistency of above permission settings */
++#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++	struct proj63_thread_rwlock_reader s_cred_lock;
++#else
+ 	rwlock_t		s_cred_lock;
++#endif
+ 
+ 	/* Root Info */
+ 	struct timespec64	s_record_time;
+diff --git a/fs/udf/inode.c b/fs/udf/inode.c
+--- a/fs/udf/inode.c
++++ b/fs/udf/inode.c
+@@ -1488,7 +1488,11 @@
+ 	}
+ 
+ 	ret = -EIO;
++#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++	proj63_thread_reader_read_lock(&sbi->s_cred_lock);
++#else
+ 	read_lock(&sbi->s_cred_lock);
++#endif
+ 	uid = le32_to_cpu(fe->uid);
+ 	if (uid == UDF_INVALID_ID ||
+ 	    UDF_QUERY_FLAG(inode->i_sb, UDF_FLAG_UID_SET))
+@@ -1514,7 +1518,11 @@
+ 	inode->i_mode &= ~sbi->s_umask;
+ 	iinfo->i_extraPerms = le32_to_cpu(fe->permissions) & ~FE_MAPPED_PERMS;
+ 
++#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++	proj63_thread_reader_read_unlock(&sbi->s_cred_lock);
++#else
+ 	read_unlock(&sbi->s_cred_lock);
++#endif
+ 
+ 	link_count = le16_to_cpu(fe->fileLinkCount);
+ 	if (!link_count) {
+diff --git a/fs/udf/super.c b/fs/udf/super.c
+--- a/fs/udf/super.c
++++ b/fs/udf/super.c
+@@ -660,14 +660,22 @@
+ 
+ 	sync_filesystem(sb);
+ 
++#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++	proj63_thread_reader_write_lock(&sbi->s_cred_lock);
++#else
+ 	write_lock(&sbi->s_cred_lock);
++#endif
+ 	sbi->s_flags = uopt->flags;
+ 	sbi->s_uid   = uopt->uid;
+ 	sbi->s_gid   = uopt->gid;
+ 	sbi->s_umask = uopt->umask;
+ 	sbi->s_fmode = uopt->fmode;
+ 	sbi->s_dmode = uopt->dmode;
++#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++	proj63_thread_reader_write_unlock(&sbi->s_cred_lock);
++#else
+ 	write_unlock(&sbi->s_cred_lock);
++#endif
+ 
+ 	if (readonly == sb_rdonly(sb))
+ 		goto out_unlock;
+@@ -2177,7 +2185,11 @@
+ 	sbi->s_dmode = uopt->dmode;
+ 	sbi->s_nls_map = uopt->nls_map;
+ 	uopt->nls_map = NULL;
++#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++	proj63_thread_rwlock_reader_init(&sbi->s_cred_lock);
++#else
+ 	rwlock_init(&sbi->s_cred_lock);
++#endif
+ 
+ 	if (uopt->session == 0xFFFFFFFF)
+ 		sbi->s_session = udf_get_last_session(sb);
