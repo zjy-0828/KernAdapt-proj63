@@ -77,7 +77,7 @@ static unsigned long blocker(struct task_struct *t)
 #endif
 }
 
-static bool idle_task(struct task_struct *t)
+static bool ka_config_idle(struct task_struct *t)
 {
 	return !READ_ONCE(t->pi_blocked_on) && !blocker(t) &&
 		READ_ONCE(t->prio) == t->normal_prio;
@@ -148,7 +148,7 @@ static void cleared(void)
 	CHECK(!mutex_is_locked(&mx) && !mutex_get_owner(&mx));
 	CHECK(!rwsem_is_locked(&sem) && !rwsem_is_contended(&sem));
 	CHECK(!rwsem_is_locked(&inner) && !rwsem_is_contended(&inner));
-	CHECK(idle_task(current) && !task_has_pi_waiters(current));
+	CHECK(ka_config_idle(current) && !task_has_pi_waiters(current));
 #ifdef CONFIG_PROJ63_MUTEX_PI
 	CHECK(!rt_mutex_has_waiters(&mx.rtmutex));
 #else
@@ -304,7 +304,7 @@ static int worker(void *arg)
 
 		wait_for_completion(&j->go);
 		depth = preempt_count();
-		CHECK(idle_task(current) && !signal_pending(current));
+		CHECK(ka_config_idle(current) && !signal_pending(current));
 		switch (j->op) {
 		case RETIRE:
 			return 0;
@@ -335,7 +335,7 @@ static int worker(void *arg)
 			request(j);
 			flush_signals(current);
 		}
-		CHECK(idle_task(current) && !task_has_pi_waiters(current));
+		CHECK(ka_config_idle(current) && !task_has_pi_waiters(current));
 		CHECK(depth == preempt_count());
 		complete(&j->done);
 	}
@@ -417,7 +417,7 @@ static void test_wait(enum operation op, enum route route, bool nested)
 			CHECK(!send_sig(route == INTERRUPTIBLE ? SIGUSR1 : SIGKILL, high.task, 1));
 			take(&high.done);
 			CHECK(high.rc == -EINTR && !high.entered);
-			CHECK(idle_task(current) && idle_task(high.task));
+			CHECK(ka_config_idle(current) && ka_config_idle(high.task));
 			CHECK(!task_has_pi_waiters(current));
 			if (mutex)
 				CHECK(mutex_get_owner(&mx) == (unsigned long)current);
@@ -503,7 +503,7 @@ static void test_ww(enum operation op)
 		ww_acquire_fini(&ctx);
 		take(&a.done);
 		CHECK(!left.ctx && !right.ctx && !ww_mutex_is_locked(&left));
-		CHECK(!ww_mutex_is_locked(&right) && idle_task(current));
+		CHECK(!ww_mutex_is_locked(&right) && ka_config_idle(current));
 	}
 	ww_mutex_destroy(&left);
 	ww_mutex_destroy(&right);
@@ -546,7 +546,7 @@ static void test_typed(bool write)
 #else
 		while (!(atomic_read(&typed.backend.raw_lock.cnts) & _QW_WAITING))
 			pause_until(end);
-		CHECK(idle_task(high.task));
+		CHECK(ka_config_idle(high.task));
 #endif
 		prio = READ_ONCE(a.task->prio);
 		CHECK(prio == ((write ? IS_ENABLED(CONFIG_PROJ63_RWLOCK_PI) :
@@ -557,7 +557,7 @@ static void test_typed(bool write)
 		smp_store_release(&a.release, true);
 		take(&a.done);
 		take(&high.done);
-		CHECK(high.entered && idle_task(a.task) && idle_task(high.task));
+		CHECK(high.entered && ka_config_idle(a.task) && ka_config_idle(high.task));
 		count++;
 	}
 	pr_info("KA_CONFIG TYPED write=%d obj=%px owner=%d waiter=%d base=%d prio=%d final=%d blocked=%u\n",
@@ -655,19 +655,19 @@ static void overflow(void)
 		run(&high, WRITE_REQ);
 		while (!edge(&bank.slots[0].guard, a.task))
 			pause_until(end);
-		CHECK(atomic_read(&sem.rwbase.readers) == 3 && idle_task(b.task));
-		CHECK(!READ_ONCE(high.entered) && idle_task(current));
+		CHECK(atomic_read(&sem.rwbase.readers) == 3 && ka_config_idle(b.task));
+		CHECK(!READ_ONCE(high.entered) && ka_config_idle(current));
 		complete(&a.leave);
 		take(&a.done);
 		while (!edge(&bank.slots[1].guard, b.task))
 			pause_until(end);
-		CHECK(atomic_read(&sem.rwbase.readers) == 2 && idle_task(a.task));
-		CHECK(!READ_ONCE(high.entered) && idle_task(current));
+		CHECK(atomic_read(&sem.rwbase.readers) == 2 && ka_config_idle(a.task));
+		CHECK(!READ_ONCE(high.entered) && ka_config_idle(current));
 		complete(&b.leave);
 		take(&b.done);
 		while (!last_reader())
 			pause_until(end);
-		CHECK(!READ_ONCE(high.entered) && idle_task(current));
+		CHECK(!READ_ONCE(high.entered) && ka_config_idle(current));
 		CHECK(!task_has_pi_waiters(current));
 		check_slot(&bank.slots[0], NULL);
 		check_slot(&bank.slots[1], NULL);
