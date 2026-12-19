@@ -24,7 +24,9 @@ bb=/bin/busybox
 echo -1 > /proc/sys/kernel/sched_rt_runtime_us
 \$bb taskset -p 1 1
 echo "P63_GUEST release=\$(\$bb uname -r) online=\$(\$bb cat /sys/devices/system/cpu/online) rt_runtime_us=\$(\$bb cat /proc/sys/kernel/sched_rt_runtime_us) rt_period_us=\$(\$bb cat /proc/sys/kernel/sched_rt_period_us)"
+echo P63RUN_TRIGGER_BEGIN
 echo 1 > /sys/module/$target/parameters/run
+echo P63RUN_TRIGGER_END
 echo KA_GUEST_DONE
 exec /bin/busybox sleep 15
 EOF

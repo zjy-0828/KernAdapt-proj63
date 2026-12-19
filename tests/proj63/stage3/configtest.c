@@ -304,10 +304,14 @@ static int worker(void *arg)
 
 		wait_for_completion(&j->go);
 		depth = preempt_count();
-		CHECK(ka_config_idle(current) && !signal_pending(current));
-		switch (j->op) {
-		case RETIRE:
+		CHECK(ka_config_idle(current));
+		if (j->op == RETIRE) {
+			/* kthread_stop() may already have set TIF_NOTIFY_SIGNAL. */
+			CHECK(!task_sigpending(current));
 			return 0;
+		}
+		CHECK(!signal_pending(current));
+		switch (j->op) {
 		case TRANSFER:
 			up_read_non_owner(&sem);
 			break;
