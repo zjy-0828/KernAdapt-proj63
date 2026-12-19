@@ -11,6 +11,7 @@
 #include <linux/kthread.h>
 #include <linux/ktime.h>
 #include <linux/rwsem.h>
+#include <linux/sched.h>
 #include <linux/sched/task.h>
 #include <linux/sort.h>
 #include <linux/vmalloc.h>

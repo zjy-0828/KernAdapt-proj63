@@ -34,7 +34,8 @@ static atomic_int failed;
 
 static _Noreturn void stop(void)
 {
-	puts("KA_GUEST_DONE");
+	usleep(50000);
+	dprintf(STDERR_FILENO, "KA_GUEST_DONE\n");
 	sleep(15);
 	for (;;)
 		pause();
@@ -101,6 +102,10 @@ static void setup(void)
 	REQ(boot_id[0]);
 	REQ(!mkdir("/dev", 0755) || errno == EEXIST);
 	REQ(!mount("devtmpfs", "/dev", "devtmpfs", 0, NULL));
+	/* Serialize PID 1 and kernel records through printk in this guest. */
+	fd = open("/dev/kmsg", O_WRONLY);
+	REQ(fd >= 0 && dup2(fd, STDOUT_FILENO) == STDOUT_FILENO);
+	REQ(!close(fd));
 	REQ(!mkdir(POINT, 0755) || errno == EEXIST);
 	pin(0);
 	limit = now_ns() + LIMIT_NS;
