@@ -1,0 +1,25 @@
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -2321,7 +2321,12 @@
+ 	if (!recent || prio < last || then != now)
+ 		atomic64_cmpxchg_relaxed(&p->writer_recent, prior,
+ 					 (u64)now << 32 | (u32)prio);
+-	return false;
++	/*
++	 * On a cold hint, even the first arrival can lose the PI gate to
++	 * later writers. Reserve during this attempt. The normal expiry,
++	 * handoff and PI rules still apply, including on a raced hint.
++	 */
++	return !recent;
+ }
+ 
+ /*
+@@ -2410,7 +2415,7 @@
+ 		       !atomic64_read(&p->spare_expires) ? b : a;
+ 		__rt_mutex_lock(slot, TASK_UNINTERRUPTIBLE);
+ 	}
+-	atomic64_set_release(proj63_expiry(p, slot), ktime_get_ns() + 2000000ULL);
++	atomic64_set_release(proj63_expiry(p, slot), ktime_get_ns() + 4000000ULL);
+ 	return slot;
+ }
+ #endif
