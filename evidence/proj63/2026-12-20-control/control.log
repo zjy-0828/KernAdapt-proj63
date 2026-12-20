@@ -1,0 +1,198 @@
+   chosen {'B': 'K4'} after K0 ['scheduler_startup_failure']
+2026-12-19T21:22:21.810251+00:00 1 98 residual/screen/01 ABC
+   chosen {'A': 'K0', 'B': 'K4', 'C': 'K2'} after K0 ['M_finish_regression']
+2026-12-19T21:24:20.520481+00:00 2 98 handoff/screen/01 ABC
+   chosen {'A': 'K0', 'B': 'K4', 'C': 'K3'} after K3 []
+2026-12-19T21:24:46.393996+00:00 3 98 short/screen/01 ABC
+   chosen {'A': 'K0', 'B': 'K4', 'C': 'K0'} after K0 []
+2026-12-19T21:25:30.221713+00:00 4 98 clients/screen/01 ABC
+   chosen {'A': 'K0', 'B': 'K4', 'C': 'K0'} after K0 []
+2026-12-19T21:28:09.087787+00:00 5 98 long-read/screen/01 ABC
+   chosen {'A': 'K0', 'B': 'L', 'C': 'C'} after K0 ['M0_finish_regression', 'M1_finish_regression']
+2026-12-19T21:30:14.585538+00:00 6 98 fifo-read/screen/01 ABC
+   chosen {'A': 'K0', 'B': 'L', 'C': 'L'} after L []
+2026-12-19T21:31:05.858137+00:00 7 98 idle-read/screen/01 ABC
+   chosen {'A': 'K0', 'B': 'L', 'C': 'K0'} after K0 []
+2026-12-19T21:31:23.772156+00:00 8 98 handoff/screen/02 CBA
+   chosen {'C': 'K3', 'B': 'K4', 'A': 'K0'} after K3 []
+2026-12-19T21:31:49.758796+00:00 9 98 short/screen/02 CBA
+   chosen {'C': 'K0', 'B': 'K4', 'A': 'K0'} after K0 []
+2026-12-19T21:32:34.733395+00:00 10 98 clients/screen/02 CBA
+   chosen {'C': 'K0', 'B': 'K4', 'A': 'K0'} after K0 []
+2026-12-19T21:35:14.598433+00:00 11 98 long-read/screen/02 CBA
+   chosen {'C': 'C', 'B': 'L', 'A': 'K0'} after K0 ['M1_finish_regression']
+2026-12-19T21:37:17.146219+00:00 12 98 fifo-read/screen/02 CBA
+   chosen {'C': 'L', 'B': 'L', 'A': 'K0'} after L []
+2026-12-19T21:38:06.303607+00:00 13 98 idle-read/screen/02 CBA
+   chosen {'C': 'K0', 'B': 'L', 'A': 'K0'} after K0 []
+2026-12-19T21:38:23.985203+00:00 14 98 residual/screen/02 CBA
+   chosen {'C': 'K2', 'B': 'K4', 'A': 'K0'} after K0 ['M_finish_regression']
+2026-12-19T21:40:19.847306+00:00 15 98 short/blocks/01 BAC
+   chosen {'B': 'K4', 'A': 'K0', 'C': 'K0'} after K0 []
+2026-12-19T21:41:02.433758+00:00 16 98 clients/blocks/01 BCA
+   chosen {'B': 'K4', 'C': 'K0', 'A': 'K0'} after K0 []
+2026-12-19T21:43:41.766373+00:00 17 98 long-read/blocks/01 CAB
+   chosen {'C': 'C', 'A': 'K0', 'B': 'L'} after K0 ['M1_finish_regression']
+2026-12-19T21:45:44.599896+00:00 18 98 fifo-read/blocks/01 CBA
+   chosen {'C': 'L', 'B': 'L', 'A': 'K0'} after L []
+2026-12-19T21:46:35.209512+00:00 19 98 idle-read/blocks/01 ABC
+   chosen {'A': 'K0', 'B': 'L', 'C': 'K0'} after K0 []
+2026-12-19T21:46:53.340467+00:00 20 98 residual/blocks/01 ABC
+   chosen {'A': 'K0', 'B': 'K4', 'C': 'K2'} after K0 ['wait_p95_regression', 'M_finish_regression']
+2026-12-19T21:48:50.117680+00:00 21 98 handoff/blocks/01 ACB
+   chosen {'A': 'K0', 'C': 'K3', 'B': 'K4'} after K3 []
+2026-12-19T21:49:15.623728+00:00 22 98 clients/blocks/02 CAB
+   chosen {'C': 'K0', 'A': 'K0', 'B': 'K4'} after K0 []
+2026-12-19T21:51:55.200519+00:00 23 98 long-read/blocks/02 CBA
+   chosen {'C': 'C', 'B': 'L', 'A': 'K0'} after K0 ['M1_finish_regression']
+2026-12-19T21:53:57.149102+00:00 24 98 fifo-read/blocks/02 ABC
+   chosen {'A': 'K0', 'B': 'L', 'C': 'L'} after L []
+2026-12-19T21:54:47.322838+00:00 25 98 idle-read/blocks/02 ACB
+   chosen {'A': 'K0', 'C': 'K0', 'B': 'L'} after K0 []
+2026-12-19T21:55:05.533990+00:00 26 98 residual/blocks/02 ACB
+   chosen {'A': 'K0', 'C': 'K0', 'B': 'K4'} after K0 []
+2026-12-19T21:56:58.676580+00:00 27 98 handoff/blocks/02 BAC
+   chosen {'B': 'K4', 'A': 'K0', 'C': 'K3'} after K3 []
+2026-12-19T21:57:24.909394+00:00 28 98 short/blocks/02 BCA
+   chosen {'B': 'K4', 'C': 'K0', 'A': 'K0'} after K0 []
+2026-12-19T21:58:07.994839+00:00 29 98 long-read/blocks/03 ABC
+   chosen {'A': 'K0', 'B': 'L', 'C': 'C'} after K0 ['M1_finish_regression']
+2026-12-19T22:00:09.627497+00:00 30 98 fifo-read/blocks/03 ACB
+   chosen {'A': 'K0', 'C': 'L', 'B': 'L'} after L []
+2026-12-19T22:00:59.255297+00:00 31 98 idle-read/blocks/03 BAC
+   chosen {'B': 'L', 'A': 'K0', 'C': 'K0'} after K0 []
+2026-12-19T22:01:17.617129+00:00 32 98 residual/blocks/03 BAC
+   chosen {'B': 'K4', 'A': 'K0', 'C': 'K0'} after K0 []
+2026-12-19T22:03:11.559367+00:00 33 98 handoff/blocks/03 BCA
+   chosen {'B': 'K4', 'C': 'K3', 'A': 'K0'} after K3 []
+2026-12-19T22:03:37.562343+00:00 34 98 short/blocks/03 CAB
+   chosen {'C': 'K0', 'A': 'K0', 'B': 'K4'} after K0 []
+2026-12-19T22:04:20.262177+00:00 35 98 clients/blocks/03 CBA
+   chosen {'C': 'K0', 'B': 'K4', 'A': 'K0'} after K0 []
+2026-12-19T22:07:00.265388+00:00 36 98 fifo-read/blocks/04 BAC
+   chosen {'B': 'L', 'A': 'K0', 'C': 'L'} after L []
+2026-12-19T22:07:50.858996+00:00 37 98 idle-read/blocks/04 BCA
+   chosen {'B': 'L', 'C': 'K0', 'A': 'K0'} after K0 []
+2026-12-19T22:08:09.492493+00:00 38 98 residual/blocks/04 BCA
+   chosen {'B': 'K4', 'C': 'K2', 'A': 'K0'} after K0 ['M_finish_regression']
+2026-12-19T22:10:04.580877+00:00 39 98 handoff/blocks/04 CAB
+   chosen {'C': 'K3', 'A': 'K0', 'B': 'K4'} after K3 []
+2026-12-19T22:10:30.656525+00:00 40 98 short/blocks/04 CBA
+   chosen {'C': 'K0', 'B': 'K4', 'A': 'K0'} after K0 []
+2026-12-19T22:11:13.385353+00:00 41 98 clients/blocks/04 ABC
+   chosen {'A': 'K0', 'B': 'K4', 'C': 'K0'} after K0 []
+2026-12-19T22:13:53.134618+00:00 42 98 long-read/blocks/04 ACB
+   chosen {'A': 'K0', 'C': 'C', 'B': 'L'} after K0 ['M1_finish_regression']
+2026-12-19T22:15:54.629061+00:00 43 98 idle-read/blocks/05 CAB
+   chosen {'C': 'K0', 'A': 'K0', 'B': 'L'} after K0 []
+2026-12-19T22:16:12.791063+00:00 44 98 residual/blocks/05 CAB
+   chosen {'C': 'K2', 'A': 'K0', 'B': 'K4'} after K0 ['M_finish_regression']
+2026-12-19T22:18:07.007345+00:00 45 98 handoff/blocks/05 CBA
+   chosen {'C': 'K3', 'B': 'K4', 'A': 'K0'} after K3 []
+2026-12-19T22:18:32.653056+00:00 46 98 short/blocks/05 ABC
+   chosen {'A': 'K0', 'B': 'K4', 'C': 'K0'} after K0 []
+2026-12-19T22:19:15.003240+00:00 47 98 clients/blocks/05 ACB
+   chosen {'A': 'K0', 'C': 'K0', 'B': 'K4'} after K0 []
+2026-12-19T22:21:54.792903+00:00 48 98 long-read/blocks/05 BAC
+   chosen {'B': 'L', 'A': 'K0', 'C': 'C'} after K0 ['M1_finish_regression']
+2026-12-19T22:23:55.983901+00:00 49 98 fifo-read/blocks/05 BCA
+   chosen {'B': 'L', 'C': 'L', 'A': 'K0'} after L []
+2026-12-19T22:24:45.727602+00:00 50 98 residual/blocks/06 CBA
+   chosen {'C': 'K2', 'B': 'K4', 'A': 'K0'} after K0 ['M_finish_regression']
+2026-12-19T22:26:40.578123+00:00 51 98 handoff/blocks/06 ABC
+   chosen {'A': 'K0', 'B': 'K4', 'C': 'K3'} after K3 []
+2026-12-19T22:27:06.641031+00:00 52 98 short/blocks/06 ACB
+   chosen {'A': 'K0', 'C': 'K0', 'B': 'K4'} after K0 []
+2026-12-19T22:27:49.078473+00:00 53 98 clients/blocks/06 BAC
+   chosen {'B': 'K4', 'A': 'K0', 'C': 'K0'} after K0 []
+2026-12-19T22:30:28.716671+00:00 54 98 long-read/blocks/06 BCA
+   chosen {'B': 'L', 'C': 'C', 'A': 'K0'} after K0 ['M1_finish_regression']
+2026-12-19T22:32:29.808209+00:00 55 98 fifo-read/blocks/06 CAB
+   chosen {'C': 'L', 'A': 'K0', 'B': 'L'} after L []
+2026-12-19T22:33:19.452973+00:00 56 98 idle-read/blocks/06 CBA
+   chosen {'C': 'K0', 'B': 'L', 'A': 'K0'} after K0 []
+2026-12-19T22:33:37.906614+00:00 57 98 handoff/blocks/07 ACB
+   chosen {'A': 'K0', 'C': 'K3', 'B': 'K4'} after K3 []
+2026-12-19T22:34:03.791617+00:00 58 98 short/blocks/07 BAC
+   chosen {'B': 'K4', 'A': 'K0', 'C': 'K0'} after K0 []
+2026-12-19T22:34:46.366166+00:00 59 98 clients/blocks/07 BCA
+   chosen {'B': 'K4', 'C': 'K0', 'A': 'K0'} after K0 []
+2026-12-19T22:37:25.993778+00:00 60 98 long-read/blocks/07 CAB
+   chosen {'C': 'C', 'A': 'K0', 'B': 'L'} after K0 ['M1_finish_regression']
+2026-12-19T22:39:27.271093+00:00 61 98 fifo-read/blocks/07 CBA
+   chosen {'C': 'L', 'B': 'L', 'A': 'K0'} after L []
+2026-12-19T22:40:16.555031+00:00 62 98 idle-read/blocks/07 ABC
+   chosen {'A': 'K0', 'B': 'L', 'C': 'K0'} after K0 []
+2026-12-19T22:40:34.737628+00:00 63 98 residual/blocks/07 ABC
+   chosen {'A': 'K0', 'B': 'K4', 'C': 'K0'} after K0 []
+2026-12-19T22:42:27.823447+00:00 64 98 short/blocks/08 BCA
+   chosen {'B': 'K4', 'C': 'K0', 'A': 'K0'} after K0 []
+2026-12-19T22:43:10.245757+00:00 65 98 clients/blocks/08 CAB
+   chosen {'C': 'K0', 'A': 'K0', 'B': 'K4'} after K0 []
+2026-12-19T22:45:49.891269+00:00 66 98 long-read/blocks/08 CBA
+   chosen {'C': 'C', 'B': 'L', 'A': 'K0'} after K0 ['M1_finish_regression']
+2026-12-19T22:47:50.538920+00:00 67 98 fifo-read/blocks/08 ABC
+   chosen {'A': 'K0', 'B': 'L', 'C': 'L'} after L []
+2026-12-19T22:48:39.986867+00:00 68 98 idle-read/blocks/08 ACB
+   chosen {'A': 'K0', 'C': 'K0', 'B': 'L'} after K0 []
+2026-12-19T22:48:58.125757+00:00 69 98 residual/blocks/08 ACB
+   chosen {'A': 'K0', 'C': 'K2', 'B': 'K4'} after K0 ['M_finish_regression']
+2026-12-19T22:50:52.462610+00:00 70 98 handoff/blocks/08 BAC
+   chosen {'B': 'K4', 'A': 'K0', 'C': 'K3'} after K3 []
+2026-12-19T22:51:18.050196+00:00 71 98 clients/blocks/09 CBA
+   chosen {'C': 'K0', 'B': 'K4', 'A': 'K0'} after K0 []
+2026-12-19T22:53:57.708039+00:00 72 98 long-read/blocks/09 ABC
+   chosen {'A': 'K0', 'B': 'L', 'C': 'C'} after K0 ['M0_finish_regression', 'M1_finish_regression']
+2026-12-19T22:55:58.604197+00:00 73 98 fifo-read/blocks/09 ACB
+   chosen {'A': 'K0', 'C': 'L', 'B': 'L'} after L []
+2026-12-19T22:56:48.004861+00:00 74 98 idle-read/blocks/09 BAC
+   chosen {'B': 'L', 'A': 'K0', 'C': 'K0'} after K0 []
+2026-12-19T22:57:06.152239+00:00 75 98 residual/blocks/09 BAC
+   chosen {'B': 'K4', 'A': 'K0', 'C': 'K0'} after K0 []
+2026-12-19T22:58:59.044275+00:00 76 98 handoff/blocks/09 BCA
+   chosen {'B': 'K4', 'C': 'K3', 'A': 'K0'} after K3 []
+2026-12-19T22:59:24.693305+00:00 77 98 short/blocks/09 CAB
+   chosen {'C': 'K0', 'A': 'K0', 'B': 'K4'} after K0 []
+2026-12-19T23:00:06.946591+00:00 78 98 long-read/blocks/10 ACB
+   chosen {'A': 'K0', 'C': 'C', 'B': 'L'} after K0 ['M1_finish_regression']
+2026-12-19T23:02:08.185176+00:00 79 98 fifo-read/blocks/10 BAC
+   chosen {'B': 'L', 'A': 'K0', 'C': 'L'} after L []
+2026-12-19T23:02:57.468385+00:00 80 98 idle-read/blocks/10 BCA
+   chosen {'B': 'L', 'C': 'K0', 'A': 'K0'} after K0 []
+2026-12-19T23:03:15.802521+00:00 81 98 residual/blocks/10 BCA
+   chosen {'B': 'K4', 'C': 'K0', 'A': 'K0'} after K0 []
+2026-12-19T23:05:07.688885+00:00 82 98 handoff/blocks/10 CAB
+   chosen {'C': 'K3', 'A': 'K0', 'B': 'K4'} after K3 []
+2026-12-19T23:05:33.645564+00:00 83 98 short/blocks/10 CBA
+   chosen {'C': 'K0', 'B': 'K4', 'A': 'K0'} after K0 []
+2026-12-19T23:06:15.716749+00:00 84 98 clients/blocks/10 ABC
+   chosen {'A': 'K0', 'B': 'K4', 'C': 'K0'} after K0 []
+2026-12-19T23:08:55.332530+00:00 85 98 fifo-read/blocks/11 BCA
+   chosen {'B': 'L', 'C': 'L', 'A': 'K0'} after L []
+2026-12-19T23:09:44.583552+00:00 86 98 idle-read/blocks/11 CAB
+   chosen {'C': 'K0', 'A': 'K0', 'B': 'L'} after K0 []
+2026-12-19T23:10:02.935268+00:00 87 98 residual/blocks/11 CAB
+   chosen {'C': 'K0', 'A': 'K0', 'B': 'K4'} after K0 []
+2026-12-19T23:11:55.623243+00:00 88 98 handoff/blocks/11 CBA
+   chosen {'C': 'K3', 'B': 'K4', 'A': 'K0'} after K3 []
+2026-12-19T23:12:21.184923+00:00 89 98 short/blocks/11 ABC
+   chosen {'A': 'K0', 'B': 'K4', 'C': 'K0'} after K0 []
+2026-12-19T23:13:03.781480+00:00 90 98 clients/blocks/11 ACB
+   chosen {'A': 'K0', 'C': 'K0', 'B': 'K4'} after K0 []
+2026-12-19T23:15:44.209502+00:00 91 98 long-read/blocks/11 BAC
+   chosen {'B': 'L', 'A': 'K0', 'C': 'C'} after K0 ['M1_finish_regression']
+2026-12-19T23:17:45.119218+00:00 92 98 idle-read/blocks/12 CBA
+   chosen {'C': 'K0', 'B': 'L', 'A': 'K0'} after K0 []
+2026-12-19T23:18:03.465289+00:00 93 98 residual/blocks/12 CBA
+   chosen {'C': 'K2', 'B': 'K4', 'A': 'K0'} after K0 ['M_finish_regression']
+2026-12-19T23:19:57.688783+00:00 94 98 handoff/blocks/12 ABC
+   chosen {'A': 'K0', 'B': 'K4', 'C': 'K3'} after K3 []
+2026-12-19T23:20:24.087279+00:00 95 98 short/blocks/12 ACB
+   chosen {'A': 'K0', 'C': 'K0', 'B': 'K4'} after K0 []
+2026-12-19T23:21:06.608447+00:00 96 98 clients/blocks/12 BAC
+   chosen {'B': 'K4', 'A': 'K0', 'C': 'K0'} after K0 []
+2026-12-19T23:23:46.433333+00:00 97 98 long-read/blocks/12 BCA
+   chosen {'B': 'L', 'C': 'C', 'A': 'K0'} after K0 ['M1_finish_regression']
+2026-12-19T23:25:48.641575+00:00 98 98 fifo-read/blocks/12 CAB
+   chosen {'C': 'L', 'A': 'K0', 'B': 'L'} after L []
+Verified 493 control boots, 98 ABC sets and one rejected startup

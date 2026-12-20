@@ -156,3 +156,8 @@ smoke-coop:
 	@bash $(COOP_TEST)/run.sh smoke
 retest-coop:
 	@bash $(COOP_TEST)/run.sh full
+
+# Replay only the single-host control experiment. No KVM required.
+.PHONY: verify-control-continuous
+verify-control-continuous:
+	@$(PYTHON) -B -S -X utf8 $(COOP_TEST)/continuous/verify.py

@@ -29,7 +29,9 @@
 
 ## 按负载做决定会有什么变化
 
-[七种留出负载](holdout.md)共 84 个正式区组。按画像选择后，辅助服务从固定增强时的 36 次启动降到 12 次，空开从 14 次降到 0 次。11 次选择第二读者加片时，有 10 次因后台完成时间变长而回退。读者只需查看[逐项验收](acceptance.md)、[分段决策与成本](holdout.md)和[终端截图](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/screens/README.md)即可分别核对功能、代价和原始记录入口。
+[历史分段测量](holdout.md)共 84 个正式区组。按画像选择后，辅助服务从固定增强时的 36 次启动降到 12 次，空开从 14 次降到 0 次。11 次选择第二读者加片时，有 10 次因后台完成时间变长而回退。读者只需查看[逐项验收](acceptance.md)、[分段决策与成本](holdout.md)和[终端截图](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/screens/README.md)即可分别核对功能、代价和原始记录入口。
+
+新一批[连续重测](continuous.md)在同一宿主启动周期完成 98 组，按完整的两次预检和十二个正式区组判定计时资格。查看[七种负载的分位数、后台代价和决策](continuous-tables.md)，或在仓库根目录运行 `make verify-control-continuous`。
 
 ## 设计与证据
 
