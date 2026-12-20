@@ -1,0 +1,841 @@
+{
+  "artifacts": {
+    ".config": "6d0e45ee67812997e938d2a72352b1b8be784f7ff46a75406d14b3040b1c14c9",
+    "bios-256k.bin": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+    "boot.py": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+    "bzImage": "e823854e00a89f94791ff72f46194851476f3ceb949da0c8f1eaa83accc53d2f",
+    "guest.cpio": "448095ed62b7173291f7fc98bf09c4c8462920cf8f82a9f8a56c7fdb4c21f86c",
+    "guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+    "init": "bab5972febd995bf6876f9bba71e4b069263dbbda55b5d0c1b960248061f07ba",
+    "qemu-system-x86_64": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+    "scx_lockcoop": "66c1351e53a6e0128d143e653a2f75b644747101442300da5087dbf1fd67b3b1",
+    "scx_lockcoop.bpf.o": "a78131f6c468af86b9efedac3a262550df91feb0ef248624dbb9e415535af5aa"
+  },
+  "batches": [
+    {
+      "block": 1,
+      "key": "residual/screen/01",
+      "name": "residual",
+      "order": "ABC",
+      "phase": "screen"
+    },
+    {
+      "block": 1,
+      "key": "handoff/screen/01",
+      "name": "handoff",
+      "order": "ABC",
+      "phase": "screen"
+    },
+    {
+      "block": 1,
+      "key": "short/screen/01",
+      "name": "short",
+      "order": "ABC",
+      "phase": "screen"
+    },
+    {
+      "block": 1,
+      "key": "clients/screen/01",
+      "name": "clients",
+      "order": "ABC",
+      "phase": "screen"
+    },
+    {
+      "block": 1,
+      "key": "long-read/screen/01",
+      "name": "long-read",
+      "order": "ABC",
+      "phase": "screen"
+    },
+    {
+      "block": 1,
+      "key": "fifo-read/screen/01",
+      "name": "fifo-read",
+      "order": "ABC",
+      "phase": "screen"
+    },
+    {
+      "block": 1,
+      "key": "idle-read/screen/01",
+      "name": "idle-read",
+      "order": "ABC",
+      "phase": "screen"
+    },
+    {
+      "block": 2,
+      "key": "handoff/screen/02",
+      "name": "handoff",
+      "order": "CBA",
+      "phase": "screen"
+    },
+    {
+      "block": 2,
+      "key": "short/screen/02",
+      "name": "short",
+      "order": "CBA",
+      "phase": "screen"
+    },
+    {
+      "block": 2,
+      "key": "clients/screen/02",
+      "name": "clients",
+      "order": "CBA",
+      "phase": "screen"
+    },
+    {
+      "block": 2,
+      "key": "long-read/screen/02",
+      "name": "long-read",
+      "order": "CBA",
+      "phase": "screen"
+    },
+    {
+      "block": 2,
+      "key": "fifo-read/screen/02",
+      "name": "fifo-read",
+      "order": "CBA",
+      "phase": "screen"
+    },
+    {
+      "block": 2,
+      "key": "idle-read/screen/02",
+      "name": "idle-read",
+      "order": "CBA",
+      "phase": "screen"
+    },
+    {
+      "block": 2,
+      "key": "residual/screen/02",
+      "name": "residual",
+      "order": "CBA",
+      "phase": "screen"
+    },
+    {
+      "block": 1,
+      "key": "short/blocks/01",
+      "name": "short",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 1,
+      "key": "clients/blocks/01",
+      "name": "clients",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 1,
+      "key": "long-read/blocks/01",
+      "name": "long-read",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 1,
+      "key": "fifo-read/blocks/01",
+      "name": "fifo-read",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 1,
+      "key": "idle-read/blocks/01",
+      "name": "idle-read",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 1,
+      "key": "residual/blocks/01",
+      "name": "residual",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 1,
+      "key": "handoff/blocks/01",
+      "name": "handoff",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 2,
+      "key": "clients/blocks/02",
+      "name": "clients",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 2,
+      "key": "long-read/blocks/02",
+      "name": "long-read",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 2,
+      "key": "fifo-read/blocks/02",
+      "name": "fifo-read",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 2,
+      "key": "idle-read/blocks/02",
+      "name": "idle-read",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 2,
+      "key": "residual/blocks/02",
+      "name": "residual",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 2,
+      "key": "handoff/blocks/02",
+      "name": "handoff",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 2,
+      "key": "short/blocks/02",
+      "name": "short",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 3,
+      "key": "long-read/blocks/03",
+      "name": "long-read",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 3,
+      "key": "fifo-read/blocks/03",
+      "name": "fifo-read",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 3,
+      "key": "idle-read/blocks/03",
+      "name": "idle-read",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 3,
+      "key": "residual/blocks/03",
+      "name": "residual",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 3,
+      "key": "handoff/blocks/03",
+      "name": "handoff",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 3,
+      "key": "short/blocks/03",
+      "name": "short",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 3,
+      "key": "clients/blocks/03",
+      "name": "clients",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 4,
+      "key": "fifo-read/blocks/04",
+      "name": "fifo-read",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 4,
+      "key": "idle-read/blocks/04",
+      "name": "idle-read",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 4,
+      "key": "residual/blocks/04",
+      "name": "residual",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 4,
+      "key": "handoff/blocks/04",
+      "name": "handoff",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 4,
+      "key": "short/blocks/04",
+      "name": "short",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 4,
+      "key": "clients/blocks/04",
+      "name": "clients",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 4,
+      "key": "long-read/blocks/04",
+      "name": "long-read",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 5,
+      "key": "idle-read/blocks/05",
+      "name": "idle-read",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 5,
+      "key": "residual/blocks/05",
+      "name": "residual",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 5,
+      "key": "handoff/blocks/05",
+      "name": "handoff",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 5,
+      "key": "short/blocks/05",
+      "name": "short",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 5,
+      "key": "clients/blocks/05",
+      "name": "clients",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 5,
+      "key": "long-read/blocks/05",
+      "name": "long-read",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 5,
+      "key": "fifo-read/blocks/05",
+      "name": "fifo-read",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 6,
+      "key": "residual/blocks/06",
+      "name": "residual",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 6,
+      "key": "handoff/blocks/06",
+      "name": "handoff",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 6,
+      "key": "short/blocks/06",
+      "name": "short",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 6,
+      "key": "clients/blocks/06",
+      "name": "clients",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 6,
+      "key": "long-read/blocks/06",
+      "name": "long-read",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 6,
+      "key": "fifo-read/blocks/06",
+      "name": "fifo-read",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 6,
+      "key": "idle-read/blocks/06",
+      "name": "idle-read",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 7,
+      "key": "handoff/blocks/07",
+      "name": "handoff",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 7,
+      "key": "short/blocks/07",
+      "name": "short",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 7,
+      "key": "clients/blocks/07",
+      "name": "clients",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 7,
+      "key": "long-read/blocks/07",
+      "name": "long-read",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 7,
+      "key": "fifo-read/blocks/07",
+      "name": "fifo-read",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 7,
+      "key": "idle-read/blocks/07",
+      "name": "idle-read",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 7,
+      "key": "residual/blocks/07",
+      "name": "residual",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 8,
+      "key": "short/blocks/08",
+      "name": "short",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 8,
+      "key": "clients/blocks/08",
+      "name": "clients",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 8,
+      "key": "long-read/blocks/08",
+      "name": "long-read",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 8,
+      "key": "fifo-read/blocks/08",
+      "name": "fifo-read",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 8,
+      "key": "idle-read/blocks/08",
+      "name": "idle-read",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 8,
+      "key": "residual/blocks/08",
+      "name": "residual",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 8,
+      "key": "handoff/blocks/08",
+      "name": "handoff",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 9,
+      "key": "clients/blocks/09",
+      "name": "clients",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 9,
+      "key": "long-read/blocks/09",
+      "name": "long-read",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 9,
+      "key": "fifo-read/blocks/09",
+      "name": "fifo-read",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 9,
+      "key": "idle-read/blocks/09",
+      "name": "idle-read",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 9,
+      "key": "residual/blocks/09",
+      "name": "residual",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 9,
+      "key": "handoff/blocks/09",
+      "name": "handoff",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 9,
+      "key": "short/blocks/09",
+      "name": "short",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 10,
+      "key": "long-read/blocks/10",
+      "name": "long-read",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 10,
+      "key": "fifo-read/blocks/10",
+      "name": "fifo-read",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 10,
+      "key": "idle-read/blocks/10",
+      "name": "idle-read",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 10,
+      "key": "residual/blocks/10",
+      "name": "residual",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 10,
+      "key": "handoff/blocks/10",
+      "name": "handoff",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 10,
+      "key": "short/blocks/10",
+      "name": "short",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 10,
+      "key": "clients/blocks/10",
+      "name": "clients",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 11,
+      "key": "fifo-read/blocks/11",
+      "name": "fifo-read",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 11,
+      "key": "idle-read/blocks/11",
+      "name": "idle-read",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 11,
+      "key": "residual/blocks/11",
+      "name": "residual",
+      "order": "CAB",
+      "phase": "blocks"
+    },
+    {
+      "block": 11,
+      "key": "handoff/blocks/11",
+      "name": "handoff",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 11,
+      "key": "short/blocks/11",
+      "name": "short",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 11,
+      "key": "clients/blocks/11",
+      "name": "clients",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 11,
+      "key": "long-read/blocks/11",
+      "name": "long-read",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 12,
+      "key": "idle-read/blocks/12",
+      "name": "idle-read",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 12,
+      "key": "residual/blocks/12",
+      "name": "residual",
+      "order": "CBA",
+      "phase": "blocks"
+    },
+    {
+      "block": 12,
+      "key": "handoff/blocks/12",
+      "name": "handoff",
+      "order": "ABC",
+      "phase": "blocks"
+    },
+    {
+      "block": 12,
+      "key": "short/blocks/12",
+      "name": "short",
+      "order": "ACB",
+      "phase": "blocks"
+    },
+    {
+      "block": 12,
+      "key": "clients/blocks/12",
+      "name": "clients",
+      "order": "BAC",
+      "phase": "blocks"
+    },
+    {
+      "block": 12,
+      "key": "long-read/blocks/12",
+      "name": "long-read",
+      "order": "BCA",
+      "phase": "blocks"
+    },
+    {
+      "block": 12,
+      "key": "fifo-read/blocks/12",
+      "name": "fifo-read",
+      "order": "CAB",
+      "phase": "blocks"
+    }
+  ],
+  "code": {
+    "src/agent/agent_runtime.py": "a2c698ce1b2b14bc5a983604f46c4f2b110bd5658824b346add38e6ba38a6ec4",
+    "src/agent/critic.py": "9baf7e067a7ab29deea2c23fd5f3517549aa28224f53e3176b0d5f9eedb2bdd8",
+    "src/agent/global_memory.py": "8528dfb7fadd52299afdd652a548bd639306c969ae1b545d73b679e62e6a4dd0",
+    "src/agent/llm_policy_agent.py": "a9afc8061a8be3436b21ff1c11b49ea1084c93956edd4f99d1e8d43c1923a3c8",
+    "src/agent/lock_batch.py": "36153295ea2bd80e290b7fff856c7d3f9bdf19d5b2f6144aa507566e774f7bce",
+    "src/agent/profile_builder.py": "f5df3848313883df4f3bc5d331485947392ad90f2a8d92ff155bf50365d74441",
+    "src/agent/provenance.py": "423f078428880c759fbeb674c240fd6b0dd72af649241c5d187f9505795e0a49",
+    "src/agent/runtime_guard.py": "06c4c16243891f56f6e4c7fb93b598e7322de9e137b92153137e1941016e86fc",
+    "src/agent/scx_executor.py": "3638b4f99f70f2d006bd788868e33c367af8c1419c59318add0999b68637a264",
+    "src/agent/skill_curator.py": "64633f14faf1f0acd766b3609f1242ecdc534a3df2c417a7950927559be2b776",
+    "src/agent/state_ledger.py": "6ef1ab8c1c82dc4d2fa0769461f9953ee0b8ad7318f94a9324985b939b09ae47",
+    "src/skills/proj63_lock_cards.json": "35f544d7404941bec9287b9f270758d6067609dd27f153591669d5eaced39c36",
+    "src/skills/scheduler_skill_cards.json": "47f1adcfbaa952b737f4b9d710e437101ea3dd1c189083e6860b8d3f05c23b59",
+    "tests/proj63/kernadapt-cooperation/actions.py": "e65336c2d7bd086bc2f44f965d05eb736734b7dc690da8f20258484531bd1bf9",
+    "tests/proj63/kernadapt-cooperation/control-protocol.md": "f3bc7f4cf8a598483e902e27458fc14d210a16f75daaf6f4d40d3e599d387694",
+    "tests/proj63/kernadapt-cooperation/control.py": "6968343a026ef2d241920d806864cf389d31b5431d2d86ac64db2d77d7315c72",
+    "tests/proj63/kernadapt-cooperation/features.py": "e4cc39dca6f0391391e4f3bfd477241398b8aeead78a565ad5d55699ef873004",
+    "tests/proj63/kernadapt-cooperation/formal.py": "906c6f762d4e9e968d8b753e991d2767aac47c8c3f9afcd9136ca940d4489a47",
+    "tests/proj63/kernadapt-cooperation/guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+    "tests/proj63/kernadapt-cooperation/metrics.py": "49050328068467cd9f90e822f5b60a3e6462e9f15afb3c9c0d0c5a4fa01b662d",
+    "tests/proj63/kernadapt-cooperation/pilot.py": "dd7baa389c28865445b33e5d0528921bf13727a0434bef1215e466fdfa8afac1",
+    "tests/proj63/kernadapt-cooperation/raw.py": "89b4e48afbe07ecb3170ceaf4386b4f7588525de83ebb510d34be722ca3f632a",
+    "tests/proj63/kernadapt-cooperation/reader.py": "a25ea3d0b9c034ce5b3aa1e5c79a8adcb779dd2ee7889d4fb02ca7e5301499b0",
+    "tests/proj63/kernadapt-cooperation/receipt.py": "93bb9549a2fa7cfc92d2debb6869f35269d2cdf5e6c6ea0af097829b962d6f0c",
+    "tests/proj63/kernadapt-cooperation/stream.py": "6ed71f181b1c991bd3abd2d217d201beca9704c9a62f572212543394ba3192d2",
+    "tests/proj63/kernadapt-cooperation/suite.py": "7e5d6b0b5856069f047bda0c53057a17fa70e0d2978e15af640b64b36208b04a",
+    "tests/proj63/latency16/boot.py": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+    "tests/proj63/latency16/independent.py": "45a3d2ba66b59519365b20197b696f7b3a8a4ae349ee2ab66bd3f6adf2bf6e56"
+  },
+  "diag": {
+    ".config": "6d0e45ee67812997e938d2a72352b1b8be784f7ff46a75406d14b3040b1c14c9",
+    "bios-256k.bin": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+    "boot.py": "983717d32018a7526e95bf9575f3f82a1af48493934389527f71bcc4d0b52b34",
+    "bzImage": "daf32cabf5d2f6c4d590ed0cc103148e22178db0f823d184a2f846f92f465908",
+    "guest.cpio": "448095ed62b7173291f7fc98bf09c4c8462920cf8f82a9f8a56c7fdb4c21f86c",
+    "guest.py": "459103c0f7c36f8e2329a9bf104a1d60f4f299b4b8559bcd807598dc0a457922",
+    "init": "bab5972febd995bf6876f9bba71e4b069263dbbda55b5d0c1b960248061f07ba",
+    "qemu-system-x86_64": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+    "scx_lockcoop": "66c1351e53a6e0128d143e653a2f75b644747101442300da5087dbf1fd67b3b1",
+    "scx_lockcoop.bpf.o": "a78131f6c468af86b9efedac3a262550df91feb0ef248624dbb9e415535af5aa"
+  },
+  "host": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+  "names": [
+    "residual",
+    "handoff",
+    "short",
+    "clients",
+    "long-read",
+    "fifo-read",
+    "idle-read"
+  ],
+  "pilot": "e7bfd0a77531cea56bff6aa67fc09a410028c15d8c2f08924bc0a6cdf05b6ac1",
+  "pin": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "qa": "08d22ea687a91f5d3abad9977d8a2acee03e87d4e6d6d384a0bcc7e5d28e2b99",
+  "setups": {
+    "clients": [
+      "stream",
+      {
+        "bg": 1100000,
+        "flag": 32768,
+        "hot": 2048,
+        "kind": 7,
+        "pause": 17,
+        "window": 30,
+        "work": 3400000
+      }
+    ],
+    "fifo-read": [
+      "reader",
+      {
+        "bg": 7100000,
+        "flag": 1,
+        "grant": 3500,
+        "kind": 9,
+        "window": 92,
+        "work": 4800000
+      }
+    ],
+    "handoff": [
+      "mutex",
+      {
+        "bg": 0,
+        "hot": 8192,
+        "kind": 5,
+        "work": 4800000
+      }
+    ],
+    "idle-read": [
+      "reader",
+      {
+        "bg": 0,
+        "grant": 3500,
+        "kind": 9,
+        "window": 89,
+        "work": 3150000
+      }
+    ],
+    "long-read": [
+      "reader",
+      {
+        "bg": 5300000,
+        "grant": 3500,
+        "kind": 8,
+        "window": 93,
+        "work": 27900000
+      }
+    ],
+    "residual": [
+      "mutex",
+      {
+        "bg": 5000000,
+        "grant": 3500,
+        "hot": 4096,
+        "kind": 3,
+        "trylock": 1,
+        "work": 25950000
+      }
+    ],
+    "short": [
+      "mutex",
+      {
+        "bg": 4800000,
+        "hot": 1024,
+        "kind": 1,
+        "work": 5100000
+      }
+    ]
+  },
+  "training": "420e14d717f2f2f6284651dada81b589482180750d83549ca524f99d98a22b38",
+  "ts": 5803769133925,
+  "utc": 1797715329054550256
+}

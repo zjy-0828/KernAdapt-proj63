@@ -1,5 +1,7 @@
 # 协同数据如何独立复算
 
+核查 12 月 20 日的[连续控制面测量](continuous.md)时单独执行 `make verify-control-continuous`，见[独立复核方法](continuous-replay.md)。以下流程保留 12 月 18 日原批次及续验的口径。
+
 原始串口和 QMP 收据以一次冷启动为最小单元。数字和图只由本仓库数据生成。正式试验按 [冻结判据](../../../tests/proj63/kernadapt-cooperation/protocol.md) 分组，对照名称采用“基线/干预”顺序。例如 `K5/K4` 是以 K5 为分母评估 K4。所有旧版试跑、失败记录、功能验证和先导均不进入正式比较。
 
 ## 从磁盘到数字

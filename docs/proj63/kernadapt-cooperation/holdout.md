@@ -1,5 +1,7 @@
 # 七种新负载下，控制器做了什么
 
+> 本页记录中断前 77 组和续验 21 组。按原方案连续重测的结果另见[连续批次报告](continuous.md)和[七种负载数据表](continuous-tables.md)。两批数据分别统计。
+
 [实验目录](README.md) · [选择规则](policy.md) · [独立留出协议](../../../tests/proj63/kernadapt-cooperation/control-protocol.md) · [实测终端](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/screens/control.png)
 
 **自适应策略减少了没有派工的服务启动。** 84 个正式区组中，固定增强启动辅助线程 36 次，14 次没有派工。按画像选择时只启动 12 次，每次都有派工。两种策略的实际派工分别为 15,381 和 15,357 次，差别主要在是否启动服务。控制器还需要一次画像和一次确认。

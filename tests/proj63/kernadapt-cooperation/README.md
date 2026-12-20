@@ -1,5 +1,7 @@
 # proj63 · 同锁协同实验
 
+只复核[控制面 98 组连续测量](../../../docs/proj63/kernadapt-cooperation/continuous.md)时，在仓库根目录运行 `make verify-control-continuous`。[复核及单独测量](../../../docs/proj63/kernadapt-cooperation/continuous-replay.md)不需要重跑八组消融。
+
 [设计与实测](../../../docs/proj63/kernadapt-cooperation/README.md) · [原始记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) · [正式协议](protocol.md) · [七种留出负载](control-protocol.md) · [物理机准备](../../../docs/proj63/kernadapt-cooperation/physical.md)
 
 在 Linux 或 WSL 中，从仓库根目录选择复核范围。**离线命令不会启动客体**，无需网络或 KVM。第一次阅读可先按[评审速查](../../../docs/proj63/JUDGE_QUICKSTART.zh.md)运行 `make verify-proj63`。它与完整专项复核的范围不同。

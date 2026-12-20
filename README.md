@@ -64,7 +64,9 @@
 
 [同锁适配](docs/proj63/kernadapt-cooperation/same-lock.md)补足原探针无法识别的 `trylock` 持锁者。只对核验通过的真实依赖提供服务，写入前复核预算、等待关系与调度资格。原有 FIFO50 辅助服务另行比较。[完整配置与代价](docs/proj63/kernadapt-cooperation/tables/README.md)保留全部退化结果和计时未通过的样本。
 
-**哪些时候值得开启增强？** [七种新负载的 84 个正式区组](docs/proj63/kernadapt-cooperation/holdout.md)中，控制器直接选择默认 49 次、保留增强 25 次、回退 10 次。与固定增强相比，辅助服务启动从 36 次降到 12 次，零派工启动从 14 次降到 0 次。10 次回退都发生在长读段，后台任务完成过慢。每次选择都要承担观察和确认开销。实验跨两次 WSL 启动，时间与成本分段报告。
+**哪些时候值得开启增强？** [历史分段测量的 84 个正式区组](docs/proj63/kernadapt-cooperation/holdout.md)中，控制器直接选择默认 49 次、保留增强 25 次、回退 10 次。与固定增强相比，辅助服务启动从 36 次降到 12 次，零派工启动从 14 次降到 0 次。10 次回退都发生在长读段，后台任务完成过慢。每次选择都要承担观察和确认开销。实验跨两次 WSL 启动，时间与成本分段报告。
+
+同一宿主启动周期下的[98 组控制面连续重测](docs/proj63/kernadapt-cooperation/continuous.md)单独统计。运行 `make verify-control-continuous` 可核对[各负载的时延、后台代价和回退](docs/proj63/kernadapt-cooperation/continuous-tables.md)。
 
 ## 数据复验
 
@@ -75,7 +77,7 @@
 |取消后是否保留其余捐赠，六项 P99 和退化对照能否复算| `make verify-proj63-locks` |
 |八组协同消融中，前台改善时后台付出了什么代价| `make verify-proj63-coop` |
 
-复核**控制面与独立重建**时，在完整 Git 检出执行 `make verify-coop`，只有源码 ZIP 时执行 `make verify-coop-data`。两者都会重放原始数据与恢复记录。详见[逐项验收](docs/proj63/kernadapt-cooperation/acceptance.md)与[命令范围](tests/proj63/kernadapt-cooperation/README.md)。
+复核**原分段控制面与独立重建**时，在完整 Git 检出执行 `make verify-coop`，只有源码 ZIP 时执行 `make verify-coop-data`。两者都会重放原始数据与恢复记录。详见[逐项验收](docs/proj63/kernadapt-cooperation/acceptance.md)与[命令范围](tests/proj63/kernadapt-cooperation/README.md)。
 
 - **原生锁对照**　[真实终端截图](evidence/proj63/2026-12-16-latency/acceptance/six-git.png) · [126 份串口和 322,560 条请求](evidence/proj63/2026-12-16-latency/acceptance/portable/README.md) · [固定工作量和退化场景](evidence/proj63/2026-12-16-latency/acceptance/fixed/README.md) · [重新实测](evidence/proj63/2026-12-16-latency/reproduce.md)
 - **协同实验**　[五张实验截图及原表](evidence/proj63/2026-12-18-kernadapt-cooperation/screens/README.md) · [原始记录与停批说明](evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) · [复算方法](docs/proj63/kernadapt-cooperation/replay.md) · [KVM 构建与复测](docs/proj63/kernadapt-cooperation/physical.md)
