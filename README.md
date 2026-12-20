@@ -22,9 +22,11 @@ Q 的 128 个压力窗口均有低优写者获锁，最长完整等待 7.524 ms�
 
 图中 H 等待 X 持有的 B，X 等待 L 持有的 A。实线表示依赖与动作，虚线表示观测与配置。[放大架构图](img/architecture/proj63.svg) · [实测时序](docs/proj63/kernadapt-cooperation/qualification.md) · [模块分工](docs/proj63/kernadapt-cooperation/architecture.md)
 
+以下六项 P99 沿用 881153f 的历史时延批次，不能归为 Q 的实测收益。
+
 ## 与 Linux 原生锁的时延对比
 
-下表沿用 881153f 收录的历史时延批次。测量高优先级线程从**发起请求到获得锁**的完整等待时间。下表列出六个代表性竞争场景的 P99。以第一行为例，使用普通 mutex 时，等待时延的 P99 为 14.68 ms，启用 KernAdapt 后为 4.29 ms。
+测量高优先级线程从**发起请求到获得锁**的完整等待时间。下表列出六个代表性竞争场景的 P99。以第一行为例，使用普通 mutex 时，等待时延的 P99 为 14.68 ms，启用 KernAdapt 后为 4.29 ms。
 
 | 锁类型 | 竞争场景 | Linux 6.18 P99（µs） | KernAdapt P99（µs） | 等待时延降幅 |
 |---|---|---:|---:|---:|

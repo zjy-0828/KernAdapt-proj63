@@ -167,6 +167,8 @@ flowchart TB
 
 V5、Mixed 11 和信号取消原型各自使用独立构建。相应记录用于验证特定机制，时延评估采用第 10 节列明的构建输入。
 
+第 6 至 10 节保留历史设计及 F/L 构建说明。Q 使用[无探针构建路线](kernel/patches/stage3/Q.md)，在原版 Linux 6.18 上依次应用 review.patch 和 first4.patch。请勿叠加历史补丁。
+
 <a id="sec06"></a>
 
 ## 6. 普通 mutex 的实现
@@ -321,9 +323,7 @@ r->got = ktime_get_ns();
 | `CONFIG_PROJ63_RWLOCK_READER_VM_TEST` | 客体双读者和三读者测试 | 仅编入测试程序，不决定是否启用继承 |
 | `LOCKCOOP_LOCKDEP_PROBES` | 严格调试内核的 BPF 入口 | 仅为加载器构建选项 |
 
-Q 使用[无探针构建路线](kernel/patches/stage3/Q.md)，在原版 Linux 6.18 上依次应用 review.patch 和 first4.patch。请勿叠加下列历史补丁。
-
-历史 F/L 的构建以原生 Linux 6.18 为起点，先应用[基础补丁清单](kernel/patches/p0-1215/patches.sha256)中的五个补丁，再按 [series](kernel/patches/latency16/series) 指定的顺序应用 24 个锁层补丁。默认配置 F 和服务配置 L 使用相同的内核锁实现和五项 PI 配置。L 只在实例静止时显式启用辅助服务。实际编译输入见[内核配置](evidence/proj63/2026-12-16-latency/checks/selected-core.config)和[构建与回归记录](evidence/proj63/2026-12-16-latency/checks/README.md)。
+KernAdapt 的构建以原生 Linux 6.18 为起点，先应用[基础补丁清单](kernel/patches/p0-1215/patches.sha256)中的五个补丁，再按 [series](kernel/patches/latency16/series) 指定的顺序应用 24 个锁层补丁。默认配置 F 和服务配置 L 使用相同的内核锁实现和五项 PI 配置。L 只在实例静止时显式启用辅助服务。实际编译输入见[内核配置](evidence/proj63/2026-12-16-latency/checks/selected-core.config)和[构建与回归记录](evidence/proj63/2026-12-16-latency/checks/README.md)。
 
 [三组完整配置](kernel/configs/README.md) · [镜像及夹具哈希](kernel/locking/rwlock/validated-build.json) · [补丁顺序](kernel/patches/README.md)
 

@@ -34,7 +34,16 @@ def provenance():
     deny=['kernel','patches','tests/cooperation','src/flowcausal','log/cooperation',
           'tests/proj63/latency16','evidence/proj63/2026-12-16-latency',
           'AGENTS.md','NOTICE.md','LICENSE']
-    require(not git('diff','--name-only',BASE,'--',*deny),'historical evidence / lock layer drift')
+    # Only the eleven additions in the reviewed Q subtree are permitted.
+    # Compare full object IDs, modes and paths, without rename inference.
+    q='90237659bff5eab606ea7b98842b6d926456eecf'
+    git('merge-base','--is-ancestor',q,'HEAD')
+    delta=('diff','--raw','--no-abbrev','--no-renames',BASE)
+    expected=git(*delta,q,'--','kernel/patches/stage3').splitlines()
+    require(len(expected)==11 and all(b' A\t' in row for row in expected)
+            and git(*delta,'HEAD','--',*deny).splitlines()==expected
+            and not git('diff','--name-only','HEAD','--',*deny),
+            'historical evidence / lock layer drift')
     require(not git('diff','--name-only','HEAD','--','src',str(HERE),str(SOURCE)),
             'uncommitted research code or evidence')
     def section(data):
