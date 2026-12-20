@@ -1,0 +1,101 @@
+--- a/tests/proj63/stage3/cancel.c
++++ b/tests/proj63/stage3/cancel.c
+@@ -516,6 +516,86 @@
+ 		n, n, n, n * 3);
+ }
+ 
++/* Exercise a killable donor behind the ordinary cold writer. */
++static void await_donation(struct ka_worker *r, int prio)
++{
++	unsigned long until = jiffies + LIMIT;
++
++	while (READ_ONCE(second->task->prio) != prio ||
++	       READ_ONCE(r->task->prio) != (r->kind == HOLD ? prio : r->base)) {
++		CHECK(time_before(jiffies, until));
++		usleep_range(10, 40);
++	}
++}
++
++static void reserve_cancel(int i)
++{
++	struct ka_worker *r = &work[READ_A];
++	struct proj63_rwsem_progress *p = &bank.progress;
++	int slot = i % 3 == 1, anon = i % 3 == 2;
++	struct rt_mutex_base *guard = &bank.slots[slot].guard;
++	u64 expiry, response;
++
++	serial++;
++	atomic_set(&entries, 0);
++	check_empty();
++	CHECK(p->writer_admission_ready);
++	/* No concurrent writer here. Reset only the scalar hint. */
++	atomic64_set(&p->writer_recent, 0);
++	if (slot)
++		launch(&work[FILL], HOLD);
++	launch(r, anon ? ANONYMOUS : HOLD);
++	if (slot) {
++		release_reader(&work[FILL]);
++		await(&work[FILL].done);
++	}
++	launch(second, 0);
++	if (anon)
++		await_count(second);
++	else
++		await_edge(guard, r, second);
++	expiry = atomic64_read_acquire(&p->writer_expires);
++	CHECK(expiry && rt_mutex_owner(&p->writer_admission) == second->task);
++	usleep_range(5000, 6000);
++	CHECK(ktime_get_ns() >= expiry);
++	launch(first, 0);
++	await_edge(gate, second, first);
++	await_donation(r, first->base);
++	CHECK(!atomic64_read(&p->spare_expires));
++	send_kill();
++	await(&first->ready);
++	CHECK(first->rc == -EINTR && !first->order && !first->unlock_ns);
++	CHECK(first->ret_ns >= send_ns && !READ_ONCE(first->task->pi_blocked_on));
++	response = first->ret_ns - send_ns;
++	CHECK(response <= 5ULL * NSEC_PER_SEC);
++	cancelled++;
++	timely += response <= 100 * NSEC_PER_MSEC;
++	await_donation(r, second->base);
++	if (anon)
++		await_count(second);
++	else
++		await_edge(guard, r, second);
++	CHECK(atomic64_read(&p->writer_expires) == expiry);
++	CHECK(rt_mutex_owner(&p->writer_admission) == second->task);
++	CHECK(!atomic_read(&entries) && atomic_read(&inside) == 1);
++	complete(&first->leave);
++	release_reader(r);
++	await(&r->done);
++	await(&second->done);
++	await(&first->done);
++	CHECK(!signal_pending(first->task));
++	CHECK(second->order == 1 && second->ret_ns >= r->unlock_ns);
++	CHECK(atomic_read(&entries) == 1);
++	check_empty();
++	CHECK(down_write_trylock(&subject));
++	check_write();
++	up_write(&subject);
++	check_empty();
++	rechecked++;
++	pr_info("KA_RESERVE n=%u slot=%d anon=%d response_ns=%llu clean=1 reacquire=1\n",
++		serial, slot, anon, response);
++}
++
+ static int __init cancel_test(void)
+ {
+ 	cpumask_t saved;
+@@ -534,7 +614,10 @@
+ 	CHECK(!set_cpus_allowed_ptr(current, cpumask_of(0)));
+ 	init_rwsem_reader_pi(&subject, &bank);
+ 	start_workers();
+-	if (!strcmp(mode, "smoke")) {
++	if (!strcmp(mode, "reserve")) {
++		for (i = 0; i < 300; i++)
++			reserve_cancel(i);
++	} else if (!strcmp(mode, "smoke")) {
+ 		ordered(1);
+ 		races(3);
+ 		progress(1);
