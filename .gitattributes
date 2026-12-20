@@ -36,3 +36,14 @@
 /tests/proj63/kernadapt-cooperation/** text eol=lf
 /docs/proj63/kernadapt-cooperation/** text eol=lf
 /img/architecture/*.svg text eol=lf
+
+# Keep byte-verified inputs and archived records intact on autocrlf checkouts.
+/kernel/patches/latency16/** -text
+/kernel/patches/p0-1215/** -text
+/kernel/patches/stage3/** -text
+/tests/proj63/stage3/** -text
+/tests/proj63/stage3-lab/** -text
+/tests/proj63/stage3-final/** -text
+/evidence/proj63/2026-12-20-control/** -text
+/evidence/proj63/2026-12-20-stage3/** -text
+/evidence/proj63/2026-12-20-final/** -text

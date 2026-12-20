@@ -2,7 +2,11 @@
 
 [项目首页](../../README.md)　[技术文档](../../proj63-Linux锁优先级传递.md)　[逐项实现](../../evidence/proj63/2026-12-16-latency/acceptance/topic.md)　[实验手册](../../tests/proj63/kernadapt-cooperation/README.md)　[原作与增量](kernadapt-cooperation/architecture.md)
 
-**当前快照可运行 `make verify-proj63`。** 在仓库根目录执行，使用 Linux 或 WSL、GNU Make 和 Python 3.10 及以上版本，临时目录建议预留 2 GiB。前三节只读仓内记录，不需要虚拟机、网络或管理员权限。若只看六项 P99，运行第 2 节的 Python 命令即可。
+**Q 评审入口**　[终验与适用边界](stage3/final.md)　[无探针构建](../../kernel/patches/stage3/Q.md)　[压力结果](../../evidence/proj63/2026-12-20-final/Q.md)
+
+在仓库根目录执行 `python3 -IB kernel/patches/stage3/prepare.py --input review` 可只读校验 R 底座的补丁及回执。Q 还需应用 first4.patch。连续控制 98 组使用共同基线，单独运行 `make verify-control-continuous`。两条命令均不重跑 Q 客体。
+
+**历史批次可运行 `make verify-proj63`。** 在仓库根目录执行，使用 Linux 或 WSL、GNU Make 和 Python 3.10 及以上版本，临时目录建议预留 2 GiB。前三节只读仓内记录，不需要虚拟机、网络或管理员权限。若只看六项 P99，运行第 2 节的 Python 命令即可。
 
 ## 1　高优先级请求取消后，原持锁者应恢复到哪个优先级
 

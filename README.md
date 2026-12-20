@@ -8,7 +8,7 @@
 
 **[Q 最终技术验收](docs/proj63/stage3/final.md)**　[无探针构建](kernel/patches/stage3/Q.md)　[同期四臂结果](evidence/proj63/2026-12-20-final/Q.md)
 
-Q 的 128 个压力窗口均有低优写者获锁，最长完整等待 7.524 ms。相对同期 R，短窗高优等待 P99 上升 10.87%，H0 后台完成 P99 上升 8.98%。以下双槽数据按原 R 版本保留。
+Q 的 128 个压力窗口均有低优写者获锁，最长完整等待 7.524 ms。相对同期 R，短窗高优等待 P99 上升 10.87%，H0 后台完成 P99 上升 8.98%。同期 R 有 39/128 个窗口无服务。Q 有 107/128 个窗口在截止时仍有未决请求，随后全部排空。2 秒窗中，R 已有服务的 7 对窗口里，Q 的低优写者服务频率配对中位下降 49.74%。同一次启动内的窗口相关，宿主两种时钟的跨度也有差异。结果仅供工程筛选。以下双槽数据按原 R 版本保留。
 
 **[第三阶段 R 历史验收](docs/proj63/stage3/acceptance.md)**　[技术原理](docs/proj63/stage3/validation.md)　[构建与回退](kernel/patches/stage3/README.md) · [适用范围与 T1–T10](tests/proj63/stage3-lab/team6/design.md) · [压力原表](docs/proj63/stage3/pressure-results.md)
 

@@ -7,9 +7,11 @@
 - **成员**　`周璟逸`、`李睿林`、`程杨旭辉`
 - **学校**　`新疆大学`
 
-**第三阶段本地候选**　[三锁、UDF 和连续运行](docs/proj63/stage3/acceptance.md)　[算法、撤销、锁顺序与 T1–T10](tests/proj63/stage3-lab/team6/design.md)　[数据及构建索引](evidence/proj63/2026-12-20-stage3/README.md)
+**第三阶段 Q**　[最终验收](docs/proj63/stage3/final.md)　[无探针构建](kernel/patches/stage3/Q.md)　[同期四臂结果](evidence/proj63/2026-12-20-final/Q.md)
 
-本阶段的正式接口可按实例登记至多两名读者。第三名匿名读者继续挡写。混合压力 2 秒窗内低优写者有 4/12 次未获服务。首次预约试验单列，保留原系列的结果。以下历史图表仍按原有镜像和样本解释。
+**R 历史记录**　[三锁、UDF 和连续运行](docs/proj63/stage3/acceptance.md)　[算法、撤销、锁顺序与 T1–T10](tests/proj63/stage3-lab/team6/design.md)　[数据及构建索引](evidence/proj63/2026-12-20-stage3/README.md)
+
+本阶段的正式接口可按实例登记至多两名读者。第三名匿名读者继续挡写。旧 R 混合压力 2 秒窗内低优写者有 4/12 次未获服务。Q 的 128 个窗口均有服务，其中 107 个在截止时仍有未决请求，随后排空。以下历史图表仍按原有镜像和样本解释。
 
 **阅读路径**　[锁层实现与时延](evidence/proj63/2026-12-16-latency/README.md)　[协同机制与实验](docs/proj63/kernadapt-cooperation/README.md)　[复算说明](docs/proj63/kernadapt-cooperation/replay.md)　[来源与贡献](docs/proj63/kernadapt-cooperation/architecture.md)
 
@@ -319,7 +321,9 @@ r->got = ktime_get_ns();
 | `CONFIG_PROJ63_RWLOCK_READER_VM_TEST` | 客体双读者和三读者测试 | 仅编入测试程序，不决定是否启用继承 |
 | `LOCKCOOP_LOCKDEP_PROBES` | 严格调试内核的 BPF 入口 | 仅为加载器构建选项 |
 
-KernAdapt 的构建以原生 Linux 6.18 为起点，先应用[基础补丁清单](kernel/patches/p0-1215/patches.sha256)中的五个补丁，再按 [series](kernel/patches/latency16/series) 指定的顺序应用 24 个锁层补丁。默认配置 F 和服务配置 L 使用相同的内核锁实现和五项 PI 配置。L 只在实例静止时显式启用辅助服务。实际编译输入见[内核配置](evidence/proj63/2026-12-16-latency/checks/selected-core.config)和[构建与回归记录](evidence/proj63/2026-12-16-latency/checks/README.md)。
+Q 使用[无探针构建路线](kernel/patches/stage3/Q.md)，在原版 Linux 6.18 上依次应用 review.patch 和 first4.patch。请勿叠加下列历史补丁。
+
+历史 F/L 的构建以原生 Linux 6.18 为起点，先应用[基础补丁清单](kernel/patches/p0-1215/patches.sha256)中的五个补丁，再按 [series](kernel/patches/latency16/series) 指定的顺序应用 24 个锁层补丁。默认配置 F 和服务配置 L 使用相同的内核锁实现和五项 PI 配置。L 只在实例静止时显式启用辅助服务。实际编译输入见[内核配置](evidence/proj63/2026-12-16-latency/checks/selected-core.config)和[构建与回归记录](evidence/proj63/2026-12-16-latency/checks/README.md)。
 
 [三组完整配置](kernel/configs/README.md) · [镜像及夹具哈希](kernel/locking/rwlock/validated-build.json) · [补丁顺序](kernel/patches/README.md)
 
@@ -626,7 +630,7 @@ python3 -B "$t/from_git.py" --case 18
 
 ## 17. 结论
 
-在 Linux 6.18 的优先级反转实验中，高优先级任务等待 mutex 和写持有者 rwsem 的 P99 分别降低 70.68% 和 71.49%。写者面对两名各自受干扰的读者时，默认配置下的 P99 降低 43.72%。继承沿实际等待关系生效。一个请求取消后，其他仍在等待的任务可以继续向持锁者捐赠优先级。
+在历史 Linux 6.18 六项优先级反转实验中，高优先级任务等待 mutex 和写持有者 rwsem 的 P99 分别降低 70.68% 和 71.49%。写者面对两名各自受干扰的读者时，默认配置下的 P99 降低 43.72%。继承沿实际等待关系生效。一个请求取消后，其他仍在等待的任务可以继续向持锁者捐赠优先级。
 
 线程态 rwlock 在混合竞争中改变了获锁顺序，高优先级写者等待的 P99 降低 41.87%。这项实验启用了辅助服务，实际派发次数为零。在双读者同时受干扰的另一组实验中，未启用服务的线程态实现出现退化。实际使用时要同时考虑调用上下文、读者人数、干扰负载以及其他请求者的等待时间。原生自旋接口继续用于不能睡眠的路径。
 
