@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+if read mode </mode && /bin/busybox insmod /ka_contract.ko mode="$mode" && /bin/busybox rmmod ka_contract; then
+    echo KA_CT_INIT_OK
+else
+    echo KA_CT_INIT_FAIL
+fi
+echo KA_GUEST_DONE
+exec /bin/busybox sleep 15
