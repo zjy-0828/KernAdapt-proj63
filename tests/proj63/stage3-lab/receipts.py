@@ -50,8 +50,12 @@ def artifacts():
                 f = Path(d)/file
                 if f.is_symlink() or not f.is_file():
                     continue
-                if file in metadata or f.suffix in {".log",".json",".jsonl",".tsv",".sha256",".txt",".rc",".sh",".md",".py",".c",".h",".path",".patch"}:
+                if file in metadata or f.suffix in {".log",".json",".jsonl",".tsv",".sha256",".txt",".rc",".sh",".md",".py",".c",".h",".path",".patch",".csv",".diff",".config"}:
                     yield f
+    # Preserve the generated diagnostics for the two strict UDF arms.
+    for file in (s/"team1/full/pair02/src").rglob("*"):
+        if file.is_file() and not file.is_symlink() and file.suffix not in {".pyc",".o"}:
+            yield file
     yield s/"queue.tsv"
     for x in ("functional.sha256","lock-files.sha256"):
         yield s/"candidate"/x
@@ -86,6 +90,9 @@ for path in files:
     record = dict(kernel=ident["kernel"], config=sha(cfg) if cfg.is_file() else None,
                   manifest=sha(b/"files.sha256") if (b/"files.sha256").is_file() else None,
                   checkout=checkout.read_text().strip() if checkout.is_file() else None)
+    for name in ("built.json", "source.json", "receipt.json", "build.json"):
+        if (b/name).is_file():
+            record[name] = sha(b/name)
     if (b/"rwsem.c").exists():
         record["rwsem_c"] = sha(b/"rwsem.c")
     images[rel(bz)] = record
@@ -106,6 +113,8 @@ for path in files:
                 host_wall_ns=wall, host_monotonic_ns=mono["end"]-mono["start"] if mono else None,
                 acpi_genetlink=raw.count("Failed to create genetlink family for ACPI event"),
                 diagnostic_lines=diag[:6])
+    if (d/"kmsg.raw").is_file():
+        item["kmsg_sha256"] = sha(d/"kmsg.raw")
     boots.append(item)
     if not item["guest_ok"] or diag or wall is None or wall <= 0:
         flags.append(rel(d))

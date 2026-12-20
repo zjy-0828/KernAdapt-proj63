@@ -61,3 +61,12 @@ guest.py 固定使用逻辑 CPU 0、2、4、6、8、10、12。检查可用掩码
 - 连续测试以专用客体一次启动的单调时间和每轮断言判定。运行 1,801 秒时，启动器超时需大于该值。独立采集宿主线程调度、频率视图及前后时钟。一次宿主复算或历史容器重建均不能填作两套独立环境验收。
 
 所有资料是本地研制记录，包含 AI 辅助开发。宿主路径、地址、日志与素材需在发布前审查。
+
+## 最终验收使用的入口
+
+[本地验收](../../../docs/proj63/stage3/acceptance.md) 与 [分组回放命令](../../../evidence/proj63/2026-12-20-stage3/README.md) 给出全部补测及未通过项。组内早期交接和工具清单按当时的版本封存。遇到下列批次请按实际命令核对。
+
+- UDF 使用 team1/full/build2.sh 配合 compose2.py 和 pair02。初版 build.sh 只用于解释 pair01 配置检查。复验使用新目录名，已有批次只允许 --replay。独立复读见 [双日志核验](team1/full/audit/README.md)。
+- 新矩阵使用 team4/audit48.py，包含 28 组首批和另外 20 组。两个版本的分母不可累加。使用 recover/replay.py 的 --group combined 或 --group backend 离线读取两组串口，最终联合批另以 team6/legacy/check2.py 独立复核。
+- 无探针评审稿的构建以 kernel/patches/stage3/plain.sh 为准。该稿与 32 片是两种互斥输入。五个格式重排的历史测试文件未编入 plain02。联合启动和长测均属原系列。
+- 首次预约见 [验证计划](first/README.md)、[补丁](first/policy.patch) 和 [独立复读](team5/cold/verify.py)。独立脚本生成表格，原机有对应输出。不得向存档覆盖写入新数据。

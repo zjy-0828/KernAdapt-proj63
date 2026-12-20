@@ -7,6 +7,10 @@
 - **成员**　`周璟逸`、`李睿林`、`程杨旭辉`
 - **学校**　`新疆大学`
 
+**第三阶段本地候选**　[三锁、UDF 和连续运行](docs/proj63/stage3/acceptance.md)　[算法、撤销、锁顺序与 T1–T10](tests/proj63/stage3-lab/team6/design.md)　[数据及构建索引](evidence/proj63/2026-12-20-stage3/README.md)
+
+本阶段的正式接口可按实例登记至多两名读者。第三名匿名读者继续挡写。混合压力 2 秒窗内低优写者有 4/12 次未获服务。首次预约试验单列，保留原系列的结果。以下历史图表仍按原有镜像和样本解释。
+
 **阅读路径**　[锁层实现与时延](evidence/proj63/2026-12-16-latency/README.md)　[协同机制与实验](docs/proj63/kernadapt-cooperation/README.md)　[复算说明](docs/proj63/kernadapt-cooperation/replay.md)　[来源与贡献](docs/proj63/kernadapt-cooperation/architecture.md)
 
 ## 1. 目录

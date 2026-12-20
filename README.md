@@ -6,7 +6,7 @@
 
 [评审速查](docs/proj63/JUDGE_QUICKSTART.zh.md)　[技术文档](proj63-Linux锁优先级传递.md)　[赛题与实现](evidence/proj63/2026-12-16-latency/acceptance/topic.md)　[锁时延报告](evidence/proj63/2026-12-16-latency/README.md)　[调度协同报告](docs/proj63/kernadapt-cooperation/README.md)　[实验复现](tests/proj63/kernadapt-cooperation/README.md)　[来源与贡献](docs/原作与本届增量说明.md)
 
-**[第三阶段本地复核](docs/proj63/stage3/validation.md)**　[构建与回退](kernel/patches/stage3/README.md) · [适用范围与 T1–T10](tests/proj63/stage3-lab/team6/design.md) · [压力原表](docs/proj63/stage3/pressure-results.md)
+**[第三阶段本地验收](docs/proj63/stage3/acceptance.md)**　[技术原理](docs/proj63/stage3/validation.md)　[构建与回退](kernel/patches/stage3/README.md) · [适用范围与 T1–T10](tests/proj63/stage3-lab/team6/design.md) · [压力原表](docs/proj63/stage3/pressure-results.md)
 
 原作的 MariaDB 5.30× / 4.14× 是原平台吞吐结果。本届增加三锁 PI、撤销及受控 UDF 适配。正式双槽至多登记两人，匿名读者仍挡写。阶段三 KVM 的普通 rwsem 单干扰场景，双槽相对仅写者 PI 的高优等待 P99 下降 68.69%，后台完成 P99 上升 9.44%，单读吞吐下降 33.05%。混合饱和 2 秒窗口中，低优写者有 4/12 次未获锁。当前无通用公平性或实时上界保证。详见 [原作来源与本届区别](docs/原作与本届增量说明.md)。
 

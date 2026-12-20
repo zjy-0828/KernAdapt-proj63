@@ -1,0 +1,321 @@
+[    0.000000] Linux version 6.18.0 (zhoujingyi@Zhou) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT Sun Dec 20 08:56:57 CST 2026
+[    0.000000] Command line: console=ttyS0,115200 loglevel=7 panic=-1 printk.devkmsg=on udf.ka_diag=1 ka_udf_id=pair02-reader-01-001
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000000f0000-0x00000000000fffff] reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x000000002ffdcfff] usable
+[    0.000000] BIOS-e820: [mem 0x000000002ffdd000-0x000000002fffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000feffc000-0x00000000feffffff] reserved
+[    0.000000] BIOS-e820: [mem 0x00000000fffc0000-0x00000000ffffffff] reserved
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] Hypervisor detected: KVM
+[    0.000000] last_pfn = 0x2ffdd max_arch_pfn = 0x400000000
+[    0.000000] kvm-clock: Using msrs 4b564d01 and 4b564d00
+[    0.000001] kvm-clock: using sched offset of 172190250 cycles
+[    0.000002] clocksource: kvm-clock: mask: 0xffffffffffffffff max_cycles: 0x1cd42e4dffb, max_idle_ns: 881590591483 ns
+[    0.000016] tsc: Detected 2495.252 MHz processor
+[    0.000288] last_pfn = 0x2ffdd max_arch_pfn = 0x400000000
+[    0.000288] x86/PAT: PAT support disabled because CONFIG_X86_PAT is disabled in the kernel.
+[    0.000292] x86/PAT: Configuration [0-7]: WB  WT  UC- UC  WB  WT  UC- UC  
+[    0.001396] found SMP MP-table at [mem 0x000f5b90-0x000f5b9f]
+[    0.001399] Using GB pages for direct mapping
+[    0.001483] RAMDISK: [mem 0x2feba000-0x2ffcffff]
+[    0.001488] ACPI: Early table checksum verification disabled
+[    0.001491] ACPI: RSDP 0x00000000000F59D0 000014 (v00 BOCHS )
+[    0.001494] ACPI: RSDT 0x000000002FFE19C1 000034 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.001497] ACPI: FACP 0x000000002FFE185D 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.001500] ACPI: DSDT 0x000000002FFE0040 00181D (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.001502] ACPI: FACS 0x000000002FFE0000 000040
+[    0.001502] ACPI: APIC 0x000000002FFE18D1 000090 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.001503] ACPI: HPET 0x000000002FFE1961 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.001504] ACPI: WAET 0x000000002FFE1999 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.001505] ACPI: Reserving FACP table memory at [mem 0x2ffe185d-0x2ffe18d0]
+[    0.001506] ACPI: Reserving DSDT table memory at [mem 0x2ffe0040-0x2ffe185c]
+[    0.001506] ACPI: Reserving FACS table memory at [mem 0x2ffe0000-0x2ffe003f]
+[    0.001506] ACPI: Reserving APIC table memory at [mem 0x2ffe18d1-0x2ffe1960]
+[    0.001507] ACPI: Reserving HPET table memory at [mem 0x2ffe1961-0x2ffe1998]
+[    0.001507] ACPI: Reserving WAET table memory at [mem 0x2ffe1999-0x2ffe19c0]
+[    0.001570] Zone ranges:
+[    0.001570]   DMA32    [mem 0x0000000000001000-0x000000002ffdcfff]
+[    0.001572]   Normal   empty
+[    0.001572] Movable zone start for each node
+[    0.001572] Early memory node ranges
+[    0.001573]   node   0: [mem 0x0000000000001000-0x000000000009efff]
+[    0.001573]   node   0: [mem 0x0000000000100000-0x000000002ffdcfff]
+[    0.001574] Initmem setup node 0 [mem 0x0000000000001000-0x000000002ffdcfff]
+[    0.010090] On node 0, zone DMA32: 1 pages in unavailable ranges
+[    0.043923] On node 0, zone DMA32: 97 pages in unavailable ranges
+[    0.043928] On node 0, zone DMA32: 35 pages in unavailable ranges
+[    0.044931] ACPI: PM-Timer IO Port: 0x608
+[    0.044950] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.045034] IOAPIC[0]: apic_id 0, version 17, address 0xfec00000, GSI 0-23
+[    0.045036] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.045037] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.045037] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.045038] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.045039] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.045041] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.045042] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.045045] TSC deadline timer available
+[    0.045048] CPU topo: Max. logical packages:   1
+[    0.045048] CPU topo: Max. logical dies:       1
+[    0.045049] CPU topo: Max. dies per package:   1
+[    0.045051] CPU topo: Max. threads per core:   1
+[    0.045051] CPU topo: Num. cores per package:     4
+[    0.045052] CPU topo: Num. threads per package:   4
+[    0.045052] CPU topo: Allowing 4 present CPUs plus 0 hotplug CPUs
+[    0.045079] kvm-guest: APIC: eoi() replaced with kvm_guest_apic_eoi_write()
+[    0.045095] kvm-guest: KVM setup pv remote TLB flush
+[    0.045104] kvm-guest: setup PV sched yield
+[    0.045118] [mem 0x30000000-0xfeffbfff] available for PCI devices
+[    0.045119] Booting paravirtualized kernel on KVM
+[    0.045120] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.045125] setup_percpu: NR_CPUS:8 nr_cpumask_bits:4 nr_cpu_ids:4 nr_node_ids:1
+[    0.046469] percpu: Embedded 48 pages/cpu s158528 r8192 d29888 u524288
+[    0.046512] Kernel command line: console=ttyS0,115200 loglevel=7 panic=-1 printk.devkmsg=on udf.ka_diag=1 ka_udf_id=pair02-reader-01-001
+[    0.046548] Unknown kernel command line parameters "ka_udf_id=pair02-reader-01-001", will be passed to user space.
+[    0.046776] random: crng init done
+[    0.046777] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.048772] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.048792] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.048835] Built 1 zonelists, mobility grouping on.  Total pages: 196475
+[    0.048837] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.049855] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=4, Nodes=1
+[    0.050087] Running RCU self tests
+[    0.050088] Running RCU synchronous self tests
+[    0.050089] rcu: Preemptible hierarchical RCU implementation.
+[    0.050090] rcu: 	RCU lockdep checking is enabled.
+[    0.050090] rcu: 	RCU restricting CPUs from NR_CPUS=8 to nr_cpu_ids=4.
+[    0.050092] 	Trampoline variant of Tasks RCU enabled.
+[    0.050092] 	Tracing variant of Tasks RCU enabled.
+[    0.050093] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.050093] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=4
+[    0.050120] Running RCU synchronous self tests
+[    0.050121] RCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.050122] RCU Tasks Trace: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.051230] NR_IRQS: 4352, nr_irqs: 72, preallocated irqs: 16
+[    0.051526] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.051891] Console: colour *CGA 80x25
+[    0.051994] printk: legacy console [ttyS0] enabled
+[    0.165810] Lock dependency validator: Copyright (c) 2006 Red Hat, Inc., Ingo Molnar
+[    0.167181] ... MAX_LOCKDEP_SUBCLASSES:  8
+[    0.167918] ... MAX_LOCK_DEPTH:          48
+[    0.168647] ... MAX_LOCKDEP_KEYS:        8192
+[    0.169488] ... CLASSHASH_SIZE:          4096
+[    0.170273] ... MAX_LOCKDEP_ENTRIES:     32768
+[    0.171051] ... MAX_LOCKDEP_CHAINS:      65536
+[    0.171856] ... CHAINHASH_SIZE:          32768
+[    0.172664]  memory used by lock dependency info: 6429 kB
+[    0.173616]  memory used for stack traces: 4224 kB
+[    0.174538]  per task-struct memory footprint: 1920 bytes
+[    0.175512] ACPI: Core revision 20250807
+[    0.176507] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.178576] APIC: Switch to symmetric I/O mode setup
+[    0.180035] x2apic enabled
+[    0.181579] APIC: Switched APIC routing to: physical x2apic
+[    0.183029] kvm-guest: APIC: send_IPI_mask() replaced with kvm_send_ipi_mask()
+[    0.184526] kvm-guest: APIC: send_IPI_mask_allbutself() replaced with kvm_send_ipi_mask_allbutself()
+[    0.186180] kvm-guest: setup PV IPIs
+[    0.188962] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.190149] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x23f7b46fc15, max_idle_ns: 440795223362 ns
+[    0.192787] Calibrating delay loop (skipped) preset value.. 4990.50 BogoMIPS (lpj=2495252)
+[    0.194873] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.195790] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.196802] mitigations: Enabled attack vectors: SMT mitigations: off
+[    0.197789] Speculative Store Bypass: Vulnerable
+[    0.198789] Spectre V2 : Vulnerable
+[    0.199790] Speculative Return Stack Overflow: Vulnerable
+[    0.200789] Spectre V1 : Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers
+[    0.201877] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.202789] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.203789] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+[    0.204789] x86/fpu: Supporting XSAVE feature 0x020: 'AVX-512 opmask'
+[    0.205789] x86/fpu: Supporting XSAVE feature 0x040: 'AVX-512 Hi256'
+[    0.206789] x86/fpu: Supporting XSAVE feature 0x080: 'AVX-512 ZMM_Hi256'
+[    0.207789] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+[    0.208789] x86/fpu: xstate_offset[5]:  832, xstate_sizes[5]:   64
+[    0.209789] x86/fpu: xstate_offset[6]:  896, xstate_sizes[6]:  512
+[    0.210789] x86/fpu: xstate_offset[7]: 1408, xstate_sizes[7]: 1024
+[    0.211789] x86/fpu: Enabled xstate features 0xe7, context size is 2432 bytes, using 'compacted' format.
+[    0.214717] Freeing SMP alternatives memory: 12K
+[    0.214790] pid_max: default: 32768 minimum: 301
+[    0.216917] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.217791] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.219896] Running RCU synchronous self tests
+[    0.220790] Running RCU synchronous self tests
+[    0.222040] smpboot: CPU0: AMD Ryzen 9 8945HX with Radeon Graphics (family: 0x19, model: 0x61, stepping: 0x2)
+[    0.223116] Performance Events: Fam17h+ core perfctr, AMD PMU driver.
+[    0.223805] ... version:                   0
+[    0.224652] ... bit width:                 48
+[    0.224795] ... generic counters:          6
+[    0.225782] ... generic bitmap:            000000000000003f
+[    0.225795] ... fixed-purpose counters:    0
+[    0.226709] ... fixed-purpose bitmap:      0000000000000000
+[    0.226795] ... value mask:                0000ffffffffffff
+[    0.227795] ... max period:                00007fffffffffff
+[    0.228792] ... global_ctrl mask:          000000000000003f
+[    0.229963] signal: max sigframe size: 2960
+[    0.230902] rcu: Hierarchical SRCU implementation.
+[    0.231795] rcu: 	Max phase no-delay instances is 400.
+[    0.233022] smp: Bringing up secondary CPUs ...
+[    0.234124] smpboot: x86: Booting SMP configuration:
+[    0.234804] .... node  #0, CPUs:      #1 #2 #3
+[    0.239098] smp: Brought up 1 node, 4 CPUs
+[    0.240649] smpboot: Total of 4 processors activated (19962.01 BogoMIPS)
+[    0.240933] Memory: 742044K/785900K available (5810K kernel code, 1263K rwdata, 2064K rodata, 852K init, 12208K bss, 40980K reserved, 0K cma-reserved)
+[    0.242896] devtmpfs: initialized
+[    0.244212] Running RCU synchronous self tests
+[    0.244811] Running RCU synchronous self tests
+[    0.246644] Running RCU Tasks wait API self tests
+[    0.353448] Running RCU Tasks Trace wait API self tests
+[    0.367472] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.368102] futex hash table entries: 1024 (131072 bytes on 1 NUMA nodes, total 128 KiB, linear).
+[    0.369032] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.370570] thermal_sys: Registered thermal governor 'step_wise'
+[    0.370810] cpuidle: using governor ladder
+[    0.373686] PCI: Using configuration type 1 for base access
+[    0.374794] PCI: Using configuration type 1 for extended access
+[    0.378569] ACPI: Added _OSI(Module Device)
+[    0.378795] ACPI: Added _OSI(Processor Device)
+[    0.379822] Callback from call_rcu_tasks_trace() invoked.
+[    0.380796] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.382171] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.385134] ACPI: Interpreter enabled
+[    0.385844] ACPI: PM: (supports S0 S5)
+[    0.386648] ACPI: Using IOAPIC for interrupt routing
+[    0.387843] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.389795] PCI: Using E820 reservations for host bridge windows
+[    0.390984] ACPI: Enabled 2 GPEs in block 00 to 0F
+[    0.397598] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.398800] acpi PNP0A03:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments HPX-Type3]
+[    0.400795] acpi PNP0A03:00: PCIe port services disabled; not requesting _OSC control
+[    0.402224] PCI host bridge to bus 0000:00
+[    0.403802] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    0.404793] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    0.405799] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    0.407796] pci_bus 0000:00: root bus resource [mem 0x30000000-0xfebfffff window]
+[    0.408795] pci_bus 0000:00: root bus resource [mem 0x100000000-0x17fffffff window]
+[    0.410794] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.412196] pci 0000:00:00.0: [8086:1237] type 00 class 0x060000 conventional PCI endpoint
+[    0.415134] pci 0000:00:01.0: [8086:7000] type 00 class 0x060100 conventional PCI endpoint
+[    0.417757] pci 0000:00:01.1: [8086:7010] type 00 class 0x010180 conventional PCI endpoint
+[    0.419727] pci 0000:00:01.1: BAR 4 [io  0xc0c0-0xc0cf]
+[    0.420878] pci 0000:00:01.1: BAR 0 [io  0x01f0-0x01f7]: legacy IDE quirk
+[    0.422795] pci 0000:00:01.1: BAR 1 [io  0x03f6]: legacy IDE quirk
+[    0.423792] pci 0000:00:01.1: BAR 2 [io  0x0170-0x0177]: legacy IDE quirk
+[    0.424795] pci 0000:00:01.1: BAR 3 [io  0x0376]: legacy IDE quirk
+[    0.426115] pci 0000:00:01.3: [8086:7113] type 00 class 0x068000 conventional PCI endpoint
+[    0.428444] pci 0000:00:01.3: quirk: [io  0x0600-0x063f] claimed by PIIX4 ACPI
+[    0.429810] pci 0000:00:01.3: quirk: [io  0x0700-0x070f] claimed by PIIX4 SMB
+[    0.432438] pci 0000:00:02.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    0.436753] pci 0000:00:02.0: BAR 0 [io  0xc000-0xc07f]
+[    0.437810] pci 0000:00:02.0: BAR 1 [mem 0xfebfe000-0xfebfefff]
+[    0.438846] pci 0000:00:02.0: BAR 4 [mem 0xfebf4000-0xfebf7fff 64bit pref]
+[    0.441479] pci 0000:00:03.0: [1af4:1003] type 00 class 0x078000 conventional PCI endpoint
+[    0.444809] pci 0000:00:03.0: BAR 0 [io  0xc080-0xc0bf]
+[    0.445809] pci 0000:00:03.0: BAR 1 [mem 0xfebff000-0xfebfffff]
+[    0.446844] pci 0000:00:03.0: BAR 4 [mem 0xfebf8000-0xfebfbfff 64bit pref]
+[    0.450107] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    0.452024] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    0.452948] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    0.454961] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    0.455892] ACPI: PCI: Interrupt link LNKS configured for IRQ 9
+[    0.458284] PCI: Using ACPI for IRQ routing
+[    0.460546] vgaarb: loaded
+[    0.461137] clocksource: Switched to clocksource kvm-clock
+[    0.463340] pnp: PnP ACPI init
+[    0.464649] pnp: PnP ACPI: found 5 devices
+[    0.505018] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    0.506870] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    0.508141] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    0.509414] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    0.510831] pci_bus 0000:00: resource 7 [mem 0x30000000-0xfebfffff window]
+[    0.512261] pci_bus 0000:00: resource 8 [mem 0x100000000-0x17fffffff window]
+[    0.513777] pci 0000:00:01.0: PIIX3: Enabling Passive Release
+[    0.515014] pci 0000:00:00.0: Limiting direct PCI/PCI transfers
+[    0.516362] PCI: CLS 0 bytes, default 64
+[    0.517297] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x23f7b46fc15, max_idle_ns: 440795223362 ns
+[    0.517598] Unpacking initramfs...
+[    0.520051] workingset: timestamp_bits=62 max_order=18 bucket_order=0
+[    0.520944] Freeing initrd memory: 1112K
+[    0.521493] io scheduler mq-deadline registered
+[    0.523133] io scheduler kyber registered
+[    0.525179] input: Power Button as /devices/LNXSYSTM:00/LNXPWRBN:00/input/input0
+[    0.526816] ACPI: button: Power Button [PWRF]
+[    0.562541] Callback from call_rcu_tasks() invoked.
+[    0.585372] ACPI: \_SB_.LNKB: Enabled at IRQ 10
+[    0.644658] ACPI: \_SB_.LNKC: Enabled at IRQ 11
+[    0.679626] Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
+[    0.681733] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    0.724083] virtio_blk virtio0: 4/0/0 default/read/poll queues
+[    0.726375] virtio_blk virtio0: [vda] 6872 512-byte logical blocks (3.52 MB/3.36 MiB)
+[    0.730854] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    0.733757] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    0.734876] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    0.736778] IPI shorthand broadcast: enabled
+[    0.738493] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    0.748186] sched_clock: Marking stable (614017069, 133253172)->(784957718, -37687477)
+[    0.752663] Freeing unused kernel image (initmem) memory: 852K
+[    0.753474] Write protecting the kernel read-only data: 10240k
+[    0.754760] Freeing unused kernel image (text/rodata gap) memory: 332K
+[    0.756189] Freeing unused kernel image (rodata/data gap) memory: 2032K
+[    0.757084] Run /init as init process
+[    0.758905] KA12_BOOT id=pair02-reader-01-001 dev=/dev/vda ro=1
+[    0.765070] UDF-fs: INFO Mounting volume 'CDROM', timestamp 2026/12/19 20:43 (1000)
+[    0.766820] KA12_STAT arm=reader k=ffff888000ad1850 gate=ffff888000ad1858 count=ffff888000ad1850 g0=ffff888000ad19e8 g1=ffff888000ad1a50 outer=ffff888000592078 reads=1 writes=0 clean=1
+[    0.770598] KA_OPS lock=ffff888000ad1850 write=0 holder=47 waiter=48 prio=89,19,89 rc=-4 ns=222137 retry=1 clean=1 kind=guard target=ffff888000ad19e8 owner=47 top=48 high=19,19 blocked=0 tries=-1,0,0,1,1 kill_ok=0 observed=637034209 signal=637034329
+[    0.774473] KA_OPS lock=ffff888000ad1850 write=1 holder=49 waiter=50 prio=89,19,89 rc=-4 ns=43192 retry=1 clean=1 kind=gate target=ffff888000ad1858 owner=49 top=50 high=19,19 blocked=0 tries=0,0,0,1,1 kill_ok=0 observed=641145469 signal=641145769
+[    0.777449] KA_OPS_STAT arm=reader k=ffff888000ad1850 reads=1 writes=0 clean=1 debug=1
+[    0.780657] KA12_PAIR i=1 f=111,222,644 d=111,222,755
+[    0.781348] KA12_STAT arm=reader k=ffff888000ad1850 gate=ffff888000ad1858 count=ffff888000ad1850 g0=ffff888000ad19e8 g1=ffff888000ad1a50 outer=ffff888000592078 reads=3 writes=0 clean=1
+[    0.784407] KA12_PAIR i=2 f=333,444,640 d=333,444,750
+[    0.785115] KA12_REJECT errno=22
+[    0.786121] KA12_PAIR i=3 f=333,444,640 d=333,444,750
+[    0.786852] KA12_STAT arm=reader k=ffff888000ad1850 gate=ffff888000ad1858 count=ffff888000ad1850 g0=ffff888000ad19e8 g1=ffff888000ad1a50 outer=ffff888000592078 reads=7 writes=1 clean=1
+[    0.789026] KA12_START m=1
+[    0.792232] KA12_USER m=1 tids=51,0,52
+[    0.792799] KA12_LOOK m=1 r=2 ino=787 tuple=111,222,644
+[    0.793522] KA12_ACT m=1 k=ffff888000ad1850 r=0 tid=51 cpu=1 wr=1 base=89 p=89,89,19,89 final=89 blocked=0 pc=0,0,0,0 ts=656317444,656321692,658911549,658946826
+[    0.795438] KA12_ACT m=1 k=ffff888000ad1850 r=2 tid=52 cpu=3 wr=0 base=19 p=19,19,19,19 final=19 blocked=0 pc=0,0,0,0 ts=658867301,658948475,658948885,658949717
+[    0.797339] KA12_EDGE m=1 k=ffff888000ad1850 n=0 kind=gate target=ffff888000ad1858 waiter=52 owner=51 top=52 gate=51 count=1073741824 slot=-1 slots=0,0 p=19,-1,19 drop=0 ns=658911212
+[    0.799457] KA12_END m=1 k=ffff888000ad1850 inside=0 fault=0 clean=1
+[    0.800346] KA12_STAT arm=reader k=ffff888000ad1850 gate=ffff888000ad1858 count=ffff888000ad1850 g0=ffff888000ad19e8 g1=ffff888000ad1a50 outer=ffff888000592078 reads=8 writes=2 clean=1
+[    0.802433] KA12_START m=2
+[    0.808428] KA12_USER m=2 tids=53,54,55
+[    0.809009] KA12_LOOK m=2 r=0 ino=788 tuple=111,222,644
+[    0.809753] KA12_LOOK m=2 r=1 ino=532 tuple=111,222,755
+[    0.810476] KA12_ACT m=2 k=ffff888000ad1850 r=0 tid=53 cpu=1 wr=0 base=89 p=89,89,19,89 final=89 blocked=0 pc=0,0,0,0 ts=670181078,670183443,675118353,675144543
+[    0.812375] KA12_ACT m=2 k=ffff888000ad1850 r=1 tid=54 cpu=2 wr=0 base=79 p=79,79,19,79 final=79 blocked=0 pc=0,0,0,0 ts=672751720,672753062,675146226,675149172
+[    0.814286] KA12_ACT m=2 k=ffff888000ad1850 r=2 tid=55 cpu=3 wr=1 base=19 p=19,19,19,19 final=19 blocked=0 pc=0,0,0,0 ts=675089869,675157938,675158169,675158599
+[    0.816120] KA12_EDGE m=2 k=ffff888000ad1850 n=0 kind=guard target=ffff888000ad19e8 waiter=55 owner=53 top=55 gate=55 count=2 slot=0 slots=53,54 p=19,79,19 drop=0 ns=675117835
+[    0.818146] KA12_EDGE m=2 k=ffff888000ad1850 n=1 kind=guard target=ffff888000ad1a50 waiter=55 owner=54 top=55 gate=55 count=1 slot=1 slots=0,54 p=89,19,19 drop=1 ns=675145658
+[    0.820146] KA12_END m=2 k=ffff888000ad1850 inside=0 fault=0 clean=1
+[    0.821896] KA12_PAIR i=6 f=333,444,640 d=333,444,750
+[    0.822603] KA12_STAT arm=reader k=ffff888000ad1850 gate=ffff888000ad1858 count=ffff888000ad1850 g0=ffff888000ad19e8 g1=ffff888000ad1a50 outer=ffff888000592078 reads=12 writes=3 clean=1
+[    0.824734] KA12_START m=3
+[    0.827439] KA12_USER m=3 tids=57,0,58
+[    0.827963] KA12_ACT m=3 k=ffff888000ad1850 r=0 tid=57 cpu=1 wr=1 base=89 p=89,89,19,89 final=89 blocked=0 pc=0,0,0,0 ts=691982484,691983366,694150481,694160620
+[    0.829957] KA12_ACT m=3 k=ffff888000ad1850 r=2 tid=58 cpu=3 wr=1 base=19 p=19,19,19,19 final=19 blocked=0 pc=0,0,0,0 ts=694137166,694166923,694167323,694168105
+[    0.831876] KA12_EDGE m=3 k=ffff888000ad1850 n=0 kind=gate target=ffff888000ad1858 waiter=58 owner=57 top=58 gate=57 count=1073741824 slot=-1 slots=0,0 p=19,-1,19 drop=0 ns=694149945
+[    0.833957] KA12_END m=3 k=ffff888000ad1850 inside=0 fault=0 clean=1
+[    0.835597] KA12_PAIR i=7 f=111,222,644 d=111,222,755
+[    0.836294] KA12_STAT arm=reader k=ffff888000ad1850 gate=ffff888000ad1858 count=ffff888000ad1850 g0=ffff888000ad19e8 g1=ffff888000ad1a50 outer=ffff888000592078 reads=14 writes=5 clean=1
+[    0.838442] KA12_START m=4
+[    0.841529] KA12_USER m=4 tids=59,0,60
+[    0.842242] KA12_ACT m=4 k=ffff888000ad1850 r=0 tid=59 cpu=1 wr=1 base=89 p=89,89,19,19 final=89 blocked=0 pc=0,0,0,0 ts=705692793,705693725,708167251,708168103
+[    0.844332] KA12_ACT m=4 k=ffff888000ad1850 r=2 tid=60 cpu=3 wr=1 base=19 p=19,19,19,19 final=19 blocked=0 pc=0,0,0,0 ts=708174320,708175872,708176163,708176914
+[    0.846300] KA12_EDGE m=4 k=ffff888000ad1850 n=0 kind=umount target=ffff888000592078 waiter=60 owner=59 top=60 gate=59 count=1073741824 slot=-1 slots=0,0 p=19,-1,19 drop=0 ns=708166880
+[    0.848540] KA12_END m=4 k=ffff888000ad1850 inside=0 fault=0 clean=1
+[    0.850571] KA12_PAIR i=8 f=111,222,644 d=111,222,755
+[    0.851429] KA12_STAT arm=reader k=ffff888000ad1850 gate=ffff888000ad1858 count=ffff888000ad1850 g0=ffff888000ad19e8 g1=ffff888000ad1a50 outer=ffff888000592078 reads=16 writes=7 clean=1
+[    0.942846] KA12_BURST file=248,0 dir=248,0 mounts=32
+[    0.943581] KA12_STAT arm=reader k=ffff888000ad1850 gate=ffff888000ad1858 count=ffff888000ad1850 g0=ffff888000ad19e8 g1=ffff888000ad1a50 outer=ffff888000592078 reads=512 writes=39 clean=1
+[    0.951164] UDF-fs: INFO Mounting volume 'CDROM', timestamp 2026/12/19 20:43 (1000)
+[    0.952628] KA12_STAT arm=reader k=ffff888000ad1850 gate=ffff888000ad1858 count=ffff888000ad1850 g0=ffff888000ad19e8 g1=ffff888000ad1a50 outer=ffff888000d68078 reads=1 writes=0 clean=1
+[    0.957077] KA12_PAIR i=1 f=333,444,640 d=333,444,750
+[    0.957812] KA12_STAT arm=reader k=ffff888000ad1850 gate=ffff888000ad1858 count=ffff888000ad1850 g0=ffff888000ad19e8 g1=ffff888000ad1a50 outer=ffff888000d68078 reads=3 writes=0 clean=1
+[    0.961121] KA_UDF_PASS id=pair02-reader-01-001 unmounts=2
+KA_KMSG records=334 bytes=26706 warnings=0
+KA_GUEST_DONE

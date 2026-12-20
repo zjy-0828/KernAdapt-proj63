@@ -1,0 +1,28 @@
+{
+  "revision": "273d6043c085b203b4238397c53d98f1ec07b700",
+  "warnings": [
+    "Warning: /home/zhoujingyi/ka-stage3-1220/plain02/linux/drivers/virtio/virtio_ring.c:3174 function parameter 'vaddr' not described in 'virtqueue_map_free_coherent'",
+    "Warning: /home/zhoujingyi/ka-stage3-1220/plain02/linux/kernel/time/tick-oneshot.c:23 function parameter 'expires' not described in 'tick_program_event'",
+    "Warning: /home/zhoujingyi/ka-stage3-1220/plain02/linux/kernel/time/tick-oneshot.c:23 function parameter 'force' not described in 'tick_program_event'",
+    "Warning: /home/zhoujingyi/ka-stage3-1220/plain02/linux/kernel/time/tick-oneshot.c:63 function parameter 'newdev' not described in 'tick_setup_oneshot'",
+    "Warning: /home/zhoujingyi/ka-stage3-1220/plain02/linux/kernel/time/tick-oneshot.c:63 function parameter 'handler' not described in 'tick_setup_oneshot'",
+    "Warning: /home/zhoujingyi/ka-stage3-1220/plain02/linux/kernel/time/tick-oneshot.c:63 function parameter 'next_event' not described in 'tick_setup_oneshot'",
+    "Warning: /home/zhoujingyi/ka-stage3-1220/plain02/linux/kernel/time/tick-oneshot.c:73 function parameter 'handler' not described in 'tick_switch_to_oneshot'",
+    "/home/zhoujingyi/ka-stage3-1220/plain02/linux/include/linux/dev_printk.h:160:31: warning: ‘%s’ directive argument is null [-Wformat-overflow=]"
+  ],
+  "log_sha256": "4e0742fb186435e6015310c87394c89265d4db5118ac6def3a1a2ed94e100361",
+  "rc": 0,
+  "summary": "plain mounted image OK [('248', '0', '248', '0')]",
+  "file_sha256": {
+    "obj/vmlinux": "731f926563ec706f8fa4553855bd5efe7241dff5f25c1475352c79442c6534cb",
+    ".config": "8bf5a995b0da99ef2768d73be12ea86305d5e879a43a7cb63adfd28e916e2b58",
+    "bzImage": "1d8ceafda1abaa14121d631931dc1565df1a5ef1de8096aa639434252ddc3347",
+    "System.map": "3fe3ab4c628e87315f01673a902dddba2db8d652c9cf6e1aef0f9294c993239b",
+    "Module.symvers": "0aef5fa68bc99a3b458b57b6bd1453fc4c65ae9e4bbf77701884cb3cfec09063",
+    "mount/serial.log": "b4fb7550230f5400a3f011e0416d5918a4aa1a14c0d3fb49e2a21f67624b7d19",
+    "mount/identity.json": "4199a5832dd3173bb4f7e77d70c38c1d62d1c94b682f7b6bb5b16dbdc2d686a0",
+    "plain.cpio": "8d9b2b542037b575fc7f399f1b9054c53e78c31430560c0ad40fc4336b9ae04c",
+    "embedded.config": "8bf5a995b0da99ef2768d73be12ea86305d5e879a43a7cb63adfd28e916e2b58",
+    "receipt.json": "3a4bd805450ba95f1831c7dfac6aa2ba2f75c72db6f2291a8002fef1b732c870"
+  }
+}

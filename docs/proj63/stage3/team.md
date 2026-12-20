@@ -4,12 +4,12 @@
 
 | 成员 | 首次现场记录 | 看板与独立交付 | 可复核材料 |
 |---|---|---|---|
-| 1 · udf | 05:08:28 | #07、#12。审查真实 UDF 六处直接引用，构造只读介质、四配置启动流程和 42 靴独立复算。拒绝 19 类错误副本。后续整理同靴试验和独立内核消息验证 | team1/scope.md、team1/replay42.md、team1/full/README.md |
+| 1 · udf | 05:08:28 | #07、#12。审查真实 UDF 六处直接引用，构造只读介质、四配置启动流程和 42 靴独立复算。拒绝 19 类错误副本。补齐同靴试验并独立重读 40 份 QMP、串口与内核日志 | team1/scope.md、team1/replay42.md、team1/full/audit/README.md |
 | 2 · readers | 05:09:13 | #08、#17。复读两万轮受控交错。独立正反遍历和二扫状态模型，核对发布、匿名挡写、承诺内继承和清理。没有把匿名读者计成漏捐或获捐 | team2/readers.md、team2/readers_check.py、team2/readers_sc.py |
-| 3 · cancel | 05:08:49 | #09、#10、#15。按每靴核取消响应、授予、双写者和慢释放。给出五种后端的补丁依赖、可达路径和迟到末读者验证。整理历史 C 与 Guard v2 的差别，补齐两组单因素工具 | team3/cancel.md、team3/backend/README.md、team3/attribution/README.md |
+| 3 · cancel | 05:08:49 | #09、#10、#15。按每靴核取消响应、授予、双写者和慢释放。给出五种后端的补丁依赖、可达路径和迟到末读者验证。整理历史 C 与 Guard v2 的差别，补齐两组单因素工具，复核 30 次重取与一条未返回的超时 | team3/cancel.md、team3/backend/README.md、team3/attribution/README.md |
 | 4 · config | 05:16:51 | #13、#14、#16、#18。配置及外部模块矩阵、组内回放与复查。识别 kthread 停止通知、接口误用负例的边界和同一对象不可递归。补充真实持锁检查。区分三槽档案，筛查 KSMBD 与 ADFS | team4/scope.md、team4/independent/report.md、team4/contract/README.md |
-| 5 · pressure | 05:15:45 | #11、#23、#24。对两起历史 int3 保留各自触发条件。固定六排列和补靴顺序，核镜像、计时与宿主。第二次直接解原始串口，独立核对 84 行统计与后台成本。对长测做时钟与进展间隔审查 | team5/audit.md、team5/independent/review.md、team5/intervals.py |
-| 6 · review | 05:16:31 | #05、#19、#29。独立复核 32 片正逆、格式稿与历史 V5。交叉读 150 份功能记录，核联合核及双向撤销，拒绝 24 个负例。补齐旧夹具复核程序，明确新旧协议差异并列 T1–T10 | team6/design.md、team6/format/README.md、team6/legacy/README.md |
+| 5 · pressure | 05:15:45 | #11、#23、#24。对两起历史 int3 保留各自触发条件。固定六排列和补靴顺序，核镜像、计时与宿主。第二次直接解原始串口，独立核对 84 行统计与后台成本。对长测做时钟与进展间隔审查。独立复核另外 18 靴的准入记录、120 个无探针窗口及 06-P 墙钟问题 | team5/audit.md、team5/independent/review.md、team5/intervals.py、team5/cold/verify.py |
+| 6 · review | 05:16:31 | #05、#19、#29。独立复核 32 片正逆、格式稿与历史 V5。交叉读 150 份功能记录，核联合核及双向撤销，拒绝 24 个负例。补齐旧夹具复核程序，复核 72 靴、48 配置和 100 靴后端计数，明确新旧协议差异并列 T1–T10 | team6/design.md、team6/format/README.md、team6/legacy/README.md |
 
 以上路径以仓库的 `tests/proj63/stage3-lab/` 为根，记录生成时的外层目录为 `~/ka-stage3-1220/`。成员的静态交接说明与主控的实测进度存在时间差。以各批次的原始身份、命令、配置、构建日志、串口和最终验收表为准。
 

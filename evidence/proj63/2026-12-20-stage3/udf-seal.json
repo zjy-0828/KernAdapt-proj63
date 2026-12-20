@@ -1,0 +1,762 @@
+{
+  "arm_changes": {
+    "PROJ63_RWLOCK_PI": [
+      "y",
+      "n"
+    ],
+    "PROJ63_RWLOCK_READER_PI": [
+      "y",
+      null
+    ]
+  },
+  "baseline_changes": {
+    "reader": {
+      "ACPI_CPPC_LIB": [
+        "y",
+        null
+      ],
+      "ANDROID_BINDER_IPC": [
+        null,
+        "n"
+      ],
+      "ATALK": [
+        null,
+        "n"
+      ],
+      "ATA_OVER_ETH": [
+        null,
+        "n"
+      ],
+      "ATM": [
+        null,
+        "n"
+      ],
+      "AUDIT": [
+        null,
+        "n"
+      ],
+      "BATMAN_ADV": [
+        null,
+        "n"
+      ],
+      "BLK_DEV_NBD": [
+        null,
+        "n"
+      ],
+      "BPF": [
+        null,
+        "y"
+      ],
+      "BPF_JIT": [
+        null,
+        "n"
+      ],
+      "BQL": [
+        null,
+        "y"
+      ],
+      "BRIDGE": [
+        null,
+        "n"
+      ],
+      "BT": [
+        null,
+        "n"
+      ],
+      "CAIF": [
+        null,
+        "n"
+      ],
+      "CAN": [
+        null,
+        "n"
+      ],
+      "CFG80211": [
+        null,
+        "n"
+      ],
+      "CONNECTOR": [
+        null,
+        "n"
+      ],
+      "CPU_RMAP": [
+        null,
+        "y"
+      ],
+      "DCB": [
+        null,
+        "n"
+      ],
+      "DEBUG_NET": [
+        null,
+        "n"
+      ],
+      "DEBUG_NET_SMALL_RTNL": [
+        null,
+        "n"
+      ],
+      "DIBS": [
+        null,
+        "n"
+      ],
+      "DIMLIB": [
+        null,
+        "y"
+      ],
+      "DQL": [
+        null,
+        "y"
+      ],
+      "ETHTOOL_NETLINK": [
+        null,
+        "y"
+      ],
+      "FAILOVER": [
+        null,
+        "n"
+      ],
+      "GENERIC_NET_UTILS": [
+        null,
+        "y"
+      ],
+      "HAMRADIO": [
+        null,
+        "n"
+      ],
+      "HSR": [
+        null,
+        "n"
+      ],
+      "HVC_DRIVER": [
+        null,
+        "y"
+      ],
+      "IEEE802154": [
+        null,
+        "n"
+      ],
+      "INET": [
+        null,
+        "n"
+      ],
+      "INT340X_THERMAL": [
+        null,
+        "n"
+      ],
+      "INTEL_HFI_THERMAL": [
+        null,
+        "n"
+      ],
+      "INTEL_TCC": [
+        null,
+        "y"
+      ],
+      "LAPB": [
+        null,
+        "n"
+      ],
+      "LLC2": [
+        null,
+        "n"
+      ],
+      "LWTUNNEL": [
+        null,
+        "n"
+      ],
+      "MAC80211_STA_HASH_MAX_SIZE": [
+        null,
+        "0"
+      ],
+      "MAX_SKB_FRAGS": [
+        null,
+        "17"
+      ],
+      "MCTP": [
+        null,
+        "n"
+      ],
+      "MPLS": [
+        null,
+        "n"
+      ],
+      "NET": [
+        "n",
+        "y"
+      ],
+      "NETDEVICES": [
+        null,
+        "n"
+      ],
+      "NETFILTER": [
+        null,
+        "n"
+      ],
+      "NETLINK_DIAG": [
+        null,
+        "n"
+      ],
+      "NETWORK_FILESYSTEMS": [
+        null,
+        "y"
+      ],
+      "NETWORK_PHY_TIMESTAMPING": [
+        null,
+        "n"
+      ],
+      "NETWORK_SECMARK": [
+        null,
+        "n"
+      ],
+      "NET_9P": [
+        null,
+        "n"
+      ],
+      "NET_DEV_REFCNT_TRACKER": [
+        null,
+        "n"
+      ],
+      "NET_FLOW_LIMIT": [
+        null,
+        "y"
+      ],
+      "NET_IFE": [
+        null,
+        "n"
+      ],
+      "NET_NSH": [
+        null,
+        "n"
+      ],
+      "NET_NS_REFCNT_TRACKER": [
+        null,
+        "n"
+      ],
+      "NET_RX_BUSY_POLL": [
+        null,
+        "y"
+      ],
+      "NET_SCHED": [
+        null,
+        "n"
+      ],
+      "NFC": [
+        null,
+        "n"
+      ],
+      "NLATTR": [
+        null,
+        "y"
+      ],
+      "N_GSM": [
+        null,
+        "n"
+      ],
+      "PACKET": [
+        null,
+        "n"
+      ],
+      "PCPU_DEV_REFCNT": [
+        null,
+        "y"
+      ],
+      "PHONET": [
+        null,
+        "n"
+      ],
+      "POSIX_MQUEUE": [
+        null,
+        "n"
+      ],
+      "PSAMPLE": [
+        null,
+        "n"
+      ],
+      "QRTR": [
+        null,
+        "n"
+      ],
+      "RFKILL": [
+        null,
+        "n"
+      ],
+      "RFS_ACCEL": [
+        null,
+        "y"
+      ],
+      "RPS": [
+        null,
+        "y"
+      ],
+      "SCHED_MC_PRIO": [
+        "y",
+        "n"
+      ],
+      "SOCK_RX_QUEUE_MAPPING": [
+        null,
+        "y"
+      ],
+      "TASKSTATS": [
+        null,
+        "n"
+      ],
+      "THERMAL_NETLINK": [
+        null,
+        "y"
+      ],
+      "UNIX": [
+        null,
+        "n"
+      ],
+      "VDPA": [
+        null,
+        "n"
+      ],
+      "VIRTIO_CONSOLE": [
+        "n",
+        "y"
+      ],
+      "VLAN_8021Q": [
+        null,
+        "n"
+      ],
+      "VSOCKETS": [
+        null,
+        "n"
+      ],
+      "WIRELESS": [
+        null,
+        "y"
+      ],
+      "X25": [
+        null,
+        "n"
+      ],
+      "X86_AMD_PSTATE": [
+        "y",
+        "n"
+      ],
+      "X86_AMD_PSTATE_DEFAULT_MODE": [
+        "3",
+        null
+      ],
+      "X86_AMD_PSTATE_UT": [
+        "n",
+        null
+      ],
+      "X86_PKG_TEMP_THERMAL": [
+        null,
+        "m"
+      ],
+      "XPS": [
+        null,
+        "y"
+      ]
+    },
+    "spin": {
+      "ACPI_CPPC_LIB": [
+        "y",
+        null
+      ],
+      "ANDROID_BINDER_IPC": [
+        null,
+        "n"
+      ],
+      "ATALK": [
+        null,
+        "n"
+      ],
+      "ATA_OVER_ETH": [
+        null,
+        "n"
+      ],
+      "ATM": [
+        null,
+        "n"
+      ],
+      "AUDIT": [
+        null,
+        "n"
+      ],
+      "BATMAN_ADV": [
+        null,
+        "n"
+      ],
+      "BLK_DEV_NBD": [
+        null,
+        "n"
+      ],
+      "BPF": [
+        null,
+        "y"
+      ],
+      "BPF_JIT": [
+        null,
+        "n"
+      ],
+      "BQL": [
+        null,
+        "y"
+      ],
+      "BRIDGE": [
+        null,
+        "n"
+      ],
+      "BT": [
+        null,
+        "n"
+      ],
+      "CAIF": [
+        null,
+        "n"
+      ],
+      "CAN": [
+        null,
+        "n"
+      ],
+      "CFG80211": [
+        null,
+        "n"
+      ],
+      "CONNECTOR": [
+        null,
+        "n"
+      ],
+      "CPU_RMAP": [
+        null,
+        "y"
+      ],
+      "DCB": [
+        null,
+        "n"
+      ],
+      "DEBUG_NET": [
+        null,
+        "n"
+      ],
+      "DEBUG_NET_SMALL_RTNL": [
+        null,
+        "n"
+      ],
+      "DIBS": [
+        null,
+        "n"
+      ],
+      "DIMLIB": [
+        null,
+        "y"
+      ],
+      "DQL": [
+        null,
+        "y"
+      ],
+      "ETHTOOL_NETLINK": [
+        null,
+        "y"
+      ],
+      "FAILOVER": [
+        null,
+        "n"
+      ],
+      "GENERIC_NET_UTILS": [
+        null,
+        "y"
+      ],
+      "HAMRADIO": [
+        null,
+        "n"
+      ],
+      "HSR": [
+        null,
+        "n"
+      ],
+      "HVC_DRIVER": [
+        null,
+        "y"
+      ],
+      "IEEE802154": [
+        null,
+        "n"
+      ],
+      "INET": [
+        null,
+        "n"
+      ],
+      "INT340X_THERMAL": [
+        null,
+        "n"
+      ],
+      "INTEL_HFI_THERMAL": [
+        null,
+        "n"
+      ],
+      "INTEL_TCC": [
+        null,
+        "y"
+      ],
+      "LAPB": [
+        null,
+        "n"
+      ],
+      "LLC2": [
+        null,
+        "n"
+      ],
+      "LWTUNNEL": [
+        null,
+        "n"
+      ],
+      "MAC80211_STA_HASH_MAX_SIZE": [
+        null,
+        "0"
+      ],
+      "MAX_SKB_FRAGS": [
+        null,
+        "17"
+      ],
+      "MCTP": [
+        null,
+        "n"
+      ],
+      "MPLS": [
+        null,
+        "n"
+      ],
+      "NET": [
+        "n",
+        "y"
+      ],
+      "NETDEVICES": [
+        null,
+        "n"
+      ],
+      "NETFILTER": [
+        null,
+        "n"
+      ],
+      "NETLINK_DIAG": [
+        null,
+        "n"
+      ],
+      "NETWORK_FILESYSTEMS": [
+        null,
+        "y"
+      ],
+      "NETWORK_PHY_TIMESTAMPING": [
+        null,
+        "n"
+      ],
+      "NETWORK_SECMARK": [
+        null,
+        "n"
+      ],
+      "NET_9P": [
+        null,
+        "n"
+      ],
+      "NET_DEV_REFCNT_TRACKER": [
+        null,
+        "n"
+      ],
+      "NET_FLOW_LIMIT": [
+        null,
+        "y"
+      ],
+      "NET_IFE": [
+        null,
+        "n"
+      ],
+      "NET_NSH": [
+        null,
+        "n"
+      ],
+      "NET_NS_REFCNT_TRACKER": [
+        null,
+        "n"
+      ],
+      "NET_RX_BUSY_POLL": [
+        null,
+        "y"
+      ],
+      "NET_SCHED": [
+        null,
+        "n"
+      ],
+      "NFC": [
+        null,
+        "n"
+      ],
+      "NLATTR": [
+        null,
+        "y"
+      ],
+      "N_GSM": [
+        null,
+        "n"
+      ],
+      "PACKET": [
+        null,
+        "n"
+      ],
+      "PCPU_DEV_REFCNT": [
+        null,
+        "y"
+      ],
+      "PHONET": [
+        null,
+        "n"
+      ],
+      "POSIX_MQUEUE": [
+        null,
+        "n"
+      ],
+      "PSAMPLE": [
+        null,
+        "n"
+      ],
+      "QRTR": [
+        null,
+        "n"
+      ],
+      "RFKILL": [
+        null,
+        "n"
+      ],
+      "RFS_ACCEL": [
+        null,
+        "y"
+      ],
+      "RPS": [
+        null,
+        "y"
+      ],
+      "SCHED_MC_PRIO": [
+        "y",
+        "n"
+      ],
+      "SOCK_RX_QUEUE_MAPPING": [
+        null,
+        "y"
+      ],
+      "TASKSTATS": [
+        null,
+        "n"
+      ],
+      "THERMAL_NETLINK": [
+        null,
+        "y"
+      ],
+      "UNIX": [
+        null,
+        "n"
+      ],
+      "VDPA": [
+        null,
+        "n"
+      ],
+      "VIRTIO_CONSOLE": [
+        "n",
+        "y"
+      ],
+      "VLAN_8021Q": [
+        null,
+        "n"
+      ],
+      "VSOCKETS": [
+        null,
+        "n"
+      ],
+      "WIRELESS": [
+        null,
+        "y"
+      ],
+      "X25": [
+        null,
+        "n"
+      ],
+      "X86_AMD_PSTATE": [
+        "y",
+        "n"
+      ],
+      "X86_AMD_PSTATE_DEFAULT_MODE": [
+        "3",
+        null
+      ],
+      "X86_AMD_PSTATE_UT": [
+        "n",
+        null
+      ],
+      "X86_PKG_TEMP_THERMAL": [
+        null,
+        "m"
+      ],
+      "XPS": [
+        null,
+        "y"
+      ]
+    }
+  },
+  "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+  "build_warnings": [],
+  "initrd": "f4894dcdcffb44b71c4c29c9c44a54c85284eb1fa396c296fc47c3154f8c0c78",
+  "inputs": {
+    "arms.config.diff": "cdd4d4010cc0a00bc4a4bf5ea2d881648916246a2a83aeef55a45040a616190d",
+    "build.finished": "f3e1c6509f2b8688accef6cebed519fd9605d7aa1468bd25b0ad47eba097b1bc",
+    "build.started": "d805bf899acd382dd9efde9f250681fa1e501d3882df4488992d8cf12a3b7602",
+    "extract-ikconfig": "070020a9c5a0b9e6f7e24f5728073e8e62155be49133a9f3f37e8fc19230a9b1",
+    "full.cpio": "f4894dcdcffb44b71c4c29c9c44a54c85284eb1fa396c296fc47c3154f8c0c78",
+    "functional.sha256": "00ee6f9292fedd338b8732978a3b1264495ac3c165b2d3004b0d6acc14d7ca8e",
+    "init": "14b22241bed22ed8738055e4531a3a4e9a747c739b8c88615d0ab2d21c2bc3b2",
+    "init.build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "list": "80c1d169a28c7103d35b0d58dfbb5bd9e3dcc39d99d337c1546c7d9561ee3c69",
+    "reader.before.config": "502f141d361893000337f3eca1e7ac8f5eb9dd224077dfc2be0c84203e016268",
+    "reader.build.log": "36d5a05c0a27d0485d5dd342163b34c02021e29e5b5fe935fbbd11008d5c79e2",
+    "reader.config.diff": "815faff4f20da36200be39b2baf802e5ebbe864802d0ce4c8f79ff9d12ec4413",
+    "reader.embedded": "e3d3299841348dc400ebb4d275fdbaeb79c2c09c0adfeb480d2b74ead001df0f",
+    "reader.restored": "af05cf4b4df3598f0f429eeb832b69c0cc56b87c0b001fa4c4f6a59b820baf41",
+    "reader/.config": "e3d3299841348dc400ebb4d275fdbaeb79c2c09c0adfeb480d2b74ead001df0f",
+    "reader/System.map": "7d34db2d5f3b3b9dc39c771311a0d3f905f9523f58f3bf90f93d86b89373a5bf",
+    "reader/boot-id": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+    "reader/built": "0fb6c9e513a214aeb6765f80c1b18ab67fc81886d7ffa3c8f30a558b677ba204",
+    "reader/bzImage": "962347ca315306b375ef672851405d701099b90c5e39e4c5c9f7073cba4aa767",
+    "reader/checkout": "e2287760d5773594981f4b6adfd4269e7e30894369faec17b8f4c0aabe90fa46",
+    "reader/files.sha256": "ddacb710f62ea27c5e7ed67d0e5f786ec66d9afcda5801e3379542c66624f082",
+    "revision": "e2287760d5773594981f4b6adfd4269e7e30894369faec17b8f4c0aabe90fa46",
+    "spin.before.config": "2511ef41902506e7a7bbf57411a178ab3ca05edce8e122126e39dc48342a3672",
+    "spin.build.log": "f2d390ac092c7feb4f7dde3bbda1e743ed799b3275c0fc9661ad3305b13f97d8",
+    "spin.config.diff": "854936deee351f6219d529b4153b728d38aa41eb397b67188635993e1524f59e",
+    "spin.embedded": "ee5862a44d48a6c4a2c1ca486de1570d0be6135ed038f81ff63c056b0188457c",
+    "spin.restored": "af05cf4b4df3598f0f429eeb832b69c0cc56b87c0b001fa4c4f6a59b820baf41",
+    "spin/.config": "ee5862a44d48a6c4a2c1ca486de1570d0be6135ed038f81ff63c056b0188457c",
+    "spin/System.map": "6661ce03f370849b143e62e06fbd6e573bdb5906455cbe5c12fc4d35e996bf40",
+    "spin/boot-id": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+    "spin/built": "5c2fba25f90dadfcc5022a2f5174be3cf1926a80a5dc9701c443334407c364f4",
+    "spin/bzImage": "15ead8444c88412f039dabd97fc8fa7612213dc3be50d1c575c8d173cdee2200",
+    "spin/checkout": "e2287760d5773594981f4b6adfd4269e7e30894369faec17b8f4c0aabe90fa46",
+    "spin/files.sha256": "a85ca65bbb288ada6ec0ebc04cc6e459f9ac007be667414762c51251e0b5c64a",
+    "src/sources.sha256": "6bfcd6acfd849f6c11dee8164e17a920cbd30c4236c798fad73505d946ed4f2b",
+    "udf-before.sha256": "cb7b064ab3f8a27e0795e2fb2c7d31a29ed271acfae3a8abcec9405ae88c3876",
+    "worktree": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "kernels": {
+    "reader": "962347ca315306b375ef672851405d701099b90c5e39e4c5c9f7073cba4aa767",
+    "spin": "15ead8444c88412f039dabd97fc8fa7612213dc3be50d1c575c8d173cdee2200"
+  },
+  "lock_debug": [
+    "DEBUG_KERNEL",
+    "PROVE_LOCKING",
+    "PROVE_RAW_LOCK_NESTING",
+    "DEBUG_RT_MUTEXES",
+    "DEBUG_SPINLOCK",
+    "DEBUG_MUTEXES",
+    "DEBUG_WW_MUTEX_SLOWPATH",
+    "DEBUG_RWSEMS",
+    "DEBUG_LOCK_ALLOC",
+    "LOCKDEP",
+    "DEBUG_ATOMIC_SLEEP",
+    "DEBUG_PREEMPT",
+    "PROVE_RCU",
+    "DETECT_HUNG_TASK_BLOCKER"
+  ],
+  "media": "537e737b1f5c1876d3c385a5044228834c48f0debbb6674515e752ce8641573c",
+  "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b"
+}
