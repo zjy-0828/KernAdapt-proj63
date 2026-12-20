@@ -1,0 +1,30 @@
+e798c063a664f3fd4e7804275853b18334df4656
+2026-12-20T20:47:00+08:00
+begin cancel01
+end cancel01 0
+race 4 f2dc43e668d1 ok
+[    1.348738] KA_CANCEL END mode=race total=150 cancel=35 within100ms=35 grants=115 reacquire=150
+progress 4 f2dc43e668d1 ok
+[    0.885262] KA_CANCEL END mode=progress total=3000 cancel=1000 within100ms=1000 grants=2000 reacquire=3000
+2026-12-20T20:47:54+08:00
+begin plain01
+end plain01 0
+kernel/locking/rwsem.c: OK
+kernel/sys.c: OK
+mount 4 fe06ec45a9e0 ok
+plain mounted image OK [('248', '0', '248', '0')]
+2026-12-20T20:48:51+08:00
+begin udf01
+end udf01 0
+pairQ-spin-20-001 4 b407a08baa86 ok
+starting pairQ-reader-20-001
+pairQ-reader-20-001 4 6596fe650651 ok
+strict_20_each {'reader': 20, 'spin': 20} wall_clock_anomalies [] manifest de30248e8a3c7b820761cd85f690cd9ca3d81e0fa06fc5b96a57bd46606af45f
+2026-12-20T20:51:39+08:00
+begin matrix01
+end matrix01 0
+    }
+  },
+  "ww_wound_rounds": 48000
+}
+2026-12-20T21:08:28+08:00

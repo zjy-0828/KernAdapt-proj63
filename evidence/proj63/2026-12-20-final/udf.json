@@ -1,0 +1,3858 @@
+{
+  "build_warnings": [],
+  "complete": true,
+  "counts": {
+    "reader": 20,
+    "spin": 20
+  },
+  "failed_or_interrupted": [],
+  "guest_logs": {
+    "pairQ-reader-01-001": {
+      "bytes": 26671,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-02-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-03-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-04-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-05-001": {
+      "bytes": 26643,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-06-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-07-001": {
+      "bytes": 26643,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-08-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-09-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-10-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-11-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-12-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-13-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-14-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-15-001": {
+      "bytes": 26643,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-16-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-17-001": {
+      "bytes": 26643,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-18-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-19-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-reader-20-001": {
+      "bytes": 26642,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-01-001": {
+      "bytes": 26577,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-02-001": {
+      "bytes": 26594,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-03-001": {
+      "bytes": 26577,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-04-001": {
+      "bytes": 26579,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-05-001": {
+      "bytes": 26578,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-06-001": {
+      "bytes": 26579,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-07-001": {
+      "bytes": 26577,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-08-001": {
+      "bytes": 26579,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-09-001": {
+      "bytes": 26577,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-10-001": {
+      "bytes": 26577,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-11-001": {
+      "bytes": 26480,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 333,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-12-001": {
+      "bytes": 26577,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-13-001": {
+      "bytes": 26578,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-14-001": {
+      "bytes": 26577,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-15-001": {
+      "bytes": 26479,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 333,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-16-001": {
+      "bytes": 26578,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-17-001": {
+      "bytes": 26578,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-18-001": {
+      "bytes": 26593,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-19-001": {
+      "bytes": 26577,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    },
+    "pairQ-spin-20-001": {
+      "bytes": 26577,
+      "errors": [],
+      "kernel_warnings": [],
+      "other_user_alerts": [],
+      "records": 334,
+      "serial_alerts": [],
+      "user_messages": 22
+    }
+  },
+  "manifest": "de30248e8a3c7b820761cd85f690cd9ca3d81e0fa06fc5b96a57bd46606af45f",
+  "missing": [],
+  "pairs_requested": 20,
+  "results": [
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-01-001",
+      "host_clock_ordered": true,
+      "host_ns": 1152463037,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2289612964099,
+        "start": 2288473502433
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-01-001/serial.log",
+        "id": "pairQ-reader-01-001",
+        "object": "ffff888000adb850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "45",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff888000adb850",
+            "ns": "62669",
+            "observed": "442397163",
+            "owner": "45",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "442397263",
+            "target": "ffff888000adb9e8",
+            "top": "46",
+            "tries": "-1,0,0,1,1",
+            "waiter": "46",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff888000adb850",
+            "ns": "15801",
+            "observed": "445801126",
+            "owner": "47",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "445801236",
+            "target": "ffff888000adb858",
+            "top": "48",
+            "tries": "0,0,0,1,1",
+            "waiter": "48",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84437,
+      "qmp_ns": 1008477000,
+      "sha256": {
+        "identity.json": "c90af51a0bc185fd337dae5ae7634531024b8d0306ceceb194ef72ca1980b13b",
+        "kmsg.raw": "9230fd0064d1f1cba1095d40c95e8a30a15d06fafca02f296b841a4444855aac",
+        "monotonic.json": "f4828a074759b15513b8e08c42e082a64e546e380d2850ea745e4f23ecc91c54",
+        "qmp.jsonl": "e625ae0e977ba52b2cc5bdd41bd1b3d5b09354195b1c5db0dd0d7fa4984c0f48",
+        "result.json": "f6babc4cc063448edbafe7ba8e843955e6122f8da1b268be54dfc94dfb8f8752",
+        "schedstat.after.json": "a24c7196cba53d045b8e0e3f74d645c880fee427d6fca8a4c46e8c30525dc901",
+        "schedstat.before.json": "1373f538703ca4046ad89a861c426c4d9b0d50edbbc2a4ecbe978a9e53906662",
+        "serial.log": "4f6ec3510bf326346a40c8ecfd4886624264c7645bd4c884021d17bd9a777d2f",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-01-001",
+      "host_clock_ordered": true,
+      "host_ns": 1056016822,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2290676793105,
+        "start": 2289633233742
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-01-001/serial.log",
+        "id": "pairQ-spin-01-001",
+        "object": "ffff888000a0c850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a0c850",
+            "ns": "32481",
+            "observed": "426310382",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "426310563",
+            "target": "ffff888000a0c850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "48",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "49",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a0c850",
+            "ns": "15420",
+            "observed": "429800364",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "429800474",
+            "target": "ffff888000a0c850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "50",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84454,
+      "qmp_ns": 928330000,
+      "sha256": {
+        "identity.json": "55d0e1f335ef165ccfea25e25cac424e8539f25f65ccc7ca7d058730b40d4b2d",
+        "kmsg.raw": "efb260e0b3f444017f2f29f12c7626f8478c9a85f3f431d6e8cc8ffb87857e18",
+        "monotonic.json": "c1848bebc0ae70d2eb5004e9a4dfb62c7b782fd4f004a35995761505d9fc24b5",
+        "qmp.jsonl": "ffde04ec6834954a1e51fbd8a155eb2dac0ef06030f258fa039609489681fede",
+        "result.json": "405e62f844a3a8d1821bef67be922a53fe16d11de8f9c287b8b528dd24ada0a5",
+        "schedstat.after.json": "c007bbf2fcc9678b8309b12be0d17bee5d321d86c867ed02e0f7ee0b1afcb4b1",
+        "schedstat.before.json": "ab484cbea3e518d1a9c7a9844efb54bc7911cdf13c0df95bae4e7b8027541949",
+        "serial.log": "605ea6e21e42b942f06fb8ea14de60f8903363d5426a27d36092e57b2f0653ac",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-02-001",
+      "host_clock_ordered": true,
+      "host_ns": 1103440289,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2291787078078,
+        "start": 2290695992936
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-02-001/serial.log",
+        "id": "pairQ-spin-02-001",
+        "object": "ffff8880005a6850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880005a6850",
+            "ns": "94731",
+            "observed": "445955804",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "445955964",
+            "target": "ffff8880005a6850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880005a6850",
+            "ns": "22142",
+            "observed": "449593998",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "449594109",
+            "target": "ffff8880005a6850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84464,
+      "qmp_ns": 969225000,
+      "sha256": {
+        "identity.json": "077b0a347ae53ff33917481e70a3b137a50ecaea458e3062eff949ee39348807",
+        "kmsg.raw": "417239e9c960ec78012eb1c4f2f8937914f8d9d99f2a14267663c7bde329f6dd",
+        "monotonic.json": "692543d9574d63124b867b869a742f5bd2a4259af38bbc6011985b12034429db",
+        "qmp.jsonl": "95d7c689fb963a1437a60df63ab89272b558a1b1044b06f2fd021f72268f1996",
+        "result.json": "224e3c64dd1e0b810272e23d0baf9510e8275a8b0e965e9b076146a31214eacf",
+        "schedstat.after.json": "82abd183ab0f53fb3498dedcf47fc42b124f27d3da76dc4c769de9cf58c255d3",
+        "schedstat.before.json": "dd644d7b74530f8fb6e39d242ea871a9f79f68e0f55095dc15f6600b155c1cda",
+        "serial.log": "915d64bd725ca5979f2bf237a651433f9abfb1e6827d4e1b0f8d7e8e14122768",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-02-001",
+      "host_clock_ordered": true,
+      "host_ns": 1062279791,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2292855938611,
+        "start": 2291805531739
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "247,1",
+          "file": "247,1",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-02-001/serial.log",
+        "id": "pairQ-reader-02-001",
+        "object": "ffff888000a5f850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff888000a5f850",
+            "ns": "55234",
+            "observed": "401222532",
+            "owner": "47",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "401222643",
+            "target": "ffff888000a5f9e8",
+            "top": "48",
+            "tries": "-1,0,0,1,1",
+            "waiter": "48",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "49",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff888000a5f850",
+            "ns": "54514",
+            "observed": "405228343",
+            "owner": "49",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "405228623",
+            "target": "ffff888000a5f858",
+            "top": "50",
+            "tries": "0,0,0,1,1",
+            "waiter": "50",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84480,
+      "qmp_ns": 968486000,
+      "sha256": {
+        "identity.json": "8491b68dac09968dfc28581ba2a1aadd606a7228d901730be277e97e76347fe2",
+        "kmsg.raw": "39312dd57c91ce524675134297289b9149f8cd3c477f8f931c9ca50f077bd431",
+        "monotonic.json": "f186618737a2ba763f0f4256e2f0bc446070f271db023ab3066c76283b3472f2",
+        "qmp.jsonl": "1e459390938d2024afb7cfa0aa70edf5d614f90a2e4ab5ca08e6ffb30b4e3a28",
+        "result.json": "a1c060c439e7c3f06b6034e332c6e785f33462d7eba3ae0912932a35ce1e4ae2",
+        "schedstat.after.json": "10744b49bb1353a083f58769dcad6732b613322102825565438f71eb5779e76b",
+        "schedstat.before.json": "18c09ee01e08129fe2da5d07c3bd97068f7f1fb4ac1e97675ab9be57b474aa6a",
+        "serial.log": "f463b67b7bb67c9e313c928da62d6aadfd86a856c6dda0c119722a88942207ff",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-03-001",
+      "host_clock_ordered": true,
+      "host_ns": 1108272430,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2293970876444,
+        "start": 2292875264889
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-03-001/serial.log",
+        "id": "pairQ-reader-03-001",
+        "object": "ffff8880009bd850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "45",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff8880009bd850",
+            "ns": "78789",
+            "observed": "406853388",
+            "owner": "45",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "406853509",
+            "target": "ffff8880009bd9e8",
+            "top": "46",
+            "tries": "-1,0,0,1,1",
+            "waiter": "46",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff8880009bd850",
+            "ns": "84400",
+            "observed": "410523903",
+            "owner": "47",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "410524013",
+            "target": "ffff8880009bd858",
+            "top": "48",
+            "tries": "0,0,0,1,1",
+            "waiter": "48",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84490,
+      "qmp_ns": 970032000,
+      "sha256": {
+        "identity.json": "b4a9ba8abce8c95adb3d907ccd1a8902b3775b81035e3c76bf71c711b8b56e41",
+        "kmsg.raw": "92aae44bb8c13177aa031d077af30fd00e0da40d4f8844e4e43a638926bfee29",
+        "monotonic.json": "dd96c37cb320ddd4198586937df1f0cfce73e419a18aed05898dd6b87ecd025f",
+        "qmp.jsonl": "65b62195152a3a0a27d5251e7264c8e9a6a4119d68d3789f96ec5f8b7c856f62",
+        "result.json": "68b956f67052d6e1063bfc4600ca004cb5fae3bc1d101cee592e33429d925b9c",
+        "schedstat.after.json": "f30b2eb4aadd911ed2b435a400259ee3b1a911cb56b29997c4c3c38466913eaa",
+        "schedstat.before.json": "461c223fb0cf45e9138ca71a6f0ed786331aeb2ec92c9521c0746248b04aa5af",
+        "serial.log": "544cdcb6cde4a56de0af3972d0ab29a393f256a1130410bbab9f0ad3412b8975",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-03-001",
+      "host_clock_ordered": true,
+      "host_ns": 1146206068,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2295124234630,
+        "start": 2293991426204
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-03-001/serial.log",
+        "id": "pairQ-spin-03-001",
+        "object": "ffff8880003ba850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880003ba850",
+            "ns": "59874",
+            "observed": "446365042",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "446365151",
+            "target": "ffff8880003ba850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880003ba850",
+            "ns": "14848",
+            "observed": "449892489",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "449892599",
+            "target": "ffff8880003ba850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84506,
+      "qmp_ns": 1010347000,
+      "sha256": {
+        "identity.json": "bd6cd949b0007b4c45c4a50dbaf6fbd8c69ddadc4177bc38ce97c668625498a8",
+        "kmsg.raw": "de4ddcb098bbac1fdbc86ad05171b3de47ff848edc481a9946007d24e009c3d5",
+        "monotonic.json": "aa078873370fca67b51a7ae67eee15248ccaed0bad72eff4c2baa926d028f6df",
+        "qmp.jsonl": "b58657a84621a0c424fb05273443f396d649ff685cf03580129c7ab25629de89",
+        "result.json": "9dfa9721115aaee92a2b8dc43dec2f53f7bef6b6dd5ea8c2f71c506665992aa8",
+        "schedstat.after.json": "2329e5ff22fdcc929837212463cde29c8bc8174334a98002d7d7e8cd2d622f8c",
+        "schedstat.before.json": "b636e1ab16edb5e8e7990e3685702aed3e3f2d871797d877361a74dd54d9ee7c",
+        "serial.log": "d4734f88c35bf76bad712871ce858593b01cb7e13cd169478dab6c0a9aeda4a4",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-04-001",
+      "host_clock_ordered": true,
+      "host_ns": 1139472507,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2296270509861,
+        "start": 2295142860498
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-04-001/serial.log",
+        "id": "pairQ-spin-04-001",
+        "object": "ffff8880009aa850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880009aa850",
+            "ns": "112383",
+            "observed": "429395725",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "429396126",
+            "target": "ffff8880009aa850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "48",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "49",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880009aa850",
+            "ns": "106773",
+            "observed": "433342093",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "433342203",
+            "target": "ffff8880009aa850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "50",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84518,
+      "qmp_ns": 1008703000,
+      "sha256": {
+        "identity.json": "bfcd683c27761314644ba781bda3bbc94d6eec6caeb36518e765bfc847971c70",
+        "kmsg.raw": "e1a0ef74638d77dc71a8ff05c2abe6e90b7f2af5a2c61728d966a0c7ade9a0fc",
+        "monotonic.json": "ecfbc6a084a5ead8aaab000d2c88993898e95d247891fadf8ae8e2bf1436598e",
+        "qmp.jsonl": "662cb4f3f254c83cae5ad501d4c4d757c890e6e43efa999ab7e9810d62b99062",
+        "result.json": "c57eabfb1b23422d8fa7df22308f097c08de7f4955f8a2c9cb0c1e93572a9187",
+        "schedstat.after.json": "7aacbff4d922ec325b4db70bc500df40937e34a3d148f7aa964635933e0de961",
+        "schedstat.before.json": "519cc7081394c4d9652b2bb286596a7b7cd78b22711bea0bd2da266d4fa748a2",
+        "serial.log": "9c087ca52a29c3aa98201ab9810f07d336fb1cc41acc94d331a4f7a7205dab86",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-04-001",
+      "host_clock_ordered": true,
+      "host_ns": 1060279058,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2297337493646,
+        "start": 2296288862900
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-04-001/serial.log",
+        "id": "pairQ-reader-04-001",
+        "object": "ffff888000ad9850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff888000ad9850",
+            "ns": "62038",
+            "observed": "416133373",
+            "owner": "46",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "416133463",
+            "target": "ffff888000ad99e8",
+            "top": "47",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff888000ad9850",
+            "ns": "15499",
+            "observed": "419600636",
+            "owner": "48",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "419600747",
+            "target": "ffff888000ad9858",
+            "top": "49",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84534,
+      "qmp_ns": 927152000,
+      "sha256": {
+        "identity.json": "a67a1d0f3399b9ff819b45d207e818f7a6e4c98c9ee4c0e92cb72317e72d99f1",
+        "kmsg.raw": "f3786666214ced2e94f4efc46f9f77d5729461e6dd9c127538d4489dab7ce8a0",
+        "monotonic.json": "a71bd394b18e470947c56603337359336e0a8bc5c6865d368be1c7699d2f6bb3",
+        "qmp.jsonl": "2fe40c39c269c13bbbfaaeeb7b5433be8e73d780fad663f0bacb3dd01d8bbb03",
+        "result.json": "1e43d4c70c08c003690d483b4051e45b06148554e5a1b128a84fefe588bda37b",
+        "schedstat.after.json": "9666756791599e49c6a5323501a484ed888a1d1eba73e24fdf1b69d37a1911c0",
+        "schedstat.before.json": "e1e2e7382855af8e98f5af4d33e4ba70437f018cac18841458ebf994424d34be",
+        "serial.log": "0f8c5aeebf0906c53a2949940235de208c55b48c077971fffc14bc267be61f42",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-05-001",
+      "host_clock_ordered": true,
+      "host_ns": 1104355189,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2298448777176,
+        "start": 2297356835453
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-05-001/serial.log",
+        "id": "pairQ-reader-05-001",
+        "object": "ffff8880008ab850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "45",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff8880008ab850",
+            "ns": "138242",
+            "observed": "403270908",
+            "owner": "45",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "403271159",
+            "target": "ffff8880008ab9e8",
+            "top": "46",
+            "tries": "-1,0,0,1,1",
+            "waiter": "46",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff8880008ab850",
+            "ns": "48101",
+            "observed": "407085993",
+            "owner": "47",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "407086093",
+            "target": "ffff8880008ab858",
+            "top": "48",
+            "tries": "0,0,0,1,1",
+            "waiter": "48",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84544,
+      "qmp_ns": 968168000,
+      "sha256": {
+        "identity.json": "f43507155a049ffb7bf74f55d261e83cab4b9cd594b7b03c62d39d1b5eff027d",
+        "kmsg.raw": "a04d2ef2fb525b19e2194de8e2222ebc8372f9c3de28e85680a7a12da0996fa9",
+        "monotonic.json": "90d7c8d478be514c46a0756aaf0085c0228294bbd4c3efece20c162d2723598c",
+        "qmp.jsonl": "ab631cb69ba674c0822556e0e261bba369f8b60aa7cc2694d34a9a7a4837a019",
+        "result.json": "c0925602a617e7a7198b8fbc8ddbffd446c0e57a52f208c5b9f6a24adaf2dfbb",
+        "schedstat.after.json": "23f21bc9765f98c523b38c5a47777f868da32ef81586843e42e68105d4770077",
+        "schedstat.before.json": "eb99fa9dc98a470e6bbfec4dcb21bef48ead64dd99165f15e5461582efa2955f",
+        "serial.log": "0ddbed6ed10c61f6714854eefec58e1ea027c226f712b0650fe3f11da99f2cf8",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-05-001",
+      "host_clock_ordered": true,
+      "host_ns": 1147069844,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2299602562128,
+        "start": 2298467142600
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-05-001/serial.log",
+        "id": "pairQ-spin-05-001",
+        "object": "ffff888000488850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000488850",
+            "ns": "118024",
+            "observed": "433834139",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "433834510",
+            "target": "ffff888000488850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000488850",
+            "ns": "95482",
+            "observed": "438193176",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "438193285",
+            "target": "ffff888000488850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84560,
+      "qmp_ns": 968046000,
+      "sha256": {
+        "identity.json": "16b4c5bd29db4c8986ab80d4e399011cd1a74d2a49eba8d21d0e8bd5e7057f42",
+        "kmsg.raw": "88c416a47f46e477c35688fba09217399fee43b1c9675118513facf75227fe05",
+        "monotonic.json": "f2f25f983d6cc5d69856a503ede35dcc3f2998c3e1e8528d7dd74d7f7479143b",
+        "qmp.jsonl": "c045820eeaaad063d3b97547838dda2e0bd917e0663be647408bc4c9b86e266c",
+        "result.json": "bf582f01096e8f63ae5c4ce030efe4df2205c045d93f388c3c227fca0b8efd7a",
+        "schedstat.after.json": "37b01bfb67673cd84e78e484ae3732b37323024bc2170969e91f8e12887c4ea8",
+        "schedstat.before.json": "d738873475dfac7ab4dea307d378f98a5b590a4c4d98835a7d70853c1ed0ca25",
+        "serial.log": "07c0c9b04bcf3cada195ad6a5943ddd04eb6d45bef00cf76488fe817d9aca581",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-06-001",
+      "host_clock_ordered": true,
+      "host_ns": 1063371663,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2300672836086,
+        "start": 2299621552452
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "247,1",
+          "file": "247,1",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-06-001/serial.log",
+        "id": "pairQ-spin-06-001",
+        "object": "ffff888000a30850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "45",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a30850",
+            "ns": "141819",
+            "observed": "403920352",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "403920712",
+            "target": "ffff888000a30850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "46",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a30850",
+            "ns": "120820",
+            "observed": "408259616",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "408259886",
+            "target": "ffff888000a30850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "48",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84570,
+      "qmp_ns": 928531000,
+      "sha256": {
+        "identity.json": "aa4eee0bea096329c064751a63d358082240c15250bbeb6629ed9a62b76a6b1b",
+        "kmsg.raw": "c1ed55f2bdd250a0f9300b54aaa6b5351d203d6f64cbce524edd540fa2432898",
+        "monotonic.json": "81ce8d2409eaa3f301017d5c36e25a226ec1aa282d3ff5a922a664a7affcfb7c",
+        "qmp.jsonl": "54fc88571be8a96395bc9dff800830172853e01221ffd395ccf8f764672ec269",
+        "result.json": "fa1bf14095a33914bc3ab61dfaeb8f163ee5df8540dec115fc397e6d116b5e6f",
+        "schedstat.after.json": "6c715873a42ea519c5342dda032d066c957af3236da77c7c41207ee620cb2d44",
+        "schedstat.before.json": "fe946b92837638d24bb7b2c740683f9b1133bcad893ec4c1deaa2e8f3d7ab67f",
+        "serial.log": "ce7154944e7b106b016d110760a693728f643c38eab7e5aed476ac2a2663474c",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-06-001",
+      "host_clock_ordered": true,
+      "host_ns": 1023765717,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2301703312063,
+        "start": 2300691567858
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-06-001/serial.log",
+        "id": "pairQ-reader-06-001",
+        "object": "ffff8880003bb850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff8880003bb850",
+            "ns": "74773",
+            "observed": "424954636",
+            "owner": "47",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "424954736",
+            "target": "ffff8880003bb9e8",
+            "top": "48",
+            "tries": "-1,0,0,1,1",
+            "waiter": "48",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "49",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff8880003bb850",
+            "ns": "15880",
+            "observed": "428820632",
+            "owner": "49",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "428820732",
+            "target": "ffff8880003bb858",
+            "top": "50",
+            "tries": "0,0,0,1,1",
+            "waiter": "50",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84586,
+      "qmp_ns": 927700000,
+      "sha256": {
+        "identity.json": "cf3870b7d2ca5bd71eb1000668dd1d7bec86f7c3c44733272ef564c4c978dadc",
+        "kmsg.raw": "5ab30b3ca2444574e03c44143b4c7cc63677e2c0f52d287bfe1e6e12e6f0c2ee",
+        "monotonic.json": "0c03016726aea89b6888f50eb2768f4732670743f3d2696ecb7fec204f4e68da",
+        "qmp.jsonl": "b9d158569fcdc6d49e5fc8a80cc4a6a5bef5d1745a2c397df97e52bf7f1713c9",
+        "result.json": "a5590c9923a90e0a279abc4575f837fed57c422d93125492c4397d3017cb5ab3",
+        "schedstat.after.json": "3fb3f6daf6d8a57817e347cae66a26669a6b4d053d104a86edcf717f165a9c10",
+        "schedstat.before.json": "d34df0627daeffe1b00559738f7c700e8f94969b2584a24ed39d4207a93dd7ba",
+        "serial.log": "052cd234f12fa37357b514832d9e57ef83a634bf5a8ab69770a9059dc15f1e06",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-07-001",
+      "host_clock_ordered": true,
+      "host_ns": 1056567609,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2302766719539,
+        "start": 2301722258523
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-07-001/serial.log",
+        "id": "pairQ-reader-07-001",
+        "object": "ffff888000a3f850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff888000a3f850",
+            "ns": "173700",
+            "observed": "390276416",
+            "owner": "46",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "390276827",
+            "target": "ffff888000a3f9e8",
+            "top": "47",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff888000a3f850",
+            "ns": "52730",
+            "observed": "394150042",
+            "owner": "48",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "394150262",
+            "target": "ffff888000a3f858",
+            "top": "49",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84597,
+      "qmp_ns": 927337000,
+      "sha256": {
+        "identity.json": "153be21d145f821701cc7c97e4d07dfa92fffc0e1b9108c07a134fbd158d0806",
+        "kmsg.raw": "d04e93783830ce3795e574c8c80dd0a81ac3ee45ad6a7d4d03b6999f2ab5d4ea",
+        "monotonic.json": "4af7f20902bd33e87596d36f696e7be202cbe6a628d1afce272c7c88f73cbc0d",
+        "qmp.jsonl": "771c11850c9e6d15972c77dc51172953c771f4bd169b8050295cd89ef1be9b86",
+        "result.json": "99fd41141eb587e6f210918454cdf5a0e226c51626c59e310cc0514362927a71",
+        "schedstat.after.json": "b50700b6f73850b9089e702a72a5799d7527f874340fb6ec187ec999557d6847",
+        "schedstat.before.json": "498d9821f5cd0efa9ff6b3b52e39691e1013e232274f7b0bc580527b34208e17",
+        "serial.log": "538ed7cd72c24eb521bd972cb87f614e35b9b469e752f3fa934a9d7a0d3ee573",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-07-001",
+      "host_clock_ordered": true,
+      "host_ns": 1107485632,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2303881183059,
+        "start": 2302786102749
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-07-001/serial.log",
+        "id": "pairQ-spin-07-001",
+        "object": "ffff888000a02850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a02850",
+            "ns": "54012",
+            "observed": "392589221",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "392589362",
+            "target": "ffff888000a02850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "48",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "49",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a02850",
+            "ns": "78439",
+            "observed": "396170902",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "396171002",
+            "target": "ffff888000a02850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "50",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84613,
+      "qmp_ns": 929194000,
+      "sha256": {
+        "identity.json": "ff826796d74a85be844055f6975d53dc9eb78c7c03347f913bb89e63258ac28c",
+        "kmsg.raw": "50a211401c2255157154cdf5b106c4977517f18b516f8caf44ad55eb9cca28b6",
+        "monotonic.json": "aca67bec618b69963ceeac6b243cd6b2ded8c1eb681d5f74a22abee33d10debb",
+        "qmp.jsonl": "c68f6705db1c5affd4ecd531c64cc8877ed5e4fccad6a0f86bd68a909d4af539",
+        "result.json": "0edf201192ba156b1e7d18d07b781354e72baba0013b82f9ef8d05a0da1d51d4",
+        "schedstat.after.json": "10d7910b443053d730b87789c5479cbb420117d4dbc99c4d7f8d46df10220ec1",
+        "schedstat.before.json": "3ea559afe2f1ab87f743a11c357c605ac77773ae69ee501faf055936693ca3b4",
+        "serial.log": "34e5f0d82d9740bed47e2c51c96d7c944a12c7f9fc54c09ff2149700ad43508d",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-08-001",
+      "host_clock_ordered": true,
+      "host_ns": 1144078084,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2305031970673,
+        "start": 2303899520863
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-08-001/serial.log",
+        "id": "pairQ-spin-08-001",
+        "object": "ffff888000a40850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a40850",
+            "ns": "103285",
+            "observed": "430248026",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "430248167",
+            "target": "ffff888000a40850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "48",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "49",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a40850",
+            "ns": "120389",
+            "observed": "434142907",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "434143137",
+            "target": "ffff888000a40850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "50",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84629,
+      "qmp_ns": 968531000,
+      "sha256": {
+        "identity.json": "340fc423dff978e4d0e8f39ceb3004858a66e608109b63688f7da336dfd82ace",
+        "kmsg.raw": "4d9c662d7a73c9bfc8ede1b2c75bf95aa5294fa60ed187abeeb5beda1f10bc77",
+        "monotonic.json": "a96bcc1be9cc6078853b9207808ad3dcd47e6815d78308d25763e2b80fdadd70",
+        "qmp.jsonl": "0fb535b4e5b598561f4e1e0df47eccd8a1b62c777ae8d584b5d0776ac5d627d4",
+        "result.json": "86ab2fdab163a587c6608a2f7d8fda557485086acbd608f51605a8473a98b28f",
+        "schedstat.after.json": "9b264b60d19c0e57c08815bdc7f2a8c1130bbe792a99bd4da5f12283a0829c47",
+        "schedstat.before.json": "025490be816cedb207c181dd89030a033e67f50aa72e34e0a1e293acaae54b0d",
+        "serial.log": "12190e1edba02028c99ff6751690124fc0a7b7472f05d6507ca36cb21f4bfb02",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-08-001",
+      "host_clock_ordered": true,
+      "host_ns": 1054357933,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2306093312204,
+        "start": 2305051354412
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-08-001/serial.log",
+        "id": "pairQ-reader-08-001",
+        "object": "ffff8880009fd850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "45",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff8880009fd850",
+            "ns": "67068",
+            "observed": "406136461",
+            "owner": "45",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "406136571",
+            "target": "ffff8880009fd9e8",
+            "top": "46",
+            "tries": "-1,0,0,1,1",
+            "waiter": "46",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff8880009fd850",
+            "ns": "38904",
+            "observed": "409847728",
+            "owner": "47",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "409848049",
+            "target": "ffff8880009fd858",
+            "top": "48",
+            "tries": "0,0,0,1,1",
+            "waiter": "48",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84654,
+      "qmp_ns": 927972000,
+      "sha256": {
+        "identity.json": "9a6f90e3c4b935cfd15e2460a3f96db65be4b89def0433a3ecf29660ebbda5b0",
+        "kmsg.raw": "f4807fe9e9740a8e656fc2e6e5c19370c56c05f2912b7604fdcccc59b5eb4788",
+        "monotonic.json": "6373680e3c4b75daf9e26f733f92eb35b3b0799e88185a8405282c0923afacb3",
+        "qmp.jsonl": "613185e1f6a02de697842da72b5a7c0b434e4b19bc5f6fc7d00d5dd1c4153557",
+        "result.json": "c6072b9bb931a155f5506cb846489297b7a8ffbdbd1819aa8049a078a0443c14",
+        "schedstat.after.json": "1a7bddd89c02bb4dab897e63c3965171c8da9878a89e67d52cac569d47de0cdd",
+        "schedstat.before.json": "9058bf6200282b250fa28394a94c7090b9e343425bba9c100c67e1b208a2ea11",
+        "serial.log": "565109ce9995c8ea2ccf3d8efb49b4b2028e12a068a659311e3aebffa7931b0d",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-09-001",
+      "host_clock_ordered": true,
+      "host_ns": 1057311576,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2307157490786,
+        "start": 2306111683672
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-09-001/serial.log",
+        "id": "pairQ-reader-09-001",
+        "object": "ffff888000981850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "45",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff888000981850",
+            "ns": "47771",
+            "observed": "400843825",
+            "owner": "45",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "400843925",
+            "target": "ffff8880009819e8",
+            "top": "46",
+            "tries": "-1,0,0,1,1",
+            "waiter": "46",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff888000981850",
+            "ns": "16772",
+            "observed": "404674965",
+            "owner": "47",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "404675285",
+            "target": "ffff888000981858",
+            "top": "48",
+            "tries": "0,0,0,1,1",
+            "waiter": "48",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84670,
+      "qmp_ns": 928834000,
+      "sha256": {
+        "identity.json": "727c87129cee95c4d498cfd18cf539f1f63cfcbf7f830792253e5ba0f515786e",
+        "kmsg.raw": "d610b2efe87dfc7338ef07969379b3bc31db453225d6f9f1cf47de51d7758f49",
+        "monotonic.json": "f16f9f86abf0872ef4d69788ec19898f9943085219ee8669c81a905c373356ad",
+        "qmp.jsonl": "384fe2228960fea05ace3cfd160c248914e0a9b9a17a446f0f5c048b9487da7d",
+        "result.json": "cb06ede406f6683dd35cad9e072e6f5f6e167d8c961561a27094b006d4a1b7f6",
+        "schedstat.after.json": "79e9f4faccee5a6b3df01f2f4bce843eaa63ec59aa96e295e421afd72c090982",
+        "schedstat.before.json": "89b1204fbb60e66f8480db99180e5e2895e554d7fa6545de42f703e98eeccab7",
+        "serial.log": "9a93d42fcde70c4aec5f65543fa8dbdbbdee03344966a7422cce9f4306790868",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-09-001",
+      "host_clock_ordered": true,
+      "host_ns": 1024008541,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2308188192694,
+        "start": 2307175766472
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-09-001/serial.log",
+        "id": "pairQ-spin-09-001",
+        "object": "ffff88800058c850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff88800058c850",
+            "ns": "91373",
+            "observed": "417810208",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "417810308",
+            "target": "ffff88800058c850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff88800058c850",
+            "ns": "14718",
+            "observed": "421331383",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "421331504",
+            "target": "ffff88800058c850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84680,
+      "qmp_ns": 928371000,
+      "sha256": {
+        "identity.json": "c57db615256ae456a04b5bc8001713dbbfafc8eb35b95208c15d85e1938098e8",
+        "kmsg.raw": "9b0f1b72ed134677c5d720a3f3e0d9f6fb62d0a5328aff38dd82a207c29501ba",
+        "monotonic.json": "d7c8e8ea71acd3a4f323370b61f16bd55d12c4153f92be4919506596b9954aca",
+        "qmp.jsonl": "ee42424bebb97333a8e9b8a7f19b32f0bfbdc62dfd666f1eff9785317968f81f",
+        "result.json": "f203cedea1e95a9773fc9612988992e80968ed48d866d13a810ad802df6c57eb",
+        "schedstat.after.json": "377802ef724f01d4af628fbd37fa8bb13a724fd4364b99118d5c77128b23aa24",
+        "schedstat.before.json": "38688fc546677bfc5462ddf01bbcc3da16e8f8300e893d6d37bf0d90d3a4d7c7",
+        "serial.log": "a25bbdb270661bfd46c6c6230a04ed9931d0d65d0f73edcdc5f5a0ddb8e1c3da",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-10-001",
+      "host_clock_ordered": true,
+      "host_ns": 1052079683,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2309247289277,
+        "start": 2308207384662
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-10-001/serial.log",
+        "id": "pairQ-spin-10-001",
+        "object": "ffff8880006c0850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880006c0850",
+            "ns": "91624",
+            "observed": "405786452",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "405786552",
+            "target": "ffff8880006c0850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "48",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "49",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880006c0850",
+            "ns": "15109",
+            "observed": "409501726",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "409501837",
+            "target": "ffff8880006c0850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "50",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84699,
+      "qmp_ns": 927653000,
+      "sha256": {
+        "identity.json": "172c36938618f170748f493b5345686a4ce67271ac7187db330732275555e58a",
+        "kmsg.raw": "ac855e0c6d54bdff7243c64e194cd3861fc6ab3b82e152fc41fe449e0360bbcd",
+        "monotonic.json": "cfb891dc0039edee9036f45df37cb78b28098b183c54f275b60f21cd873fb27c",
+        "qmp.jsonl": "c96b84825f95712371b9514b49bec7f5a4f6ef36861773f1c3af9691a4ea27fa",
+        "result.json": "744b7d0e89d2e0c5c542f366bed12c741d3b33e7b5da083ff58423601c8e208c",
+        "schedstat.after.json": "60314599d016f7d2a5e1f9ff9803e1dc1e8227791e60dba9540b18122aebda44",
+        "schedstat.before.json": "c230992af28274cbe89ee1e0ff2a372dfc49a56fd8c2818df4ec95bbe248fee2",
+        "serial.log": "8e6543bc69f32ccfed67088eaa2a1d59c5846ee78e8b8a89cd9923a764777cf3",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-10-001",
+      "host_clock_ordered": true,
+      "host_ns": 1108782503,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2310362880074,
+        "start": 2309266594705
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "247,1",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-10-001/serial.log",
+        "id": "pairQ-reader-10-001",
+        "object": "ffff88800099b850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff88800099b850",
+            "ns": "56097",
+            "observed": "407886322",
+            "owner": "46",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "407886432",
+            "target": "ffff88800099b9e8",
+            "top": "47",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff88800099b850",
+            "ns": "21300",
+            "observed": "411362111",
+            "owner": "48",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "411362232",
+            "target": "ffff88800099b858",
+            "top": "49",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84709,
+      "qmp_ns": 973584000,
+      "sha256": {
+        "identity.json": "39a624e7fa10dde57118e4e2bf40ec62732a32842d315c0e186bd2fe2491f034",
+        "kmsg.raw": "159511d72e5c53150a49f19a987e2b259434384b2322f6f92972e8ec6463d435",
+        "monotonic.json": "7923cadf95852343b47cdf81944e8764decea6bfd37bd64e3d83b25eea5da6bf",
+        "qmp.jsonl": "1ab4d7233a67224608808a8041c2d375d089956e7ad669c1772a5d2f26485e95",
+        "result.json": "f87c4b95ae40f96d593adb8a006dbf7b03785c7aa5748ddbbf0c3ab050b63931",
+        "schedstat.after.json": "391098cbec49601c65eb675becb389416d5afb6069d6414b7aeb6ad38f38dfd4",
+        "schedstat.before.json": "d22c41747c5619bce580b64f54679fc35759d308e8e99d7a0f35160e3333a14c",
+        "serial.log": "d33474ea16dc768a9e5a66d09c8c6e5be7f3ab259ce3fad033c95795eef8ffa9",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-11-001",
+      "host_clock_ordered": true,
+      "host_ns": 1094283634,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2311464105897,
+        "start": 2310381460356
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-11-001/serial.log",
+        "id": "pairQ-reader-11-001",
+        "object": "ffff888000a31850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff888000a31850",
+            "ns": "87626",
+            "observed": "399968471",
+            "owner": "46",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "399968581",
+            "target": "ffff888000a319e8",
+            "top": "47",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff888000a31850",
+            "ns": "16260",
+            "observed": "404531365",
+            "owner": "48",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "404531485",
+            "target": "ffff888000a31858",
+            "top": "49",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84727,
+      "qmp_ns": 967995000,
+      "sha256": {
+        "identity.json": "083515af80c4733bcdd3673a82228bfd05bb46f084d0b76827e18632ed3719ec",
+        "kmsg.raw": "0beea864c3e181ccbf31c71faac322d0f9bb1d68f4a21b50bf0f83ed5355cf85",
+        "monotonic.json": "9c2ce13591a1ee33548c53f7ce08d6e9046fa32560d3ab7007d0d3b3f121a884",
+        "qmp.jsonl": "49adaaed8dfbec6fa526d65b81e8e6c26eea069b4331044d2846843e97ef220a",
+        "result.json": "07acf0b933b3a7e6dcf282967488fc30ac565f37aad926e0e4dff03fe681593e",
+        "schedstat.after.json": "e08c4dcbd9c4b6457b5b5680d415b67781fa9b0887cd7284ecbe98f4a1ece149",
+        "schedstat.before.json": "0c107fe534c930fc3170f3bc6176a71ee8881e5a3be168a1743685788cc79353",
+        "serial.log": "b4f1f900ae4dd2f2c9f7a246c7d937ab87a7d5bbb010f9e5081fe5372df2aa57",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-11-001",
+      "host_clock_ordered": true,
+      "host_ns": 1061282662,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2312531960114,
+        "start": 2311482664888
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-11-001/serial.log",
+        "id": "pairQ-spin-11-001",
+        "object": "ffff888000a8e850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "45",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a8e850",
+            "ns": "103276",
+            "observed": "437702795",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "437702986",
+            "target": "ffff888000a8e850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "46",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a8e850",
+            "ns": "89810",
+            "observed": "441537617",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "441537958",
+            "target": "ffff888000a8e850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "48",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84737,
+      "qmp_ns": 967616000,
+      "sha256": {
+        "identity.json": "fd75ee449ae4bd6ab3e280a5cd97da35ce4f6e223ec9063e56a437075cb72e69",
+        "kmsg.raw": "3a64d547e5c48c4df1fdcddb73d4b1e99c7f919bdb84715630693acf63dcd130",
+        "monotonic.json": "d3c02d4bd4a82405099fa635bbf0c2676e4020420051c8e000bb1cd27e021c17",
+        "qmp.jsonl": "b7864bd97ce17f94b6477a89fc0b02787768ee00ad8a395455f87fbed16b92c4",
+        "result.json": "b875477da70fb31586cf9b7e89169826855b092cb00dd012d10e015df27c68b7",
+        "schedstat.after.json": "b8a2b5bf99dabcbc4cc5b23b63e4271ddc19e2272c7280c862e7140a06e1fd5f",
+        "schedstat.before.json": "d82b77154f079439bf395b1f187beca742cd56bb71523ba7e2d33a28a65a7e01",
+        "serial.log": "c6fa41348ccbf8812b9dbdad8a3ba767bdeada6cd5748f63dcc87c8338aa66fa",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-12-001",
+      "host_clock_ordered": true,
+      "host_ns": 1309297964,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2313848492943,
+        "start": 2312551774999
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-12-001/serial.log",
+        "id": "pairQ-spin-12-001",
+        "object": "ffff88800063a850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff88800063a850",
+            "ns": "81405",
+            "observed": "664692180",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "664692610",
+            "target": "ffff88800063a850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff88800063a850",
+            "ns": "25248",
+            "observed": "668426300",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "668426400",
+            "target": "ffff88800063a850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84753,
+      "qmp_ns": 1170732000,
+      "sha256": {
+        "identity.json": "0135d060915060acb2fc9a9da23fc158cbdcb8f13934fa59e31f2698b3716901",
+        "kmsg.raw": "c59d57ba24149bb43a8767f0af5748e7dc2b9a48f36c0dc83b7b41239a826fd1",
+        "monotonic.json": "adc4c30135d7eb7df2348c7f2d32f83dd4052f662f8431bdb68a33acf3010659",
+        "qmp.jsonl": "4c07f2e47e07a64b100b5a3b2c5b6f09c191bf1caa5fda1f56d90389f6afb9a7",
+        "result.json": "a9daa78e345f1c803c6196627c7813b470acb81f1a0798f1868d6c92d68de8ff",
+        "schedstat.after.json": "ea9e2cde389c109c0e474b6d364edde60cc5af1342837e71d935cd813f9af736",
+        "schedstat.before.json": "15c72d803ca92b6866b84f7284e611e8091d8347a42e651ef3e6b8f5f0e212d7",
+        "serial.log": "1fcd93a2bfe7f4158872cbf6e71ef056fff2a6d4c176bb2c571c6a0cdfb19a6a",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-12-001",
+      "host_clock_ordered": true,
+      "host_ns": 1075796635,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2314931150211,
+        "start": 2313867687129
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-12-001/serial.log",
+        "id": "pairQ-reader-12-001",
+        "object": "ffff8880008a9850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff8880008a9850",
+            "ns": "60916",
+            "observed": "427571759",
+            "owner": "46",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "427571859",
+            "target": "ffff8880008a99e8",
+            "top": "47",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff8880008a9850",
+            "ns": "20820",
+            "observed": "431031148",
+            "owner": "48",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "431031238",
+            "target": "ffff8880008a9858",
+            "top": "49",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84763,
+      "qmp_ns": 974084000,
+      "sha256": {
+        "identity.json": "ab67d71c6c0eeedad69a609a6e947414b03a459890a600c9c3f63cac1027646d",
+        "kmsg.raw": "4466f0b7f9aab63973744a0bb5d8b29cd94f767a8e158934ac429a13f3a342f7",
+        "monotonic.json": "a432220c262a0ee51117983405b0749edcb0a41022e33e795152c10e028cbe6a",
+        "qmp.jsonl": "90f26b64b19f256ba3e8ee22c3f8425c0c8bf04bef8080992f9e207ccfe42325",
+        "result.json": "bded645f3a68a1b11dfd855f72d628ec84a8196212583c89abe8e985e7f1296b",
+        "schedstat.after.json": "f46b982ef79ebbb3348be7c49254da41ff8d303dca6a139074b7c37ae75eb519",
+        "schedstat.before.json": "0a727696a86e582a4c89c570297959a54a643bd349001ec96fdde8e557c934fd",
+        "serial.log": "12e6345ebd89e2e84b9efbc6d52ac4e7b097b4cd2fd166c18ac966478db28b46",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-13-001",
+      "host_clock_ordered": true,
+      "host_ns": 1021932609,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2315960138995,
+        "start": 2314950966899
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "247,1",
+          "file": "247,1",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-13-001/serial.log",
+        "id": "pairQ-reader-13-001",
+        "object": "ffff8880009fb850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "45",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff8880009fb850",
+            "ns": "56638",
+            "observed": "399606058",
+            "owner": "45",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "399606167",
+            "target": "ffff8880009fb9e8",
+            "top": "46",
+            "tries": "-1,0,0,1,1",
+            "waiter": "46",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff8880009fb850",
+            "ns": "14498",
+            "observed": "403095163",
+            "owner": "47",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "403095273",
+            "target": "ffff8880009fb858",
+            "top": "48",
+            "tries": "0,0,0,1,1",
+            "waiter": "48",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84780,
+      "qmp_ns": 927410000,
+      "sha256": {
+        "identity.json": "4513254be1e1fa9a4f4595bf3160a81472102fa4a5e5a70ecf94fb86ffb0c925",
+        "kmsg.raw": "65ad5a284b64c66e0c72848427a7a9889f3646a95f066c6d28c51df950568aaa",
+        "monotonic.json": "25d5f0e2a40ea639ee51ecc6d08a6d784db8be51d6516aa88ec28f0340c5db42",
+        "qmp.jsonl": "505c85550917792a357c295d0755d5d842c44a1dfe9f928f9be35ce419ad67aa",
+        "result.json": "0dbead377603f8c45c7504f2def0d0bcffa22b029c0cb231766981e20c2feff9",
+        "schedstat.after.json": "d4e487a842fc682f284a1f8ca5b920e0781edd61acc9c9b923c90bd08c81d35d",
+        "schedstat.before.json": "9fd2f6992f7fe5e30923bac4e20575ecb08a7551b6a63d9e81ade159ca71b831",
+        "serial.log": "efd4804b3f8281d3264cacc4300133846fa53913dea262c81e31ccb62c51484e",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-13-001",
+      "host_clock_ordered": true,
+      "host_ns": 1097814383,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2317064933420,
+        "start": 2315979584840
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "247,1",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-13-001/serial.log",
+        "id": "pairQ-spin-13-001",
+        "object": "ffff8880003f2850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880003f2850",
+            "ns": "198537",
+            "observed": "406969714",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "406969824",
+            "target": "ffff8880003f2850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880003f2850",
+            "ns": "25609",
+            "observed": "410650573",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "410650683",
+            "target": "ffff8880003f2850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84790,
+      "qmp_ns": 968406000,
+      "sha256": {
+        "identity.json": "818041bb4da1d409d88a74c0b6dd5bfc4bc698c354c8c0b1ca5008714c771d0e",
+        "kmsg.raw": "1fe9eb6bf5ec819616f918d7ed498473c129d6d4b921e6c224778093d06fb975",
+        "monotonic.json": "a99263af3382d2801240f9783789daf8a959fb6f7b46b7c54c958eac9771abeb",
+        "qmp.jsonl": "0831a1734a21fb182e76344476a13782ae9dacbad6405c4e0ac1155632cd3fd7",
+        "result.json": "e9573db537a0e2250540cae58de08cf7b498d0834bb8765dcfb9d22564c0c01c",
+        "schedstat.after.json": "d96778e53fb5b953989a0890ae67c062fbcd7bcc0a68a2b7ac237368ae0d1fc6",
+        "schedstat.before.json": "b6068944353e3dc2af963fcf8e505d08e0995a91e2e9732db6d8a781119e54f5",
+        "serial.log": "26c903bd3f51666a03ba601b40cfcd3429afee4ee1f238780938c791ecf16efa",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-14-001",
+      "host_clock_ordered": true,
+      "host_ns": 1058685852,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2318130836775,
+        "start": 2317084837901
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "247,1",
+          "file": "247,1",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-14-001/serial.log",
+        "id": "pairQ-spin-14-001",
+        "object": "ffff888000412850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000412850",
+            "ns": "58712",
+            "observed": "397605086",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "397605556",
+            "target": "ffff888000412850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000412850",
+            "ns": "79331",
+            "observed": "401203428",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "401203558",
+            "target": "ffff888000412850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84806,
+      "qmp_ns": 928147000,
+      "sha256": {
+        "identity.json": "2a4e7fd24a037a8f3d5e1e1f6c0fe06d4c418b936fd64327a4d1c7e6d51b4ce0",
+        "kmsg.raw": "7932faca020d70f64b4b13b6c4a58c1162e956128e487939e06a4e9f0a9c69ad",
+        "monotonic.json": "bb8c27e3cbd9efdd247a2a52e35a7c2335850b5c65b0f3c11aa4569e73b43cfe",
+        "qmp.jsonl": "11a25ef4327cfa18b508e1396fb4a2bd735fecffe8b7cb9ccc66654a744501ec",
+        "result.json": "dd521a6fb5d44a0e93aee4055342d9d3ba7a902f079d23b6838783f0f94aeeed",
+        "schedstat.after.json": "30f6edc938159f18fbee6ec798b0725f257049581bb2481c598ac1432a34c012",
+        "schedstat.before.json": "c0749f98f68638e431bf1ac78ed0056902a12db42c8d47d4c6bbd76f489e46d4",
+        "serial.log": "8d5bb51928e9f7f597243a91369aa2acc2c4cb7db1210e79fb471479ff5001f7",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-14-001",
+      "host_clock_ordered": true,
+      "host_ns": 1112806932,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2319251099844,
+        "start": 2318150608434
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-14-001/serial.log",
+        "id": "pairQ-reader-14-001",
+        "object": "ffff888000a81850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff888000a81850",
+            "ns": "35548",
+            "observed": "420403600",
+            "owner": "46",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "420403740",
+            "target": "ffff888000a819e8",
+            "top": "47",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff888000a81850",
+            "ns": "32162",
+            "observed": "424167948",
+            "owner": "48",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "424168048",
+            "target": "ffff888000a81858",
+            "top": "49",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84816,
+      "qmp_ns": 927678000,
+      "sha256": {
+        "identity.json": "aa11f1d9786efe2b1f0d060271407e533d13403d34cb1467bdf4833a32e79149",
+        "kmsg.raw": "cef42eb3f076d6067e68b37d05bd1dbab7e8669702438cae7c18f1aec9a1e2ee",
+        "monotonic.json": "8dd44fbc20eb056f9a5165b24f9ad019cd5d33ec623bf0b4662e2a9cefe5d91e",
+        "qmp.jsonl": "9f82d4648cbf55b2376934b89d7ddb85e0b0d654db116150a907c6bfabf6487d",
+        "result.json": "7a851d827950de825bfde29385434f91b8f9c0af17ad7b776f063a5389e6b38d",
+        "schedstat.after.json": "90caed4bdcd015bf44701c56355003e901440e93c10dde33e1a327ff55eb129d",
+        "schedstat.before.json": "77fb9e24a20fa8d9660db7aa68cb55b3a674f48c9dd192fd44f47e2b7b71092d",
+        "serial.log": "e76aa0b3683dda141ad6f56c4be170c92babec2360f4e432c5f48a74d8cac7f9",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-15-001",
+      "host_clock_ordered": true,
+      "host_ns": 1057728515,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2320316127257,
+        "start": 2319270814665
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "247,1",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-15-001/serial.log",
+        "id": "pairQ-reader-15-001",
+        "object": "ffff8880009d9850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff8880009d9850",
+            "ns": "48964",
+            "observed": "395575106",
+            "owner": "46",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "395575206",
+            "target": "ffff8880009d99e8",
+            "top": "47",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff8880009d9850",
+            "ns": "102906",
+            "observed": "399136328",
+            "owner": "48",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "399136428",
+            "target": "ffff8880009d9858",
+            "top": "49",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84833,
+      "qmp_ns": 927589000,
+      "sha256": {
+        "identity.json": "5a450b608e77c08c39d1457a212fb43aea299407331ad91bd2884c4133916166",
+        "kmsg.raw": "3b13230cc80f442ed32d4f82fdb3e70525923e0bd01b9620f0554c144aee1342",
+        "monotonic.json": "93e29ac980fe1f4fc3eada9a05e9cf7a02f6bd5d393ec94fa154fcda97baa453",
+        "qmp.jsonl": "012cd093ed9afb8dcfe96e36ec7ec0ce628a7ee4b5f0d3d19ef4398a6405576e",
+        "result.json": "bdf298588a5b685d9b9ae56849ea6b9e7cb3ce188f214c9c0ce42c7cf087874b",
+        "schedstat.after.json": "426d950a81e50f2b2be23ab0b7f7625bfe5e8d4d234ad352ad86e3b7ff2e36e6",
+        "schedstat.before.json": "8c16d62bfb90f0ef1e217f87e9d5a511faaa62480b5daac6ce262b1433131dd4",
+        "serial.log": "32b62bf8ee4ab523a38193bc1c37ef9703aa839b728edefe6bae320aa0032387",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-15-001",
+      "host_clock_ordered": true,
+      "host_ns": 1147368651,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2321470594055,
+        "start": 2320335599928
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-15-001/serial.log",
+        "id": "pairQ-spin-15-001",
+        "object": "ffff888000500850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "45",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000500850",
+            "ns": "68490",
+            "observed": "427879509",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "427879759",
+            "target": "ffff888000500850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "46",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000500850",
+            "ns": "53842",
+            "observed": "431276589",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "431276699",
+            "target": "ffff888000500850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "48",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84843,
+      "qmp_ns": 1009127000,
+      "sha256": {
+        "identity.json": "59ee347206dc12e8c58b294ab3a4445066da98d99cbee94ce3004b11172d3d3e",
+        "kmsg.raw": "0904969196d72592fdd8407f19263d603c9a6177c52ff705b5b1a7f5a61ecafa",
+        "monotonic.json": "3ba387caf0b47fbfe4c0857e193ac17868058f6fac075a9e039e9717b5ba838c",
+        "qmp.jsonl": "2e5e7449cc4a6b935938bb5eeb7b6f8b4cad34ab6eedce5d0d931d9a4400ff2f",
+        "result.json": "22f769099ba73b3997a6fe89db576eeb21b5e674bd3fc70dd4eee772d3dd1675",
+        "schedstat.after.json": "ae9e808b696a485a29c545e741580e85fbb9b0cb3a9f6e27f6fe526462e15df5",
+        "schedstat.before.json": "3881f1d92e8286dbd03297765bc9a57142b3f3b66fa806aff6358567739e5889",
+        "serial.log": "e163f4a1dea0394c2a3cac8d447a180915ac4d83b15b371cd31cbf0ee7618620",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-16-001",
+      "host_clock_ordered": true,
+      "host_ns": 1147613627,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2322625331638,
+        "start": 2321492322779
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-16-001/serial.log",
+        "id": "pairQ-spin-16-001",
+        "object": "ffff8880005a0850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880005a0850",
+            "ns": "111191",
+            "observed": "438668113",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "438668494",
+            "target": "ffff8880005a0850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "48",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "49",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880005a0850",
+            "ns": "78219",
+            "observed": "442448306",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "442448596",
+            "target": "ffff8880005a0850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "50",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84859,
+      "qmp_ns": 1009919000,
+      "sha256": {
+        "identity.json": "a5c62984acd7b44d78341b054e879a8b33fc98906a8884663cef095552cffff9",
+        "kmsg.raw": "801c01be3c2bd4864acbfaf0866adf4203ee674d0b305bd6e7f2734b8e2e391a",
+        "monotonic.json": "c894d18c2627b739110f88fa80cb431fb1fa5a2699edeff4d2dbc5e3083272e0",
+        "qmp.jsonl": "e233da4bcd182f8b3cd7ca1664737e96bf67db0d85e99bb79498afa56cd6ea5c",
+        "result.json": "11af0ed8564acc6f88949e9f9e292a73ec6f98707cb9c7c21747f66641beaebc",
+        "schedstat.after.json": "834aa64639ad44f91c0088d17ca4934dad60e1cef0b0b4f95f7ef0f89f2a377b",
+        "schedstat.before.json": "4c05c81d4e61a02d6b05e109774a2154b78bf4a07f2c247690fa9974cdd6ab07",
+        "serial.log": "73f183752c6e90b15eb2d3df037d49cd5c80319a6d5b280289e329c2f8c99132",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-16-001",
+      "host_clock_ordered": true,
+      "host_ns": 1056392945,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2323688821898,
+        "start": 2322645529456
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "247,1",
+          "file": "247,1",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-16-001/serial.log",
+        "id": "pairQ-reader-16-001",
+        "object": "ffff888000a71850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "45",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff888000a71850",
+            "ns": "58612",
+            "observed": "397691045",
+            "owner": "45",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "397691145",
+            "target": "ffff888000a719e8",
+            "top": "46",
+            "tries": "-1,0,0,1,1",
+            "waiter": "46",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff888000a71850",
+            "ns": "14958",
+            "observed": "401083376",
+            "owner": "47",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "401083467",
+            "target": "ffff888000a71858",
+            "top": "48",
+            "tries": "0,0,0,1,1",
+            "waiter": "48",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84875,
+      "qmp_ns": 928603000,
+      "sha256": {
+        "identity.json": "d2399d9c45104b93e839c06fa27074f02552460216773ca7289d2377b7887a9b",
+        "kmsg.raw": "4279c552ed4eaef26cc976f67b5689ea660f99d733e81dc209b7c046d63b3983",
+        "monotonic.json": "162095beecfe56f4cb69bee11b226ae085918a6a3bf5319313c66e6ebe3fb182",
+        "qmp.jsonl": "e504822370866d08d75e8c407a265a3caa41c22d431f47f0df1b329d18023f7f",
+        "result.json": "4cea189895a6ed51c75e4ee3c6e50310b6df2f97b1cb7f2513d7656a9d42cd53",
+        "schedstat.after.json": "fc0224603c08d7fdbea6a60d993d9d43a3c2f8b39be6dc0c001dea8d84e17237",
+        "schedstat.before.json": "27660b26a15929e691b11e259fb485bfbcc40b7d5c62984641eaafb2c9780f5a",
+        "serial.log": "1820fc442b49143943d6742c77f6e4e510888ab8366af4ec90430fbd5295003d",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-17-001",
+      "host_clock_ordered": true,
+      "host_ns": 1101629331,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2324797315112,
+        "start": 2323708439550
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "247,1",
+          "file": "246,2",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-17-001/serial.log",
+        "id": "pairQ-reader-17-001",
+        "object": "ffff8880009bf850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff8880009bf850",
+            "ns": "135809",
+            "observed": "407414564",
+            "owner": "47",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "407414804",
+            "target": "ffff8880009bf9e8",
+            "top": "48",
+            "tries": "-1,0,0,1,1",
+            "waiter": "48",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "49",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff8880009bf850",
+            "ns": "84320",
+            "observed": "411231892",
+            "owner": "49",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "411232013",
+            "target": "ffff8880009bf858",
+            "top": "50",
+            "tries": "0,0,0,1,1",
+            "waiter": "50",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84887,
+      "qmp_ns": 968895000,
+      "sha256": {
+        "identity.json": "4e41c5f220034713d4eccbf1ed0ff6117c61bb3204fe3872b43dea8ccb85e9f6",
+        "kmsg.raw": "07185a60684fe86f1aa19ca06ff1110f2cb160d0d8a5c1127dd0cacbfc6718a2",
+        "monotonic.json": "c9696379c0adfa3e7b44565fe94c36138c67e06037074eae9be273a875d30afa",
+        "qmp.jsonl": "8e93d53f884b802cb55eacb2a688ec19f9e5d0024361a0be20f305ea02fcc869",
+        "result.json": "61e43e7ece7f3ef7a7d91d42b2af08c1370eade91dc4827c438a22de76cc198d",
+        "schedstat.after.json": "bd0904afc53713e51186ab37c26586a375ec5ee8c855e5a3ec308fa4e4a53aee",
+        "schedstat.before.json": "a475a812ca544816af49423db422147a8bbbe730c97a5a5bdcd9859d625f1692",
+        "serial.log": "930155a2304889a5a1cd16d184c189fe6cc2ca0b958465f26cb8284e3e8d6870",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-17-001",
+      "host_clock_ordered": true,
+      "host_ns": 1060705409,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2325864811596,
+        "start": 2324815734539
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-17-001/serial.log",
+        "id": "pairQ-spin-17-001",
+        "object": "ffff888000a20850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a20850",
+            "ns": "111491",
+            "observed": "426466132",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "426466573",
+            "target": "ffff888000a20850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "48",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "49",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a20850",
+            "ns": "79611",
+            "observed": "430349546",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "430349646",
+            "target": "ffff888000a20850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "50",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84903,
+      "qmp_ns": 927982000,
+      "sha256": {
+        "identity.json": "819e938a236315238b97521cda8dcef3ed3266504eb2ede916bba02ddee96216",
+        "kmsg.raw": "4ab59fe69a03bc5f0df054bbf96ceb99ca8d3f219354aafd0b12a72e92f497e6",
+        "monotonic.json": "600295c3ec6984efe9704a038732ef660cbc30764a25b4bc8a3af26cb7c79313",
+        "qmp.jsonl": "ea14bf1dec706c2ac33eae75703a179c477413bd8a81e88d4efc5d1bf3db5805",
+        "result.json": "2b381c077f03c42b0e9d9118d373186d5d707425ba8cff134f14c5f52c0f1d85",
+        "schedstat.after.json": "8fcaa0bdb89249377ecae54f8ef89b2d5bb18281a029d43eecf0636764d88717",
+        "schedstat.before.json": "3ce18044f9e508442aa879a36442e42e359c30ae64662bf91d1f56f2ed71d095",
+        "serial.log": "e291a64877e21d14e8eb8e2723495b1e2e1b95eb0d7ae3c50c7927b671f450ac",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-18-001",
+      "host_clock_ordered": true,
+      "host_ns": 1064204286,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2326935841424,
+        "start": 2325883460869
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-18-001/serial.log",
+        "id": "pairQ-spin-18-001",
+        "object": "ffff888000a7c850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a7c850",
+            "ns": "80684",
+            "observed": "431290378",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "431290798",
+            "target": "ffff888000a7c850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff888000a7c850",
+            "ns": "78509",
+            "observed": "435181521",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "435181652",
+            "target": "ffff888000a7c850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84916,
+      "qmp_ns": 968198000,
+      "sha256": {
+        "identity.json": "7260aa3798962de863f1f522b4e54131209a7b7475780b3619c6df279517970e",
+        "kmsg.raw": "28f2ee209e3123e993842437dedeef1c2cfb234c5814a7f1e523913c3ce80b75",
+        "monotonic.json": "39483817a51e874677fb5e8b7491f039b801347b94a058b700fbe1f05b971666",
+        "qmp.jsonl": "32c81dd52764c892257d7fe16f5a0207a0830c29de78dd0f2b320ce54f030120",
+        "result.json": "59b0f520bb3a27a15304e8c370269b443bc3cfe054b398396b9234a01011b466",
+        "schedstat.after.json": "352e8d237b7031bbe18216ea0fe6d3db27b2c38cac23061c15c523e8b48c2ec4",
+        "schedstat.before.json": "3f4bcdbcae6fafbd9e40019241381f213e617b4b8349b0ec0f6932dcedb78d78",
+        "serial.log": "1fdc639dfbf5e37b9be5af07d5e946ad19a5922f31db982bd43155e0227c1ffb",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-18-001",
+      "host_clock_ordered": true,
+      "host_ns": 1220599291,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2328163385281,
+        "start": 2326955035752
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-18-001/serial.log",
+        "id": "pairQ-reader-18-001",
+        "object": "ffff888000a0b850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff888000a0b850",
+            "ns": "50687",
+            "observed": "541098302",
+            "owner": "46",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "541098402",
+            "target": "ffff888000a0b9e8",
+            "top": "47",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff888000a0b850",
+            "ns": "15800",
+            "observed": "544654104",
+            "owner": "48",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "544654234",
+            "target": "ffff888000a0b858",
+            "top": "49",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84932,
+      "qmp_ns": 1089355000,
+      "sha256": {
+        "identity.json": "b624b7a8109c24b3b29681b10bcf707cb2c8f4084c6747d97a180099764fef2c",
+        "kmsg.raw": "7ba850a98d97098ee1b556695ee0249fd3a6f0c425d7e97334d5859e0fd668a7",
+        "monotonic.json": "cbc77fab6bb11cb13e895d5a87e63fddc99f4fae060ffbe650e096603a8e6090",
+        "qmp.jsonl": "f49ba22edcf30d3d58f4f51902c505b19cdec7f03a1c4ac9586bb57f01f80cf3",
+        "result.json": "81839dff55785b7e709d3b901dd6c691383da475e453a4f18250938f4e7bb8a0",
+        "schedstat.after.json": "ea651eede8227a7b06e869bd27868776eb6bfc40deb7128bfe3003010861fadf",
+        "schedstat.before.json": "19a0ee60f01eb8a898c11921a130f45983399e62113860c7052f136145bda142",
+        "serial.log": "2000513dd90f74b9bce6920cce0194eeda5b25506f7b722994077845e3e53130",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-19-001",
+      "host_clock_ordered": true,
+      "host_ns": 1070927354,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2329241236553,
+        "start": 2328183236988
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "247,1",
+          "file": "247,1",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-19-001/serial.log",
+        "id": "pairQ-reader-19-001",
+        "object": "ffff888000a35850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "45",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff888000a35850",
+            "ns": "64763",
+            "observed": "428752733",
+            "owner": "45",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "428752853",
+            "target": "ffff888000a359e8",
+            "top": "46",
+            "tries": "-1,0,0,1,1",
+            "waiter": "46",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "47",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff888000a35850",
+            "ns": "39325",
+            "observed": "432656300",
+            "owner": "47",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "432656430",
+            "target": "ffff888000a35858",
+            "top": "48",
+            "tries": "0,0,0,1,1",
+            "waiter": "48",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84942,
+      "qmp_ns": 968842000,
+      "sha256": {
+        "identity.json": "baf639d92c356ae35fdada028508ae9bd356ed6bd547072a1d85490da7458fe1",
+        "kmsg.raw": "c759db041db41caf55a46f86d14027e33dac42b27f1e32609cb47a8f78dd9043",
+        "monotonic.json": "deb6c0e7fcc7599da61c2a0c0eb070fb8a25b56149a291b782efd6a49db57658",
+        "qmp.jsonl": "730a78e4891ea2429a4aead9592801a9e743990a7093a67dd5ebe1b1f3f758a9",
+        "result.json": "bf7b3daad4919cd6a292c7ff5f989958fa75f7a83be70ca164beb6cb7c35ab18",
+        "schedstat.after.json": "9e6d61dfe50e920fe20afabc62610ff12b3ff32024910e4f74a9ce8a0efbf5b2",
+        "schedstat.before.json": "c327078328a552856ce3269c58b174c78c1d8ae39227f58712eede9cdb6f61fb",
+        "serial.log": "c716c982b1a6bf9ea0445852e8628869395927b5c32bdc668613bf0a17aa76d6",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-19-001",
+      "host_clock_ordered": true,
+      "host_ns": 1103166661,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2330351402254,
+        "start": 2329260842843
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "247,1",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-19-001/serial.log",
+        "id": "pairQ-spin-19-001",
+        "object": "ffff88800053e850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff88800053e850",
+            "ns": "89601",
+            "observed": "437819575",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "437819685",
+            "target": "ffff88800053e850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff88800053e850",
+            "ns": "36019",
+            "observed": "441619289",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "441619570",
+            "target": "ffff88800053e850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84968,
+      "qmp_ns": 975033000,
+      "sha256": {
+        "identity.json": "62aa9158168c813efefd20d091c4916f48bc0847fe409075a2e18fccedf675e2",
+        "kmsg.raw": "24fb434bd5b4c6bb029bbfb2f2c87c775cbc9d8bd3daa50a4efd2ca1d1af33cf",
+        "monotonic.json": "ea99005f35e85dd445ceb02977b601b18198130bf6890a86865bb5e1ed9f071c",
+        "qmp.jsonl": "b566c226fd3dc95fe0acc5a5cfcfee9226749f67db6ccec22b67ed259dc7e0dd",
+        "result.json": "06a08464df494ff93596dd5d55878267ee4ef0fa55ce5924903d97fac6c38c08",
+        "schedstat.after.json": "0a79f0c9730fa054b5d355de58586bec3ce7aeeb3c2de856e462aa269f4f0098",
+        "schedstat.before.json": "cd83be5cba9599541d7ed97fd6783ae11fa7327f9215687469c0c4ed99198afa",
+        "serial.log": "f83877d74d939821758affcacecb24afe1d6d2a158f2289f87bbf599d9385661",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "spin",
+      "boot": "pairQ-spin-20-001",
+      "host_clock_ordered": true,
+      "host_ns": 1100548024,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2331458880108,
+        "start": 2330370458710
+      },
+      "observations": {
+        "arm": "spin",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "qrw",
+          "qrw",
+          "qrw",
+          "qrw",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-spin-20-001/serial.log",
+        "id": "pairQ-spin-20-001",
+        "object": "ffff8880003f2850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880003f2850",
+            "ns": "33353",
+            "observed": "404257654",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "404257874",
+            "target": "ffff8880003f2850",
+            "top": "0",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "retry",
+            "lock": "ffff8880003f2850",
+            "ns": "15610",
+            "observed": "407906273",
+            "owner": "0",
+            "prio": "89,89,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "407906393",
+            "target": "ffff8880003f2850",
+            "top": "0",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84978,
+      "qmp_ns": 969361000,
+      "sha256": {
+        "identity.json": "1dcf604ed78da150b7571fa88b73b023fbe650a1a3a3bd340c8d45a1340cf238",
+        "kmsg.raw": "226bd6566fc78573f1812a509344ceebb4bac41bb0b45a7461f7446d253dff46",
+        "monotonic.json": "8a846f86186e9c1fc908cfe34e0af1f7e674e87d429713a2187f686db2c7563f",
+        "qmp.jsonl": "dad65a7e51956d8cb36aaa7e9bb23a2a4d4b28b2bdce2c9ea1714d8033f0d5c1",
+        "result.json": "a84ac73e2f16cde62b74b34b9e9c64b5eef32f6587a9f6946055e98328e21b64",
+        "schedstat.after.json": "8a167d709369bf55b761c8db54851b547d920ad0e4766a7a084be81c2c69e86d",
+        "schedstat.before.json": "c7f806823314a7189c2dea21f5b9e946313501adc4a3b9aca27c76b82c4ca0fb",
+        "serial.log": "5051bd73d384cf2006609ef62558709aa84252810292b92e7e4b2b59e2228000",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "arm": "reader",
+      "boot": "pairQ-reader-20-001",
+      "host_clock_ordered": true,
+      "host_ns": 1220214713,
+      "monotonic": {
+        "boot": "d15de22ff4f35923a3a009e0ee85f6f65203d5e9f806a4de0b2613c000e2dffa",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 2332686017526,
+        "start": 2331479206600
+      },
+      "observations": {
+        "arm": "reader",
+        "burst": {
+          "dir": "248,0",
+          "file": "248,0",
+          "mounts": "32"
+        },
+        "edges": [
+          "gate",
+          "guard",
+          "guard",
+          "gate",
+          "umount"
+        ],
+        "file": "/home/zhoujingyi/ka-stage3-1220/udfq01/team1/full/pairQ/boots/pairQ-reader-20-001/serial.log",
+        "id": "pairQ-reader-20-001",
+        "object": "ffff888000a6f850",
+        "ops": [
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "46",
+            "kill_ok": "0",
+            "kind": "guard",
+            "lock": "ffff888000a6f850",
+            "ns": "87205",
+            "observed": "519681518",
+            "owner": "46",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "519681659",
+            "target": "ffff888000a6f9e8",
+            "top": "47",
+            "tries": "-1,0,0,1,1",
+            "waiter": "47",
+            "write": "0"
+          },
+          {
+            "blocked": "0",
+            "clean": "1",
+            "high": "19,19",
+            "holder": "48",
+            "kill_ok": "0",
+            "kind": "gate",
+            "lock": "ffff888000a6f850",
+            "ns": "21090",
+            "observed": "523270663",
+            "owner": "48",
+            "prio": "89,19,89",
+            "rc": "-4",
+            "retry": "1",
+            "signal": "523270773",
+            "target": "ffff888000a6f858",
+            "top": "49",
+            "tries": "0,0,0,1,1",
+            "waiter": "49",
+            "write": "1"
+          }
+        ]
+      },
+      "pid": 84994,
+      "qmp_ns": 1089017000,
+      "sha256": {
+        "identity.json": "84c0bcf7288bfc2612af6c68a17e6eef2bfbd667b4dfde709254d8a34507a483",
+        "kmsg.raw": "f777ffa693e161b56a7d4e363b5482fe06bec3257aa1af5d942a1ba8f0247d56",
+        "monotonic.json": "1babcb9258daeec8a19c680df4f6bb892bc6fa1c1470b06626b06683351a5581",
+        "qmp.jsonl": "b0f2b83dcd49cce93f15c447c5c6c98ff1fb69701ef4804e627402aec4280ab5",
+        "result.json": "4c5ed041aa0765f911f7e065d3303cc2fff8d1f888ae60615ec435a2275e3eb5",
+        "schedstat.after.json": "12d314167d2d1c46345919bfe665e351675b3c7a74c2a94d89020056b916dcb6",
+        "schedstat.before.json": "205a81511b2202180b28640dc8afdfbd420eb74a64d1e4aa77fd5fed105eb4cc",
+        "serial.log": "ea47b52516a169b1c65130eed62eca169fee527d820775f2ecc9d917639bf9de",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "strict_20_each": true,
+  "wall_clock_anomalies": []
+}

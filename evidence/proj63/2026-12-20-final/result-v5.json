@@ -1,0 +1,46 @@
+[
+  {
+    "guest": "v5-01-B",
+    "serial": "e48546dab1a6cdb437862732cce90b3bad1690274eeaf7c09c45c312a8e10ad4",
+    "kernel": "05dfaea228a3fff0795aa677296f6fc216cd091a8a070a9eb8f6e0db19ef820b",
+    "initrd": "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef",
+    "start": 1797772209451332981,
+    "end": 1797772210245553226,
+    "cases": {
+      "v5": 1
+    }
+  },
+  {
+    "guest": "v5-01-on",
+    "serial": "11b8e280d855493e23bd43f61b18915705f1c2a9336b0d54116744d8178d2f4c",
+    "kernel": "43f0525fa0c4d911dae45b06ae4558a42ef11322bc7c527ed8fdcf39dbb2eaa1",
+    "initrd": "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef",
+    "start": 1797772210254390993,
+    "end": 1797772210949861551,
+    "cases": {
+      "v5": 1
+    }
+  },
+  {
+    "guest": "v5-02-on",
+    "serial": "f3c5febf5da8fe661bacdde08854ee010df2d168cf0355a7290417168036df65",
+    "kernel": "43f0525fa0c4d911dae45b06ae4558a42ef11322bc7c527ed8fdcf39dbb2eaa1",
+    "initrd": "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef",
+    "start": 1797772210958577818,
+    "end": 1797772211648781341,
+    "cases": {
+      "v5": 1
+    }
+  },
+  {
+    "guest": "v5-02-B",
+    "serial": "24b6ea5138975a2130287115a476e06dc61e13d497a968c11556190b53414cff",
+    "kernel": "05dfaea228a3fff0795aa677296f6fc216cd091a8a070a9eb8f6e0db19ef820b",
+    "initrd": "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef",
+    "start": 1797772211657600082,
+    "end": 1797772212321414188,
+    "cases": {
+      "v5": 1
+    }
+  }
+]
