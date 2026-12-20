@@ -1,0 +1,254 @@
+{
+  "scope": "prefix only",
+  "complete": false,
+  "checked_boots": 6,
+  "checked_attempts": 7,
+  "planned_boots": 72,
+  "mutex_pairs": 1,
+  "counts": {
+    "mutex": 14,
+    "rwsem": 12,
+    "typed": 6,
+    "native": 12,
+    "compat": 2
+  },
+  "arms": {
+    "pair-off": 1,
+    "old-off": 1,
+    "compat-off": 1,
+    "pair-on": 1,
+    "old-on": 1,
+    "compat-on": 1
+  },
+  "catalog": {
+    "off": {
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "config": "95011caadaf6b6dca0037fd4cc11d32581867bd57c88bdd217da16280ec38078",
+      "bits": "00000",
+      "nr_cpus": 8,
+      "scx_compiled": false,
+      "boot_disks": {
+        "old": "9ec71f761288e7fddfe95083135c6ad82333632e4f1104b8fc49953994fa0091"
+      }
+    },
+    "on": {
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "config": "a63ec1a1c3ee07228ac5f80506a2a05267e40b3b563e580abf604f1ad229a4fb",
+      "bits": "11111",
+      "nr_cpus": 8,
+      "scx_compiled": false,
+      "boot_disks": {
+        "old": "257badc9c1d26e37fe45f7a7312a3f0fbe3bdb7d2108e850c0a60221f5c08eeb",
+        "v5": "f549ecece460bcffa07c083861d36dbe1e129d0dd689a7834b91197596c8cfda"
+      }
+    },
+    "A": {
+      "kernel": "e5a9d2bff9c0491125065426af0890ddfdb13e2474248a46981ca84e84a269f7",
+      "config": "4b08c2573d7a96c1e1e754c02150f2e0d996a8caee983c99392a3d2b7d004052",
+      "bits": "11100",
+      "nr_cpus": 8,
+      "scx_compiled": false,
+      "boot_disks": {
+        "v5": "7a3080789b80c8c2ac0b83a14892cbd80ee7743e965f46809450d43cae7302ae"
+      }
+    },
+    "B": {
+      "kernel": "becc15b6d81d5ed2771c8c86af6ba0b1ac223a946b1c9d073506689a5ca01c25",
+      "config": "14a1ba06ee8a54f3931e3565ce825b0ceca26e6d3a1ce295eed62fbabf768b07",
+      "bits": "11110",
+      "nr_cpus": 8,
+      "scx_compiled": false,
+      "boot_disks": {
+        "v5": "1eb4de5054fdcfa46c232a31468238592fcca67cb1396fda98cccac09bb6318d"
+      }
+    }
+  },
+  "framed": {
+    "old": {
+      "sha256": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "source": "off",
+      "original": "9ec71f761288e7fddfe95083135c6ad82333632e4f1104b8fc49953994fa0091",
+      "pid1": "562a46be7aaf2e7f7e1a54f95daddfb9f421c51f5eb14ccc14dad8a0b3768749",
+      "redirects": 3,
+      "zero_mtime": true,
+      "new_character_device": "dev/kmsg 0600 1:11",
+      "busybox": "b3c1009e1b5c927e537487c80639cdf404f69e3eb49371d9be5d841672be3ff9"
+    },
+    "v5": {
+      "sha256": "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef",
+      "source": "A",
+      "original": "7a3080789b80c8c2ac0b83a14892cbd80ee7743e965f46809450d43cae7302ae",
+      "pid1": "dcd5c1763f3304ad0f8d26fcd29ce4f96102d44727e5c90b51bd88cc190fb3cc",
+      "redirects": 3,
+      "zero_mtime": true,
+      "new_character_device": "dev/kmsg 0600 1:11",
+      "busybox": "b3c1009e1b5c927e537487c80639cdf404f69e3eb49371d9be5d841672be3ff9"
+    },
+    "rt_auxiliary_only": "ccb65558fa9399590b3a29dbd426109311e9fcb94eb5a224c33d736506de1e5f"
+  },
+  "accepted_disks": {
+    "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6": 4,
+    "9ec71f761288e7fddfe95083135c6ad82333632e4f1104b8fc49953994fa0091": 1,
+    "257badc9c1d26e37fe45f7a7312a3f0fbe3bdb7d2108e850c0a60221f5c08eeb": 1
+  },
+  "monotonic_clock_host": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+  "nonpositive_realtime": [],
+  "primary_compared": false,
+  "rejected": {
+    "wrong_kernel": "wrong kernel",
+    "wrong_initrd": "wrong initrd",
+    "wrong_boot": "wrong boot",
+    "wrong_bios": "wrong bios",
+    "wrong_qemu": "wrong qemu",
+    "zero_duration": "monotonic",
+    "overlap": "overlap or wrong plan order",
+    "no_kvm": "paused KVM",
+    "wrong_pin": "affinity",
+    "exit": "failed guest",
+    "wrong_owner": "chain_cancel holder identity",
+    "wrong_donor": "chain withdrawal",
+    "withdrawal_order": "checkpoint order",
+    "remaining_priority": "rwsem withdrawal",
+    "rwsem_overlap": "writer_writer exclusion",
+    "guest_fault": "kernel or guest fault",
+    "incomplete": "guest banner or completion",
+    "lost_donation": "chain restoration",
+    "old_pulse": "row order P63TL_PULSE case=writer_reader active=1 owner_on_cpu=0 done=1 cpu=1 base=9",
+    "old_holder": "old holder",
+    "old_irq": "row order P63TL_NATIVE op=write_irqsave held=1 irq=1 bh=0 after=0 restored=1",
+    "wrong_compat": "row order P63COMPAT mutex=768 rwsem=384 thread_rwlock=384 rt=0 mpi=1 spi=1 tpi=1 gpi=0 prove=1 cpus=4 readers_per_test=2 PASS"
+  },
+  "excluded_attempts": [
+    {
+      "name": "v5-01-A",
+      "kernel": "e5a9d2bff9c0491125065426af0890ddfdb13e2474248a46981ca84e84a269f7",
+      "initrd": "7a3080789b80c8c2ac0b83a14892cbd80ee7743e965f46809450d43cae7302ae",
+      "cpus": 6,
+      "start_ns": 17184734514901,
+      "end_ns": 17185352417209,
+      "host_ns": 617902308,
+      "realtime_ns": 628917020,
+      "qmp_realtime_ns": 531857000,
+      "serial": "5fde2ee27913ce27a65a1f54548b4b2605a0d7e308b2e192a104ac3c0f85caeb",
+      "evidence": "48f0c19e576d6588899b840199f5d788b157c076e84aa5de16d22cebee7856f9",
+      "accepted": false,
+      "path": "boots/v5-01-A",
+      "reason": "row order P63RUN_TRIGGER_BEGIN",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/A/v5.cpio"
+    }
+  ],
+  "records": [
+    {
+      "name": "pair-01-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 13479666416074,
+      "end_ns": 13480709432920,
+      "host_ns": 1043016846,
+      "realtime_ns": 1062242441,
+      "qmp_realtime_ns": 927310000,
+      "serial": "6a41c12381d2cc781f4bae372f6bdb8ef3e1d1b57efed8b54969170a27aa00b8",
+      "evidence": "818223c2a3b535a2aff606fec2f3ba0fbd85779c2d283ed14d66efb01774a1ba",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-01-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-01-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "9ec71f761288e7fddfe95083135c6ad82333632e4f1104b8fc49953994fa0091",
+      "cpus": 4,
+      "start_ns": 17181115080004,
+      "end_ns": 17181760923598,
+      "host_ns": 645843594,
+      "realtime_ns": 664128717,
+      "qmp_realtime_ns": 531184000,
+      "serial": "ac1a9adc7699879c98b01fcce8be0be525e9eaa23bbf31d18f08739c478a48b6",
+      "evidence": "1949b5d4235430bb4934460d77f62b4f98b850aca3d89993bfed033bc1ad65ca",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-01-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/off/old.cpio"
+    },
+    {
+      "name": "compat-01-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 4,
+      "start_ns": 17181782775600,
+      "end_ns": 17182389832072,
+      "host_ns": 607056472,
+      "realtime_ns": 622585666,
+      "qmp_realtime_ns": 490476000,
+      "serial": "f9a5db7d3f167d7e7f9d22a5572f6645332d2b47745440963898f87f3fb2c097",
+      "evidence": "563a640ee44067bee593ec7941015b48fda5044070f15f28de965d60662e215e",
+      "cases": {
+        "compat": 1
+      },
+      "path": "boots/compat-01-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-01-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 17182406880327,
+      "end_ns": 17183422648280,
+      "host_ns": 1015767953,
+      "realtime_ns": 1026726823,
+      "qmp_realtime_ns": 896515000,
+      "serial": "b90b5116b012703169ad088b71e4ef8c86e32ab529b044fc647dbdc8c8c56a82",
+      "evidence": "2be12133b5d915b3eaaaf872d9285c214effe841b95d974a111fa5b5f9ea6a88",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-01-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-01-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "257badc9c1d26e37fe45f7a7312a3f0fbe3bdb7d2108e850c0a60221f5c08eeb",
+      "cpus": 4,
+      "start_ns": 17183441488793,
+      "end_ns": 17184095900508,
+      "host_ns": 654411715,
+      "realtime_ns": 665668005,
+      "qmp_realtime_ns": 531173000,
+      "serial": "550179201e4c1f4627ec451d33c71d50c99a22e810d834de937f2c5fc99c6420",
+      "evidence": "e8c77a23baecd693389985625c6fbeaf7d94d251b7aa776b21b434bb2eff0de2",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-01-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/on/old.cpio"
+    },
+    {
+      "name": "compat-01-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 4,
+      "start_ns": 17184113989509,
+      "end_ns": 17184717455745,
+      "host_ns": 603466236,
+      "realtime_ns": 615258952,
+      "qmp_realtime_ns": 490065000,
+      "serial": "186b68ffa24528c7b2a57f5969f51af76579dbff81f8b777265b9a4855e4dccd",
+      "evidence": "d6a03a3f54bb4643e5a86211c27add6ee6404365437246ff0cb016b20e8a99e9",
+      "cases": {
+        "compat": 1
+      },
+      "path": "boots/compat-01-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    }
+  ]
+}

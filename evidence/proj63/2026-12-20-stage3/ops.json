@@ -1,0 +1,802 @@
+[
+  {
+    "boot": "ops01-reader-01",
+    "serial": "7b1b75c7c9cdbbb5d8b0058ed536fe39fe2a29317dd6d8fc16f9bb0c10757931",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "43122"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "37340"
+      ]
+    ],
+    "wall_ns": 832652348
+  },
+  {
+    "boot": "ops01-spin-01",
+    "serial": "3f38cfb78d71dbad7c7f29a1af607bf485ab3b1b1a92b9c8f37037afab3fb1b4",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "89991"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "15379"
+      ]
+    ],
+    "wall_ns": 794185881
+  },
+  {
+    "boot": "ops01-spin-02",
+    "serial": "dbba5dca8cf4270260f9a44c965fd3b84110a3588722a26d7be780ea66255aba",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "119948"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "208497"
+      ]
+    ],
+    "wall_ns": 791241084
+  },
+  {
+    "boot": "ops01-reader-02",
+    "serial": "896b856e6e4223913f00a5000f15b8a058866bcb356c93ab53c48096ff17523a",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "68100"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "50305"
+      ]
+    ],
+    "wall_ns": 781911504
+  },
+  {
+    "boot": "ops01-reader-03",
+    "serial": "1581f843167444f58007c3b1709e694d31af82c122867c0f13f251f45d18bbc9",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "42009"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "21350"
+      ]
+    ],
+    "wall_ns": 786321849
+  },
+  {
+    "boot": "ops01-spin-03",
+    "serial": "920d466f1d0d26b424fda88d35ab5d8ae09e713473148fa911be031847340884",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "37881"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "20448"
+      ]
+    ],
+    "wall_ns": 739885836
+  },
+  {
+    "boot": "ops01-spin-04",
+    "serial": "a4b9ae0f8b2b4feee9cf48c90afd915e858536b7de63df9db49de665857ee0ed",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "64843"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "134998"
+      ]
+    ],
+    "wall_ns": 802486047
+  },
+  {
+    "boot": "ops01-reader-04",
+    "serial": "a1aea8becead0582c77ecb7a80a83e545ab79af7ba9f1adeaffb564a7d82346a",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "41418"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "38202"
+      ]
+    ],
+    "wall_ns": 778786349
+  },
+  {
+    "boot": "ops01-reader-05",
+    "serial": "df8218437e19783e0f3136eaf31472fc4af459dee85b94ee040bc66fa073fb47",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "60675"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "20950"
+      ]
+    ],
+    "wall_ns": 729567729
+  },
+  {
+    "boot": "ops01-spin-05",
+    "serial": "828fa7715046e7819c7ceacc3ef1297a3956274a47450ca5a797072332c5baf8",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "63671"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "104928"
+      ]
+    ],
+    "wall_ns": 751513760
+  },
+  {
+    "boot": "ops01-spin-06",
+    "serial": "ea0b07b0dc61b65fb02c9dc6a33ba890a32bcbc0f2b00a217194b08b3df8b36e",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "160575"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "100490"
+      ]
+    ],
+    "wall_ns": 780285038
+  },
+  {
+    "boot": "ops01-reader-06",
+    "serial": "16eaeb0aa5ab49a6c62782f948a50ea9d464a1a8bf392ed13c2031dabec03988",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "68981"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "54895"
+      ]
+    ],
+    "wall_ns": 746562886
+  },
+  {
+    "boot": "ops01-reader-07",
+    "serial": "3c2585d6ac42ab2d414073fc2ff219440b53f5e282ad158dc6f0b2a582e7fab9",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "239184"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "44415"
+      ]
+    ],
+    "wall_ns": 772240291
+  },
+  {
+    "boot": "ops01-spin-07",
+    "serial": "ae050c64277b46a07465dd0e3147208af7551233af961059f12649f784f87559",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "136138"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "40266"
+      ]
+    ],
+    "wall_ns": 780666468
+  },
+  {
+    "boot": "ops01-spin-08",
+    "serial": "09017b2128b6199df8a6611a83aea7a3158b5c981ef66ed8ec03c5e950254bd0",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "217222"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "86545"
+      ]
+    ],
+    "wall_ns": 750832056
+  },
+  {
+    "boot": "ops01-reader-08",
+    "serial": "3bdf1385a324bce307394e0b75c4ae4218a9a956326baf9a936e67b74e7c8694",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "67579"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "39335"
+      ]
+    ],
+    "wall_ns": 747454251
+  },
+  {
+    "boot": "ops01-reader-09",
+    "serial": "62c538bf6c8945561ce33a430796ae36c63d635099389f2bf0f33037cf3de7d7",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "38133"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "15670"
+      ]
+    ],
+    "wall_ns": 784099058
+  },
+  {
+    "boot": "ops01-spin-09",
+    "serial": "c3ac2c6197bfc11e1415566423ea11946963e6bd1532e79f899c2a65fc605214",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "135929"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "120740"
+      ]
+    ],
+    "wall_ns": 787772153
+  },
+  {
+    "boot": "ops01-spin-10",
+    "serial": "56d24fab5d1b6ae78b6dbad1670933ec436e85f2486170985f5e6dd7da53b653",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "132802"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "18205"
+      ]
+    ],
+    "wall_ns": 732497405
+  },
+  {
+    "boot": "ops01-reader-10",
+    "serial": "fe43511e397e1e8edd2e2a503b01d3967f20a57ffadea1ab6aa6ff955832289a",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "101422"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "21902"
+      ]
+    ],
+    "wall_ns": 789976072
+  },
+  {
+    "boot": "ops01-reader-11",
+    "serial": "1f53f1d8685a2c008d6a7570c21f605d4766c0810673eb637ee42bdbc03d555a",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "182977"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "36959"
+      ]
+    ],
+    "wall_ns": 783457033
+  },
+  {
+    "boot": "ops01-spin-11",
+    "serial": "514f241ee898741fc30a5f2349469aa9bb389ff95bdef529e7efdd0c902532e3",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "53632"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "14748"
+      ]
+    ],
+    "wall_ns": 775436506
+  },
+  {
+    "boot": "ops01-spin-12",
+    "serial": "986e755132bad0793d88430aec9fceccdfa3f75c7a3a1c6409d4061386a0bf79",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "55856"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "101744"
+      ]
+    ],
+    "wall_ns": 779726582
+  },
+  {
+    "boot": "ops01-reader-12",
+    "serial": "54fcc2a33c6aface31fdf78d03d1451dbf17a504dd5e78e9380d8f1d692e550d",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "30037"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "87717"
+      ]
+    ],
+    "wall_ns": 781779338
+  },
+  {
+    "boot": "ops01-reader-13",
+    "serial": "45fd4583d6703ee6d00797a6117efc196afb7121ca5c26be61b9d077e590acd3",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "33643"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "17153"
+      ]
+    ],
+    "wall_ns": 738600051
+  },
+  {
+    "boot": "ops01-spin-13",
+    "serial": "0bf8d93580a87f77980beaf1839b5af8bfbce10d140d265026b66046af9b98ab",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "77888"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "19468"
+      ]
+    ],
+    "wall_ns": 751128255
+  },
+  {
+    "boot": "ops01-spin-14",
+    "serial": "2c50f3188d1a4d168d7a1eaa295cde46a1a11d0bdb53183d27ad06cf9866cfa6",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "63420"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "15249"
+      ]
+    ],
+    "wall_ns": 779712751
+  },
+  {
+    "boot": "ops01-reader-14",
+    "serial": "f9a16fe8a972f2a504ec10d825a859705ba7c53e3bb3ef401d3f815952d2ddf6",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "57850"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "19537"
+      ]
+    ],
+    "wall_ns": 740725951
+  },
+  {
+    "boot": "ops01-reader-15",
+    "serial": "7a6be41953ff2dc676240374cc646164ca212736d70d890cdef84f5e1b94eff5",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "34185"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "24978"
+      ]
+    ],
+    "wall_ns": 738748712
+  },
+  {
+    "boot": "ops01-spin-15",
+    "serial": "6d456ee4b9cd97ecd946cba8d2e1f93e9658aece90b7c31164d93f9325ae5e35",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "193552"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "77467"
+      ]
+    ],
+    "wall_ns": 894970351
+  },
+  {
+    "boot": "ops01-spin-16",
+    "serial": "a0b63945e284b923dc518e4b82930de46af94751f419d2bcd5f9295ee4b15b4a",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "132191"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "87576"
+      ]
+    ],
+    "wall_ns": 777188681
+  },
+  {
+    "boot": "ops01-reader-16",
+    "serial": "7a5a3fc47b2703116abdf4a892ef66893eac309deea3eadde7db61f782816641",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "91093"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "64332"
+      ]
+    ],
+    "wall_ns": 748074007
+  },
+  {
+    "boot": "ops01-reader-17",
+    "serial": "d217283c46eb8a174967d38c2c0d6f095cb6b3d5187ed59e5c74a15d489d1bf3",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "165765"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "14959"
+      ]
+    ],
+    "wall_ns": 779191453
+  },
+  {
+    "boot": "ops01-spin-17",
+    "serial": "753a609513a4f802eef148151d66a869a577b11ab81e7aa2ed3de8da69eec03d",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "38243"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "55906"
+      ]
+    ],
+    "wall_ns": 735064146
+  },
+  {
+    "boot": "ops01-spin-18",
+    "serial": "94f4f96a2aa8eff988a76982f48ff5ea0704d063285d2761369320f8d7f2fdf0",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "26671"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "16220"
+      ]
+    ],
+    "wall_ns": 771391239
+  },
+  {
+    "boot": "ops01-reader-18",
+    "serial": "af5c208a2b58edc84a5f05d8f347e295d7ecd2a754b2f462ad9fa74b728d8822",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "57418"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "21591"
+      ]
+    ],
+    "wall_ns": 739272348
+  },
+  {
+    "boot": "ops01-reader-19",
+    "serial": "f52c437adb4bb8883e2faa8d6498aba4965c4c5674ceb35164535b520ef4d50d",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "69120"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "39746"
+      ]
+    ],
+    "wall_ns": 773143100
+  },
+  {
+    "boot": "ops01-spin-19",
+    "serial": "2fe503299b9e122c2e8a2338247283eea37426eb2cb3648846115b9f82aeafba",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "44",
+        "45",
+        "95702"
+      ],
+      [
+        "1",
+        "46",
+        "47",
+        "78069"
+      ]
+    ],
+    "wall_ns": 741817438
+  },
+  {
+    "boot": "ops01-spin-20",
+    "serial": "a81eb75cf0a94149f6dc5ca15133d0f31110148a7c93d8034cf7ec1ba9d33718",
+    "kernel": "1e19e5f6c44d2b09caedcc9fbcb7530f99c0309041da277e21da2412c248e490",
+    "events": [
+      [
+        "0",
+        "45",
+        "46",
+        "120228"
+      ],
+      [
+        "1",
+        "47",
+        "48",
+        "16131"
+      ]
+    ],
+    "wall_ns": 779135653
+  },
+  {
+    "boot": "ops01-reader-20",
+    "serial": "007cb95d2ab309dc5878a831ef6ee7ffad174494d51ca7ea2e5f7eab34565fb4",
+    "kernel": "8d6ba442ce7a28a470b09e2f76266e90ab87746cf9d7791a1ee33b08ac8fdba8",
+    "events": [
+      [
+        "0",
+        "46",
+        "47",
+        "57719"
+      ],
+      [
+        "1",
+        "48",
+        "49",
+        "92565"
+      ]
+    ],
+    "wall_ns": 773105290
+  }
+]

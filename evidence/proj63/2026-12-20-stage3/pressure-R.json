@@ -1,0 +1,1998 @@
+{
+  "externally_bound": true,
+  "images": {
+    "N": "10cef6980d98a56d99f348d5fb93830c1b7e9a05784f451938e36aa9ace6ba1a",
+    "R": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+    "W": "194a1db0cc65e69ce7f51f52e269acdaa4f27d31f1e0058607fa2dd5bc74d0d2"
+  },
+  "paired": {
+    "R_vs_N": {
+      "case_0": {
+        "background_finish_p99_change_pct": [
+          18.79079869159045
+        ],
+        "gate_to_last_measured_endpoint_p99_ns_change_pct": -9.031216480577964,
+        "p99_ns_change_pct": -67.56394960505347,
+        "reduction_at_least_30pct": true
+      },
+      "case_1": {
+        "background_finish_p99_change_pct": [],
+        "gate_to_last_measured_endpoint_p99_ns_change_pct": -23.395415217592813,
+        "p99_ns_change_pct": -23.68166016932524
+      },
+      "case_2": {
+        "background_finish_p99_change_pct": [
+          39.00288826329444,
+          26.066171755845403
+        ],
+        "gate_to_last_measured_endpoint_p99_ns_change_pct": -3.8511747313304037,
+        "p99_ns_change_pct": -34.211522785972235
+      },
+      "case_3": {
+        "background_finish_p99_change_pct": [
+          43.19983021385492,
+          34.159680702053684
+        ],
+        "gate_to_last_measured_endpoint_p99_ns_change_pct": -1.2052168405500718,
+        "p99_ns_change_pct": -29.540744132420905
+      },
+      "case_4": {
+        "background_finish_p99_change_pct": [
+          26.791062880398144,
+          59.45761292695182
+        ],
+        "gate_to_last_measured_endpoint_p99_ns_change_pct": 5.1838364469513065,
+        "p99_ns_change_pct": -29.94797812865635
+      },
+      "read_ops_s_change_pct": 11.5757609812349,
+      "write_ops_s_change_pct": -52.720083621430334
+    },
+    "R_vs_W": {
+      "case_0": {
+        "background_finish_p99_change_pct": [
+          9.438953198010125
+        ],
+        "gate_to_last_measured_endpoint_p99_ns_change_pct": -14.731076513714092,
+        "p99_ns_change_pct": -68.6903138381156,
+        "reduction_at_least_30pct": true
+      },
+      "case_1": {
+        "background_finish_p99_change_pct": [],
+        "gate_to_last_measured_endpoint_p99_ns_change_pct": -35.455889483548845,
+        "p99_ns_change_pct": -35.806966808854455
+      },
+      "case_2": {
+        "background_finish_p99_change_pct": [
+          33.05426094308757,
+          14.045126486191084
+        ],
+        "gate_to_last_measured_endpoint_p99_ns_change_pct": -6.996339064652779,
+        "p99_ns_change_pct": -37.09817931085941
+      },
+      "case_3": {
+        "background_finish_p99_change_pct": [
+          58.23751882665442,
+          33.69726568735598
+        ],
+        "gate_to_last_measured_endpoint_p99_ns_change_pct": 1.097287195866481,
+        "p99_ns_change_pct": -27.248244781729642
+      },
+      "case_4": {
+        "background_finish_p99_change_pct": [
+          23.52152807784679,
+          43.784605894427855
+        ],
+        "gate_to_last_measured_endpoint_p99_ns_change_pct": -1.2367573927247577,
+        "p99_ns_change_pct": -33.1409908207807
+      },
+      "read_ops_s_change_pct": -33.05468361589352,
+      "write_ops_s_change_pct": -4.11271220138591
+    },
+    "balanced": true,
+    "orders": [
+      "NWR",
+      "WRN",
+      "RNW",
+      "NRW",
+      "RWN",
+      "WNR"
+    ]
+  },
+  "runs": [
+    {
+      "arm": "N",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797722967219856895,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "10cef6980d98a56d99f348d5fb93830c1b7e9a05784f451938e36aa9ace6ba1a",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/01-B1-N",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "09d7b14a7e3bbfcfce1f86ef787dfd633a3c8107fd585415cb10ebe072c76719",
+      "solo": {
+        "read_ops_s": 87660209.68039657,
+        "write_ops_s": 140158773.61073092
+      },
+      "start": 1797722939299597971,
+      "subject": "ffffffff819a25a0",
+      "tids": [
+        193096,
+        193097,
+        193098,
+        193099,
+        193100,
+        193101
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "W",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797722995901266874,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "194a1db0cc65e69ce7f51f52e269acdaa4f27d31f1e0058607fa2dd5bc74d0d2",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/02-B1-W",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "64618275f634df3720b1201d1a61a2a4c0f28f41489f0d0e93528990ae699404",
+      "solo": {
+        "read_ops_s": 109938702.99976179,
+        "write_ops_s": 74077088.2785125
+      },
+      "start": 1797722967604772120,
+      "subject": "ffffffff819a2700",
+      "tids": [
+        193114,
+        193115,
+        193116,
+        193117,
+        193118,
+        193119
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "R",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723023742223892,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/03-B1-R",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "4cf004f4241a8d08fd501cc88ef8eee98a5773cc240ce2780b9ed70363396801",
+      "solo": {
+        "read_ops_s": 80577973.84560151,
+        "write_ops_s": 73573458.94947663
+      },
+      "start": 1797722996023137998,
+      "subject": "ffffffff819a27a0",
+      "tids": [
+        193129,
+        193130,
+        193131,
+        193132,
+        193133,
+        193134
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "W",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723051669757113,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "194a1db0cc65e69ce7f51f52e269acdaa4f27d31f1e0058607fa2dd5bc74d0d2",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/04-B2-W",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "5c7976ef312cfa5137faccd424bc3d7d039d9a916c5e7b2262d2cef87b37c354",
+      "solo": {
+        "read_ops_s": 124371368.16855113,
+        "write_ops_s": 72409228.81784774
+      },
+      "start": 1797723023856257855,
+      "subject": "ffffffff819a2700",
+      "tids": [
+        193176,
+        193177,
+        193178,
+        193179,
+        193180,
+        193181
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "R",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723079676251709,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/05-B2-R",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "fa82acaac4912abbbb5bc60b27b9d7e15f0c16c5148c3b854f3378074333ebc5",
+      "solo": {
+        "read_ops_s": 40419241.07842206,
+        "write_ops_s": 60792371.26981624
+      },
+      "start": 1797723051785615782,
+      "subject": "ffffffff819a27a0",
+      "tids": [
+        193192,
+        193193,
+        193194,
+        193195,
+        193196,
+        193197
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "N",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723107750998132,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "10cef6980d98a56d99f348d5fb93830c1b7e9a05784f451938e36aa9ace6ba1a",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/06-B2-N",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "96f2ed7f1fe7846b68740e0c0a6c917d458d5ce69f3bde14c4915136bb45086e",
+      "solo": {
+        "read_ops_s": 111415233.23144297,
+        "write_ops_s": 129825673.5340729
+      },
+      "start": 1797723079796164573,
+      "subject": "ffffffff819a25a0",
+      "tids": [
+        193234,
+        193235,
+        193236,
+        193237,
+        193238,
+        193239
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "R",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723135728789966,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/07-B3-R",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "ef7ff08ba62334c13dab107717cb715ac805349ca88366869e722ae5dc87c81d",
+      "solo": {
+        "read_ops_s": 82546320.20455204,
+        "write_ops_s": 59826516.24835453
+      },
+      "start": 1797723107870689668,
+      "subject": "ffffffff819a27a0",
+      "tids": [
+        193281,
+        193282,
+        193283,
+        193284,
+        193285,
+        193286
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "N",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723163753767915,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "10cef6980d98a56d99f348d5fb93830c1b7e9a05784f451938e36aa9ace6ba1a",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/08-B3-N",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "c3cb58d79943325b079e5a3077bc9fc3807adb076353c6da79e76c2134d59e0d",
+      "solo": {
+        "read_ops_s": 62901677.73639958,
+        "write_ops_s": 142595421.1760815
+      },
+      "start": 1797723135848997641,
+      "subject": "ffffffff819a25a0",
+      "tids": [
+        193324,
+        193325,
+        193326,
+        193327,
+        193328,
+        193329
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "W",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723191839015328,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "194a1db0cc65e69ce7f51f52e269acdaa4f27d31f1e0058607fa2dd5bc74d0d2",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/09-B3-W",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "db776efb3f88cfb56a3040933870cdb3aed016c6a2612eaa0ef695a3c60ec05b",
+      "solo": {
+        "read_ops_s": 124750635.7835747,
+        "write_ops_s": 62170346.14129486
+      },
+      "start": 1797723163870465081,
+      "subject": "ffffffff819a2700",
+      "tids": [
+        193340,
+        193341,
+        193342,
+        193343,
+        193344,
+        193345
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "N",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723219908740008,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "10cef6980d98a56d99f348d5fb93830c1b7e9a05784f451938e36aa9ace6ba1a",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/10-B4-N",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "39645cd983b82c80c406e1865ca0dab663f274e73015f3220f78e1b7e712af10",
+      "solo": {
+        "read_ops_s": 58432688.63836571,
+        "write_ops_s": 140308208.76669392
+      },
+      "start": 1797723191954918344,
+      "subject": "ffffffff819a25a0",
+      "tids": [
+        193374,
+        193375,
+        193376,
+        193377,
+        193378,
+        193379
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "R",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723247815744538,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/11-B4-R",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "7dcdc8ac54b40969116e7cb399350849e1dee2c6ee5f31674af9e7acc4077434",
+      "solo": {
+        "read_ops_s": 79415628.16579175,
+        "write_ops_s": 65728321.06744334
+      },
+      "start": 1797723220027083631,
+      "subject": "ffffffff819a27a0",
+      "tids": [
+        193459,
+        193460,
+        193461,
+        193462,
+        193463,
+        193464
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "W",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723275915476196,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "194a1db0cc65e69ce7f51f52e269acdaa4f27d31f1e0058607fa2dd5bc74d0d2",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/12-B4-W",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "5203ac2010f72bcdb35ac9184f7ac32d8ca2cc6613503c14e5278f7a6999d2eb",
+      "solo": {
+        "read_ops_s": 125709725.93070006,
+        "write_ops_s": 68936934.73838341
+      },
+      "start": 1797723247933597211,
+      "subject": "ffffffff819a2700",
+      "tids": [
+        193522,
+        193523,
+        193524,
+        193525,
+        193526,
+        193527
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "R",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723303765071670,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/13-B5-R",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "90745b81b5108a32dd6148b4bd4002023b9b09fdf519c0ca3d3908d3426a7c2c",
+      "solo": {
+        "read_ops_s": 85913923.51961826,
+        "write_ops_s": 69827306.9776164
+      },
+      "start": 1797723276029119159,
+      "subject": "ffffffff819a27a0",
+      "tids": [
+        193557,
+        193558,
+        193559,
+        193560,
+        193561,
+        193562
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "W",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723331905031624,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "194a1db0cc65e69ce7f51f52e269acdaa4f27d31f1e0058607fa2dd5bc74d0d2",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/14-B5-W",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "d296fac52048a73122c889a3d540273e17b23e1000ac7eba6e49d7d76344a567",
+      "solo": {
+        "read_ops_s": 109204461.75944224,
+        "write_ops_s": 73083476.81794256
+      },
+      "start": 1797723303879157777,
+      "subject": "ffffffff819a2700",
+      "tids": [
+        193597,
+        193598,
+        193599,
+        193600,
+        193601,
+        193602
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "N",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723360002376489,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "10cef6980d98a56d99f348d5fb93830c1b7e9a05784f451938e36aa9ace6ba1a",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/15-B5-N",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "57ca46cb7758a758aee3566850e8238b74ffdb5bcdd10140a3c76a92740c2e84",
+      "solo": {
+        "read_ops_s": 94945584.77532713,
+        "write_ops_s": 142633283.42097017
+      },
+      "start": 1797723332018244191,
+      "subject": "ffffffff819a25a0",
+      "tids": [
+        193699,
+        193700,
+        193701,
+        193702,
+        193703,
+        193704
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "W",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723387993077030,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "194a1db0cc65e69ce7f51f52e269acdaa4f27d31f1e0058607fa2dd5bc74d0d2",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/16-B6-W",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "12f051b2d92cfd5c26b31b7df78a6becd4d709415f41a379c529ad8b98d6e7d9",
+      "solo": {
+        "read_ops_s": 126042888.73930186,
+        "write_ops_s": 67645036.96241415
+      },
+      "start": 1797723360120873858,
+      "subject": "ffffffff819a2700",
+      "tids": [
+        193743,
+        193744,
+        193745,
+        193746,
+        193747,
+        193748
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "N",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723416098111091,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "10cef6980d98a56d99f348d5fb93830c1b7e9a05784f451938e36aa9ace6ba1a",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/17-B6-N",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "47880e79e57d807092f5e17b0a530ec7ed6bc4e596edf7422792053137b9092c",
+      "solo": {
+        "read_ops_s": 45691847.75333542,
+        "write_ops_s": 143276899.39834896
+      },
+      "start": 1797723388108999070,
+      "subject": "ffffffff819a25a0",
+      "tids": [
+        193770,
+        193771,
+        193772,
+        193773,
+        193774,
+        193775
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "R",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723444215640896,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+      "mode": 3,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/18-B6-R",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "546ce18d6c9229ba925a3f9950f2eb67a8e06700afa123d8355ee406531f9d62",
+      "solo": {
+        "read_ops_s": 85358229.48359938,
+        "write_ops_s": 68363372.35380882
+      },
+      "start": 1797723416211851560,
+      "subject": "ffffffff819a27a0",
+      "tids": [
+        193824,
+        193825,
+        193826,
+        193827,
+        193828,
+        193829
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "R",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723469043088818,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+      "mode": 2,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/19-E1-R",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "fad3846964ce07ff762128155820b28486c77306d84047b9c653bc54a7344cc5",
+      "solo": {},
+      "start": 1797723444328289252,
+      "subject": "ffffffff819a27a0",
+      "tids": [
+        193944,
+        193945,
+        193946,
+        193947,
+        193948,
+        193949
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "R",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723493916840438,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+      "mode": 2,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/20-E2-R",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "059f63d19b20dba9a7c38aed284d9de96f4ebc4fab231ad16f71d34096977df0",
+      "solo": {},
+      "start": 1797723469142189149,
+      "subject": "ffffffff819a27a0",
+      "tids": [
+        194014,
+        194015,
+        194016,
+        194017,
+        194018,
+        194019
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "R",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723518894704843,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+      "mode": 2,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/21-E3-R",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "9261c5812bd62a44d1b5eed24cba4b3c0835ced82c37d6243b37f76d9deb0b80",
+      "solo": {},
+      "start": 1797723494016777135,
+      "subject": "ffffffff819a27a0",
+      "tids": [
+        194116,
+        194117,
+        194118,
+        194119,
+        194120,
+        194121
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "R",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723544002547448,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+      "mode": 2,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/22-E4-R",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "5ecbc477c46f81922f9ab90837478933390727de989b0a121dea7bc29990d244",
+      "solo": {},
+      "start": 1797723518992885859,
+      "subject": "ffffffff819a27a0",
+      "tids": [
+        194185,
+        194186,
+        194187,
+        194188,
+        194189,
+        194190
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "R",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723568830338028,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+      "mode": 2,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/23-E5-R",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "225131ee26493f22797d8a81e2b4917c9dc9321a6f2d3c8ef14edc5ed26f85c5",
+      "solo": {},
+      "start": 1797723544100073770,
+      "subject": "ffffffff819a27a0",
+      "tids": [
+        194237,
+        194238,
+        194239,
+        194240,
+        194241,
+        194242
+      ],
+      "unstable": false
+    },
+    {
+      "arm": "R",
+      "bios": "8f27163afee12e1334fa44b108a4bcce81ec06fb3261fbaa8e2543933933f110",
+      "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+      "clock": [
+        "kvm-clock"
+      ],
+      "end": 1797723593622475269,
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "kernel": "a13e1a3cb2fe7f1275e30ec4defdbd80fa31626da22cdefafedab80579649680",
+      "mode": 2,
+      "path": "/home/zhoujingyi/ka-stage3-1220/team5/press03/24-E6-R",
+      "qemu": "5ed3c1bb3c9b40aa56d736c03e0d4510749d17c73669219e97a92c8bd70ee66b",
+      "rt_period_us": 1000000,
+      "rt_runtime_us": 950000,
+      "rt_throttle_messages": 0,
+      "serial_sha256": "5221f78ca44c463181a21e91351203673209b6c28eadcac520ce5bed76948881",
+      "solo": {},
+      "start": 1797723568930583484,
+      "subject": "ffffffff819a27a0",
+      "tids": [
+        194335,
+        194336,
+        194337,
+        194338,
+        194339,
+        194340
+      ],
+      "unstable": false
+    }
+  ],
+  "summaries": {
+    "N": {
+      "boots": 6,
+      "fixed": {
+        "0": {
+          "background_elapsed_p99_ns": [
+            53266.0
+          ],
+          "background_finish_p99_ns": [
+            59174.5
+          ],
+          "background_start_p99_ns": [
+            9788.5
+          ],
+          "boots": 6,
+          "gate_to_last_measured_endpoint_p99_ns": 77051.5,
+          "held": 6144,
+          "intersect": 2,
+          "last_read_pre_unlock_to_grant_p99_ns": 19159.5,
+          "p50_ns": 52644.5,
+          "p99_ns": 76966.0,
+          "requests": 6144
+        },
+        "1": {
+          "background_elapsed_p99_ns": [],
+          "background_finish_p99_ns": [],
+          "background_start_p99_ns": [],
+          "boots": 6,
+          "gate_to_last_measured_endpoint_p99_ns": 25563.5,
+          "held": 6144,
+          "intersect": 6119,
+          "last_read_pre_unlock_to_grant_p99_ns": 16199.0,
+          "p50_ns": 11506.5,
+          "p99_ns": 25458.5,
+          "requests": 6144
+        },
+        "2": {
+          "background_elapsed_p99_ns": [
+            51248.0,
+            54954.0
+          ],
+          "background_finish_p99_ns": [
+            51365.5,
+            59898.5
+          ],
+          "background_start_p99_ns": [
+            4545.5,
+            10078.5
+          ],
+          "boots": 6,
+          "gate_to_last_measured_endpoint_p99_ns": 80513.0,
+          "held": 6144,
+          "intersect": 5738,
+          "last_read_pre_unlock_to_grant_p99_ns": 16902.5,
+          "p50_ns": 52048.75,
+          "p99_ns": 80437.5,
+          "requests": 6144
+        },
+        "3": {
+          "background_elapsed_p99_ns": [
+            56387.0,
+            51438.0
+          ],
+          "background_finish_p99_ns": [
+            60004.0,
+            57233.5
+          ],
+          "background_start_p99_ns": [
+            5327.5,
+            12035.0
+          ],
+          "boots": 6,
+          "gate_to_last_measured_endpoint_p99_ns": 95020.5,
+          "held": 6144,
+          "intersect": 5728,
+          "last_read_pre_unlock_to_grant_p99_ns": 21526.5,
+          "p50_ns": 56662.75,
+          "p99_ns": 92871.5,
+          "requests": 6144
+        },
+        "4": {
+          "background_elapsed_p99_ns": [
+            50952.0,
+            50776.0
+          ],
+          "background_finish_p99_ns": [
+            52177.0,
+            54604.0
+          ],
+          "background_start_p99_ns": [
+            5189.5,
+            13395.5
+          ],
+          "boots": 6,
+          "gate_to_last_measured_endpoint_p99_ns": 84836.5,
+          "held": 6144,
+          "intersect": 378,
+          "last_read_pre_unlock_to_grant_p99_ns": 21087.5,
+          "p50_ns": 58666.5,
+          "p99_ns": 84740.5,
+          "requests": 6144
+        }
+      },
+      "solo": {
+        "read_ops_s": 75280943.70839807,
+        "write_ops_s": 141451814.9713877
+      },
+      "windows": {
+        "0": {
+          "W0_p99_median_ns": 48211.5,
+          "W0_services_median": 22016.5,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 24480,
+          "W2_max_retry_ns": 171,
+          "W2_peak_full_ns": 704819,
+          "W2_peak_pending_lower_ns": 24526,
+          "W2_peak_visible_ns": 704819,
+          "W2_pending": 5,
+          "W2_services_median": 22454.0,
+          "W2_services_min": 20200,
+          "W2_services_total": 133075,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 89173,
+          "reader_pending": 9,
+          "reader_services_median": 8707.0,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "1": {
+          "W0_p99_median_ns": 48752.5,
+          "W0_services_median": 21789.0,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 7794,
+          "W2_max_retry_ns": 280,
+          "W2_peak_full_ns": 1066906,
+          "W2_peak_pending_lower_ns": 27703,
+          "W2_peak_visible_ns": 1066906,
+          "W2_pending": 2,
+          "W2_services_median": 22646.0,
+          "W2_services_min": 21026,
+          "W2_services_total": 134712,
+          "W2_zero": 0,
+          "W2_zero_target_met": true,
+          "boots": 6,
+          "drain_max_ns": 154899,
+          "reader_pending": 11,
+          "reader_services_median": 8843.5,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "10": {
+          "W0_p99_median_ns": 68716.0,
+          "W0_services_median": 134081.5,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 33576,
+          "W2_max_retry_ns": 340,
+          "W2_peak_full_ns": 1422521,
+          "W2_peak_pending_lower_ns": 53392,
+          "W2_peak_visible_ns": 1422521,
+          "W2_pending": 4,
+          "W2_services_median": 143496.5,
+          "W2_services_min": 136940,
+          "W2_services_total": 866825,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 161866,
+          "reader_pending": 30,
+          "reader_services_median": 37100.5,
+          "reader_windows": 48,
+          "reader_zero": 0
+        },
+        "11": {
+          "W0_p99_median_ns": 66722.0,
+          "W0_services_median": 137095.5,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 33332,
+          "W2_max_retry_ns": 190,
+          "W2_peak_full_ns": 1516791,
+          "W2_peak_pending_lower_ns": 8578,
+          "W2_peak_visible_ns": 1516791,
+          "W2_pending": 5,
+          "W2_services_median": 147850.5,
+          "W2_services_min": 131378,
+          "W2_services_total": 884258,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 187746,
+          "reader_pending": 42,
+          "reader_services_median": 37815.5,
+          "reader_windows": 48,
+          "reader_zero": 0
+        },
+        "2": {
+          "W0_p99_median_ns": 138112.0,
+          "W0_services_median": 876.0,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": null,
+          "W2_max_retry_ns": 341,
+          "W2_peak_full_ns": 898606,
+          "W2_peak_pending_lower_ns": 0,
+          "W2_peak_visible_ns": 898606,
+          "W2_pending": 0,
+          "W2_services_median": 875.5,
+          "W2_services_min": 856,
+          "W2_services_total": 5252,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 150875,
+          "reader_pending": 8,
+          "reader_services_median": 102645.0,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "3": {
+          "W0_p99_median_ns": 145110.5,
+          "W0_services_median": 875.5,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 38236,
+          "W2_max_retry_ns": 221,
+          "W2_peak_full_ns": 725407,
+          "W2_peak_pending_lower_ns": 8072,
+          "W2_peak_visible_ns": 725407,
+          "W2_pending": 1,
+          "W2_services_median": 869.0,
+          "W2_services_min": 852,
+          "W2_services_total": 5220,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 156501,
+          "reader_pending": 3,
+          "reader_services_median": 99818.5,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "4": {
+          "W0_p99_median_ns": 49464.0,
+          "W0_services_median": 176794.5,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 19454,
+          "W2_max_retry_ns": 321,
+          "W2_peak_full_ns": 2367941,
+          "W2_peak_pending_lower_ns": 30903,
+          "W2_peak_visible_ns": 2367941,
+          "W2_pending": 6,
+          "W2_services_median": 179624.0,
+          "W2_services_min": 168813,
+          "W2_services_total": 1062244,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 209561,
+          "reader_pending": 11,
+          "reader_services_median": 70171.5,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "5": {
+          "W0_p99_median_ns": 33023.0,
+          "W0_services_median": 247465.0,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 13549,
+          "W2_max_retry_ns": 141,
+          "W2_peak_full_ns": 1420337,
+          "W2_peak_pending_lower_ns": 7851,
+          "W2_peak_visible_ns": 1420337,
+          "W2_pending": 4,
+          "W2_services_median": 260953.0,
+          "W2_services_min": 216089,
+          "W2_services_total": 1559673,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 103570,
+          "reader_pending": 6,
+          "reader_services_median": 71003.5,
+          "reader_windows": 6,
+          "reader_zero": 0
+        },
+        "6": {
+          "W0_p99_median_ns": 72397.5,
+          "W0_services_median": 129822.0,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 31875,
+          "W2_max_retry_ns": 181,
+          "W2_peak_full_ns": 1100384,
+          "W2_peak_pending_lower_ns": 17529,
+          "W2_peak_visible_ns": 1100384,
+          "W2_pending": 3,
+          "W2_services_median": 129642.5,
+          "W2_services_min": 122738,
+          "W2_services_total": 781651,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 106286,
+          "reader_pending": 9,
+          "reader_services_median": 48784.0,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "7": {
+          "W0_p99_median_ns": 73093.5,
+          "W0_services_median": 126096.0,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 21730,
+          "W2_max_retry_ns": 181,
+          "W2_peak_full_ns": 1520828,
+          "W2_peak_pending_lower_ns": 45112,
+          "W2_peak_visible_ns": 1520828,
+          "W2_pending": 5,
+          "W2_services_median": 131741.0,
+          "W2_services_min": 116303,
+          "W2_services_total": 775455,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 131627,
+          "reader_pending": 10,
+          "reader_services_median": 48994.5,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "8": {
+          "W0_p99_median_ns": 77076.0,
+          "W0_services_median": 121128.0,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 33408,
+          "W2_max_retry_ns": 181,
+          "W2_peak_full_ns": 5067758,
+          "W2_peak_pending_lower_ns": 29583,
+          "W2_peak_visible_ns": 5067758,
+          "W2_pending": 6,
+          "W2_services_median": 123210.0,
+          "W2_services_min": 118626,
+          "W2_services_total": 748370,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 141137,
+          "reader_pending": 9,
+          "reader_services_median": 46146.5,
+          "reader_windows": 18,
+          "reader_zero": 0
+        },
+        "9": {
+          "W0_p99_median_ns": 55095.0,
+          "W0_services_median": 158557.5,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 11601,
+          "W2_max_retry_ns": 501,
+          "W2_peak_full_ns": 1720637,
+          "W2_peak_pending_lower_ns": 35829,
+          "W2_peak_visible_ns": 1720637,
+          "W2_pending": 5,
+          "W2_services_median": 171245.5,
+          "W2_services_min": 153044,
+          "W2_services_total": 1032988,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 174092,
+          "reader_pending": 15,
+          "reader_services_median": 43938.0,
+          "reader_windows": 18,
+          "reader_zero": 0
+        }
+      }
+    },
+    "R": {
+      "boots": 12,
+      "fixed": {
+        "0": {
+          "background_elapsed_p99_ns": [
+            55891.0
+          ],
+          "background_finish_p99_ns": [
+            68888.5
+          ],
+          "background_start_p99_ns": [
+            22986.0
+          ],
+          "boots": 6,
+          "gate_to_last_measured_endpoint_p99_ns": 68888.5,
+          "held": 6144,
+          "intersect": 5984,
+          "last_read_pre_unlock_to_grant_p99_ns": 4596.5,
+          "p50_ns": 9749.0,
+          "p99_ns": 25639.0,
+          "requests": 6144
+        },
+        "1": {
+          "background_elapsed_p99_ns": [],
+          "background_finish_p99_ns": [],
+          "background_start_p99_ns": [],
+          "boots": 12,
+          "gate_to_last_measured_endpoint_p99_ns": 22418.0,
+          "held": 12288,
+          "intersect": 12219,
+          "last_read_pre_unlock_to_grant_p99_ns": 1773.5,
+          "p50_ns": 7013.5,
+          "p99_ns": 22197.5,
+          "requests": 12288
+        },
+        "2": {
+          "background_elapsed_p99_ns": [
+            72097.0,
+            72337.5
+          ],
+          "background_finish_p99_ns": [
+            72698.5,
+            75680.5
+          ],
+          "background_start_p99_ns": [
+            11755.0,
+            12815.0
+          ],
+          "boots": 12,
+          "gate_to_last_measured_endpoint_p99_ns": 78438.5,
+          "held": 12288,
+          "intersect": 5,
+          "last_read_pre_unlock_to_grant_p99_ns": 2332.0,
+          "p50_ns": 29046.0,
+          "p99_ns": 51728.5,
+          "requests": 12288
+        },
+        "3": {
+          "background_elapsed_p99_ns": [
+            83458.0,
+            70729.0
+          ],
+          "background_finish_p99_ns": [
+            83786.5,
+            75786.0
+          ],
+          "background_start_p99_ns": [
+            21378.5,
+            12424.5
+          ],
+          "boots": 12,
+          "gate_to_last_measured_endpoint_p99_ns": 87315.5,
+          "held": 12288,
+          "intersect": 32,
+          "last_read_pre_unlock_to_grant_p99_ns": 2400.0,
+          "p50_ns": 30859.0,
+          "p99_ns": 56282.0,
+          "requests": 12288
+        },
+        "4": {
+          "background_elapsed_p99_ns": [
+            68405.5,
+            81930.0
+          ],
+          "background_finish_p99_ns": [
+            68737.5,
+            85953.0
+          ],
+          "background_start_p99_ns": [
+            9781.5,
+            12546.5
+          ],
+          "boots": 12,
+          "gate_to_last_measured_endpoint_p99_ns": 86569.5,
+          "held": 12288,
+          "intersect": 4,
+          "last_read_pre_unlock_to_grant_p99_ns": 2527.0,
+          "p50_ns": 31054.25,
+          "p99_ns": 58365.5,
+          "requests": 12288
+        }
+      },
+      "solo": {
+        "read_ops_s": 81562147.02507678,
+        "write_ops_s": 67045846.71062608
+      },
+      "windows": {
+        "0": {
+          "W0_p99_median_ns": 90186.0,
+          "W0_services_median": 3618.5,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 25431,
+          "W2_max_retry_ns": 421,
+          "W2_peak_full_ns": 693763,
+          "W2_peak_pending_lower_ns": 44495,
+          "W2_peak_visible_ns": 693763,
+          "W2_pending": 6,
+          "W2_services_median": 3618.5,
+          "W2_services_min": 3417,
+          "W2_services_total": 21776,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 96548,
+          "reader_pending": 12,
+          "reader_services_median": 11427.0,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "1": {
+          "W0_p99_median_ns": 81595.0,
+          "W0_services_median": 5604.5,
+          "W2_above_60ms": 2,
+          "W2_max_recovery_ns": 93587,
+          "W2_max_retry_ns": 631,
+          "W2_peak_full_ns": 250080598,
+          "W2_peak_pending_lower_ns": 249999956,
+          "W2_peak_visible_ns": 249999956,
+          "W2_pending": 6,
+          "W2_services_median": 160.0,
+          "W2_services_min": 0,
+          "W2_services_total": 677,
+          "W2_zero": 2,
+          "W2_zero_target_met": false,
+          "boots": 6,
+          "drain_max_ns": 163162,
+          "reader_pending": 11,
+          "reader_services_median": 12002.5,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "10": {
+          "W0_p99_median_ns": 131970.5,
+          "W0_services_median": 30607.5,
+          "W2_above_60ms": 4,
+          "W2_max_recovery_ns": 201786,
+          "W2_max_retry_ns": 691,
+          "W2_peak_full_ns": 2000141718,
+          "W2_peak_pending_lower_ns": 1999999966,
+          "W2_peak_visible_ns": 1999999966,
+          "W2_pending": 12,
+          "W2_services_median": 1100.0,
+          "W2_services_min": 0,
+          "W2_services_total": 8870,
+          "W2_zero": 4,
+          "W2_zero_target_met": null,
+          "boots": 12,
+          "drain_max_ns": 284548,
+          "reader_pending": 83,
+          "reader_services_median": 31925.0,
+          "reader_windows": 96,
+          "reader_zero": 0
+        },
+        "11": {
+          "W0_p99_median_ns": 133178.0,
+          "W0_services_median": 29622.0,
+          "W2_above_60ms": 5,
+          "W2_max_recovery_ns": 170867,
+          "W2_max_retry_ns": 491,
+          "W2_peak_full_ns": 2000106562,
+          "W2_peak_pending_lower_ns": 1999999956,
+          "W2_peak_visible_ns": 1999999956,
+          "W2_pending": 12,
+          "W2_services_median": 1070.5,
+          "W2_services_min": 0,
+          "W2_services_total": 8309,
+          "W2_zero": 4,
+          "W2_zero_target_met": null,
+          "boots": 12,
+          "drain_max_ns": 318688,
+          "reader_pending": 78,
+          "reader_services_median": 30683.0,
+          "reader_windows": 96,
+          "reader_zero": 0
+        },
+        "2": {
+          "W0_p99_median_ns": 90799.0,
+          "W0_services_median": 943.5,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": null,
+          "W2_max_retry_ns": 401,
+          "W2_peak_full_ns": 716690,
+          "W2_peak_pending_lower_ns": 0,
+          "W2_peak_visible_ns": 716690,
+          "W2_pending": 0,
+          "W2_services_median": 933.0,
+          "W2_services_min": 920,
+          "W2_services_total": 5614,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 150856,
+          "reader_pending": 2,
+          "reader_services_median": 122387.5,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "3": {
+          "W0_p99_median_ns": 101623.0,
+          "W0_services_median": 927.0,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 23038,
+          "W2_max_retry_ns": 761,
+          "W2_peak_full_ns": 686995,
+          "W2_peak_pending_lower_ns": 11878,
+          "W2_peak_visible_ns": 686995,
+          "W2_pending": 1,
+          "W2_services_median": 929.0,
+          "W2_services_min": 916,
+          "W2_services_total": 5580,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 151582,
+          "reader_pending": 6,
+          "reader_services_median": 115956.5,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "4": {
+          "W0_p99_median_ns": 88413.0,
+          "W0_services_median": 40468.0,
+          "W2_above_60ms": 4,
+          "W2_max_recovery_ns": 135827,
+          "W2_max_retry_ns": 1002,
+          "W2_peak_full_ns": 2000135767,
+          "W2_peak_pending_lower_ns": 1999999960,
+          "W2_peak_visible_ns": 1999999960,
+          "W2_pending": 12,
+          "W2_services_median": 1228.0,
+          "W2_services_min": 0,
+          "W2_services_total": 10035,
+          "W2_zero": 4,
+          "W2_zero_target_met": false,
+          "boots": 12,
+          "drain_max_ns": 244563,
+          "reader_pending": 20,
+          "reader_services_median": 92187.5,
+          "reader_windows": 24,
+          "reader_zero": 0
+        },
+        "5": {
+          "W0_p99_median_ns": 48768.0,
+          "W0_services_median": 80861.5,
+          "W2_above_60ms": 4,
+          "W2_max_recovery_ns": 90442,
+          "W2_max_retry_ns": 862,
+          "W2_peak_full_ns": 2000073665,
+          "W2_peak_pending_lower_ns": 1999999956,
+          "W2_peak_visible_ns": 1999999956,
+          "W2_pending": 12,
+          "W2_services_median": 1834.0,
+          "W2_services_min": 0,
+          "W2_services_total": 15506,
+          "W2_zero": 4,
+          "W2_zero_target_met": null,
+          "boots": 12,
+          "drain_max_ns": 194638,
+          "reader_pending": 9,
+          "reader_services_median": 84107.0,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "6": {
+          "W0_p99_median_ns": 142911.5,
+          "W0_services_median": 27746.5,
+          "W2_above_60ms": 3,
+          "W2_max_recovery_ns": 160398,
+          "W2_max_retry_ns": 702,
+          "W2_peak_full_ns": 2000095259,
+          "W2_peak_pending_lower_ns": 1999999971,
+          "W2_peak_visible_ns": 1999999971,
+          "W2_pending": 12,
+          "W2_services_median": 1212.5,
+          "W2_services_min": 0,
+          "W2_services_total": 11061,
+          "W2_zero": 3,
+          "W2_zero_target_met": null,
+          "boots": 12,
+          "drain_max_ns": 255839,
+          "reader_pending": 18,
+          "reader_services_median": 57474.5,
+          "reader_windows": 24,
+          "reader_zero": 0
+        },
+        "7": {
+          "W0_p99_median_ns": 113029.0,
+          "W0_services_median": 28095.0,
+          "W2_above_60ms": 6,
+          "W2_max_recovery_ns": 157172,
+          "W2_max_retry_ns": 410,
+          "W2_peak_full_ns": 2000100345,
+          "W2_peak_pending_lower_ns": 1999999959,
+          "W2_peak_visible_ns": 1999999959,
+          "W2_pending": 12,
+          "W2_services_median": 590.0,
+          "W2_services_min": 0,
+          "W2_services_total": 7307,
+          "W2_zero": 6,
+          "W2_zero_target_met": null,
+          "boots": 12,
+          "drain_max_ns": 188662,
+          "reader_pending": 18,
+          "reader_services_median": 58162.0,
+          "reader_windows": 24,
+          "reader_zero": 0
+        },
+        "8": {
+          "W0_p99_median_ns": 143272.0,
+          "W0_services_median": 26131.0,
+          "W2_above_60ms": 3,
+          "W2_max_recovery_ns": 351475,
+          "W2_max_retry_ns": 632,
+          "W2_peak_full_ns": 2000351421,
+          "W2_peak_pending_lower_ns": 1999999951,
+          "W2_peak_visible_ns": 1999999951,
+          "W2_pending": 12,
+          "W2_services_median": 1060.0,
+          "W2_services_min": 0,
+          "W2_services_total": 9632,
+          "W2_zero": 3,
+          "W2_zero_target_met": null,
+          "boots": 12,
+          "drain_max_ns": 405673,
+          "reader_pending": 28,
+          "reader_services_median": 53965.5,
+          "reader_windows": 36,
+          "reader_zero": 0
+        },
+        "9": {
+          "W0_p99_median_ns": 141789.5,
+          "W0_services_median": 27328.0,
+          "W2_above_60ms": 3,
+          "W2_max_recovery_ns": 117261,
+          "W2_max_retry_ns": 641,
+          "W2_peak_full_ns": 2000117202,
+          "W2_peak_pending_lower_ns": 1999999966,
+          "W2_peak_visible_ns": 1999999966,
+          "W2_pending": 12,
+          "W2_services_median": 1175.5,
+          "W2_services_min": 0,
+          "W2_services_total": 10605,
+          "W2_zero": 3,
+          "W2_zero_target_met": null,
+          "boots": 12,
+          "drain_max_ns": 173820,
+          "reader_pending": 31,
+          "reader_services_median": 58225.0,
+          "reader_windows": 36,
+          "reader_zero": 0
+        }
+      }
+    },
+    "W": {
+      "boots": 6,
+      "fixed": {
+        "0": {
+          "background_elapsed_p99_ns": [
+            52705.5
+          ],
+          "background_finish_p99_ns": [
+            62463.0
+          ],
+          "background_start_p99_ns": [
+            11972.5
+          ],
+          "boots": 6,
+          "gate_to_last_measured_endpoint_p99_ns": 80868.5,
+          "held": 6144,
+          "intersect": 3,
+          "last_read_pre_unlock_to_grant_p99_ns": 17192.5,
+          "p50_ns": 52469.75,
+          "p99_ns": 80498.0,
+          "requests": 6144
+        },
+        "1": {
+          "background_elapsed_p99_ns": [],
+          "background_finish_p99_ns": [],
+          "background_start_p99_ns": [],
+          "boots": 6,
+          "gate_to_last_measured_endpoint_p99_ns": 30002.0,
+          "held": 6144,
+          "intersect": 6123,
+          "last_read_pre_unlock_to_grant_p99_ns": 17215.0,
+          "p50_ns": 11512.0,
+          "p99_ns": 29927.0,
+          "requests": 6144
+        },
+        "2": {
+          "background_elapsed_p99_ns": [
+            53887.0,
+            53847.0
+          ],
+          "background_finish_p99_ns": [
+            55097.0,
+            64799.5
+          ],
+          "background_start_p99_ns": [
+            4256.0,
+            14245.0
+          ],
+          "boots": 6,
+          "gate_to_last_measured_endpoint_p99_ns": 86318.5,
+          "held": 6144,
+          "intersect": 5491,
+          "last_read_pre_unlock_to_grant_p99_ns": 23955.5,
+          "p50_ns": 54102.5,
+          "p99_ns": 86158.5,
+          "requests": 6144
+        },
+        "3": {
+          "background_elapsed_p99_ns": [
+            53487.0,
+            53967.0
+          ],
+          "background_finish_p99_ns": [
+            55119.5,
+            60847.0
+          ],
+          "background_start_p99_ns": [
+            5510.5,
+            12902.0
+          ],
+          "boots": 6,
+          "gate_to_last_measured_endpoint_p99_ns": 87516.5,
+          "held": 6144,
+          "intersect": 5810,
+          "last_read_pre_unlock_to_grant_p99_ns": 23600.5,
+          "p50_ns": 55680.75,
+          "p99_ns": 87371.5,
+          "requests": 6144
+        },
+        "4": {
+          "background_elapsed_p99_ns": [
+            52559.0,
+            55385.5
+          ],
+          "background_finish_p99_ns": [
+            55020.0,
+            62078.0
+          ],
+          "background_start_p99_ns": [
+            5325.0,
+            7932.5
+          ],
+          "boots": 6,
+          "gate_to_last_measured_endpoint_p99_ns": 88673.5,
+          "held": 6144,
+          "intersect": 370,
+          "last_read_pre_unlock_to_grant_p99_ns": 17994.5,
+          "p50_ns": 58581.75,
+          "p99_ns": 88342.5,
+          "requests": 6144
+        }
+      },
+      "solo": {
+        "read_ops_s": 124561001.97606292,
+        "write_ops_s": 70673081.77811557
+      },
+      "windows": {
+        "0": {
+          "W0_p99_median_ns": 92851.0,
+          "W0_services_median": 3461.0,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 20792,
+          "W2_max_retry_ns": 251,
+          "W2_peak_full_ns": 795780,
+          "W2_peak_pending_lower_ns": 53558,
+          "W2_peak_visible_ns": 795780,
+          "W2_pending": 5,
+          "W2_services_median": 3461.0,
+          "W2_services_min": 3336,
+          "W2_services_total": 20924,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 99483,
+          "reader_pending": 8,
+          "reader_services_median": 11123.5,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "1": {
+          "W0_p99_median_ns": 106132.0,
+          "W0_services_median": 5000.5,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 143251,
+          "W2_max_retry_ns": 421,
+          "W2_peak_full_ns": 2534523,
+          "W2_peak_pending_lower_ns": 1583022,
+          "W2_peak_visible_ns": 2534523,
+          "W2_pending": 6,
+          "W2_services_median": 132.5,
+          "W2_services_min": 125,
+          "W2_services_total": 800,
+          "W2_zero": 0,
+          "W2_zero_target_met": true,
+          "boots": 6,
+          "drain_max_ns": 193381,
+          "reader_pending": 10,
+          "reader_services_median": 11848.0,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "10": {
+          "W0_p99_median_ns": 120894.5,
+          "W0_services_median": 31011.0,
+          "W2_above_60ms": 3,
+          "W2_max_recovery_ns": 1842157,
+          "W2_max_retry_ns": 461,
+          "W2_peak_full_ns": 2001842102,
+          "W2_peak_pending_lower_ns": 1999999966,
+          "W2_peak_visible_ns": 1999999966,
+          "W2_pending": 6,
+          "W2_services_median": 565.5,
+          "W2_services_min": 0,
+          "W2_services_total": 3424,
+          "W2_zero": 3,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 2878530,
+          "reader_pending": 39,
+          "reader_services_median": 32071.5,
+          "reader_windows": 48,
+          "reader_zero": 0
+        },
+        "11": {
+          "W0_p99_median_ns": 155375.5,
+          "W0_services_median": 28654.0,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 155190,
+          "W2_max_retry_ns": 481,
+          "W2_peak_full_ns": 3041545,
+          "W2_peak_pending_lower_ns": 2111506,
+          "W2_peak_visible_ns": 3041545,
+          "W2_pending": 6,
+          "W2_services_median": 1120.5,
+          "W2_services_min": 1081,
+          "W2_services_total": 6765,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 212118,
+          "reader_pending": 34,
+          "reader_services_median": 30716.0,
+          "reader_windows": 48,
+          "reader_zero": 0
+        },
+        "2": {
+          "W0_p99_median_ns": 171658.5,
+          "W0_services_median": 870.5,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": null,
+          "W2_max_retry_ns": 280,
+          "W2_peak_full_ns": 741403,
+          "W2_peak_pending_lower_ns": 0,
+          "W2_peak_visible_ns": 741403,
+          "W2_pending": 0,
+          "W2_services_median": 867.5,
+          "W2_services_min": 839,
+          "W2_services_total": 5232,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 134860,
+          "reader_pending": 5,
+          "reader_services_median": 97358.5,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "3": {
+          "W0_p99_median_ns": 171796.5,
+          "W0_services_median": 860.0,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 2107,
+          "W2_max_retry_ns": 370,
+          "W2_peak_full_ns": 1037830,
+          "W2_peak_pending_lower_ns": 184237,
+          "W2_peak_visible_ns": 1037830,
+          "W2_pending": 1,
+          "W2_services_median": 859.0,
+          "W2_services_min": 831,
+          "W2_services_total": 5132,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 84072,
+          "reader_pending": 5,
+          "reader_services_median": 93979.5,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "4": {
+          "W0_p99_median_ns": 97339.5,
+          "W0_services_median": 41023.0,
+          "W2_above_60ms": 2,
+          "W2_max_recovery_ns": 112091,
+          "W2_max_retry_ns": 461,
+          "W2_peak_full_ns": 2000109783,
+          "W2_peak_pending_lower_ns": 1999999945,
+          "W2_peak_visible_ns": 1999999945,
+          "W2_pending": 5,
+          "W2_services_median": 999.5,
+          "W2_services_min": 0,
+          "W2_services_total": 4050,
+          "W2_zero": 2,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 169461,
+          "reader_pending": 10,
+          "reader_services_median": 93633.0,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "5": {
+          "W0_p99_median_ns": 62003.0,
+          "W0_services_median": 79714.0,
+          "W2_above_60ms": 2,
+          "W2_max_recovery_ns": 100213,
+          "W2_max_retry_ns": 561,
+          "W2_peak_full_ns": 2000071676,
+          "W2_peak_pending_lower_ns": 1999999956,
+          "W2_peak_visible_ns": 1999999956,
+          "W2_pending": 6,
+          "W2_services_median": 1339.0,
+          "W2_services_min": 0,
+          "W2_services_total": 6407,
+          "W2_zero": 1,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 190395,
+          "reader_pending": 5,
+          "reader_services_median": 86836.5,
+          "reader_windows": 6,
+          "reader_zero": 0
+        },
+        "6": {
+          "W0_p99_median_ns": 123379.5,
+          "W0_services_median": 27927.5,
+          "W2_above_60ms": 3,
+          "W2_max_recovery_ns": 116882,
+          "W2_max_retry_ns": 722,
+          "W2_peak_full_ns": 2000109164,
+          "W2_peak_pending_lower_ns": 1999999952,
+          "W2_peak_visible_ns": 1999999952,
+          "W2_pending": 6,
+          "W2_services_median": 489.5,
+          "W2_services_min": 0,
+          "W2_services_total": 2967,
+          "W2_zero": 3,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 200447,
+          "reader_pending": 8,
+          "reader_services_median": 57102.0,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "7": {
+          "W0_p99_median_ns": 154919.0,
+          "W0_services_median": 27750.5,
+          "W2_above_60ms": 2,
+          "W2_max_recovery_ns": 96514,
+          "W2_max_retry_ns": 391,
+          "W2_peak_full_ns": 2000072883,
+          "W2_peak_pending_lower_ns": 1999999956,
+          "W2_peak_visible_ns": 1999999956,
+          "W2_pending": 6,
+          "W2_services_median": 981.0,
+          "W2_services_min": 0,
+          "W2_services_total": 3990,
+          "W2_zero": 2,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 190109,
+          "reader_pending": 10,
+          "reader_services_median": 58557.5,
+          "reader_windows": 12,
+          "reader_zero": 0
+        },
+        "8": {
+          "W0_p99_median_ns": 164778.5,
+          "W0_services_median": 25788.0,
+          "W2_above_60ms": 1,
+          "W2_max_recovery_ns": 90180,
+          "W2_max_retry_ns": 431,
+          "W2_peak_full_ns": 2000090146,
+          "W2_peak_pending_lower_ns": 1999999966,
+          "W2_peak_visible_ns": 1999999966,
+          "W2_pending": 6,
+          "W2_services_median": 964.5,
+          "W2_services_min": 0,
+          "W2_services_total": 4847,
+          "W2_zero": 1,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 157337,
+          "reader_pending": 15,
+          "reader_services_median": 54830.0,
+          "reader_windows": 18,
+          "reader_zero": 0
+        },
+        "9": {
+          "W0_p99_median_ns": 161406.5,
+          "W0_services_median": 26800.0,
+          "W2_above_60ms": 0,
+          "W2_max_recovery_ns": 100484,
+          "W2_max_retry_ns": 531,
+          "W2_peak_full_ns": 3346945,
+          "W2_peak_pending_lower_ns": 1956416,
+          "W2_peak_visible_ns": 3346945,
+          "W2_pending": 6,
+          "W2_services_median": 979.0,
+          "W2_services_min": 970,
+          "W2_services_total": 5889,
+          "W2_zero": 0,
+          "W2_zero_target_met": null,
+          "boots": 6,
+          "drain_max_ns": 137132,
+          "reader_pending": 13,
+          "reader_services_median": 59794.0,
+          "reader_windows": 18,
+          "reader_zero": 0
+        }
+      }
+    }
+  }
+}

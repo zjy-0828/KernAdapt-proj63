@@ -1,0 +1,1507 @@
+{
+  "scope": "legacy functional KVM with explicit transport revision",
+  "complete": true,
+  "checked_boots": 72,
+  "checked_attempts": 73,
+  "planned_boots": 72,
+  "mutex_pairs": 20,
+  "counts": {
+    "mutex": 280,
+    "rwsem": 240,
+    "typed": 60,
+    "native": 120,
+    "compat": 6,
+    "v5": 6
+  },
+  "arms": {
+    "pair-off": 20,
+    "old-off": 10,
+    "compat-off": 3,
+    "pair-on": 20,
+    "old-on": 10,
+    "compat-on": 3,
+    "v5-A": 2,
+    "v5-B": 2,
+    "v5-on": 2
+  },
+  "catalog": {
+    "off": {
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "config": "95011caadaf6b6dca0037fd4cc11d32581867bd57c88bdd217da16280ec38078",
+      "bits": "00000",
+      "nr_cpus": 8,
+      "scx_compiled": false,
+      "boot_disks": {
+        "old": "9ec71f761288e7fddfe95083135c6ad82333632e4f1104b8fc49953994fa0091"
+      }
+    },
+    "on": {
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "config": "a63ec1a1c3ee07228ac5f80506a2a05267e40b3b563e580abf604f1ad229a4fb",
+      "bits": "11111",
+      "nr_cpus": 8,
+      "scx_compiled": false,
+      "boot_disks": {
+        "old": "257badc9c1d26e37fe45f7a7312a3f0fbe3bdb7d2108e850c0a60221f5c08eeb",
+        "v5": "f549ecece460bcffa07c083861d36dbe1e129d0dd689a7834b91197596c8cfda"
+      }
+    },
+    "A": {
+      "kernel": "e5a9d2bff9c0491125065426af0890ddfdb13e2474248a46981ca84e84a269f7",
+      "config": "4b08c2573d7a96c1e1e754c02150f2e0d996a8caee983c99392a3d2b7d004052",
+      "bits": "11100",
+      "nr_cpus": 8,
+      "scx_compiled": false,
+      "boot_disks": {
+        "v5": "7a3080789b80c8c2ac0b83a14892cbd80ee7743e965f46809450d43cae7302ae"
+      }
+    },
+    "B": {
+      "kernel": "becc15b6d81d5ed2771c8c86af6ba0b1ac223a946b1c9d073506689a5ca01c25",
+      "config": "14a1ba06ee8a54f3931e3565ce825b0ceca26e6d3a1ce295eed62fbabf768b07",
+      "bits": "11110",
+      "nr_cpus": 8,
+      "scx_compiled": false,
+      "boot_disks": {
+        "v5": "1eb4de5054fdcfa46c232a31468238592fcca67cb1396fda98cccac09bb6318d"
+      }
+    }
+  },
+  "framed": {
+    "old": {
+      "sha256": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "source": "off",
+      "original": "9ec71f761288e7fddfe95083135c6ad82333632e4f1104b8fc49953994fa0091",
+      "pid1": "562a46be7aaf2e7f7e1a54f95daddfb9f421c51f5eb14ccc14dad8a0b3768749",
+      "redirects": 3,
+      "zero_mtime": true,
+      "new_character_device": "dev/kmsg 0600 1:11",
+      "busybox": "b3c1009e1b5c927e537487c80639cdf404f69e3eb49371d9be5d841672be3ff9"
+    },
+    "v5": {
+      "sha256": "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef",
+      "source": "A",
+      "original": "7a3080789b80c8c2ac0b83a14892cbd80ee7743e965f46809450d43cae7302ae",
+      "pid1": "dcd5c1763f3304ad0f8d26fcd29ce4f96102d44727e5c90b51bd88cc190fb3cc",
+      "redirects": 3,
+      "zero_mtime": true,
+      "new_character_device": "dev/kmsg 0600 1:11",
+      "busybox": "b3c1009e1b5c927e537487c80639cdf404f69e3eb49371d9be5d841672be3ff9"
+    },
+    "rt_auxiliary_only": "ccb65558fa9399590b3a29dbd426109311e9fcb94eb5a224c33d736506de1e5f"
+  },
+  "accepted_disks": {
+    "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6": 46,
+    "9ec71f761288e7fddfe95083135c6ad82333632e4f1104b8fc49953994fa0091": 1,
+    "257badc9c1d26e37fe45f7a7312a3f0fbe3bdb7d2108e850c0a60221f5c08eeb": 1,
+    "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef": 6,
+    "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7": 18
+  },
+  "monotonic_clock_host": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+  "nonpositive_realtime": [],
+  "primary_compared": true,
+  "rejected": {
+    "wrong_kernel": "wrong kernel",
+    "wrong_initrd": "wrong initrd",
+    "wrong_boot": "wrong boot",
+    "wrong_bios": "wrong bios",
+    "wrong_qemu": "wrong qemu",
+    "zero_duration": "monotonic",
+    "overlap": "overlap or wrong plan order",
+    "no_kvm": "paused KVM",
+    "wrong_pin": "affinity",
+    "exit": "failed guest",
+    "wrong_owner": "chain_cancel holder identity",
+    "wrong_donor": "chain withdrawal",
+    "withdrawal_order": "checkpoint order",
+    "remaining_priority": "rwsem withdrawal",
+    "rwsem_overlap": "writer_writer exclusion",
+    "guest_fault": "kernel or guest fault",
+    "incomplete": "guest banner or completion",
+    "lost_donation": "chain restoration",
+    "old_pulse": "row order P63TL_PULSE case=writer_reader active=1 owner_on_cpu=0 done=1 cpu=1 base=9",
+    "old_holder": "old holder",
+    "old_irq": "row order P63TL_NATIVE op=write_irqsave held=1 irq=1 bh=0 after=0 restored=1",
+    "wrong_compat": "row order P63COMPAT mutex=768 rwsem=384 thread_rwlock=384 rt=0 mpi=1 spi=1 tpi=1 gpi=0 prove=1 cpus=4 readers_per_test=2 PASS",
+    "slot_owner": "V5 slot owner",
+    "anonymous_entered": "V5 stage order",
+    "wrong_receiver": "V5 donation"
+  },
+  "excluded_attempts": [
+    {
+      "name": "v5-01-A",
+      "kernel": "e5a9d2bff9c0491125065426af0890ddfdb13e2474248a46981ca84e84a269f7",
+      "initrd": "7a3080789b80c8c2ac0b83a14892cbd80ee7743e965f46809450d43cae7302ae",
+      "cpus": 6,
+      "start_ns": 17184734514901,
+      "end_ns": 17185352417209,
+      "host_ns": 617902308,
+      "realtime_ns": 628917020,
+      "qmp_realtime_ns": 531857000,
+      "serial": "5fde2ee27913ce27a65a1f54548b4b2605a0d7e308b2e192a104ac3c0f85caeb",
+      "evidence": "48f0c19e576d6588899b840199f5d788b157c076e84aa5de16d22cebee7856f9",
+      "accepted": false,
+      "path": "boots/v5-01-A",
+      "reason": "row order P63RUN_TRIGGER_BEGIN",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/A/v5.cpio"
+    }
+  ],
+  "records": [
+    {
+      "name": "pair-01-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 13479666416074,
+      "end_ns": 13480709432920,
+      "host_ns": 1043016846,
+      "realtime_ns": 1062242441,
+      "qmp_realtime_ns": 927310000,
+      "serial": "6a41c12381d2cc781f4bae372f6bdb8ef3e1d1b57efed8b54969170a27aa00b8",
+      "evidence": "818223c2a3b535a2aff606fec2f3ba0fbd85779c2d283ed14d66efb01774a1ba",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-01-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-01-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "9ec71f761288e7fddfe95083135c6ad82333632e4f1104b8fc49953994fa0091",
+      "cpus": 4,
+      "start_ns": 17181115080004,
+      "end_ns": 17181760923598,
+      "host_ns": 645843594,
+      "realtime_ns": 664128717,
+      "qmp_realtime_ns": 531184000,
+      "serial": "ac1a9adc7699879c98b01fcce8be0be525e9eaa23bbf31d18f08739c478a48b6",
+      "evidence": "1949b5d4235430bb4934460d77f62b4f98b850aca3d89993bfed033bc1ad65ca",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-01-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/off/old.cpio"
+    },
+    {
+      "name": "compat-01-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 4,
+      "start_ns": 17181782775600,
+      "end_ns": 17182389832072,
+      "host_ns": 607056472,
+      "realtime_ns": 622585666,
+      "qmp_realtime_ns": 490476000,
+      "serial": "f9a5db7d3f167d7e7f9d22a5572f6645332d2b47745440963898f87f3fb2c097",
+      "evidence": "563a640ee44067bee593ec7941015b48fda5044070f15f28de965d60662e215e",
+      "cases": {
+        "compat": 1
+      },
+      "path": "boots/compat-01-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-01-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 17182406880327,
+      "end_ns": 17183422648280,
+      "host_ns": 1015767953,
+      "realtime_ns": 1026726823,
+      "qmp_realtime_ns": 896515000,
+      "serial": "b90b5116b012703169ad088b71e4ef8c86e32ab529b044fc647dbdc8c8c56a82",
+      "evidence": "2be12133b5d915b3eaaaf872d9285c214effe841b95d974a111fa5b5f9ea6a88",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-01-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-01-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "257badc9c1d26e37fe45f7a7312a3f0fbe3bdb7d2108e850c0a60221f5c08eeb",
+      "cpus": 4,
+      "start_ns": 17183441488793,
+      "end_ns": 17184095900508,
+      "host_ns": 654411715,
+      "realtime_ns": 665668005,
+      "qmp_realtime_ns": 531173000,
+      "serial": "550179201e4c1f4627ec451d33c71d50c99a22e810d834de937f2c5fc99c6420",
+      "evidence": "e8c77a23baecd693389985625c6fbeaf7d94d251b7aa776b21b434bb2eff0de2",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-01-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/on/old.cpio"
+    },
+    {
+      "name": "compat-01-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 4,
+      "start_ns": 17184113989509,
+      "end_ns": 17184717455745,
+      "host_ns": 603466236,
+      "realtime_ns": 615258952,
+      "qmp_realtime_ns": 490065000,
+      "serial": "186b68ffa24528c7b2a57f5969f51af76579dbff81f8b777265b9a4855e4dccd",
+      "evidence": "d6a03a3f54bb4643e5a86211c27add6ee6404365437246ff0cb016b20e8a99e9",
+      "cases": {
+        "compat": 1
+      },
+      "path": "boots/compat-01-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "v5-01-A",
+      "kernel": "e5a9d2bff9c0491125065426af0890ddfdb13e2474248a46981ca84e84a269f7",
+      "initrd": "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef",
+      "cpus": 6,
+      "start_ns": 18287941848762,
+      "end_ns": 18288749307018,
+      "host_ns": 807458256,
+      "realtime_ns": 826352691,
+      "qmp_realtime_ns": 691676000,
+      "serial": "a66ac09d73e58fdc7ab1b3e926f44fd1887af52783862ec54432195a7e27fc40",
+      "evidence": "969f9b0f69c62cf3607154cf3f8ad486ea4ffee2eb720d052a368188f20fe64c",
+      "cases": {
+        "v5": 1
+      },
+      "path": "retries/v5-01-A",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/v5.cpio"
+    },
+    {
+      "name": "v5-01-B",
+      "kernel": "becc15b6d81d5ed2771c8c86af6ba0b1ac223a946b1c9d073506689a5ca01c25",
+      "initrd": "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef",
+      "cpus": 6,
+      "start_ns": 18288950347595,
+      "end_ns": 18289718332934,
+      "host_ns": 767985339,
+      "realtime_ns": 784509553,
+      "qmp_realtime_ns": 652936000,
+      "serial": "76624bdb048b3cd7360cfa59b7939dbe54162e7339df8170930a2bd6977efd60",
+      "evidence": "161409b1a26fdbf82144d86084d54db589074518b784cac752f0d310be9f76e6",
+      "cases": {
+        "v5": 1
+      },
+      "path": "boots/v5-01-B",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/v5.cpio"
+    },
+    {
+      "name": "v5-01-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef",
+      "cpus": 6,
+      "start_ns": 18289742922895,
+      "end_ns": 18290510036317,
+      "host_ns": 767113422,
+      "realtime_ns": 782963490,
+      "qmp_realtime_ns": 652284000,
+      "serial": "e0b3ff8ff8abf5bf20e986b02fb4e03c734f4beaf579be995f78bf801d8bab33",
+      "evidence": "4c8a00eeb486b6911104cbec2f243057704d7d0d0db24b7eae846e74876d2621",
+      "cases": {
+        "v5": 1
+      },
+      "path": "boots/v5-01-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/v5.cpio"
+    },
+    {
+      "name": "pair-02-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18290529984576,
+      "end_ns": 18291623917794,
+      "host_ns": 1093933218,
+      "realtime_ns": 1105578545,
+      "qmp_realtime_ns": 976954000,
+      "serial": "31276518c9662836d949cef72b0b1471493e469e678bffd709fb3900ed5a671e",
+      "evidence": "65df8a28af97d2f0a8da6663cf9544eb8197577d9f77271c6bc0909878b71256",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-02-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-02-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18291644225594,
+      "end_ns": 18292345015808,
+      "host_ns": 700790214,
+      "realtime_ns": 713188158,
+      "qmp_realtime_ns": 614437000,
+      "serial": "bcd304ea5924e53a0e4344639491b7405bac25baa99b47856cd1c060e4f72742",
+      "evidence": "48bd234e3a0b0561af064e60574059fd2266f8898aaa375b4e1a1c0aa633020c",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-02-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "compat-02-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 4,
+      "start_ns": 18292362736489,
+      "end_ns": 18293064909206,
+      "host_ns": 702172717,
+      "realtime_ns": 713569717,
+      "qmp_realtime_ns": 581296000,
+      "serial": "27902d627d468147b08de385f991b9c9d2024feb39793e138e7f23b4fa519e31",
+      "evidence": "d66770e587d51240090748b04451ce14e96e2c6e8408028742fea75a3dc56aeb",
+      "cases": {
+        "compat": 1
+      },
+      "path": "boots/compat-02-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-02-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18293082348886,
+      "end_ns": 18294180655525,
+      "host_ns": 1098306639,
+      "realtime_ns": 1109538575,
+      "qmp_realtime_ns": 980983000,
+      "serial": "f4db7409518f4acabed79f7ba3dccc34d3c87305fca3a1bf0171011c90cd844d",
+      "evidence": "b429c70524e5f6a46b244c041917caa01a41fcdffb8e05d971f015aec482023d",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-02-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-02-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18294200598819,
+      "end_ns": 18294930186437,
+      "host_ns": 729587618,
+      "realtime_ns": 741560979,
+      "qmp_realtime_ns": 614403000,
+      "serial": "4529b54999314414c013c17c5cdfdffd9925de41ea8a76fe81901692ceb38b4a",
+      "evidence": "9442b0be152ef082d5079af7293c7c99fe974c79545b4f162e3903fed09a2c09",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-02-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "compat-02-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 4,
+      "start_ns": 18294948345165,
+      "end_ns": 18295605738397,
+      "host_ns": 657393232,
+      "realtime_ns": 669151330,
+      "qmp_realtime_ns": 533937000,
+      "serial": "f5bf2742110122834ecc1bd210800fe2d447b72ade33a00109ddd0da1b8c4446",
+      "evidence": "97143ff3308e2f33f817d4d97e020c15b6a9f16c49acc884dfc94d6e116bf4bb",
+      "cases": {
+        "compat": 1
+      },
+      "path": "boots/compat-02-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "v5-02-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef",
+      "cpus": 6,
+      "start_ns": 18295624253944,
+      "end_ns": 18296397512707,
+      "host_ns": 773258763,
+      "realtime_ns": 785455753,
+      "qmp_realtime_ns": 655760000,
+      "serial": "7e429dc6b6276ec8d9675838907cd39ed5b0b88a207703892777ab45c54f9cba",
+      "evidence": "c23fa414d531e56aee92f961698d613f66d8b3d62be7a8918ab2b19503161d7a",
+      "cases": {
+        "v5": 1
+      },
+      "path": "boots/v5-02-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/v5.cpio"
+    },
+    {
+      "name": "v5-02-B",
+      "kernel": "becc15b6d81d5ed2771c8c86af6ba0b1ac223a946b1c9d073506689a5ca01c25",
+      "initrd": "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef",
+      "cpus": 6,
+      "start_ns": 18296418918023,
+      "end_ns": 18297345045713,
+      "host_ns": 926127690,
+      "realtime_ns": 938608176,
+      "qmp_realtime_ns": 812964000,
+      "serial": "192d8ffd60bf7ccc48ae4d50236fe1c0d81a9f84f5b82736112856d1f6e187b3",
+      "evidence": "5ed69b17f41c53144044991c48745eb0641d50703b2bafc77df46f7d4590e58f",
+      "cases": {
+        "v5": 1
+      },
+      "path": "boots/v5-02-B",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/v5.cpio"
+    },
+    {
+      "name": "v5-02-A",
+      "kernel": "e5a9d2bff9c0491125065426af0890ddfdb13e2474248a46981ca84e84a269f7",
+      "initrd": "fb2784805d1201a48a699e78be68460fccb96840862b7ee1b0928e83bd5815ef",
+      "cpus": 6,
+      "start_ns": 18297365577228,
+      "end_ns": 18298299250048,
+      "host_ns": 933672820,
+      "realtime_ns": 945501998,
+      "qmp_realtime_ns": 810921000,
+      "serial": "dfdf9c79eced3657721aef805f02e16f3203ed15e4a8b75442062c60c508ffdc",
+      "evidence": "417df20d98f2a61c82b6d40b2bd2ff715bf09b93aa9b024c285cef5ec35b4096",
+      "cases": {
+        "v5": 1
+      },
+      "path": "boots/v5-02-A",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/v5.cpio"
+    },
+    {
+      "name": "pair-03-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18298321801098,
+      "end_ns": 18299498873105,
+      "host_ns": 1177072007,
+      "realtime_ns": 1189936971,
+      "qmp_realtime_ns": 1060265000,
+      "serial": "6197acb7f950c8c4882e35d417bef068897d7ccb439e7a194591e6dc69f3f080",
+      "evidence": "6db64ac0bef4812474de6744ba3a029bc66d4b2182286dfb1fd5c0c167cc0262",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-03-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-03-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18299519639307,
+      "end_ns": 18300299710936,
+      "host_ns": 780071629,
+      "realtime_ns": 791990673,
+      "qmp_realtime_ns": 696251000,
+      "serial": "b5732982308db2d43e7528c99f5b4665cd722a2e2709782bbe2fe89db204809e",
+      "evidence": "a75f51f6a4ad6674e28de95cffce0c77a1e31e48b9428ad15b587c42d309d66a",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-03-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "compat-03-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 4,
+      "start_ns": 18300317647414,
+      "end_ns": 18301093262039,
+      "host_ns": 775614625,
+      "realtime_ns": 787115366,
+      "qmp_realtime_ns": 656053000,
+      "serial": "0330cee8053010a346ddb6a95c84d3f217e79828dc0049f6769373218f5ed1f3",
+      "evidence": "c702751fc3cbb5c00e2399a8fdb4fe7167627b4f2e8db2b9b520c287c0ad8e52",
+      "cases": {
+        "compat": 1
+      },
+      "path": "boots/compat-03-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-03-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18301110984676,
+      "end_ns": 18302251384329,
+      "host_ns": 1140399653,
+      "realtime_ns": 1151759829,
+      "qmp_realtime_ns": 1023410000,
+      "serial": "f72c8c74acd9ad95c1e86459b82ccbafd0a11829783b16795dd9e661b559cdc2",
+      "evidence": "6e380f3425973615c68d60c6f9629219bcebf17733ebab015642bbecc73b9592",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-03-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-03-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18302271062368,
+      "end_ns": 18303093164838,
+      "host_ns": 822102470,
+      "realtime_ns": 833660464,
+      "qmp_realtime_ns": 696830000,
+      "serial": "017ed8e2ff738593d3b738ffea9539612b073a409a7b5a2671fff877c37ab7d1",
+      "evidence": "8fd9238a320fcd61928568cb2ab136757ae46b804db8c28614d5e0b345635d9a",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-03-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "compat-03-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 4,
+      "start_ns": 18303112825825,
+      "end_ns": 18303803985674,
+      "host_ns": 691159849,
+      "realtime_ns": 703860512,
+      "qmp_realtime_ns": 575547000,
+      "serial": "c38e8c92eaa9eeac9712e25b661c5900d5cb524cc2adf6d8a9d81ff4f0647150",
+      "evidence": "2a0cbd4822e4050683474eef5c3aa3dd578f8603cebb450dda92a13ff6d4d6ff",
+      "cases": {
+        "compat": 1
+      },
+      "path": "boots/compat-03-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-04-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18303823901243,
+      "end_ns": 18304959554803,
+      "host_ns": 1135653560,
+      "realtime_ns": 1148840115,
+      "qmp_realtime_ns": 1021983000,
+      "serial": "3969fb6d779ae62fe02a1eae234420d9b1510688d1e4d672b0033cf45fb27971",
+      "evidence": "662b7ad443555cd3f47c4879aee08429eb551ad822afaacfb8de05ae20551e29",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-04-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-04-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18304980121314,
+      "end_ns": 18305793313329,
+      "host_ns": 813192015,
+      "realtime_ns": 825117164,
+      "qmp_realtime_ns": 696896000,
+      "serial": "b9b9e0cf2347dab80c53ab50788c584227cc44cee10f7743bcdfc6a680fc8edd",
+      "evidence": "2f0e2d0bbe49154f1454c31717177c936e07f44cb8cbad0fb1e7afd87968a740",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-04-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-04-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18305813073501,
+      "end_ns": 18306947962878,
+      "host_ns": 1134889377,
+      "realtime_ns": 1147797194,
+      "qmp_realtime_ns": 1024717000,
+      "serial": "11353ce16909b79b908d36fbd7d841d84293f51f45fd14b970f245df7df6cab3",
+      "evidence": "264e13138a87d374417e38cfe0087c32e65f7cbb38e46faddb123c8101cad576",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-04-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-04-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18306968443185,
+      "end_ns": 18307748144185,
+      "host_ns": 779701000,
+      "realtime_ns": 791493075,
+      "qmp_realtime_ns": 698456000,
+      "serial": "dfefecc65de95e375428f5aada51a2632c2a6a576ae0d1b9374107cfb89c47e5",
+      "evidence": "c9e224b4115b55378878e5f1a859431adfded2a70b361d4ea9d1882450d2d454",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-04-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-05-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18307766884442,
+      "end_ns": 18309027559912,
+      "host_ns": 1260675470,
+      "realtime_ns": 815047622,
+      "qmp_realtime_ns": 685601000,
+      "serial": "aa7c62007ff07f5f975280594687f4609858c8192eab8b9e9dd22e510ca2f57a",
+      "evidence": "a8633fd96bd7a9584680c20c6054f30c8667bf3054b251092d671c34a6891bf3",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-05-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-05-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18309048119020,
+      "end_ns": 18309827003708,
+      "host_ns": 778884688,
+      "realtime_ns": 791567392,
+      "qmp_realtime_ns": 654979000,
+      "serial": "cf523f79960f5174370cd1d5520d750e7b34f30b4340650480184ae8997c82bb",
+      "evidence": "a6c698895cc43b3b04eaeaa0e94ab8064a756ca5e4a6cdb0b67ef4f805d7afc0",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-05-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-05-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18309846399810,
+      "end_ns": 18310982966323,
+      "host_ns": 1136566513,
+      "realtime_ns": 1149076012,
+      "qmp_realtime_ns": 1060605000,
+      "serial": "56a3562ac200fdb0130c123d636e83c845284d844b9473d9eb939a4e31319df2",
+      "evidence": "86f6fb2af6bf47114b19151f12f56a144c8cbff06fe3f06d77559d88eff2ff34",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-05-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-05-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18311004457620,
+      "end_ns": 18311778071529,
+      "host_ns": 773613909,
+      "realtime_ns": 786499934,
+      "qmp_realtime_ns": 654138000,
+      "serial": "1a1ca7f61f484382cf2ca61dfc59cda86bbea9e86e774a1c2c8ebbf48a8cd808",
+      "evidence": "4bee89260e63c77732a810f503147a4935dbcb1a25b140f35eb43ff2e49a4016",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-05-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-06-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18311797498205,
+      "end_ns": 18312976915900,
+      "host_ns": 1179417695,
+      "realtime_ns": 1191544604,
+      "qmp_realtime_ns": 1061725000,
+      "serial": "ae68a22778d04fc756f6abfa3ab009e25c6f06064cb90bdcf5f26573fba18462",
+      "evidence": "32bd78bba274a8941c1c1f7804ab99ad71aa674447f90878ef762ec5b6f5704f",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-06-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-06-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18312997533912,
+      "end_ns": 18313888237929,
+      "host_ns": 890704017,
+      "realtime_ns": 903005299,
+      "qmp_realtime_ns": 775685000,
+      "serial": "78909379844f3c406a5d477f6eb0a0eeb7963be14897fa4498a7556880ed5447",
+      "evidence": "b5875d783952521b891c47bd0696dc1c2036080a113f0aff7a52acccd312795c",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-06-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-06-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18313907405875,
+      "end_ns": 18315039380088,
+      "host_ns": 1131974213,
+      "realtime_ns": 1144459985,
+      "qmp_realtime_ns": 1020875000,
+      "serial": "62b11417578f3b38d1d8f7010780e6ff1058cd1c92c63470d448d47844f2de23",
+      "evidence": "b8dbbbdee3a487135091b04110eddef213d72b54abb29182c49c3d835b36d3e1",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-06-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-06-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18315059458607,
+      "end_ns": 18315824327761,
+      "host_ns": 764869154,
+      "realtime_ns": 776939770,
+      "qmp_realtime_ns": 648837000,
+      "serial": "03d191459f2e298416a2893dda2aaee61aa67ebb8710bf1711883147c597027e",
+      "evidence": "e51e609f2b7ad79ddbbf7cb82fc7bb7a7a9f63b81b14b9fa6082862e204246b7",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-06-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-07-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18315843852974,
+      "end_ns": 18316969082680,
+      "host_ns": 1125229706,
+      "realtime_ns": 1137822892,
+      "qmp_realtime_ns": 1009107000,
+      "serial": "fb24e53625fe55a6b0787b3748f431f99065aa0cd7e2df7997e7ab436793bd57",
+      "evidence": "b27703b1bd6b1dbff4af6e41f01399468a970dc2f81c7fb7af55808fd3ca0174",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-07-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-07-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18316990356838,
+      "end_ns": 18317918665333,
+      "host_ns": 928308495,
+      "realtime_ns": 941020027,
+      "qmp_realtime_ns": 810089000,
+      "serial": "c6e377062f9a6ce77e40b338d869fccaf8d3b54ab4e182dab58b97b99df57745",
+      "evidence": "e703a10358091e6efbbe7a4e39b9861f6107d3f8fbb164ce8153c5e1403427b3",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-07-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-07-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18317938876646,
+      "end_ns": 18319118344006,
+      "host_ns": 1179467360,
+      "realtime_ns": 1192321421,
+      "qmp_realtime_ns": 1060327000,
+      "serial": "2ab6273c9329576fdf0039d329cbb1821ebf384ccb91a1d28e19c036dc0c9033",
+      "evidence": "df21040f4096407bf82d83bce1b4edf67bb3f50682762de480616564369f481e",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-07-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-07-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18319138911726,
+      "end_ns": 18319875861511,
+      "host_ns": 736949785,
+      "realtime_ns": 749401778,
+      "qmp_realtime_ns": 652748000,
+      "serial": "2be4922b6ea52f03455b6e7ffbe9348c01e833565bbb4165850ece8c1f12901a",
+      "evidence": "92dc8ddeea28c5bc5dd494a650a46bd5838884fc57902d5ea8e1ff02f0e5bebf",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-07-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-08-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18319893742657,
+      "end_ns": 18321025767271,
+      "host_ns": 1132024614,
+      "realtime_ns": 1143512471,
+      "qmp_realtime_ns": 1019594000,
+      "serial": "f02ce89183ba4d3bfb727d7b3d36d96304148db456aca86272b7ba2465f56019",
+      "evidence": "5900bdd0f6f6d425c552406f44cbb86429c181d5307bad272b8c6e2f316147b6",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-08-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-08-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18321046434187,
+      "end_ns": 18321821040945,
+      "host_ns": 774606758,
+      "realtime_ns": 786998889,
+      "qmp_realtime_ns": 652790000,
+      "serial": "a41df868d61265d6179473576602f4b184024f4c49915e411385ea98df54d6af",
+      "evidence": "7acc1bf424850024fc0a5cc43843712fe9de89067df7729c21be5edf01b88945",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-08-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-08-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18321841408360,
+      "end_ns": 18323013159439,
+      "host_ns": 1171751079,
+      "realtime_ns": 1184291730,
+      "qmp_realtime_ns": 1057526000,
+      "serial": "d95395b1f3fce837c7c72ccaa38e2daa4258f299847ea9904a2139f56ba22dfd",
+      "evidence": "2eb10ee7349664f5924924c625e8df874a9be4d16af963c1e5315ac81b2859a0",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-08-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-08-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18323033255623,
+      "end_ns": 18323726774364,
+      "host_ns": 693518741,
+      "realtime_ns": 705856416,
+      "qmp_realtime_ns": 611606000,
+      "serial": "6e03bfbc268b2af879119f3e02d90ccc483f1d6dcbf4143d496a862ec7cc8b1d",
+      "evidence": "252559fa8bed3258944aa616741b4162fe296863c6c112230169a8d9bcc7d042",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-08-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-09-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18323745525217,
+      "end_ns": 18324845781883,
+      "host_ns": 1100256666,
+      "realtime_ns": 1112286443,
+      "qmp_realtime_ns": 982810000,
+      "serial": "8b0d8cb7dbc40678b03b6d58c10b9f70d412e5e068a457c8a36456386aee44aa",
+      "evidence": "57617645383b4b28475ab1ba422d37cf64395e5700078842307d99b0744c4764",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-09-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-09-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18324865217042,
+      "end_ns": 18325596447035,
+      "host_ns": 731229993,
+      "realtime_ns": 742738268,
+      "qmp_realtime_ns": 618615000,
+      "serial": "1ef0cb1694d98ba645bae9acee8a0b45016a0fc34e00e00ce95dd3f7f314be5b",
+      "evidence": "08c0e8727ceac7e1eeb96ef233055c9d69629394f38540bd1640478a6a175e57",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-09-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-09-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18325614636574,
+      "end_ns": 18326722039465,
+      "host_ns": 1107402891,
+      "realtime_ns": 1119103765,
+      "qmp_realtime_ns": 990934000,
+      "serial": "5c4837adae9aa15d04de82859e66ad5a6b28a3aabf3fad4e3ba16e88e5cb9060",
+      "evidence": "bbbaccac0f2d162ee2d90463a7ebc1145c476d07ca37869f98ce03b98b44290a",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-09-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-09-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18326741303788,
+      "end_ns": 18327449760601,
+      "host_ns": 708456813,
+      "realtime_ns": 720053470,
+      "qmp_realtime_ns": 618301000,
+      "serial": "859a73128a75f7f6ab72ea6366dfb1ac49c107e07de7c76022814757a23d4e1e",
+      "evidence": "4a4f28e0f15e05a8409b85a35d496aee0e4c2eb5cb6caddec77ffa8930c84d3e",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-09-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-10-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18327468038728,
+      "end_ns": 18329104492778,
+      "host_ns": 1636454050,
+      "realtime_ns": 1648146854,
+      "qmp_realtime_ns": 1524365000,
+      "serial": "ced1f0d7e793436cf8cf604e994f550c1d977d9ae6ddc0fa6a10b1eb6066d34c",
+      "evidence": "3f53fc30bc97c6e082be85ae514c36432fdc84544fa53367a2405f3df1c08f0f",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-10-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-10-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18329129552464,
+      "end_ns": 18330084757801,
+      "host_ns": 955205337,
+      "realtime_ns": 970246420,
+      "qmp_realtime_ns": 824485000,
+      "serial": "4b4727b8428e98ace03f10a54ad5e0310f35a4e206296d27dde97f21257f9246",
+      "evidence": "39dde9dad4a8a7e701f7f3aa6092ca620dc6b9f241ca30ec472ea288980ad408",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-10-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-10-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18330105797000,
+      "end_ns": 18331178556796,
+      "host_ns": 1072759796,
+      "realtime_ns": 1086844325,
+      "qmp_realtime_ns": 988688000,
+      "serial": "74e1b01d59ebfedba3dbd3cce281b1b2fda7461c43952cab106b68ece32efb97",
+      "evidence": "5dbb4277dac99df05cbe8213612640b43eb6a37b10f9f08a2e6696f601950f1e",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-10-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "old-10-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4b6df122deb62d78fdf2b17881b9c865e677f9cfae6951f0adb4a25fe8c757e7",
+      "cpus": 4,
+      "start_ns": 18331198127731,
+      "end_ns": 18331937110875,
+      "host_ns": 738983144,
+      "realtime_ns": 750414916,
+      "qmp_realtime_ns": 618554000,
+      "serial": "4c9c5cd5315d813a2c186233e668ab4bdcdf2aaed823a35e485a4ca94138f10f",
+      "evidence": "8b9e410b180cb3b087425df73a09b1703e3daf53d0abb73e9ecc0766bea093bc",
+      "cases": {
+        "typed": 3,
+        "native": 6
+      },
+      "path": "boots/old-10-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/legacy01/framed/old.cpio"
+    },
+    {
+      "name": "pair-11-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18331955744685,
+      "end_ns": 18333113967364,
+      "host_ns": 1158222679,
+      "realtime_ns": 1170275883,
+      "qmp_realtime_ns": 1067525000,
+      "serial": "cb22f3c729aaa1d5463d8ba4df2e7ac441b0c38d5c09186c0002590ea8c90684",
+      "evidence": "3683d2932a284384cffb5d52f8bf0764363cfaafd78e539934b202ca9e7d5f25",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-11-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-11-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18333133542398,
+      "end_ns": 18334350262141,
+      "host_ns": 1216719743,
+      "realtime_ns": 1228700576,
+      "qmp_realtime_ns": 1106579000,
+      "serial": "957e8fba121a90d19b289a13112f3788e5209886ead20fdb4d21eace067485c2",
+      "evidence": "bdbb43a23839401ed71d035bcfc548f1dc7bd657704ffda455e398ce3d02edcc",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-11-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-12-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18334371244384,
+      "end_ns": 18335519888393,
+      "host_ns": 1148644009,
+      "realtime_ns": 1161137331,
+      "qmp_realtime_ns": 1024632000,
+      "serial": "35473a92d7e197144028962e5a68c26aa3e6f4165a0ca32bf95b33984db60861",
+      "evidence": "510a12948d79cc4ce1007d908203bf1927e0eeb2f5a13fb6855723fdc5acea96",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-12-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-12-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18335539081399,
+      "end_ns": 18336597819445,
+      "host_ns": 1058738046,
+      "realtime_ns": 1069922792,
+      "qmp_realtime_ns": 983878000,
+      "serial": "096943569cfb9b8a24b9bb316b84f01e6aed704c2d0c3d2f12261996640f5204",
+      "evidence": "7ca4f66d614dfe84b4351c6dbf25eb92acb604705e0bd5100aa59b54d5ac9d6b",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-12-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-13-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18336619688743,
+      "end_ns": 18337763654556,
+      "host_ns": 1143965813,
+      "realtime_ns": 1156460787,
+      "qmp_realtime_ns": 1025221000,
+      "serial": "8b978aceea2b99c30551468e18748b344d5c484fa81124d216eb26262c171909",
+      "evidence": "e6c6af0f02252fabaf415946939fb75e411fb161d3fcff0e688a3cc705acb3a7",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-13-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-13-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18337784322944,
+      "end_ns": 18338888077685,
+      "host_ns": 1103754741,
+      "realtime_ns": 1115725440,
+      "qmp_realtime_ns": 1025923000,
+      "serial": "47cd52de18c148cd043a4021c06393b855712416bfd761d81eb0abe38ede022f",
+      "evidence": "04142f93cd5084fa02d31b6b875df598950efe09ecfcbe204bc753f5d143954b",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-13-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-14-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18338907555451,
+      "end_ns": 18340053535860,
+      "host_ns": 1145980409,
+      "realtime_ns": 1157600756,
+      "qmp_realtime_ns": 1025483000,
+      "serial": "29e0407c46da013d1ff62926e1b868f1cdcedbb17a6021bc903e5a4d55037c8a",
+      "evidence": "0bbd90cfe1fc17c8b02ae682e99ff163e3131fd35fe3e1903eece5033cf77cc5",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-14-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-14-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18340073777160,
+      "end_ns": 18341209936434,
+      "host_ns": 1136159274,
+      "realtime_ns": 640464987,
+      "qmp_realtime_ns": 514026000,
+      "serial": "7f0d4f2df95ccb9b365fcf4ca2bb87ba2c0c4c21f1bf0b17ac22b98a96e365c1",
+      "evidence": "a2c1074bd80ce928299855c7ce2083e963e0424d1b2cfce2c09985d366e7a20a",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-14-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-15-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18341228797882,
+      "end_ns": 18342335043086,
+      "host_ns": 1106245204,
+      "realtime_ns": 1117380364,
+      "qmp_realtime_ns": 1021058000,
+      "serial": "df94df96c16c7b82f02140c44eb01ce64732ee3d2fa39c65f2d3141a5817d671",
+      "evidence": "e823a5c3d1baf74caaddebf561e46af1dd703d22df4f89bb701324a9567d6cbf",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-15-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-15-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18342353725481,
+      "end_ns": 18343445344953,
+      "host_ns": 1091619472,
+      "realtime_ns": 1102685635,
+      "qmp_realtime_ns": 978557000,
+      "serial": "0b68a6633f0bd0791d8d112567a59759b167ae45df908b1561cc0f2e6792bd9a",
+      "evidence": "51befead213a501bbe73f24e0d5dc308042fea5170153bbf930e9bf3845a6e80",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-15-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-16-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18343465059549,
+      "end_ns": 18344561986220,
+      "host_ns": 1096926671,
+      "realtime_ns": 1108577845,
+      "qmp_realtime_ns": 1020474000,
+      "serial": "6d282cd884f3847fedf86c119c7e44a5bef6563fe2198ff1b369bf75ecd71b46",
+      "evidence": "711ed05195335508bc6d4a020fc58791c8afc29cf51dd35751078174780bd7b9",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-16-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-16-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18344581193968,
+      "end_ns": 18345756642658,
+      "host_ns": 1175448690,
+      "realtime_ns": 1186820764,
+      "qmp_realtime_ns": 1061003000,
+      "serial": "146eab23aabccefb20f20fbc9bc8610f2bb87e2f5b4aef177d71fe97e501bf14",
+      "evidence": "42ce973c701754ee711955f4771464f46125bacc97a0594d2bbb8954a25ef04f",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-16-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-17-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18345776071259,
+      "end_ns": 18346914887458,
+      "host_ns": 1138816199,
+      "realtime_ns": 1150422125,
+      "qmp_realtime_ns": 1019760000,
+      "serial": "1c58bd55d3cd7d5caf9660cb06f9f962016863c65af7d9cfd5b036ce69f05ba6",
+      "evidence": "8e9e5047b99ac524621476cd4c6ed02ed0a5d87433e25019f050c7016985a288",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-17-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-17-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18346934668535,
+      "end_ns": 18347991098646,
+      "host_ns": 1056430111,
+      "realtime_ns": 1068331696,
+      "qmp_realtime_ns": 980648000,
+      "serial": "c748df8c288e484ab37f1d774708d76312e856059f6382dd7ac65a6b6499922e",
+      "evidence": "9d451e9496f62e036f4b4c5a0ebb6545c5a058af6df786c9e1c5e363fbdc862a",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-17-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-18-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18348010601597,
+      "end_ns": 18349107142532,
+      "host_ns": 1096540935,
+      "realtime_ns": 1108128249,
+      "qmp_realtime_ns": 980055000,
+      "serial": "153a3a74b16134d92b3cafccebd1258324820e04d9a850a95816f1676f7c5490",
+      "evidence": "1759116df00d7a3dc9eb0e5524da8175436d0a7d03c320f40a7839f336e57208",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-18-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-18-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18349126613416,
+      "end_ns": 18350280433865,
+      "host_ns": 1153820449,
+      "realtime_ns": 1165358082,
+      "qmp_realtime_ns": 1069807000,
+      "serial": "01595db14ab1a43f559eb7c89e00e5a0515833ffcd7449557081a8a72a182332",
+      "evidence": "b51979d929e9893bf868a08d870b9d7360d16cf37fa8afc622856a939faef9a0",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-18-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-19-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18350300952745,
+      "end_ns": 18351453746382,
+      "host_ns": 1152793637,
+      "realtime_ns": 1165001909,
+      "qmp_realtime_ns": 1034718000,
+      "serial": "ef044102cbb09b41b9ca21039154743d84c58a582555656c76b05d79df5877e7",
+      "evidence": "95a14b0a3e7e4a720b3ac94a900c3a0dfa06f70b8df308ee61fca5a2aa7e7d35",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-19-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-19-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18351473310027,
+      "end_ns": 18352540832476,
+      "host_ns": 1067522449,
+      "realtime_ns": 1078848072,
+      "qmp_realtime_ns": 986395000,
+      "serial": "b20b0b18515695f96c48da3beba0a95d610f925d0bbcd85aecb1c659f68f72ef",
+      "evidence": "1738a2bf16748b62ee7b26d7057b050ece372b7a3e15036435e79062cd5d630c",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-19-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-20-on",
+      "kernel": "29fdccc6432180f48389e01141d9878faa35b518409a486004e620dced7f6505",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18352560012580,
+      "end_ns": 18353634399783,
+      "host_ns": 1074387203,
+      "realtime_ns": 1085913617,
+      "qmp_realtime_ns": 991047000,
+      "serial": "bfac79a08f245ecbad7674c0adb077baf7e1d108c09ea0d3f8944de526612272",
+      "evidence": "580c93acb72c3a45f41b66951316d191c0af0c9110cbb8bd04bbd7b67270812d",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-20-on",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    },
+    {
+      "name": "pair-20-off",
+      "kernel": "7b56768f624e55a63d64be21ff728dae45d69adbdd0148540086a40dc286711d",
+      "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+      "cpus": 2,
+      "start_ns": 18353655187159,
+      "end_ns": 18354725312667,
+      "host_ns": 1070125508,
+      "realtime_ns": 1082121145,
+      "qmp_realtime_ns": 987213000,
+      "serial": "c10febe63197e6fa4f6210753ce28c0c70dfeb252d7812c2a8c4ccdcbd9e8e1f",
+      "evidence": "497f538cd170c59d416c1c4ec38dc61fe59638fc95e46a11b324430deea592a1",
+      "cases": {
+        "mutex": 7,
+        "rwsem": 6
+      },
+      "path": "boots/pair-20-off",
+      "cpio_path": "/home/zhoujingyi/ka-stage3-1220/busy.cpio"
+    }
+  ]
+}

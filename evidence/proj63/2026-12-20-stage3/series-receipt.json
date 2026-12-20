@@ -1,0 +1,584 @@
+{
+  "archive": "9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b",
+  "route": "series",
+  "patches": {
+    "patches/proj63/ordinary-mutex-pi.patch": "d27f76e997432e9b7a57a24d2fd056064aae4df7cb724ba943128ae33fa50311",
+    "patches/proj63/ordinary-mutex-typed-slowpath.patch": "4c05f77f758e63713f02395d5f11c59787b3be9d4eb78cfac1d4a56e82dc0866",
+    "kernel/patches/p0-1215/linux-6.18-v5-clean.patch": "d817e76f2bdefdf73e3a3cc98e50c16023229691763c3a5ea0c4f584c1db12a1",
+    "kernel/patches/p0-1215/0004-isolate-legacy-fixtures.patch": "a58b6962e85e1477ff75b910bbda33bcffe56dc57a44f9648c4b8294a08deae8",
+    "kernel/patches/p0-1215/0005-restore-vm-fixtures.patch": "5df6db68bb5861b47053154f274fc6f976c7496bfff0df3d6f549ca98eaf1538",
+    "kernel/patches/latency16/01-remote-owner.patch": "38a69e8f8ef2e78c0cdfde9da16aee31e35e0b2a27f2cbb0148352f9978e3f57",
+    "kernel/patches/latency16/02-reader-spin.patch": "996c73d6ad6346af429e1d8c4265b031b6fa007c1cf512db66436cb3dedda4ac",
+    "kernel/patches/latency16/03-writer-release.patch": "02cdb05f06c0fbca8d6bb7b215b462561ec84c919cfcac2b2515bccabf8fc84c",
+    "kernel/patches/latency16/04-reuse-wait-lock.patch": "f6e918b61ee1b40b134c5928e1d8ff2fed5d2d9bb601e50759b7bf04c34cd87b",
+    "kernel/patches/latency16/05-drain-ready.patch": "452f64322ce7dcb4fb2e5673120347be48c0a416fc16b3f175cea3c897b89483",
+    "kernel/patches/latency16/08-preempted-first.patch": "ddbfd84fc382d490794b73be84d7bbd1931eb14cb7ba456b5fb2bef19a352e34",
+    "kernel/patches/latency16/09-writer-admission.patch": "cfc7aa09419b201a9a8b4317fc111242d7830f5ea9b2b868d5b75ab6516d8ecc",
+    "kernel/patches/latency16/10-admission-drain.patch": "6482dc902574b31bce70dff5c3e03b33fa3d171dfe433ae25f62a99d9029c3b0",
+    "kernel/patches/latency16/11-recent-demand.patch": "c64e18d3ca13864718b0d32fa86245e1b635800dde48d10174328147ac34f6c1",
+    "kernel/patches/latency16/12-typed-assist.patch": "d2a7f1115114e0d2ff15a28ca325b304b4a1ffd81498b2baf36986d108bfdc99",
+    "kernel/patches/latency16/13-early-dispatch.patch": "bb4e787a568b8c5837872b9b98c3b76a0061ef30a4f9369eefb9dd90b646ac8c",
+    "kernel/patches/latency16/14-selected-assist.patch": "3d3314087ccfa60278a1ad9be11ea1a11b32245bcf9b13cf3b5970dd4ae263ef",
+    "kernel/patches/latency16/16-one-writer.patch": "bdc62291eef3a989556d9258b0b9325e05e7338a83c97b7efa2fd059f43c81f5",
+    "kernel/patches/latency16/17-local-assist.patch": "0dc32f44b6bfb241f2411c8d2cd170c44fd2acd67951e8f2c377f261d1e1997a",
+    "kernel/patches/latency16/20-alternate-join.patch": "4729a34d082de61d94056f4691581c1f7860a7fe33b97fc7fd15623afc7968da",
+    "kernel/patches/latency16/21-exit-window.patch": "373aff723ad98251ccae9d6af691bccb971f73737ee56877b91d3ced2822c0c3",
+    "kernel/patches/latency16/22-count-wakeup.patch": "c2381241ceab7788cea70e25cddd9dd250ecfb284f9976f732dbafb872fe9835",
+    "kernel/patches/latency16/23-direct-second.patch": "26748dd26400e4d1be2165497a7c677633aa15ef4c8f384b144dfb25ab4762df",
+    "kernel/patches/latency16/25-recheck-chain.patch": "97bdcc5a8f32a16eadd4962c55549437d39d4af6de7ee379e25b12498bbcd5c0",
+    "kernel/patches/latency16/30-two-reservations.patch": "bd3433209212e7eb95efce5c961c0e3b1949b4df9cc26503660e31e9f032788b",
+    "kernel/patches/latency16/31-local-progress.patch": "2a5197f873b15ebfbd1218d3bc2b9cdc70dc3b30a57ee7ca6dc22b8ded2f3cd9",
+    "kernel/patches/latency16/32-vacant-slot.patch": "3c224e5d9a158b152a501672c10b0e3e3e8d654550a42c1f8ab2cf3f542342e0",
+    "kernel/patches/latency16/33-order-demand.patch": "db1a462ff075209b3170fdad81c10bacac8432a1cfd640f58cbec5ea66886a56",
+    "kernel/patches/latency16/36-defer-guard-wake.patch": "a71ee2bfbbbce6bb73f64990bca78810e3d7cf35e6201900eda1479084b22d52",
+    "tests/proj63/stage3/claim.patch": "659b7d2ad3592ea1cef6f7df7b893f9939057a5144b86cd393dd35e3e354d17b",
+    "tests/proj63/stage3/signal.patch": "9af7e0adcdab0065c421158706e3a4e179733770fcec41aaa07021bcd61c3028",
+    "tests/proj63/stage3/udf.patch": "444a9fb1574eb0f710265e39404e395eb6301903c807c4ca71eea067539baa29"
+  },
+  "forward": [
+    {
+      "patch": "patches/proj63/ordinary-mutex-pi.patch",
+      "log": [
+        "patching file init/Kconfig",
+        "patching file include/linux/mutex.h",
+        "patching file include/linux/mutex_types.h",
+        "patching file include/linux/ww_mutex.h",
+        "patching file kernel/locking/mutex.c",
+        "patching file kernel/locking/Makefile",
+        "patching file kernel/locking/rtmutex.c",
+        "patching file kernel/locking/mutex-debug.c",
+        "patching file kernel/locking/rtmutex_api.c",
+        "patching file include/linux/sched.h",
+        "patching file kernel/locking/mutex.h",
+        "patching file kernel/locking/rtmutex_common.h"
+      ]
+    },
+    {
+      "patch": "patches/proj63/ordinary-mutex-typed-slowpath.patch",
+      "log": [
+        "patching file kernel/locking/rtmutex_api.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/p0-1215/linux-6.18-v5-clean.patch",
+      "log": [
+        "patching file include/linux/proj63_thread_rwlock.h",
+        "patching file include/linux/proj63_thread_rwlock_reader.h",
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/Kconfig.locks",
+        "patching file kernel/locking/Makefile",
+        "Hunk #2 succeeded at 38 (offset 1 line).",
+        "patching file kernel/locking/proj63_rwlock_direct_perf.c",
+        "patching file kernel/locking/proj63_rwlock_typed_perf.c",
+        "patching file kernel/locking/proj63_rwsem_fifo.c",
+        "patching file kernel/locking/proj63_thread_observe.c",
+        "patching file kernel/locking/proj63_typed_action.c",
+        "patching file kernel/locking/proj63_typed_function.c",
+        "patching file kernel/locking/proj63_typed_reader_fixture.c",
+        "patching file kernel/locking/rwbase_rt.c",
+        "patching file kernel/locking/rwsem.c",
+        "patching file kernel/sys.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/p0-1215/0004-isolate-legacy-fixtures.patch",
+      "log": [
+        "patching file kernel/Kconfig.locks",
+        "patching file kernel/locking/Makefile",
+        "patching file kernel/locking/proj63_typed_function.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/p0-1215/0005-restore-vm-fixtures.patch",
+      "log": [
+        "patching file kernel/locking/proj63_rwsem_fixture.c",
+        "patching file kernel/locking/proj63_rwlock_fixture.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/01-remote-owner.patch",
+      "log": [
+        "patching file kernel/locking/rtmutex.c",
+        "patching file kernel/locking/rtmutex_api.c",
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/02-reader-spin.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c",
+        "Hunk #1 succeeded at 1688 (offset 4 lines).",
+        "Hunk #2 succeeded at 1703 (offset 4 lines)."
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/03-writer-release.patch",
+      "log": [
+        "patching file kernel/locking/rwbase_rt.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/04-reuse-wait-lock.patch",
+      "log": [
+        "patching file kernel/locking/rwbase_rt.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/05-drain-ready.patch",
+      "log": [
+        "patching file kernel/locking/rwbase_rt.c",
+        "Hunk #1 succeeded at 313 (offset 29 lines)."
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/08-preempted-first.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c",
+        "Hunk #1 succeeded at 1503 (offset 4 lines).",
+        "Hunk #2 succeeded at 1562 (offset 4 lines)."
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/09-writer-admission.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/locking/rwsem.c",
+        "Hunk #1 succeeded at 1928 (offset 59 lines)."
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/10-admission-drain.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/11-recent-demand.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/12-typed-assist.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file include/linux/proj63_thread_rwlock_reader.h",
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/13-early-dispatch.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/14-selected-assist.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file include/linux/proj63_thread_rwlock_reader.h",
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/16-one-writer.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/locking/rwsem.c",
+        "Hunk #1 succeeded at 1823 (offset 30 lines).",
+        "Hunk #2 succeeded at 1867 (offset 30 lines).",
+        "Hunk #3 succeeded at 1876 (offset 30 lines).",
+        "Hunk #4 succeeded at 1933 (offset 30 lines).",
+        "Hunk #5 succeeded at 1973 (offset 30 lines).",
+        "patching file kernel/locking/rwbase_rt.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/17-local-assist.patch",
+      "log": [
+        "patching file include/linux/proj63_thread_rwlock_reader.h",
+        "patching file include/linux/rwsem.h",
+        "Hunk #1 succeeded at 199 (offset 4 lines).",
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/20-alternate-join.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/21-exit-window.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/22-count-wakeup.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/locking/rwbase_rt.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/23-direct-second.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/25-recheck-chain.patch",
+      "log": [
+        "patching file kernel/locking/rtmutex.c",
+        "patching file kernel/locking/rtmutex_api.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/30-two-reservations.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/31-local-progress.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/32-vacant-slot.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c",
+        "Hunk #1 succeeded at 2287 (offset 4 lines).",
+        "Hunk #2 succeeded at 2344 (offset 4 lines)."
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/33-order-demand.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c",
+        "Hunk #1 succeeded at 2248 (offset 4 lines)."
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/36-defer-guard-wake.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "tests/proj63/stage3/claim.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "tests/proj63/stage3/signal.patch",
+      "log": [
+        "patching file kernel/locking/rtmutex.c"
+      ]
+    },
+    {
+      "patch": "tests/proj63/stage3/udf.patch",
+      "log": [
+        "patching file fs/udf/Kconfig",
+        "patching file fs/udf/udf_sb.h",
+        "patching file fs/udf/inode.c",
+        "patching file fs/udf/super.c"
+      ]
+    }
+  ],
+  "postimage": {
+    "fs/udf/Kconfig": "1f029e469af553f8828b6c72b334d6aa6f9addd1066dd0c69fc4ab24eae8053e",
+    "fs/udf/inode.c": "adf8450995f8ec615b3a892ca322208761ac8dcf3bd206201fb17ecdca273a5b",
+    "fs/udf/super.c": "c53dd0f361e0c19a01a2ae03036b3490728bde33bda1c2e3afb545165463be96",
+    "fs/udf/udf_sb.h": "3de2c65322b328a9746cbf53145f35ed86ca4d47748c7e1416ff8be020481b74",
+    "include/linux/mutex.h": "e1066b9692204189b0aad41c1b89e11447ef693457ffec6e7315eabb7b6b5a41",
+    "include/linux/mutex_types.h": "f16978838c0c2a474405b9327d29c901a7bdf7e20d1c46f7aed841c78440e76a",
+    "include/linux/proj63_thread_rwlock.h": "73a55e5582c03c65dbb77c5cdf98c4e171ca8fc0346dfcb83c9af7c1990a755a",
+    "include/linux/proj63_thread_rwlock_reader.h": "5eb645d9b8e68be4617332d792c20860e4c9eef808f581fb9a106e5447f736d7",
+    "include/linux/rwsem.h": "8128f4623e61e5083a04a13abb942ff883f684ca3a56b51170fba5b0467b30a1",
+    "include/linux/sched.h": "2c93b3947ff3960edcf16116ec12a6fe8e8ed3337c83279d47089a7d46bdaa99",
+    "include/linux/ww_mutex.h": "64c9999ebb7d628598cb04b3d95afdfcc197329b18e1992d8317223e4849ff14",
+    "init/Kconfig": "641462bf3f6263a1c2da6a9ae49022929706c5953093fbd565de06ffdb331c4b",
+    "kernel/Kconfig.locks": "bbf827569c627b40cdd76209312c35a19cef07fada106279c041c633e93a2da3",
+    "kernel/locking/Makefile": "96f13d0e239703ef3e3be5cba235ff6d919814e268c6a8ef45f19f8d66485163",
+    "kernel/locking/mutex-debug.c": "dab82ff4de4fab44188b9e081f8a99a90fcb489691c602c900c875354591c982",
+    "kernel/locking/mutex.c": "f810f576d5726c3f3dae75d4ce28a59f5c2e76afc053400f590b5ca881cc15f6",
+    "kernel/locking/mutex.h": "0924e2cea78aa027eb5ace064d8b81654fa3500f0d6e6bd15718f2cd8375d171",
+    "kernel/locking/proj63_rwlock_direct_perf.c": "5744a73a95add85b4569068bca3bdca19c9d550f3d8e12fc1f362154cf6b7ed6",
+    "kernel/locking/proj63_rwlock_fixture.c": "fa0c6854196eecb5237bf96f6afaf2dd4e5d4732cc4596280dfb8dcd98e9d2cf",
+    "kernel/locking/proj63_rwlock_typed_perf.c": "d7f87e4ccc16d4bcbf5a08ab3016d63fc1944d2d76a2d5477ccd26f560e06a8d",
+    "kernel/locking/proj63_rwsem_fifo.c": "686a8aa3750437bd74b46e251365e967ac1ef6392747b7eb881abd18f7deef36",
+    "kernel/locking/proj63_rwsem_fixture.c": "1a8352103228be2af86b230cd11039f3a115d4bf7ac952fe8e3dea093f2e2521",
+    "kernel/locking/proj63_thread_observe.c": "fafdf5e107834453f0417d688ab171802713168d6e7fca51f40f2b70da0c272f",
+    "kernel/locking/proj63_typed_action.c": "f786601b0cacf8602cf804b0a5d53ffccb648ece9c4768bffdb24ba792a14af3",
+    "kernel/locking/proj63_typed_function.c": "a9dca246f66997433b2c0f9552d8aea74a234e1d61087d9ef193d5a195f7fde4",
+    "kernel/locking/proj63_typed_reader_fixture.c": "6396391ea3da865c05e58a9dffbf36df72b1a710369c938662959f8747d1d331",
+    "kernel/locking/rtmutex.c": "02ef354c4d8b029f648a9368319e23b2fde38dd05f32ac953d6ba63130d73a5c",
+    "kernel/locking/rtmutex_api.c": "b53f79c15df1a050f25f5c542ca64d1a79ae5ab2e9c871ab7231ef0b88ba378b",
+    "kernel/locking/rtmutex_common.h": "8fdc7d22b5fb62e0ff160d0e35772a07c5e8a2f680f94d5e64e657670096557b",
+    "kernel/locking/rwbase_rt.c": "95814409616758bba3acf89fb04f3d1ade0fa1f3049af18ac94d5d1d1c327a8d",
+    "kernel/locking/rwsem.c": "1d9b6ca7595bb3d8bbe75d46124e8d7531357c2e9a7e009d85da9dc7ed68953b",
+    "kernel/sys.c": "105fed587a398d3ea7ed521cd416875c5269faa71d35b2c2727a16ef60419514"
+  },
+  "reverse": [
+    {
+      "patch": "tests/proj63/stage3/udf.patch",
+      "log": [
+        "patching file fs/udf/Kconfig",
+        "patching file fs/udf/udf_sb.h",
+        "patching file fs/udf/inode.c",
+        "patching file fs/udf/super.c"
+      ]
+    },
+    {
+      "patch": "tests/proj63/stage3/signal.patch",
+      "log": [
+        "patching file kernel/locking/rtmutex.c"
+      ]
+    },
+    {
+      "patch": "tests/proj63/stage3/claim.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/36-defer-guard-wake.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/33-order-demand.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c",
+        "Hunk #1 succeeded at 2248 (offset 4 lines)."
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/32-vacant-slot.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c",
+        "Hunk #1 succeeded at 2287 (offset 4 lines).",
+        "Hunk #2 succeeded at 2321 (offset 4 lines)."
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/31-local-progress.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/30-two-reservations.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/25-recheck-chain.patch",
+      "log": [
+        "patching file kernel/locking/rtmutex.c",
+        "patching file kernel/locking/rtmutex_api.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/23-direct-second.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/22-count-wakeup.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/locking/rwbase_rt.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/21-exit-window.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/20-alternate-join.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/17-local-assist.patch",
+      "log": [
+        "patching file include/linux/proj63_thread_rwlock_reader.h",
+        "patching file include/linux/rwsem.h",
+        "Hunk #1 succeeded at 199 (offset 4 lines).",
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/16-one-writer.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/locking/rwsem.c",
+        "Hunk #1 succeeded at 1823 (offset 30 lines).",
+        "Hunk #2 succeeded at 1832 (offset 30 lines).",
+        "Hunk #3 succeeded at 1839 (offset 30 lines).",
+        "Hunk #4 succeeded at 1895 (offset 30 lines).",
+        "Hunk #5 succeeded at 1935 (offset 30 lines).",
+        "patching file kernel/locking/rwbase_rt.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/14-selected-assist.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file include/linux/proj63_thread_rwlock_reader.h",
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/13-early-dispatch.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/12-typed-assist.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file include/linux/proj63_thread_rwlock_reader.h",
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/11-recent-demand.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/10-admission-drain.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/09-writer-admission.patch",
+      "log": [
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/locking/rwsem.c",
+        "Hunk #1 succeeded at 1928 (offset 59 lines)."
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/08-preempted-first.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c",
+        "Hunk #1 succeeded at 1503 (offset 4 lines).",
+        "Hunk #2 succeeded at 1517 (offset 4 lines)."
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/05-drain-ready.patch",
+      "log": [
+        "patching file kernel/locking/rwbase_rt.c",
+        "Hunk #1 succeeded at 313 (offset 29 lines)."
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/04-reuse-wait-lock.patch",
+      "log": [
+        "patching file kernel/locking/rwbase_rt.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/03-writer-release.patch",
+      "log": [
+        "patching file kernel/locking/rwbase_rt.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/02-reader-spin.patch",
+      "log": [
+        "patching file kernel/locking/rwsem.c",
+        "Hunk #1 succeeded at 1688 (offset 4 lines).",
+        "Hunk #2 succeeded at 1701 (offset 4 lines)."
+      ]
+    },
+    {
+      "patch": "kernel/patches/latency16/01-remote-owner.patch",
+      "log": [
+        "patching file kernel/locking/rtmutex.c",
+        "patching file kernel/locking/rtmutex_api.c",
+        "patching file kernel/locking/rwsem.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/p0-1215/0005-restore-vm-fixtures.patch",
+      "log": [
+        "patching file kernel/locking/proj63_rwsem_fixture.c",
+        "patching file kernel/locking/proj63_rwlock_fixture.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/p0-1215/0004-isolate-legacy-fixtures.patch",
+      "log": [
+        "patching file kernel/Kconfig.locks",
+        "patching file kernel/locking/Makefile",
+        "patching file kernel/locking/proj63_typed_function.c"
+      ]
+    },
+    {
+      "patch": "kernel/patches/p0-1215/linux-6.18-v5-clean.patch",
+      "log": [
+        "patching file include/linux/proj63_thread_rwlock.h",
+        "patching file include/linux/proj63_thread_rwlock_reader.h",
+        "patching file include/linux/rwsem.h",
+        "patching file kernel/Kconfig.locks",
+        "patching file kernel/locking/Makefile",
+        "Hunk #2 succeeded at 34 (offset 1 line).",
+        "patching file kernel/locking/proj63_rwlock_direct_perf.c",
+        "patching file kernel/locking/proj63_rwlock_typed_perf.c",
+        "patching file kernel/locking/proj63_rwsem_fifo.c",
+        "patching file kernel/locking/proj63_thread_observe.c",
+        "patching file kernel/locking/proj63_typed_action.c",
+        "patching file kernel/locking/proj63_typed_function.c",
+        "patching file kernel/locking/proj63_typed_reader_fixture.c",
+        "patching file kernel/locking/rwbase_rt.c",
+        "patching file kernel/locking/rwsem.c",
+        "patching file kernel/sys.c"
+      ]
+    },
+    {
+      "patch": "patches/proj63/ordinary-mutex-typed-slowpath.patch",
+      "log": [
+        "patching file kernel/locking/rtmutex_api.c"
+      ]
+    },
+    {
+      "patch": "patches/proj63/ordinary-mutex-pi.patch",
+      "log": [
+        "patching file init/Kconfig",
+        "patching file include/linux/mutex.h",
+        "patching file include/linux/mutex_types.h",
+        "patching file include/linux/ww_mutex.h",
+        "patching file kernel/locking/mutex.c",
+        "patching file kernel/locking/Makefile",
+        "patching file kernel/locking/rtmutex.c",
+        "patching file kernel/locking/mutex-debug.c",
+        "patching file kernel/locking/rtmutex_api.c",
+        "patching file include/linux/sched.h",
+        "patching file kernel/locking/mutex.h",
+        "patching file kernel/locking/rtmutex_common.h"
+      ]
+    }
+  ]
+}

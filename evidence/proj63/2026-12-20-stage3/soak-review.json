@@ -1,0 +1,442 @@
+{
+  "build": {
+    "rev": "3bb97c39578cfba1c37c04f6898d26776f151a53",
+    "files": {
+      ".config": "a63ec1a1c3ee07228ac5f80506a2a05267e40b3b563e580abf604f1ad229a4fb",
+      "bzImage": "ba03e6538728c5a80654ca23eacb9ee9d70f74b961cce5860993e1001029557c",
+      "System.map": "395e04c8b1eaed3fa4aaaaa21963cb7e2286b831f175fe7c352189a2b4a7d489",
+      "Module.symvers": "f4b036a7c9fc88cab0b7b7c72ce7c670ed60efbac01d40f8a172c2d15149421b",
+      "Makefile": "0afc565aa247db0771c28079fd54d4f618c43857cf55719f4af8a2803301c829",
+      "ka3_chain_check.c": "d0b3392e8c00e0f88c85a605efd7aba33718b1cb5ec7128dedf33bbede30f507",
+      "ka3_guard.c": "8c199c0ef5a5ed5099e403e89d02e9ed0654b5f4c629f13c3491a7048e15356c",
+      "ka3_joint.c": "ee0af9a0688528b850de5260bb517f2bf33df79cedc2a4bea52948e98ea9f008",
+      "ka3_regress.c": "ac2848a9bba7c8e22904bd91fc952869d78bffdc8b2fdb64dd6c72c1e2bcb721",
+      "rtmutex.c": "02ef354c4d8b029f648a9368319e23b2fde38dd05f32ac953d6ba63130d73a5c",
+      "rwbase_rt.c": "95814409616758bba3acf89fb04f3d1ade0fa1f3049af18ac94d5d1d1c327a8d",
+      "rwsem.c": "1d9b6ca7595bb3d8bbe75d46124e8d7531357c2e9a7e009d85da9dc7ed68953b"
+    },
+    "boot_sha256": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+    "initrd": "4c6ab30db716b46bac6abb164e38cfb4b70c35fbd714ae872e793cb8eff86cc6",
+    "vmlinux": "3f3254aa707ebbca308e370bbeb151df8b15b58ee38bd06d62e186eafd44d182",
+    "payload": "c8bd0eee6e1f537c4fd7301ee879ad3423bc0066612f062185e78211ad0e0c88",
+    "elf": "f63098f8a2559248375020e359a2b80e44e810d8d445c70a820e117cd9555fe0",
+    "embedded_config": "a63ec1a1c3ee07228ac5f80506a2a05267e40b3b563e580abf604f1ad229a4fb",
+    "lock_bases": {
+      "MS": [
+        "ffffffff818535e0",
+        "ffffffff81853408"
+      ],
+      "SM": [
+        "ffffffff818534a8",
+        "ffffffff81853540"
+      ]
+    },
+    "objects": [
+      "kernel/locking/mutex.o",
+      "kernel/locking/semaphore.o",
+      "kernel/locking/rwsem.o",
+      "kernel/locking/percpu-rwsem.o",
+      "kernel/locking/mutex-debug.o",
+      "kernel/locking/lockdep.o",
+      "kernel/locking/lockdep_proc.o",
+      "kernel/locking/spinlock.o",
+      "kernel/locking/osq_lock.o",
+      "kernel/locking/qspinlock.o",
+      "kernel/locking/rtmutex_api.o",
+      "kernel/locking/ww_rt_mutex.o",
+      "kernel/locking/spinlock_debug.o",
+      "kernel/locking/qrwlock.o",
+      "kernel/locking/ka3_guard.o",
+      "kernel/locking/ka3_chain_check.o",
+      "kernel/locking/ka3_regress.o",
+      "kernel/locking/ka3_joint.o"
+    ],
+    "freeze_log": "27888d151224a91f1853c1944904e9923d05a1ba900daf054dec369ddc6e5951"
+  },
+  "runs": {
+    "joint": {
+      "seconds": 0,
+      "rounds": 100,
+      "elapsed_ns": 49083008,
+      "cpus": 6,
+      "sampled_rounds": 1,
+      "ticks": [
+        [
+          1,
+          9208744
+        ]
+      ],
+      "actors": [
+        260,
+        261,
+        262
+      ],
+      "common": {
+        "rows": 28,
+        "guard_race_cancel": 2,
+        "guard_race_acquire": 30
+      },
+      "surviving_other_messages": [
+        "ACPI: Failed to create genetlink family for ACPI event"
+      ],
+      "start": 1797714550634016413,
+      "end": 1797714551630858355,
+      "qmp_ns": 776525000,
+      "pins": {
+        "18703": 2,
+        "18704": 4,
+        "18705": 6,
+        "18706": 8,
+        "18707": 10,
+        "18708": 12,
+        "18700": 0
+      },
+      "append": "console=ttyS0,115200 loglevel=7 panic=-1 nokaslr p63.guard=1 p63.chaincheck=1 p63.check=1 ka_joint=0",
+      "sha256": {
+        "identity.json": "baa1ff742b0e477d665d5532d44d2ffa88916a2ab2cda0c52ec80d6df28190c2",
+        "qmp.jsonl": "c03045110e7ea87b0b40ae4baafff99a9bb3b00e6a67f9f250e6647acefb8723",
+        "result.json": "f0bfc61a522a8017337c5431aac13986f696a7096c5e74c7701e536f875f9288",
+        "schedstat.after.json": "8ba248e538f9f73d77b197e461b59faa4c50395575eb8de8e09e30a940e5421a",
+        "schedstat.before.json": "546cdf81d9d00b01cb826e5c0c11104d7085b51869759a0d12fef73631401517",
+        "serial.log": "eef01579e5353b681cbb19256cd6070ecfe815964899dad2fabe964e85095125",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "soak01": {
+      "seconds": 1801,
+      "rounds": 151272,
+      "elapsed_ns": 1801011096640,
+      "cpus": 6,
+      "sampled_rounds": 61,
+      "ticks": [
+        [
+          1,
+          9111497
+        ],
+        [
+          2488,
+          30027880253
+        ],
+        [
+          5005,
+          60031051810
+        ],
+        [
+          7524,
+          90027179977
+        ],
+        [
+          10044,
+          120021934351
+        ],
+        [
+          12563,
+          150020462675
+        ],
+        [
+          15081,
+          180025972190
+        ],
+        [
+          17598,
+          210022200342
+        ],
+        [
+          20118,
+          240024419410
+        ],
+        [
+          22638,
+          270019623478
+        ],
+        [
+          25158,
+          300027628702
+        ],
+        [
+          27678,
+          330023208708
+        ],
+        [
+          30197,
+          360025397203
+        ],
+        [
+          32717,
+          390030193820
+        ],
+        [
+          35234,
+          420024848447
+        ],
+        [
+          37755,
+          450022005605
+        ],
+        [
+          40276,
+          480029051587
+        ],
+        [
+          42796,
+          510028454348
+        ],
+        [
+          45316,
+          540022629090
+        ],
+        [
+          47835,
+          570024686792
+        ],
+        [
+          50353,
+          600024191430
+        ],
+        [
+          52873,
+          630030598383
+        ],
+        [
+          55392,
+          660022131301
+        ],
+        [
+          57913,
+          690020379458
+        ],
+        [
+          60432,
+          720028685038
+        ],
+        [
+          62951,
+          750021373825
+        ],
+        [
+          65470,
+          780019469433
+        ],
+        [
+          67991,
+          810030874217
+        ],
+        [
+          70509,
+          840020310937
+        ],
+        [
+          73032,
+          870025292607
+        ],
+        [
+          75553,
+          900026081403
+        ],
+        [
+          78075,
+          930020483408
+        ],
+        [
+          80601,
+          960023274436
+        ],
+        [
+          83122,
+          990026111673
+        ],
+        [
+          85643,
+          1020027470678
+        ],
+        [
+          88164,
+          1050024901488
+        ],
+        [
+          90686,
+          1080022358513
+        ],
+        [
+          93208,
+          1110027382482
+        ],
+        [
+          95726,
+          1140024507657
+        ],
+        [
+          98244,
+          1170022452930
+        ],
+        [
+          100765,
+          1200027564990
+        ],
+        [
+          103284,
+          1230024201316
+        ],
+        [
+          105803,
+          1260022765921
+        ],
+        [
+          108327,
+          1290022945171
+        ],
+        [
+          110847,
+          1320022220777
+        ],
+        [
+          113369,
+          1350021819771
+        ],
+        [
+          115892,
+          1380028398261
+        ],
+        [
+          118413,
+          1410029697478
+        ],
+        [
+          120932,
+          1440029345864
+        ],
+        [
+          123452,
+          1470025370439
+        ],
+        [
+          125975,
+          1500021012824
+        ],
+        [
+          128496,
+          1530024368294
+        ],
+        [
+          131018,
+          1560030271688
+        ],
+        [
+          133539,
+          1590028048440
+        ],
+        [
+          136061,
+          1620029124703
+        ],
+        [
+          138580,
+          1650030519821
+        ],
+        [
+          141103,
+          1680025535816
+        ],
+        [
+          143626,
+          1710029544667
+        ],
+        [
+          146145,
+          1740025728651
+        ],
+        [
+          148666,
+          1770026590341
+        ],
+        [
+          151189,
+          1800021126600
+        ]
+      ],
+      "actors": [
+        260,
+        261,
+        262
+      ],
+      "common": {
+        "rows": 28,
+        "guard_race_cancel": 3,
+        "guard_race_acquire": 29
+      },
+      "surviving_other_messages": [
+        "ACPI: Failed to create genetlink family for ACPI event"
+      ],
+      "host": {
+        "outer_monotonic_ns": 1802296296960,
+        "outer_realtime_ns": 1801773794065,
+        "realtime_minus_monotonic_ns": -522502895,
+        "sched_policies": {
+          "456786": "OTHER",
+          "456789": "OTHER",
+          "456790": "OTHER",
+          "456791": "OTHER",
+          "456792": "OTHER",
+          "456793": "OTHER",
+          "456794": "OTHER"
+        },
+        "snapshot_sha256": {
+          "logs/r02/soak-before.json": "ebcf803c2a5967991ab4d6a1874829321e293b3e2492c6f82f015e60c0ea6f41",
+          "logs/r02/soak-live.json": "405b76de7f8f5df6aae7f85c2421a03643fbde6727219535005e6af089ba54fd",
+          "logs/r02/soak-after.json": "9543e8e226dc3e40c148161a6b38b6a99e472d013566deedec78cfda194e261b"
+        }
+      },
+      "wall_covers_guest": true,
+      "start": 1797724442013803768,
+      "end": 1797726243727868835,
+      "qmp_ns": 1801575912000,
+      "pins": {
+        "456789": 2,
+        "456790": 4,
+        "456791": 6,
+        "456792": 8,
+        "456793": 10,
+        "456794": 12,
+        "456786": 0
+      },
+      "append": "console=ttyS0,115200 loglevel=7 panic=-1 nokaslr p63.guard=1 p63.chaincheck=1 p63.check=1 ka_joint=1801",
+      "sha256": {
+        "identity.json": "65236e674cea3b1f8ee366029b506bac0e1258f5645abebbc7ae12320cb0cc43",
+        "monotonic.json": "f4a7f5ea60902d9ad80da43a0d213303c08197588a483a12d38fd4e460fd6242",
+        "qmp.jsonl": "e2c413d762644b4f544812de5dd5380ca3694e9040ac22bc67bc907689f81c92",
+        "result.json": "8f8b6bd50efe872eac65f6f231918dce833128cd1966e74b2595be752d1272d0",
+        "schedstat.after.json": "300b13771fb2970c9fba2e130bc26c898219f82b7add19c37145242b04c2fe15",
+        "schedstat.before.json": "e299dfff76ed1e8e9e4d4b80fc6e5c2105f941dba1b30e704934fd48c7c82f3f",
+        "serial.log": "0d76901aba8931be7aed017744fce460d68a151836463b96ab749e857f3c7dbc",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "soak": "guest serial, QMP and before/after pin checks passed",
+  "rejected": {
+    "kernel": "wrong kernel",
+    "initrd": "wrong initrd",
+    "qemu": "wrong qemu",
+    "bios": "wrong bios",
+    "boot": "wrong boot",
+    "object": "wrong order, address or cancellation MS",
+    "wrong_owner": "typed owner/donor",
+    "wrong_waiter": "typed owner/donor",
+    "mid_changed": "actors",
+    "wrong_withdrawal": "wrong order, address or cancellation MS",
+    "rc": "wrong order, address or cancellation MS",
+    "missing_sm": "incomplete tick group",
+    "dirty_slot": "typed owner/donor",
+    "early_write": "common regression rows",
+    "wrong_next": "common regression rows",
+    "fewer_race": "guard race",
+    "no_irqsave": "common regression rows",
+    "short": "completion budget",
+    "warn": "guest fault",
+    "second_boot": "serial kernel banner",
+    "tail": "serial row KA_GUEST_DONE",
+    "qemu_exit": "identity/exit",
+    "no_kvm": "KVM",
+    "wrong_pin": "affinity"
+  }
+}

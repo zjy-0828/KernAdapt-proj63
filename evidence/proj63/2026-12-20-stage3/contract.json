@@ -1,0 +1,96 @@
+{
+  "config": "a63ec1a1c3ee07228ac5f80506a2a05267e40b3b563e580abf604f1ad229a4fb",
+  "guests": [
+    {
+      "clock": {
+        "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 18254658239432,
+        "start": 18253964189394
+      },
+      "initrd": "97fccbc64e41f1bbcc51495bf82d56ff5fe2dae75decdb97daa045f74c39ae38",
+      "mode": 1,
+      "mutations": [
+        "debug=0",
+        "empty=1,0",
+        "KA_CT SKIP",
+        "foreign=0",
+        "rounds=999",
+        "depth=2,1",
+        "nonowner_map=1",
+        "transfer_rc=-1"
+      ],
+      "objects": [
+        "ffffffffa0201860",
+        "ffffffffa02015e0"
+      ],
+      "owner": 45,
+      "peer": 46,
+      "qmp": "8fc5038a9d098b38481e9bee54828ea6c3ba800ee2225bb1e2cbac8ff43f2550",
+      "raw": "54d850d4905d6f8b78ed9712a427c939e8cb2855e9013b8d1af9217bda7ddaba"
+    },
+    {
+      "clock": {
+        "boot": "6740a2fa4b85f5fabe9e4e7bdaf44e745ce86636756f63e30b5a6b846c3bfd83",
+        "clock": "CLOCK_MONOTONIC",
+        "end": 18255480728368,
+        "start": 18254714339670
+      },
+      "initrd": "cf54b47327d894870ee4f24d3a44a206257072b032349f5fb1e4d1c202187a91",
+      "mode": 2,
+      "mutations": [
+        "debug=0",
+        "empty=1,0",
+        "KA_CT SKIP",
+        "fifo=0",
+        "guard=0",
+        "repeat=0",
+        "opposite_empty=0",
+        "id=1 rounds=99"
+      ],
+      "objects": [
+        "ffffffffa0201860",
+        "ffffffffa02015e0"
+      ],
+      "owner": 44,
+      "peer": 45,
+      "qmp": "66e6249ea63884f80e5f859f6325186d6e483dd53d5d868db056fa448522c49d",
+      "raw": "2ce34a38aab0baf854b6fec02cff6c68406908ad76efe37bfc8720dcfb35d389"
+    }
+  ],
+  "imports": [
+    "__init_rwsem",
+    "__num_online_cpus",
+    "__proj63_init_rwsem_reader_bank",
+    "_printk",
+    "_raw_spin_lock_irqsave",
+    "_raw_spin_unlock_irqrestore",
+    "complete",
+    "const_current_task",
+    "debug_locks",
+    "down_read",
+    "down_read_nested",
+    "down_read_non_owner",
+    "down_read_trylock",
+    "down_write",
+    "jiffies",
+    "kthread_create_on_node",
+    "kthread_stop_put",
+    "lock_is_held_type",
+    "param_ops_int",
+    "refcount_warn_saturate",
+    "rt_mutex_base_init",
+    "up_read",
+    "up_read_non_owner",
+    "up_write",
+    "usleep_range_state",
+    "wait_for_completion",
+    "wake_up_process"
+  ],
+  "kernel": "33f7f1802ee4cf2f397e62e6a1084a88807b91adc2f5354337570056aec0eaf3",
+  "module": "a0520de4bb5eef8a667b24fa3dff904d8e075111e8edafc2b34cf1d7e10841f3",
+  "pair_rounds": 1000,
+  "queue_rounds_per_direction_per_object": 100,
+  "source": "5773ba920c47f9ae0d9dbdb002551625b5490a94c2a59154eecc0fdd8b7404ee",
+  "suite": "live rwsem state, fixture rejection only"
+}
