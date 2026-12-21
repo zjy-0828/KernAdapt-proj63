@@ -14,9 +14,9 @@
 | [多读者协同](docs/proj63/stage3/final.md#算法与采用条件) | 写者依次向最多两名登记读者传递优先级。匿名读者仍计入总数，全部读者退出后写者才能进入。 |
 | **[LockCoop](docs/proj63/kernadapt-cooperation/architecture.md)** | 通过 eBPF 核对锁对象、持锁者和实际阻塞的等待者，剔除失效或已交接的依赖。 |
 | **[LockBoost](docs/proj63/kernadapt-cooperation/qualification.md)** | 在调度预算和时间片上限内，为仍阻塞其他任务的普通持锁者追加运行时间。 |
-| **[LockNest](docs/proj63/kernadapt-cooperation/architecture.md#三层控制和现场证据)** | 锁交接时检查 接锁者的 CPU 亲和性和选核提示的有效期，在允许的 CPU 中为接锁者选核。 |
+| **[LockNest](docs/proj63/kernadapt-cooperation/architecture.md#三层控制和现场证据)** | 锁交接时检查接锁者的 CPU 亲和性和选核提示的有效期，在允许的 CPU 中为接锁者选核。 |
 | **[自适应控制](docs/proj63/kernadapt-cooperation/continuous.md)** | 根据负载选择加片、选核或辅助服务。收益不足或后台开销过高时，在下次启动恢复默认策略。 |
-| [写者预约 Q](docs/proj63/stage3/final.md#两轮同期四臂实验) | 低优先级写者未获服务的窗口占比从 **39/128**（双槽对照 R）降至 **0/128**（Q）。4 ms 是预约老化阈值，实际等待可能更长。 |
+| [写者预约 Q](docs/proj63/stage3/final.md#两轮同期四臂实验) | 低优先级写者未获服务的窗口占比从 **39/128**（双槽对照 R）降至 **0/128**（Q）。4 ms 为预约老化触发期限，受测最长完整等待为 7.524 ms。 |
 | [工程验证](docs/proj63/stage3/final.md#功能与工程复核) | 在 x86-64 QEMU/KVM 中，12 种可达 PI 配置与 4 种调试状态组合，**48/48** 通过。联合调试内核单次启动完成 **153,063 轮**验证。 |
 
 ## 总体架构
@@ -29,7 +29,7 @@
 
 ## 自适应调度性能
 
-在独立的 FIFO 干扰实验中，自适应策略将写者等待 P99 从默认 PI 的 **7.987 ms** 降至 **4.462 ms**。12 个配对区组均有改善，降幅中位数为 **44.35%**。
+在独立的 FIFO 干扰实验中，默认 PI 与自适应策略的写者等待 P99 跨组中位数分别为 **7.987 ms** 和 **4.462 ms**。先在每个区组内计算降幅，再对 12 个降幅取中位数，结果为 **44.35%**。12 组均有改善。
 
 该场景下，自适应策略和固定增强都启用了辅助服务。与固定增强相比，自适应策略的 P99 高 0.43%。在长读段场景中，控制器检测到后台任务变慢，12 组均在下次启动时回退。[七种负载的对照数据](docs/proj63/kernadapt-cooperation/continuous-tables.md) · [策略选择与开销](docs/proj63/kernadapt-cooperation/continuous.md)
 
@@ -48,7 +48,7 @@
 
 每个场景测量 12 对冷启动，每次预热 256 次后记录 1,024 次争用。时延取各次启动 P99 的中位数，降幅取各对降幅的中位数。六个场景均有 12/12 对改善。
 
-读写混合场景中，写者等待缩短，但所有任务的完成时间 P99 上升 13.83%。以上两批实验均未复测写者预约 Q。[原始配置与性能权衡](docs/原生锁时延原表.md)
+读写混合场景中，写者等待缩短，但所有任务的完成时间 P99 上升 13.83%。原生锁六项和自适应调度实验均未复测写者预约 Q。[原始配置与性能权衡](docs/原生锁时延原表.md)
 
 <details>
 <summary>查看原始时延图和 12 组降幅分布</summary>
@@ -85,4 +85,4 @@ KernAdapt-PI/
 └── Makefile                      # 构建、演示和复核命令
 ```
 
-[资料索引与实验依据](docs/README.md) · [轻量检出](docs/README.md#按需获取实验材料) · [构建与复现](docs/环境配置与复现.md) · [评审速查与离线复算](docs/proj63/JUDGE_QUICKSTART.zh.md) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md)
+[资料索引与实验依据](docs/README.md) · [轻量检出](docs/README.md#按需获取实验材料) · [构建与复现](docs/环境配置与复现.md) · [评审速查与离线复算](docs/复核入口与证据范围.md) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md)

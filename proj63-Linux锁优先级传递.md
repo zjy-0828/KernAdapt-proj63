@@ -615,7 +615,7 @@ python3 -B "$t/from_git.py" --case 18
 | 李睿林 | 参与 KernAdapt 的共同开发，负责三类锁的内核实现复核、共享读者登记与保护锁机制、优先级传递及撤销恢复机制的技术审查。 | [读者登记](docs/proj63/kernadapt-cooperation/readers.md) · [联合夹具](tests/proj63/stage3/joint.c) · [取消与竞争](evidence/proj63/2026-12-20-final/race-summary.json) |
 | 程杨旭辉 | 负责 QEMU/KVM 与 Docker 实验环境复现、调度事件观测、性能评测与数据分析，核对等待时延、写者公平性及后台任务开销。 | [复现手册](docs/proj63/MIXED11_REPRODUCE.md) · [调度事件](docs/proj63/kernadapt-cooperation/qualification.md) · [时延复算](tests/proj63/latency16/review/from_git.py) · [写者进展](evidence/proj63/2026-12-20-final/Q.md) |
 
-[团队分工与 AI 使用说明](docs/AI辅助开发说明.md)列出职责和工具用途。提交 `2f27f501` 收录了 Mixed 11 的容器配方、复现手册和[跨锁快照](evidence/proj63/2026-12-12-mixed11/snapshots.csv)。[独立 futex 自测试](docs/社区投稿.md)的公开邮件署名为 Jingyi Zhou。
+[模块核签表](docs/AI辅助开发说明.md#模块核签表)列出团队确认的模块分工、对应代码、AI 参与和技术复核结果。提交 `2f27f501` 收录了 Mixed 11 的容器配方、复现手册和[跨锁快照](evidence/proj63/2026-12-12-mixed11/snapshots.csv)。[独立 futex 自测试](docs/社区投稿.md)的公开邮件署名为 Jingyi Zhou。
 
 <a id="sec16"></a>
 

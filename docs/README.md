@@ -4,6 +4,8 @@
 
 [项目首页](../README.md) · [作品文档](../proj63-Linux锁优先级传递.md) · [评审速查](proj63/JUDGE_QUICKSTART.zh.md) · [赛题原文](../evidence/proj63/2026-12-06-route-review/official/live-topic.json)
 
+[按材料选择复核命令](复核入口与证据范围.md) · [已测平台与性能代价](复核入口与证据范围.md#性能代价与使用范围) · [二进制与来源清单](第三方来源与许可证.md#随包二进制与来源核对)
+
 ## 从结论查到实验
 
 三类锁在 x86-64 Linux 6.18 客体中验证。各行采用独立的镜像与比较基准。显式线程态 rwlock 仅用于允许睡眠的调用点。
@@ -25,7 +27,7 @@ Q 的[构建与回退](../kernel/patches/stage3/Q.md)使用独立补丁顺序。
 
 ## 按需获取实验材料
 
-完整检出保留 111 批记录。复核首页结果时，可在 Linux 或 WSL 中使用下列命令创建独立的轻量工作区。Git 按需下载文件，源码、测试、文档、六项时延原始记录、八组协同实验、连续控制与 Q 的验收数据均在其中。
+完整检出保留 111 批记录。下列命令使用团队私有开发仓库，需要该仓库读取权限。通过参赛平台取得源码包后可直接按[离线说明](复核入口与证据范围.md)复核，无需访问 GitHub。拥有仓库读取权限时，在 Linux 或 WSL 中运行下列命令创建轻量工作区。Git 按需下载文件，源码、测试、文档、六项时延原始记录、八组协同实验、连续控制与 Q 的验收数据均在其中。
 
 ```bash
 git clone --filter=blob:none --single-branch --no-checkout https://github.com/zjy-0828/KernAdapt-proj63.git KernAdapt-PI
@@ -34,7 +36,7 @@ git show HEAD:envr/review.sparse | git sparse-checkout set --no-cone --stdin
 git checkout
 ```
 
-[检出规则](../envr/review.sparse)只跳过部分历史归档。需要重放早期实验、检查全量清单或执行完整导出时，在同一仓库联网运行 `git sparse-checkout disable` 即可补齐。
+[检出规则](../envr/review.sparse)只跳过部分历史归档。完整检出可重放早期实验、检查全量清单或执行完整导出。轻量 Git 工作区可联网运行 `git sparse-checkout disable` 补齐。ZIP 不带 Git 历史，补档时直接获取完整源码包。
 
 | 材料 | 复核范围 |
 | --- | --- |
@@ -45,6 +47,6 @@ git checkout
 
 ## 成员、工具与来源
 
-- [团队分工与 AI 使用说明](AI辅助开发说明.md) · [职责与对应成果](../proj63-Linux锁优先级传递.md#sec15)
+- [团队分工与 AI 使用说明](AI辅助开发说明.md) · [模块核签表](AI辅助开发说明.md#模块核签表) · [职责与对应成果](../proj63-Linux锁优先级传递.md#sec15)
 - [AI 辅助开发记录](AI辅助开发记录.md)列出 BPF、加载器、控制面、测试、复算与设计稿的实际参与范围。另见[第三阶段工具分工](proj63/stage3/team.md)。
 - [既有工作与本届增量](原作与本届增量说明.md) · [组件来源](../ATTRIBUTION-PROJ63.md) · [署名](../NOTICE.md) · [适用许可](第三方来源与许可证.md) · [独立 futex 投稿](社区投稿.md)
