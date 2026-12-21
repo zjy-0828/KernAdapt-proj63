@@ -23,6 +23,26 @@
 
 Q 的[构建与回退](../kernel/patches/stage3/Q.md)使用独立补丁顺序。原生锁、协同消融、[分段记录](proj63/kernadapt-cooperation/holdout.md)和[连续控制](proj63/kernadapt-cooperation/continuous-replay.md)均使用各批的输入，不作为 Q 复测。
 
+## 按需获取实验材料
+
+完整检出保留 111 批记录。复核首页结果时，可在 Linux 或 WSL 中使用下列命令创建独立的轻量工作区。Git 按需下载文件，源码、测试、文档、六项时延原始记录、八组协同实验、连续控制与 Q 的验收数据均在其中。
+
+```bash
+git clone --filter=blob:none --single-branch --no-checkout https://github.com/zjy-0828/KernAdapt-proj63.git KernAdapt-PI
+cd KernAdapt-PI
+git show HEAD:envr/review.sparse | git sparse-checkout set --no-cone --stdin
+git checkout
+```
+
+[检出规则](../envr/review.sparse)只跳过部分历史归档。需要重放早期实验、检查全量清单或执行完整导出时，在同一仓库联网运行 `git sparse-checkout disable` 即可补齐。
+
+| 材料 | 复核范围 |
+| --- | --- |
+| [早期 103 批目录账](../evidence/proj63/2026-12-15-p0/facts/archive-103.md) | 12 月 6 日至 10 日的方案试验、兼容性与对照记录。各批使用当时的输入和判据。 |
+| [Mixed 11](proj63/MIXED11_REPRODUCE.md) · [历史复核](../evidence/proj63/2026-12-15-p0/facts/history/README.md) · [KVM 启动索引](../evidence/proj63/2026-12-16-kvm/index.json) | 核对跨锁取消、早期测量与运行环境。 |
+| [原生锁对照](../evidence/proj63/2026-12-16-latency/README.md) · [LockCoop](../evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) | 核对锁层时延及八组协同实验。完整检出另含[中止批次](../evidence/proj63/2026-12-18-kernadapt-cooperation/first-run/README.md)、[中断现场](../evidence/proj63/2026-12-18-kernadapt-cooperation/wip/README.md)和[分段控制](proj63/kernadapt-cooperation/holdout.md)的原始包。 |
+| [连续控制](proj63/kernadapt-cooperation/continuous-replay.md) · [双槽对照 R](../evidence/proj63/2026-12-20-stage3/README.md) · [写者预约 Q](../evidence/proj63/2026-12-20-final/Q.md) | 分别核对策略回退、低优先级写者服务与性能代价。 |
+
 ## 成员、工具与来源
 
 - [团队分工与 AI 使用说明](AI辅助开发说明.md) · [职责与对应成果](../proj63-Linux锁优先级传递.md#sec15)

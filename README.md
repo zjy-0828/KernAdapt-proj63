@@ -85,4 +85,4 @@ KernAdapt-PI/
 └── Makefile                      # 构建、演示和复核命令
 ```
 
-[资料索引与实验依据](docs/README.md) · [构建与复现](docs/环境配置与复现.md) · [评审速查与离线复算](docs/proj63/JUDGE_QUICKSTART.zh.md) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md)
+[资料索引与实验依据](docs/README.md) · [轻量检出](docs/README.md#按需获取实验材料) · [构建与复现](docs/环境配置与复现.md) · [评审速查与离线复算](docs/proj63/JUDGE_QUICKSTART.zh.md) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md)
