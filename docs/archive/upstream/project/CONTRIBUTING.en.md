@@ -1,4 +1,4 @@
-> Archived OSKernel contribution guide. See [KernAdapt-PI](../../../README.md) for the competition project.
+> Archived OSKernel contribution guide. See [KernAdapt-PI](../../../../README.md) for the competition project.
 
 # Contributing to KernAdapt
 
@@ -10,11 +10,11 @@ Documentation fixes, platform reports, independent reproductions, and improvemen
 
 | Contribution | Start with | Include |
 | --- | --- | --- |
-| Documentation or translation | [Documentation](../../../docs/README.en.md) | The confusing section and the corrected explanation |
-| Build or runtime report | [Getting started](../../../docs/quickstart.en.md) | OS, kernel, architecture, commit, and reproduction steps |
-| Independent performance study | [Results guide](../../../docs/benchmarks.md) | Baseline, configuration, per-run data, and calculations |
-| Runtime or interface improvement | [Architecture](../../../docs/architecture.md) | Behavior changes and affected callers |
-| Scheduling mechanism | [LockCoop](../../../src/lockcoop/) or [FlowCausal](../../../src/flowcausal/) | Input events, state transitions, scope, and recovery |
+| Documentation or translation | [Documentation](../../../README.en.md) | The confusing section and the corrected explanation |
+| Build or runtime report | [Getting started](../../../quickstart.en.md) | OS, kernel, architecture, commit, and reproduction steps |
+| Independent performance study | [Results guide](../../../benchmarks.md) | Baseline, configuration, per-run data, and calculations |
+| Runtime or interface improvement | [Architecture](../../../architecture.md) | Behavior changes and affected callers |
+| Scheduling mechanism | [LockCoop](../../../../src/lockcoop/) or [FlowCausal](../../../../src/flowcausal/) | Input events, state transitions, scope, and recovery |
 
 ## Report an issue
 
@@ -35,6 +35,6 @@ For documentation, check links, command paths, terminology, and rendering. For P
 
 Explain observed events, state expiration, service budgets, scope, and failure behavior. Keep model-policy latency separate from the kernel scheduling path.
 
-Preserve the original experiment batch and per-run values when correcting data, and explain the correction separately. Include units and calculation methods. Throughput ratios, selection regret, utility, and completion time measure different outcomes; use the [results guide](../../../docs/benchmarks.md) to select the appropriate comparison.
+Preserve the original experiment batch and per-run values when correcting data, and explain the correction separately. Include units and calculation methods. Throughput ratios, selection regret, utility, and completion time measure different outcomes; use the [results guide](../../../benchmarks.md) to select the appropriate comparison.
 
 Maintainers review behavior, interfaces, experimental support, and licensing. Contributions remain attributable through commits and pull-request discussions.

@@ -1,4 +1,4 @@
-> OSKernel 原作记录。本届项目见 [KernAdapt-PI](../../../README.md)。
+> OSKernel 原作记录。本届项目见 [KernAdapt-PI](../../../../README.md)。
 
 # 项目维护方式
 

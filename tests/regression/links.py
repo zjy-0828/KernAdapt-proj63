@@ -23,9 +23,11 @@ study=[base/name for name in ('docs/proj63/kernadapt-cooperation',
                               'tests/proj63/kernadapt-cooperation')]
 if (base/'README.en.md').is_file():
     docset.append(base/'README.en.md')
-docset.extend(sorted((base/'archive/proj63/development').glob('*.md')))
-if (base/'archive/upstream').is_dir():
-    docset.extend(sorted((base/'archive/upstream').rglob('*.md')))
+archive = base / 'docs/archive'
+for section in ('proj63/development', 'upstream'):
+    if not (archive / section / 'README.md').is_file():
+        raise SystemExit(f'missing archive index: {section}')
+docset.extend(sorted(archive.rglob('*.md')))
 if (base/'CONTRIBUTING.md').is_file():
     docset.append(base/'CONTRIBUTING.md')
 for folder in study:

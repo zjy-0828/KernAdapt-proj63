@@ -4,10 +4,10 @@
 
 - [原作演示资料](presentation/README.md)
 - [原作视频与讲稿](videos/README.md)
-- [本届 proj63 设计与实测](../../proj63-Linux锁优先级传递.md)
+- [本届 proj63 设计与实测](../../../proj63-Linux锁优先级传递.md)
 
 ## 原作技术与协作材料
 
-- [作品说明书及目录](../../docs/upstream/项目文档.md)与[设计文档及目录](../../docs/upstream/开发设计文档.md)记录混合负载资源管控系统。
+- [作品说明书及目录](../../upstream/项目文档.md)与[设计文档及目录](../../upstream/开发设计文档.md)记录混合负载资源管控系统。
 - [英文概览](project/README.en.md)、[维护方式](project/GOVERNANCE.md)、[维护计划](project/ROADMAP.md)与[参与指南](project/CONTRIBUTING.md)对应原项目。
 - [旧版视频入口与讲稿](videos/旧版入口.md)对应原作的配音版本。
