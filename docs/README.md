@@ -38,8 +38,8 @@ git checkout
 
 | 材料 | 复核范围 |
 | --- | --- |
-| [早期 103 批目录账](../evidence/proj63/2026-12-15-p0/facts/archive-103.md) | 12 月 6 日至 10 日的方案试验、兼容性与对照记录。各批使用当时的输入和判据。 |
-| [Mixed 11](proj63/MIXED11_REPRODUCE.md) · [历史复核](../evidence/proj63/2026-12-15-p0/facts/history/README.md) · [KVM 启动索引](../evidence/proj63/2026-12-16-kvm/index.json) | 核对跨锁取消、早期测量与运行环境。 |
+| [早期 103 批目录账](../evidence/proj63/2026-12-15-p0/facts/archive-103.md) | 按历史提交 `2b35893` 登记，包含 12 月 6 日至 10 日的 102 批记录及 12 月 12 日的 [Mixed 11](proj63/MIXED11_REPRODUCE.md)。各批沿用当时的输入和判据。 |
+| [写者进展调试摘要](../evidence/proj63/2026-12-06-rwsem-writer-progress/debug-replay.txt) · [历史复核](../evidence/proj63/2026-12-15-p0/facts/history/README.md) · [KVM 启动索引](../evidence/proj63/2026-12-16-kvm/index.json) | 调试摘要为后续补录。历史复核与启动索引分别记录早期测量及运行环境。 |
 | [原生锁对照](../evidence/proj63/2026-12-16-latency/README.md) · [LockCoop](../evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) | 核对锁层时延及八组协同实验。完整检出另含[中止批次](../evidence/proj63/2026-12-18-kernadapt-cooperation/first-run/README.md)、[中断现场](../evidence/proj63/2026-12-18-kernadapt-cooperation/wip/README.md)和[分段控制](proj63/kernadapt-cooperation/holdout.md)的原始包。 |
 | [连续控制](proj63/kernadapt-cooperation/continuous-replay.md) · [双槽对照 R](../evidence/proj63/2026-12-20-stage3/README.md) · [写者预约 Q](../evidence/proj63/2026-12-20-final/Q.md) | 分别核对策略回退、低优先级写者服务与性能代价。 |
 
