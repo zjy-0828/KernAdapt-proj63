@@ -609,21 +609,13 @@ python3 -B "$t/from_git.py" --case 18
 
 ## 15. 分工与协作
 
-### 15.1 项目分工
-
-[指定分工与 AI 说明](docs/AI辅助开发说明.md)列出三人职责。下表将职责对应到可查看的工程材料。个人确认与同伴复核由团队另行保管。
-
 | 成员 | 职责 | 可核对的工程成果 |
 |---|---|---|
-| 周璟逸 | 总体架构、内核 PI 与 LockCoop 边界、Mixed 11 集成、版本与演示 | [架构](img/architecture/proj63.svg) · [容器配方](docker/mixed11/) · [跨锁快照](log/mixed/docker-11/container-boot/snapshots.csv) · [六页演示](docs/演示/KernAdapt-竞赛演示.pptx) |
-| 李睿林 | KernAdapt 共同开发、三类锁实现复核、共享读者登记与保护锁、取消恢复及交接竞态 | [读者登记](docs/proj63/kernadapt-cooperation/readers.md) · [联合夹具](tests/proj63/stage3/joint.c) · [取消与竞争](evidence/proj63/2026-12-20-final/race-summary.json) |
-| 程杨旭辉 | QEMU 与 Docker 复现、调度观测、时延和公平性分析 | [复现手册](docs/proj63/MIXED11_REPRODUCE.md) · [调度事件](docs/proj63/kernadapt-cooperation/qualification.md) · [时延复算](tests/proj63/latency16/review/from_git.py) · [写者进展](evidence/proj63/2026-12-20-final/Q.md) |
+| 周璟逸 | 负责项目总体架构设计与系统集成，内核优先级传递与 LockCoop 调度协同机制的衔接、跨锁依赖与撤销恢复用例集成、版本管理及竞赛演示。 | [架构](img/architecture/proj63.svg) · [容器配方](docker/mixed11/) · [跨锁快照](log/mixed/docker-11/container-boot/snapshots.csv) · [六页演示](docs/演示/KernAdapt-竞赛演示.pptx) |
+| 李睿林 | 参与 KernAdapt 的共同开发，负责三类锁的内核实现复核、共享读者登记与保护锁机制、优先级传递及撤销恢复机制的技术审查。 | [读者登记](docs/proj63/kernadapt-cooperation/readers.md) · [联合夹具](tests/proj63/stage3/joint.c) · [取消与竞争](evidence/proj63/2026-12-20-final/race-summary.json) |
+| 程杨旭辉 | 负责 QEMU/KVM 与 Docker 实验环境复现、调度事件观测、性能评测与数据分析，核对等待时延、写者公平性及后台任务开销。 | [复现手册](docs/proj63/MIXED11_REPRODUCE.md) · [调度事件](docs/proj63/kernadapt-cooperation/qualification.md) · [时延复算](tests/proj63/latency16/review/from_git.py) · [写者进展](evidence/proj63/2026-12-20-final/Q.md) |
 
-### 15.2 署名、工程成果与个人记录
-
-提交 `2f27f501` 的 Git 作者字段为 `Zhoujingyi`，包含 Mixed 11 容器配方、复现手册和快照。[独立 futex 邮件](docs/社区投稿.md)的署名为 Jingyi Zhou。两项各按原件记录。岗位、Git 署名和邮件签署分别核对，未将账号映射成个人代码量。
-
-[原始开发记录](docs/AI辅助开发记录.md)保留当时的分工、工具参与范围与个人核对状态。团队的内部确认材料与公开工程分开保存。此前共同开发的具体参与版本、个人差异及专项授权，依照可追溯的原件记录。[版本与来源](ATTRIBUTION-PROJ63.md)列出可核对的范围。
+[团队分工与 AI 使用说明](docs/AI辅助开发说明.md)列出职责和工具用途。提交 `2f27f501` 收录了 Mixed 11 的容器配方、复现手册和[跨锁快照](evidence/proj63/2026-12-12-mixed11/snapshots.csv)。[独立 futex 自测试](docs/社区投稿.md)的公开邮件署名为 Jingyi Zhou。
 
 <a id="sec16"></a>
 
@@ -631,9 +623,9 @@ python3 -B "$t/from_git.py" --case 18
 
 [代码与数据来源清单](ATTRIBUTION-PROJ63.md)记录各模块的版本、署名和许可。内核实现、调度协同和时延实验各有独立的源码与验证记录。
 
-- **既有工作。** 以 GitCode 原作 `c69ae749` 为对照，沿用 KernAdapt 的 LockCoop、LockBoost、LockNest、FlowCausal 与资源控制设计。参赛工程从 `2f27f501` 派生。[署名说明](NOTICE.md)与[原作引用](CITATION.cff)保留原始信息。根 MIT 文本适用于相应组件，个人共同开发范围及另行授权不从岗位表推定。
+- **既有工作。** 以 GitCode 原作 `c69ae749` 为对照，沿用 KernAdapt 的 LockCoop、LockBoost、LockNest、FlowCausal 与资源控制设计。参赛工程从 `2f27f501` 派生。[署名说明](NOTICE.md)与[原作引用](CITATION.cff)保留原始信息。根 MIT 许可仅适用于相应组件。
 - **本届增量。** 在 Linux 6.18 的 rtmutex、rwbase 与调度机制上增加普通锁接入、登记读者、跨锁取消、预约与观测。调度侧增加同锁身份核验、动作隔离、批次选择和回退。见[逐阶段来源](docs/原作与本届增量说明.md)及[第三方组件](docs/第三方来源与许可证.md)。
-- **AI 参与。** Codex 直接编写或修改过取消原型、BPF、加载器、控制面、测试夹具和复算程序，参与实验编排、结果核对、设计稿和图表。第三阶段另有[工具分工记录](docs/proj63/stage3/team.md)。本轮文档与离线核验也由 Codex 完成。[开发明细](docs/AI辅助开发记录.md)按任务记录，未统计统一的代码或工时占比。
+- **AI 参与。** [开发记录](docs/AI辅助开发记录.md)按阶段列出 Codex 在 BPF、加载器、控制面、测试、实验编排和文稿中的实际工作。[第三阶段记录](docs/proj63/stage3/team.md)另列工具分工。
 
 <a id="sec17"></a>
 
