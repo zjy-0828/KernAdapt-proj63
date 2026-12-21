@@ -1,15 +1,13 @@
 # KernAdapt-PI
 
-Xinjiang University · Team -xju- · Proj63, Linux lock priority propagation
+Xinjiang University · Team -xju- · Proj63 · Linux lock priority propagation
 
-The [competition overview](../README.md) lists the current presentation and video status. The [design report](../proj63-Linux锁优先级传递.md) covers priority inheritance, withdrawal and scheduling. The [evidence index](README.md) separates the native-lock comparisons, the independent scheduling experiments and the writer reservation study.
+Start with the [competition overview](../README.md), [design report](../proj63-Linux锁优先级传递.md) and [review guide](proj63/JUDGE_QUICKSTART.zh.md). The kernel propagates priority along lock dependencies and withdraws donations on cancellation or handoff. LockCoop checks lock and task identity before extending a time slice or choosing a CPU.
 
-## Review the implementation
+## Reading the results
 
-- [Lock paths and configuration](../kernel/patches/stage3/Q.md). Native non-RT spin locks retain their original semantics. Only explicitly migrated, sleepable rwlock call sites use the PI path.
-- [LockCoop and the controller](proj63/kernadapt-cooperation/architecture.md). The host selects a configuration for the next guest boot. The guest checks lock and task identity before allocating time or selecting a CPU.
-- [Reproduction and limits](proj63/JUDGE_QUICKSTART.zh.md). The main comparisons use x86-64 Linux 6.18 guests. The [six-case replay](../tests/proj63/latency16/review/from_git.py) reads the archived inputs offline.
+- [Writer reservation Q](proj63/stage3/final.md) covered 12 reachable PI configurations across four debug settings. Two tested cancellation chains restored priorities in the order 19 → 59 → 89. The 4 ms threshold triggers reservation aging. The longest completed wait in this study was 7.524 ms.
+- [Six lock comparisons](原生锁时延原表.md) use native Linux 6.18 locks as the baseline with sched_ext disabled. Each case uses 12 paired cold boots. The [offline replay](../tests/proj63/latency16/review/from_git.py) reads archived timestamps.
+- In a [separate scheduling study](proj63/kernadapt-cooperation/continuous-tables.md), adaptive control reduced writer wait P99 by 44.35% against default PI under FIFO interference. Long read sections increased background task M1 completion P50 by 142.04% against the same baseline. All 12 long-read trials reverted on the next boot.
 
-## Earlier KernAdapt work
-
-[Original architecture](architecture.md), [tools](quickstart.en.md) and [benchmark notes](benchmarks.md) describe the underlying platform. See [source attribution](原作与本届增量说明.md) for the scope of this competition entry.
+These measurements cover x86-64 guests. Only explicitly migrated, sleepable rwlock call sites use the PI path. The [evidence index](README.md) links to limitations, attribution, team responsibilities and AI use.
