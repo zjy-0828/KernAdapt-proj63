@@ -12,23 +12,46 @@
 
 ## 模块核签表
 
-**团队已确认上述分工。** 本表依据团队反馈记录模块责任，技术复核结果按工程证据列示。版本号定位共同交付物，个人署名沿用原始提交和投稿记录。
+下表列出三名队员的 24 项模块责任。源码链接定位实现，实验链接定位观察结果。版本署名与工具参与范围见[开发记录](AI辅助开发记录.md)。
 
-| 模块负责人 | 负责模块及技术取舍 | 已核对结果 | 复核依据 |
-| --- | --- | --- | --- |
-| 周璟逸 | 系统集成、跨锁撤销、控制器与发布。将锁层继承与调度增强分开，分别核对剩余捐赠和下一批策略。 | Mixed 11 容器与快照收录于 `2f27f501`。连续控制共 98 组，长读段 12 个正式区组均在下次启动回退。独立 futex 投稿署名 Jingyi Zhou。 | [容器配方](../docker/mixed11/) · [跨锁快照](../log/mixed/docker-11/container-boot/snapshots.csv) · [控制决策](../evidence/proj63/2026-12-20-control/results/tables/decisions.csv) · [投稿记录](社区投稿.md) |
-| 李睿林 | 三类锁实现复核、双槽读者登记、取消与交接、写者预约。以实际读者计数保证写排他，以已登记任务传递优先级。 | 可达配置与调试组合 48/48，联合调试 153,063 轮。两条已测跨锁取消链均保留剩余捐赠，内核有效优先级依次为 19 → 59 → 89。 | [联合夹具](../tests/proj63/stage3/joint.c) · [读者检查](../tests/proj63/stage3-lab/team2/readers.md) · [配置与功能验收](proj63/stage3/final.md#功能与工程复核) |
-| 程杨旭辉 | 复现环境、事件记录、配对统计与写者进展。分别统计请求等待、全部任务完成和截止时未决请求。 | 原生锁六个场景各 12/12 对改善。独立 FIFO 写者等待 P99 相对默认 PI 降低 44.35%。同期预约实验的低优写者零服务窗口由 39/128 降至 0/128。 | [原生锁复算](../tests/proj63/latency16/review/from_git.py) · [连续控制](../tests/proj63/kernadapt-cooperation/continuous/verify.py) · [逐窗记录](data/q-windows.csv) |
+### 周璟逸 · 依赖传递与系统集成
 
-**确认范围。** 团队确认覆盖责任分工。表中实测结果来自相应批次的团队记录，技术复核按[复核入口](复核入口与证据范围.md)进行。本次离线复算由 Codex 执行。模块负责人承担对应的技术责任，代码作者和工具参与范围分别由提交历史及开发记录说明。
-
-### 代码路径与技术决策
-
-| 责任范围 | 从代码核对的行为 | 对应依据 |
+| 任务 | 代码与材料 | 技术责任及复核依据 |
 | --- | --- | --- |
-| 周璟逸 · 系统集成 | [联合夹具](../tests/proj63/stage3/joint.c)的 `edge` 与 `run_joint` 核对持有关系和撤销次序。[批次控制器](../src/agent/lock_batch.py)的 `select`、`decision` 和 `preflight` 分别负责选策、生成决策与执行前检查。 | `a7bf92f`、`3ed8439`。[早期 Mixed 11](proj63/MIXED11_REPRODUCE.md)与[后期 Q](proj63/stage3/final.md)的取消方向分开验证。 |
-| 李睿林 · 锁层与协同接口 | [Q 增量](../kernel/patches/stage3/first4.patch)处理提示失效时的首次预约和老化期限。[LockCoop BPF](../src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c)中的 `bounded_boost_grant_ns` 与 `anchor_fresh` 分别约束加片额度与依赖有效期。 | `2662fb4`、`d75a6db`。[两名登记读者与匿名路径](proj63/stage3/final.md#算法与采用条件) · [加片校验和恢复](proj63/kernadapt-cooperation/same-lock.md#热锁预检与修订) |
-| 程杨旭辉 · 观测与分析 | [加载器](../src/lockcoop/src/sched_ext/scx_lockcoop.c)输出锁事件。[复算入口](../tests/proj63/latency16/review/from_git.py)的 `replay` 与 `check_pair` 核对原始请求和配对。[连续控制](../tests/proj63/kernadapt-cooperation/continuous/verify.py)按启动记录核对决策及结果。 | `e98f714`、`6820b2f`、`bd1f30c`。[计时资格](proj63/kernadapt-cooperation/continuous-tables.md) · [预约窗口统计](../evidence/proj63/2026-12-20-final/Q.md) |
+| 01　普通 mutex 接入 | [PI 接口](../patches/proj63/ordinary-mutex-pi.patch) · [慢路径](../patches/proj63/ordinary-mutex-typed-slowpath.patch) | 对照 `proj63_mutex_lock_slowpath` 与释放路径，区分默认配置和 PI 配置。核对[双锁传递与逐级恢复](proj63/普通mutex双锁传递与逐级恢复.md)。 |
+| 02　rwsem 写锁接入 | [普通写锁补丁](../patches/proj63/ordinary-rwsem-pi.patch) | 跟踪 `rwsem_note_writer` 和 `rwsem_pi_write_lock` 的写持有者身份。与李睿林负责的读者登记路径分开核对。[锁接口说明](../kernel/locking/rwsem/README.md) |
+| 03　线程态 rwlock 接口 | [线程态接入](../patches/proj63/thread-rwlock-pi.patch) · [观测接口](../patches/proj63/thread-rwlock-observe.patch) | 区分允许睡眠的显式接口与原生自旋接口。核对 [UDF 调用点](proj63/stage3/udf.md)，不把 IRQ、BH 和原子上下文纳入迁移范围。 |
+| 04　跨锁链与撤销次序 | [联合夹具](../tests/proj63/stage3/joint.c) · [早期跨锁验证](proj63/普通mutex与rwsem跨锁传递.md) | 对照 `edge`、`run_joint` 和两条取消链。说明高优等待退出后为何保留 59，交接后如何恢复 89。[Q 联合调试](proj63/stage3/final.md#功能与工程复核) |
+| 05　内核版本与补丁顺序 | [容器配方](../docker/mixed11/Dockerfile) · [构建入口](../kernel/patches/stage3/qplain.sh) | 对齐 `2f27f501` 的 Mixed 11 和[后期 Q 构建路线](../kernel/patches/stage3/Q.md)。区分基础补丁、Q 增量和诊断镜像。 |
+| 06　批次决策与执行边界 | [lock_batch.py](../src/agent/lock_batch.py) · [架构图](../img/architecture/proj63.svg) | 按 `select`、`decision`、`preflight` 核对画像、策略清单和执行前条件，明确控制器只改变下一次启动的策略。[连续控制](proj63/kernadapt-cooperation/continuous.md) |
+| 07　集成与竞赛展示 | [本届作品文档](../proj63-Linux锁优先级传递.md) · [演示稿](演示/KernAdapt-竞赛演示.pptx) | 统一三层架构、模块名称、受测版本及数据基线。区分原生锁六项、FIFO 调度实验和 Q 压力窗口。[组件来源](原作与本届增量说明.md) |
+| 08　版本发布与社区沟通 | [社区投稿](社区投稿.md) · [署名说明](../NOTICE.md) | 核对版本身份、变更范围和发布入口。Jingyi Zhou 署名提交的独立 futex 自测试已有公开邮件归档。投稿范围与锁层主线状态分列。 |
+
+### 李睿林 · 锁层复核与调度协同
+
+| 任务 | 代码与材料 | 技术责任及复核依据 |
+| --- | --- | --- |
+| 09　读者登记与退出 | [读者 PI](../patches/proj63/rwsem-reader-pi.patch) · [快速路径](../patches/proj63/rwsem-reader-fast.patch) | 复核 `proj63_reader_acquired` 和 `proj63_reader_releasing` 的登记、嵌套深度及释放次序。区分[登记读者与匿名读者](proj63/kernadapt-cooperation/readers.md)。 |
+| 10　读者排空与写者进展 | [写者推进](../patches/proj63/rwsem-writer-progress.patch) · [Q 补丁](../kernel/patches/stage3/first4.patch) | 对照历史读者准入与 Q 冷提示预约。核对双槽写排他、等待取消和预约老化。4 ms 是触发期限。[算法与采用条件](proj63/stage3/final.md#算法与采用条件) |
+| 11　三类锁事件映射 | [mutex](../src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi.bpf.h) · [rwsem](../src/lockcoop/src/sched_ext/include/scx/lockcoop_rwsem_pi.bpf.h) · [线程态 rwlock](../src/lockcoop/src/sched_ext/include/scx/lockcoop_thread_rwlock.bpf.h) | 复核加锁、阻塞、交接及解锁的事件匹配，区分内核 PI 与 eBPF 观测的作用。[观测依据](proj63/kernadapt-cooperation/qualification.md) |
+| 12　同锁身份与资格 | [同锁检查](../src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h) · [读者检查](../src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_reader.bpf.h) | 核对 `ka_live`、`ka_allow`、`ka_guard_live`，排除过期提示和已交接关系。对照[暂写后校验与恢复](proj63/kernadapt-cooperation/same-lock.md#热锁预检与修订)。 |
+| 13　调度回调与共享队列 | [调度器主体](../src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c) | 从 `SCX_OPS_DEFINE` 追踪初始化、选核、入队、派发、运行与停止回调，核对 `scx_bpf_create_dsq` 创建的共享队列。[机制分层](proj63/kernadapt-cooperation/architecture.md) |
+| 14　LockBoost 额度 | [有界加片对照](../src/lockcoop/src/sched_ext/scx_lockboost.bpf.c) · [独立策略](../src/lockcoop/src/sched_ext/scx_lockboost5.bpf.c) | 区分独立实现与本次同对象消融。核对 `bounded_boost_grant_ns` 与时间片上限，对照 K0、K1、K2，解释后台任务的完成代价。[双锁链](proj63/kernadapt-cooperation/chain.md) |
+| 15　LockNest 选核 | [单独选核对照](../src/lockcoop/src/sched_ext/scx_locknest.bpf.c) · [放置校验](../src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h) | 跟踪 `ka_placement_valid`、`ka_place` 和 `lockcoop_select_cpu`。区分选核、首次实际运行和最终获锁三个时点。[交接时间轴](proj63/kernadapt-cooperation/qualification.md) |
+| 16　加载与用户态同步 | [加载器](../src/lockcoop/src/sched_ext/scx_lockcoop.c) · [参数校验](../src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_loader.h) · [同步接口](../src/lockcoop/src/sched_ext/lockcoop_user_sync.c) | 区分 `ka_configure` 配置、锁事件输出与用户态注解。核查加载参数及观测接口，说明哪些能力用于本届内核实验。[使用范围](proj63/kernadapt-cooperation/architecture.md) |
+
+### 程杨旭辉 · 实验复现与数据分析
+
+| 任务 | 代码与材料 | 技术责任及复核依据 |
+| --- | --- | --- |
+| 17　实验环境与版本 | [Mixed 11 手册](proj63/MIXED11_REPRODUCE.md) · [环境配置](环境配置与复现.md) | 核对 QEMU、Docker、内核配置、虚拟 CPU 放置与镜像身份。将早期 ARM64、RISC-V 兼容记录与后期 x86-64 实验分开。[平台与版本](复核入口与证据范围.md#已测平台与版本) |
+| 18　功能矩阵与长稳记录 | [配置矩阵](../evidence/proj63/2026-12-20-final/matrix.json) · [运行区间](../evidence/proj63/2026-12-20-final/intervals.json) | 核对 12 种可达配置和 4 种调试状态，以及 153,063 轮联合验证。分别统计阻塞、取消与显式等待次数。[功能记录](proj63/stage3/final.md#功能与工程复核) |
+| 19　原生锁等待分位数 | [六项复算](../tests/proj63/latency16/review/from_git.py) | 以 `replay` 和 `check_pair` 核对每次冷启动的 256 次预热、1,024 次争用和 12 对降幅中位数。[原表](原生锁时延原表.md) |
+| 20　调度事件与消融 | [协同重放](../tests/proj63/judge/coop.py) · [调度事件](proj63/kernadapt-cooperation/qualification.md) | 分开检查同锁身份、时间片实际写入、目标 CPU 与首跑位置。按八组实验的预检和正式数据核对收益及后台代价。[分组表](proj63/kernadapt-cooperation/tables/README.md) |
+| 21　连续控制与回退 | [控制面复核](../tests/proj63/kernadapt-cooperation/continuous/verify.py) · [策略记录](../evidence/proj63/2026-12-20-control/results/tables/decisions.csv) | 核对 14 个预检与 84 个正式区组，分清默认 PI、固定增强和自适应策略。检查 FIFO 的 44.35% 配对降幅和长读段 12 组回退。[计时资格](proj63/kernadapt-cooperation/continuous-tables.md) |
+| 22　低优写者服务与排空 | [原件校验](../tests/proj63/stage3-final/verify_q.py) · [逐窗导出](../scripts/export_q_windows.py) | 分别核对 39/128、0/128 两组零服务窗口，107 个截止未决窗口和 7.524 ms 最长完整等待。[逐窗数据](data/q-windows.csv) |
+| 23　性能代价与统计方向 | [发布复核](../scripts/review_release.py) · [反例测试](../tests/regression/test_review_release.py) | 统一等待、吞吐、后台完成和整体完成的比较方向。核对缺失配对、重复窗口及方向错误能否被拒绝。[四项对照](复核入口与证据范围.md#性能代价与使用范围) |
+| 24　归档、来源与复现入口 | [实验索引](README.md#按需获取实验材料) · [检出规则](../envr/review.sparse) · [来源清单](第三方来源与许可证.md#随包二进制与来源核对) | 区分 111 批证据中的历史批次、完整归档与轻量复核范围。核对包名、版本、对象摘要和上游声明，保留实验版本标识。 |
 
 ## AI 辅助开发
 
@@ -40,3 +63,5 @@
 本轮材料整理中，Codex 编写了窗口表导出、发布数据复核和反例测试脚本，核对了 Q 原始包及跨架构历史记录，并整理了依赖清单和本文。
 
 [既有工作与本届增量](原作与本届增量说明.md) · [作品文档第 15 节](../proj63-Linux锁优先级传递.md#sec15)
+
+**模块分工确认**　周璟逸已确认。
