@@ -1,6 +1,6 @@
 # Architecture
 
-[Documentation](README.en.md) · [中文概览](../README.md#系统如何工作)
+[Documentation](README.en.md) · [中文概览](../README.md#总体架构)
 
 KernAdapt separates resource-configuration decisions from per-task kernel scheduling. The control plane operates on workload state, goals, candidate configurations, and measured outcomes. Kernel mechanisms react to scheduling and synchronization events within bounded state and service budgets.
 
@@ -51,4 +51,4 @@ The current runtime path is **V2**. The [dependency-change prototype](../src/flo
 
 An extension should identify its input events, state lifetime, action scope, service budget, fallback behavior, and measurable objective. A new mechanism also needs a clear baseline and a way to distinguish its runtime identity from other schedulers. Configuration-policy changes should document their inputs and decisions separately from kernel timing behavior.
 
-Use the [contribution guide](../CONTRIBUTING.en.md) for review expectations and the [results guide](benchmarks.md) for reporting experimental comparisons.
+Use the [contribution guide](../CONTRIBUTING.md) for review expectations and the [results guide](benchmarks.md) for reporting experimental comparisons.

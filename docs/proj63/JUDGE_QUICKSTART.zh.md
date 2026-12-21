@@ -1,6 +1,6 @@
-# KernAdapt · 评审速查
+# KernAdapt-PI 评审速查
 
-[项目首页](../../README.md)　[技术文档](../../proj63-Linux锁优先级传递.md)　[逐项实现](../../evidence/proj63/2026-12-16-latency/acceptance/topic.md)　[实验手册](../../tests/proj63/kernadapt-cooperation/README.md)　[原作与增量](kernadapt-cooperation/architecture.md)
+[项目首页](../../README.md)　[资料索引](../README.md)　[技术文档](../../proj63-Linux锁优先级传递.md)　[逐项实现](../../evidence/proj63/2026-12-16-latency/acceptance/topic.md)　[实验手册](../../tests/proj63/kernadapt-cooperation/README.md)　[原作与增量](kernadapt-cooperation/architecture.md)
 
 **Q 评审入口**　[终验与适用边界](stage3/final.md)　[无探针构建](../../kernel/patches/stage3/Q.md)　[压力结果](../../evidence/proj63/2026-12-20-final/Q.md)
 
@@ -8,7 +8,7 @@
 
 **历史批次可运行 `make verify-proj63`。** 在仓库根目录执行，使用 Linux 或 WSL、GNU Make 和 Python 3.10 及以上版本，临时目录建议预留 2 GiB。前三节只读仓内记录，不需要虚拟机、网络或管理员权限。若只看六项 P99，运行第 2 节的 Python 命令即可。
 
-## 1　高优先级请求取消后，原持锁者应恢复到哪个优先级
+## 1　取消请求与剩余捐赠
 
 同一个取消动作有两种不同结果。Linux 内部的优先级数值越小，优先级越高。
 
@@ -87,4 +87,4 @@ python3 -B tests/proj63/kernadapt-cooperation/check_segments.py evidence/proj63/
 
 备齐 [Linux 6.18 源码与 KVM 环境](kernadapt-cooperation/physical.md)，在可独占的 Linux x86_64 主机执行 `make check-coop`。通过后用 `make smoke-coop` 检查构建、三类锁、调度器和退出路径。完整复测另运行 `make retest-coop`，需要数小时。两者都在隔离客体内运行，不会替换宿主内核。
 
-[版本与许可证](../../ATTRIBUTION-PROJ63.md) · [AI 辅助记录与待核签事项](../AI辅助开发说明.md) · [已知问题](../已知问题与适用范围.md) · [早期 Mixed 11 复建记录](MIXED11_REPRODUCE.md)
+[版本与许可证](../../ATTRIBUTION-PROJ63.md) · [AI 辅助记录与待核签事项](../AI辅助开发记录.md) · [已知问题](../已知问题与适用范围.md) · [早期 Mixed 11 复建记录](MIXED11_REPRODUCE.md)

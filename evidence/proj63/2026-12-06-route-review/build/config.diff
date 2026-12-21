@@ -1,0 +1,9 @@
+--- native.config
++++ pi.config
+@@ -687 +687 @@
+-# CONFIG_PROJ63_MUTEX_PI is not set
++CONFIG_PROJ63_MUTEX_PI=y
+@@ -700 +700,2 @@
+-# CONFIG_PROJ63_RWSEM_PI is not set
++CONFIG_PROJ63_RWSEM_PI=y
++CONFIG_PROJ63_RWSEM_READER_PI=y

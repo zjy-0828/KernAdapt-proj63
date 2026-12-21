@@ -1,0 +1,16 @@
+{
+  "kernel_sha256": "86a42e275245e2b08a2945450eb99ccc174981728c4bce0a946810c82eb0b280",
+  "frozen_c_kernel_sha256": "7383e04e94a36bbc971a348f2aa699090ee1add55c0348e6c9ac45858ce4065b",
+  "config_sha256": "23f7c5867f5a50272601d3b4d09a78789aa21e2d18cce113a9bc591669635ece",
+  "frozen_c_config_sha256": "23f7c5867f5a50272601d3b4d09a78789aa21e2d18cce113a9bc591669635ece",
+  "fixture_sha256": "b8127bff1fcf63be2d41373fc97d9c9c25146ace555e53eff77ca5f439d3ceb1",
+  "source_differences": [
+    "Files /home/zhoujingyi/proj63-round1-1213/reader/final-build/linux-6.18/kernel/locking/Makefile and /home/zhoujingyi/proj63-round1-1213/cancel/source/kernel/locking/Makefile differ",
+    "Only in /home/zhoujingyi/proj63-round1-1213/cancel/source/kernel/locking: proj63_cancel_fixture.c"
+  ],
+  "qemu_rc": 0,
+  "plain_initrd_sha256": "15f000893e2ce68fb57f410839236b7494aa08236ba1e84782fc723a467feb84",
+  "plain_serial_sha256": "4e31e957852f50404e6c1f114a39141f8be9c6d79c595c97535ffef4036523f7",
+  "qemu_accel": "tcg,thread=single",
+  "smp": 6
+}

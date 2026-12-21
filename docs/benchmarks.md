@@ -1,6 +1,6 @@
 # Results and reproduction
 
-[Project overview](../README.en.md) · [中文首页](../README.md) · [Research reports](../papers/README.md)
+[Project overview](README.en.md) · [中文首页](../README.md) · [Research reports](../papers/README.md)
 
 This page maps the headline results to source files, comparison units, and experiment batches. All numbers below describe archived experiments. Running the offline demo reads these records; it does not repeat their workload measurements.
 
@@ -96,4 +96,4 @@ The replay workload measures recorded tool-workflow behavior. Its timings do not
 
 ## Sharing a reproduction
 
-Include the repository commit, environment, exact baseline, workload command and configuration, per-run results, and the calculation used for each metric. Report non-improving cases and colocated-service effects alongside improvements. Use the [performance report form](https://github.com/Lss-lmj/kernadapt-industry-2026/issues/new?template=performance.yml).
+Include the repository commit, environment, exact baseline, workload command and configuration, per-run results, and the calculation used for each metric. Report non-improving cases and colocated-service effects alongside improvements. Use the [contribution guide](../CONTRIBUTING.md).

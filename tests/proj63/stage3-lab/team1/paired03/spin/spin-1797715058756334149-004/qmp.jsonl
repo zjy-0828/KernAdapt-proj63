@@ -1,0 +1,17 @@
+{"QMP": {"version": {"qemu": {"micro": 0, "minor": 2, "major": 6}, "package": "Debian 1:6.2+dfsg-2ubuntu6.32"}, "capabilities": ["oob"]}}
+{"execute": "qmp_capabilities", "arguments": {}, "id": 1}
+{"return": {}, "id": 1}
+{"execute": "query-status", "arguments": {}, "id": 2}
+{"return": {"status": "prelaunch", "singlestep": false, "running": false}, "id": 2}
+{"execute": "query-kvm", "arguments": {}, "id": 3}
+{"return": {"enabled": true, "present": true}, "id": 3}
+{"execute": "query-block", "arguments": {}, "id": 4}
+{"return": [{"io-status": "ok", "device": "udfdisk", "locked": false, "removable": false, "inserted": {"iops_rd": 0, "detect_zeroes": "off", "image": {"virtual-size": 3518464, "filename": "/home/zhoujingyi/ka-stage3-1220/results/stage3.udf", "format": "raw", "actual-size": 3518464, "dirty-flag": false}, "iops_wr": 0, "ro": true, "node-name": "#block121", "backing_file_depth": 0, "drv": "raw", "iops": 0, "bps_wr": 0, "write_threshold": 0, "encrypted": false, "bps": 0, "bps_rd": 0, "cache": {"no-flush": false, "direct": false, "writeback": true}, "file": "/home/zhoujingyi/ka-stage3-1220/results/stage3.udf"}, "qdev": "/machine/peripheral-anon/device[0]/virtio-backend", "type": "unknown"}], "id": 4}
+{"execute": "query-cpus-fast", "arguments": {}, "id": 5}
+{"return": [{"thread-id": 37078, "props": {"core-id": 0, "thread-id": 0, "socket-id": 0}, "qom-path": "/machine/unattached/device[0]", "cpu-index": 0, "target": "x86_64"}, {"thread-id": 37079, "props": {"core-id": 1, "thread-id": 0, "socket-id": 0}, "qom-path": "/machine/unattached/device[2]", "cpu-index": 1, "target": "x86_64"}, {"thread-id": 37080, "props": {"core-id": 2, "thread-id": 0, "socket-id": 0}, "qom-path": "/machine/unattached/device[3]", "cpu-index": 2, "target": "x86_64"}, {"thread-id": 37081, "props": {"core-id": 3, "thread-id": 0, "socket-id": 0}, "qom-path": "/machine/unattached/device[4]", "cpu-index": 3, "target": "x86_64"}], "id": 5}
+{"execute": "cont", "arguments": {}, "id": 6}
+{"timestamp": {"seconds": 1797715065, "microseconds": 802602}, "event": "RESUME"}
+{"return": {}, "id": 6}
+{"execute": "quit", "arguments": {}, "id": 7}
+{"timestamp": {"seconds": 1797715065, "microseconds": 326313}, "event": "SHUTDOWN", "data": {"guest": false, "reason": "host-qmp-quit"}}
+{"return": {}, "id": 7}

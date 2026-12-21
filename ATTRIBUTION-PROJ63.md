@@ -17,7 +17,7 @@
 
 ## 2026-12-15：P0 定向复验路线与分发边界
 
-本节补充一条独立的功能候选路线，输入取自 `2b35893a962987959c99762af96886c0fe455393` 和队内候选。上文的普通 rwsem 与 Mixed 路线仍作历史对照，**不要把两条补丁序列叠加**。基线归属见[原作与本届增量](docs/原作与本届增量说明.md)，职责和复核范围见[AI 辅助开发说明](docs/AI辅助开发说明.md)。
+本节补充一条独立的功能候选路线，输入取自 `2b35893a962987959c99762af96886c0fe455393` 和队内候选。上文的普通 rwsem 与 Mixed 路线仍作历史对照，**不要把两条补丁序列叠加**。基线归属见[原作与本届增量](docs/原作与本届增量说明.md)，职责和复核范围见[AI 辅助开发说明](docs/AI辅助开发记录.md)。
 
 | 顺序 | 来源或实际修改 | SHA-256 前 16 位 |
 |---|---|---|
@@ -29,7 +29,7 @@
 
 本地集成保留[原功能包目录](kernel/patches/p0-1215/)和[逐文件来源](evidence/proj63/2026-12-15-p0/origin/files.tsv)。原功能包仅随附第 3–5 片，前两片从获授权的本地 Git 对象提取。包内 `patches.sha256` 记录五片全值；`both.config` 为本次测试配置，不等于生产默认值。复验 ZIP 的 SHA-256 为 `760cba1d2d49dc06cd0e677f0fb708ff49c12a31fa478f3f7a00b6bc53d5272d`，解压后 `SHA256SUMS` 本身应为 `6966ba6988d88921a106f2bf2264cd02196e39a2f84f2917f02ea81af4b466fb`。这不是正式发布物。
 
-学长提供的 v3 `SERIES` 原件摘要以 `fa6efd4a827e2222` 开头。对列出的 10 个差分逐片做 `git apply --numstat`，累计 **+1260 / −127**，39 次路径记录、21 个不同路径。这里不采用旧说明里的 −427。该统计不证明补丁能连续应用，也不等于净增量、个人贡献或本候选采用了 v3 全套实现。
+团队留存的 v3 `SERIES` 原件摘要以 `fa6efd4a827e2222` 开头。对列出的 10 个差分逐片做 `git apply --numstat`，累计 **+1260 / −127**，39 次路径记录、21 个不同路径。这里不采用旧说明里的 −427。该统计不证明补丁能连续应用，也不等于净增量、个人贡献或本候选采用了 v3 全套实现。
 
 **公开前待核。** 复验包的 `plain/init.c`、`reader/init.c`、`rebuild.py`、`guest.py`、`plain_events.py`、`reader_events.py` 未见 SPDX 声明；须核对其来源和适用授权，不自行指定许可证。若要补文件头，应另立版本并更新受影响的摘要、构建与复验记录，不覆盖已测原件。按[第三方清单](docs/第三方来源与许可证.md)核实 Linux、调度和观测组件、工具、预制二进制、BusyBox、MariaDB、sysbench、原作演示及校徽等实际分发项的版本、许可、对应源码、构建方式和授权；保留原始版权，在设计文档与对应源码头双向注明。未核清的项目不作为获准公开的材料。
 
@@ -37,4 +37,4 @@
 
 - [审计报告](docs/proj63/kernadapt-cooperation/audit.md)和[来源与贡献表](docs/proj63/kernadapt-cooperation/architecture.md)区分 Linux 6.18、孙健康的 KernAdapt、本届已有锁层和本次扩展。相对 `cd8fd1f`，本次保持 Linux 锁层、六项时延、旧原始数据及 FlowCausal 源码不变。[源码增量](evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/special-src.tsv)逐项列出实测时的控制面、策略卡、LockCoop 及其头文件。封存后补充的两项离线审计改动见[增量说明](docs/原作与本届增量说明.md)。
 - [构建输入与软件来源](docs/proj63/kernadapt-cooperation/inputs.md)记录实测测试镜像、工具、源包、原始分发说明和获取方式。新协同实验使用单独生成的内核和加载器，镜像只作核验，默认离线复算不启动这些程序。
-- [四张技术图](img/architecture/README.md)按本项目实现与事件重绘，[双锁对照图](docs/proj63/kernadapt-cooperation/chain-p50.svg)由计时记录生成。没有将上游演示或 PriChain 的现成图片作为本次实测。设计、编程、测试及写作的工具参与范围见[AI 辅助记录](docs/AI辅助开发说明.md)。
+- [四张技术图](img/architecture/README.md)按本项目实现与事件重绘，[双锁对照图](docs/proj63/kernadapt-cooperation/chain-p50.svg)由计时记录生成。没有将上游演示或 PriChain 的现成图片作为本次实测。设计、编程、测试及写作的工具参与范围见[AI 辅助记录](docs/AI辅助开发记录.md)。

@@ -1,3 +1,5 @@
+> OSKernel 原作记录。本届项目见 [KernAdapt-PI](../../../README.md)。
+
 # 项目维护方式
 
 KernAdapt 由 OSKernel 团队维护。仓库管理员为 [@Lss-lmj](https://github.com/Lss-lmj)，公开技术讨论通过本仓库的 Issue 与 Pull Request 进行。

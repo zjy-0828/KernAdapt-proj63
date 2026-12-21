@@ -1,0 +1,154 @@
+--- a/include/linux/rwsem.h
++++ b/include/linux/rwsem.h
+@@ -172,6 +172,7 @@
+ 	struct rt_mutex_base guard;
+ 	struct task_struct *task;
+ 	unsigned long depth;
++	bool sleep_killable_writer;
+ };
+ #define PROJ63_RWSEM_READER_SLOTS 2
+ struct proj63_rwsem_reader_bank {
+@@ -420,6 +421,11 @@
+ 	__proj63_init_rwsem_reader_bank(__reader_sem, __b);		\
+ 	__proj63_select_rwsem_progress(__reader_sem, &__b->progress);		\
+ } while (0)
++/* Select only during private bank initialization, before publication. */
++static inline void proj63_select_sleeping_killable_writer(struct proj63_rwsem_reader_bank *bank)
++{
++	bank->slots[0].sleep_killable_writer = true;
++}
+ #elif defined(CONFIG_PROJ63_RWSEM_PI)
+ struct proj63_rwsem_reader_bank { struct proj63_rwsem_progress progress; };
+ #define DECLARE_RWSEM_READER_PI(name) \
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -1432,6 +1432,7 @@
+ 		rt_mutex_base_init(&bank->slots[i].guard);
+ 		bank->slots[i].task = NULL;
+ 		bank->slots[i].depth = 0;
++		bank->slots[i].sleep_killable_writer = false;
+ 	}
+ 	sem->reader_pi = bank->slots;
+ }
+@@ -1499,6 +1500,56 @@
+ 	return false;
+ }
+ 
++/*
++ * Project-only alternative for an explicitly selected private reader bank.
++ * Once queued for a killable write, sleep on the real guard even if its
++ * reader is running. Preserve PI enqueue, priority ordering, and deboost.
++ * An available lock wins the race with a signal, as in rtmutex.c.
++ */
++static int proj63_lock_killable_reader_guard(struct rt_mutex_base *guard)
++{
++	struct rt_mutex_waiter waiter;
++	DEFINE_WAKE_Q(wake_q);
++	unsigned long flags;
++	int ret = 0;
++
++	lockdep_assert(!current->pi_blocked_on);
++	if (rt_mutex_try_acquire(guard))
++		return 0;
++	rt_mutex_pre_schedule();
++	rt_mutex_init_waiter(&waiter);
++	waiter.ww_ctx = NULL;
++	raw_spin_lock_irqsave(&guard->wait_lock, flags);
++	if (try_to_take_rt_mutex(guard, current, NULL))
++		goto finish;
++	set_current_state(TASK_KILLABLE);
++	trace_contention_begin(guard, LCB_F_RT);
++	ret = task_blocks_on_rt_mutex(guard, &waiter, current, NULL,
++				      RT_MUTEX_MIN_CHAINWALK, &wake_q);
++	while (!ret && !try_to_take_rt_mutex(guard, current, &waiter)) {
++		if (signal_pending_state(TASK_KILLABLE, current)) {
++			ret = -EINTR;
++			break;
++		}
++		raw_spin_unlock_irq_wake(&guard->wait_lock, &wake_q);
++		rt_mutex_schedule();
++		raw_spin_lock_irq(&guard->wait_lock);
++		set_current_state(TASK_KILLABLE);
++	}
++	__set_current_state(TASK_RUNNING);
++	if (ret) {
++		remove_waiter(guard, &waiter);
++		rt_mutex_handle_deadlock(ret, RT_MUTEX_MIN_CHAINWALK, guard, &waiter);
++	}
++	trace_contention_end(guard, ret);
++finish:
++	fixup_rt_mutex_waiters(guard, true);
++	raw_spin_unlock_irqrestore_wake(&guard->wait_lock, flags, &wake_q);
++	debug_rt_mutex_free_waiter(&waiter);
++	rt_mutex_post_schedule();
++	return ret;
++}
++
+ static int proj63_drain_readers(struct rwbase_rt *rwb, unsigned int state)
+ {
+ 	struct rw_semaphore *sem = container_of(rwb, struct rw_semaphore, rwbase);
+@@ -1517,7 +1568,10 @@
+ 
+ 		if (!atomic_read(&rwb->readers))
+ 			break;
+-		if (__rt_mutex_lock(g, state))
++		if (state == TASK_KILLABLE && sem->reader_pi[0].sleep_killable_writer) {
++			if (proj63_lock_killable_reader_guard(g))
++				return -EINTR;
++		} else if (__rt_mutex_lock(g, state))
+ 			return -EINTR;
+ 		__rt_mutex_unlock(g);
+ 	}
+--- a/kernel/locking/proj63_cancel_fixture.c
++++ b/kernel/locking/proj63_cancel_fixture.c
+@@ -102,7 +102,7 @@
+ 	unsigned int before_ext, after_ext;
+ 	u64 held_ns, donation_ns, signal_ns, restore_ns, release_ns;
+ 
+-	if ((!sysfs_streq(v, "1") && !sysfs_streq(v, "2")) || current->nr_cpus_allowed != 1 ||
++	if ((!sysfs_streq(v, "1") && !sysfs_streq(v, "2") && !sysfs_streq(v, "3")) || current->nr_cpus_allowed != 1 ||
+ 	    !cpumask_test_cpu(0, current->cpus_ptr) || !cpu_online(5))
+ 		return -EINVAL;
+ 	if (xchg(&started, 1))
+@@ -110,6 +110,7 @@
+ 	sleeping = sysfs_streq(v, "2");
+ 	pr_info("P63CDBG holder_mode=%s\n", sleeping ? "sleeping" : "runnable");
+ 	init_rwsem_reader_pi(&sem, &bank);
++	proj63_select_sleeping_killable_writer(&bank);
+ 	for (i = 0; i < ARRAY_SIZE(readers); i++) {
+ 		struct reader *r = &readers[i];
+ 		init_completion(&r->held);
+@@ -145,6 +146,33 @@
+ 	pr_info("P63CAN_DONATED sem=%px writer=%d r0=%d priority=%d other=%d rt=1 wait_guard=%px ns=%llu\n",
+ 		&sem, writer->pid, readers[0].task->pid, donated, READ_ONCE(readers[1].task->prio),
+ 		blocked(writer), donation_ns);
++	if (sysfs_streq(v, "3")) {
++		smp_store_release(&readers[0].release, 1);
++		BUG_ON(!wait_for_completion_timeout(&readers[0].done, 5*HZ));
++		end = jiffies + 5*HZ;
++		while (blocked(writer) != &bank.slots[1].guard ||
++		       READ_ONCE(readers[1].task->prio) != 19) {
++			BUG_ON(time_after(jiffies,end));
++			usleep_range(100,200);
++		}
++		BUG_ON(readers[0].after != 120 || entered);
++		pr_info("P63CGRANT second_guard=%px second=%d second_prio=%d entered=%d\n",
++			blocked(writer), readers[1].task->pid, READ_ONCE(readers[1].task->prio), entered);
++		smp_store_release(&readers[1].release, 1);
++		BUG_ON(!wait_for_completion_timeout(&readers[1].done, 5*HZ));
++		BUG_ON(!wait_for_completion_timeout(&writer_done, 5*HZ));
++		BUG_ON(writer_rc || !entered || readers[1].after != 120 || blocked(writer));
++		for (i = 0; i < ARRAY_SIZE(readers); i++) {
++			BUG_ON(READ_ONCE(bank.slots[i].task) || rt_mutex_owner(&bank.slots[i].guard));
++			BUG_ON(kthread_stop_put(readers[i].task));
++		}
++		BUG_ON(kthread_stop_put(writer));
++		BUG_ON(rwsem_is_locked(&sem) || down_write_killable(&sem));
++		up_write(&sem);
++		pr_info("P63CGRANT_DONE nosignal=1 rc=%d entered=%d restored=2 reacquire=1\n",
++			writer_rc, entered);
++		return 0;
++	}
+ 	msleep(30);
+ 	signal_ns = ktime_get_ns();
+ 	snapshot("before_signal");

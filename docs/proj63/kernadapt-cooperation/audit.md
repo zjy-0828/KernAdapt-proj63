@@ -30,7 +30,7 @@
 
 1. [原讲稿](https://github.com/zjy-0828/KernAdapt-proj63/blob/c69ae749f5a18ce993204f8be65c1d57e7a2da86/presentation/逐页讲稿.md)第 9–11、15 页和 [问答](https://github.com/zjy-0828/KernAdapt-proj63/blob/c69ae749f5a18ce993204f8be65c1d57e7a2da86/presentation/答辩问答.md)把锁释放前的推进、释放后的放置、共存工作三件事分开。E1 图 10 对应 2–16 个后台任务下相对仅放置的增量，不能移用到本届。E1 补充附录 A4 的 28,020 个 owner-delay 样本只有 524 次扩展，零工作样本的自适应控制为零。原作 `tests/lockcoop/records/eurosys_lockboost_phase3b_experiment_report.md` 还记录混合负载下数据库 P99 增加约 9.7%。不能只统计有动作的窗口。
 2. 第 37–42 页对应证据等级、清理与机制消融。E1 附录列出起始阈值 4、范围 2–16，100 ms 令牌周期，20/40/40%，锚点 2 s。具体执行值要看 L 的参数与 profile。原表 `mariadb_resource_anchor_arm_ablation_runs10_cases.csv` 在 256 线程下 full/none 为 4790.548/1782.098 ≈ 2.69，CV 0.044134，分母并非 first 的 2601.745。phase3a4 记录弱唤醒源变核会引起反复重置，成熟度仍为可选。`docs/benchmarks.md` 中跨批的 5.30× 与重放同批 140 条的 4.8215× 分开。
-3. 第 19–24 页与 E3 将等待确认和资源上限绑定。第 26–29、52–56 页与 E2 把决策、风险拒绝、执行恢复分层。147 次中零严重退化仍有单侧 90% 上界 1.55%。本轮不据此声称零风险，也不叠加三个模块的成绩。`docs/作品说明书.pdf` 第五、六章、`docs/开发设计文档.pdf` 的接口与状态、`docs/{architecture,benchmarks,integration}.md` 和源文件交叉核对，原作次级试验记录与论文批次各自保留。
+3. 第 19–24 页与 E3 将等待确认和资源上限绑定。第 26–29、52–56 页与 E2 把决策、风险拒绝、执行恢复分层。147 次中零严重退化仍有单侧 90% 上界 1.55%。本轮不据此声称零风险，也不叠加三个模块的成绩。[原作说明书](../../upstream/作品说明书.pdf) 第五、六章、[原作设计](../../upstream/开发设计文档.pdf) 的接口与状态、`docs/{architecture,benchmarks,integration}.md` 和源文件交叉核对，原作次级试验记录与论文批次各自保留。
 
 ## 历史证据复核
 

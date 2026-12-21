@@ -51,8 +51,18 @@ def provenance():
         end='## 三类锁的核心设计'.encode()
         require(data.count(key)==data.count(end)==1,'missing or repeated historical section')
         return data[data.index(key):data.index(end)]
-    require(section(git('show',BASE+':README.md'))==section((ROOT/'README.md').read_bytes()),
+    # The old table moved down one directory. Only the relative prefix
+    # and the blank line before the former next section may change.
+    table = 'docs/原生锁时延原表.md'
+    frozen = section(git('show', BASE + ':README.md'))
+    expected_table = frozen.replace(b'](', b'](../').removesuffix(b'\n')
+    require((ROOT / table).read_bytes() == expected_table,
             'P99 text or source links changed')
+    home = (ROOT / 'README.md').read_text(encoding='utf-8')
+    chart = 'evidence/proj63/2026-12-16-latency/acceptance/showcase.png'
+    require(f']({table})' in home and any(
+            line.startswith('![') and line.endswith(f']({chart})')
+            for line in home.splitlines()), 'missing P99 table link or inline chart')
     # Allow updating the architecture, experimental additions and navigation
     # while keeping the historical lock design and measurement sections exact.
     doc='proj63-Linux锁优先级传递.md'

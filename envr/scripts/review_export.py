@@ -8,16 +8,12 @@ import subprocess
 import tarfile
 
 BASE = '2f27f501065f380720a4fd149a6f105350f85783'
-DROP_ROOT = set('AGENTS.md CHANGELOG.md CONTRIBUTING.en.md CONTRIBUTING.md GOAL_MODE.md GOVERNANCE.md NEXT_SESSION.md OPTIMIZATION_BACKLOG.md PROJECT_PROGRESS.md PROJECT_ROADMAP.md ROADMAP.md README.en.md'.split())
-ARCHIVE = ('archive/upstream/', 'archive/proj63/development/', 'docs/演示视频入口.md', 'docs/演示视频脚本.md', 'docs/checkpoint/', 'presentation/', 'papers/', 'videos/', '.github/',
-           'docs/proj63/技术路线复审','docs/proj63/后续任务','docs/proj63/功能与验收对照')
+
 def ship(p):
-    if p in DROP_ROOT or p.startswith(ARCHIVE):
-        return False
-    # Only the explicitly referenced candidate data is shipped from late research.
-    if p.startswith(('evidence/proj63/2026-12-09-','evidence/proj63/2026-12-10-')):
-        return any(x in p for x in ('rq-affinity/','rq-sqlite/','page-continuation/','page-service/'))
-    return True
+    # Include the sources and original evidence referenced by the review
+    # guides. Only assistant instructions and GitHub templates are local.
+    return p != 'AGENTS.md' and not p.startswith('.github/')
+
 
 def git(*args):
     return subprocess.check_output(['git', *args])

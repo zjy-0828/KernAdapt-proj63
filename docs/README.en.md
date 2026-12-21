@@ -1,18 +1,15 @@
-# KernAdapt documentation
+# KernAdapt-PI
 
-[Competition overview (Chinese)](../README.md) · [中文文档](README.md)
+Xinjiang University · Team -xju- · Proj63, Linux lock priority propagation
 
-| Topic | Guide |
-| --- | --- |
-| Try the control flow, build tools, or load a scheduler | [Getting started](quickstart.en.md) |
-| Understand the control plane and kernel mechanisms | [Architecture](architecture.md) |
-| Inspect reported numbers, batches, and statistical units | [Results and reproduction](benchmarks.md) |
-| Review original research and the competition changes | [Source and revision notes](原作与本届增量说明.md) |
-| Reproduce the competition tests | [Environment and reproduction](环境配置与复现.md) |
-| Report a build, runtime, or performance issue | [Issue forms](https://github.com/Lss-lmj/kernadapt-industry-2026/issues/new/choose) |
+The [competition overview](../README.md) lists the current presentation and video status. The [design report](../proj63-Linux锁优先级传递.md) covers priority inheritance, withdrawal and scheduling. The [evidence index](README.md) separates the native-lock comparisons, the independent scheduling experiments and the writer reservation study.
 
-The repository also contains detailed Chinese guides for [compatibility](compatibility.md), [integration](integration.md), [source navigation](代码与脚本索引.md), and [licensing](第三方依赖与工具说明.md). Technical reports and the presentation are primarily in Chinese; the English guides above explain how to use the code and interpret the data.
+## Review the implementation
 
-[Original materials and versions](原作与本届增量说明.md) · [Software citation](../CITATION.cff)
+- [Lock paths and configuration](../kernel/patches/stage3/Q.md). Native non-RT spin locks retain their original semantics. Only explicitly migrated, sleepable rwlock call sites use the PI path.
+- [LockCoop and the controller](proj63/kernadapt-cooperation/architecture.md). The host selects a configuration for the next guest boot. The guest checks lock and task identity before allocating time or selecting a CPU.
+- [Reproduction and limits](proj63/JUDGE_QUICKSTART.zh.md). The main comparisons use x86-64 Linux 6.18 guests. The [six-case replay](../tests/proj63/latency16/review/from_git.py) reads the archived inputs offline.
 
-[OpenHarmony integration design (Chinese)](openharmony.md) · [System design document](开发设计文档.pdf)
+## Earlier KernAdapt work
+
+[Original architecture](architecture.md), [tools](quickstart.en.md) and [benchmark notes](benchmarks.md) describe the underlying platform. See [source attribution](原作与本届增量说明.md) for the scope of this competition entry.

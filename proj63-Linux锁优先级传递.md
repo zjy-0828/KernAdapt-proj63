@@ -1,19 +1,19 @@
 [![新疆大学校徽与中英文校名 · Xinjiang University](img/xinjiang-university.png)](img/xinjiang-university.svg)
 
-# KernAdapt · Linux 锁优先级传递与协同调度
+# KernAdapt-PI · Linux 锁优先级传递与调度协同
 
-- **赛题**　`Linux 锁优先级传递`
+- **赛题**　2026 年操作系统设计赛西北区域赛 · Proj63《Linux 锁优先级传递》
 - **队名**　`-xju-`
 - **成员**　`周璟逸`、`李睿林`、`程杨旭辉`
 - **学校**　`新疆大学`
 
-**第三阶段 Q**　[最终验收](docs/proj63/stage3/final.md)　[无探针构建](kernel/patches/stage3/Q.md)　[同期四臂结果](evidence/proj63/2026-12-20-final/Q.md)
+**写者预约 Q**　[最终验收](docs/proj63/stage3/final.md)　[无探针构建](kernel/patches/stage3/Q.md)　[同期四臂结果](evidence/proj63/2026-12-20-final/Q.md)
 
-**R 历史记录**　[三锁、UDF 和连续运行](docs/proj63/stage3/acceptance.md)　[算法、撤销、锁顺序与 T1–T10](tests/proj63/stage3-lab/team6/design.md)　[数据及构建索引](evidence/proj63/2026-12-20-stage3/README.md)
+**双槽版本 R**　[三锁、UDF 和连续运行](docs/proj63/stage3/acceptance.md)　[算法、撤销、锁顺序与 T1–T10](tests/proj63/stage3-lab/team6/design.md)　[数据及构建索引](evidence/proj63/2026-12-20-stage3/README.md)
 
-本阶段的正式接口可按实例登记至多两名读者。第三名匿名读者继续挡写。旧 R 混合压力 2 秒窗内低优写者有 4/12 次未获服务。Q 的 128 个窗口均有服务，其中 107 个在截止时仍有未决请求，随后排空。以下历史图表仍按原有镜像和样本解释。
+指定实例最多登记两名读者，内核逐个传递优先级，匿名读者仍计数并阻止写者提前进入。4 ms 仅为 Q 的预约触发期限，无法保证在此期限内获锁。旧 R 混合压力 2 秒窗内低优写者有 4/12 次未获服务。Q 的 128 个窗口均有服务，其中 107 个在截止时仍有未决请求，随后排空。下文的原生锁对照和独立调度实验各用原有镜像，均未复测 Q。
 
-**阅读路径**　[锁层实现与时延](evidence/proj63/2026-12-16-latency/README.md)　[协同机制与实验](docs/proj63/kernadapt-cooperation/README.md)　[复算说明](docs/proj63/kernadapt-cooperation/replay.md)　[来源与贡献](docs/proj63/kernadapt-cooperation/architecture.md)
+**阅读路径**　[资料与复现索引](docs/README.md)　[锁层实现与时延](evidence/proj63/2026-12-16-latency/README.md)　[协同机制与实验](docs/proj63/kernadapt-cooperation/README.md)　[复算说明](docs/proj63/kernadapt-cooperation/replay.md)　[来源与贡献](docs/proj63/kernadapt-cooperation/architecture.md)
 
 ## 1. 目录
 
@@ -31,7 +31,7 @@
 
 文件服务线程 H 请求互斥锁 A。线程 L1 持有 A，却正在等待线程 L2 释放读写信号量 B。此时即使 L1 获得更高优先级，也要等 L2 先完成临界区。若 H 取消请求，L1 对 B 的等待仍然有效，L2 还应继续继承 L1 的优先级。
 
-[KernAdapt](README.md) 通过内核锁的等待队列和持有关系实现优先级继承（PI）。等待关系跨越多把锁时，内核沿依赖链传递有效优先级。等待者退出或锁发生交接时，内核根据其余有效捐赠逐级恢复优先级。LockCoop 关联锁事件与调度事件，在调度权限和预算范围内执行协同策略。
+[KernAdapt-PI](README.md) 通过内核锁的等待队列和持有关系实现优先级继承（PI）。等待关系跨越多把锁时，内核沿依赖链传递有效优先级。等待者退出或锁发生交接时，内核根据其余有效捐赠逐级恢复优先级。LockCoop 关联锁事件与调度事件，在调度权限和预算范围内执行协同策略。
 
 实验采用 Linux 6.18 非 PREEMPT_RT 内核，在 x86_64 QEMU 客体中运行。第 6 至 8 节给出三类锁的实现与分项实验，第 11 节说明等待、交接和恢复机制。第 12、13 节分别给出与原生 Linux 的时延对照和逐请求记录。[赛题对照表](evidence/proj63/2026-12-16-latency/acceptance/topic.md)列出各项实现、验证结果及适用范围。
 
@@ -107,7 +107,7 @@ Linux 6.18 的 `init/Kconfig` 定义了 `RT_MUTEXES`，未定义 `RT_MUTEX_FULL`
 
 ## 4. 方案设计与分析
 
-![KernAdapt 总体架构，左为 Linux 等待链，右为受资格和预算约束的 LockCoop，上为宿主批次控制器](img/architecture/proj63.svg)
+![KernAdapt-PI 总体架构，左为 Linux 等待链，右为受资格和预算约束的 LockCoop，上为宿主批次控制器](img/architecture/proj63.svg)
 
 **图 1　锁优先级继承与协同调度的分工。** Linux 管理真实等待关系、锁所有权和优先级。LockCoop 只在普通任务仍有调度资格时介入。宿主上的控制器根据上一批客体观测选择下一批配置。具体的同锁校验、递归撤销、读者协同和执行恢复见[第 11.5 节](#cooperation)及[架构说明](docs/proj63/kernadapt-cooperation/architecture.md)。
 
@@ -604,6 +604,8 @@ python3 -B "$t/from_git.py" --case 18
 
 ### 15.1 项目分工
 
+[团队分工与 AI 使用说明](docs/AI辅助开发说明.md)列明职责范围。下表补充交叉复核项目。
+
 | 成员 | 职责范围 | 交叉复核内容 |
 |---|---|---|
 | 周璟逸 | 总体方案、内核 PI 与 LockCoop 的协同边界、Mixed 11 集成及版本发布 | 根据跨锁串口核对 H 取消后 L2 保留的捐赠，检查内核镜像与补丁来源 |
@@ -614,7 +616,7 @@ python3 -B "$t/from_git.py" --case 18
 
 署名为 `Zhoujingyi` 的提交 [2f27f501](https://github.com/zjy-0828/KernAdapt-proj63/commit/2f27f501065f380720a4fd149a6f105350f85783)包含 Mixed 11 的容器构建配方、操作手册、来源说明和实验记录。该提交可用于核对所列文件的来源，不能据此认定全部补丁的作者。李睿林和程杨旭辉的个人贡献以各自的代码差异、实验原件及审阅记录为依据。上表说明职责分配，未据此估算个人完成量或贡献比例。
 
-本次同锁协同扩展由用户提出研究目标与限制，Codex 承担具体代码、测试、实验编排和文档起草。上述职责表不表示队员已独立完成本次增量。[AI 使用记录](docs/AI辅助开发说明.md)和[贡献对照](docs/proj63/kernadapt-cooperation/architecture.md)区分继承、增量与待核实的个人贡献。
+团队确定同锁协同的研究目标与限制，Codex 承担具体代码、测试、实验编排和文档起草。上述职责表不表示队员已独立完成本次增量。[AI 使用记录](docs/AI辅助开发记录.md)和[贡献对照](docs/proj63/kernadapt-cooperation/architecture.md)区分继承、增量与待核实的个人贡献。
 
 <a id="sec16"></a>
 
@@ -624,7 +626,7 @@ python3 -B "$t/from_git.py" --case 18
 
 - **调度与资源管理**　LockCoop、LockBoost、LockNest、FlowCausal 和资源控制模块沿用 KernAdapt 的设计。项目在锁层与调度器之间增加了优先级捐赠与恢复的协同验证。[模块来源与项目贡献](docs/原作与本届增量说明.md)给出对应版本与源码位置。
 - **Linux 内核与项目实现**　内核部分沿用 Linux 的 rtmutex、rwbase、调度器及优先级传播机制。项目在此基础上实现编译配置、普通锁接入、读者登记、观测适配与配套实验。各文件的授权范围见[第三方来源与许可证](docs/第三方来源与许可证.md)。
-- **AI 辅助开发**　此前多个阶段使用了 Codex 和并行代理。本地同锁协同专项由一个 Codex 会话编写并修改 BPF、加载器、控制面和测试程序，执行实验、复算并制作图表及终端截图。两套复算程序提供交叉检查，尚无参赛队员或另一台机器独立核签。本设计文档由 AI 根据源码与实测记录起草。参赛队员须结合实际工作审阅、补充和修订文档，并在参赛前核实贡献归属、许可证和 AI 使用披露。详见[AI 参与范围](docs/AI辅助开发说明.md)和[原始署名](NOTICE.md)。
+- **AI 辅助开发**　此前多个阶段使用了 Codex 和并行代理。本地同锁协同专项由一个 Codex 会话编写并修改 BPF、加载器、控制面和测试程序，执行实验、复算并制作图表及终端截图。两套复算程序提供交叉检查，尚无参赛队员或另一台机器独立核签。本设计文档由 AI 根据源码与实测记录起草。参赛队员须结合实际工作审阅、补充和修订文档，并在参赛前核实贡献归属、许可证和 AI 使用披露。详见[AI 参与范围](docs/AI辅助开发记录.md)和[原始署名](NOTICE.md)。
 
 <a id="sec17"></a>
 

@@ -1,0 +1,57 @@
+2026-12-20T05:13:16+08:00
+6fada774-f4e1-4998-bd49-74787d68d76d
+Acquired host-heavy.lock
+In file included from /usr/include/linux/fs.h:19,
+                 from /home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:6:
+/usr/include/x86_64-linux-gnu/sys/mount.h:35:3: error: expected identifier before numeric constant
+   35 |   MS_RDONLY = 1,                /* Mount read-only.  */
+      |   ^~~~~~~~~
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c: In function ‘attach’:
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:142:40: error: ‘MS_RDONLY’ undeclared (first use in this function)
+  142 |         REQ(!mount(DISC, POINT, "udf", MS_RDONLY, data));
+      |                                        ^~~~~~~~~
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:54:27: note: in definition of macro ‘REQ’
+   54 | #define REQ(c) do { if (!(c)) fail(__LINE__, #c, errno); } while (0)
+      |                           ^
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:142:40: note: each undeclared identifier is reported only once for each function it appears in
+  142 |         REQ(!mount(DISC, POINT, "udf", MS_RDONLY, data));
+      |                                        ^~~~~~~~~
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:54:27: note: in definition of macro ‘REQ’
+   54 | #define REQ(c) do { if (!(c)) fail(__LINE__, #c, errno); } while (0)
+      |                           ^
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c: In function ‘remount’:
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:156:40: error: ‘MS_REMOUNT’ undeclared (first use in this function)
+  156 |         REQ(!mount(DISC, POINT, "udf", MS_REMOUNT | MS_RDONLY, options[choice]));
+      |                                        ^~~~~~~~~~
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:54:27: note: in definition of macro ‘REQ’
+   54 | #define REQ(c) do { if (!(c)) fail(__LINE__, #c, errno); } while (0)
+      |                           ^
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:156:53: error: ‘MS_RDONLY’ undeclared (first use in this function)
+  156 |         REQ(!mount(DISC, POINT, "udf", MS_REMOUNT | MS_RDONLY, options[choice]));
+      |                                                     ^~~~~~~~~
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:54:27: note: in definition of macro ‘REQ’
+   54 | #define REQ(c) do { if (!(c)) fail(__LINE__, #c, errno); } while (0)
+      |                           ^
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c: In function ‘main’:
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:332:39: error: ‘MS_RDONLY’ undeclared (first use in this function)
+  332 |         REQ(mount(DISC, POINT, "udf", MS_RDONLY | MS_REMOUNT, "uid=invalid") == -1);
+      |                                       ^~~~~~~~~
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:54:27: note: in definition of macro ‘REQ’
+   54 | #define REQ(c) do { if (!(c)) fail(__LINE__, #c, errno); } while (0)
+      |                           ^
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:332:51: error: ‘MS_REMOUNT’ undeclared (first use in this function)
+  332 |         REQ(mount(DISC, POINT, "udf", MS_RDONLY | MS_REMOUNT, "uid=invalid") == -1);
+      |                                                   ^~~~~~~~~~
+/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c:54:27: note: in definition of macro ‘REQ’
+   54 | #define REQ(c) do { if (!(c)) fail(__LINE__, #c, errno); } while (0)
+      |                           ^
+Traceback (most recent call last):
+  File "/home/zhoujingyi/ka-stage3-1220/team1/run.py", line 132, in <module>
+    main()
+  File "/home/zhoujingyi/ka-stage3-1220/team1/run.py", line 96, in main
+    run("gcc", "-static", "-pthread", "-O2", "-Wall", "-Wextra", "-Werror",
+  File "/home/zhoujingyi/ka-stage3-1220/team1/run.py", line 37, in run
+    return subprocess.run(cmd, check=True, **kwargs)
+  File "/usr/lib/python3.10/subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('gcc', '-static', '-pthread', '-O2', '-Wall', '-Wextra', '-Werror', PosixPath('/home/zhoujingyi/ka-stage3-1220/team1/smoke01/udf-init.c'), '-o', PosixPath('/home/zhoujingyi/ka-stage3-1220/team1/smoke01/init'))' returned non-zero exit status 1.

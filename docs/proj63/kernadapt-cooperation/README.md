@@ -1,4 +1,4 @@
-# KernAdapt · 锁依赖与协同调度
+# KernAdapt-PI · 锁依赖与协同调度
 
 **Linux 的 PI 负责优先级，LockCoop 在普通任务仍需持锁或接锁时提供有限帮助。** 本专项用独立的 x86_64 六核 KVM 客体复用 Linux 6.18 的三类锁实现。与[原生锁六项 P99](../../../evidence/proj63/2026-12-16-latency/README.md)使用不同的调度配置，结果分开报告。
 

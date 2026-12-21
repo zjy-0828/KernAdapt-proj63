@@ -48,3 +48,19 @@
 /evidence/proj63/2026-12-20-stage3/** -text
 /evidence/proj63/2026-12-20-final/** -text
 /tests/proj63/stage3-lab.sha256 -text
+
+# Keep the historical checks and verbatim disclosure portable across checkouts.
+/proj63-Linux锁优先级传递.md text eol=lf
+/docs/原生锁时延原表.md text eol=lf
+/docs/AI辅助开发记录.md text eol=lf
+/docs/AI辅助开发说明.md text eol=lf
+
+# Original terminal captures carry CRLF and kernel output padding.
+# These rules cover only the recovered laboratory records.
+/tests/proj63/stage3-lab/cancel0[12]/smoke/serial.log whitespace=cr-at-eol,-blank-at-eol
+/tests/proj63/stage3-lab/team3/attribution/a01/*/smoke/serial.log whitespace=cr-at-eol,-blank-at-eol
+/tests/proj63/stage3-lab/repo/log/cooperation/**/*.serial whitespace=cr-at-eol,-blank-at-eol
+/tests/proj63/stage3-lab/team1/paired03/spin/spin-1797715058756334149-004/qmp.jsonl whitespace=cr-at-eol
+# Context lines in the original patch files contain their unified-diff prefix.
+/tests/proj63/stage3-lab/repo/tests/cooperation/cancel/opt-in-killable-guard.patch whitespace=-blank-at-eol,-space-before-tab
+/evidence/proj63/2026-12-06-route-review/build/wsl-lockcoop-source.diff -text whitespace=-blank-at-eol,-space-before-tab

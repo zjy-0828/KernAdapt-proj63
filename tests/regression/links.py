@@ -11,10 +11,11 @@ for name in ['原作与本届增量说明','第三方来源与许可证','测试
     docset.append(base/'docs'/f'{name}.md')
 docset.append(base/'docs/proj63/PriChain对照与指标核验.md')
 docset.extend([base/'log/README.md',base/'tests/cooperation/README.md', base/'tests/cooperation/cancel/README.md', base/'log/cooperation-cancel-v2/README.md'])
-# These guides are included even when the export leaves original slides and video behind.
+# The current index also links to source and demonstration archives.
 docset.extend(base/'docs'/name for name in (
     'README.md', 'README.en.md', 'faq.md', 'openharmony.md',
-    '源码与文档对应关系.md', '项目文档.md'))
+    '源码与文档对应关系.md', 'upstream/项目文档.md', 'upstream/开发设计文档.md',
+    '原生锁时延原表.md', 'AI辅助开发记录.md', '社区投稿.md', '历史报告路径.md'))
 docset.append(base/'tests/lockcoop/openharmony-rk3568/README.md')
 # Include both active studies and the withdrawn documents that explain the stop.
 study=[base/name for name in ('docs/proj63/kernadapt-cooperation',
@@ -23,6 +24,10 @@ study=[base/name for name in ('docs/proj63/kernadapt-cooperation',
 if (base/'README.en.md').is_file():
     docset.append(base/'README.en.md')
 docset.extend(sorted((base/'archive/proj63/development').glob('*.md')))
+if (base/'archive/upstream').is_dir():
+    docset.extend(sorted((base/'archive/upstream').rglob('*.md')))
+if (base/'CONTRIBUTING.md').is_file():
+    docset.append(base/'CONTRIBUTING.md')
 for folder in study:
     docset.extend(sorted(folder.rglob('*.md')))
 
