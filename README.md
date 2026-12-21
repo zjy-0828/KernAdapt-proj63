@@ -2,31 +2,40 @@
 
 新疆大学 **-xju- 队** · 2026 年操作系统设计赛西北区域赛 · Proj63「Linux 锁优先级传递」
 
-高优先级任务等锁时，持锁者可能还在等另一把锁。KernAdapt-PI 将 Linux 6.18 的**优先级继承**（PI）与 **LockCoop 调度**结合，让优先级沿等待链传到末端持锁者，并在锁交接时为接锁者选择 CPU。
+**KernAdapt-PI 是面向 Linux 6.18 的锁优先级传递与自适应调度协同系统。** 项目为 mutex、rwsem 和显式线程态 rwlock 实现优先级继承（PI）、传递与撤销恢复，并结合 KernAdapt 的 LockCoop、LockBoost 和 LockNest，根据锁依赖为持锁者追加时间片、为接锁者选择 CPU。
 
 **[作品文档](proj63-Linux锁优先级传递.md)**　/　**[演示 PPT](docs/演示/KernAdapt-竞赛演示.pptx)**　/　**演示视频（百度网盘待补）**
 
 ## 实现内容
 
-| 功能 | 关键行为与验证结果 |
+| 功能模块 | 实现内容 |
 | --- | --- |
-| [三类锁](kernel/README.md) | 为 mutex、rwsem 和显式线程态 rwlock 接入 PI。线程态接口只用于可睡眠的调用点，保留原生自旋路径。 |
-| [跨锁传递与撤销](proj63-Linux锁优先级传递.md#sec11) | 验证 mutex 与 rwsem 写锁的两个传递方向。高优先级任务取消等待后，末端持锁者的内核优先级从 19 恢复到 59，交接后回到 89。 |
-| [共享读者](docs/proj63/stage3/final.md#算法与采用条件) | 写者可依次向最多两名登记读者传递优先级。匿名读者也计入总数，写者须等所有读者退出。 |
+| [锁优先级传递](proj63-Linux锁优先级传递.md#sec11) | 三类锁支持 PI。验证了 mutex → rwsem 写锁和 rwsem 写锁 → mutex 两条传递链。释放锁或取消等待后，内核按剩余依赖恢复优先级。 |
+| [多读者协同](docs/proj63/stage3/final.md#算法与采用条件) | 写者依次向最多两名登记读者传递优先级。匿名读者仍计入总数，全部读者退出后写者才能进入。 |
+| **[LockCoop](docs/proj63/kernadapt-cooperation/architecture.md)** | 通过 eBPF 核对锁对象、持锁者和实际阻塞的等待者，剔除失效或已交接的依赖。 |
+| **[LockBoost](docs/proj63/kernadapt-cooperation/qualification.md)** | 在调度预算和时间片上限内，为仍阻塞其他任务的普通持锁者追加运行时间。 |
+| **[LockNest](docs/proj63/kernadapt-cooperation/architecture.md#三层控制和现场证据)** | 锁交接时检查 接锁者的 CPU 亲和性和选核提示的有效期，在允许的 CPU 中为接锁者选核。 |
+| **[自适应控制](docs/proj63/kernadapt-cooperation/continuous.md)** | 根据负载选择加片、选核或辅助服务。收益不足或后台开销过高时，在下次启动恢复默认策略。 |
 | [写者预约 Q](docs/proj63/stage3/final.md#两轮同期四臂实验) | 低优先级写者未获服务的窗口占比从 **39/128**（双槽对照 R）降至 **0/128**（Q）。4 ms 是预约老化阈值，实际等待可能更长。 |
-| [LockCoop 调度](docs/proj63/kernadapt-cooperation/qualification.md) | 通过 eBPF 核对同一把锁的持有者与等待者。LockBoost 在预算内给符合条件的普通持锁者追加时间片，LockNest 在允许的 CPU 中为接锁者选核。 |
-| [自适应策略](docs/proj63/kernadapt-cooperation/continuous.md) | 宿主控制器按负载选择策略。若等待时延改善不足或后台开销过高，控制器在下一次启动时恢复默认策略。 |
-| [配置与稳定性](docs/proj63/stage3/final.md#功能与工程复核) | x86-64 QEMU/KVM 下，12 种可达 PI 配置 × 4 种调试状态，**48/48** 通过。联合调试内核单次启动完成 **153,063 轮**验证。 |
+| [工程验证](docs/proj63/stage3/final.md#功能与工程复核) | 在 x86-64 QEMU/KVM 中，12 种可达 PI 配置与 4 种调试状态组合，**48/48** 通过。联合调试内核单次启动完成 **153,063 轮**验证。 |
 
 ## 总体架构
 
 ![宿主控制器按批次选择策略。客体 Linux 锁层负责优先级传递和撤销，LockCoop 核验同锁关系后加片或选核。](img/architecture/proj63.svg)
 
-在[一次双锁交接](docs/proj63/kernadapt-cooperation/qualification.md)中，X 持有锁 B，正在等 L 释放锁 A。高优先级任务 H 申请 B 后，内核沿 **H → X → L** 传递优先级。H 取消等待时，内核撤销来自 H 的捐赠，X 仍在等 L。随后，LockBoost 为 L 追加了 1.8 ms 的可用时间片。L 释放 A 后，X 在 vCPU 1 上恢复运行并取得 A。
+- **内核锁层**维护锁的持有和等待关系，沿依赖链传递优先级，并在依赖解除时撤销捐赠。线程态 rwlock 仅用于允许睡眠的调用点，原生自旋路径保持不变。
+- **调度协同层**由 LockCoop 识别同一把锁上的依赖。LockBoost 帮助持锁者运行到解锁点，LockNest 在交接时为接锁者选核。
+- **自适应控制层**在宿主机上比较等待时延与后台任务开销，根据观测结果为下一批客体选择策略。
+
+## 自适应调度性能
+
+在独立的 FIFO 干扰实验中，自适应策略将写者等待 P99 从默认 PI 的 **7.987 ms** 降至 **4.462 ms**。12 个配对区组均有改善，降幅中位数为 **44.35%**。
+
+该场景下，自适应策略和固定增强都启用了辅助服务。与固定增强相比，自适应策略的 P99 高 0.43%。在长读段场景中，控制器检测到后台任务变慢，12 组均在下次启动时回退。[七种负载的对照数据](docs/proj63/kernadapt-cooperation/continuous-tables.md) · [策略选择与开销](docs/proj63/kernadapt-cooperation/continuous.md)
 
 ## 与 Linux 原生锁的时延对比
 
-在 x86-64 QEMU/KVM 客体中关闭 `sched_ext`，测量高优先级线程从**请求锁到获得锁**的等待时间。经典优先级反转场景下，mutex 等待时间的 P99 从 **14.68 ms 降至 4.29 ms**。点击场景名可查看对应记录。
+在 x86-64 QEMU/KVM 客体中关闭 `sched_ext`，比较高优先级线程从**请求锁到获得锁**的等待时间。点击场景名可查看对应记录。
 
 | 锁类型 | 竞争场景 | Linux 6.18 P99（µs） | KernAdapt P99（µs） | 等待时延降幅 |
 |---|---|---:|---:|---:|
@@ -37,9 +46,9 @@
 | rwsem | [写者等待两名各自受干扰的读者](evidence/proj63/2026-12-16-latency/acceptance/case-12.png) | 14,700.49 | 8,315.53 | **43.72%** |
 | 线程态 rwlock | [读写混合竞争，启用辅助服务](evidence/proj63/2026-12-16-latency/acceptance/case-18.png) | 3,172.04 | 1,841.32 | **41.87%** |
 
-每个场景测量 12 对冷启动，每次预热 256 次后记录 1,024 次争用。表中时延取各次启动 P99 的中位数，降幅按每对冷启动分别计算后再取中位数。六个场景各有 12/12 对结果改善。
+每个场景测量 12 对冷启动，每次预热 256 次后记录 1,024 次争用。时延取各次启动 P99 的中位数，降幅取各对降幅的中位数。六个场景均有 12/12 对改善。
 
-前五项使用默认配置 F。最后一项使用配置 L，辅助服务实际派发 0 次。该场景下高优先级写者的等待 P99 降低 41.87%，所有任务的完成时间 P99 上升 13.83%。详见[原表与性能代价](docs/原生锁时延原表.md)。
+读写混合场景中，写者等待缩短，但所有任务的完成时间 P99 上升 13.83%。以上两批实验均未复测写者预约 Q。[原始配置与性能权衡](docs/原生锁时延原表.md)
 
 <details>
 <summary>查看原始时延图和 12 组降幅分布</summary>
@@ -47,8 +56,6 @@
 ![六个竞争场景的等待 P99 对照与各组降幅分布](evidence/proj63/2026-12-16-latency/acceptance/showcase.png)
 
 </details>
-
-在独立的 [FIFO 干扰实验](docs/proj63/kernadapt-cooperation/continuous-tables.md)中，自适应调度相对默认 PI 将写者等待 P99 降低 44.35%。这批实验和上表的六项对照均未复测写者预约 Q。
 
 ## 社区贡献
 
@@ -58,7 +65,7 @@
 
 ## 仓库目录
 
-以下列出主要源码、构建入口和实验资料。
+以下列出核心源码、构建入口和文档。
 
 ```text
 KernAdapt-PI/
@@ -71,7 +78,6 @@ KernAdapt-PI/
 ├── scheduler/                    # 调度模块说明与源码导航
 ├── envr/                         # 构建配置和 QEMU 运行环境
 ├── scripts/                      # 构建与环境检查脚本
-├── evidence/                     # 原始记录和统计表
 ├── docs/                         # 设计说明、复现指南、演示与归档
 ├── img/                          # 架构图和投稿截图
 ├── proj63-Linux锁优先级传递.md   # 作品文档
@@ -79,4 +85,4 @@ KernAdapt-PI/
 └── Makefile                      # 构建、演示和复核命令
 ```
 
-[资料索引](docs/README.md) · [构建与复现](docs/环境配置与复现.md) · [评审速查与离线复算](docs/proj63/JUDGE_QUICKSTART.zh.md) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md)
+[资料索引与实验依据](docs/README.md) · [构建与复现](docs/环境配置与复现.md) · [评审速查与离线复算](docs/proj63/JUDGE_QUICKSTART.zh.md) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md)
