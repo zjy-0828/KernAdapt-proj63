@@ -2,21 +2,22 @@
 
 新疆大学 **-xju- 队** · 2026 年操作系统设计赛西北区域赛 · Proj63「Linux 锁优先级传递」
 
-**KernAdapt-PI 是面向 Linux 6.18 的锁优先级传递与自适应调度协同系统。** 项目为 mutex、rwsem 和显式线程态 rwlock 实现优先级继承（PI）、传递与撤销恢复，并结合 KernAdapt 的 LockCoop、LockBoost 和 LockNest，根据锁依赖为持锁者追加时间片、为接锁者选择 CPU。
+**[作品文档](proj63-Linux锁优先级传递.md)**　·　**[答辩 PPT（25 页）](docs/演示/KernAdapt-竞赛演示.pptx)**　·　**[演示视频（15:16）](https://github.com/zjy-0828/KernAdapt-proj63/releases/download/proj63-demo-20261223/KernAdapt-PI-demo.mp4)**　·　[演示章节](docs/演示/README.md)
 
-**[作品文档](proj63-Linux锁优先级传递.md)**　/　**[演示 PPT](docs/演示/KernAdapt-竞赛演示.pptx)**　/　**演示视频（百度网盘待补）**
+**KernAdapt-PI 在 Linux 6.18 中将锁优先级继承与自适应调度结合起来。** 高优先级线程等锁时，内核沿等待链把优先级传给持锁线程。等待取消或锁释放后，内核根据剩余依赖恢复优先级。如果仍有普通线程因同一把锁阻塞，LockCoop 会核对依赖，按需为持锁者追加时间片，或为接锁者选择 CPU。
 
 ## 实现内容
 
 | 功能模块 | 实现内容 |
 | --- | --- |
-| [锁优先级传递](proj63-Linux锁优先级传递.md#sec11) | 三类锁支持 PI。验证了 mutex → rwsem 写锁和 rwsem 写锁 → mutex 两条传递链。释放锁或取消等待后，内核按剩余依赖恢复优先级。 |
+| [锁优先级传递](proj63-Linux锁优先级传递.md#sec11) | 为 `mutex`、`rwsem` 和显式线程态 `rwlock` 实现优先级继承（PI）。验证了 `mutex` 与 `rwsem` 写锁两种顺序的跨锁传递和撤销。 |
 | [多读者协同](docs/proj63/stage3/final.md#算法与采用条件) | 写者依次向最多两名登记读者传递优先级。匿名读者仍计入总数，全部读者退出后写者才能进入。 |
 | **[LockCoop](docs/proj63/kernadapt-cooperation/architecture.md)** | 通过 eBPF 核对锁对象、持锁者和实际阻塞的等待者，剔除失效或已交接的依赖。 |
-| **[LockBoost](docs/proj63/kernadapt-cooperation/qualification.md)** | 在调度预算和时间片上限内，为仍阻塞其他任务的普通持锁者追加运行时间。 |
+| **[LockBoost](docs/proj63/kernadapt-cooperation/qualification.md)** | 在调度预算和时间片上限内，为仍阻塞其他任务的普通持锁线程追加可用时间片。 |
 | **[LockNest](docs/proj63/kernadapt-cooperation/architecture.md#三层控制和现场证据)** | 锁交接时检查接锁者的 CPU 亲和性和选核提示的有效期，在允许的 CPU 中为接锁者选核。 |
-| **[自适应控制](docs/proj63/kernadapt-cooperation/continuous.md)** | 根据负载选择加片、选核或辅助服务。收益不足或后台开销过高时，在下次启动恢复默认策略。 |
+| **[自适应控制](#自适应调度性能)** | 根据负载选择加片、选核或辅助服务。收益不足或后台开销过高时，在下次启动恢复默认策略。 |
 | [写者预约 Q](docs/proj63/stage3/final.md#两轮同期四臂实验) | 低优先级写者未获服务的窗口占比从 **39/128**（双槽对照 R）降至 **0/128**（Q）。4 ms 为预约老化触发期限，受测最长完整等待为 7.524 ms。 |
+| [与原生锁的时延对照](#与-linux-原生锁的时延对比) | 对照 Linux 6.18 原生锁，三类锁共测六个竞争场景。每个场景的 12 组配对实验均有改善，等待 P99 的配对降幅中位数为 **41.87%–71.49%**。 |
 | [工程验证](docs/proj63/stage3/final.md#功能与工程复核) | 在 x86-64 QEMU/KVM 中，12 种可达 PI 配置与 4 种调试状态组合，**48/48** 通过。联合调试内核单次启动完成 **153,063 轮**验证。 |
 
 ## 总体架构
@@ -27,17 +28,11 @@
 - **调度协同层**由 LockCoop 识别同一把锁上的依赖。LockBoost 帮助持锁者运行到解锁点，LockNest 在交接时为接锁者选核。
 - **自适应控制层**在宿主机上比较等待时延与后台任务开销，根据观测结果为下一批客体选择策略。
 
-## 自适应调度性能
-
-在独立的 FIFO 干扰实验中，默认 PI 与自适应策略的写者等待 P99 跨组中位数分别为 **7.987 ms** 和 **4.462 ms**。先在每个区组内计算降幅，再对 12 个降幅取中位数，结果为 **44.35%**。12 组均有改善。
-
-该场景下，自适应策略和固定增强都启用了辅助服务。与固定增强相比，自适应策略的 P99 高 0.43%。在长读段场景中，控制器检测到后台任务变慢，12 组均在下次启动时回退。[七种负载的对照数据](docs/proj63/kernadapt-cooperation/continuous-tables.md) · [策略选择与开销](docs/proj63/kernadapt-cooperation/continuous.md)
-
 ## 与 Linux 原生锁的时延对比
 
-在 x86-64 QEMU/KVM 客体中关闭 `sched_ext`，比较高优先级线程从**请求锁到获得锁**的等待时间。点击场景名可查看对应记录。
+在 x86-64 QEMU/KVM 客体中关闭 `sched_ext`，比较高优先级线程从**请求锁到获得锁**的等待时间。经典优先级反转场景下，互斥锁的等待 P99 从 **14.68 ms** 降至 **4.29 ms**。点击场景名可查看对应记录。
 
-| 锁类型 | 竞争场景 | Linux 6.18 P99（µs） | KernAdapt P99（µs） | 等待时延降幅 |
+| 锁类型 | 竞争场景 | Linux 6.18 P99（µs） | KernAdapt-PI P99（µs） | 配对降幅中位数 |
 |---|---|---:|---:|---:|
 | mutex | [经典优先级反转](evidence/proj63/2026-12-16-latency/acceptance/case-1.png) | 14,677.31 | 4,287.57 | **70.68%** |
 | mutex | [多等待者竞争](evidence/proj63/2026-12-16-latency/acceptance/case-2.png) | 8,272.94 | 4,181.07 | **49.54%** |
@@ -46,9 +41,9 @@
 | rwsem | [写者等待两名各自受干扰的读者](evidence/proj63/2026-12-16-latency/acceptance/case-12.png) | 14,700.49 | 8,315.53 | **43.72%** |
 | 线程态 rwlock | [读写混合竞争，启用辅助服务](evidence/proj63/2026-12-16-latency/acceptance/case-18.png) | 3,172.04 | 1,841.32 | **41.87%** |
 
-每个场景测量 12 对冷启动，每次预热 256 次后记录 1,024 次争用。时延取各次启动 P99 的中位数，降幅取各对降幅的中位数。六个场景均有 12/12 对改善。
+每个场景包含 12 对独立冷启动。每次先预热 256 次，再记录 1,024 次争用。两列时延分别取各次启动 P99 的中位数。降幅先在每对内计算，再取 12 个降幅的中位数。
 
-读写混合场景中，写者等待缩短，但所有任务的完成时间 P99 上升 13.83%。原生锁六项和自适应调度实验均未复测写者预约 Q。[原始配置与性能权衡](docs/原生锁时延原表.md)
+读写混合场景中，写者等待缩短，但所有任务的完成时间 P99 上升 13.83%。这六项对照与下方调度实验均独立于写者预约 Q 专项。[原始配置与性能权衡](docs/原生锁时延原表.md)
 
 <details>
 <summary>查看原始时延图和 12 组降幅分布</summary>
@@ -57,15 +52,15 @@
 
 </details>
 
-## 社区贡献
+## 自适应调度性能
 
-团队向 Linux 社区提交了独立的 futex 自测试补丁 [selftests/futex: Check contended FUTEX_TRYLOCK_PI](https://patchwork.kernel.org/project/linux-kselftest/patch/20261219220119.1439-1-19557001756@163.com/)，检查加锁失败时原持有者是否保持不变，以及释放后能否再次获锁。[投稿邮件已公开归档](docs/社区投稿.md)，截图中的状态为 New。
+在独立的 FIFO 干扰实验中，默认 PI 与自适应策略的写者等待 P99 跨组中位数分别为 **7.987 ms** 和 **4.462 ms**。先在每个区组内计算降幅，再对 12 个降幅取中位数，结果为 **44.35%**。12 组均有改善。
 
-![Patchwork 投稿截图，Jingyi Zhou 提交的 FUTEX_TRYLOCK_PI 自测试，截图状态为 New](img/community/Patchwork-1249088.jpg)
+该场景下，自适应策略和固定增强都启用了辅助服务。与固定增强相比，自适应策略的 P99 高 0.43%。在长读段场景中，控制器检测到后台任务变慢，12 组均在下次启动时回退。[七种负载的对照数据](docs/proj63/kernadapt-cooperation/continuous-tables.md) · [策略选择与开销](docs/proj63/kernadapt-cooperation/continuous.md)
 
 ## 仓库目录
 
-以下列出核心源码、构建入口和文档。
+以下列出主要源码、构建入口和参赛材料。
 
 ```text
 KernAdapt-PI/
@@ -78,11 +73,18 @@ KernAdapt-PI/
 ├── scheduler/                    # 调度模块说明与源码导航
 ├── envr/                         # 构建配置和 QEMU 运行环境
 ├── scripts/                      # 构建与环境检查脚本
-├── docs/                         # 设计说明、复现指南、演示与归档
+├── docs/                         # 设计说明、复现指南与归档
+│   └── 演示/                     # 答辩 PPT、视频入口与章节索引
 ├── img/                          # 架构图和投稿截图
 ├── proj63-Linux锁优先级传递.md   # 作品文档
 ├── Dockerfile                    # 容器构建入口
 └── Makefile                      # 构建、演示和复核命令
 ```
 
-[资料索引与实验依据](docs/README.md) · [轻量检出](docs/README.md#按需获取实验材料) · [构建与复现](docs/环境配置与复现.md) · [评审速查与离线复算](docs/复核入口与证据范围.md) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md)
+[资料索引](docs/README.md) · [轻量检出](docs/README.md#按需获取实验材料) · [构建与复现](docs/环境配置与复现.md) · [离线复核](docs/复核入口与证据范围.md) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md)
+
+## 社区贡献
+
+团队向 Linux 社区提交了独立的 futex 自测试补丁 [selftests/futex: Check contended FUTEX_TRYLOCK_PI](https://patchwork.kernel.org/project/linux-kselftest/patch/20261219220119.1439-1-19557001756@163.com/)，检查竞争线程尝试加锁失败后，原持锁者是否保持不变，以及解锁后能否再次获锁。[投稿邮件已公开归档](docs/社区投稿.md)，截图中的状态为 New。
+
+[![Patchwork 投稿截图，Jingyi Zhou 提交的 FUTEX_TRYLOCK_PI 自测试，截图状态为 New，点击查看完整原图](img/community/Patchwork-1249088-preview.svg)](img/community/Patchwork-1249088.jpg)

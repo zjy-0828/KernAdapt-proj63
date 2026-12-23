@@ -1,6 +1,6 @@
 # KernAdapt-PI 评审速查
 
-[项目首页](../../README.md) · [作品文档](../../proj63-Linux锁优先级传递.md) · [资料索引](../README.md)
+[项目首页](../../README.md) · [作品文档](../../proj63-Linux锁优先级传递.md) · [演示视频与答辩稿索引](../演示/README.md) · [资料索引](../README.md)
 
 在仓库根目录执行 `python3 -IB scripts/review_release.py`，可从表格核对配置、预约窗口、控制决策与四项性能代价。[可用命令与输入范围](../复核入口与证据范围.md)
 

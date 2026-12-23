@@ -611,7 +611,7 @@ python3 -B "$t/from_git.py" --case 18
 
 | 成员 | 职责 | 可核对的工程成果 |
 |---|---|---|
-| 周璟逸 | 负责项目总体架构设计与系统集成，内核优先级传递与 LockCoop 调度协同机制的衔接、跨锁依赖与撤销恢复用例集成、版本管理及竞赛演示。 | [架构](img/architecture/proj63.svg) · [容器配方](docker/mixed11/) · [跨锁快照](log/mixed/docker-11/container-boot/snapshots.csv) · [六页演示](docs/演示/KernAdapt-竞赛演示.pptx) |
+| 周璟逸 | 负责项目总体架构设计与系统集成，内核优先级传递与 LockCoop 调度协同机制的衔接、跨锁依赖与撤销恢复用例集成、版本管理及竞赛演示。 | [架构](img/architecture/proj63.svg) · [容器配方](docker/mixed11/) · [跨锁快照](log/mixed/docker-11/container-boot/snapshots.csv) · [答辩 PPT 与演示视频](docs/演示/README.md) |
 | 李睿林 | 参与 KernAdapt 的共同开发，负责三类锁的内核实现复核、共享读者登记与保护锁机制、优先级传递及撤销恢复机制的技术审查。 | [读者登记](docs/proj63/kernadapt-cooperation/readers.md) · [联合夹具](tests/proj63/stage3/joint.c) · [取消与竞争](evidence/proj63/2026-12-20-final/race-summary.json) |
 | 程杨旭辉 | 负责 QEMU/KVM 与 Docker 实验环境复现、调度事件观测、性能评测与数据分析，核对等待时延、写者公平性及后台任务开销。 | [复现手册](docs/proj63/MIXED11_REPRODUCE.md) · [调度事件](docs/proj63/kernadapt-cooperation/qualification.md) · [时延复算](tests/proj63/latency16/review/from_git.py) · [写者进展](evidence/proj63/2026-12-20-final/Q.md) |
 
