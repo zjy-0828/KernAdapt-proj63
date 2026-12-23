@@ -8,11 +8,12 @@
 
 ## 从结论查到实验
 
-三类锁在 x86-64 Linux 6.18 客体中验证。各行采用独立的镜像与比较基准。显式线程态 rwlock 仅用于允许睡眠的调用点。
+三类锁在 x86-64 和 ARM64 Linux 6.18 客体中做功能验证。下表的时延和调度实验使用 x86-64 客体。显式线程态 rwlock 仅用于允许睡眠的调用点。
 
 | 核对问题 | 看哪组记录 | 核对依据 |
 | --- | --- | --- |
 | 取消后保留谁的优先级 | 早期 Mixed 11 正向取消后，L2 先保留 59，交接后回到 89。Q 联合调试核的两条取消链均为 19→59→89 | [Mixed 11 快照](../log/mixed/docker-11/container-boot/snapshots.csv) · [Q 夹具](../tests/proj63/stage3/joint.c) · [联合验收](proj63/stage3/final.md#功能与工程复核) |
+| 鲲鹏上两种撤销如何区分 | X 释放 A，仍有等待者时保留 44，两人都退出时恢复至 79。正式、复跑和视频现场三批各 6/6 通过 | [三批证据](../evidence/proj63/arm64-kunpeng/README.md) · [补充片](演示/README.md#鲲鹏-arm64-补充片) |
 | 能否提前写入 | 两个登记槽逐个传递优先级，匿名读者仍计数。Q 覆盖 12 种可达配置和 4 种调试状态 | [读者与写排他](proj63/stage3/validation.md) · [配置矩阵](../evidence/proj63/2026-12-20-final/matrix.json) |
 | 低优写者是否获服务 | 同期 128 个压力窗口中，R 有 39 个窗口零服务，Q 为 0 个。4 ms 是预约触发期限 | [Q 设计与边界](proj63/stage3/final.md) · [压力原表](../evidence/proj63/2026-12-20-final/Q.md) |
 | 锁层等待变化 | 关闭 sched_ext，六项各取 12 对冷启动，与 Linux 6.18 原生锁比较 | [逐项原表](原生锁时延原表.md) · [计时资格](../evidence/proj63/2026-12-16-latency/acceptance/qualified.md) · [请求复算](../tests/proj63/latency16/review/from_git.py) |
@@ -27,7 +28,7 @@ Q 的[构建与回退](../kernel/patches/stage3/Q.md)使用独立补丁顺序。
 
 ## 按需获取实验材料
 
-完整检出保留 111 批记录。通过参赛平台取得源码包后可直接按[离线说明](复核入口与证据范围.md)复核，无需访问 GitHub。在 Linux 或 WSL 中运行下列命令可创建轻量工作区。Git 按需下载文件，源码、测试、文档、六项时延原始记录、八组协同实验、连续控制与 Q 的验收数据均在其中。
+完整检出保留正式版的 111 个证据目录，并新增鲲鹏 ARM64 专项目录，单独存放三批功能记录。通过参赛平台取得源码包后可直接按[离线说明](复核入口与证据范围.md)复核，无需访问 GitHub。在 Linux 或 WSL 中运行下列命令可创建轻量工作区。Git 按需下载文件，源码、测试、文档、六项时延原始记录、八组协同实验、连续控制、Q 的验收数据和 ARM64 功能记录均在其中。
 
 ```bash
 git clone --filter=blob:none --single-branch --no-checkout https://github.com/zjy-0828/proj63-KernAdapt-PI.git KernAdapt-PI

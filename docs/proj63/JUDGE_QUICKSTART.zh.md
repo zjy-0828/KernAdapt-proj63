@@ -16,6 +16,16 @@
 | `python3 -B tests/proj63/latency16/review/from_git.py` | 关闭 sched_ext 的原生锁六项对照 |
 | `make verify-control-continuous` | 连续批 98 个区组的归档、时钟、决策、配对和回退 |
 
+## 鲲鹏 ARM64 补充验证
+
+[补充片 06:24 与 07:18](../演示/README.md#鲲鹏-arm64-补充片)对照 X 释放 A 后的同一处读数。[录制串口](../../evidence/proj63/arm64-kunpeng/recording/1-chaincheck.serial)中 `case=0` 保留 44，`case=1` 恢复到 79。
+
+```bash
+python3 -IB evidence/proj63/arm64-kunpeng/verify.py --all
+```
+
+[正式、复跑和录制三批](../../evidence/proj63/arm64-kunpeng/README.md)各 6/6 通过。09:00 的反例仅改临时副本，判定程序须准确检出 `FAIL handoff`。也可直接下载[独立复核包](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64-review.zip)。
+
 ## 再按取消后的等待关系读记录
 
 Linux 内部优先级数值越小，优先级越高。

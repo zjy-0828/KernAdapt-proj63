@@ -1,0 +1,123 @@
+/root/ka-arm64/linux-6.18.tar.xz: OK
+patches/proj63/ordinary-mutex-pi.patch: OK
+patching file init/Kconfig
+patching file include/linux/mutex.h
+patching file include/linux/mutex_types.h
+patching file include/linux/ww_mutex.h
+patching file kernel/locking/mutex.c
+patching file kernel/locking/Makefile
+patching file kernel/locking/rtmutex.c
+patching file kernel/locking/mutex-debug.c
+patching file kernel/locking/rtmutex_api.c
+patching file include/linux/sched.h
+patching file kernel/locking/mutex.h
+patching file kernel/locking/rtmutex_common.h
+patches/proj63/ordinary-mutex-typed-slowpath.patch: OK
+patching file kernel/locking/rtmutex_api.c
+kernel/patches/p0-1215/linux-6.18-v5-clean.patch: OK
+patching file include/linux/proj63_thread_rwlock.h
+patching file include/linux/proj63_thread_rwlock_reader.h
+patching file include/linux/rwsem.h
+patching file kernel/Kconfig.locks
+patching file kernel/locking/Makefile
+Hunk #2 succeeded at 38 (offset 1 line).
+patching file kernel/locking/proj63_rwlock_direct_perf.c
+patching file kernel/locking/proj63_rwlock_typed_perf.c
+patching file kernel/locking/proj63_rwsem_fifo.c
+patching file kernel/locking/proj63_thread_observe.c
+patching file kernel/locking/proj63_typed_action.c
+patching file kernel/locking/proj63_typed_function.c
+patching file kernel/locking/proj63_typed_reader_fixture.c
+patching file kernel/locking/rwbase_rt.c
+patching file kernel/locking/rwsem.c
+patching file kernel/sys.c
+kernel/patches/p0-1215/0004-isolate-legacy-fixtures.patch: OK
+patching file kernel/Kconfig.locks
+patching file kernel/locking/Makefile
+patching file kernel/locking/proj63_typed_function.c
+kernel/patches/p0-1215/0005-restore-vm-fixtures.patch: OK
+patching file kernel/locking/proj63_rwsem_fixture.c
+patching file kernel/locking/proj63_rwlock_fixture.c
+include/linux/mutex.h: OK
+include/linux/mutex_types.h: OK
+include/linux/proj63_thread_rwlock.h: OK
+include/linux/proj63_thread_rwlock_reader.h: OK
+include/linux/rwsem.h: OK
+include/linux/sched.h: OK
+include/linux/ww_mutex.h: OK
+init/Kconfig: OK
+kernel/Kconfig.locks: OK
+kernel/locking/Makefile: OK
+kernel/locking/mutex-debug.c: OK
+kernel/locking/mutex.c: OK
+kernel/locking/mutex.h: OK
+kernel/locking/proj63_rwlock_direct_perf.c: OK
+kernel/locking/proj63_rwlock_typed_perf.c: OK
+kernel/locking/proj63_rwsem_fifo.c: OK
+kernel/locking/proj63_thread_observe.c: OK
+kernel/locking/proj63_typed_action.c: OK
+kernel/locking/proj63_typed_function.c: OK
+kernel/locking/proj63_typed_reader_fixture.c: OK
+kernel/locking/rtmutex.c: OK
+kernel/locking/rtmutex_api.c: OK
+kernel/locking/rtmutex_common.h: OK
+kernel/locking/rwbase_rt.c: OK
+kernel/locking/rwsem.c: OK
+kernel/sys.c: OK
+kernel/locking/proj63_rwsem_fixture.c: OK
+kernel/locking/proj63_rwlock_fixture.c: OK
+patching file kernel/locking/rtmutex.c
+patching file kernel/locking/rtmutex_api.c
+patching file kernel/locking/rwsem.c
+patching file kernel/locking/rwsem.c
+Hunk #1 succeeded at 1688 (offset 4 lines).
+Hunk #2 succeeded at 1703 (offset 4 lines).
+patching file kernel/locking/rwbase_rt.c
+patching file kernel/locking/rwbase_rt.c
+patching file kernel/locking/rwbase_rt.c
+Hunk #1 succeeded at 313 (offset 29 lines).
+patching file kernel/locking/rwsem.c
+Hunk #1 succeeded at 1503 (offset 4 lines).
+Hunk #2 succeeded at 1562 (offset 4 lines).
+patching file include/linux/rwsem.h
+patching file kernel/locking/rwsem.c
+Hunk #1 succeeded at 1928 (offset 59 lines).
+patching file kernel/locking/rwsem.c
+patching file include/linux/rwsem.h
+patching file kernel/locking/rwsem.c
+patching file include/linux/rwsem.h
+patching file include/linux/proj63_thread_rwlock_reader.h
+patching file kernel/locking/rwsem.c
+patching file kernel/locking/rwsem.c
+patching file include/linux/rwsem.h
+patching file include/linux/proj63_thread_rwlock_reader.h
+patching file kernel/locking/rwsem.c
+patching file include/linux/rwsem.h
+patching file kernel/locking/rwsem.c
+Hunk #1 succeeded at 1823 (offset 30 lines).
+Hunk #2 succeeded at 1867 (offset 30 lines).
+Hunk #3 succeeded at 1876 (offset 30 lines).
+Hunk #4 succeeded at 1933 (offset 30 lines).
+Hunk #5 succeeded at 1973 (offset 30 lines).
+patching file kernel/locking/rwbase_rt.c
+patching file include/linux/proj63_thread_rwlock_reader.h
+patching file include/linux/rwsem.h
+Hunk #1 succeeded at 199 (offset 4 lines).
+patching file kernel/locking/rwsem.c
+patching file kernel/locking/rwsem.c
+patching file kernel/locking/rwsem.c
+patching file include/linux/rwsem.h
+patching file kernel/locking/rwbase_rt.c
+patching file kernel/locking/rwsem.c
+patching file kernel/locking/rtmutex.c
+patching file kernel/locking/rtmutex_api.c
+patching file include/linux/rwsem.h
+patching file kernel/locking/rwsem.c
+patching file kernel/locking/rwsem.c
+patching file kernel/locking/rwsem.c
+Hunk #1 succeeded at 2287 (offset 4 lines).
+Hunk #2 succeeded at 2344 (offset 4 lines).
+patching file kernel/locking/rwsem.c
+Hunk #1 succeeded at 2248 (offset 4 lines).
+patching file kernel/locking/rwsem.c
+F verified: 24 incremental patches and 28 source files

@@ -1,0 +1,1 @@
+qemu-system-aarch64 -machine virt\,gic-version=2 -accel tcg -cpu cortex-a72 -smp 6 -m 512M -nic none -display none -monitor none -serial stdio -no-reboot -kernel /root/ka-arm64/kit/demo-GrIk6hRk/out/arch/arm64/boot/Image -initrd /root/ka-arm64/kit/demo-GrIk6hRk/out/initramfs.cpio -append console=ttyAMA0\ rdinit=/init\ loglevel=7\ panic=1\ oops=panic\ p63.chaincheck=1 

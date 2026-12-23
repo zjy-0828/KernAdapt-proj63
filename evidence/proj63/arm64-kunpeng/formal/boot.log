@@ -1,0 +1,90 @@
+.config: OK
+arch/arm64/boot/Image: OK
+initramfs.cpio: OK
+1 check exit=0
+Kernel command line: console=ttyAMA0 rdinit=/init loglevel=7 panic=1 oops=panic p63.check=1
+P63CHECK native rwlock read_write=1 preempt=1 irqsave=1 bh=1 restored=1
+P63CHECK mutex cancel rc=-4 prio=120,59,24,59,120
+P63CHECK rwsem cancel rc=-4 prio=120,59,24,59,120
+P63CHECK rwsem downgrade shared=1 exclusive_after=1
+P63CHECK progress reads=256 writes=256
+P63CHECK typed readers=79,74 donor=24 restored=79,74
+P63CHECK PASS
+P63_ARM64_USERSPACE
+reboot: Power down
+1 chaincheck exit=0
+P63CHAIN edge case=0 phase=2 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN edge case=0 phase=3 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=0 phase=4 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=0 phase=4 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN case=0 highest_rc=-4 second_rc=0 x_after_a=44 x_order=1 second_order=2 restored=1 clean=1 reusable=1
+P63CHAIN edge case=1 phase=1 donor=1 owner_prio=79 bridge_prio=79 next=-1
+P63CHAIN edge case=1 phase=2 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN edge case=1 phase=3 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=1 phase=4 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=1 phase=4 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN edge case=1 phase=5 donor=1 owner_prio=79 bridge_prio=79 next=-1
+P63CHAIN case=1 highest_rc=-4 second_rc=-4 x_after_a=79 x_order=1 second_order=0 restored=1 clean=1 reusable=1
+P63CHAIN PASS
+P63_ARM64_USERSPACE
+reboot: Power down
+2 check exit=0
+Kernel command line: console=ttyAMA0 rdinit=/init loglevel=7 panic=1 oops=panic p63.check=1
+P63CHECK native rwlock read_write=1 preempt=1 irqsave=1 bh=1 restored=1
+P63CHECK mutex cancel rc=-4 prio=120,59,24,59,120
+P63CHECK rwsem cancel rc=-4 prio=120,59,24,59,120
+P63CHECK rwsem downgrade shared=1 exclusive_after=1
+P63CHECK progress reads=256 writes=256
+P63CHECK typed readers=79,74 donor=24 restored=79,74
+P63CHECK PASS
+P63_ARM64_USERSPACE
+reboot: Power down
+2 chaincheck exit=0
+P63CHAIN edge case=0 phase=2 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN edge case=0 phase=3 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=0 phase=4 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=0 phase=4 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN case=0 highest_rc=-4 second_rc=0 x_after_a=44 x_order=1 second_order=2 restored=1 clean=1 reusable=1
+P63CHAIN edge case=1 phase=1 donor=1 owner_prio=79 bridge_prio=79 next=-1
+P63CHAIN edge case=1 phase=2 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN edge case=1 phase=3 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=1 phase=4 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=1 phase=4 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN edge case=1 phase=5 donor=1 owner_prio=79 bridge_prio=79 next=-1
+P63CHAIN case=1 highest_rc=-4 second_rc=-4 x_after_a=79 x_order=1 second_order=0 restored=1 clean=1 reusable=1
+P63CHAIN PASS
+P63_ARM64_USERSPACE
+reboot: Power down
+3 check exit=0
+Kernel command line: console=ttyAMA0 rdinit=/init loglevel=7 panic=1 oops=panic p63.check=1
+P63CHECK native rwlock read_write=1 preempt=1 irqsave=1 bh=1 restored=1
+P63CHECK mutex cancel rc=-4 prio=120,59,24,59,120
+P63CHECK rwsem cancel rc=-4 prio=120,59,24,59,120
+P63CHECK rwsem downgrade shared=1 exclusive_after=1
+P63CHECK progress reads=256 writes=256
+P63CHECK typed readers=79,74 donor=24 restored=79,74
+P63CHECK PASS
+P63_ARM64_USERSPACE
+reboot: Power down
+3 chaincheck exit=0
+P63CHAIN edge case=0 phase=2 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN edge case=0 phase=3 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=0 phase=4 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=0 phase=4 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN case=0 highest_rc=-4 second_rc=0 x_after_a=44 x_order=1 second_order=2 restored=1 clean=1 reusable=1
+P63CHAIN edge case=1 phase=1 donor=1 owner_prio=79 bridge_prio=79 next=-1
+P63CHAIN edge case=1 phase=2 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN edge case=1 phase=3 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=1 phase=4 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=1 phase=4 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN edge case=1 phase=5 donor=1 owner_prio=79 bridge_prio=79 next=-1
+P63CHAIN case=1 highest_rc=-4 second_rc=-4 x_after_a=79 x_order=1 second_order=0 restored=1 clean=1 reusable=1
+P63CHAIN PASS
+P63_ARM64_USERSPACE
+reboot: Power down
+1 check PASS 
+1 chaincheck PASS 
+2 check PASS 
+2 chaincheck PASS 
+3 check PASS 
+3 chaincheck PASS 

@@ -15,3 +15,9 @@ LockCoop, LockBoost, LockNest and the control plane originate from the KernAdapt
 - In a [separate scheduling study](proj63/kernadapt-cooperation/continuous-tables.md), adaptive control reduced writer wait P99 by 44.35% against default PI under FIFO interference. Long read sections increased background task M1 completion P50 by 142.04% against the same baseline. All 12 long-read trials reverted on the next boot.
 
 These measurements cover x86-64 guests. Only explicitly migrated, sleepable rwlock call sites use the PI path. The [evidence index](README.md) links to limitations, attribution, team responsibilities and AI use.
+
+## Kunpeng ARM64 functional validation
+
+[Supplementary video (10:44)](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64.mp4) · [Evidence](../evidence/proj63/arm64-kunpeng/README.md) · [Offline package](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64-review.zip)
+
+Linux 6.18 was built natively on a Kunpeng ARM64 cloud instance and booted under QEMU TCG. Each of the three batches passed six boots. After releasing A while still holding B, the bridge thread kept priority 44 with one waiter and returned to 79 after both waiters withdrew. Run `python3 -IB evidence/proj63/arm64-kunpeng/verify.py --all` from the repository root to replay all batches and test the checker on a modified copy. The performance figures above remain specific to x86-64.

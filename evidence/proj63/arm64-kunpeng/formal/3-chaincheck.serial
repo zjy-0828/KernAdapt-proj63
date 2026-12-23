@@ -1,0 +1,122 @@
+Booting Linux on physical CPU 0x0000000000 [0x410fd083]
+Linux version 6.18.0 (kernadapt@arm64lab) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP PREEMPT 2025-12-01 00:00:00 UTC
+Machine model: linux,dummy-virt
+OF: reserved mem: Reserved memory: No reserved-memory node in the DT
+Zone ranges:
+  Normal   [mem 0x0000000040000000-0x000000005fffffff]
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000040000000-0x000000005fffffff]
+Initmem setup node 0 [mem 0x0000000040000000-0x000000005fffffff]
+psci: probing for conduit method from DT.
+psci: PSCIv0.2 detected in firmware.
+psci: Using standard PSCI v0.2 function IDs
+psci: Trusted OS migration not required
+percpu: Embedded 23 pages/cpu s62816 r0 d31392 u94208
+Detected PIPT I-cache on CPU0
+CPU features: detected: Spectre-v2
+CPU features: detected: Spectre-v4
+CPU features: detected: Spectre-BHB
+CPU features: kernel page table isolation disabled by kernel configuration
+alternatives: applying boot alternatives
+Kernel command line: console=ttyAMA0 rdinit=/init loglevel=7 panic=1 oops=panic p63.chaincheck=1
+printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+Dentry cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+Inode-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+software IO TLB: SWIOTLB bounce buffer size adjusted to 0MB
+software IO TLB: area num 8.
+software IO TLB: SWIOTLB bounce buffer size roundup to 2MB
+software IO TLB: mapped [mem 0x000000005f380000-0x000000005f580000] (2MB)
+Built 1 zonelists, mobility grouping on.  Total pages: 131072
+mem auto-init: stack:off, heap alloc:off, heap free:off
+SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=6, Nodes=1
+Running RCU self tests
+Running RCU synchronous self tests
+rcu: Preemptible hierarchical RCU implementation.
+rcu: 	RCU lockdep checking is enabled.
+	Trampoline variant of Tasks RCU enabled.
+	Tracing variant of Tasks RCU enabled.
+rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+Running RCU synchronous self tests
+RCU Tasks: Setting shift to 3 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=6.
+RCU Tasks Trace: Setting shift to 3 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=6.
+NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+Root IRQ handler: gic_handle_irq
+rcu: srcu_init: Setting srcu_struct sizes based on contention.
+arch_timer: cp15 timer running at 62.50MHz (virt).
+clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+Lock dependency validator: Copyright (c) 2006 Red Hat, Inc., Ingo Molnar
+... MAX_LOCKDEP_SUBCLASSES:  8
+... MAX_LOCK_DEPTH:          48
+... MAX_LOCKDEP_KEYS:        8192
+... CLASSHASH_SIZE:          4096
+... MAX_LOCKDEP_ENTRIES:     32768
+... MAX_LOCKDEP_CHAINS:      65536
+... CHAINHASH_SIZE:          32768
+ memory used by lock dependency info: 6429 kB
+ memory used for stack traces: 4224 kB
+ per task-struct memory footprint: 1920 bytes
+Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=250000)
+pid_max: default: 32768 minimum: 301
+Mount-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+Mountpoint-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+Running RCU synchronous self tests
+Running RCU synchronous self tests
+cacheinfo: Unable to detect cache hierarchy for CPU 0
+rcu: Hierarchical SRCU implementation.
+rcu: 	Max phase no-delay instances is 1000.
+smp: Bringing up secondary CPUs ...
+Detected PIPT I-cache on CPU1
+CPU1: Booted secondary processor 0x0000000001 [0x410fd083]
+Detected PIPT I-cache on CPU2
+CPU2: Booted secondary processor 0x0000000002 [0x410fd083]
+Detected PIPT I-cache on CPU3
+CPU3: Booted secondary processor 0x0000000003 [0x410fd083]
+Detected PIPT I-cache on CPU4
+CPU4: Booted secondary processor 0x0000000004 [0x410fd083]
+Detected PIPT I-cache on CPU5
+CPU5: Booted secondary processor 0x0000000005 [0x410fd083]
+smp: Brought up 1 node, 6 CPUs
+SMP: Total of 6 processors activated.
+CPU: All CPU(s) started at EL1
+CPU features: detected: 32-bit EL0 Support
+CPU features: detected: CRC32 instructions
+alternatives: applying system-wide alternatives
+Memory: 490472K/524288K available (2624K kernel code, 818K rwdata, 764K rodata, 384K init, 10928K bss, 29524K reserved, 0K cma-reserved)
+devtmpfs: initialized
+Running RCU synchronous self tests
+Running RCU synchronous self tests
+Running RCU Tasks wait API self tests
+Running RCU Tasks Trace wait API self tests
+clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+futex hash table entries: 2048 (262144 bytes on 1 NUMA nodes, total 256 KiB, linear).
+DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+ASID allocator initialised with 65536 entries
+Serial: AMBA PL011 UART driver
+Callback from call_rcu_tasks_trace() invoked.
+9000000.pl011: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1
+printk: console [ttyAMA0] enabled
+clocksource: Switched to clocksource arch_sys_counter
+Unpacking initramfs...
+Callback from call_rcu_tasks() invoked.
+workingset: timestamp_bits=62 max_order=17 bucket_order=0
+P63CHAIN edge case=0 phase=1 donor=1 owner_prio=79 bridge_prio=79 next=-1
+P63CHAIN edge case=0 phase=2 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN edge case=0 phase=3 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=0 phase=4 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=0 phase=4 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN case=0 highest_rc=-4 second_rc=0 x_after_a=44 x_order=1 second_order=2 restored=1 clean=1 reusable=1
+P63CHAIN edge case=1 phase=1 donor=1 owner_prio=79 bridge_prio=79 next=-1
+P63CHAIN edge case=1 phase=2 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN edge case=1 phase=3 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=1 phase=4 donor=3 owner_prio=19 bridge_prio=19 next=2
+P63CHAIN edge case=1 phase=4 donor=2 owner_prio=44 bridge_prio=44 next=-1
+P63CHAIN edge case=1 phase=5 donor=1 owner_prio=79 bridge_prio=79 next=-1
+P63CHAIN case=1 highest_rc=-4 second_rc=-4 x_after_a=79 x_order=1 second_order=0 restored=1 clean=1 reusable=1
+P63CHAIN PASS
+clk: Disabling unused clocks
+Freeing unused kernel memory: 384K
+Run /init as init process
+P63_ARM64_USERSPACE
+reboot: Power down

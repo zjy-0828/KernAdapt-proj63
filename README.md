@@ -6,7 +6,9 @@
 > - 学校　`新疆大学`
 > - 赛事　2026 年操作系统设计赛西北区域赛
 
-**[正式版 v1.0.0](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-v1.0.0)**　·　**[作品文档](proj63-Linux锁优先级传递.md)**　·　**[答辩 PPT（25 页）](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI.pptx)**　·　**[演示视频（百度网盘 · 15:16）](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27)**　·　[下载 MP4](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI-demo.mp4)　·　[演示章节](docs/演示/README.md)
+**[正式版 v1.0.0](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-v1.0.0)**　·　**[作品文档](proj63-Linux锁优先级传递.md)**　·　**[答辩 PPT（25 页）](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI.pptx)**　·　[演示章节](docs/演示/README.md)
+
+**[主片（百度网盘 · 15:16）](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27)**　·　[主片 MP4](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI-demo.mp4)　·　**[鲲鹏 ARM64 补充片（10:44）](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64.mp4)**　·　[跨架构复核包](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64-review.zip)
 
 **KernAdapt-PI 在 Linux 6.18 中将锁优先级继承与自适应调度结合起来。** 高优先级线程等锁时，内核沿等待链把优先级传给持锁线程。等待取消或锁释放后，内核根据剩余依赖恢复优先级。如果仍有普通线程因同一把锁阻塞，LockCoop 会核对依赖，按需为持锁者追加时间片，或为接锁者选择 CPU。
 
@@ -25,6 +27,7 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[
 | [写者预约 Q](docs/proj63/stage3/final.md#两轮同期四臂实验) | 低优先级写者未获服务的窗口从 **39/128**（双槽对照 R）降至 **0/128**（Q）。<br>预约老化触发期限为 4 ms，受测最长完整等待为 7.524 ms。 |
 | [原生锁对照](#与-linux-原生锁的时延对比) | 相对 Linux 6.18 原生锁，三类锁的六个场景各有 12 对实验，均有改善。<br>等待 P99 的配对降幅中位数为 **41.87%–71.49%**。 |
 | [工程验证](docs/proj63/stage3/final.md#功能与工程复核) | x86-64 QEMU/KVM 中，12 种 PI 配置与 4 种调试状态的组合 **48/48** 通过。<br>联合调试内核单次启动完成 **153,063 轮**验证。 |
+| [鲲鹏 ARM64 验证](evidence/proj63/arm64-kunpeng/README.md) | 在鲲鹏云服务器原生编译 Linux 6.18，通过 QEMU TCG 验证三类锁和双互斥锁等待链。<br>正式、复跑、录制三批各 **6/6** 通过。X 释放 A 时，仍有线程等 B 则保留 **44**，两名等待者都撤销则恢复为 **79**。 |
 
 ## 总体架构
 
@@ -89,6 +92,7 @@ proj63-KernAdapt-PI/
 │   └── proj63/judge/                      # 锁优先级传递、时延与调度协同复核
 │
 ├── evidence/proj63/                       # 实验原始记录与统计结果
+│   └── arm64-kunpeng/                     # 鲲鹏 ARM64 三批记录与离线复核
 │
 ├── docs/                                  # 设计说明与复现指南
 │   └── 演示/                              # 答辩 PPT、视频入口与章节索引

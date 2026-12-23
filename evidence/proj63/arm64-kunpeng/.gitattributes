@@ -1,0 +1,7 @@
+* -text
+# Preserve the bytes that the boot and serial log manifests cover.
+*.serial whitespace=cr-at-eol
+summary.csv whitespace=cr-at-eol
+*.command whitespace=-blank-at-eol
+formal/boot.log whitespace=cr-at-eol,-blank-at-eol
+recording/supplement-fnvfl3q3.log whitespace=-blank-at-eol
