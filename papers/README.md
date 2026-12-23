@@ -20,13 +20,13 @@ These technical reports describe the mechanisms and experiments included in this
 @software{kernadapt_pi,
   author = {{KernAdapt-PI 团队}},
   title = {KernAdapt-PI},
-  url = {https://github.com/zjy-0828/KernAdapt-proj63}
+  url = {https://github.com/zjy-0828/kernAdapt-PI-proj63}
 }
 ```
 
 ## 原作引用 / Cite the original KernAdapt
 
-下列条目保留[原作引用文件](https://github.com/zjy-0828/KernAdapt-proj63/blob/c69ae749f5a18ce993204f8be65c1d57e7a2da86/CITATION.cff)的署名及项目地址。版本关系见[原作与本届增量](../docs/原作与本届增量说明.md)。
+下列条目保留[原作引用文件](https://github.com/zjy-0828/kernAdapt-PI-proj63/blob/c69ae749f5a18ce993204f8be65c1d57e7a2da86/CITATION.cff)的署名及项目地址。版本关系见[原作与本届增量](../docs/原作与本届增量说明.md)。
 
 ```bibtex
 @software{kernadapt,

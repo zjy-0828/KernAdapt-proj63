@@ -2,7 +2,7 @@
 
 新疆大学 -xju- 队 · Proj63「Linux 锁优先级传递」
 
-[正式版 v1.0.0](https://github.com/zjy-0828/KernAdapt-proj63/releases/tag/proj63-v1.0.0) · [项目首页](../README.md) · [作品文档](../proj63-Linux锁优先级传递.md) · [答辩 PPT 与演示视频](演示/README.md) · [评审速查](proj63/JUDGE_QUICKSTART.zh.md) · [赛题原文](../evidence/proj63/2026-12-06-route-review/official/live-topic.json)
+[正式版 v1.0.0](https://github.com/zjy-0828/kernAdapt-PI-proj63/releases/tag/proj63-v1.0.0) · [项目首页](../README.md) · [作品文档](../proj63-Linux锁优先级传递.md) · [答辩 PPT 与演示视频](演示/README.md) · [评审速查](proj63/JUDGE_QUICKSTART.zh.md) · [赛题原文](../evidence/proj63/2026-12-06-route-review/official/live-topic.json)
 
 [按材料选择复核命令](复核入口与证据范围.md) · [已测平台与性能代价](复核入口与证据范围.md#性能代价与使用范围) · [二进制与来源清单](第三方来源与许可证.md#随包二进制与来源核对)
 
@@ -30,7 +30,7 @@ Q 的[构建与回退](../kernel/patches/stage3/Q.md)使用独立补丁顺序。
 完整检出保留 111 批记录。通过参赛平台取得源码包后可直接按[离线说明](复核入口与证据范围.md)复核，无需访问 GitHub。在 Linux 或 WSL 中运行下列命令可创建轻量工作区。Git 按需下载文件，源码、测试、文档、六项时延原始记录、八组协同实验、连续控制与 Q 的验收数据均在其中。
 
 ```bash
-git clone --filter=blob:none --single-branch --no-checkout https://github.com/zjy-0828/KernAdapt-proj63.git KernAdapt-PI
+git clone --filter=blob:none --single-branch --no-checkout https://github.com/zjy-0828/kernAdapt-PI-proj63.git KernAdapt-PI
 cd KernAdapt-PI
 git show HEAD:envr/review.sparse | git sparse-checkout set --no-cone --stdin
 git checkout

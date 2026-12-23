@@ -1,8 +1,12 @@
-# KernAdapt-PI
+# KernAdapt-PI · Proj63 Linux 锁优先级传递
 
-新疆大学 **-xju- 队** · 2026 年操作系统设计赛西北区域赛 · Proj63「Linux 锁优先级传递」
+> - 赛题　`Proj63 · Linux 锁优先级传递`
+> - 队名　`-xju-`
+> - 成员　`周璟逸`　`李睿林`　`程杨旭辉`
+> - 学校　`新疆大学`
+> - 赛事　2026 年操作系统设计赛西北区域赛
 
-**[正式版 v1.0.0](https://github.com/zjy-0828/KernAdapt-proj63/releases/tag/proj63-v1.0.0)**　·　**[作品文档](proj63-Linux锁优先级传递.md)**　·　**[答辩 PPT（25 页）](https://github.com/zjy-0828/KernAdapt-proj63/releases/download/proj63-v1.0.0/KernAdapt-PI.pptx)**　·　**[演示视频（百度网盘 · 15:16）](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27)**　·　[演示章节](docs/演示/README.md)
+**[正式版 v1.0.0](https://github.com/zjy-0828/kernAdapt-PI-proj63/releases/tag/proj63-v1.0.0)**　·　**[作品文档](proj63-Linux锁优先级传递.md)**　·　**[答辩 PPT（25 页）](https://github.com/zjy-0828/kernAdapt-PI-proj63/releases/download/proj63-v1.0.0/KernAdapt-PI.pptx)**　·　**[演示视频（百度网盘 · 15:16）](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27)**　·　[下载 MP4](https://github.com/zjy-0828/kernAdapt-PI-proj63/releases/download/proj63-v1.0.0/KernAdapt-PI-demo.mp4)　·　[演示章节](docs/演示/README.md)
 
 **KernAdapt-PI 在 Linux 6.18 中将锁优先级继承与自适应调度结合起来。** 高优先级线程等锁时，内核沿等待链把优先级传给持锁线程。等待取消或锁释放后，内核根据剩余依赖恢复优先级。如果仍有普通线程因同一把锁阻塞，LockCoop 会核对依赖，按需为持锁者追加时间片，或为接锁者选择 CPU。
 
@@ -12,19 +16,21 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[
 
 | 功能模块 | 实现内容 |
 | --- | --- |
-| [锁优先级传递](proj63-Linux锁优先级传递.md#sec11) | 为 `mutex`、`rwsem` 和显式线程态 `rwlock` 实现优先级继承（PI）。验证了 `mutex` 与 `rwsem` 写锁两种顺序的跨锁传递和撤销。 |
-| [多读者协同](docs/proj63/stage3/final.md#算法与采用条件) | 写者依次向最多两名登记读者传递优先级。匿名读者仍计入总数，全部读者退出后写者才能进入。 |
-| **[LockCoop](docs/proj63/kernadapt-cooperation/architecture.md)** | 通过 eBPF 核对锁对象、持锁者和实际阻塞的等待者，剔除失效或已交接的依赖。 |
-| **[LockBoost](docs/proj63/kernadapt-cooperation/qualification.md)** | 在调度预算和时间片上限内，为仍阻塞其他任务的普通持锁线程追加可用时间片。 |
-| **[LockNest](docs/proj63/kernadapt-cooperation/architecture.md#三层控制和现场证据)** | 锁交接时检查接锁者的 CPU 亲和性和选核提示的有效期，在允许的 CPU 中为接锁者选核。 |
-| **[自适应控制](#自适应调度性能)** | 根据负载选择加片、选核或辅助服务。收益不足或后台开销过高时，在下次启动恢复默认策略。 |
-| [写者预约 Q](docs/proj63/stage3/final.md#两轮同期四臂实验) | 低优先级写者未获服务的窗口占比从 **39/128**（双槽对照 R）降至 **0/128**（Q）。4 ms 为预约老化触发期限，受测最长完整等待为 7.524 ms。 |
-| [与原生锁的时延对照](#与-linux-原生锁的时延对比) | 对照 Linux 6.18 原生锁，三类锁共测六个竞争场景。每个场景的 12 组配对实验均有改善，等待 P99 的配对降幅中位数为 **41.87%–71.49%**。 |
-| [工程验证](docs/proj63/stage3/final.md#功能与工程复核) | 在 x86-64 QEMU/KVM 中，12 种可达 PI 配置与 4 种调试状态组合，**48/48** 通过。联合调试内核单次启动完成 **153,063 轮**验证。 |
+| [锁优先级传递](proj63-Linux锁优先级传递.md#sec11) | 为 `mutex`、`rwsem` 和显式线程态 `rwlock` 实现优先级继承（PI）。<br>验证 `mutex` 与 `rwsem` 写锁按两种顺序跨锁传递和撤销优先级。 |
+| [多读者协同](docs/proj63/stage3/final.md#算法与采用条件) | 写者依次向最多两名登记读者传递优先级。<br>匿名读者仍计入总数，全部读者退出后写者才能进入。 |
+| **[LockCoop](docs/proj63/kernadapt-cooperation/architecture.md)** | 通过 eBPF 核对锁对象、持锁者和实际阻塞的等待者。<br>剔除已经失效或完成交接的依赖。 |
+| **[LockBoost](docs/proj63/kernadapt-cooperation/qualification.md)** | 为仍阻塞其他任务的普通持锁线程追加可用时间片。<br>追加量受调度预算和时间片上限约束。 |
+| **[LockNest](docs/proj63/kernadapt-cooperation/architecture.md#三层控制和现场证据)** | 锁交接时检查接锁者的 CPU 亲和性和选核提示的有效期。<br>在允许的 CPU 中为接锁者选核。 |
+| **[自适应控制](#自适应调度性能)** | 按负载选择加片、选核或辅助服务。<br>收益不足或后台开销过高时，在下次启动恢复默认策略。 |
+| [写者预约 Q](docs/proj63/stage3/final.md#两轮同期四臂实验) | 低优先级写者未获服务的窗口从 **39/128**（双槽对照 R）降至 **0/128**（Q）。<br>预约老化触发期限为 4 ms，受测最长完整等待为 7.524 ms。 |
+| [原生锁对照](#与-linux-原生锁的时延对比) | 相对 Linux 6.18 原生锁，三类锁的六个场景各有 12 对实验，均有改善。<br>等待 P99 的配对降幅中位数为 **41.87%–71.49%**。 |
+| [工程验证](docs/proj63/stage3/final.md#功能与工程复核) | x86-64 QEMU/KVM 中，12 种 PI 配置与 4 种调试状态的组合 **48/48** 通过。<br>联合调试内核单次启动完成 **153,063 轮**验证。 |
 
 ## 总体架构
 
-![宿主控制器按批次选择策略。客体 Linux 锁层负责优先级传递和撤销，LockCoop 核验同锁关系后加片或选核。](img/architecture/proj63.svg)
+<p align="center">
+  <a href="img/architecture/proj63.svg"><img src="img/architecture/proj63.svg" width="92%" alt="宿主控制器按批次选择策略。客体 Linux 锁层负责优先级传递和撤销，LockCoop 核验同锁关系后加片或选核。"></a>
+</p>
 
 - **内核锁层**维护锁的持有和等待关系，沿依赖链传递优先级，并在依赖解除时撤销捐赠。线程态 rwlock 仅用于允许睡眠的调用点，原生自旋路径保持不变。
 - **调度协同层**由 LockCoop 识别同一把锁上的依赖。LockBoost 帮助持锁者运行到解锁点，LockNest 在交接时为接锁者选核。
@@ -62,26 +68,18 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[
 
 ## 仓库目录
 
-以下列出主要源码、构建入口和参赛材料。
-
-```text
-KernAdapt-PI/
-├── kernel/                       # Linux 6.18 锁实现、配置和补丁
-│   ├── locking/                  # mutex、rwsem 和线程态 rwlock
-│   └── patches/stage3/           # 写者预约 Q 的补丁与构建入口
-├── src/                          # KernAdapt 源码
-│   ├── agent/lock_batch.py       # 按批次选择策略与回退
-│   └── lockcoop/                 # LockCoop 加载器与 eBPF 调度程序
-├── scheduler/                    # 调度模块说明与源码导航
-├── envr/                         # 构建配置和 QEMU 运行环境
-├── scripts/                      # 构建与环境检查脚本
-├── docs/                         # 设计说明、复现指南与归档
-│   └── 演示/                     # 答辩 PPT、视频入口与章节索引
-├── img/                          # 架构图和投稿截图
-├── proj63-Linux锁优先级传递.md   # 作品文档
-├── Dockerfile                    # 容器构建入口
-└── Makefile                      # 构建、演示和复核命令
-```
+| 目录或文件 | 内容 |
+| --- | --- |
+| [`kernel/locking/`](kernel/locking/) | Linux 6.18 的 mutex、rwsem 和线程态 rwlock 实现 |
+| [`kernel/patches/stage3/`](kernel/patches/stage3/) | 写者预约 Q 的补丁与构建入口 |
+| [`src/agent/lock_batch.py`](src/agent/lock_batch.py) | 批次策略选择和回退 |
+| [`src/lockcoop/`](src/lockcoop/) · [`scheduler/`](scheduler/) | LockCoop 加载器、eBPF 调度程序与模块说明 |
+| [`envr/`](envr/) · [`scripts/`](scripts/) | QEMU 运行环境、构建脚本与环境检查 |
+| [`tests/`](tests/) · [`evidence/proj63/`](evidence/proj63/) | 测试程序、复核工具和实验记录 |
+| [`docs/`](docs/) · [`docs/演示/`](docs/演示/) | 设计说明、复现指南、答辩 PPT 与视频章节 |
+| [`img/`](img/) | 架构图与社区投稿截图 |
+| [`proj63-Linux锁优先级传递.md`](proj63-Linux锁优先级传递.md) | 作品文档 |
+| [`Dockerfile`](Dockerfile) · [`Makefile`](Makefile) | 容器构建、演示与复核命令 |
 
 [资料索引](docs/README.md) · [轻量检出](docs/README.md#按需获取实验材料) · [构建与复现](docs/环境配置与复现.md) · [离线复核](docs/复核入口与证据范围.md) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md) · [软件引用](CITATION.cff)
 
@@ -90,3 +88,6 @@ KernAdapt-PI/
 团队向 Linux 社区提交了独立的 futex 自测试补丁 [selftests/futex: Check contended FUTEX_TRYLOCK_PI](https://patchwork.kernel.org/project/linux-kselftest/patch/20261219220119.1439-1-19557001756@163.com/)，检查竞争线程尝试加锁失败后，原持锁者是否保持不变，以及解锁后能否再次获锁。[投稿邮件已公开归档](docs/社区投稿.md)，截图中的状态为 New。
 
 [![Patchwork 投稿截图，Jingyi Zhou 提交的 FUTEX_TRYLOCK_PI 自测试，截图状态为 New，点击查看完整原图](img/community/Patchwork-1249088-preview.svg)](img/community/Patchwork-1249088.jpg)
+
+
+[查看投稿原图](img/community/Patchwork-1249088.jpg)　·　[投稿记录与补丁说明](docs/社区投稿.md)
