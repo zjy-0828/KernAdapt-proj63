@@ -2,6 +2,8 @@
 
 Xinjiang University · Team -xju- · Proj63 · Linux lock priority propagation
 
+Download the [official v1.0.0 release](https://github.com/zjy-0828/KernAdapt-proj63/releases/tag/proj63-v1.0.0) for the source code, offline checks, slides and video.
+
 Start with the [competition overview](../README.md), [design report](../proj63-Linux锁优先级传递.md) and [review guide](proj63/JUDGE_QUICKSTART.zh.md). The kernel propagates priority along lock dependencies and withdraws donations on cancellation or handoff. LockCoop checks lock and task identity before extending a time slice or choosing a CPU.
 
 LockCoop, LockBoost, LockNest and the control plane originate from the KernAdapt-PI team’s [original work](原作与本届增量说明.md).

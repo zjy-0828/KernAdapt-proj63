@@ -2,7 +2,7 @@
 
 新疆大学 -xju- 队 · Proj63「Linux 锁优先级传递」
 
-[项目首页](../README.md) · [作品文档](../proj63-Linux锁优先级传递.md) · [答辩 PPT 与演示视频](演示/README.md) · [评审速查](proj63/JUDGE_QUICKSTART.zh.md) · [赛题原文](../evidence/proj63/2026-12-06-route-review/official/live-topic.json)
+[正式版 v1.0.0](https://github.com/zjy-0828/KernAdapt-proj63/releases/tag/proj63-v1.0.0) · [项目首页](../README.md) · [作品文档](../proj63-Linux锁优先级传递.md) · [答辩 PPT 与演示视频](演示/README.md) · [评审速查](proj63/JUDGE_QUICKSTART.zh.md) · [赛题原文](../evidence/proj63/2026-12-06-route-review/official/live-topic.json)
 
 [按材料选择复核命令](复核入口与证据范围.md) · [已测平台与性能代价](复核入口与证据范围.md#性能代价与使用范围) · [二进制与来源清单](第三方来源与许可证.md#随包二进制与来源核对)
 
