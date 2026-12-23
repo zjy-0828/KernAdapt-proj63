@@ -1,10 +1,10 @@
 # 鲲鹏 ARM64 上的锁优先级传递与恢复
 
-[补充视频（10:44）](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64.mp4) · [独立复核包](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64-review.zip) · [录制批次的原始串口](recording/1-chaincheck.serial) · [判定程序](formal/judge.py)
+[补充片章节与实录说明](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/research/ka-cooperation-1218/docs/演示/README.md#鲲鹏-arm64-补充片) · [独立复核包](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64-review.zip) · [录制批次的原始串口](recording/1-chaincheck.serial) · [判定程序](formal/judge.py)
 
 在华为云鲲鹏 ARM64 ECS 上用原生 GCC 编译带 KernAdapt-PI 锁层补丁的 Linux 6.18.0，再用 QEMU TCG 启动 ARM64 客体。正式实验、同镜像复跑和视频现场运行分别通过 **6/6**。每批三轮，每轮单独启动一次锁回归和一次双互斥锁等待链测试。
 
-## 从视频复核两次撤销
+## 对照两种撤销结果
 
 线程 X 持有 B，等待另一线程释放 A。两个等待者先后请求 B，优先级经 X 传至 A 的持有者。内核优先级数值越小，优先级越高。X 的原值为 79，两个等待者的值分别为 44、19。
 
