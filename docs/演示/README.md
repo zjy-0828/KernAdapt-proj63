@@ -1,12 +1,15 @@
 # KernAdapt-PI 竞赛演示
 
-**[正式版 v1.0.0](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-v1.0.0)**　·　**[演示视频（百度网盘 · 15:16）](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27)**　·　**[答辩 PPT（25 页）](KernAdapt-竞赛演示.pptx)**　·　[作品文档](../../proj63-Linux锁优先级传递.md)
+| 视频 | 时长 | 章节与实验 |
+| --- | ---: | --- |
+| **[主视频 · 项目演示](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27)** | 15:16 | [三类锁、调度协同和时延复算](#主片与答辩稿) |
+| **[补充视频 · 鲲鹏 ARM64](https://pan.baidu.com/s/1QEL0N7uBOPuEMbmi6RaCAg?pwd=wywq)** | 10:44 | [跨架构适配、等待撤销和判定反例](#鲲鹏-arm64-补充片) |
 
-**[鲲鹏 ARM64 补充片章节（10:44）](#鲲鹏-arm64-补充片)**　·　[独立复核包](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64-review.zip)　·　[中文字幕](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64.zh-CN.srt)
+两个百度网盘链接均已开启自动填码。手动输入时，主视频提取码为 `8z27`，补充视频为 `wywq`。
 
 ## 主片与答辩稿
 
-主片的网盘链接已包含提取码。[GitHub 备用下载（MP4）](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI-demo.mp4)
+[答辩 PPT（25 页）](KernAdapt-竞赛演示.pptx) · [作品文档](../../proj63-Linux锁优先级传递.md) · [主片备用下载](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI-demo.mp4)
 
 主片前 3 分钟介绍系统，03:04 起在 VS Code 中演示。答辩稿含补充实验和复核材料，以下按视频主题列出对应页码。
 
@@ -47,9 +50,9 @@ python3 -IB scripts/review_release.py
 
 ## 鲲鹏 ARM64 补充片
 
-[实验记录](../../evidence/proj63/arm64-kunpeng/README.md)　·　[现场汇总](../../evidence/proj63/arm64-kunpeng/recording/summary.csv)
+[专项发布](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-arm64-20261223) · [完整记录](../../evidence/proj63/arm64-kunpeng/README.md) · [现场汇总](../../evidence/proj63/arm64-kunpeng/recording/summary.csv) · [独立字幕](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64.zh-CN.srt)
 
-补充片接续主片 03:58 的优先级撤销演示。主片用 x86-64 联合测试观察跨锁恢复，补充片把两把互斥锁放到 ARM64 客体中，对比一名等待者撤销和两名等待者都撤销后同一处的读数。两套测试的锁类型、优先级设置和镜像不同。
+补充片接续主片 03:58 的跨锁撤销演示。在华为云鲲鹏 ECS 上原生编译 Linux 6.18.0 后，团队用 QEMU TCG 启动 ARM64 客体。两次对照都在 X 释放 A、仍持有 B 的时刻读取优先级，分别观察一名和两名线程取消等待的结果。
 
 | 时间 | 观察内容 |
 | --- | --- |

@@ -1,20 +1,22 @@
 # proj63-KernAdapt-PI
 
-> - 赛题　`proj63 · Linux 锁优先级传递`
-> - 队名　`-xju-`
-> - 成员　`周璟逸`　`李睿林`　`程杨旭辉`
-> - 学校　`新疆大学`
-> - 赛事　2026 年操作系统设计赛西北区域赛
+**新疆大学 · -xju- 队**　周璟逸、李睿林、程杨旭辉<br>
+2026 年操作系统设计赛西北区域赛　·　Proj63《Linux 锁优先级传递》
 
-**[正式版 v1.0.0](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-v1.0.0)**　·　**[作品文档](proj63-Linux锁优先级传递.md)**　·　**[答辩 PPT（25 页）](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI.pptx)**　·　[演示章节](docs/演示/README.md)
+**KernAdapt-PI 在 Linux 6.18 中实现了三类锁的优先级继承与自适应调度协同。** 高优先级线程被锁阻塞时，内核沿等待链临时提高持锁线程的优先级。等待取消或锁释放后，内核按剩余依赖恢复优先级。LockCoop 核对仍在生效的等待关系，按需为普通持锁线程追加时间片，或为接锁线程选择 CPU。
 
-**[主片（百度网盘 · 15:16）](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27)**　·　[主片 MP4](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI-demo.mp4)　·　**[鲲鹏 ARM64 验证章节](docs/演示/README.md#鲲鹏-arm64-补充片)**　·　[跨架构复核包](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64-review.zip)
+[作品文档](proj63-Linux锁优先级传递.md)　·　[答辩 PPT（25 页）](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI.pptx)　·　[正式版 v1.0.0](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-v1.0.0)
 
-**KernAdapt-PI 在 Linux 6.18 中将锁优先级继承与自适应调度结合起来。** 高优先级线程等锁时，内核沿等待链把优先级传给持锁线程。等待取消或锁释放后，内核根据剩余依赖恢复优先级。如果仍有普通线程因同一把锁阻塞，LockCoop 会核对依赖，按需为持锁者追加时间片，或为接锁者选择 CPU。
+## 视频演示
 
-LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[本届增量](docs/原作与本届增量说明.md)包括三类锁的优先级传递与撤销、同锁依赖核验，以及按负载选择策略和回退。
+| 百度网盘 · 自动填码 | 时长 | 演示内容 |
+| :--- | ---: | :--- |
+| **[主视频 · 项目演示](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27)** | 15:16 | 演示三类锁的优先级传递、跨锁撤销与调度协同，现场复算六项等待时延。 |
+| **[补充视频 · 鲲鹏 ARM64](https://pan.baidu.com/s/1QEL0N7uBOPuEMbmi6RaCAg?pwd=wywq)** | 10:44 | 展示内核适配和六次启动，对照两种撤销结果，用反例检验判定程序。 |
 
 ## 实现内容
+
+LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[本届工作](docs/原作与本届增量说明.md)涵盖三类锁的优先级传递与撤销、同锁依赖核验，以及按负载选择策略和回退。
 
 | 功能模块 | 实现内容 |
 | --- | --- |
@@ -23,11 +25,11 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[
 | **[LockCoop](docs/proj63/kernadapt-cooperation/architecture.md)** | 通过 eBPF 核对锁对象、持锁者和实际阻塞的等待者。<br>剔除已经失效或完成交接的依赖。 |
 | **[LockBoost](docs/proj63/kernadapt-cooperation/qualification.md)** | 为仍阻塞其他任务的普通持锁线程追加可用时间片。<br>追加量受调度预算和时间片上限约束。 |
 | **[LockNest](docs/proj63/kernadapt-cooperation/architecture.md#三层控制和现场证据)** | 锁交接时检查接锁者的 CPU 亲和性和选核提示的有效期。<br>在允许的 CPU 中为接锁者选核。 |
-| **[自适应控制](#自适应调度性能)** | 按负载选择加片、选核或辅助服务。<br>收益不足或后台开销过高时，在下次启动恢复默认策略。 |
+| **[自适应控制](#自适应调度性能)** | 按负载选择追加时间片、选核或辅助服务。<br>收益不足或后台开销过高时，在下次启动恢复默认策略。 |
 | [写者预约 Q](docs/proj63/stage3/final.md#两轮同期四臂实验) | 低优先级写者未获服务的窗口从 **39/128**（双槽对照 R）降至 **0/128**（Q）。<br>预约老化触发期限为 4 ms，受测最长完整等待为 7.524 ms。 |
 | [原生锁对照](#与-linux-原生锁的时延对比) | 相对 Linux 6.18 原生锁，三类锁的六个场景各有 12 对实验，均有改善。<br>等待 P99 的配对降幅中位数为 **41.87%–71.49%**。 |
 | [工程验证](docs/proj63/stage3/final.md#功能与工程复核) | x86-64 QEMU/KVM 中，12 种 PI 配置与 4 种调试状态的组合 **48/48** 通过。<br>联合调试内核单次启动完成 **153,063 轮**验证。 |
-| [鲲鹏 ARM64 验证](evidence/proj63/arm64-kunpeng/README.md) | 在鲲鹏云服务器原生编译 Linux 6.18，通过 QEMU TCG 验证三类锁和双互斥锁等待链。<br>正式、复跑、录制三批各 **6/6** 通过。在双锁测试中，线程 X 释放 A 后，仍有线程等 B 时保留优先级 **44**，两名等待者都撤销后恢复至 **79**。 |
+| [跨架构验证](#华为鲲鹏-arm64-适配与验证) | 在华为云鲲鹏 ECS 上完成内核适配，验证三类锁和双互斥锁等待链。 |
 
 ## 总体架构
 
@@ -69,44 +71,49 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[
 
 该场景下，自适应策略和固定增强都启用了辅助服务。与固定增强相比，自适应策略的 P99 高 0.43%。在长读段场景中，控制器检测到后台任务变慢，12 组均在下次启动时回退。[七种负载的对照数据](docs/proj63/kernadapt-cooperation/continuous-tables.md) · [策略选择与开销](docs/proj63/kernadapt-cooperation/continuous.md)
 
+## 华为鲲鹏 ARM64 适配与验证
+
+我们在华为云鲲鹏 ECS（8 vCPU，Ubuntu 22.04.5）上使用 GCC 11.4 原生编译 Linux 6.18.0。[构建脚本](evidence/proj63/arm64-kunpeng/sources/build.sh)启用五项锁优先级继承配置，将三类锁回归和双互斥锁等待链测试编入内核，并为 ARM64 打包最小启动环境。随后用 QEMU TCG 启动六核 ARM64 客体，通过串口逐项核对锁交接和优先级变化。
+
+**正式验证、同镜像复跑、视频实录三批的结果均为 6/6 通过。** 每批三轮，每轮独立启动两次，分别验证三类锁和双锁等待链。
+
+在双锁测试中，线程 X 的初始优先级为 79。我们在 X 释放 A、仍持有 B 时读取它的有效优先级。内核优先级数值越小，优先级越高。
+
+| 补充视频 | 锁 B 上的等待状态 | 线程 X 的有效优先级 |
+| --- | --- | --- |
+| 06:24 | 优先级为 19 的线程取消等待，优先级为 44 的线程仍在等待 | 保留 **44** |
+| 07:18 | 两名线程都取消等待 | 恢复到原值 **79** |
+
+鲲鹏专项覆盖锁功能与恢复路径。上文的时延与调度性能数据均来自 x86-64 实验。[三批原始记录与判定方法](evidence/proj63/arm64-kunpeng/README.md) · [独立复核包](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64-review.zip)
+
 ## 仓库目录
+
+主要源码、验证工具和参赛材料按以下路径组织。
 
 ```text
 proj63-KernAdapt-PI/
-├── kernel/                                # Linux 6.18 内核锁实现与补丁
-│   ├── locking/                           # mutex、rwsem 和线程态 rwlock
-│   └── patches/stage3/                    # 写者预约 Q 的补丁与构建入口
-│
-├── src/                                   # KernAdapt 源码
-│   ├── agent/lock_batch.py                # 按批次选择策略与回退
-│   └── lockcoop/                          # LockCoop 加载器与 eBPF 调度程序
-│
-├── scheduler/                             # 调度模块说明与源码导航
-│
-├── envr/                                  # 构建配置与 QEMU 运行环境
-│
-├── scripts/                               # 构建、环境检查与数据复核脚本
-│   └── review_release.py                  # 离线复核发布表格
-│
-├── tests/                                 # 测试程序与复核工具
-│   └── proj63/judge/                      # 锁优先级传递、时延与调度协同复核
-│
-├── evidence/proj63/                       # 实验原始记录与统计结果
-│   └── arm64-kunpeng/                     # 鲲鹏 ARM64 三批记录与离线复核
-│
-├── docs/                                  # 设计说明与复现指南
-│   └── 演示/                              # 答辩 PPT、视频入口与章节索引
-│
-├── img/                                   # 架构图与社区投稿截图
-│
-├── proj63-Linux锁优先级传递.md            # 作品文档
-│
-├── Dockerfile                             # 容器构建入口
-│
-└── Makefile                               # 构建、演示与复核命令
+├── kernel/
+│   ├── locking/                 # mutex、rwsem 与线程态 rwlock
+│   └── patches/stage3/          # 写者预约 Q 和内核构建脚本
+├── src/
+│   ├── agent/lock_batch.py      # 批次策略选择与回退
+│   └── lockcoop/                # 加载器与 eBPF 调度程序
+├── scheduler/                   # 调度模块与源码导航
+├── envr/                        # 构建配置和 QEMU 运行环境
+├── scripts/                     # 环境检查与离线复核
+├── tests/proj63/                # 锁与调度协同测试
+├── evidence/proj63/             # 实验记录与统计结果
+│   └── arm64-kunpeng/           # 鲲鹏三批记录与复核脚本
+├── docs/                        # 技术设计与复现指南
+│   └── 演示/                    # 25 页答辩稿和视频章节
+├── img/                         # 架构图、时延图与投稿截图
+├── proj63-Linux锁优先级传递.md  # 作品文档
+├── Dockerfile                   # 容器构建入口
+└── Makefile                     # 构建、演示与复核命令
 ```
 
-[资料索引](docs/README.md) · [轻量检出](docs/README.md#按需获取实验材料) · [构建与复现](docs/环境配置与复现.md) · [离线复核](docs/复核入口与证据范围.md) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md) · [软件引用](CITATION.cff)
+- **观看与查阅**　[视频章节](docs/演示/README.md) · [资料索引](docs/README.md) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md)
+- **构建与复核**　[轻量检出](docs/README.md#按需获取实验材料) · [构建环境](docs/环境配置与复现.md) · [离线复核](docs/复核入口与证据范围.md) · [软件引用](CITATION.cff)
 
 ## 社区贡献
 
@@ -114,4 +121,4 @@ proj63-KernAdapt-PI/
 
 [![Patchwork 系列 1249088，Jingyi Zhou 提交的 FUTEX_TRYLOCK_PI 自测试，截图状态为 New](img/community/Patchwork-1249088-series.png)](img/community/Patchwork-1249088-series.png)
 
-[查看高清截图](img/community/Patchwork-1249088-series.png)　·　[原始截图](img/community/Patchwork-1249088.jpg)　·　[投稿记录与补丁说明](docs/社区投稿.md)
+[原始截图](img/community/Patchwork-1249088.jpg)　·　[投稿记录与补丁说明](docs/社区投稿.md)

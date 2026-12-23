@@ -7,8 +7,7 @@ env/
 .pytest_cache/
 
 # Runtime and benchmark artifacts
-results/**
-!results/README.md
+/results/
 *.db
 *.sqlite
 *.sqlite3

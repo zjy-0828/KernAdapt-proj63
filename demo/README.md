@@ -24,6 +24,8 @@ python3 demo/run_demo.py --out results/demo
 
 ## 查看结果
 
+首次运行时，程序会自动创建 `results/demo/`。本地运行产物由 Git 忽略。
+
 | 文件 | 用途 |
 | --- | --- |
 | `results/demo/summary.json` | 运行步骤与各项处理结果 |

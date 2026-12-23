@@ -1,5 +1,11 @@
 # 版本记录
 
+## 2026-12-24　华为鲲鹏 ARM64 跨架构功能验证
+
+- 增加[主视频与补充视频的章节索引](演示/README.md)。鲲鹏专项记录 12 月 23 日的三批测试，分别通过 6/6 次启动。
+- 在[独立复核包](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-arm64-20261223/KernAdapt-PI-ARM64-review.zip)解压后的 `arm64-kunpeng` 目录运行 `python3 -IB verify.py --all`，可核对每次锁交接的优先级和日志反例。
+- [原作展示与协作材料](archive/upstream/README.md)按固定提交归档，当前演示目录保留本届 25 页答辩稿。
+
 ## 2026-12-20　KernAdapt-PI 的两批独立验证
 
 - [写者预约 Q](proj63/stage3/final.md)记录受控 UDF 迁移、取消与恢复、同期压力结果及后台代价。
