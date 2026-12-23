@@ -29,7 +29,7 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[
 ## 总体架构
 
 <p align="center">
-  <a href="img/architecture/proj63.svg"><img src="img/architecture/proj63.svg" width="92%" alt="宿主控制器按批次选择策略。客体 Linux 锁层负责优先级传递和撤销，LockCoop 核验同锁关系后加片或选核。"></a>
+  <a href="img/architecture/proj63.svg"><img src="img/architecture/proj63.svg" width="76%" alt="宿主控制器按批次选择策略。客体 Linux 锁层负责优先级传递和撤销，LockCoop 核验同锁关系后加片或选核。"></a>
 </p>
 
 - **内核锁层**维护锁的持有和等待关系，沿依赖链传递优先级，并在依赖解除时撤销捐赠。线程态 rwlock 仅用于允许睡眠的调用点，原生自旋路径保持不变。
@@ -70,27 +70,36 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[
 
 ```text
 proj63-KernAdapt-PI/
-├── kernel/                           # Linux 6.18 内核锁实现与补丁
-│   ├── locking/                      # mutex、rwsem 和线程态 rwlock
-│   └── patches/stage3/               # 写者预约 Q 的补丁与构建入口
-├── src/                              # KernAdapt 源码
-│   ├── agent/lock_batch.py           # 按批次选择策略与回退
-│   └── lockcoop/                     # LockCoop 加载器与 eBPF 调度程序
-├── scheduler/                        # 调度模块说明与源码导航
+├── kernel/                                # Linux 6.18 内核锁实现与补丁
+│   ├── locking/                           # mutex、rwsem 和线程态 rwlock
+│   └── patches/stage3/                    # 写者预约 Q 的补丁与构建入口
 │
-├── envr/                             # 构建配置与 QEMU 运行环境
-├── scripts/                          # 构建、环境检查与数据复核脚本
-│   └── review_release.py             # 离线复核发布表格
-├── tests/                            # 测试程序与复核工具
-│   └── proj63/judge/                 # 锁优先级传递、时延与调度协同复核
-├── evidence/proj63/                  # 实验原始记录与统计结果
+├── src/                                   # KernAdapt 源码
+│   ├── agent/lock_batch.py                # 按批次选择策略与回退
+│   └── lockcoop/                          # LockCoop 加载器与 eBPF 调度程序
 │
-├── docs/                             # 设计说明与复现指南
-│   └── 演示/                         # 答辩 PPT、视频入口与章节索引
-├── img/                              # 架构图与社区投稿截图
-├── proj63-Linux锁优先级传递.md       # 作品文档
-├── Dockerfile                        # 容器构建入口
-└── Makefile                          # 构建、演示与复核命令
+├── scheduler/                             # 调度模块说明与源码导航
+│
+├── envr/                                  # 构建配置与 QEMU 运行环境
+│
+├── scripts/                               # 构建、环境检查与数据复核脚本
+│   └── review_release.py                  # 离线复核发布表格
+│
+├── tests/                                 # 测试程序与复核工具
+│   └── proj63/judge/                      # 锁优先级传递、时延与调度协同复核
+│
+├── evidence/proj63/                       # 实验原始记录与统计结果
+│
+├── docs/                                  # 设计说明与复现指南
+│   └── 演示/                              # 答辩 PPT、视频入口与章节索引
+│
+├── img/                                   # 架构图与社区投稿截图
+│
+├── proj63-Linux锁优先级传递.md            # 作品文档
+│
+├── Dockerfile                             # 容器构建入口
+│
+└── Makefile                               # 构建、演示与复核命令
 ```
 
 [资料索引](docs/README.md) · [轻量检出](docs/README.md#按需获取实验材料) · [构建与复现](docs/环境配置与复现.md) · [离线复核](docs/复核入口与证据范围.md) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md) · [软件引用](CITATION.cff)
@@ -99,7 +108,6 @@ proj63-KernAdapt-PI/
 
 团队向 Linux 社区提交了独立的 futex 自测试补丁 [selftests/futex: Check contended FUTEX_TRYLOCK_PI](https://patchwork.kernel.org/project/linux-kselftest/patch/20261219220119.1439-1-19557001756@163.com/)，检查竞争线程尝试加锁失败后，原持锁者是否保持不变，以及解锁后能否再次获锁。[投稿邮件已公开归档](docs/社区投稿.md)，截图中的状态为 New。
 
-[![Patchwork 投稿截图，Jingyi Zhou 提交的 FUTEX_TRYLOCK_PI 自测试，截图状态为 New，点击查看完整原图](img/community/Patchwork-1249088-preview.svg)](img/community/Patchwork-1249088.jpg)
+[![Patchwork 系列 1249088，Jingyi Zhou 提交的 FUTEX_TRYLOCK_PI 自测试，截图状态为 New](img/community/Patchwork-1249088-series.png)](img/community/Patchwork-1249088-series.png)
 
-
-[查看投稿原图](img/community/Patchwork-1249088.jpg)　·　[投稿记录与补丁说明](docs/社区投稿.md)
+[查看高清截图](img/community/Patchwork-1249088-series.png)　·　[原始截图](img/community/Patchwork-1249088.jpg)　·　[投稿记录与补丁说明](docs/社区投稿.md)
