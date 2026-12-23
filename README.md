@@ -2,7 +2,7 @@
 
 新疆大学 **-xju- 队** · 2026 年操作系统设计赛西北区域赛 · Proj63「Linux 锁优先级传递」
 
-**[作品文档](proj63-Linux锁优先级传递.md)**　·　**[答辩 PPT（25 页）](docs/演示/KernAdapt-竞赛演示.pptx)**　·　**[演示视频（15:16）](https://github.com/zjy-0828/KernAdapt-proj63/releases/download/proj63-demo-20261223/KernAdapt-PI-demo.mp4)**　·　[演示章节](docs/演示/README.md)
+**[作品文档](proj63-Linux锁优先级传递.md)**　·　**[答辩 PPT（25 页）](https://github.com/zjy-0828/KernAdapt-proj63/releases/download/proj63-demo-20261223/KernAdapt-PI.pptx)**　·　**[演示视频（百度网盘 · 15:16）](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27)**　·　[演示章节](docs/演示/README.md)
 
 **KernAdapt-PI 在 Linux 6.18 中将锁优先级继承与自适应调度结合起来。** 高优先级线程等锁时，内核沿等待链把优先级传给持锁线程。等待取消或锁释放后，内核根据剩余依赖恢复优先级。如果仍有普通线程因同一把锁阻塞，LockCoop 会核对依赖，按需为持锁者追加时间片，或为接锁者选择 CPU。
 

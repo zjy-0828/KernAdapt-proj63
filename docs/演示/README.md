@@ -1,8 +1,10 @@
 # KernAdapt-PI 竞赛演示
 
-**[下载演示视频（MP4，15:16）](https://github.com/zjy-0828/KernAdapt-proj63/releases/download/proj63-demo-20261223/KernAdapt-PI-demo.mp4)**　·　**[答辩 PPT（25 页）](KernAdapt-竞赛演示.pptx)**　·　[作品文档](../../proj63-Linux锁优先级传递.md)
+**[演示视频（百度网盘 · 15:16）](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27)**　·　**[答辩 PPT（25 页）](KernAdapt-竞赛演示.pptx)**　·　[作品文档](../../proj63-Linux锁优先级传递.md)
 
-视频开头用精简讲稿介绍系统，03:04 起在 VS Code 中演示。答辩稿按技术主题展开，包含补充实验与复核材料。下表按主题列出对应页码。
+视频链接已包含提取码。[GitHub 备用下载（MP4）](https://github.com/zjy-0828/KernAdapt-proj63/releases/download/proj63-demo-20261223/KernAdapt-PI-demo.mp4)
+
+视频前 3 分钟介绍系统，03:04 起在 VS Code 中演示。答辩稿含补充实验和复核材料，以下按视频主题列出对应页码。
 
 | 视频时间 | 演示内容 | 答辩稿 |
 | --- | --- | ---: |
