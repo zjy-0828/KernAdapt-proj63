@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [English overview](../docs/README.en.md) · [Results and reproduction](../docs/benchmarks.md)
 
-本目录收录项目的专题技术报告及补充材料。软件引用使用根目录的 [CITATION.cff](../CITATION.cff)，并记录实际使用的提交版本。
+本目录收录团队原作的技术报告及补充材料。本届 KernAdapt-PI 的软件引用使用根目录的 [CITATION.cff](../CITATION.cff)，并记录实际使用的提交版本。
 
 These technical reports describe the mechanisms and experiments included in this repository. Use the software citation for code reuse, and identify the report, experiment configuration, and commit when discussing specific results. The reports are primarily in Chinese.
 
@@ -14,7 +14,19 @@ These technical reports describe the mechanisms and experiments included in this
 
 [完整项目报告与章节导航](../docs/upstream/项目文档.md)连接项目背景、总体方法和各机制分析；[57 页演示文稿](../docs/archive/upstream/presentation/)适合技术交流。
 
-## 引用软件 / Cite the software
+## 本届软件引用 / Cite KernAdapt-PI
+
+```bibtex
+@software{kernadapt_pi,
+  author = {{KernAdapt-PI 团队}},
+  title = {KernAdapt-PI},
+  url = {https://github.com/zjy-0828/KernAdapt-proj63}
+}
+```
+
+## 原作引用 / Cite the original KernAdapt
+
+下列条目保留[原作引用文件](https://github.com/zjy-0828/KernAdapt-proj63/blob/c69ae749f5a18ce993204f8be65c1d57e7a2da86/CITATION.cff)的署名及项目地址。版本关系见[原作与本届增量](../docs/原作与本届增量说明.md)。
 
 ```bibtex
 @software{kernadapt,

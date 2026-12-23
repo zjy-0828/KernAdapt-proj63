@@ -1,16 +1,27 @@
 cff-version: 1.2.0
-message: "If you use KernAdapt, cite this software and record the commit used in your experiments."
+message: "引用 KernAdapt-PI 时，请注明 KernAdapt-PI 团队和所使用的 Git 提交。"
 type: software
-title: "KernAdapt: Adaptive Linux Resource Control for Mixed Workloads"
+title: "KernAdapt-PI"
 authors:
-  - name: "OSKernel"
-repository-code: "https://github.com/Lss-lmj/kernadapt-industry-2026"
-url: "https://github.com/Lss-lmj/kernadapt-industry-2026"
+  - name: "KernAdapt-PI 团队"
+repository-code: "https://github.com/zjy-0828/KernAdapt-proj63"
+url: "https://github.com/zjy-0828/KernAdapt-proj63"
 abstract: >-
-  KernAdapt connects workload dependencies and service objectives to Linux
-  resource decisions. Its control plane manages configuration selection,
-  execution, and recovery, with LockCoop and FlowCausal sched_ext mechanisms
-  for lock coordination and tool-workflow scheduling.
+  LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。
+  本届作品在 Linux 6.18 上实现普通 mutex、rwsem 和显式线程态 rwlock
+  的优先级传递与撤销恢复，并结合锁依赖关系进行调度协同。
+references:
+  - type: software
+    title: "KernAdapt: Adaptive Linux Resource Control for Mixed Workloads"
+    authors:
+      - name: "OSKernel"
+    repository-code: "https://github.com/Lss-lmj/kernadapt-industry-2026"
+    url: "https://gitcode.com/qq_51183872/KernAdapt"
+    commit: "c69ae749f5a18ce993204f8be65c1d57e7a2da86"
+    notes: >-
+      原作引用文件署名 OSKernel，历史贡献记录保留孙健康的署名。
+      原作对照版本为 c69ae749，参赛工程从 2f27f501 派生。
+      本届新增三类锁的优先级传递与撤销、同锁核验和基于锁负载的批次策略选择与回退。
 keywords:
   - Linux
   - sched_ext
@@ -19,4 +30,4 @@ keywords:
   - resource management
   - mixed workloads
   - lock contention
-  - workflow scheduling
+  - priority inheritance

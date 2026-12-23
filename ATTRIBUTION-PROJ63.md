@@ -1,10 +1,10 @@
 # proj63 赛题实现：来源与改动范围
 
-本说明只覆盖本次锁优先级传递交付中点名的组件，不是新的许可证。保留原文件版权、许可和署名。请同时参阅 [第三方依赖与工具](docs/第三方依赖与工具说明.md)、[许可文本](docs/licenses/) 及 [原作者引用信息](CITATION.cff)。
+LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。版本沿革见[原作与本届增量](docs/原作与本届增量说明.md)，本届署名、原作来源和适用许可见[软件引用](CITATION.cff)、[署名说明](NOTICE.md)和[许可文本](docs/licenses/)。
 
 | 组件或材料 | 可核对的来源 | 本次交付如何使用 |
 | --- | --- | --- |
-| KernAdapt 调度器、控制面及已有实验 | [上游项目](https://gitcode.com/qq_51183872/KernAdapt)；本仓库继承版本 [c69ae749](https://github.com/zjy-0828/KernAdapt-proj63/tree/c69ae749f5a18ce993204f8be65c1d57e7a2da86)；引用文件署名 OSKernel | LockCoop、LockBoost、LockNest、FlowCausal 和控制面不作为队伍从零实现。与 [ffac872](https://github.com/zjy-0828/KernAdapt-proj63/tree/ffac872eced4a772b3ded8cf881b64a84d1b9949) 对比，`scx_lockcoop.c` 和 `scx_lockcoop.bpf.c` 在基线上有改动；`src/flowcausal/src/bpf/scx_flowcausal.bpf.c` 在这两个提交的 Git blob 相同。 |
+| KernAdapt 调度器与控制面 | [团队原作](https://gitcode.com/qq_51183872/KernAdapt) · [基线 c69ae749](https://github.com/zjy-0828/KernAdapt-proj63/tree/c69ae749f5a18ce993204f8be65c1d57e7a2da86) | 本届在既有调度机制上核验同锁身份、任务代际、加片及选核条件，并在控制面加入锁负载的批次选择与回退。FlowCausal 单列为既有工作流调度能力。 |
 | Linux 6.18 普通锁与 rtmutex | [Linux 6.18 源码包](https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.tar.xz)，SHA-256 `9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b` | 在上游内核现有锁、等待队列、PI 传播/撤销及调度机制上增量实现，不将 Linux、rtmutex 或 sched_ext API 称为本项目原创。内核及其文件按上游 COPYING、版权头及各自 SPDX 处理，不适用本仓库控制面的 MIT 许可。 |
 | 本项目的普通 mutex 与 rwsem 实验增量 | [ordinary-mutex-pi.patch](patches/proj63/ordinary-mutex-pi.patch)（SHA-256 `d27f76e997432e9b7a57a24d2fd056064aae4df7cb724ba943128ae33fa50311`），随后 [ordinary-rwsem-pi.patch](patches/proj63/ordinary-rwsem-pi.patch)（`3b8a5e1f1034f266e92446195384919a7e722e7e558a40f2318b2d92b358a92c`） | 两份是相对上游内核文件的差异，不是全新编写的 Linux 源文件。分别涉及 12、4 个路径，其中 `kernel/locking/Makefile` 重合。保留原始补丁字节，便于对照实验和重放。 |
 | 跨锁测试夹具及测量 | [fixture.c](tests/proj63/mixed-vm/fixture.c)（SHA-256 `6e8cef8352e4be84207d772f3eecd45d822bd8c13116cf36184e593954505cf6`）；[历史构建配方](tests/proj63/mixed-vm/build.sh)与[测量脚本](tests/proj63/mixed-vm/measurement.py) | 该夹具在上述 KernAdapt 基线中不存在，随赛题项目加入，文件头标记 GPL-2.0-only。它构造 mutex→rwsem、rwsem→mutex 和取消三类场景；这些功能证据不自动证明原生 IRQ 自旋读写锁 PI、LockCoop 本轮在线联动或优于原生的性能。 |
@@ -35,6 +35,6 @@
 
 ## 2026-12-18　依赖感知协同调度
 
-- [审计报告](docs/proj63/kernadapt-cooperation/audit.md)和[来源与贡献表](docs/proj63/kernadapt-cooperation/architecture.md)区分 Linux 6.18、孙健康的 KernAdapt、本届已有锁层和本次扩展。相对 `cd8fd1f`，本次保持 Linux 锁层、六项时延、旧原始数据及 FlowCausal 源码不变。[源码增量](evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/special-src.tsv)逐项列出实测时的控制面、策略卡、LockCoop 及其头文件。封存后补充的两项离线审计改动见[增量说明](docs/原作与本届增量说明.md)。
+- [审计报告](docs/proj63/kernadapt-cooperation/audit.md)和[来源与贡献表](docs/proj63/kernadapt-cooperation/architecture.md)区分 Linux 6.18、KernAdapt-PI 团队原作、本届已有锁层和本次扩展。相对 `cd8fd1f`，本次保持 Linux 锁层、六项时延、旧原始数据及 FlowCausal 源码不变。[源码增量](evidence/proj63/2026-12-18-kernadapt-cooperation/freeze/special-src.tsv)逐项列出实测时的控制面、策略卡、LockCoop 及其头文件。封存后补充的两项离线审计改动见[增量说明](docs/原作与本届增量说明.md)。
 - [构建输入与软件来源](docs/proj63/kernadapt-cooperation/inputs.md)记录实测测试镜像、工具、源包、原始分发说明和获取方式。新协同实验使用单独生成的内核和加载器，镜像只作核验，默认离线复算不启动这些程序。
 - [四张技术图](img/architecture/README.md)按本项目实现与事件重绘，[双锁对照图](docs/proj63/kernadapt-cooperation/chain-p50.svg)由计时记录生成。没有将上游演示或 PriChain 的现成图片作为本次实测。设计、编程、测试及写作的工具参与范围见[AI 辅助记录](docs/AI辅助开发记录.md)。
