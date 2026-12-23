@@ -1,8 +1,8 @@
 # KernAdapt-PI 竞赛演示
 
-**[正式版 v1.0.0](https://github.com/zjy-0828/kernAdapt-PI-proj63/releases/tag/proj63-v1.0.0)**　·　**[演示视频（百度网盘 · 15:16）](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27)**　·　**[答辩 PPT（25 页）](KernAdapt-竞赛演示.pptx)**　·　[作品文档](../../proj63-Linux锁优先级传递.md)
+**[正式版 v1.0.0](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-v1.0.0)**　·　**[演示视频（百度网盘 · 15:16）](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27)**　·　**[答辩 PPT（25 页）](KernAdapt-竞赛演示.pptx)**　·　[作品文档](../../proj63-Linux锁优先级传递.md)
 
-视频链接已包含提取码。[GitHub 备用下载（MP4）](https://github.com/zjy-0828/kernAdapt-PI-proj63/releases/download/proj63-v1.0.0/KernAdapt-PI-demo.mp4)
+视频链接已包含提取码。[GitHub 备用下载（MP4）](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI-demo.mp4)
 
 视频前 3 分钟介绍系统，03:04 起在 VS Code 中演示。答辩稿含补充实验和复核材料，以下按视频主题列出对应页码。
 
@@ -26,7 +26,7 @@
 
 ## 演示与复核
 
-视频与答辩稿第 24 页记录了录制时的源码版本 `5e7b99a`。评审所用源码与复核包见[正式版 v1.0.0](https://github.com/zjy-0828/kernAdapt-PI-proj63/releases/tag/proj63-v1.0.0)。演示环境为 Windows、WSL Ubuntu 22.04 和 QEMU/KVM，客体运行 x86-64 Linux 6.18。
+视频与答辩稿第 24 页记录了录制时的源码版本 `5e7b99a`。评审所用源码与复核包见[正式版 v1.0.0](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-v1.0.0)。演示环境为 Windows、WSL Ubuntu 22.04 和 QEMU/KVM，客体运行 x86-64 Linux 6.18。
 
 - **联合短测**使用已编译的镜像，录制时启动一次，完成 100 轮并通过恢复检查。[153,063 轮长测](../proj63/stage3/final.md#功能与工程复核)来自另一次启动。
 - **原生锁对照**关闭 `sched_ext`，逐场景比较 Linux 原生锁与 KernAdapt-PI。[六项结果](../原生锁时延原表.md)以配对降幅的中位数报告。

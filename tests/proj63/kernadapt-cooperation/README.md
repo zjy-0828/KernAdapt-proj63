@@ -26,8 +26,8 @@
 ~~~bash
 cd "$HOME"
 git -c core.autocrlf=false clone --single-branch --branch research/ka-cooperation-1218 \
-    https://github.com/zjy-0828/kernAdapt-PI-proj63.git kernAdapt-PI-proj63
-cd kernAdapt-PI-proj63
+    https://github.com/zjy-0828/proj63-KernAdapt-PI.git proj63-KernAdapt-PI
+cd proj63-KernAdapt-PI
 git rev-parse HEAD
 ~~~
 

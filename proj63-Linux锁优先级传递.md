@@ -7,7 +7,7 @@
 - **成员**　`周璟逸`、`李睿林`、`程杨旭辉`
 - **学校**　`新疆大学`
 
-[正式版 v1.0.0](https://github.com/zjy-0828/kernAdapt-PI-proj63/releases/tag/proj63-v1.0.0) · [离线复核包](https://github.com/zjy-0828/kernAdapt-PI-proj63/releases/download/proj63-v1.0.0/KernAdapt-PI-v1.0.0-review.zip) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md)
+[正式版 v1.0.0](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-v1.0.0) · [离线复核包](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI-v1.0.0-review.zip) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md)
 
 **当前锁层**　[写者预约 Q](docs/proj63/stage3/final.md) · [构建与回退](kernel/patches/stage3/Q.md) · [配置矩阵](evidence/proj63/2026-12-20-final/matrix.json)
 
