@@ -1,6 +1,6 @@
 """Project the verified second reservation experiment onto its two matched arms.
 
-SPDX-License-Identifier: MIT. Codex-assisted offline reporting utility.
+SPDX-License-Identifier: MIT. AI-assisted offline reporting utility.
 """
 import csv
 import hashlib

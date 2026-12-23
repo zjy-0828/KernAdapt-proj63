@@ -13,6 +13,37 @@ BASE='cd8fd1f21c1cbea006d4436ff505e80a8b135623'
 SEALED='6a5e8b2b2db6e75fa4e83ea9619a26ef936cac0e'
 FREEZE=SOURCE/'freeze'
 REG=SOURCE/'registration'
+PUBLIC_BASE = '0d98f9736243c937f87b2ad4d23aa33645ffd910'
+# Exact object modes and IDs for the navigation update. All other protected
+# paths must retain their study and Q identities, including every kernel patch.
+PUBLIC_CHANGES = {
+    'AGENTS.md': None,
+    'NOTICE.md': '100644 blob 606d6c8e40faaa1b0213d6515eaf17eb14f038ea',
+    'evidence/proj63/2026-12-16-latency/acceptance/topic.md': '100644 blob 8f3436f806bafae7e50d39ae8882b54f0c651460',
+    'kernel/patches/README.md': '100644 blob 8899de8c74c2dc0034a0e8828e82a92f78f9746f',
+    'kernel/patches/p0-1215/README.md': '100644 blob 3198d28fda7a2b3a61e4239cbbac789479b8491e',
+    'kernel/patches/p0-1215/SHA256SUMS': '100644 blob ac41e4332ddb36e3a3a9a8ff87cc48dffdf587e1',
+    'kernel/patches/stage3/Q.md': '100644 blob 4174093ff49a425050553d9a4e1075dba1f8bacc',
+    'kernel/patches/stage3/README.md': '100644 blob b679baeb9ea16e804e3af0fb306b317e538e041b',
+    'kernel/patches/stage3/plain.sh': '100644 blob 50fe4e642a1795e73fcdb0831f27e2ff3bf4247b',
+    'kernel/patches/stage3/prepare.py': '100644 blob 725050a3e7a36baf98fbf2de4bdd6f66d9186d19',
+    'kernel/patches/stage3/qplain.sh': '100644 blob d17715ed5e152af6efca783cb037347cf40750b7',
+}
+# Byte-identical build and replay inputs moved to their functional directories.
+INPUTS = {
+    'evidence/proj63/2026-12-20-stage3/series-source.json': '100644 blob 66e5e8ba6f52d7aeb01172038e78c97141201c39',
+    'tests/proj63/stage3/model/readers_check.py': '100644 blob fc8a9846922367f585546e475324500e1b1ffda5',
+    'tests/proj63/stage3/model/readers_sc.py': '100644 blob e55888b9b0996a9f4f2aeb6f6f95f166c5c6dc9a',
+    'tests/proj63/stage3/review/review.json': '100644 blob 3c79a812857a4f6d62a21cb5990ccd3097a49086',
+    'tests/proj63/stage3/review/review.patch': '100644 blob b747f6d0244a8d6c790cec5f58aa9f35f0d7c03e',
+    'tests/proj63/stage3/soak/host.py': '100644 blob 1150eee15cac757ff2603c5e6bb230c82a800a29',
+    'tests/proj63/stage3/soak/intervals.py': '100644 blob 347424ee1185cf7caeea77a4217c82656d9187b4',
+    'tests/proj63/stage3/udf/full/build2.sh': '100644 blob 112ecc2683e9dc14e58a21c1e7c0003675af47b1',
+    'tests/proj63/stage3/udf/full/compose2.py': '100644 blob 02d8c951871263f01d8c616accdedde39429f44c',
+    'tests/proj63/stage3/udf/full/drive.py': '100644 blob e1bb7c9360ee6fcd05e4495c9b02b7a91c95e282',
+    'tests/proj63/stage3/udf/replay42.py': '100644 blob 852b7fc47d0f73abd665465b6bb198ad4e79f973',
+    'tests/proj63/stage3/udf/udfguest.py': '100644 blob e5a36759205a3693e46ace906f807a7998795def',
+}
 
 
 def git(*args):
@@ -37,13 +68,29 @@ def provenance():
     # Only the eleven additions in the reviewed Q subtree are permitted.
     # Compare full object IDs, modes and paths, without rename inference.
     q='90237659bff5eab606ea7b98842b6d926456eecf'
-    git('merge-base','--is-ancestor',q,'HEAD')
+    git('merge-base','--is-ancestor',q,PUBLIC_BASE)
+    git('merge-base','--is-ancestor',PUBLIC_BASE,'HEAD')
     delta=('diff','--raw','--no-abbrev','--no-renames',BASE)
     expected=git(*delta,q,'--','kernel/patches/stage3').splitlines()
     require(len(expected)==11 and all(b' A\t' in row for row in expected)
-            and git(*delta,'HEAD','--',*deny).splitlines()==expected
-            and not git('diff','--name-only','HEAD','--',*deny),
+            and git(*delta,q,'--',*deny).splitlines()==expected,
             'historical evidence / lock layer drift')
+    # The sole intervening edit in these paths was the instructions file
+    # at 5ebdbd0. Verify both object IDs, both modes, the status and name.
+    instruction_edit = (b':100644 100644 1a3f7b3b1d8fe1e75d657bc980432bb1ca172f04 '
+                        b'3a93c6aa460f5778446d61f17486a8c97ee191f1 M\tAGENTS.md\n')
+    require(git('diff','--raw','--no-abbrev','--no-renames',q,PUBLIC_BASE,
+                '--',*deny) == instruction_edit, 'unrecorded pre-publication change')
+    changed = git('diff','--no-renames','--name-only',PUBLIC_BASE,'HEAD','--',*deny)
+    require(set(changed.decode().splitlines()) == PUBLIC_CHANGES.keys(),
+            'unexpected change to the protected paths')
+    pinned = {**PUBLIC_CHANGES, **INPUTS}
+    entries = git('ls-tree','-r','-z','HEAD','--',*pinned).decode().split(chr(0))
+    objects = {path: meta for entry in entries if entry
+               for meta, path in [entry.split(chr(9), 1)]}
+    require(objects == {p: v for p, v in pinned.items() if v is not None}
+            and not git('diff','--name-only','HEAD','--',*deny,*INPUTS),
+            'published input, mode or documentation drift')
     require(not git('diff','--name-only','HEAD','--','src',str(HERE),str(SOURCE)),
             'uncommitted research code or evidence')
     def section(data):
@@ -69,8 +116,22 @@ def provenance():
     old,new=git('show',BASE+':'+doc),(ROOT/doc).read_bytes()
     for lower,upper in ((6,11),(12,14)):
         a,b=[f'<a id="sec{i:02}"></a>'.encode() for i in (lower,upper)]
-        require(all(t.count(a)==t.count(b)==1 and t.index(a)<t.index(b) for t in (old,new))
-                and old[old.index(a):old.index(b)]==new[new.index(a):new.index(b)],
+        require(all(t.count(a)==t.count(b)==1 and t.index(a)<t.index(b) for t in (old,new)),
+                'missing or repeated measurement section')
+        expected = old[old.index(a):old.index(b)]
+        if lower == 12:
+            # Only replace the three retired review links with primary evidence.
+            for label, path in (
+                ('饱和写压', '07-route-stage3/README.md'),
+                ('旧版线程态 rwlock', '07-route-rwlock/REPORT.md'),
+                ('旧版独立微负载', '06-compat-fair-perf-recheck/paired-performance.csv'),
+            ):
+                marker = f'[{label}]('.encode()
+                require(expected.count(marker)==1, 'missing study link')
+                start = expected.index(marker)+len(marker)
+                end = expected.index(b')', start)
+                expected = expected[:start]+b'evidence/proj63/2026-12-'+path.encode()+expected[end:]
+        require(expected == new[new.index(a):new.index(b)],
                 'historical lock or timing sections changed')
     print('Original source delta, study delta, historical lock trees and P99 section verified')
 
@@ -150,6 +211,14 @@ def custody(qualified,data=None,*,snapshot=False):
     resumed=held/'resumed'
     if (REG/'resumed').exists() or resumed.exists():
         from resume_control import CUT,REJECT,binding
+        # The continuation binds the exact five-entry historical receipt.
+        # Only the first three entries are measurements. The last two were
+        # typesetting materials, preserved in the earlier Git tree.
+        interrupted=SOURCE/'wip'
+        registered=(interrupted/'SHA256SUMS').read_bytes().splitlines(keepends=True)
+        require(len(registered)==5 and
+                (interrupted/'control.sha256').read_bytes()==b''.join(registered[:3]),
+                'interrupted archive differs from its registered inputs')
         compare(resumed,'resumed',True)
         new=read(resumed/'plan.json')
         require(new['host']!=host and new['utc']>c['utc'] and

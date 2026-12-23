@@ -12,8 +12,8 @@ import shutil
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 ARCHIVE = "9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b"
-REVIEW = ROOT/"tests/proj63/stage3-lab/team6/format"
-SERIES = ROOT/"evidence/proj63/2026-12-20-stage3/team6-source.json"
+REVIEW = ROOT/"tests/proj63/stage3/review"
+SERIES = ROOT/"evidence/proj63/2026-12-20-stage3/series-source.json"
 
 def sha(path):
     h = hashlib.sha256()
@@ -94,4 +94,3 @@ def main():
 
 if __name__=="__main__":
     main()
-

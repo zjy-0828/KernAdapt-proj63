@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Offline regression tests for the Codex-assisted results checker."""
+"""Offline regression tests for the AI-assisted results checker."""
 import contextlib
 import csv
 import importlib.util

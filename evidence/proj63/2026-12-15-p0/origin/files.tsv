@@ -151,8 +151,6 @@ evidence/proj63/2026-12-15-p0/diagnostics/ww/ww-o3-link.once/interrupted-observa
 evidence/proj63/2026-12-15-p0/diagnostics/ww/ww-o3-link.once/journal.jsonl	520e66bb9dc222624e9223a76acaea40b5aabb861e78dd19dcafe25f511510e1	14-WW/proj63-resume-1215/ww-o3-link.once/journal.jsonl
 evidence/proj63/2026-12-15-p0/facts/archive-103.md	05b005e21369eda840eace05f831e79ff3628b2c4ece8d64734379e4afc7f20d	28-facts/proj63-claims/delivery/archive-103.md
 evidence/proj63/2026-12-15-p0/facts/claims.json	542ecba9b4abf6df046e119f96c12e6dc3c0debeec30e3ac1bc8c5bc96696af7	28-facts/proj63-claims/delivery/claims.json
-evidence/proj63/2026-12-15-p0/facts/claims.md	e0f576ae74ae857b47e953c376a09a08106c2584de65d247ff040e6b75e6313f	28-facts/proj63-claims/delivery/claims.md
-evidence/proj63/2026-12-15-p0/facts/corrections.md	7bb821202e53f3b49b932008e6a3d371b16ca8bac001f01fbfe6e1453ee03f2c	28-facts/proj63-claims/delivery/corrections.md
 evidence/proj63/2026-12-15-p0/facts/facts.json	aac58ba8f29e3c0bcc3d680d56dd79c7b1c16ac72fec03adb917ba7ec72cd53a	28-facts/proj63-resume-1215/evidence/facts.json
 evidence/proj63/2026-12-15-p0/facts/history/README.md	18667d2b20e00d04ff65b18e40cbec50b8d7b892b0dd8f91f97d955075f254df	20-26-performance/proj63-claims/delivery/history/README.md
 evidence/proj63/2026-12-15-p0/facts/history/chain_cancel-off.events.md	b648499c5316d22a4ab78f5c5312035d0e6bdaf80a6468c334db3934c0287880	20-26-performance/proj63-claims/delivery/history/chain_cancel-off.events.md
@@ -173,7 +171,6 @@ evidence/proj63/2026-12-15-p0/facts/history/mutex-chain-v3.txt	c659285527161166d
 evidence/proj63/2026-12-15-p0/facts/history/sources.json	664ca1be54f086b999ac9957da87e4c043c6402a9003f2479253191096ea9cb6	20-26-performance/proj63-claims/delivery/history/sources.json
 evidence/proj63/2026-12-15-p0/facts/history/stage2-v3.txt	7979eaf3025c59fe48df568f1c0395cfa4ac54fa67a373372b1d75700eba911e	20-26-performance/proj63-claims/delivery/history/stage2-v3.txt
 evidence/proj63/2026-12-15-p0/facts/raw-locators.json	d9a9684d80d7513e0252e85adcbd009a1ee42e0b5dcfe8f4af6d56ff4a7f4d18	28-facts/proj63-resume-1215/evidence/raw-locators.json
-evidence/proj63/2026-12-15-p0/facts/supplement.json	eae6f17fedba4882515992a2df1b46da55f55a2e01e11a999453b23d785b3344	28-facts/proj63-resume-1215/evidence/supplement.json
 evidence/proj63/2026-12-15-p0/facts/warm256.json	6de9ccd8448fdbde5bdfcbdbd9a57691ca30a7ae48933e94553c9c0b3b6b215d	28-facts/proj63-resume-1215/evidence/warm256.json
 evidence/proj63/2026-12-15-p0/guest/build-check.json	672c3c57656c557f9ad4292df26e75ac82706f459cfc895620a47141811ed440	13-27-patches-repro/proj63-resume/cold-five-guest1/build-check.json
 evidence/proj63/2026-12-15-p0/guest/evidence/both.config	4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3	13-27-patches-repro/proj63-resume/cold-five-guest1/evidence/both.config
@@ -201,13 +198,10 @@ evidence/proj63/2026-12-15-p0/matrix/receipts.json	3b7d2ed353c1b31e878c7b134f001
 evidence/proj63/2026-12-15-p0/matrix/restore.txt	fa2646911248655d5b4b09282d22414d5797003e30299d4927095cd3236abf1c	13-27-patches-repro/patch_matrix/optional/evidence/restore.txt
 evidence/proj63/2026-12-15-p0/matrix/routes.json	9476d0b6b5f6993c7261c28386b7bcaf19e6436f29c517e0d4552f3785b53205	13-27-patches-repro/patch_matrix/out/routes.json
 evidence/proj63/2026-12-15-p0/matrix/wrapper-tests.txt	43007c44147e5e514dcd0b43aeafe6f38cb549e2b00b52ff694917d0edc5b87c	13-27-patches-repro/patch_matrix/optional/evidence/wrapper-tests.txt
-evidence/proj63/2026-12-15-p0/origin/03-ai-origin-signoff.patch	f6d12dcac22509c54f06168c51ec840ff21536bd34e7ee2a39fba505ba4198cc	uncommitted-and-board/proj63-resume-1215/docs/03-ai-origin-signoff.patch
-evidence/proj63/2026-12-15-p0/origin/04-README与设计稿.patch	b3f1be7069b215ea4b328eeb23b39313d6ef1e1446aad9927d448d834fff17ef	uncommitted-and-board/proj63-resume-1215/design/04-README与设计稿.patch
 evidence/proj63/2026-12-15-p0/origin/LARGE.tsv	776660cfa05a6b3d8f268f13c4b58410699cf7278fe06e204554fd46786394eb	LARGE-镜像与二进制清单.tsv
 evidence/proj63/2026-12-15-p0/origin/MISSING.tsv	1427d0c957269c60b56d80a0bb8fef886f18e9fff5966933c7c3e4470cbdc9be	MISSING-未随包交付.tsv
 evidence/proj63/2026-12-15-p0/origin/cold-five-guest1.sha256	6a56462803e14285669a1a7e9dd5eb0988b61c968717f16814a69e544e0ec623	13-27-patches-repro/proj63-resume/cold-five-guest1/SHA256SUMS
 evidence/proj63/2026-12-15-p0/origin/cold-five.KGWxA2Lf.sha256	df57566ece1f4c8ee70df67457bbc014674df7705fc2d10aa30674eaa132ad73	13-27-patches-repro/proj63-resume/cold-five.KGWxA2Lf/SHA256SUMS
-evidence/proj63/2026-12-15-p0/origin/rehearsal.md	52c044320cbfc8402f44cf45495b820b414b668efbd2110bd862fb3fe0cddd73	uncommitted-and-board/proj63-execution/proj63-本轮整改证据.zip!/docs/rehearsal.md
 evidence/proj63/2026-12-15-p0/origin/rwsem-gate.sha256	38b78496bdac52d7413eab42bd3707d39b057ae4f84bf9c86fab1c64410356c5	19-rwsem/proj63-resume-1215/rwsem-gate/SHA256SUMS
 evidence/proj63/2026-12-15-p0/origin/wsl.sha256	9073066b2a851f6f11ebc3dc478c7a046598ee8e2fb301536cb2f5b09a8f979d	13-27-patches-repro/repro_delivery/SHA256SUMS
 evidence/proj63/2026-12-15-p0/wsl/check_receipts.py	7a0b548f4eaae864c8709b09207099de0a7e3ce4ec8552ca27b0f40186f4cf5f	13-27-patches-repro/repro_delivery/check_receipts.py
@@ -233,8 +227,6 @@ evidence/proj63/2026-12-15-p0/wsl/replay-rwsem.log	60238af07092b3a757e09bfb02aeb
 evidence/proj63/2026-12-15-p0/wsl/verify.log	58e023f3c89608a0faf1f5faf77fbd0be79610ef000e91069b6aaa19f483edf7	13-27-patches-repro/repro_delivery/verify.log
 kernel/patches/p0-1215/0004-isolate-legacy-fixtures.patch	a58b6962e85e1477ff75b910bbda33bcffe56dc57a44f9648c4b8294a08deae8	13-27-patches-repro/proj63-handoff-1215/user/KernAdapt-proj63-P0-功能复现包.zip!/KernAdapt-P0/0004-isolate-legacy-fixtures.patch
 kernel/patches/p0-1215/0005-restore-vm-fixtures.patch	5df6db68bb5861b47053154f274fc6f976c7496bfff0df3d6f549ca98eaf1538	13-27-patches-repro/proj63-handoff-1215/user/KernAdapt-proj63-P0-功能复现包.zip!/KernAdapt-P0/0005-restore-vm-fixtures.patch
-kernel/patches/p0-1215/README.md	5fbb19cd634afd897e9ce3882e7a6eaf35634d6aa4a31239a9eb79cf19e98584	13-27-patches-repro/proj63-handoff-1215/user/KernAdapt-proj63-P0-功能复现包.zip!/KernAdapt-P0/README.md
-kernel/patches/p0-1215/SHA256SUMS	6966ba6988d88921a106f2bf2264cd02196e39a2f84f2917f02ea81af4b466fb	13-27-patches-repro/proj63-handoff-1215/user/KernAdapt-proj63-P0-功能复现包.zip!/KernAdapt-P0/SHA256SUMS
 kernel/patches/p0-1215/both.config	4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3	13-27-patches-repro/proj63-handoff-1215/user/KernAdapt-proj63-P0-功能复现包.zip!/KernAdapt-P0/both.config
 kernel/patches/p0-1215/guest.py	8d99d6550c9e2bb59f9e8546e07b343b935f7c7c6a6d76da3f5e15196bc08119	13-27-patches-repro/proj63-handoff-1215/user/KernAdapt-proj63-P0-功能复现包.zip!/KernAdapt-P0/guest.py
 kernel/patches/p0-1215/linux-6.18-v5-clean.patch	d817e76f2bdefdf73e3a3cc98e50c16023229691763c3a5ea0c4f584c1db12a1	13-27-patches-repro/proj63-handoff-1215/user/KernAdapt-proj63-P0-功能复现包.zip!/KernAdapt-P0/linux-6.18-v5-clean.patch
@@ -246,7 +238,6 @@ kernel/patches/p0-1215/preimage.sha256	ad2df5289f3817b048459c96a6b5f901a6cc92dba
 kernel/patches/p0-1215/reader/init.c	b1de1f8fdb3d9d9952d91e0f95f0dc2b41e226e99f6ccf2eb0cd9734f4897681	13-27-patches-repro/proj63-handoff-1215/user/KernAdapt-proj63-P0-功能复现包.zip!/KernAdapt-P0/reader/init.c
 kernel/patches/p0-1215/reader_events.py	4010456b09b6d0d08b983239f6a94874bb1cbfabd277a42000139eb5ad174239	13-27-patches-repro/proj63-handoff-1215/user/KernAdapt-proj63-P0-功能复现包.zip!/KernAdapt-P0/reader_events.py
 kernel/patches/p0-1215/rebuild.py	d958968908009c981ff2d36211165f9246a759bce22bc2c5576e240cfa9a81ff	13-27-patches-repro/proj63-handoff-1215/user/KernAdapt-proj63-P0-功能复现包.zip!/KernAdapt-P0/rebuild.py
-tests/proj63/integration/models/README.md	2dcb783df0a1f7e1f66ba2d0a679851f9f28bdf1e6fdf679835d8dcee44c0858	uncommitted-and-board/proj63-execution/proj63-本轮整改证据.zip!/reader/README.md
 tests/proj63/integration/models/group-replay.json	01b15e4809da47c122bc4477aa329f930aeccb5f4d4a1f47d37d240cdf5d42e7	uncommitted-and-board/proj63-execution/proj63-本轮整改证据.zip!/rwlock/group-replay.json
 tests/proj63/integration/models/reader_slot_model.py	5d20b3f705cafb6ba4ade250a8c23caa19735ba37aa373b6e3e7fea4db09225d	uncommitted-and-board/proj63-execution/proj63-本轮整改证据.zip!/reader/reader_slot_model.py
 tests/proj63/integration/models/recheck_group.py	ea6870a9f583f58e27d326f1bb0337ea44fa1647ebd5a7fe475812cf30d48164	uncommitted-and-board/proj63-execution/proj63-本轮整改证据.zip!/rwlock/recheck_group.py

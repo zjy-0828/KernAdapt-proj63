@@ -12,7 +12,7 @@
 
 ## 先验和纯观察
 
-冻结 F 的 `kernel/locking/rwsem.c` 在动态 bank 的两个 slot 登记 task、depth 与私有 guard。写者关门后按真实计数依次取 guard，满足 `proj63_second_reader_first` 可换序。L 仅适用于外部静止、原 bank、合规的有界非嵌套读段，附加 FIFO50 工作者，在实际符合条件时等另一 guard。`proj63_parallel_readers` 还能因不满足条件而没有派工。这里沿用原约束。线程态 rwlock 只经 `proj63_thread_reader_*` 公开接口操作，后端仅用于读取验证字段。Linux、原作和已有本届实现的署名及许可沿用仓库，新夹具与分析由 Codex 辅助编写和运行。
+冻结 F 的 `kernel/locking/rwsem.c` 在动态 bank 的两个 slot 登记 task、depth 与私有 guard。写者关门后按真实计数依次取 guard，满足 `proj63_second_reader_first` 可换序。L 仅适用于外部静止、原 bank、合规的有界非嵌套读段，附加 FIFO50 工作者，在实际符合条件时等另一 guard。`proj63_parallel_readers` 还能因不满足条件而没有派工。这里沿用原约束。线程态 rwlock 只经 `proj63_thread_reader_*` 公开接口操作，后端仅用于读取验证字段。Linux、原作和已有本届实现的署名及许可沿用仓库，新夹具与分析的分工见[团队确认页](../../AI辅助开发说明.md)。
 
 `readers.c` 在六核客体 CPU1/2 顺序登记 R0/R1，CPU4 可加匿名 Z，CPU3 的 W 为 FIFO80，CPU0 协调，CPU5 可配置原 L。读段不睡眠，使用有限时的起跑等待。启动工作前在 wait_lock 下核实 W 的等待树节点、后端 gate owner、当前读者数、两名持有人及其实际调度类。M0/M1 通过掩码选择与哪一侧竞争。实际计算从 gate 放行开始，分别记录固定工作验算、task_sched_runtime、抢占、最大计算进展间隔、临界区结束及公开解锁返回。写等待使用请求至成功返回。最后一人临界区结束至写者返回作为交接上界口径，另存解锁返回差值，后者受并行唤醒影响可为负。匿名身份不得推定，已持有的锁不重初始化。
 

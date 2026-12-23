@@ -1,6 +1,6 @@
-# #08 与 #17　F 的读者登记和写者扫描
+# F 的读者登记和写者扫描
 
-AI 辅助核查与测试。基于 KernAdapt-proj63 研究分支 `881153f`，按 [prepare.sh](../../../tests/proj63/kernadapt-cooperation/prepare.sh) 的 Linux 6.18、P0 五片和 [F 的 24 片增量](../../../kernel/patches/latency16/series) 顺序，核查组装后的源码。下文行号均指加诊断钩子前的 F。候选单独应用 [claim.patch](../../../tests/proj63/stage3/claim.patch)。历史 [PriChain 对照](../PriChain对照与指标核验.md) 的首读者持有和末读者释放方案无法给出这里所需的逐任务 guard 所有权，未移植其代码。
+基于 KernAdapt-proj63 研究分支 `881153f`，按 [prepare.sh](../../../tests/proj63/kernadapt-cooperation/prepare.sh) 的 Linux 6.18、P0 五片和 [F 的 24 片增量](../../../kernel/patches/latency16/series) 顺序，核查组装后的源码。下文行号均指加诊断钩子前的 F。候选单独应用 [claim.patch](../../../tests/proj63/stage3/claim.patch)。历史 [PriChain 对照](../PriChain对照与指标核验.md) 的首读者持有和末读者释放方案无法给出这里所需的逐任务 guard 所有权，未移植其代码。
 
 ## 判据与修复
 

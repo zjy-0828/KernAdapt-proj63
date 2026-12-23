@@ -1,23 +1,24 @@
-# #07 真实 rwlock 调用点审计与 #12 迁移边界
+# 线程态 rwlock 的调用点与迁移范围
 
-**首选 UDF 每个超级块内的 `udf_sb_info.s_cred_lock`。** 两个取锁点允许当前任务阻塞，持锁段内没有再次取锁、I/O 或任务交接。可以把同一实例的声明、初始化、读写获取和释放同时切换到显式线程态类型，先作为独立、默认关闭的候选。该判断限于本节所列 Linux 6.18 非 RT 调用链。
+本项目只迁移 UDF 每个超级块内的 `udf_sb_info.s_cred_lock`。两个取锁点均允许当前任务阻塞，持锁段内没有再次取锁、I/O 或任务交接。声明、初始化、读写获取和释放共六处引用，按实例一起切换。配置默认关闭，范围限 Linux 6.18 非 RT 下已审计的线程上下文。
 
-| 看板 | 本次结论 | 仍缺的证据 |
-|---|---|---|
-| #07 | 具名对象初筛和 UDF 源码追踪已完成。原 F 与本轮诊断树的 [199 个位置](callsites.tsv) 均核对一致 | 人工复核未签。未扩大到余下所有未知表达式 |
-| #12 / T3 | **部分达成。** 有可迁移对象和独立候选差分。原有线程态接口及原生自旋对照沿用其自身证据 | 此次源码审计未编译、未启动客体。缺本候选关开各 20 次冷启动及相应竞争、恢复、告警记录 |
+| 核对对象 | 依据及结论 |
+| --- | --- |
+| 调用位置 | [199 行清单](callsites.tsv)逐行匹配原 F 和诊断源码树，含 51 处历史引用与 148 处补充定位。`source_check` 记录源码比对结果，`team_scope_confirmation` 记录团队对该行用途和适用范围的确认。 |
+| 实例迁移 | [R 的同次启动核验](acceptance.md)及 [Q 的挂载诊断](../../../evidence/proj63/2026-12-20-final/udf.json)分别覆盖自旋与双槽各 20 次冷启动。两个批次单列，不替代真实硬件测试。 |
+| 团队结论 | [三名队员已确认](../../AI辅助开发说明.md)以上选点及排除范围。IRQ、BH、原子上下文和契约未知的调用点均沿用原生路径。 |
 
-2026-12-20，由 Codex 辅助完成源码检索、路径分析、待选差分和表格核对。本页保留审计当日状态，未附具名人工复核记录。Linux 源码片段沿用各文件的 SPDX 声明。项目接口和原始证据来自 KernAdapt-proj63。往届 [PriChain 的独立类型](../PriChain对照与指标核验.md) 可供对照，调用上下文以本版源码为准。
+Linux 源码片段沿用各文件的 SPDX 声明。往届 [PriChain 的独立类型](../PriChain对照与指标核验.md) 可供对照，调用上下文以本版源码为准。
 
 ## 版本和抽样范围
 
-仓库起点 `881153f82d51a4c455d7b02554b9ceb677e290b1`。台账及下文的内核行号以 **未叠加第三阶段差分** 的 Linux 6.18 F 源码为准。按 [prepare.sh 第 14–26 行](../../../tests/proj63/kernadapt-cooperation/prepare.sh#L14-L26) 所列 [P0 五片](../../../kernel/patches/p0-1215/patches.sha256) 加 [F 的 24 片](../../../kernel/patches/latency16/series) 组装。原 F 复核树为 `$HOME/ka-coop-1218/deployment-1/build/linux`。本轮 `$HOME/ka-stage3-1220/lab/linux` 已叠加 #08 的 rwsem 诊断修改，台账所引 UDF 路径未变。两树只比对台账中的行和下述 UDF 引用集合，不据此认定整树或镜像相同。
+以 `881153f82d51a4c455d7b02554b9ceb677e290b1` 对应的 Linux 6.18 F 为行号基准。按 [prepare.sh](../../../tests/proj63/kernadapt-cooperation/prepare.sh#L14-L26) 所列 [P0 五片](../../../kernel/patches/p0-1215/patches.sha256) 加 [F 的 24 片](../../../kernel/patches/latency16/series) 组装。诊断树另有 rwsem 观测改动。这里只核对所列行和 UDF 引用集合，不据此推断两棵树整体相同。
 
-[历史扫描](../../../evidence/proj63/2026-12-15-p0/diagnostics/rwlock/scan.json) 统计 57,555 个文件、3,919 个表达式，其中 IRQ/BH 1,986，初始化 255，上下文未知 766，解锁 895，待核查契约 17。原件仅在 `refs` 中给出七个名称的 51 处定位，包含声明、查询和两组 rwsem。没有 766 个未知表达式的逐项清单。本轮复核全部 51 处，并为 UDF 补充 148 处定位，未重扫整棵内核，也未从 766 中扣减对象数。
+[历史扫描](../../../evidence/proj63/2026-12-15-p0/diagnostics/rwlock/scan.json) 统计 57,555 个文件、3,919 个表达式，其中 IRQ/BH 1,986，初始化 255，上下文未知 766，解锁 895，契约未分类 17。原件仅在 `refs` 中给出七个名称的 51 处定位，包含声明、查询和两组 rwsem。没有 766 个未知表达式的逐项清单。本轮复核全部 51 处，并为 UDF 补充 148 处定位，未重扫整棵内核，也未从 766 中扣减对象数。
 
 | 历史名称 | 引用数 | 初筛依据与决定 |
 |---|---:|---|
-| `s_cred_lock` | 6 | UDF 私有、读写都有、生命周期明确。按下文限定范围进入候选 |
+| `s_cred_lock` | 6 | UDF 私有、读写都有、生命周期明确。按下文限定范围迁移 |
 | `adfs_map_lock` | 3 | `fs/adfs/map.c:48,238–240` 文件内静态锁，仅见读侧，缺少同锁写者 |
 | `binfmt_lock` | 10 | `fs/exec.c:89–108,1664–1679` 注册及注销函数对模块导出，调用方睡眠契约未穷尽。执行 `load_binary` 前放锁，回调后重取。保留原生 |
 | `driver_name_lock` | 7 | `kernel/dma/debug.c:206–215,733–735,760–799` 读写均有 IRQ 保存及恢复，排除 |
@@ -49,7 +50,7 @@
 | 挂载特殊文件 | `super.c:2197/2201 → 2033 → 1919 → 1884/1888 → 1846` 读取锚点及主备卷描述，载入分区。`1321/1346 → 1162` 未分配空间表，`1351 → 990/997 → 958` 元数据及其镜像，`1351 → 1021` 位图，`1368 → 1232/1238 → 1215` 虚拟分配表。主卷返回 `-EAGAIN` 可改用备份。位图加载失败在只读挂载可警告继续 |
 | 延迟镜像回退 | `super.c:1529` 注册元数据分区函数。`udfdecl.h:215 → partition.c:37,303–339` 在主映射失败且镜像尚未加载时，经 `partition.c:325 → super.c:958` 再取隐藏 inode。失败可返回无效物理块。这里使用底层分区编号，见 `super.c:1308–1329,984`。此回调可在挂载之后运行 |
 
-**可睡眠依据。** 每次真正读取凭据前均已执行 `iget_locked`，见 `fs/inode.c:1425–1485`。1430 行有 `might_sleep()`，命中在途 inode 时可等待。新 inode 返回前 1457–1458 行已放掉 `i_lock` 和 `inode_hash_lock`。`I_NEW` 表示尚待填充，调用者没有带着这两把自旋锁返回。未置 `I_NEW` 的缓存命中跳过本次凭据装入，隐藏属性不合则退出。
+**可睡眠依据。** 每次真正读取凭据前均已执行 `iget_locked`，见 `fs/inode.c:1425–1485`。1430 行有 `might_sleep()`，命中在途 inode 时可等待。新 inode 返回前 1457–1458 行已放掉 `i_lock` 和 `inode_hash_lock`。`I_NEW` 表示 inode 正在初始化，调用者没有带着这两把自旋锁返回。未置 `I_NEW` 的缓存命中跳过本次凭据装入，隐藏属性不合则退出。
 
 `inode.c:1387–1488` 读盘、间接项回跳及错误均在读锁前。`TAG_IDENT_USE` 成功时直接返回。文件项 FE 和扩展文件项 EFE 均已通过 `udf_alloc_i_data` 执行 `GFP_KERNEL` 分配（1665–1672），到读锁之间没有新原子区。读段只做标志位检查、UID/GID 映射和权限计算。`udf_sb.h:170–173` 与 `inode.c:1674–1691` 仅操作内存。`include/linux/fs.h:1608–1616` 的映射用有界数组或二分查找（`kernel/user_namespace.c:281–340,422–425,490–493`），关闭用户命名空间时为内联转换。段内无错误跳转，1517 行释放后才检查链接、长度与类型。`-ESTALE`、损坏或 I/O 错误不会带锁进入 `iget_failed`。
 
@@ -75,9 +76,10 @@
 
 **锁序约束。** 允许目录、挂载或映射路径先持相应睡眠锁，再取凭据锁。凭据锁为本调用链末端，两个段内都不再取其他锁、回调文件系统或等待 I/O。块映射即使在外层 `__udf_iget` 或 `udf_read_inode` 内再取隐藏 inode，也发生在外层读锁前。未发现 NMI、硬中断、BH、禁止抢占或 RCU 读侧直接进入该对象的合法路径。若后续增加此类入口、暴露锁地址或改变持锁段，须重新审计。此处未证明任意文件系统路径无死锁。
 
-## 关宏语义与候选验收
 
-本次审计仅新增本页及配套台账，未修改仓内代码。另在仓外保存未签署的 `$HOME/ka-stage3-1220/udf-cred-stage3.patch`，未将它放入既有 F 清单。候选触及 `fs/udf/{Kconfig,udf_sb.h,inode.c,super.c}`。还原原生路径可撤回整个差分，或关闭新开关后重新完整构建 UDF。禁止在活动实例上改变类型，不能跨配置混用对象文件。原生接口的抢占、IRQ 和 BH 代码见 `include/linux/rwlock_api_smp.h:149–215,241–281`，本差分不改该文件。
+## 配置与回退
+
+[整实例补丁](../../../tests/proj63/stage3/udf.patch)修改 `fs/udf/{Kconfig,udf_sb.h,inode.c,super.c}`。还原原生路径可撤回整个差分，或关闭新开关后重新完整构建 UDF。禁止在活动实例上改变类型，不能跨配置混用对象文件。原生接口的抢占、IRQ 和 BH 代码见 `include/linux/rwlock_api_smp.h:149–215,241–281`，该文件未改动。
 
 | UDF 候选开关 | `RWLOCK_PI` | `RWLOCK_READER_PI` | 本对象行为 |
 |---|---|---|---|
@@ -88,20 +90,17 @@
 
 `fs/Kconfig:141–148` 要求 `BLOCK`，新开关依赖 `UDF_FS && !PREEMPT_RT`。原有继承依赖见 `kernel/Kconfig.locks:263–284,294–313`，各分支见 `include/linux/proj63_thread_rwlock_reader.h:9–30,47–107`。历史 [F](../../../evidence/proj63/2026-12-16-latency/checks/selected-core.config#L711) 和 [Z](../../../evidence/proj63/2026-12-16-latency/checks/disabled.config#L711) 的 `CONFIG_BLOCK` 均关闭。[旧 UDF 记录](../../../evidence/proj63/2026-12-15-p0/diagnostics/rwlock/udf-check.log) 只到 V5 的 15 个 UDF 对象和 `rwsem.o`。[F 原生语义与独立夹具](../../../evidence/proj63/2026-12-16-latency/checks/README.md) 保留原版本归属。
 
-### #12 尚待验证
+## 如何解读运行记录
 
-本次预计 #07 尚需人工复核约 0.5–1 小时。#12 仍按看板的 3–6 小时预留集成、执行与判读工作，实际受镜像配置、用例可达性和实验排队影响。该估算不代表队员已投入工时。
-
-1. **真实路径。** 在隔离客体另建 `BLOCK=y`、`UDF_FS=y`、测试块设备可用的两份诊断配置，保持 UDF 候选开关为 `y`，关开原 PI 选项各 20 次冷启动。逐次记录源码差分、配置、镜像、启动身份和串口。挂载、首次查找不同冷 inode、切换 `uid/gid/mode/dmode/umask` 后重新查找、失败重配、卸载和再挂载。并发时核实同一超级块中新读入 inode 的凭据属于完整的旧组或新组。不能用重复命中同一缓存 inode 证明读锁被调用。另测候选开关关闭时的原生兼容。
-2. **范围与反例。** 只读写 `s_cred_lock` 原有保护范围。创建 inode、setattr、取初始选项、显示选项在 `ialloc.c:79–83`、`file.c:224–231`、`super.c:245–250,404–413` 有未取此锁的字段访问。候选不改变这些读取，不承诺所有权限访问得到整体快照。动态复验还需关注结构增大、锁序和抢占变化，保留失败、未触发与告警。
-3. **继承判定。** 以同一地址、真实等待、持有者和等待者身份、基础及有效优先级、交接和恢复逐例判定读等写与写等双读。两个重配置写者先被同一 `s_umount` 写锁串行化，不能据并发重挂载推断凭据锁发生写等写。该显式类型只公开阻塞读写及释放，未提供 try 或可取消的获取。写等写须另列同类型夹具，try 成败和取消须另列有对应合同的接口。禁止绕过类型直接碰 UDF 后端。没有同版证据的格保留缺测，任何异常睡眠、锁序或恢复失败均阻止候选进入默认。
+1. [实际挂载](udf.md)区分首次查找冷 inode 与重复命中同一缓存对象。重配置后读取的权限组、失败重配和卸载结果按客体日志核对。
+2. 此锁只保护原有范围。创建 inode、setattr、取初始选项和显示选项在 `ialloc.c:79–83`、`file.c:224–231`、`super.c:245–250,404–413` 仍有锁外读取，不据此推断所有权限访问都能观察到整体快照。
+3. 两个重配置写者会先被同一 `s_umount` 写锁串行化。写等写及附加 try、killable 的证据来自同对象测试入口，不把并发重挂载算成凭据锁的写等写。详见[最终功能记录](final.md#功能与工程复核)。
 
 ## 只读复核
 
 从仓库根目录设置 `F` 指向原 F 源码。下列核对只读台账、历史 JSON、所列源码与 UDF 目录。它检查行号、折叠空白后的源码、引用集合和本版单行调用形态，不作跨行 C 语义分析。两份组装树均输出 `OK 199 anchors / 51 refs / 6 credential sites / 28 mapping calls`。
 
 ```bash
-F=$HOME/ka-coop-1218/deployment-1/build/linux
 set -eu
 : "${F:?请指向尚未叠加第三阶段差分的 Linux 6.18 F 源码目录}"
 perl -MJSON::PP - "$F" <<'AUDIT'
@@ -155,15 +154,4 @@ for my $file (glob 'fs/udf/*.[ch]') {
 die "missing" if keys(%cred) || keys(%map);
 print "OK 199 anchors / 51 refs / 6 credential sites / 28 mapping calls\n";
 AUDIT
-```
-
-在候选仍独立存放时，可从上述原 F 源码目录复核差分。前两项已通过，完整 `checkpatch` 报告 1 项 `Missing Signed-off-by`。单独查看代码格式为 0 errors、0 warnings、0 checks（88 行）。保留未签署状态。
-
-```bash
-P=$HOME/ka-stage3-1220/udf-cred-stage3.patch
-(cd "$F" && git apply --check "$P")
-(cd "$F" && patch -p1 --dry-run --forward --batch --fuzz=0 < "$P")
-(cd "$F" && perl scripts/checkpatch.pl --no-tree --strict --no-signoff "$P")
-# 下列完整检查预期因缺少人工签署而返回非零
-(cd "$F" && perl scripts/checkpatch.pl --no-tree --strict "$P")
 ```

@@ -1,15 +1,15 @@
-# #11 历史异常与 #23 普通 rwsem 写者进展
+# 历史异常与普通 rwsem 写者进展
 
-本页区分旧版异常、历史数据和本轮测量协议。夹具与检查器由 Codex 辅助编写，沿用 KernAdapt 的普通 rwsem 压测及 KVM 启动器，需由未编写夹具的成员交叉核对。
+本页区分两份旧异常记录、历史数据和 R 的测量协议。夹具与检查器沿用 KernAdapt 的普通 rwsem 压测及 KVM 启动器。同期结果见[原始窗口](pressure-results.md)和[独立压力复算](../../../evidence/proj63/2026-12-20-stage3/pressure-independent.json)。
 
-## #11 两个故障各自保留
+## 两种异常的触发位置
 
 | 原始记录 | 已确认的执行位置 | 仍缺的证据 |
 |---|---|---|
 | [clean C 多线程 TCG 串口](../../../log/cooperation/workload-rwsem-mttcg.serial#L222-L290) | 六个 vCPU。CPU2、PID 75、`scx_lockcoop` 在挂接 BPF raw tracepoint 时出现 `int3`。首个 RIP 为 `__mutex_lock+0xaf5/0xed0`。栈有 `arch_static_call_transform`、`__static_call_update`、`tracepoint_add_func` 和 `bpf_raw_tp_link_attach`。随后 panic | [原报告](../../../tests/cooperation/README.md#L27-L29)只确认单线程 TCG 的真实负载通过。[现存启动器](../../../tests/cooperation/run-clean-c.py#L42)也选择单线程。仍需找回故障镜像、配套加载器和多线程启动参数，完成同条件对照 |
 | [P0 定时 trampoline 串口](../../../evidence/proj63/2026-12-15-p0/diagnostics/transport_timed/01-2-trampoline.serial.txt#L190-L244) | 六个 vCPU。CPU2、PID 1、`busybox`，首个 RIP 为 `down_write+0x1/0x10`，栈为 `dup_mmap`、`copy_process`、`kernel_clone`。前面记录了 TSC 和 sched_clock 不稳，当时仍使用 HPET | 该目录仅存一份串口。[启动行](../../../evidence/proj63/2026-12-15-p0/diagnostics/transport_timed/01-2-trampoline.serial.txt#L2)有 trampoline 名称，缺少本靴宿主 argv、QMP 和探针安装时序。单靠名称无法认定加速器、线程模式或已完成的探针动作 |
 
-两次都是 `int3`，异常栈分别落在探针注册和创建进程。Linux 6.18 的 `arch/x86/kernel/static_call.c` 第 109–111、157–173 行与 `arch/x86/kernel/alternative.c` 第 2778–2845、2865–2879 行说明，运行期改写指令可能经过 INT3 同步。现有串口不能证明改写与执行发生了什么交错，也不能从时钟告警推断 panic 原因。两份故障的原件和结论分列，沿用[首次集成的限制](../../交接/Dot本地集成.md#L99)。
+两次都是 `int3`，异常栈分别落在探针注册和创建进程。Linux 6.18 的 `arch/x86/kernel/static_call.c` 第 109–111、157–173 行与 `arch/x86/kernel/alternative.c` 第 2778–2845、2865–2879 行说明，运行期改写指令可能经过 INT3 同步。现有串口不能证明改写与执行发生了什么交错，也不能从时钟告警推断 panic 原因。两份故障的原件和结论分列，沿用[首次集成的限制](../P0.md#保留的反例)。
 
 本轮内建夹具从 [debug.config](../../../tests/proj63/stage3/debug.config#L104) 起步，基准配置关闭 BPF 系统调用、kprobes 和 ftrace。实际配置按每版 `.config` 核对。[guest.py](../../../tests/proj63/stage3/guest.py) 使用 KVM，[init](../../../tests/proj63/stage3/init) 只打印完成标记并执行 sleep。这里没有 clean C 加载器或定时 trampoline 套件。相同的公共锁函数仍可能在其他任务中执行。新 KVM 通过只能支持该镜像、这些调用及实际运行时长。
 
@@ -17,14 +17,14 @@
 |---|---|
 | 多线程 TCG | 历史异常保留。根因、同条件修正前后对照及连续 10 次冷启动均待补 |
 | 单线程 TCG | 仅沿用 clean C 的功能范围。更换线程模式会改变并发条件 |
-| 本机 WSL2 上的 KVM | [既有诊断](status-1220.md#L17-L25)及本次各客体记录按各自镜像核对。不能折算为两种历史触发的复验 |
-| 实板或赛方目标平台 | 缺测。[物理宿主方案](../kernadapt-cooperation/physical.md#L1-L18)仍由 KVM 引导测试核，不能用来签收裸机结果 |
+| 本机 WSL2 上的 KVM | [既有诊断](../../../evidence/proj63/2026-12-20-stage3/README.md)及本次各客体记录按各自镜像核对。不能折算为两种历史触发的复验 |
+| 实板或赛方目标平台 | 缺测。[物理宿主方案](../kernadapt-cooperation/physical.md#L1-L18)仍由 KVM 引导测试核，不能据此推断裸机结果 |
 
 关闭 #11 要分别恢复故障时的输入与加速器记录，先保留可复现的故障对照，再在相同触发方式下验因、连续冷启动 10 次和硬件复查。调整探针、切换后端或缩减诊断只能作为对照。当前保留风险，不能宣称通用 SMP 稳定。
 
-## #23 本轮补测的理由
+## 压力对照的设计依据
 
-- [路线 C 旧记录](../路线C阶段三-普通rwsem独立审查.md#L23-L42)在两读三写、混合优先级、250 ms 饱和窗中，W2 在原生、写者 PI、读者 PI 三臂分别有 0/6、4/6、4/6 个零服务窗。八次请求截止仍在等待，均在停压后进入。写者 PI 与读者 PI 两臂都出现过这一现象。另两批[仅有解码收据的对照](../../交接/Dot本地集成.md#L106)单独保留。
+- [路线 C 旧记录](../../../evidence/proj63/2026-12-07-route-stage3/README.md)在两读三写、混合优先级、250 ms 饱和窗中，W2 在原生、写者 PI、读者 PI 三臂分别有 0/6、4/6、4/6 个零服务窗。八次请求截止仍在等待，均在停压后进入。写者 PI 与读者 PI 两臂都出现过这一现象。另两批[仅有解码收据的对照](../P0.md#性能对照的适用范围)单独保留。
 - [双预约压力](../../../evidence/proj63/2026-12-16-latency/pressure/README.md#L3-L18)使用两名慢写者、三个 FIFO50 任务、8 µs 临界区和两个一秒窗口，包含不同的候选版本。[后续复核](../../../evidence/proj63/2026-12-16-latency/pressure/README.md#L50-L63)有服务次数和极值，不能用极值代替每次请求的 P99。本轮不重复这些启动。
 - [线程态 rwlock 的历史计时](../../../evidence/proj63/2026-12-16-latency/acceptance/qualified.md#L191-L194)中，480 万次递推的双读者场景，F 相对原生的写者等待 P99 在无干扰时缩短 0.88%，双干扰时延长 95.91%。原生自旋读段禁止抢占，线程态受干扰时 F 顺序捐赠。历史 [12,288 次请求中两段读工作均未相交](../../../evidence/proj63/2026-12-16-latency/README.md#L112-L119)。L 引入额外 FIFO50 线程，相对 F 缩短 45.95%，相对原生仍延长 5.28%。这些百分比只对应当时的线程态 rwlock，不能代入本轮普通 rwsem 或 UDF。
 
@@ -67,7 +67,7 @@ W2 的零服务从两半窗获取数之和判定。未决请求单列截止前�
 
 ### 复核入口
 
-主会话在已有重任务互斥锁内使用 [stage.sh](../../../tests/proj63/stage3/stage.sh) 选择 `pressure` 对象。各臂使用相同的测试版本，单独保留 `.config`、镜像、构建输入和启动记录。下列是新目录的一靴示例，`KA_RUN` 指向已经建好的镜像目录，`OUT` 必须是本次未用过的客体输出位置。已有启动直接走检查器。
+持有主机互斥锁后使用 [stage.sh](../../../tests/proj63/stage3/stage.sh) 选择 `pressure` 对象。各臂使用相同的测试版本，单独保留 `.config`、镜像、构建输入和启动记录。下列是新目录的一靴示例，`KA_RUN` 指向已经建好的镜像目录，`OUT` 必须是本次未用过的客体输出位置。已有启动直接走检查器。
 
 ```bash
 t=tests/proj63/stage3

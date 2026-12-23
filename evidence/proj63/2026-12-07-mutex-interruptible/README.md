@@ -1,6 +1,6 @@
 # 普通 mutex 可中断等待与双锁 PI 链
 
-LockCoop 现在可以在普通 `mutex_lock_interruptible` 受信号取消时，把公开调用、实际等待、内核捐赠与撤销关联到同一把锁。最终版在 x86-64 Linux 6.18 的 12 次冷启动中通过。两版先导和正式尝试均保留，其中第二版在注销 kprobe 时发生过一次内核 panic，具体探针身份及内核根因仍未确认。
+LockCoop 现在可以在普通 `mutex_lock_interruptible` 受信号取消时，把公开调用、实际等待、内核捐赠与撤销关联到同一把锁。最终版在 x86-64 Linux 6.18 的 12 次冷启动中通过。两版先导和正式尝试均保留，其中第二版在注销 kprobe 时发生过一次内核 panic，现有日志不足以定位具体探针及内核根因。
 
 ## 实现与对照
 
@@ -72,4 +72,4 @@ bash tests/proj63/route-stage1/build-tool.sh "$PWD" \
   "$HOME/wsl-sched-ext-6.18.58.1/source/tools/sched_ext" "$work/rebuilt-tool"
 ```
 
-本轮代码与实验使用 AI 辅助实现、回放和审查。原 LockCoop/KernAdapt、Linux mutex/rtmutex、七案夹具及原阶段一审计器延用其已有来源及许可。
+实现、回放与审查的工具参与见[团队说明](../../../docs/AI辅助开发说明.md#ai-辅助开发)。原 LockCoop/KernAdapt、Linux mutex/rtmutex、七案夹具及原阶段一审计器沿用其已有来源及许可。

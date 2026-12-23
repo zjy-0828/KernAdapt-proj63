@@ -33,7 +33,7 @@ def build():
     kit, log = src["KIT"], DATA / "build"
     patches, pre, post = src["audit"]()
     receipt = record(DATA / "source-roundtrip.json")
-    need(receipt["base"] == src["BASE"] and receipt["kit"] == src["MANIFEST"]
+    need(receipt["base"] == src["BASE"] and receipt["kit"] == src["ORIGINAL_MANIFEST"]
          and receipt["kernel_built"] is False and receipt["guests"] == 0, "source receipt scope")
     order = [(s["name"], s["reverse"], s["exit"]) for s in receipt["steps"]]
     need(order == [(k, False, 0) for k in patches] + [(k, True, 0) for k in reversed(patches)]

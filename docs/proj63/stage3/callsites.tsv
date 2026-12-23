@@ -1,200 +1,200 @@
-scope	object	file	line	source_normalized	kind	review_note	reviewer	human_review
-scan.refs	s_cred_lock	fs/udf/inode.c	1491	read_lock(&sbi->s_cred_lock);	首选	普通或隐藏 inode 的 FE/EFE 读取凭据	Codex AI	待人工复核
-scan.refs	s_cred_lock	fs/udf/inode.c	1517	read_unlock(&sbi->s_cred_lock);	首选	同任务释放后才检查链接数	Codex AI	待人工复核
-scan.refs	s_cred_lock	fs/udf/super.c	663	write_lock(&sbi->s_cred_lock);	首选	重配置先执行 sync_filesystem	Codex AI	待人工复核
-scan.refs	s_cred_lock	fs/udf/super.c	670	write_unlock(&sbi->s_cred_lock);	首选	同任务释放后才切换 LVID	Codex AI	待人工复核
-scan.refs	s_cred_lock	fs/udf/super.c	2180	rwlock_init(&sbi->s_cred_lock);	首选	唯一初始化，在装卷和建立根 inode 前完成	Codex AI	待人工复核
-scan.refs	s_cred_lock	fs/udf/udf_sb.h	136	rwlock_t s_cred_lock;	首选	位于 udf_sb_info 内部，受控字段见 129–135 行	Codex AI	待人工复核
-scan.refs	adfs_map_lock	fs/adfs/map.c	48	static DEFINE_RWLOCK(adfs_map_lock);	未选	本文件的静态锁仅见读侧，无法观察写者交接	Codex AI	待人工复核
-scan.refs	adfs_map_lock	fs/adfs/map.c	238	read_lock(&adfs_map_lock);	未选	本文件的静态锁仅见读侧，无法观察写者交接	Codex AI	待人工复核
-scan.refs	adfs_map_lock	fs/adfs/map.c	240	read_unlock(&adfs_map_lock);	未选	本文件的静态锁仅见读侧，无法观察写者交接	Codex AI	待人工复核
-scan.refs	binfmt_lock	fs/exec.c	89	static DEFINE_RWLOCK(binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	Codex AI	待人工复核
-scan.refs	binfmt_lock	fs/exec.c	93	write_lock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	Codex AI	待人工复核
-scan.refs	binfmt_lock	fs/exec.c	96	write_unlock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	Codex AI	待人工复核
-scan.refs	binfmt_lock	fs/exec.c	103	write_lock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	Codex AI	待人工复核
-scan.refs	binfmt_lock	fs/exec.c	105	write_unlock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	Codex AI	待人工复核
-scan.refs	binfmt_lock	fs/exec.c	1664	read_lock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	Codex AI	待人工复核
-scan.refs	binfmt_lock	fs/exec.c	1668	read_unlock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	Codex AI	待人工复核
-scan.refs	binfmt_lock	fs/exec.c	1672	read_lock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	Codex AI	待人工复核
-scan.refs	binfmt_lock	fs/exec.c	1675	read_unlock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	Codex AI	待人工复核
-scan.refs	binfmt_lock	fs/exec.c	1679	read_unlock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	Codex AI	待人工复核
-scan.refs	driver_name_lock	kernel/dma/debug.c	133	static DEFINE_RWLOCK(driver_name_lock);	排除	读写均保存并关中断	Codex AI	待人工复核
-scan.refs	driver_name_lock	kernel/dma/debug.c	206	read_lock_irqsave(&driver_name_lock, flags);	排除	读写均保存并关中断	Codex AI	待人工复核
-scan.refs	driver_name_lock	kernel/dma/debug.c	215	read_unlock_irqrestore(&driver_name_lock, flags);	排除	读写均保存并关中断	Codex AI	待人工复核
-scan.refs	driver_name_lock	kernel/dma/debug.c	733	read_lock_irqsave(&driver_name_lock, flags);	排除	读写均保存并关中断	Codex AI	待人工复核
-scan.refs	driver_name_lock	kernel/dma/debug.c	735	read_unlock_irqrestore(&driver_name_lock, flags);	排除	读写均保存并关中断	Codex AI	待人工复核
-scan.refs	driver_name_lock	kernel/dma/debug.c	760	write_lock_irqsave(&driver_name_lock, flags);	排除	读写均保存并关中断	Codex AI	待人工复核
-scan.refs	driver_name_lock	kernel/dma/debug.c	799	write_unlock_irqrestore(&driver_name_lock, flags);	排除	读写均保存并关中断	Codex AI	待人工复核
-scan.refs	kernfs_rename_lock	fs/kernfs/dir.c	230	guard(read_lock_irqsave)(&root->kernfs_rename_lock);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	Codex AI	待人工复核
-scan.refs	kernfs_rename_lock	fs/kernfs/dir.c	301	read_lock_irqsave(&root->kernfs_rename_lock, flags);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	Codex AI	待人工复核
-scan.refs	kernfs_rename_lock	fs/kernfs/dir.c	304	read_unlock_irqrestore(&root->kernfs_rename_lock, flags);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	Codex AI	待人工复核
-scan.refs	kernfs_rename_lock	fs/kernfs/dir.c	997	rwlock_init(&root->kernfs_rename_lock);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	Codex AI	待人工复核
-scan.refs	kernfs_rename_lock	fs/kernfs/dir.c	1795	write_lock_irq(&root->kernfs_rename_lock);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	Codex AI	待人工复核
-scan.refs	kernfs_rename_lock	fs/kernfs/dir.c	1803	write_unlock_irq(&root->kernfs_rename_lock);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	Codex AI	待人工复核
-scan.refs	kernfs_rename_lock	fs/kernfs/kernfs-internal.h	55	rwlock_t kernfs_rename_lock;	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	Codex AI	待人工复核
-scan.refs	kernfs_rename_lock	fs/kernfs/kernfs-internal.h	114	return lockdep_is_held(&kernfs_root(kn)->kernfs_rename_lock);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	Codex AI	待人工复核
-scan.refs	page_offline_rwsem	mm/util.c	1102	static DECLARE_RWSEM(page_offline_rwsem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	page_offline_rwsem	mm/util.c	1106	down_read(&page_offline_rwsem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	page_offline_rwsem	mm/util.c	1111	up_read(&page_offline_rwsem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	page_offline_rwsem	mm/util.c	1116	down_write(&page_offline_rwsem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	page_offline_rwsem	mm/util.c	1122	up_write(&page_offline_rwsem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	umhelper_sem	kernel/umh.c	37	static DECLARE_RWSEM(umhelper_sem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	umhelper_sem	kernel/umh.c	214	down_read(&umhelper_sem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	umhelper_sem	kernel/umh.c	224	up_read(&umhelper_sem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	umhelper_sem	kernel/umh.c	232	down_read(&umhelper_sem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	umhelper_sem	kernel/umh.c	246	down_read(&umhelper_sem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	umhelper_sem	kernel/umh.c	253	up_read(&umhelper_sem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	umhelper_sem	kernel/umh.c	259	down_read(&umhelper_sem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	umhelper_sem	kernel/umh.c	268	up_read(&umhelper_sem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	umhelper_sem	kernel/umh.c	281	down_write(&umhelper_sem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	umhelper_sem	kernel/umh.c	284	up_write(&umhelper_sem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	umhelper_sem	kernel/umh.c	300	down_write(&umhelper_sem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-scan.refs	umhelper_sem	kernel/umh.c	302	up_write(&umhelper_sem);	范围外	声明为 rw_semaphore	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/udf/Makefile	8	udf-objs := balloc.o dir.o file.o ialloc.o inode.o lowlevel.o namei.o \	模块组成	15 个 UDF 翻译单元，核对第 8–10 行	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/super.c	1758	error = fc->ops->get_tree(fc);	挂载	vfs_get_tree 调用文件系统 get_tree	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/udf/super.c	128	return get_tree_bdev(fc, udf_fill_super);	挂载	udf_get_tree 传入 udf_fill_super	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/super.c	1698	error = fill_super(s, fc);	新建	仅新超级块调用 fill_super，旧块不会重初始化	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/udf/super.c	2161	sbi = kzalloc(sizeof(*sbi), GFP_KERNEL);	分配	GFP_KERNEL 分配超级块私有结构，失败返回 -ENOMEM	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/udf/super.c	2165	sb->s_fs_info = sbi;	指针	先设置 s_fs_info，填充尚未完成	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/udf/super.c	2190	sb->s_op = &udf_sb_ops;	注册	在初始化锁后才绑定 s_op 与 s_export_op	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/super.c	1781	super_wake(sb, SB_BORN);	可用	get_tree 返回后发布 SB_BORN	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/udf/super.c	2328	kfree(sbi);	挂载失败	资源回收后释放 sbi，下一行清空 s_fs_info	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/udf/super.c	141	.kill_sb = kill_block_super,	卸载	kill_block_super 入口	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/super.c	1729	generic_shutdown_super(sb);	卸载	调用 generic_shutdown_super	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/super.c	642	sop->put_super(sb);	卸载	同步、逐出和销毁直接 I/O 完成队列后调用 put_super	Codex AI	待人工复核
-生命周期	s_cred_lock	fs/udf/super.c	2379	kfree(sb->s_fs_info);	卸载	udf_put_super 回收后清空指针，不应残留辅助线程或用户	Codex AI	待人工复核
-读入口	s_cred_lock	fs/udf/namei.c	1018	.lookup = udf_lookup,	查找	udf_dir_inode_operations.lookup	Codex AI	待人工复核
-读入口	s_cred_lock	fs/namei.c	1816	old = inode->i_op->lookup(inode, dentry, flags);	查找	VFS 慢查找调用 lookup，另见 1705 和 3774 行	Codex AI	待人工复核
-读入口	s_cred_lock	Documentation/filesystems/locking.rst	101	lookup: shared	可睡眠	95–101 行允许阻塞，目录可能持有 i_rwsem	Codex AI	待人工复核
-读入口	s_cred_lock	fs/udf/namei.c	127	inode = udf_iget(dir->i_sb, &loc);	普通获取	条目存在才进入，先释放迭代器，随后处理别名	Codex AI	待人工复核
-读入口	s_cred_lock	fs/exportfs/expfs.c	130	parent = mnt->mnt_sb->s_export_op->get_parent(dentry);	导出	reconnect_one 调用 get_parent	Codex AI	待人工复核
-读入口	s_cred_lock	fs/udf/namei.c	927	return d_obtain_alias(udf_iget(child->d_sb, &tloc));	普通获取	get_parent 查找上级，错误在取锁前退出	Codex AI	待人工复核
-读入口	s_cred_lock	fs/exportfs/expfs.c	456	result = nop->fh_to_dentry(mnt->mnt_sb, fid, fh_len, fileid_type);	导出	由句柄还原目录项	Codex AI	待人工复核
-读入口	s_cred_lock	fs/udf/namei.c	962	return udf_nfs_get_inode(sb, fid->udf.block, fid->udf.partref,	导出	fh_to_dentry 校验类型和长度后调用 udf_nfs_get_inode	Codex AI	待人工复核
-读入口	s_cred_lock	fs/exportfs/expfs.c	522	target_dir = nop->fh_to_parent(mnt->mnt_sb, fid,	导出	由句柄还原父节点	Codex AI	待人工复核
-读入口	s_cred_lock	fs/udf/namei.c	972	return udf_nfs_get_inode(sb, fid->udf.parent_block,	导出	fh_to_parent 校验类型和长度后调用 udf_nfs_get_inode	Codex AI	待人工复核
-读入口	s_cred_lock	fs/udf/namei.c	942	inode = udf_iget(sb, &loc);	普通获取	块号 0 先拒绝，generation 在返回后核对	Codex AI	待人工复核
-读入口	s_cred_lock	fs/udf/super.c	2302	inode = udf_iget(sb, &rootdir);	普通获取	装卷读取根目录，失败进入 error_out	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	2197	ret = udf_load_vrs(sb, uopt, silent, &fileset);	挂载	指定块大小和自动探测两支均进入 udf_load_vrs，另见 2201 行	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	2033	ret = udf_scan_anchors(sb, &sbi->s_last_block, fileset);	挂载	从锚点进入卷描述符序列	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	1919	ret = udf_load_sequence(sb, bh, fileset);	挂载	udf_check_anchor_block 调用 udf_load_sequence	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	1884	ret = udf_process_sequence(sb, main_s, main_e, fileset);	挂载	主序列返回 -EAGAIN 时在 1888 行改读备份	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	1846	ret = udf_load_partdesc(sb, data.part_descs_loc[i].rec.block);	挂载	逐个载入分区描述符	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	1321	ret = udf_fill_partdesc_info(sb, p, i);	分区	物理或可替代分区，另一类入口见 1346 行	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	1162	inode = udf_iget_special(sb, &loc);	特殊获取	未分配空间表，TAG_IDENT_USE 在读段前返回	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	1351	ret = udf_load_metadata_files(sb, i, type1_idx);	分区	元数据文件载入，底层分区由 type1_idx 指定	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	990	fe = udf_find_metadata_inode_efe(sb, mdata->s_meta_file_loc,	元数据	主元数据入口	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	997	fe = udf_find_metadata_inode_efe(sb, mdata->s_mirror_file_loc,	元数据	主元数据失败后尝试镜像	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	958	metadata_fe = udf_iget_special(sb, &addr);	特殊获取	上述两支及延迟回退均进入此处，错误或描述符类型不匹配退出	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	1021	fe = udf_iget_special(sb, &addr);	特殊获取	位图文件，失败时只读挂载可警告继续	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	1368	ret = udf_load_vat(sb, i, type1_idx);	分区	虚拟分区只读时加载 VAT	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	1232	udf_find_vat_block(sb, p_index, type1_index, sbi->s_last_block);	VAT	末块与备用末块，另见 1238 行	Codex AI	待人工复核
-特殊入口	s_cred_lock	fs/udf/super.c	1215	inode = udf_iget_special(sb, &ino);	特殊获取	搜索候选块，取到 inode 后退出循环	Codex AI	待人工复核
-延迟镜像	s_cred_lock	fs/udf/super.c	1529	map->s_partition_func = udf_get_pblock_meta25;	回调	元数据分区绑定 udf_get_pblock_meta25	Codex AI	待人工复核
-延迟镜像	s_cred_lock	fs/udf/udfdecl.h	215	return udf_get_pblock(sb, loc->logicalBlockNum,	映射	udf_get_lb_pblock 转到 udf_get_pblock	Codex AI	待人工复核
-延迟镜像	s_cred_lock	fs/udf/partition.c	37	return map->s_partition_func(sb, block, partition, offset);	分发	通过 s_partition_func 选择映射函数	Codex AI	待人工复核
-延迟镜像	s_cred_lock	fs/udf/partition.c	325	mdata->s_mirror_fe = udf_find_metadata_inode_efe(sb,	回退	主块映射失败且镜像未加载，按底层分区查镜像 inode	Codex AI	待人工复核
-延迟镜像	s_cred_lock	fs/udf/inode.c	428	down_read(&iinfo->i_data_sem);	锁序	非创建映射可在 i_data_sem 读侧内查块，440 行释放	Codex AI	待人工复核
-延迟镜像	s_cred_lock	fs/udf/inode.c	446	down_write(&iinfo->i_data_sem);	锁序	创建分支持 i_data_sem 写锁，455 行释放	Codex AI	待人工复核
-延迟镜像	s_cred_lock	fs/udf/inode.c	328	.dirty_folio = block_dirty_folio,	路径边界	dirty_folio 绑定通用 block_dirty_folio，未转入 UDF 块映射	Codex AI	待人工复核
-延迟镜像	s_cred_lock	Documentation/filesystems/locking.rst	277	All except dirty_folio and free_folio may block	可睡眠	地址空间操作的 dirty_folio 和 free_folio 为例外	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/balloc.c	43	bh = sb_bread(sb, udf_get_lb_pblock(sb, &loc, block));	read_block_bitmap	随后通过 sb_bread 读分配位图	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/dir.c	112	iblock = udf_get_lb_pblock(sb, &tloc, 0);	udf_readdir	发出目录项前映射	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/directory.c	139	blk = udf_get_lb_pblock(iter->dir->i_sb, &iter->eloc,	udf_readahead_dir	在预读提交前查块	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/directory.c	159	blk = udf_get_lb_pblock(iter->dir->i_sb, &iter->eloc, iter->loffset);	udf_fiiter_bread_blk	随后通过 sb_bread 读目录块	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/ialloc.c	88	inode->i_ino = udf_get_lb_pblock(sb, &iinfo->i_location, 0);	udf_new_inode	设置新建 inode 的物理编号	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/inode.c	434	map->pblk = udf_get_lb_pblock(inode->i_sb, &eloc,	udf_map_block	读分支在 i_data_sem 下	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/inode.c	819	map->pblk = udf_get_lb_pblock(inode->i_sb, &eloc, offset);	inode_getblk	已有映射，在分配分支	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/inode.c	930	map->pblk = udf_get_pblock(inode->i_sb, newblocknum,	inode_getblk	取新分配块地址	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/inode.c	1387	bh = udf_read_ptagged(inode->i_sb, iloc, 0, &ident);	udf_read_inode	读标签，间接项 1406 行，1426 行回跳也在锁前	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/inode.c	1406	ibh = udf_read_ptagged(inode->i_sb, iloc, 1, &ident);	udf_read_inode	间接项仍在取凭据锁之前，1426 行可回跳	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/inode.c	1743	udf_get_lb_pblock(inode->i_sb, &iinfo->i_location, 0));	udf_update_inode	1749 行才锁定当前 inode 的缓冲区	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/inode.c	1958	unsigned long block = udf_get_lb_pblock(sb, ino, 0);	__udf_iget	在外层 iget_locked 之前可递入镜像查找	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/inode.c	2005	bh = sb_getblk(sb, udf_get_lb_pblock(sb, &neloc, 0));	udf_setup_indirect_aext	获取间接扩展描述块	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/inode.c	2235	block = udf_get_lb_pblock(inode->i_sb, &epos->block, 0);	udf_next_aext	切换间接描述块，2236 行读块	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/misc.c	251	return udf_read_tagged(sb, udf_get_lb_pblock(sb, loc, offset),	udf_read_ptagged	带标签的间接读	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/namei.c	162	newblock = udf_get_pblock(inode->i_sb, *block,	udf_expand_dir_adinicb	扩展目录	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/namei.c	509	if (udf_get_lb_pblock(dir->i_sb, &tloc, 0) != inode->i_ino)	udf_rmdir	核对目录块号	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/namei.c	549	if (udf_get_lb_pblock(dir->i_sb, &tloc, 0) != inode->i_ino)	udf_unlink	核对目录项块号	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/namei.c	628	block = udf_get_pblock(sb, block,	udf_symlink	符号链接分配	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/namei.c	784	if (udf_get_lb_pblock(old_dir->i_sb, &tloc, 0) != old_inode->i_ino) {	udf_rename	核对旧目录项	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/namei.c	820	if (udf_get_lb_pblock(old_inode->i_sb, &tloc, 0) !=	udf_rename	核对上级块	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/namei.c	826	udf_get_lb_pblock(old_inode->i_sb, &tloc, 0));	udf_rename	错误日志参数也可查块	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/partition.c	96	return udf_get_pblock(sb, loc,	udf_get_pblock_virt15	虚拟块转换，先拒绝同分区递归	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/partition.c	294	phyblock = udf_get_pblock(sb, eloc.logicalBlockNum,	udf_try_read_meta	映射到物理或可替代分区	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/super.c	867	bh = udf_read_ptagged(sb, fileset, 0, &ident);	udf_find_fileset	挂载查文件集	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/super.c	2449	bh = udf_read_ptagged(sb, &loc, 0, &ident);	udf_count_free_bitmap	统计分区空闲空间，分区选择见 2518–2526 行	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/super.c	2472	newblock = udf_get_lb_pblock(sb, &loc, ++block);	udf_count_free_bitmap	读取后续位图块	Codex AI	待人工复核
-块映射	s_cred_lock	fs/udf/truncate.c	260	udf_get_lb_pblock(sb, &eloc, 0));	udf_truncate_extents	截断时更新扩展块	Codex AI	待人工复核
-读路径	s_cred_lock	fs/udf/udfdecl.h	147	return __udf_iget(sb, ino, true);	隐藏 inode	udf_iget_special 传入 true	Codex AI	待人工复核
-读路径	s_cred_lock	fs/udf/udfdecl.h	152	return __udf_iget(sb, ino, false);	普通 inode	udf_iget 传入 false	Codex AI	待人工复核
-读路径	s_cred_lock	fs/udf/inode.c	1959	struct inode *inode = iget_locked(sb, block);	汇合	所有分支先经 iget_locked	Codex AI	待人工复核
-读路径	s_cred_lock	fs/inode.c	1430	might_sleep();	可睡眠	iget_locked 要求可睡眠，1437 和 1477 行可等待 inode	Codex AI	待人工复核
-读路径	s_cred_lock	fs/inode.c	1458	spin_unlock(&inode_hash_lock);	非原子	新 inode 在 1457–1458 行释放 i_lock 和 inode_hash_lock	Codex AI	待人工复核
-读路径	s_cred_lock	fs/udf/inode.c	1965	if (!(inode->i_state & I_NEW)) {	绕过	未置 I_NEW 则跳过本 inode 的凭据读取，隐藏属性冲突直接返回	Codex AI	待人工复核
-读路径	s_cred_lock	fs/udf/inode.c	1974	err = udf_read_inode(inode, hidden_inode);	唯一调用	失败走 iget_failed，成功走 unlock_new_inode	Codex AI	待人工复核
-读路径	s_cred_lock	fs/udf/misc.c	199	bh = sb_bread(sb, block);	可睡眠	udf_read_ptagged 经 251 行转到 udf_read_tagged 内的 sb_bread	Codex AI	待人工复核
-读路径	s_cred_lock	fs/udf/inode.c	1668	iinfo->i_data = kmalloc(size, GFP_KERNEL);	可睡眠	FE 与 EFE 均先 GFP_KERNEL 分配，见 1458 和 1468 行	Codex AI	待人工复核
-读路径	s_cred_lock	fs/udf/inode.c	1487	return 0;	绕过	TAG_IDENT_USE 成功时直接返回，不取凭据锁	Codex AI	待人工复核
-读路径	s_cred_lock	fs/udf/udf_sb.h	172	return test_bit(flag, &UDF_SB(sb)->s_flags);	段内	UDF_QUERY_FLAG 仅 test_bit	Codex AI	待人工复核
-读路径	s_cred_lock	include/linux/fs.h	1610	inode->i_uid = make_kuid(i_user_ns(inode), uid);	段内	用户和组 ID 映射，另见 1615 行	Codex AI	待人工复核
-读路径	s_cred_lock	kernel/user_namespace.c	324	if (extents <= UID_GID_MAP_MAX_BASE_EXTENTS)	段内	启用用户命名空间时使用有界短表遍历或二分	Codex AI	待人工复核
-读路径	s_cred_lock	include/linux/uidgid.h	139	static inline kuid_t make_kuid(struct user_namespace *from, uid_t uid)	段内	关闭用户命名空间时的内联转换，另见 144 行	Codex AI	待人工复核
-读路径	s_cred_lock	fs/udf/inode.c	1683	mode = ((permissions) & 0007) |	段内	udf_convert_permissions 只做位转换	Codex AI	待人工复核
-读路径	s_cred_lock	fs/udf/inode.c	1522	ret = -ESTALE;	锁后	失效链接返回 -ESTALE，不会带锁到错误标签	Codex AI	待人工复核
-写入口	s_cred_lock	fs/fsopen.c	268	ret = reconfigure_super(fc);	重配置	vfs_cmd_reconfigure 已取 s_umount 写锁	Codex AI	待人工复核
-写入口	s_cred_lock	fs/namespace.c	3270	err = reconfigure_super(fc);	重挂载	旧式 mount 路径，lock_mount_hash 在回调后	Codex AI	待人工复核
-写入口	s_cred_lock	fs/namespace.c	1847	ret = reconfigure_super(fc);	根卸载	do_umount_root 持 s_umount 写锁	Codex AI	待人工复核
-写入口	s_cred_lock	drivers/tty/sysrq.c	202	emergency_remount();	紧急请求	SysRq 仅发起 emergency_remount	Codex AI	待人工复核
-写入口	s_cred_lock	fs/super.c	1137	schedule_work(work);	调度	工作队列把重挂载移到任务上下文	Codex AI	待人工复核
-写入口	s_cred_lock	fs/super.c	1125	SUPER_ITER_EXCL | SUPER_ITER_REVERSE);	迭代	以 SUPER_ITER_EXCL 遍历超级块	Codex AI	待人工复核
-写入口	s_cred_lock	fs/super.c	918	spin_unlock(&sb_lock);	非原子	先释放 sb_lock，再由 922–924 行在超级块锁下执行回调	Codex AI	待人工复核
-写入口	s_cred_lock	fs/super.c	1116	(void)reconfigure_super(fc);	紧急重挂载	已在工作队列内，按只读强制路径重配置	Codex AI	待人工复核
-写入口	s_cred_lock	fs/super.c	1076	retval = fc->ops->reconfigure(fc);	汇合	reconfigure_super 调用文件系统回调	Codex AI	待人工复核
-写入口	s_cred_lock	fs/udf/super.c	134	.reconfigure = udf_reconfigure,	注册	udf_context_ops.reconfigure 指向 udf_reconfigure	Codex AI	待人工复核
-写路径	s_cred_lock	fs/udf/super.c	659	return -EACCES;	绕过	不支持写挂载返回 -EACCES	Codex AI	待人工复核
-写路径	s_cred_lock	fs/udf/super.c	661	sync_filesystem(sb);	锁前	同步文件系统，后续才取凭据锁	Codex AI	待人工复核
-写路径	s_cred_lock	fs/sync.c	38	WARN_ON(!rwsem_is_locked(&sb->s_umount));	锁序	要求已持有 s_umount，43–44 行允许只读快速返回	Codex AI	待人工复核
-写路径	s_cred_lock	fs/udf/super.c	676	udf_close_lvid(sb);	锁后	读写状态改变时，在凭据锁外更新 LVID，另见 678 行	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/namei.c	1832	inode_lock_shared(inode);	睡眠锁	目录共享锁范围见 1832–1834 行	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/exportfs/expfs.c	67	spin_unlock(&inode->i_lock);	释放	别名搜索函数内释放 i_lock，不跨导出回调	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/exportfs/expfs.c	101	spin_unlock(&dentry->d_lock);	释放	父链检查函数内释放 d_lock，不跨 get_parent	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/super.c	785	spin_unlock(&sb_lock);	释放	sget_fc 发布初建超级块后释放 sb_lock	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/super.c	57	down_write(&sb->s_umount);	睡眠锁	超级块独占模式使用 s_umount 写侧	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/udf/inode.c	87	spin_unlock(&iinfo->i_extent_cache_lock);	释放	85 行开始的缓存清除段内不查块	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/udf/inode.c	108	spin_unlock(&iinfo->i_extent_cache_lock);	释放	97 行开始的缓存读取段只读缓存并保留引用	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/udf/inode.c	133	spin_unlock(&iinfo->i_extent_cache_lock);	释放	118 行开始的缓存更新段不查块	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/udf/inode.c	2446	err = udf_next_aext(inode, pos, eloc, elen, etype, 1);	间接范围	缓存读取调用在 2439 行，更新在 2457 行，遍历时未持缓存自旋锁	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/fs-writeback.c	1990	spin_unlock(&wb->list_lock);	释放	放开 wb->list_lock，2005 行释放 i_lock，2015 行才回写	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/fs-writeback.c	1780	spin_unlock(&inode->i_lock);	释放	1784 行调用 write_inode 前未带入 i_lock，分发见 1564 行	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/udf/inode.c	1712	return udf_update_inode(inode, wbc->sync_mode == WB_SYNC_ALL);	回写	udf_write_inode 进入 udf_update_inode	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/udf/inode.c	468	err = udf_map_block(inode, &map);	映射	udf_get_block 与 udf_get_block_wb 统一进入映射函数	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/mpage.c	222	if (args->get_block(inode, block_in_file, map_bh, 0))	读提交	mpage 读侧同步调用 get_block	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/mpage.c	545	if (mpd->get_block(inode, block_in_file, &map_bh, 1))	写提交	mpage 写侧同步调用 get_block	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/buffer.c	2145	err = get_block(inode, block, bh, 1);	缓冲写入	写准备阶段获取块，另查 1885、2420、2695、2764 行	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/udf/file.c	65	err = __block_write_begin(folio, 0, end, udf_get_block);	写缺页	有 folio 和失效锁，提交到 __block_write_begin	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/direct-io.c	648	ret = (*sdio->get_block)(dio->inode, fs_startblk,	直接I/O	提交端调用 get_block，936 行调用 get_more_blocks	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/direct-io.c	390	spin_unlock_irqrestore(&dio->bio_lock, flags);	完成端	bio_lock 只保护完成状态，完成端不调用 get_block	Codex AI	待人工复核
-上层锁	s_cred_lock	fs/udf/symlink.c	118	bh = udf_bread(inode, 0, 0, &err);	读提交	符号链接的 read_folio 可经 udf_bread 进入映射	Codex AI	待人工复核
-释放回调	s_cred_lock	fs/inode.c	1928	might_sleep();	可睡眠	iput 允许睡眠，1912 行先释放 i_lock 再 evict	Codex AI	待人工复核
-释放回调	s_cred_lock	fs/inode.c	807	spin_unlock(&inode->i_lock);	释放	evict 重新等待回写后释放 i_lock，810 行才调用 evict_inode	Codex AI	待人工复核
-释放回调	s_cred_lock	fs/udf/inode.c	145	udf_update_inode(inode, IS_SYNC(inode));	逐出	删除 inode 可触发截断与写回，须计入映射检查	Codex AI	待人工复核
-释放回调	s_cred_lock	fs/inode.c	325	inode->free_inode(inode);	RCU	由 i_callback 调用 free_inode	Codex AI	待人工复核
-释放回调	s_cred_lock	fs/udf/super.c	175	kmem_cache_free(udf_inode_cachep, UDF_I(inode));	RCU	UDF 的 free_inode 只释放缓存，不调用读写凭据	Codex AI	待人工复核
-释放回调	s_cred_lock	fs/udf/super.c	359	iput(mdata->s_metadata_fe);	清理	挂载失败及卸载期间先 iput 分区 inode，另见 351、362、365 行	Codex AI	待人工复核
-边界	s_cred_lock	fs/udf/ialloc.c	81	inode->i_uid = sbi->s_uid;	未加该锁	创建 inode 读取 UID 和 GID	Codex AI	待人工复核
-边界	s_cred_lock	fs/udf/file.c	226	!uid_eq(attr->ia_uid, UDF_SB(sb)->s_uid))	未加该锁	setattr 的 UID 与 GID 检查	Codex AI	待人工复核
-边界	s_cred_lock	fs/udf/super.c	246	uopt->uid = sbi->s_uid;	未加该锁	重新构造挂载选项	Codex AI	待人工复核
-边界	s_cred_lock	fs/udf/super.c	405	seq_printf(seq, ",uid=%u", from_kuid(&init_user_ns, sbi->s_uid));	未加该锁	输出挂载选项	Codex AI	待人工复核
-接口	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	50	#define proj63_thread_rwlock_reader_init(lock) do { \	初始化	启用读者登记时初始化实例专用的双槽与进展状态	Codex AI	待人工复核
-接口	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	55	#define proj63_thread_rwlock_reader_init(lock) do { \	初始化	仅写者继承时共用进展策略，读者保持匿名	Codex AI	待人工复核
-接口	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	61	#define proj63_thread_rwlock_reader_init(lock) do { \	初始化	关闭 RWLOCK_PI 时走原生自旋后端	Codex AI	待人工复核
-接口	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	70	might_sleep();	可睡眠	两种后端在读入口均要求任务可睡眠	Codex AI	待人工复核
-接口	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	91	might_sleep();	可睡眠	两种后端在写入口均要求任务可睡眠	Codex AI	待人工复核
-配置	s_cred_lock	fs/Kconfig	145	source "fs/udf/Kconfig"	依赖	UDF 位于 141–148 行的 BLOCK 条件内	Codex AI	待人工复核
-配置	s_cred_lock	fs/udf/Kconfig	2	config UDF_FS	依赖	UDF_FS 为 tristate，单次构建内所有翻译单元须一致	Codex AI	待人工复核
-配置	s_cred_lock	kernel/Kconfig.locks	296	depends on PROJ63_RWSEM_PI && !PREEMPT_RT	依赖	写者 PI 要求 RWSEM_PI 和非 RT	Codex AI	待人工复核
-配置	s_cred_lock	kernel/Kconfig.locks	306	depends on PROJ63_RWLOCK_PI && PROJ63_RWSEM_READER_PI && !PREEMPT_RT	依赖	读者 PI 额外要求 RWSEM_READER_PI	Codex AI	待人工复核
-配置	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	82	up_read(&lock->backend);	配对	读释放为 up_read，自旋后端释放在 84 行	Codex AI	待人工复核
-配置	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	103	up_write(&lock->backend);	配对	写释放为 up_write，自旋后端释放在 105 行	Codex AI	待人工复核
-配置	s_cred_lock	include/linux/rwsem.h	437	p->assist = NULL;	辅助	进展对象初始化时不关联辅助线程	Codex AI	待人工复核
+scope	object	file	line	source_normalized	kind	review_note	source_check	team_scope_confirmation
+scan.refs	s_cred_lock	fs/udf/inode.c	1491	read_lock(&sbi->s_cred_lock);	首选	普通或隐藏 inode 的 FE/EFE 读取凭据	两树逐行比对一致	已确认
+scan.refs	s_cred_lock	fs/udf/inode.c	1517	read_unlock(&sbi->s_cred_lock);	首选	同任务释放后才检查链接数	两树逐行比对一致	已确认
+scan.refs	s_cred_lock	fs/udf/super.c	663	write_lock(&sbi->s_cred_lock);	首选	重配置先执行 sync_filesystem	两树逐行比对一致	已确认
+scan.refs	s_cred_lock	fs/udf/super.c	670	write_unlock(&sbi->s_cred_lock);	首选	同任务释放后才切换 LVID	两树逐行比对一致	已确认
+scan.refs	s_cred_lock	fs/udf/super.c	2180	rwlock_init(&sbi->s_cred_lock);	首选	唯一初始化，在装卷和建立根 inode 前完成	两树逐行比对一致	已确认
+scan.refs	s_cred_lock	fs/udf/udf_sb.h	136	rwlock_t s_cred_lock;	首选	位于 udf_sb_info 内部，受控字段见 129–135 行	两树逐行比对一致	已确认
+scan.refs	adfs_map_lock	fs/adfs/map.c	48	static DEFINE_RWLOCK(adfs_map_lock);	未选	本文件的静态锁仅见读侧，无法观察写者交接	两树逐行比对一致	已确认
+scan.refs	adfs_map_lock	fs/adfs/map.c	238	read_lock(&adfs_map_lock);	未选	本文件的静态锁仅见读侧，无法观察写者交接	两树逐行比对一致	已确认
+scan.refs	adfs_map_lock	fs/adfs/map.c	240	read_unlock(&adfs_map_lock);	未选	本文件的静态锁仅见读侧，无法观察写者交接	两树逐行比对一致	已确认
+scan.refs	binfmt_lock	fs/exec.c	89	static DEFINE_RWLOCK(binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	两树逐行比对一致	已确认
+scan.refs	binfmt_lock	fs/exec.c	93	write_lock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	两树逐行比对一致	已确认
+scan.refs	binfmt_lock	fs/exec.c	96	write_unlock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	两树逐行比对一致	已确认
+scan.refs	binfmt_lock	fs/exec.c	103	write_lock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	两树逐行比对一致	已确认
+scan.refs	binfmt_lock	fs/exec.c	105	write_unlock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	两树逐行比对一致	已确认
+scan.refs	binfmt_lock	fs/exec.c	1664	read_lock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	两树逐行比对一致	已确认
+scan.refs	binfmt_lock	fs/exec.c	1668	read_unlock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	两树逐行比对一致	已确认
+scan.refs	binfmt_lock	fs/exec.c	1672	read_lock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	两树逐行比对一致	已确认
+scan.refs	binfmt_lock	fs/exec.c	1675	read_unlock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	两树逐行比对一致	已确认
+scan.refs	binfmt_lock	fs/exec.c	1679	read_unlock(&binfmt_lock);	保留原生	注册和注销有导出入口，模块调用上下文未穷尽	两树逐行比对一致	已确认
+scan.refs	driver_name_lock	kernel/dma/debug.c	133	static DEFINE_RWLOCK(driver_name_lock);	排除	读写均保存并关中断	两树逐行比对一致	已确认
+scan.refs	driver_name_lock	kernel/dma/debug.c	206	read_lock_irqsave(&driver_name_lock, flags);	排除	读写均保存并关中断	两树逐行比对一致	已确认
+scan.refs	driver_name_lock	kernel/dma/debug.c	215	read_unlock_irqrestore(&driver_name_lock, flags);	排除	读写均保存并关中断	两树逐行比对一致	已确认
+scan.refs	driver_name_lock	kernel/dma/debug.c	733	read_lock_irqsave(&driver_name_lock, flags);	排除	读写均保存并关中断	两树逐行比对一致	已确认
+scan.refs	driver_name_lock	kernel/dma/debug.c	735	read_unlock_irqrestore(&driver_name_lock, flags);	排除	读写均保存并关中断	两树逐行比对一致	已确认
+scan.refs	driver_name_lock	kernel/dma/debug.c	760	write_lock_irqsave(&driver_name_lock, flags);	排除	读写均保存并关中断	两树逐行比对一致	已确认
+scan.refs	driver_name_lock	kernel/dma/debug.c	799	write_unlock_irqrestore(&driver_name_lock, flags);	排除	读写均保存并关中断	两树逐行比对一致	已确认
+scan.refs	kernfs_rename_lock	fs/kernfs/dir.c	230	guard(read_lock_irqsave)(&root->kernfs_rename_lock);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	两树逐行比对一致	已确认
+scan.refs	kernfs_rename_lock	fs/kernfs/dir.c	301	read_lock_irqsave(&root->kernfs_rename_lock, flags);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	两树逐行比对一致	已确认
+scan.refs	kernfs_rename_lock	fs/kernfs/dir.c	304	read_unlock_irqrestore(&root->kernfs_rename_lock, flags);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	两树逐行比对一致	已确认
+scan.refs	kernfs_rename_lock	fs/kernfs/dir.c	997	rwlock_init(&root->kernfs_rename_lock);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	两树逐行比对一致	已确认
+scan.refs	kernfs_rename_lock	fs/kernfs/dir.c	1795	write_lock_irq(&root->kernfs_rename_lock);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	两树逐行比对一致	已确认
+scan.refs	kernfs_rename_lock	fs/kernfs/dir.c	1803	write_unlock_irq(&root->kernfs_rename_lock);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	两树逐行比对一致	已确认
+scan.refs	kernfs_rename_lock	fs/kernfs/kernfs-internal.h	55	rwlock_t kernfs_rename_lock;	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	两树逐行比对一致	已确认
+scan.refs	kernfs_rename_lock	fs/kernfs/kernfs-internal.h	114	return lockdep_is_held(&kernfs_root(kn)->kernfs_rename_lock);	排除	含 IRQ 写侧和 irqsave 读侧，含作用域 guard	两树逐行比对一致	已确认
+scan.refs	page_offline_rwsem	mm/util.c	1102	static DECLARE_RWSEM(page_offline_rwsem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	page_offline_rwsem	mm/util.c	1106	down_read(&page_offline_rwsem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	page_offline_rwsem	mm/util.c	1111	up_read(&page_offline_rwsem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	page_offline_rwsem	mm/util.c	1116	down_write(&page_offline_rwsem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	page_offline_rwsem	mm/util.c	1122	up_write(&page_offline_rwsem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	umhelper_sem	kernel/umh.c	37	static DECLARE_RWSEM(umhelper_sem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	umhelper_sem	kernel/umh.c	214	down_read(&umhelper_sem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	umhelper_sem	kernel/umh.c	224	up_read(&umhelper_sem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	umhelper_sem	kernel/umh.c	232	down_read(&umhelper_sem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	umhelper_sem	kernel/umh.c	246	down_read(&umhelper_sem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	umhelper_sem	kernel/umh.c	253	up_read(&umhelper_sem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	umhelper_sem	kernel/umh.c	259	down_read(&umhelper_sem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	umhelper_sem	kernel/umh.c	268	up_read(&umhelper_sem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	umhelper_sem	kernel/umh.c	281	down_write(&umhelper_sem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	umhelper_sem	kernel/umh.c	284	up_write(&umhelper_sem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	umhelper_sem	kernel/umh.c	300	down_write(&umhelper_sem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+scan.refs	umhelper_sem	kernel/umh.c	302	up_write(&umhelper_sem);	范围外	声明为 rw_semaphore	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/udf/Makefile	8	udf-objs := balloc.o dir.o file.o ialloc.o inode.o lowlevel.o namei.o \	模块组成	15 个 UDF 翻译单元，核对第 8–10 行	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/super.c	1758	error = fc->ops->get_tree(fc);	挂载	vfs_get_tree 调用文件系统 get_tree	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/udf/super.c	128	return get_tree_bdev(fc, udf_fill_super);	挂载	udf_get_tree 传入 udf_fill_super	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/super.c	1698	error = fill_super(s, fc);	新建	仅新超级块调用 fill_super，旧块不会重初始化	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/udf/super.c	2161	sbi = kzalloc(sizeof(*sbi), GFP_KERNEL);	分配	GFP_KERNEL 分配超级块私有结构，失败返回 -ENOMEM	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/udf/super.c	2165	sb->s_fs_info = sbi;	指针	先设置 s_fs_info，填充尚未完成	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/udf/super.c	2190	sb->s_op = &udf_sb_ops;	注册	在初始化锁后才绑定 s_op 与 s_export_op	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/super.c	1781	super_wake(sb, SB_BORN);	可用	get_tree 返回后发布 SB_BORN	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/udf/super.c	2328	kfree(sbi);	挂载失败	资源回收后释放 sbi，下一行清空 s_fs_info	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/udf/super.c	141	.kill_sb = kill_block_super,	卸载	kill_block_super 入口	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/super.c	1729	generic_shutdown_super(sb);	卸载	调用 generic_shutdown_super	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/super.c	642	sop->put_super(sb);	卸载	同步、逐出和销毁直接 I/O 完成队列后调用 put_super	两树逐行比对一致	已确认
+生命周期	s_cred_lock	fs/udf/super.c	2379	kfree(sb->s_fs_info);	卸载	udf_put_super 回收后清空指针，不应残留辅助线程或用户	两树逐行比对一致	已确认
+读入口	s_cred_lock	fs/udf/namei.c	1018	.lookup = udf_lookup,	查找	udf_dir_inode_operations.lookup	两树逐行比对一致	已确认
+读入口	s_cred_lock	fs/namei.c	1816	old = inode->i_op->lookup(inode, dentry, flags);	查找	VFS 慢查找调用 lookup，另见 1705 和 3774 行	两树逐行比对一致	已确认
+读入口	s_cred_lock	Documentation/filesystems/locking.rst	101	lookup: shared	可睡眠	95–101 行允许阻塞，目录可能持有 i_rwsem	两树逐行比对一致	已确认
+读入口	s_cred_lock	fs/udf/namei.c	127	inode = udf_iget(dir->i_sb, &loc);	普通获取	条目存在才进入，先释放迭代器，随后处理别名	两树逐行比对一致	已确认
+读入口	s_cred_lock	fs/exportfs/expfs.c	130	parent = mnt->mnt_sb->s_export_op->get_parent(dentry);	导出	reconnect_one 调用 get_parent	两树逐行比对一致	已确认
+读入口	s_cred_lock	fs/udf/namei.c	927	return d_obtain_alias(udf_iget(child->d_sb, &tloc));	普通获取	get_parent 查找上级，错误在取锁前退出	两树逐行比对一致	已确认
+读入口	s_cred_lock	fs/exportfs/expfs.c	456	result = nop->fh_to_dentry(mnt->mnt_sb, fid, fh_len, fileid_type);	导出	由句柄还原目录项	两树逐行比对一致	已确认
+读入口	s_cred_lock	fs/udf/namei.c	962	return udf_nfs_get_inode(sb, fid->udf.block, fid->udf.partref,	导出	fh_to_dentry 校验类型和长度后调用 udf_nfs_get_inode	两树逐行比对一致	已确认
+读入口	s_cred_lock	fs/exportfs/expfs.c	522	target_dir = nop->fh_to_parent(mnt->mnt_sb, fid,	导出	由句柄还原父节点	两树逐行比对一致	已确认
+读入口	s_cred_lock	fs/udf/namei.c	972	return udf_nfs_get_inode(sb, fid->udf.parent_block,	导出	fh_to_parent 校验类型和长度后调用 udf_nfs_get_inode	两树逐行比对一致	已确认
+读入口	s_cred_lock	fs/udf/namei.c	942	inode = udf_iget(sb, &loc);	普通获取	块号 0 先拒绝，generation 在返回后核对	两树逐行比对一致	已确认
+读入口	s_cred_lock	fs/udf/super.c	2302	inode = udf_iget(sb, &rootdir);	普通获取	装卷读取根目录，失败进入 error_out	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	2197	ret = udf_load_vrs(sb, uopt, silent, &fileset);	挂载	指定块大小和自动探测两支均进入 udf_load_vrs，另见 2201 行	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	2033	ret = udf_scan_anchors(sb, &sbi->s_last_block, fileset);	挂载	从锚点进入卷描述符序列	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	1919	ret = udf_load_sequence(sb, bh, fileset);	挂载	udf_check_anchor_block 调用 udf_load_sequence	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	1884	ret = udf_process_sequence(sb, main_s, main_e, fileset);	挂载	主序列返回 -EAGAIN 时在 1888 行改读备份	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	1846	ret = udf_load_partdesc(sb, data.part_descs_loc[i].rec.block);	挂载	逐个载入分区描述符	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	1321	ret = udf_fill_partdesc_info(sb, p, i);	分区	物理或可替代分区，另一类入口见 1346 行	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	1162	inode = udf_iget_special(sb, &loc);	特殊获取	未分配空间表，TAG_IDENT_USE 在读段前返回	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	1351	ret = udf_load_metadata_files(sb, i, type1_idx);	分区	元数据文件载入，底层分区由 type1_idx 指定	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	990	fe = udf_find_metadata_inode_efe(sb, mdata->s_meta_file_loc,	元数据	主元数据入口	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	997	fe = udf_find_metadata_inode_efe(sb, mdata->s_mirror_file_loc,	元数据	主元数据失败后尝试镜像	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	958	metadata_fe = udf_iget_special(sb, &addr);	特殊获取	上述两支及延迟回退均进入此处，错误或描述符类型不匹配退出	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	1021	fe = udf_iget_special(sb, &addr);	特殊获取	位图文件，失败时只读挂载可警告继续	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	1368	ret = udf_load_vat(sb, i, type1_idx);	分区	虚拟分区只读时加载 VAT	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	1232	udf_find_vat_block(sb, p_index, type1_index, sbi->s_last_block);	VAT	末块与备用末块，另见 1238 行	两树逐行比对一致	已确认
+特殊入口	s_cred_lock	fs/udf/super.c	1215	inode = udf_iget_special(sb, &ino);	特殊获取	搜索候选块，取到 inode 后退出循环	两树逐行比对一致	已确认
+延迟镜像	s_cred_lock	fs/udf/super.c	1529	map->s_partition_func = udf_get_pblock_meta25;	回调	元数据分区绑定 udf_get_pblock_meta25	两树逐行比对一致	已确认
+延迟镜像	s_cred_lock	fs/udf/udfdecl.h	215	return udf_get_pblock(sb, loc->logicalBlockNum,	映射	udf_get_lb_pblock 转到 udf_get_pblock	两树逐行比对一致	已确认
+延迟镜像	s_cred_lock	fs/udf/partition.c	37	return map->s_partition_func(sb, block, partition, offset);	分发	通过 s_partition_func 选择映射函数	两树逐行比对一致	已确认
+延迟镜像	s_cred_lock	fs/udf/partition.c	325	mdata->s_mirror_fe = udf_find_metadata_inode_efe(sb,	回退	主块映射失败且镜像未加载，按底层分区查镜像 inode	两树逐行比对一致	已确认
+延迟镜像	s_cred_lock	fs/udf/inode.c	428	down_read(&iinfo->i_data_sem);	锁序	非创建映射可在 i_data_sem 读侧内查块，440 行释放	两树逐行比对一致	已确认
+延迟镜像	s_cred_lock	fs/udf/inode.c	446	down_write(&iinfo->i_data_sem);	锁序	创建分支持 i_data_sem 写锁，455 行释放	两树逐行比对一致	已确认
+延迟镜像	s_cred_lock	fs/udf/inode.c	328	.dirty_folio = block_dirty_folio,	路径边界	dirty_folio 绑定通用 block_dirty_folio，未转入 UDF 块映射	两树逐行比对一致	已确认
+延迟镜像	s_cred_lock	Documentation/filesystems/locking.rst	277	All except dirty_folio and free_folio may block	可睡眠	地址空间操作的 dirty_folio 和 free_folio 为例外	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/balloc.c	43	bh = sb_bread(sb, udf_get_lb_pblock(sb, &loc, block));	read_block_bitmap	随后通过 sb_bread 读分配位图	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/dir.c	112	iblock = udf_get_lb_pblock(sb, &tloc, 0);	udf_readdir	发出目录项前映射	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/directory.c	139	blk = udf_get_lb_pblock(iter->dir->i_sb, &iter->eloc,	udf_readahead_dir	在预读提交前查块	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/directory.c	159	blk = udf_get_lb_pblock(iter->dir->i_sb, &iter->eloc, iter->loffset);	udf_fiiter_bread_blk	随后通过 sb_bread 读目录块	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/ialloc.c	88	inode->i_ino = udf_get_lb_pblock(sb, &iinfo->i_location, 0);	udf_new_inode	设置新建 inode 的物理编号	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/inode.c	434	map->pblk = udf_get_lb_pblock(inode->i_sb, &eloc,	udf_map_block	读分支在 i_data_sem 下	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/inode.c	819	map->pblk = udf_get_lb_pblock(inode->i_sb, &eloc, offset);	inode_getblk	已有映射，在分配分支	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/inode.c	930	map->pblk = udf_get_pblock(inode->i_sb, newblocknum,	inode_getblk	取新分配块地址	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/inode.c	1387	bh = udf_read_ptagged(inode->i_sb, iloc, 0, &ident);	udf_read_inode	读标签，间接项 1406 行，1426 行回跳也在锁前	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/inode.c	1406	ibh = udf_read_ptagged(inode->i_sb, iloc, 1, &ident);	udf_read_inode	间接项仍在取凭据锁之前，1426 行可回跳	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/inode.c	1743	udf_get_lb_pblock(inode->i_sb, &iinfo->i_location, 0));	udf_update_inode	1749 行才锁定当前 inode 的缓冲区	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/inode.c	1958	unsigned long block = udf_get_lb_pblock(sb, ino, 0);	__udf_iget	在外层 iget_locked 之前可递入镜像查找	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/inode.c	2005	bh = sb_getblk(sb, udf_get_lb_pblock(sb, &neloc, 0));	udf_setup_indirect_aext	获取间接扩展描述块	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/inode.c	2235	block = udf_get_lb_pblock(inode->i_sb, &epos->block, 0);	udf_next_aext	切换间接描述块，2236 行读块	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/misc.c	251	return udf_read_tagged(sb, udf_get_lb_pblock(sb, loc, offset),	udf_read_ptagged	带标签的间接读	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/namei.c	162	newblock = udf_get_pblock(inode->i_sb, *block,	udf_expand_dir_adinicb	扩展目录	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/namei.c	509	if (udf_get_lb_pblock(dir->i_sb, &tloc, 0) != inode->i_ino)	udf_rmdir	核对目录块号	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/namei.c	549	if (udf_get_lb_pblock(dir->i_sb, &tloc, 0) != inode->i_ino)	udf_unlink	核对目录项块号	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/namei.c	628	block = udf_get_pblock(sb, block,	udf_symlink	符号链接分配	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/namei.c	784	if (udf_get_lb_pblock(old_dir->i_sb, &tloc, 0) != old_inode->i_ino) {	udf_rename	核对旧目录项	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/namei.c	820	if (udf_get_lb_pblock(old_inode->i_sb, &tloc, 0) !=	udf_rename	核对上级块	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/namei.c	826	udf_get_lb_pblock(old_inode->i_sb, &tloc, 0));	udf_rename	错误日志参数也可查块	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/partition.c	96	return udf_get_pblock(sb, loc,	udf_get_pblock_virt15	虚拟块转换，先拒绝同分区递归	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/partition.c	294	phyblock = udf_get_pblock(sb, eloc.logicalBlockNum,	udf_try_read_meta	映射到物理或可替代分区	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/super.c	867	bh = udf_read_ptagged(sb, fileset, 0, &ident);	udf_find_fileset	挂载查文件集	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/super.c	2449	bh = udf_read_ptagged(sb, &loc, 0, &ident);	udf_count_free_bitmap	统计分区空闲空间，分区选择见 2518–2526 行	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/super.c	2472	newblock = udf_get_lb_pblock(sb, &loc, ++block);	udf_count_free_bitmap	读取后续位图块	两树逐行比对一致	已确认
+块映射	s_cred_lock	fs/udf/truncate.c	260	udf_get_lb_pblock(sb, &eloc, 0));	udf_truncate_extents	截断时更新扩展块	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/udf/udfdecl.h	147	return __udf_iget(sb, ino, true);	隐藏 inode	udf_iget_special 传入 true	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/udf/udfdecl.h	152	return __udf_iget(sb, ino, false);	普通 inode	udf_iget 传入 false	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/udf/inode.c	1959	struct inode *inode = iget_locked(sb, block);	汇合	所有分支先经 iget_locked	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/inode.c	1430	might_sleep();	可睡眠	iget_locked 要求可睡眠，1437 和 1477 行可等待 inode	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/inode.c	1458	spin_unlock(&inode_hash_lock);	非原子	新 inode 在 1457–1458 行释放 i_lock 和 inode_hash_lock	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/udf/inode.c	1965	if (!(inode->i_state & I_NEW)) {	绕过	未置 I_NEW 则跳过本 inode 的凭据读取，隐藏属性冲突直接返回	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/udf/inode.c	1974	err = udf_read_inode(inode, hidden_inode);	唯一调用	失败走 iget_failed，成功走 unlock_new_inode	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/udf/misc.c	199	bh = sb_bread(sb, block);	可睡眠	udf_read_ptagged 经 251 行转到 udf_read_tagged 内的 sb_bread	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/udf/inode.c	1668	iinfo->i_data = kmalloc(size, GFP_KERNEL);	可睡眠	FE 与 EFE 均先 GFP_KERNEL 分配，见 1458 和 1468 行	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/udf/inode.c	1487	return 0;	绕过	TAG_IDENT_USE 成功时直接返回，不取凭据锁	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/udf/udf_sb.h	172	return test_bit(flag, &UDF_SB(sb)->s_flags);	段内	UDF_QUERY_FLAG 仅 test_bit	两树逐行比对一致	已确认
+读路径	s_cred_lock	include/linux/fs.h	1610	inode->i_uid = make_kuid(i_user_ns(inode), uid);	段内	用户和组 ID 映射，另见 1615 行	两树逐行比对一致	已确认
+读路径	s_cred_lock	kernel/user_namespace.c	324	if (extents <= UID_GID_MAP_MAX_BASE_EXTENTS)	段内	启用用户命名空间时使用有界短表遍历或二分	两树逐行比对一致	已确认
+读路径	s_cred_lock	include/linux/uidgid.h	139	static inline kuid_t make_kuid(struct user_namespace *from, uid_t uid)	段内	关闭用户命名空间时的内联转换，另见 144 行	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/udf/inode.c	1683	mode = ((permissions) & 0007) |	段内	udf_convert_permissions 只做位转换	两树逐行比对一致	已确认
+读路径	s_cred_lock	fs/udf/inode.c	1522	ret = -ESTALE;	锁后	失效链接返回 -ESTALE，不会带锁到错误标签	两树逐行比对一致	已确认
+写入口	s_cred_lock	fs/fsopen.c	268	ret = reconfigure_super(fc);	重配置	vfs_cmd_reconfigure 已取 s_umount 写锁	两树逐行比对一致	已确认
+写入口	s_cred_lock	fs/namespace.c	3270	err = reconfigure_super(fc);	重挂载	旧式 mount 路径，lock_mount_hash 在回调后	两树逐行比对一致	已确认
+写入口	s_cred_lock	fs/namespace.c	1847	ret = reconfigure_super(fc);	根卸载	do_umount_root 持 s_umount 写锁	两树逐行比对一致	已确认
+写入口	s_cred_lock	drivers/tty/sysrq.c	202	emergency_remount();	紧急请求	SysRq 仅发起 emergency_remount	两树逐行比对一致	已确认
+写入口	s_cred_lock	fs/super.c	1137	schedule_work(work);	调度	工作队列把重挂载移到任务上下文	两树逐行比对一致	已确认
+写入口	s_cred_lock	fs/super.c	1125	SUPER_ITER_EXCL | SUPER_ITER_REVERSE);	迭代	以 SUPER_ITER_EXCL 遍历超级块	两树逐行比对一致	已确认
+写入口	s_cred_lock	fs/super.c	918	spin_unlock(&sb_lock);	非原子	先释放 sb_lock，再由 922–924 行在超级块锁下执行回调	两树逐行比对一致	已确认
+写入口	s_cred_lock	fs/super.c	1116	(void)reconfigure_super(fc);	紧急重挂载	已在工作队列内，按只读强制路径重配置	两树逐行比对一致	已确认
+写入口	s_cred_lock	fs/super.c	1076	retval = fc->ops->reconfigure(fc);	汇合	reconfigure_super 调用文件系统回调	两树逐行比对一致	已确认
+写入口	s_cred_lock	fs/udf/super.c	134	.reconfigure = udf_reconfigure,	注册	udf_context_ops.reconfigure 指向 udf_reconfigure	两树逐行比对一致	已确认
+写路径	s_cred_lock	fs/udf/super.c	659	return -EACCES;	绕过	不支持写挂载返回 -EACCES	两树逐行比对一致	已确认
+写路径	s_cred_lock	fs/udf/super.c	661	sync_filesystem(sb);	锁前	同步文件系统，后续才取凭据锁	两树逐行比对一致	已确认
+写路径	s_cred_lock	fs/sync.c	38	WARN_ON(!rwsem_is_locked(&sb->s_umount));	锁序	要求已持有 s_umount，43–44 行允许只读快速返回	两树逐行比对一致	已确认
+写路径	s_cred_lock	fs/udf/super.c	676	udf_close_lvid(sb);	锁后	读写状态改变时，在凭据锁外更新 LVID，另见 678 行	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/namei.c	1832	inode_lock_shared(inode);	睡眠锁	目录共享锁范围见 1832–1834 行	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/exportfs/expfs.c	67	spin_unlock(&inode->i_lock);	释放	别名搜索函数内释放 i_lock，不跨导出回调	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/exportfs/expfs.c	101	spin_unlock(&dentry->d_lock);	释放	父链检查函数内释放 d_lock，不跨 get_parent	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/super.c	785	spin_unlock(&sb_lock);	释放	sget_fc 发布初建超级块后释放 sb_lock	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/super.c	57	down_write(&sb->s_umount);	睡眠锁	超级块独占模式使用 s_umount 写侧	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/udf/inode.c	87	spin_unlock(&iinfo->i_extent_cache_lock);	释放	85 行开始的缓存清除段内不查块	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/udf/inode.c	108	spin_unlock(&iinfo->i_extent_cache_lock);	释放	97 行开始的缓存读取段只读缓存并保留引用	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/udf/inode.c	133	spin_unlock(&iinfo->i_extent_cache_lock);	释放	118 行开始的缓存更新段不查块	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/udf/inode.c	2446	err = udf_next_aext(inode, pos, eloc, elen, etype, 1);	间接范围	缓存读取调用在 2439 行，更新在 2457 行，遍历时未持缓存自旋锁	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/fs-writeback.c	1990	spin_unlock(&wb->list_lock);	释放	放开 wb->list_lock，2005 行释放 i_lock，2015 行才回写	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/fs-writeback.c	1780	spin_unlock(&inode->i_lock);	释放	1784 行调用 write_inode 前未带入 i_lock，分发见 1564 行	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/udf/inode.c	1712	return udf_update_inode(inode, wbc->sync_mode == WB_SYNC_ALL);	回写	udf_write_inode 进入 udf_update_inode	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/udf/inode.c	468	err = udf_map_block(inode, &map);	映射	udf_get_block 与 udf_get_block_wb 统一进入映射函数	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/mpage.c	222	if (args->get_block(inode, block_in_file, map_bh, 0))	读提交	mpage 读侧同步调用 get_block	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/mpage.c	545	if (mpd->get_block(inode, block_in_file, &map_bh, 1))	写提交	mpage 写侧同步调用 get_block	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/buffer.c	2145	err = get_block(inode, block, bh, 1);	缓冲写入	写准备阶段获取块，另查 1885、2420、2695、2764 行	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/udf/file.c	65	err = __block_write_begin(folio, 0, end, udf_get_block);	写缺页	有 folio 和失效锁，提交到 __block_write_begin	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/direct-io.c	648	ret = (*sdio->get_block)(dio->inode, fs_startblk,	直接I/O	提交端调用 get_block，936 行调用 get_more_blocks	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/direct-io.c	390	spin_unlock_irqrestore(&dio->bio_lock, flags);	完成端	bio_lock 只保护完成状态，完成端不调用 get_block	两树逐行比对一致	已确认
+上层锁	s_cred_lock	fs/udf/symlink.c	118	bh = udf_bread(inode, 0, 0, &err);	读提交	符号链接的 read_folio 可经 udf_bread 进入映射	两树逐行比对一致	已确认
+释放回调	s_cred_lock	fs/inode.c	1928	might_sleep();	可睡眠	iput 允许睡眠，1912 行先释放 i_lock 再 evict	两树逐行比对一致	已确认
+释放回调	s_cred_lock	fs/inode.c	807	spin_unlock(&inode->i_lock);	释放	evict 重新等待回写后释放 i_lock，810 行才调用 evict_inode	两树逐行比对一致	已确认
+释放回调	s_cred_lock	fs/udf/inode.c	145	udf_update_inode(inode, IS_SYNC(inode));	逐出	删除 inode 可触发截断与写回，须计入映射检查	两树逐行比对一致	已确认
+释放回调	s_cred_lock	fs/inode.c	325	inode->free_inode(inode);	RCU	由 i_callback 调用 free_inode	两树逐行比对一致	已确认
+释放回调	s_cred_lock	fs/udf/super.c	175	kmem_cache_free(udf_inode_cachep, UDF_I(inode));	RCU	UDF 的 free_inode 只释放缓存，不调用读写凭据	两树逐行比对一致	已确认
+释放回调	s_cred_lock	fs/udf/super.c	359	iput(mdata->s_metadata_fe);	清理	挂载失败及卸载期间先 iput 分区 inode，另见 351、362、365 行	两树逐行比对一致	已确认
+边界	s_cred_lock	fs/udf/ialloc.c	81	inode->i_uid = sbi->s_uid;	未加该锁	创建 inode 读取 UID 和 GID	两树逐行比对一致	已确认
+边界	s_cred_lock	fs/udf/file.c	226	!uid_eq(attr->ia_uid, UDF_SB(sb)->s_uid))	未加该锁	setattr 的 UID 与 GID 检查	两树逐行比对一致	已确认
+边界	s_cred_lock	fs/udf/super.c	246	uopt->uid = sbi->s_uid;	未加该锁	重新构造挂载选项	两树逐行比对一致	已确认
+边界	s_cred_lock	fs/udf/super.c	405	seq_printf(seq, ",uid=%u", from_kuid(&init_user_ns, sbi->s_uid));	未加该锁	输出挂载选项	两树逐行比对一致	已确认
+接口	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	50	#define proj63_thread_rwlock_reader_init(lock) do { \	初始化	启用读者登记时初始化实例专用的双槽与进展状态	两树逐行比对一致	已确认
+接口	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	55	#define proj63_thread_rwlock_reader_init(lock) do { \	初始化	仅写者继承时共用进展策略，读者保持匿名	两树逐行比对一致	已确认
+接口	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	61	#define proj63_thread_rwlock_reader_init(lock) do { \	初始化	关闭 RWLOCK_PI 时走原生自旋后端	两树逐行比对一致	已确认
+接口	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	70	might_sleep();	可睡眠	两种后端在读入口均要求任务可睡眠	两树逐行比对一致	已确认
+接口	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	91	might_sleep();	可睡眠	两种后端在写入口均要求任务可睡眠	两树逐行比对一致	已确认
+配置	s_cred_lock	fs/Kconfig	145	source "fs/udf/Kconfig"	依赖	UDF 位于 141–148 行的 BLOCK 条件内	两树逐行比对一致	已确认
+配置	s_cred_lock	fs/udf/Kconfig	2	config UDF_FS	依赖	UDF_FS 为 tristate，单次构建内所有翻译单元须一致	两树逐行比对一致	已确认
+配置	s_cred_lock	kernel/Kconfig.locks	296	depends on PROJ63_RWSEM_PI && !PREEMPT_RT	依赖	写者 PI 要求 RWSEM_PI 和非 RT	两树逐行比对一致	已确认
+配置	s_cred_lock	kernel/Kconfig.locks	306	depends on PROJ63_RWLOCK_PI && PROJ63_RWSEM_READER_PI && !PREEMPT_RT	依赖	读者 PI 额外要求 RWSEM_READER_PI	两树逐行比对一致	已确认
+配置	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	82	up_read(&lock->backend);	配对	读释放为 up_read，自旋后端释放在 84 行	两树逐行比对一致	已确认
+配置	s_cred_lock	include/linux/proj63_thread_rwlock_reader.h	103	up_write(&lock->backend);	配对	写释放为 up_write，自旋后端释放在 105 行	两树逐行比对一致	已确认
+配置	s_cred_lock	include/linux/rwsem.h	437	p->assist = NULL;	辅助	进展对象初始化时不关联辅助线程	两树逐行比对一致	已确认

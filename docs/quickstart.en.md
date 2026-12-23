@@ -14,7 +14,7 @@ Choose the path that matches your goal:
 ## Offline demo
 
 ```bash
-git clone https://github.com/Lss-lmj/kernadapt-industry-2026.git kernadapt
+git clone https://github.com/zjy-0828/KernAdapt-proj63.git kernadapt
 cd kernadapt
 python3 demo/run_demo.py --out results/demo
 ```

@@ -4,6 +4,8 @@ Xinjiang University · Team -xju- · Proj63 · Linux lock priority propagation
 
 Start with the [competition overview](../README.md), [design report](../proj63-Linux锁优先级传递.md) and [review guide](proj63/JUDGE_QUICKSTART.zh.md). The kernel propagates priority along lock dependencies and withdraws donations on cancellation or handoff. LockCoop checks lock and task identity before extending a time slice or choosing a CPU.
 
+LockCoop, LockBoost, LockNest and the control plane originate from the KernAdapt-PI team’s [original work](原作与本届增量说明.md).
+
 ## Reading the results
 
 - [Writer reservation Q](proj63/stage3/final.md) covered 12 reachable PI configurations across four debug settings. Two tested cancellation chains restored priorities in the order 19 → 59 → 89. The 4 ms threshold triggers reservation aging. The longest completed wait in this study was 7.524 ms.

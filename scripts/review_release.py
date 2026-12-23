@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Read-only cross-check of the published tables, prepared with Codex.
+"""Read-only cross-check of the published tables, prepared with AI assistance.
 
 No guest, model service, Git history or network is required. This checks
 archived summaries and paired values, not authenticity of the experiment.

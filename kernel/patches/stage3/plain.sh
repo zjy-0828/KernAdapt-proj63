@@ -64,11 +64,11 @@ printf 'dir /dev 755 0 0\nnod /dev/console 600 0 0 c 5 1\nfile /init %s/init 755
 "$o/usr/gen_init_cpio" list > plain.cpio
 sha256sum bzImage .config System.map Module.symvers receipt.json Makefile *.c init plain.cpio > files.sha256
 date -Is > built
-python3 -IB - "$S" "$d" <<'PY'
+python3 -IB - "$S" "$d" "$T/udf" <<'PY'
 from pathlib import Path
 import sys,re
-s,d = map(Path,sys.argv[1:])
-sys.path.insert(0,str(s/"team1"))
+s,d,launcher = map(Path,sys.argv[1:])
+sys.path.insert(0,str(launcher))
 from udfguest import boot,digest
 media = s/"results/stage3.udf"
 assert digest(media)=="537e737b1f5c1876d3c385a5044228834c48f0debbb6674515e752ce8641573c"

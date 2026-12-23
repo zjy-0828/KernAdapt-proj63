@@ -16,7 +16,7 @@
 
 在仓库根目录执行 bash tests/proj63/pi-completion/replay-owner-waker.sh。离线复算无需客体镜像；raw.tar.gz 保存 argv、每靴完整串口、散列、plan、启动及各臂配置。精确本地启动输入和生成镜像保存在 /home/zhoujingyi/proj63-vm-stage1/owner-waker-1209 和 park-event-1209。三类锁现场功能回归和两靴失败记录在 three-lock-live-v2.tar.gz；首次判读版保留，最终版校验了编码的 loader 日志。局部单测以候选ELF运行，不代表三个锁型都能产生相同的应用性能收益。
 
-配套实验独立保存在本机的 KernAdapt-proj63-park、KernAdapt-proj63-partial 和 KernAdapt-proj63-sem-lifetime。未合并分支。这些仓库各自含证据与复算入口，查阅工程主看板。
+配套实验独立保存在本机的 KernAdapt-proj63-park、KernAdapt-proj63-partial 和 KernAdapt-proj63-sem-lifetime。未合并分支。这些仓库各自含证据与复算入口，可按[实验索引](../../../docs/README.md)查阅各批次的适用范围。
 
 **其他候选的终判。** 服务域只将 W 和两个后台线程显式设为 EXT，保持 CPU 与工作量。对原生典型1.518、CPU1.972、慢后台0.820；同域 Helper 开/关的典型比0.0121，说明 Helper 对 EXT 内真实竞争有效。自然输入1024次只有2次需要重复预检；阻塞后重读的变体在每16次一次、W 延迟退场2ms线程CPU的定向压力中，L预检CPU为原来0.446、读取数0.177、墙钟0.676（六组同向）。自然输入独立18靴该变体对原生典型1.386、CPU2.823，故仅保留为针对罕见忙轮询的夹具改进，不作为默认调度优化。分支 proj63-park-block-recheck。IP采样在 PAUSE 后循环回边看到了原生与K的样本，不能由该分布计算每个请求的虚拟化停顿或自旋指令独占CPU。
 

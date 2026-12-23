@@ -10,13 +10,13 @@
 
 ## 17｜状态与实现对应
 
-tests/rwlock/build.sh 只向原版 Linux 6.18 应用一次 kernel/locking/rwlock/linux-6.18-v5.patch（以下为该补丁行号），核对 postimage 和 A/B/C 配置。历史 patches/proj63/rwsem-reader-pi.patch、同名 fast 历史补丁、学长 v3 与冻结 V5 不是同一构建序列。
+tests/rwlock/build.sh 只向原版 Linux 6.18 应用一次 kernel/locking/rwlock/linux-6.18-v5.patch（以下为该补丁行号），核对 postimage 和 A/B/C 配置。历史 patches/proj63/rwsem-reader-pi.patch、同名 fast 历史补丁、历史 v3 与冻结 V5 不是同一构建序列。
 
 |模型动作|来源与约定|
 |---|---|
 |初态|三个不同读者均已取得物理读引用；每人只获取一次同一对象。两个槽，无新入场；负数为开闸，写者扣除偏置（3021）后关闸。|
 |V5 pre → try → publish|3457 先判闸，3462 试占 guard，3464–65 发布。登记后才承诺受已关闸写者扫描，不允许发布在本槽最后一次访问结束之后，这是加强验收要求。|
-|claim-first|用学长 v3 的 rwsem-reader-fast.patch 第 23、31–34、48–49 行而非其注释：先持 guard，非负放弃并在物理层继续作为匿名读者，负数承诺发布。检查后关闸但发布前仍持 guard 是合法交错。serialized-reference 将检查与发布折叠为一步，作为有序参考，不等同于旧版掩码实现。|
+|claim-first|使用历史 v3 的 rwsem-reader-fast.patch 第 23、31–34、48–49 行而非其注释：先持 guard，非负放弃并在物理层继续作为匿名读者，负数承诺发布。检查后关闸但发布前仍持 guard 是合法交错。serialized-reference 将检查与发布折叠为一步，作为有序参考，不等同于旧版掩码实现。|
 |W:lock / unlock|3514–3522 逐槽，加锁时如被读者占用则阻塞。单扫两次访问，双扫四次。只有最后一次访问后仍有发布时才判晚登记。模型不模拟实际 PI 调度、写者中断、空锁快速分支；无引用后仍走剩余空槽以统一状态。|
 |clear → unlock → up_read|3485–3496、4002–4005，单层读者最终清任务、解 guard、撤物理引用；计数为未 done 的读者数。每个读者独立累计发布次数，不能靠当前槽中只保留一个名字代替。|
 

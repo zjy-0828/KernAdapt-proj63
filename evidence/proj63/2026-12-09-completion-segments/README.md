@@ -1,6 +1,6 @@
 # 真实 PI 校验代理的线程 CPU 分解
 
-独立诊断，CPU 16/18/20/22。基准源为 526c301 的 fixture.c，B/C/G 分别使用该轮已知的 Linux PI、学长原版、整段 CPU 预算和缓存身份方案。独立编译控制及探针程序，正式夹具未改。控制及探针各两次冷启/臂，顺序 BCG/GCB/BCG/GCB，12/12 完成。探针按请求、按线程采集 CLOCK_THREAD_CPUTIME_ID，每个线程段用同一线程内时间戳相减。所有新增逐请求日志延迟到正例窗口结束后再输出。原正式夹具自身日志在窗口内。
+独立诊断，CPU 16/18/20/22。基准源为 526c301 的 fixture.c，B/C/G 分别使用该轮已知的 Linux PI、原作、整段 CPU 预算和缓存身份方案。独立编译控制及探针程序，正式夹具未改。控制及探针各两次冷启/臂，顺序 BCG/GCB/BCG/GCB，12/12 完成。探针按请求、按线程采集 CLOCK_THREAD_CPUTIME_ID，每个线程段用同一线程内时间戳相减。所有新增逐请求日志延迟到正例窗口结束后再输出。原正式夹具自身日志在窗口内。
 
 boots.csv 中时间单位为 ns/请求。L_reference 是参考页校验，prewait 等待 W 休眠，donation_check 包含取得锁、通知 H、检查 owner 字及真实捐赠；publish 包含统计读取、预算与注册；completion 包含唤醒与等待；unlock_verify 包含解锁、等待 H 与正确性校验；retire 包含统计和票据退休；log 是正式夹具原有逐行输出。H_lock 包含系统调用、阻塞与返回的线程 CPU（不含离 CPU 等待），H_unlock 在 H 发出完成信号前结束。W_notify_prep 在发通知之前结束，不是通知 syscall 成本；循环头及信号等其余 CPU 可以通过全窗线程 CPU 与已覆盖片段之差审视。W_enter/notify_prep 很短，时间戳开销不可忽略。进程 CPU 包含 BG；没有直接测 BPF 自身的执行时间。
 

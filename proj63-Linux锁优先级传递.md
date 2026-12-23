@@ -519,10 +519,10 @@ X 持有 B，在请求 L 所持的 A 时阻塞。H 再请求 B，X 和 L 都实�
 | 历史试验 | 对照结果 | 能支持的结论 |
 |---|---|---|
 | [rwsem 三臂](evidence/proj63/2026-12-07-route-stage3/metrics.csv) | 原生、写者 PI、再开读者 PI 的各臂写等待 P99 中位数依次为 937.820、955.420、934.445 µs | 六区组内读者 PI 相对原生的配对变化为 +1.03%。不能用各臂中位数相除替代配对 |
-| [饱和写压](docs/proj63/路线C阶段三-普通rwsem独立审查.md) | 写者 PI 和读者 PI 下，最低优先级写者分别有 4/6 个 250 ms 窗口没有获锁。原生为 0/6 | 停压后能获得锁，不代表持续压力下有服务保证。相对仅写者 PI，加入读者 PI 的单读吞吐下降 21.86% |
-| [旧版线程态 rwlock](docs/proj63/路线C阶段四-线程态rwlock独立审查.md) | 直接自旋、封装自旋、睡眠型后端的 H 等两读者 P99 中位数为 660.405、706.130、881.340 µs | 这批读者没有被捐赠。新 V5 已补充读者功能测试，仍需要同条件计时，不能用旧结果给 V5 定性 |
+| [饱和写压](evidence/proj63/2026-12-07-route-stage3/README.md) | 写者 PI 和读者 PI 下，最低优先级写者分别有 4/6 个 250 ms 窗口没有获锁。原生为 0/6 | 停压后能获得锁，不代表持续压力下有服务保证。相对仅写者 PI，加入读者 PI 的单读吞吐下降 21.86% |
+| [旧版线程态 rwlock](evidence/proj63/2026-12-07-route-rwlock/REPORT.md) | 直接自旋、封装自旋、睡眠型后端的 H 等两读者 P99 中位数为 660.405、706.130、881.340 µs | 这批读者没有被捐赠。新 V5 已补充读者功能测试，仍需要同条件计时，不能用旧结果给 V5 定性 |
 
-另一批[旧版独立微负载](docs/proj63/三类锁兼容公平性与性能独立复验.md)有 10 个配对区组，显式线程态 rwlock 写锁的争用 P99 变化中位数为 +37.7%，单线程吞吐变化中位数为 −58.2%。两个指标使用不同负载，不能合并成一个分数，也不代表 V5。
+另一批[旧版独立微负载](evidence/proj63/2026-12-06-compat-fair-perf-recheck/paired-performance.csv)有 10 个配对区组，显式线程态 rwlock 写锁的争用 P99 变化中位数为 +37.7%，单线程吞吐变化中位数为 −58.2%。两个指标使用不同负载，不能合并成一个分数，也不代表 V5。
 
 ### 12.3 持锁任务依赖普通服务线程时的等待
 
@@ -611,11 +611,11 @@ python3 -B "$t/from_git.py" --case 18
 
 | 成员 | 职责 | 可核对的工程成果 |
 |---|---|---|
-| 周璟逸 | 负责项目总体架构设计与系统集成，内核优先级传递与 LockCoop 调度协同机制的衔接、跨锁依赖与撤销恢复用例集成、版本管理及竞赛演示。 | [架构](img/architecture/proj63.svg) · [容器配方](docker/mixed11/) · [跨锁快照](log/mixed/docker-11/container-boot/snapshots.csv) · [答辩 PPT 与演示视频](docs/演示/README.md) |
-| 李睿林 | 参与 KernAdapt 的共同开发，负责三类锁的内核实现复核、共享读者登记与保护锁机制、优先级传递及撤销恢复机制的技术审查。 | [读者登记](docs/proj63/kernadapt-cooperation/readers.md) · [联合夹具](tests/proj63/stage3/joint.c) · [取消与竞争](evidence/proj63/2026-12-20-final/race-summary.json) |
-| 程杨旭辉 | 负责 QEMU/KVM 与 Docker 实验环境复现、调度事件观测、性能评测与数据分析，核对等待时延、写者公平性及后台任务开销。 | [复现手册](docs/proj63/MIXED11_REPRODUCE.md) · [调度事件](docs/proj63/kernadapt-cooperation/qualification.md) · [时延复算](tests/proj63/latency16/review/from_git.py) · [写者进展](evidence/proj63/2026-12-20-final/Q.md) |
+| 周璟逸 | 负责总体架构与系统集成，衔接内核优先级传递和 LockCoop，集成跨锁依赖与撤销恢复用例，负责版本管理、竞赛演示和社区投稿。 | [架构](img/architecture/proj63.svg) · [容器配方](docker/mixed11/) · [跨锁快照](log/mixed/docker-11/container-boot/snapshots.csv) · [答辩 PPT 与演示视频](docs/演示/README.md) |
+| 李睿林 | 参与 KernAdapt 共同开发，负责三类锁内核实现复核，审查共享读者登记、保护锁、优先级传递与撤销恢复，核对同锁身份和调度动作。 | [读者登记](docs/proj63/kernadapt-cooperation/readers.md) · [联合夹具](tests/proj63/stage3/joint.c) · [取消与竞争](evidence/proj63/2026-12-20-final/race-summary.json) |
+| 程杨旭辉 | 负责 QEMU/KVM 与 Docker 环境复现、调度事件观测、性能评测和数据分析，核对等待时延、写者公平性、策略回退及后台任务开销。 | [复现手册](docs/proj63/MIXED11_REPRODUCE.md) · [调度事件](docs/proj63/kernadapt-cooperation/qualification.md) · [时延复算](tests/proj63/latency16/review/from_git.py) · [写者进展](evidence/proj63/2026-12-20-final/Q.md) |
 
-[模块核签表](docs/AI辅助开发说明.md#模块核签表)列出团队确认的模块分工、对应代码、AI 参与和技术复核结果。提交 `2f27f501` 收录了 Mixed 11 的容器配方、复现手册和[跨锁快照](evidence/proj63/2026-12-12-mixed11/snapshots.csv)。[独立 futex 自测试](docs/社区投稿.md)的公开邮件署名为 Jingyi Zhou。
+三名队员已确认各自分工和成果归属，队长周璟逸于 2026 年 12 月 23 日汇总确认。[团队确认页](docs/AI辅助开发说明.md)列出署名和 AI 使用范围，[模块核签表](docs/AI辅助开发说明.md#模块核签表)逐项关联 24 项职责与技术证据。提交 `2f27f501` 收录了 Mixed 11 的容器配方、复现手册和[跨锁快照](evidence/proj63/2026-12-12-mixed11/snapshots.csv)。[独立 futex 自测试](docs/社区投稿.md)的公开邮件署名为 Jingyi Zhou。
 
 <a id="sec16"></a>
 
@@ -623,9 +623,9 @@ python3 -B "$t/from_git.py" --case 18
 
 [代码与数据来源清单](ATTRIBUTION-PROJ63.md)记录各模块的版本、署名和许可。内核实现、调度协同和时延实验各有独立的源码与验证记录。
 
-- **既有工作。** 以 GitCode 原作 `c69ae749` 为对照，沿用 KernAdapt 的 LockCoop、LockBoost、LockNest、FlowCausal 与资源控制设计。参赛工程从 `2f27f501` 派生。[署名说明](NOTICE.md)与[原作引用](CITATION.cff)保留原始信息。根 MIT 许可仅适用于相应组件。
+- **既有工作。** LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[原作基线](https://gitcode.com/qq_51183872/KernAdapt)为 `c69ae749`，参赛工程从 `2f27f501` 派生。FlowCausal 保留原有工作流调度功能。[本届软件引用](CITATION.cff)同时列出原作和版本沿革，详见[署名说明](NOTICE.md)。
 - **本届增量。** 在 Linux 6.18 的 rtmutex、rwbase 与调度机制上增加普通锁接入、登记读者、跨锁取消、预约与观测。调度侧增加同锁身份核验、动作隔离、批次选择和回退。见[逐阶段来源](docs/原作与本届增量说明.md)及[第三方组件](docs/第三方来源与许可证.md)。
-- **AI 参与。** [开发记录](docs/AI辅助开发记录.md)按阶段列出 Codex 在 BPF、加载器、控制面、测试、实验编排和文稿中的实际工作。[第三阶段记录](docs/proj63/stage3/team.md)另列工具分工。
+- **AI 参与。** 设计、代码实现、实验执行、数据复算和材料编写的参与范围见[团队声明](docs/AI辅助开发说明.md#ai-辅助开发)。
 
 <a id="sec17"></a>
 
@@ -644,7 +644,7 @@ python3 -B "$t/from_git.py" --case 18
 ## 18. 参考资料
 
 1. [2026 年西北赛区功能挑战题目目录](https://os.educg.net/#/sList?TYPE=26OS_XB)，检索 proj63。
-2. [KernAdapt 源码与原作](https://gitcode.com/qq_51183872/KernAdapt)及[引用信息](CITATION.cff)。
+2. [KernAdapt-PI 引用信息](CITATION.cff)及 [KernAdapt 原作](https://gitcode.com/qq_51183872/KernAdapt)。
 3. [Linux 6.18 源码包](https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.tar.xz)与 [rtmutex 设计说明](https://docs.kernel.org/locking/rt-mutex-design.html)。
 4. [Linux 锁类型与上下文约束](https://docs.kernel.org/locking/locktypes.html)。
 5. [PriChain 参考仓库](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/tree/74f8f597ff8665265832a959b5d7253a46af9684)，参考其[技术文档](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/blob/74f8f597ff8665265832a959b5d7253a46af9684/proj62-Linux%20%E9%94%81%E4%BC%98%E5%85%88%E7%BA%A7%E4%BC%A0%E9%80%92.md)分锁呈现实测和取证的组织方式。[公开值独立复算与负载差异](tests/proj63/latency16/prichain.md)单列。本届时序图和数据图取自本项目实测，系统架构与控制流程依据本项目代码绘制。
@@ -708,11 +708,12 @@ make test-all
 
 ### 19.2 现场实验与独立重建
 
-**候选五补丁复验补记（2026-12-15）。** 测试源基于 Git 提交 `2b35893a962987959c99762af96886c0fe455393` 提供的部分补丁与 Linux 6.18 原版源码，叠加候选差分；不要用基线提交替代候选镜像。已在同一台云端主机以空构建目录生成新镜像，并绑定核对了 2/4/6 vCPU 三份新串口。实际通过 6 个 rwsem、3 个显式线程态读写锁、2 个双槽读者用例；本批未在线开启 LockCoop，未计时。仓内[五补丁入口](docs/交接/Dot本地集成.md)保留了构建工具与来源清单。未附预编译内核，尚未在第二台机器原样运行。它不能替代评测环境、双主机兼容矩阵或正式比赛构建。
+**候选五补丁复验补记（2026-12-15）。** 测试源基于 Git 提交 `2b35893a962987959c99762af96886c0fe455393` 提供的部分补丁与 Linux 6.18 原版源码，叠加候选差分；不要用基线提交替代候选镜像。已在同一台云端主机以空构建目录生成新镜像，并绑定核对了 2/4/6 vCPU 三份新串口。实际通过 6 个 rwsem、3 个显式线程态读写锁、2 个双槽读者用例；本批未在线开启 LockCoop，未计时。仓内[五补丁入口](docs/proj63/P0.md)保留了构建工具与来源清单。未附预编译内核，结果仅覆盖原宿主环境。它不能替代评测环境、双主机兼容矩阵或正式比赛构建。
 
-| 队内证据 | SHA-256 或索引 |
+| 版本与证据 | SHA-256 或索引 |
 |---|---|
-| P0 功能复现包内 `SHA256SUMS` | `6966ba6988d88921a106f2bf2264cd02196e39a2f84f2917f02ea81af4b466fb` |
+| P0 实测原包的 `SHA256SUMS` | `6966ba6988d88921a106f2bf2264cd02196e39a2f84f2917f02ea81af4b466fb` |
+| P0 [当前文件清单](kernel/patches/p0-1215/SHA256SUMS)（仅说明页摘要更新） | `43a2a8f7742bdeba18decdb0b6b2bff587f9413b66f9bc68bef2e00f59fde570` |
 | 本次启动使用的云端镜像 | `3d26942176f26bd1905b2645a33a847a2e1d33a132b79e0bac975d6a04088f68` |
 | 生效配置 | `4ec05c985c44f00b3c52ac8dfcd01ec1273e843da4eddf218e1ea75bb436c1e3` |
 | 云端三次启动原始证据目录的清单 | `6a56462803e14285669a1a7e9dd5eb0988b61c968717f16814a69e544e0ec623`；2/4/6 vCPU 串口分别以 `da9abac8`、`418c01bd`、`9eca5f22` 开头 |

@@ -34,7 +34,7 @@ if [[ $mode == all || $mode == build ]]; then
     test ! -s status
     cp "$root/results/stage3.udf" results/
     for arm in reader spin; do cp "$root/u01-$arm/.config" "u01-$arm/"; done
-    orig=repo/tests/proj63/stage3-lab/team1
+    orig=repo/tests/proj63/stage3/udf
     cp "$orig/replay42.py" team1/
     cp "$orig/full/"{build2.sh,drive.py,compose2.py} "$full/"
     cp "$root/qbuild/spec/P/"{arm.patch,rwsem.c,rwbase_rt.c} .

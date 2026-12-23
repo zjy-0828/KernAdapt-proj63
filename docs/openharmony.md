@@ -1,4 +1,4 @@
-> 本页为 OSKernel 原作的 OpenHarmony 设计。参赛实现见 [KernAdapt-PI](../proj63-Linux锁优先级传递.md)。
+> 本页记录原作的 OpenHarmony 设计，历史资料署名 OSKernel。参赛实现见 [KernAdapt-PI](../proj63-Linux锁优先级传递.md)。
 
 # OpenHarmony 系统接入设计
 

@@ -45,7 +45,7 @@ python3 tests/proj63/route-mutex-interruptible/run.py --retry "$work/new-matrix"
 python3 "$e/early-compat.py" "$work/new-early"
 ```
 
-本机 QEMU 路径及从源码构建所需的 Linux 6.18 底座沿用旧 README。独立全量构建入口如下。本轮实际使用旧 kernels-reuse 的独立副本增量构建；源和输出路径会影响重建产物字节，精确复验使用本目录封存镜像。原版 LockCoop、Linux 锁和既有夹具沿用原许可，新增夹具、审计和记录使用 AI 辅助。
+本机 QEMU 路径及从源码构建所需的 Linux 6.18 底座沿用旧 README。独立全量构建入口如下。本轮实际使用旧 kernels-reuse 的独立副本增量构建；源和输出路径会影响重建产物字节，精确复验使用本目录封存镜像。原版 LockCoop、Linux 锁和既有夹具沿用原许可，新增夹具与审查的工具参与见[团队说明](../../../docs/AI辅助开发说明.md#ai-辅助开发)。
 
 ```bash
 bash tests/proj63/route-mutex-interruptible/build-images.sh "$HOME/proj63-vm-stage1/route-mutex-action-r1" "$work/rebuilt-kernels"

@@ -34,16 +34,44 @@ def stored(path):
     return json.loads(path.read_bytes())
 
 
-def inventory():
-    raw = (DATA / "origin/files.tsv").read_bytes()
-    need(digest(raw) == FILEMAP, "handoff index changed")
+# Preserve all original checks, including the retired documentation.
+PUBLIC_BASE = "0d98f9736243c937f87b2ad4d23aa33645ffd910"
+HISTORICAL = {
+    "evidence/proj63/2026-12-15-p0/facts/claims.md",
+    "evidence/proj63/2026-12-15-p0/facts/corrections.md",
+    "evidence/proj63/2026-12-15-p0/facts/supplement.json",
+    "evidence/proj63/2026-12-15-p0/origin/03-ai-origin-signoff.patch",
+    "evidence/proj63/2026-12-15-p0/origin/04-README与设计稿.patch",
+    "evidence/proj63/2026-12-15-p0/origin/rehearsal.md",
+    "kernel/patches/p0-1215/README.md",
+    "kernel/patches/p0-1215/SHA256SUMS",
+    "tests/proj63/integration/models/README.md",
+}
+PUBLISHED_MAP = "3add5208b6d58bb18b84aab143f39c88cccffb21fae68ca5830f26741a40b7de"
+
+
+def historical(repo, path):
+    return read_git(repo, "cat-file", "blob", PUBLIC_BASE + ":" + path)
+
+
+def inventory(repo):
+    source = "evidence/proj63/2026-12-15-p0/origin/files.tsv"
+    raw = historical(repo, source)
+    need(digest(raw) == FILEMAP, "original index changed")
     items = list(csv.DictReader(io.StringIO(raw.decode("utf-8")), delimiter="\t"))
-    need(len(items) == len({r["path"] for r in items}) == 258, "handoff coverage")
+    names = {r["path"] for r in items}
+    need(len(items) == len(names) == 258 and HISTORICAL <= names, "original coverage")
+    public = (ROOT / source).read_bytes()
+    need(digest(public) == PUBLISHED_MAP, "published index changed")
+    current = list(csv.DictReader(io.StringIO(public.decode("utf-8")), delimiter="\t"))
+    need(current == [r for r in items if r["path"] not in HISTORICAL], "published coverage")
     for r in items:
-        f = ROOT / r["path"]
-        need(f.resolve() == f and f.is_relative_to(ROOT) and f.is_file() and
-             digest(f.read_bytes()) == r["sha256"], "changed handoff file: " + r["path"])
-    print(f"Local handoff | {len(items)} original files match the pinned index")
+        path = r["path"]
+        f = ROOT / path
+        need(f.resolve() == f and f.is_relative_to(ROOT), "invalid input path: " + path)
+        data = historical(repo, path) if path in HISTORICAL else f.read_bytes()
+        need(digest(data) == r["sha256"], "changed original input: " + path)
+    print(f"Verified {len(items)} original inputs ({len(current)} in tree, {len(HISTORICAL)} in Git)")
 
 
 def read_git(repo, *args, stdin=b""):
@@ -89,7 +117,7 @@ def locate(loc, files, raw):
 def history(repo, facts, raw):
     history = facts["history"]
     checks = FACTS / "history"
-    # Reuse Dot's original read-only validator in a small snapshot, without switching the user's tree.
+    # Replay the original validator on a temporary snapshot of its exact Git inputs.
     with tempfile.TemporaryDirectory(prefix="proj63-facts-") as tmp:
         for path, data in raw.items():
             target = Path(tmp) / path
@@ -109,7 +137,8 @@ def history(repo, facts, raw):
             need(digest((checks / name).read_bytes()) == pin, "chain output: " + name)
     need(len(graphs) == 4 and sum(g["events"] for g in graphs) == 86, "chain coverage")
     table = history["corrections"]
-    lines = (FACTS / table["path"]).read_text(encoding="utf-8").splitlines()
+    need(table["path"] == "corrections.md", "wrong historical table")
+    lines = historical(repo, "evidence/proj63/2026-12-15-p0/facts/corrections.md").decode().splitlines()
     need(len(table["wording_lines"]) == 25 and all(label in lines[n-1]
          for label, n in table["wording_lines"].items()), "wording index")
     archive = (FACTS / history["archive"]["path"]).read_text(encoding="utf-8")
@@ -196,7 +225,7 @@ def verify(repo):
     facts = stored(FACTS / "facts.json")
     sources = stored(FACTS / "history/sources.json")
     need(loc["revision"] == facts["revision"] == sources["revision"] == BASE, "wrong baseline")
-    board = (FACTS / "board-source.html.txt").read_bytes()
+    board = historical(repo, "evidence/proj63/2026-12-15-p0/facts/board-source.html.txt")
     need(digest(board) == loc["board_sha256"], "wrong historical board")
     ids = [f"F{i:02}" for i in range(1, 31)]
     need(list(loc["locators"]) == list(facts["claims"]) == ids, "claim IDs")
@@ -223,7 +252,7 @@ def verify(repo):
     parsed = [warm["parse"](p, material[p], h) for p, h in sorted(pins.items())]
     need(parsed == stored(FACTS / "warm256.json"), "historical warm256 raw data")
     ratios = warm["aggregate"](parsed)
-    need(ratios == stored(FACTS / "supplement.json")["warm256"]["results"], "historical ratios")
+    need(ratios == json.loads(historical(repo, "evidence/proj63/2026-12-15-p0/facts/supplement.json"))["warm256"]["results"], "historical ratios")
     print("Historical 256 KiB only | 6 pairs | P99, CPU/request, slower negative-window BG ratios:",
           *(ratios[k][0] for k in ("p99", "cpu_per_request", "slow_bg_rate_neg")))
 
@@ -232,7 +261,8 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--reference", type=Path, default=ROOT, help="local Git repo containing the pinned revision")
     try:
-        inventory()
-        verify(cli.parse_args().reference)
+        reference = cli.parse_args().reference
+        inventory(reference)
+        verify(reference)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
         sys.exit("STOP: " + str(exc))

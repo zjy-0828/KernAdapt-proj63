@@ -19,4 +19,4 @@ G/B 六个区组P99均降低超过5%，配对中位比0.213；等待中位2.47�
 
 [双worker并发负例](../2026-12-09-completion-pair/README.md)覆盖256张票，拒绝重复注册256次，错误cookie撤销2次，回收后槽均为空。每worker只支持一个在途请求；同一worker并发复用、线程重建不更新缓存及任意异步取消均未验证，线程出生时间粒度10ms。G每个区组都验证128次受捐和实际干预。独立审查从原始串口复算结果。Windows物理16核32线程与WSL的拓扑快照随附；本客体4 vCPU无同胞拓扑，宿主亲和不提供物理核排他保证，因此没有引入SMT放置策略。
 
-复算命令为 `bash tests/proj63/pi-completion/replay-next.sh`。raw.tar.gz 保存计划、逐靴串口、输入散列和实际启动命令。两份 overlay.xz 解压后拼在前轮 phase4-sql 的 root.cpio 尾部，可重建对应镜像；内核为前轮 frozen-inputs.tar.xz 的 kernels/slow-pi。调度、夹具实现见 cccdca6 和 526c301，冻结基线 0b7dfca。AI完成本实验性开发与审查，所有修改保留在本地候选分支。
+复算命令为 `bash tests/proj63/pi-completion/replay-next.sh`。raw.tar.gz 保存计划、逐靴串口、输入散列和实际启动命令。两份 overlay.xz 解压后拼在前轮 phase4-sql 的 root.cpio 尾部，可重建对应镜像；内核为前轮 frozen-inputs.tar.xz 的 kernels/slow-pi。调度、夹具实现见 cccdca6 和 526c301，冻结基线 0b7dfca。该试验的实现与自动审查见[AI 使用说明](../../../docs/AI辅助开发说明.md#ai-辅助开发)。

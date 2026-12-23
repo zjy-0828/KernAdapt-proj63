@@ -12,7 +12,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[3]
 KIT = ROOT / "kernel/patches/p0-1215"
 BASE = "2b35893a962987959c99762af96886c0fe455393"
-MANIFEST = "6966ba6988d88921a106f2bf2264cd02196e39a2f84f2917f02ea81af4b466fb"
+ORIGINAL_MANIFEST = "6966ba6988d88921a106f2bf2264cd02196e39a2f84f2917f02ea81af4b466fb"
+MANIFEST = "43a2a8f7742bdeba18decdb0b6b2bff587f9413b66f9bc68bef2e00f59fde570"
 LINUX = "9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b"
 
 
@@ -43,7 +44,14 @@ def index(raw):
 
 
 def audit(root=ROOT, kit=KIT):
-    pins = index(read_file(kit / "SHA256SUMS", MANIFEST))
+    data = read_file(kit / "SHA256SUMS", MANIFEST)
+    # Only the scope note changed. Recreate the original manifest in memory
+    # and require the exact digest used for the five-patch experiment.
+    current = b"7f3717488f55c44ab70be644972c4f5c4bcb734770a2c765122f7ba2ffca622f  README.md"
+    original = b"5fbb19cd634afd897e9ce3882e7a6eaf35634d6aa4a31239a9eb79cf19e98584  README.md"
+    expect(data.count(current) == 1 and sha(data.replace(current, original)) == ORIGINAL_MANIFEST,
+           "P0 inputs diverge from the tested kit")
+    pins = index(data)
     for name, digest in pins.items():
         read_file(kit / name, digest)
     series = index((kit / "patches.sha256").read_bytes())

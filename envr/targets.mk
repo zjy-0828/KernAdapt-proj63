@@ -14,7 +14,7 @@ help:
 	@echo '6-vCPU KVM | check-coop (no boot), smoke-coop, retest-coop (all new measurements)'
 	@echo 'Dec 16 | replay-kvm-1216 verify-kvm-1216 (offline) | check-kvm-inputs-1216 preflight-chain-1216 (no boot)'
 	@echo 'Optional TCG archive | verify-cloud-1215 DOT_REFERENCE=/path/to/pinned/review/repo'
-	@echo 'Dot offline | replay-p0 replay-p0-history replay-rwsem-abba test-p0 verify-dot'
+	@echo 'P0 offline | replay-p0 replay-p0-history replay-rwsem-abba test-p0 verify-dot'
 	@echo 'P0 Linux | check-p0 build-p0 preflight-p0 demo-p0 replay-p0-local | see README'
 	@echo 'Level 1 | make check-env verify | replay-mutex replay-rwsem replay-rwlock replay-mixed | test-all'
 	@echo 'Level 2 | demo-mutex MUTEX_LAB=... | demo-rwsem | demo-rwlock READER_BUILD=...'

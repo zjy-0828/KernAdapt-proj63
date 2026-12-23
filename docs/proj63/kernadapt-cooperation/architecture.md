@@ -21,10 +21,12 @@
 
 ## 来源、贡献与文件级对应
 
+LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。
+
 |来源|沿用的能力|本轮独立增量和文件|
 |---|---|---|
 |Linux 6.18 社区|rtmutex 的 PI、等待树、真实调度类切换，sched_ext 的运行与派发，以及 BPF 跟踪基础设施|不向 Linux 原生所有权和优先级逻辑增加伪捐赠。测试生成树仅链接 [Kbuild](../../../tests/proj63/kernadapt-cooperation/Kbuild) 中的夹具|
-|孙健康／OSKernel 的 KernAdapt `c69ae749`|逐锁状态、LockBoost、LockNest、虚拟时间、各级预算、状态账本、策略卡、RuntimeGuard、执行器、评价和证据图|基线考证、原答辩页和原作实验见 [审计](audit.md)。未迁入工作流算法，未另写调度器|
+|团队原作 KernAdapt `c69ae749`|逐锁状态、LockBoost、LockNest、虚拟时间、各级预算、状态账本、策略卡、RuntimeGuard、执行器、评价和证据图|基线考证、原答辩页和原作实验见 [审计](audit.md)。未迁入工作流算法，未另写调度器|
 |本届已有工作至 `cd8fd1f`|三类锁及显式线程接口、两种登记读者、F 补丁和 L 辅助线程、已有 PI 适配器、KVM 计时与六项 P99|锁层、既有辅助服务和历史成绩原样保留。旧版对照、改动及历史证据见 [来源说明](../../../ATTRIBUTION-PROJ63.md)|
 |本轮调度器增量|在 [scx_lockcoop.bpf.c](../../../src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c)、[加载器](../../../src/lockcoop/src/sched_ext/scx_lockcoop.c) 与既有 [PI 探针](../../../src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi.bpf.h) 接入|新增 `lockcoop_ka.h`、`lockcoop_ka_config.bpf.h`、`lockcoop_ka_loader.h`、[普通依赖校验](../../../src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h)、[读者服务](../../../src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_reader.bpf.h)。原入口均保留|
 |本轮控制面增量|沿用 `profile_builder`、`runtime_guard`、`provenance`、`skill_curator` 接口和策略卡格式|[批次适配](../../../src/agent/lock_batch.py) 和 [候选卡](../../../src/skills/proj63_lock_cards.json) 为新增。`state_ledger.py` 加客体状态，`scx_executor.py` 加受限冷启动传输，`critic.py` 加显式选择的客体状态检查。原数据库调用路径不受默认参数影响|

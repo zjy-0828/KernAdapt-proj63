@@ -11,7 +11,7 @@ BASE = '2f27f501065f380720a4fd149a6f105350f85783'
 
 def ship(p):
     # Include the sources and original evidence referenced by the review
-    # guides. Only assistant instructions and GitHub templates are local.
+    # guides. Repository-only configuration is excluded.
     return p != 'AGENTS.md' and not p.startswith('.github/')
 
 

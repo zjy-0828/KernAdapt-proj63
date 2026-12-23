@@ -1,6 +1,6 @@
 # proj63 赛题要求与验证结果
 
-对照依据为[西北区域赛官方目录](https://os.xtnl.org.cn/#/sList?TYPE=26OS_XB)在 2026 年 12 月 6 日返回的 [proj63 原始记录](../../2026-12-06-route-review/official/live-topic.json)及[请求参数](../../2026-12-06-route-review/official/request.json)。题名为《Linux 锁优先级传递》，出题单位华为，记录 ID 为 6ad97f754ef9b40dae12ba65。原件 SHA-256 为 `20497ead4650b86c2f5792c17df375a61bf4f9e6b46d35c4f8c25c018d373dbe`，已复核。12 月 17 日访问官网需要 JavaScript，重新调用数据接口时 TLS 连接失败。[查询记录](topic-check.json)保留原请求与错误。未确认留存日后是否有修订。
+对照依据为[西北区域赛官方目录](https://os.xtnl.org.cn/#/sList?TYPE=26OS_XB)在 2026 年 12 月 6 日返回的 [proj63 原始记录](../../2026-12-06-route-review/official/live-topic.json)及[请求参数](../../2026-12-06-route-review/official/request.json)。题名为《Linux 锁优先级传递》，出题单位华为，记录 ID 为 6ad97f754ef9b40dae12ba65。原件 SHA-256 为 `20497ead4650b86c2f5792c17df375a61bf4f9e6b46d35c4f8c25c018d373dbe`，已复核。12 月 17 日访问官网需要 JavaScript，重新调用数据接口时 TLS 连接失败。[查询记录](topic-check.json)保留原请求与错误。本页的赛题对照以 12 月 6 日留存的版本为准。
 
 ## 赛题目标与考察点
 
@@ -8,7 +8,7 @@
 |---|---|---|---|
 | info | mutex 优先级继承 | 已验证 | 普通 mutex 复用内核 rtmutex，按实际等待关系传递。验证剩余捐赠、链式撤销、交接顺序与最终恢复。[CHECK、CHAIN 原件](../checks/selected-diag.txt) |
 | info | rwsem 优先级继承 | 已验证写者和两名登记读者 | 写门及两名已登记读者可接收捐赠，默认配置依次处理读者的等待关系，匿名读者继续由物理读计数保护。未承诺向任意多读者同时捐赠。[降级、取消、末读者与混合准入](../checks/README.md) |
-| info | rwlock 优先级继承 | **显式线程态已验证，题面认可范围待确认** | 读写调用点须允许睡眠并明确选用项目类型。普通非 RT `rwlock_t` 仍为原生自旋，禁抢占、IRQ/BH 状态已检查。没有给原生全上下文增加透明继承。[接口边界](../../../../kernel/patches/latency16/README.md)与[后端分解](../backend/README.md) |
+| info | rwlock 优先级继承 | **显式线程态已验证，原生自旋路径保持原语义** | 读写调用点须允许睡眠并明确选用项目类型。普通非 RT `rwlock_t` 仍为原生自旋，禁抢占、IRQ/BH 状态已检查。没有给原生全上下文增加透明继承。[接口边界](../../../../kernel/patches/latency16/README.md)与[后端分解](../backend/README.md) |
 | info | 内核宏控制 | 已验证五项同开及同关 | [F 生效配置](../checks/selected-core.config)、[Z 生效配置](../checks/disabled.config)、[Z 兼容性](../checks/README.md)。两者采用相同冻结锁源码。没有遍历全部合法组合。 |
 | feature | 继承与传递 | 已验证指定关系 | 双锁链检查桥接任务和持有者。最高优先级取消后，仍存活的次高捐赠保留。两名读者同时接收捐赠需要额外服务，独立评价。[诊断摘录](../checks/selected-diag.txt) |
 | feature | 实时性 | 已测等待分布及观测窗口内的任务进展 | [实验报告](../README.md)、[分位数与最大值](latency.csv)、[全部降幅与资格](effects.csv)、[受压进展](../checks/README.md)。没有证明硬实时上界、任意竞争下无饥饿或全部场景加速。 |

@@ -1,6 +1,6 @@
 evidence-prepared UTC 2026-12-06T12:10:50Z
 4703cab75b4f40bcdb140658b8783ad3907cee2c
-ORIGIN AI-assisted experimental prototype generated in the local Codex session.
+ORIGIN AI-assisted experimental prototype. See docs/AI辅助开发说明.md.
 Linux v6.18 archive sha256=9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b
 First patch is the verified rwsem prerequisite, then thread-rwlock-pi.patch.
 3b8a5e1f1034f266e92446195384919a7e722e7e558a40f2318b2d92b358a92c  patches/proj63/ordinary-rwsem-pi.patch

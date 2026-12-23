@@ -27,7 +27,7 @@ Q 的[构建与回退](../kernel/patches/stage3/Q.md)使用独立补丁顺序。
 
 ## 按需获取实验材料
 
-完整检出保留 111 批记录。下列命令使用团队私有开发仓库，需要该仓库读取权限。通过参赛平台取得源码包后可直接按[离线说明](复核入口与证据范围.md)复核，无需访问 GitHub。拥有仓库读取权限时，在 Linux 或 WSL 中运行下列命令创建轻量工作区。Git 按需下载文件，源码、测试、文档、六项时延原始记录、八组协同实验、连续控制与 Q 的验收数据均在其中。
+完整检出保留 111 批记录。通过参赛平台取得源码包后可直接按[离线说明](复核入口与证据范围.md)复核，无需访问 GitHub。在 Linux 或 WSL 中运行下列命令可创建轻量工作区。Git 按需下载文件，源码、测试、文档、六项时延原始记录、八组协同实验、连续控制与 Q 的验收数据均在其中。
 
 ```bash
 git clone --filter=blob:none --single-branch --no-checkout https://github.com/zjy-0828/KernAdapt-proj63.git KernAdapt-PI
@@ -47,6 +47,8 @@ git checkout
 
 ## 成员、工具与来源
 
+LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。
+
 - [团队分工与 AI 使用说明](AI辅助开发说明.md) · [模块核签表](AI辅助开发说明.md#模块核签表) · [职责与对应成果](../proj63-Linux锁优先级传递.md#sec15)
-- [AI 辅助开发记录](AI辅助开发记录.md)列出 BPF、加载器、控制面、测试、复算与设计稿的实际参与范围。另见[第三阶段工具分工](proj63/stage3/team.md)。
-- [既有工作与本届增量](原作与本届增量说明.md) · [组件来源](../ATTRIBUTION-PROJ63.md) · [署名](../NOTICE.md) · [适用许可](第三方来源与许可证.md) · [独立 futex 投稿](社区投稿.md)
+- 三名队员的 24 项职责与成果归属已确认。代码生成、实验执行和文稿编写等环节见[AI 使用声明](AI辅助开发说明.md#ai-辅助开发)。
+- [既有工作与本届增量](原作与本届增量说明.md) · [组件来源](../ATTRIBUTION-PROJ63.md) · [署名](../NOTICE.md) · [软件引用](../CITATION.cff) · [适用许可](第三方来源与许可证.md) · [独立 futex 投稿](社区投稿.md)

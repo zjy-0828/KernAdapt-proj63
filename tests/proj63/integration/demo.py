@@ -19,7 +19,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 DATA = ROOT / "evidence/proj63/2026-12-15-p0"
 P0 = ROOT / "kernel/patches/p0-1215"
-KIT = "6966ba6988d88921a106f2bf2264cd02196e39a2f84f2917f02ea81af4b466fb"
+ORIGINAL_KIT = "6966ba6988d88921a106f2bf2264cd02196e39a2f84f2917f02ea81af4b466fb"
+KIT = "43a2a8f7742bdeba18decdb0b6b2bff587f9413b66f9bc68bef2e00f59fde570"
 WSL = "9073066b2a851f6f11ebc3dc478c7a046598ee8e2fb301536cb2f5b09a8f979d"
 COLD = "0e7ce63e20df1d078f3ec705977272d45a9d8c89b30b8a0ea8bf312fffc1ec28"
 SCOPE = "P0 only: rwsem 6, explicit thread rwlock 3, two-slot reader C 2. No performance or off/on timing."
@@ -271,7 +272,7 @@ def pair_identity(plan):
         checked(pair / name, hashes[name])
     record = json.loads((pair / "pair.json").read_bytes())
     require(record["plan"] == inputs["build"], "wrong ABBA build")
-    checked(P0 / "SHA256SUMS", inputs["inputs"]["kit"])
+    require(inputs["inputs"]["kit"] == ORIGINAL_KIT, "wrong ABBA source kit")
     pin(P0, KIT)
     series = {s[66:]: s[:64] for s in (P0 / "patches.sha256").read_text().splitlines()}
     require(record["patches"] == series, "different five-patch series")

@@ -42,4 +42,4 @@ Linux 内部优先级数值越小，优先级越高。
 
 - [六核同锁协同](kernadapt-cooperation/README.md)按动作核对调度资格、预算与实际运行。[分段批](kernadapt-cooperation/holdout.md)的 9＋3 组与[连续批](kernadapt-cooperation/continuous.md)分别统计。
 - [离线核对细节](../测试与验收说明.md#审查配对与后台代价)列出请求去重、联合代价和回放命令。[构建说明](../环境配置与复现.md)另列现场重建的依赖。
-- [团队职责与 AI 使用](../AI辅助开发说明.md) · [开发明细](../AI辅助开发记录.md) · [来源与许可](../../ATTRIBUTION-PROJ63.md) · [独立自测试投稿](../社区投稿.md)
+- [团队职责与 AI 使用](../AI辅助开发说明.md) · [来源与许可](../../ATTRIBUTION-PROJ63.md) · [独立自测试投稿](../社区投稿.md)
