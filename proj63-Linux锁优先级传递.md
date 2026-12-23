@@ -700,6 +700,8 @@ bash tests/proj63/latency16/accept.sh
 
 ### 19.1 审查原始实验
 
+以下命令使用完整源码。清单中有 14 项通过符号链接指向原始记录，请在 Linux 文件系统中检出仓库。使用 WSL 时可将仓库克隆到主目录（如 `~/KernAdapt-PI`）。Windows 下可直接使用[主片与鲲鹏专项离线复核包](docs/复核入口与证据范围.md)。
+
 ~~~bash
 sha256sum --quiet --strict -c log/SHA256SUMS
 make replay-mutex replay-rwsem replay-rwlock replay-mixed replay-cooperation

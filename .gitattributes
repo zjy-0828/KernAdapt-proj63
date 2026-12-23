@@ -7,10 +7,17 @@
 *.md text
 *.cff text
 
-# These P0 source inputs are compared byte-for-byte with the frozen SHA-256 manifests.
-/patches/proj63/ordinary-mutex-pi.patch -text
-/patches/proj63/ordinary-mutex-typed-slowpath.patch -text
-/kernel/locking/rwlock/linux-6.18-v5.patch -text
+# log/SHA256SUMS covers raw serial logs (including CRLF), configs and fixtures.
+# A Windows checkout must preserve the bytes used by the offline replays.
+/log/** -text
+/log/**/*.md text eol=lf
+/envr/configs/jammy-gcc11.sha256 -text
+/kernel/locking/rwlock/** -text
+/patches/proj63/** -text
+/tests/cooperation/** -text
+/tests/rwlock/** -text
+
+# Additional P0 inputs compared byte-for-byte with the frozen manifests.
 /tests/proj63/rwsem-vm/fixture.c -text
 /tests/proj63/rwlock-vm/fixture.c -text
 # The two archived V5 documents are also inputs to the legacy validators.
