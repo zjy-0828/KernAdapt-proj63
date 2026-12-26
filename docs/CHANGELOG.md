@@ -1,4 +1,13 @@
-# 版本记录
+# KernAdapt-PI 更新日志
+
+## 2026-12-25　资料索引与终审记录
+
+补充候选标签入口，区分默认 Q 的两名登记读者与可选组锁的多读者验证范围。项目负责人已确认候选交付范围，第四阶段仍为 HOLD。详见[人工终审](proj63/stage4-hold.md#人工终审)。
+
+## 2026-12-25　[proj63-v1.1.0-rc1](https://gitlab.eduxiji.net/T2026107559913807/project3328627-428799/-/tags/proj63-v1.1.0-rc1)
+
+- 保留 Q 默认构建，新增可选的多读者同时继承、可睡眠线程态读写锁增强和任务上下文非睡眠读写锁。
+- 新增[独立构建与复核方法](proj63/stage4-scoped.md)。第四阶段默认关闭，[验收记录](proj63/stage4-hold.md)单独列出检测器告警和性能限制。
 
 ## 2026-12-24　华为鲲鹏 ARM64 跨架构功能验证
 
@@ -16,6 +25,10 @@
 - 保留 Linux 6.18 三类锁、优先级传递和撤销的已有实现及[六项原生锁时延结果](../README.md)。独立的六核 KVM 环境开启 sched_ext。
 - 在原 LockCoop 上核对锁、真实等待和任务代际，区分 PI 捐赠、额外时间片与选核。加入两名登记读者的受限协同与原控制面的批间配置。详见[设计与实验](proj63/kernadapt-cooperation/README.md)。
 - 提供[离线复算与现场重测](../tests/proj63/kernadapt-cooperation/README.md)、[来源说明](proj63/kernadapt-cooperation/inputs.md)及图表。保留因热锁预检失败退出评定的[完整首轮档案](../evidence/proj63/2026-12-18-kernadapt-cooperation/first-run/README.md)。
+
+## 稳定版与历史记录
+
+- [x86-64 正式版 v1.0.0](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-v1.0.0) · [Q 专项验证](proj63/stage3/final.md)
 
 ## 原作 · 统一项目材料
 

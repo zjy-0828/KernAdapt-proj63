@@ -32,9 +32,9 @@ def checksum():
             if not p.resolve().is_relative_to(ROOT) or not p.is_file():
                 raise SystemExit('Missing or non-local input: '+name)
             data = os.fsencode(os.readlink(p)) if p.is_symlink() else p.read_bytes()
-            # Only the three root text files may receive CRLF on a Windows checkout.
+            # Only the root README and Makefile may receive CRLF on a Windows checkout.
             # Git attributes under each subtree preserve all frozen evidence bytes.
-            if name in {'README.md','proj63-Linux锁优先级传递.md','Makefile'}:
+            if name in {'README.md', 'Makefile'}:
                 if b'\n' not in data.replace(b'\r\n', b''):
                     data = data.replace(b'\r\n', b'\n')
             if sha256(data).hexdigest()!=want:

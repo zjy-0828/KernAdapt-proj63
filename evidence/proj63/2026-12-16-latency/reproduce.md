@@ -13,7 +13,7 @@ python3 -B tests/proj63/latency16/review/from_git.py --case 12
 
 两条命令都会核验完整的[六项数据](acceptance/portable/README.md)。三个批次各保留三个版本，包括供审计的中间版本 P。共 126 次启动、252 个场景与启动组合、322,560 条请求（含预热）。程序从时间戳逐次计算等待，核对串口摘要、线程与锁对象、时钟及计时门槛。每项的三个版本两两配对，后台核对 P50、P95、P99 和最大值，共 72 个配对统计量。终端仅展示 N 与 F 或 L 的对照。
 
-[六项复算截图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/six-git.png) · [三类锁分项截图](../../../proj63-Linux锁优先级传递.md#sec13) · [逐次字段与计时方法](acceptance/portable/README.md)
+[六项复算截图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/six-git.png) · [三类锁分项截图](../../../docs/archive/proj63-Linux锁优先级传递.md#sec13) · [逐次字段与计时方法](acceptance/portable/README.md)
 
 ### 从仓库复核未达标和退化的对照
 

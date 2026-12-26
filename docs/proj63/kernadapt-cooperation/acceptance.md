@@ -1,6 +1,6 @@
 # 锁与调度协同专项验收清单
 
-[项目首页](../../../README.md) · [评审速查](../JUDGE_QUICKSTART.zh.md) · [技术文档](../../../KernAdapt-PI-技术报告.md) · [协同实验](README.md)
+[项目首页](../../../README.md) · [评审速查](../JUDGE_QUICKSTART.zh.md) · [技术文档](../../KernAdapt-PI-技术报告.md) · [协同实验](README.md)
 
 开发基准为 `cd8fd1f21c1cbea006d4436ff505e80a8b135623`，继承基准为 `c69ae749f5a18ce993204f8be65c1d57e7a2da86`。题目要求及三类锁的对应证据单列于[赛题实现表](../../../evidence/proj63/2026-12-16-latency/acceptance/topic.md)。下表列出复核入口与判定依据，内部评定仅适用于本机实验。
 

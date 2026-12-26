@@ -14,7 +14,7 @@
 |完整 Git 检出中[核对来源、历史与全部数据](../docs/proj63/kernadapt-cooperation/replay.md)|`make verify-coop`|
 |[重建协同客体](../docs/proj63/kernadapt-cooperation/physical.md)并短测|先运行 `make check-coop`，准备好 Linux 6.18 和 KVM 后运行 `make smoke-coop`|
 
-[评审速查](../docs/proj63/JUDGE_QUICKSTART.zh.md) · [技术参考](../KernAdapt-PI-技术报告.md) · [协同试验记录](../evidence/proj63/2026-12-18-kernadapt-cooperation/README.md)
+[评审速查](../docs/proj63/JUDGE_QUICKSTART.zh.md) · [技术参考](../docs/KernAdapt-PI-技术报告.md) · [协同试验记录](../evidence/proj63/2026-12-18-kernadapt-cooperation/README.md)
 
 ## 基础检查与原作实验
 

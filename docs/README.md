@@ -6,8 +6,8 @@
 | :--- | :--- | :--- |
 | 了解作品 | **[作品文档 · 设计开发报告](proj63/设计开发报告.md)** · [PDF（52 页）](proj63/KernAdapt-PI-设计开发文档.pdf) | 赛题目标、实现原理与实验结论。网页版按 14 章组织，配有七段事件回放。原版 PDF 保留原有编排。 |
 | 核对结果 | [评审速查](proj63/JUDGE_QUICKSTART.zh.md) · [Windows 与 WSL](精简版复核.md#windows-与-wsl) | 在参赛版执行 `make review`，按实验查命令、预期结果与证据范围。 |
-| 追踪实现 | [技术参考](../KernAdapt-PI-技术报告.md) · [源码索引](源码与文档对应关系.md) | 定位三类锁、调度模块、构建配置与各项复算步骤。 |
-| 查阅旧版 | [历史实验归档](../proj63-Linux锁优先级传递.md) · [工程恢复](精简版复核.md#恢复完整工程) | 追溯各批次的原始构建、测量和历史命令。 |
+| 追踪实现 | [技术参考](KernAdapt-PI-技术报告.md) · [源码索引](源码与文档对应关系.md) | 定位三类锁、调度模块、构建配置与各项复算步骤。 |
+| 查阅旧版 | [历史实验归档](archive/proj63-Linux锁优先级传递.md) · [工程恢复](精简版复核.md#恢复完整工程) | 追溯各批次的原始构建、测量和历史命令。 |
 
 ## 从结论查到实验
 
@@ -62,12 +62,12 @@ git checkout
 
 ## 成员、工具与来源
 
-[署名与许可](NOTICE.md) · [版本沿革](ATTRIBUTION-PROJ63.md) · [本届软件引用](CITATION.cff) · [原作论文](papers/README.md) · [参与说明](CONTRIBUTING.md)
+[署名与许可](NOTICE.md) · [版本沿革](ATTRIBUTION-PROJ63.md) · [本届软件引用](CITATION.cff) · [原作论文](papers/README.md) · [更新日志](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md)
 
 [内核头文件说明](include/linux/README.md) · [调度模块](scheduler/README.md) · [演示脚本](../scripts/demo/README.md) · [历史日志](../evidence/log/README.md)
 
 LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。
 
-- [团队分工与 AI 使用说明](AI辅助开发说明.md) · [模块核签表](AI辅助开发说明.md#模块核签表) · [职责与对应成果](../KernAdapt-PI-技术报告.md#15-分工与协作)
+- [团队分工与 AI 使用说明](AI辅助开发说明.md) · [模块核签表](AI辅助开发说明.md#模块核签表) · [职责与对应成果](KernAdapt-PI-技术报告.md#15-分工与协作)
 - 三名队员的 24 项职责与成果归属已确认。代码生成、实验执行和文稿编写等环节见[AI 使用声明](AI辅助开发说明.md#ai-辅助开发)。
 - [既有工作与本届增量](原作与本届增量说明.md) · [组件来源](ATTRIBUTION-PROJ63.md) · [署名](NOTICE.md) · [软件引用](CITATION.cff) · [适用许可](第三方来源与许可证.md) · [独立 futex 投稿](社区投稿.md)

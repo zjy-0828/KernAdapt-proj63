@@ -91,7 +91,7 @@ stress 使用 `idle=poll`，extra 和 backend 使用默认空闲策略。六项�
 
 [独立程序](../../../tests/proj63/latency16/review/six.py)读取 126 次相关启动的原始记录，重建 252 个场景与启动组合，核对计时条件和分布等 5,454 项数据，差异为零。复算一致只说明计算可复验。每项对照是否具备计时资格，仍由上述检验独立决定。
 
-[仓库离线复算截图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/six-git.png) · [读取已生成统计表的截图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/six-terminal.png) · [独立核验结果](acceptance/verification.txt) · [三类锁逐次取证](../../../proj63-Linux锁优先级传递.md#sec13)
+[仓库离线复算截图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/six-git.png) · [读取已生成统计表的截图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/six-terminal.png) · [独立核验结果](acceptance/verification.txt) · [三类锁逐次取证](../../../docs/archive/proj63-Linux锁优先级传递.md#sec13)
 
 ## 5. 固定工作量下的对照与适用边界
 

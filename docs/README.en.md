@@ -4,7 +4,7 @@ Xinjiang University · Team -xju- · Proj63 · Linux lock priority propagation
 
 Run `make review` from the root of this snapshot on Linux or [WSL](精简版复核.md#windows-与-wsl). See the [restoration guide](精简版复核.md) for a full replay with Git history. The [v1.0.0 release](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-v1.0.0) includes the x86-64 review package, slides and main video. The [Kunpeng ARM64 release](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-arm64-20261223) adds a separate functional review package and subtitles. Each source archive reflects its own tag.
 
-Start with the [competition overview](../README.md), [official design report](proj63/设计开发报告.md) and [review guide](proj63/JUDGE_QUICKSTART.zh.md). See the [technical reference](../KernAdapt-PI-技术报告.md) for code paths and experiment settings. The kernel propagates priority along lock dependencies and withdraws donations on cancellation or handoff. LockCoop checks lock and task identity before extending a time slice or choosing a CPU.
+Start with the [competition overview](../README.md), [official design report](proj63/设计开发报告.md) and [review guide](proj63/JUDGE_QUICKSTART.zh.md). See the [technical reference](KernAdapt-PI-技术报告.md) for code paths and experiment settings. The kernel propagates priority along lock dependencies and withdraws donations on cancellation or handoff. LockCoop checks lock and task identity before extending a time slice or choosing a CPU.
 
 LockCoop, LockBoost, LockNest and the control plane originate from the KernAdapt-PI team’s [original work](原作与本届增量说明.md).
 

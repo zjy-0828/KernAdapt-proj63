@@ -31,6 +31,6 @@
 ## 适用范围与来源
 
 - 主要工作包括三类锁的[内核实现](../../../../kernel/patches/latency16/README.md)、[竞争场景与测量程序](../../../../tests/proj63/latency16/bench.c)和[独立复算](../../../../tests/proj63/latency16/review/six.py)。调度协同、工作流调度和资源管理作为扩展模块介绍，未计入原生锁的等待时延对照。
-- [技术文档第 16 节](../../../../proj63-Linux锁优先级传递.md#sec16)与[来源清单](../../../../docs/ATTRIBUTION-PROJ63.md)分别说明 Linux 内核机制、KernAdapt 各模块、参赛工作和 AI 辅助范围。[往届作品的公开数据复算](../../../../tests/proj63/latency16/prichain.md)单独列出，未用作本项目实测值。
+- [技术文档第 16 节](../../../../docs/archive/proj63-Linux锁优先级传递.md#sec16)与[来源清单](../../../../docs/ATTRIBUTION-PROJ63.md)分别说明 Linux 内核机制、KernAdapt 各模块、参赛工作和 AI 辅助范围。[往届作品的公开数据复算](../../../../tests/proj63/latency16/prichain.md)单独列出，未用作本项目实测值。
 - 题面 license 字段列出 GPL-2.0。内核代码与其他模块按各自文件的许可及署名使用，详见[第三方来源与许可](../../../../docs/第三方来源与许可证.md)。题面 require 字段包含往届年份，参赛资格和材料要求仍应以本届章程为准。
 - 本表汇总项目技术验证。显式线程态读写锁的适用范围、比赛环境与最终验收由赛区认定。

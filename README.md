@@ -95,16 +95,20 @@ make review
 
 ```text
 proj63-KernAdapt-PI/
-├── kernel/     内核锁实现、补丁与配置
-├── src/        调度器与自适应控制面
-├── tests/      功能测试与离线复算
-├── evidence/   实验记录与验收数据
-├── scripts/    构建与复核脚本
-├── envr/       构建环境
-└── docs/       作品文档与答辩材料
+├── docs/           作品文档与答辩材料
+├── envr/           构建与运行环境
+├── evidence/       实验记录与验收数据
+├── kernel/         内核锁实现、补丁与配置
+├── scripts/        构建与复核脚本
+├── src/            调度器与自适应控制面
+├── tests/          功能测试与离线复算
+├── .gitattributes  Git 换行规则
+├── LICENSE         许可与适用范围
+├── Makefile        构建、测试与复核入口
+└── README.md       项目首页
 ```
 
-[技术参考](KernAdapt-PI-技术报告.md)　·　[模块来源与本届贡献](docs/原作与本届增量说明.md)　·　[团队分工与 AI 使用说明](docs/AI辅助开发说明.md)　·　[署名与许可](docs/NOTICE.md)
+[技术参考](docs/KernAdapt-PI-技术报告.md)　·　[模块来源与本届贡献](docs/原作与本届增量说明.md)　·　[团队分工与 AI 使用说明](docs/AI辅助开发说明.md)　·　[署名与许可](docs/NOTICE.md)
 
 ## 社区贡献
 

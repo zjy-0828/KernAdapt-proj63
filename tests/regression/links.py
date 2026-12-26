@@ -7,14 +7,14 @@ from pathlib import Path
 from urllib.parse import unquote
 
 base = Path(__file__).resolve().parents[2]
-design = base / 'proj63-Linux锁优先级传递.md'
-report = base / 'KernAdapt-PI-技术报告.md'
+design = base / 'docs/archive/proj63-Linux锁优先级传递.md'
+report = base / 'docs/KernAdapt-PI-技术报告.md'
 team = base / 'docs/AI辅助开发说明.md'
 study = base / 'docs/proj63/stage3'
 required = [
     design, report, team, study / 'final.md', study / 'callsites.md',
     *[base / name for name in (
-        'README.md', 'docs/NOTICE.md', 'docs/ATTRIBUTION-PROJ63.md', 'tests/README.md',
+        'README.md', 'docs/CHANGELOG.md', 'docs/CONTRIBUTING.md', 'docs/NOTICE.md', 'docs/ATTRIBUTION-PROJ63.md', 'tests/README.md',
         'tests/lockcoop/openharmony-rk3568/README.md', 'evidence/log/README.md',
         'evidence/log/cooperation-cancel-v2/README.md', 'tests/cooperation/README.md',
         'tests/cooperation/cancel/README.md', 'tests/proj63/stage3/README.md',
@@ -28,21 +28,25 @@ required = [
         'docs/已知问题与适用范围.md', 'docs/环境配置与复现.md', 'docs/第三方依赖与工具说明.md',
     )],
 ]
-# The landing page lists top-level directories. Verify root files independently.
+# The README lists the complete top level of the published checkout.
 readme = (base / 'README.md').read_text(encoding='utf-8')
 tree = readme.split('## 仓库目录', 1)[1].split('```text', 1)[1].split('```', 1)[0]
 listed = re.findall(r'^[├└]── (\S+)', tree, re.M)
 manifest = base / 'docs/compact.sha256'
-expected = set()
+root_files = {'.gitattributes', 'LICENSE', 'Makefile', 'README.md'}
+folders = ('docs', 'envr', 'evidence', 'kernel', 'scripts', 'src', 'tests')
+expected = root_files | {folder + '/' for folder in folders}
+snapshot = set()
 for line in manifest.read_text(encoding='utf-8').splitlines():
     first, sep, _ = line.split('  ', 1)[1].partition('/')
-    if sep:
-        expected.add(first + sep)
-    elif not (base / first).is_file():
+    snapshot.add(first + sep)
+    if not sep and not (base / first).is_file():
         raise SystemExit(f'missing root file from snapshot: {first}')
+if snapshot != expected:
+    raise SystemExit(f'unexpected snapshot layout: {sorted(snapshot ^ expected)}')
 if len(listed) != len(expected) or set(listed) != expected:
     raise SystemExit('README directory overview differs from snapshot contents')
-if f']({report.name})' not in readme:
+if f']({report.relative_to(base).as_posix()})' not in readme:
     raise SystemExit('missing README link to the technical report')
 for path in required:
     if not path.is_file():
@@ -52,10 +56,17 @@ for path in required:
 sparse = set()
 if (base / '.git').exists():
     tracked = subprocess.check_output(['git', 'ls-files', '-t', '-z'], cwd=base)
+    top = set()
+    for item in tracked.split(b'\0'):
+        if item:
+            first, sep, _ = item[2:].decode().partition('/')
+            top.add(first + sep)
+    if top != expected:
+        raise SystemExit(f'unexpected tracked top-level entries: {sorted(top ^ expected)}')
     sparse = {item[2:].decode() for item in tracked.split(b'\0') if item.startswith(b'S ')}
 
 docset = set(base.glob('*.md'))
-for folder in ('docs', 'kernel', 'envr', 'tests', 'scripts', 'evidence', 'src'):
+for folder in folders:
     docset.update((base / folder).rglob('*.md'))
 docset = sorted(path for path in docset if path.is_file())
 attribution = 'LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。'
