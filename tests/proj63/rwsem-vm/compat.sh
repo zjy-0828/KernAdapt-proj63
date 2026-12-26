@@ -9,7 +9,7 @@ printf '%s  %s\n' 9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced
 mkdir -p "$out/source"
 tar -xf "$archive" -C "$out/source" --strip-components=1
 for lock in mutex rwsem; do
-    patch -d "$out/source" -p1 --fuzz=0 < "$here/../../../patches/proj63/ordinary-$lock-pi.patch"
+    patch -d "$out/source" -p1 --fuzz=0 < "$here/../../../kernel/patches/proj63/ordinary-$lock-pi.patch"
 done
 for mode in nodebug hung debug combined rt; do
     build=$out/$mode

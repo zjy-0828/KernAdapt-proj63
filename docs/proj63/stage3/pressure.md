@@ -6,8 +6,8 @@
 
 | 原始记录 | 已确认的执行位置 | 仍缺的证据 |
 |---|---|---|
-| [clean C 多线程 TCG 串口](../../../log/cooperation/workload-rwsem-mttcg.serial#L222-L290) | 六个 vCPU。CPU2、PID 75、`scx_lockcoop` 在挂接 BPF raw tracepoint 时出现 `int3`。首个 RIP 为 `__mutex_lock+0xaf5/0xed0`。栈有 `arch_static_call_transform`、`__static_call_update`、`tracepoint_add_func` 和 `bpf_raw_tp_link_attach`。随后 panic | [原报告](../../../tests/cooperation/README.md#L27-L29)只确认单线程 TCG 的真实负载通过。[现存启动器](../../../tests/cooperation/run-clean-c.py#L42)也选择单线程。仍需找回故障镜像、配套加载器和多线程启动参数，完成同条件对照 |
-| [P0 定时 trampoline 串口](../../../evidence/proj63/2026-12-15-p0/diagnostics/transport_timed/01-2-trampoline.serial.txt#L190-L244) | 六个 vCPU。CPU2、PID 1、`busybox`，首个 RIP 为 `down_write+0x1/0x10`，栈为 `dup_mmap`、`copy_process`、`kernel_clone`。前面记录了 TSC 和 sched_clock 不稳，当时仍使用 HPET | 该目录仅存一份串口。[启动行](../../../evidence/proj63/2026-12-15-p0/diagnostics/transport_timed/01-2-trampoline.serial.txt#L2)有 trampoline 名称，缺少本靴宿主 argv、QMP 和探针安装时序。单靠名称无法认定加速器、线程模式或已完成的探针动作 |
+| [clean C 多线程 TCG 串口](../../../evidence/log/cooperation/workload-rwsem-mttcg.serial#L222-L290) | 六个 vCPU。CPU2、PID 75、`scx_lockcoop` 在挂接 BPF raw tracepoint 时出现 `int3`。首个 RIP 为 `__mutex_lock+0xaf5/0xed0`。栈有 `arch_static_call_transform`、`__static_call_update`、`tracepoint_add_func` 和 `bpf_raw_tp_link_attach`。随后 panic | [原报告](../../../tests/cooperation/README.md#L27-L29)只确认单线程 TCG 的真实负载通过。[现存启动器](../../../tests/cooperation/run-clean-c.py#L42)也选择单线程。仍需找回故障镜像、配套加载器和多线程启动参数，完成同条件对照 |
+| [P0 定时 trampoline 串口](../../../evidence/proj63/2026-12-15-p0/diagnostics/transport_timed/01-2-trampoline.serial.txt#L190-L244) | 六个 vCPU。CPU2、PID 1、`busybox`，首个 RIP 为 `down_write+0x1/0x10`，栈为 `dup_mmap`、`copy_process`、`kernel_clone`。前面记录了 TSC 和 sched_clock 不稳，当时仍使用 HPET | 该目录仅存一份串口。[启动行](../../../evidence/proj63/2026-12-15-p0/diagnostics/transport_timed/01-2-trampoline.serial.txt#L2)有 trampoline 名称，缺少本次启动的宿主 argv、QMP 和探针安装时序。单靠名称无法认定加速器、线程模式或已完成的探针动作 |
 
 两次都是 `int3`，异常栈分别落在探针注册和创建进程。Linux 6.18 的 `arch/x86/kernel/static_call.c` 第 109–111、157–173 行与 `arch/x86/kernel/alternative.c` 第 2778–2845、2865–2879 行说明，运行期改写指令可能经过 INT3 同步。现有串口不能证明改写与执行发生了什么交错，也不能从时钟告警推断 panic 原因。两份故障的原件和结论分列，沿用[首次集成的限制](../P0.md#保留的反例)。
 
@@ -59,7 +59,7 @@ CPU0 协调。R0、R1 依次在 CPU1、2 以 FIFO30 持读锁，等待开窗。�
 | 3 | M0、M1 | 16,384 / 2,048 |
 | 4 | M0、M1 | 2,048 / 16,384 |
 
-`H` 行给出组号、轮号、放行时刻及此后的纳秒偏移，按顺序为 H 请求、获锁、解锁返回，R0 开工、解锁前、优先级，R1 同三项，M0 和 M1 各自开工、结束。缺席的 M 写两个零。检查器逐靴排序，P99 取第 1,014 项。H 等待从请求到获锁。另报从末位读者解锁前到获锁、读工作区间相交次数、每一侧后台起跑延迟、工作经过时间、放行至结束，以及 H 解锁与两侧后台结束中的最晚时点。读工作区间包含被抢占时间，区间相交不能证明两人全程同时执行。优先级采样只描述解锁前的一刻。
+`H` 行给出组号、轮号、放行时刻及此后的纳秒偏移，按顺序为 H 请求、获锁、解锁返回，R0 开工、解锁前、优先级，R1 同三项，M0 和 M1 各自开工、结束。缺席的 M 写两个零。检查器按启动批次分别排序，P99 取第 1,014 项。H 等待从请求到获锁。另报从末位读者解锁前到获锁、读工作区间相交次数、每一侧后台起跑延迟、工作经过时间、放行至结束，以及 H 解锁与两侧后台结束中的最晚时点。读工作区间包含被抢占时间，区间相交不能证明两人全程同时执行。优先级采样只描述解锁前的一刻。
 
 `ROW` 按角色记录窗口、角色序号、PID、CPU、FIFO、预持时间、两半窗服务数、未决数、首请求、末请求、末获取、末释放、最长请求的发起和获取、截止内最长可见等待、所有窗内发起请求的完整 P99、最小锁外间隔、排空后重取的三个时间戳、递推校验和与观察到提升的次数。时间单位为 ns。等待小于 100 µs 时按整纳秒计数，更长的等待保留原值并在排空后排序。每名角色同一时间只有一个请求，2 s 内最多 20,000 个完整长等待及一笔跨截止请求，数组超限立即失败。持续压力只输出角色汇总，检查器能验证界限、身份、重取顺序与工作量，无法从串口重新排序该角色的所有请求。
 
@@ -67,7 +67,7 @@ W2 的零服务从两半窗获取数之和判定。未决请求单列截止前�
 
 ### 复核入口
 
-持有主机互斥锁后使用 [stage.sh](../../../tests/proj63/stage3/stage.sh) 选择 `pressure` 对象。各臂使用相同的测试版本，单独保留 `.config`、镜像、构建输入和启动记录。下列是新目录的一靴示例，`KA_RUN` 指向已经建好的镜像目录，`OUT` 必须是本次未用过的客体输出位置。已有启动直接走检查器。
+持有主机互斥锁后使用 [stage.sh](../../../tests/proj63/stage3/stage.sh) 选择 `pressure` 对象。各臂使用相同的测试版本，单独保留 `.config`、镜像、构建输入和启动记录。下列是新目录的一次启动示例，`KA_RUN` 指向已经建好的镜像目录，`OUT` 必须是本次未用过的客体输出位置。已有启动直接走检查器。
 
 ```bash
 t=tests/proj63/stage3
@@ -76,7 +76,7 @@ python3 -B "$t/guest.py" "$KA_RUN/bzImage" "$HOME/ka-stage3-1220/busy.cpio" \
 python3 -B "$t/pressure_check.py" "$OUT"
 ```
 
-模式 1 只跑固定组 0 和四个原窗，模式 2 只跑扩展，模式 3 两者一次启动完成。三臂各六次模式 3 覆盖六种启动顺序，R 再补六次模式 2。每靴只计一次。完整汇总时 `boots` 为成功客体目录数组，`shaN`、`shaW`、`shaR` 来自独立核对的三份构建清单。
+模式 1 只跑固定组 0 和四个原窗，模式 2 只跑扩展，模式 3 两者一次启动完成。三臂各六次模式 3 覆盖六种启动顺序，R 再补六次模式 2。每次启动只计一次。完整汇总时 `boots` 为成功客体目录数组，`shaN`、`shaW`、`shaR` 来自独立核对的三份构建清单。
 
 ```bash
 python3 -B "$t/pressure_check.py" --matrix \

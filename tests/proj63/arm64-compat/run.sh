@@ -12,16 +12,16 @@ mkdir "$lab/source"
 printf '%s  %s\n' 9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b "$archive" | sha256sum -c
 tar -xf "$archive" -C "$lab/source" --strip-components=1
 for patchname in ordinary-mutex-pi ordinary-rwsem-pi; do
-    patch -d "$lab/source" --batch --fuzz=0 -p1 < "$repo/patches/proj63/$patchname.patch"
+    patch -d "$lab/source" --batch --fuzz=0 -p1 < "$repo/kernel/patches/proj63/$patchname.patch"
 done
 # Both extensions append at the same end of the common Kconfig.
 cfg="$lab/source/kernel/Kconfig.locks"
 cp "$cfg" "$lab/common.kconfig"
-patch -d "$lab/source" --batch --fuzz=0 -p1 < "$repo/patches/proj63/reader-group/reader-group.patch"
+patch -d "$lab/source" --batch --fuzz=0 -p1 < "$repo/kernel/patches/proj63/reader-group/reader-group.patch"
 tail -n "+$(( $(wc -l < "$lab/common.kconfig") + 1 ))" "$cfg" > "$lab/reader.include"
 grep -Fxq 'source "kernel/locking/Kconfig.proj63_readers"' "$lab/reader.include"
 cp "$lab/common.kconfig" "$cfg"
-patch -d "$lab/source" --batch --fuzz=0 -p1 < "$repo/patches/proj63/thread-rwlock-pi.patch"
+patch -d "$lab/source" --batch --fuzz=0 -p1 < "$repo/kernel/patches/proj63/thread-rwlock-pi.patch"
 cat "$lab/reader.include" >> "$cfg"
 install -m644 "$here/../compat-fair-vm/compat.c" "$lab/source/kernel/locking/proj63_compat_fixture.c"
 echo 'obj-y += proj63_compat_fixture.o' >> "$lab/source/kernel/locking/Makefile"

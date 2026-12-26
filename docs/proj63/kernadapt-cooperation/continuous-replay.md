@@ -1,5 +1,7 @@
 # 连续控制面测量的复核与复测
 
+> 下文全量命令适用于完整工程。使用参赛精简版时，请先看[离线复核与恢复指南](../../精简版复核.md)。
+
 [实验结论](continuous.md) · [分位数、配对与成本](continuous-tables.md) · [冻结协议](../../../tests/proj63/kernadapt-cooperation/control-protocol.md) · [数据目录](../../../evidence/proj63/2026-12-20-control/)
 
 ## 从原始记录复核

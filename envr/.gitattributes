@@ -1,0 +1,3 @@
+# Preserve repository bytes, including logs, shell scripts and patch input.
+* -text
+/configs/jammy-gcc11.sha256 -text

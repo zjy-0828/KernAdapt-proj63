@@ -1,0 +1,12 @@
+# Preserve repository bytes, including logs, shell scripts and patch input.
+* -text
+*.pdf binary
+*.pptx binary
+*.png binary
+*.jpg binary
+*.svg text eol=lf
+/proj63/kernadapt-cooperation/** text eol=lf
+/img/architecture/*.svg text eol=lf
+/原生锁时延原表.md text eol=lf
+/AI辅助开发说明.md text eol=lf
+/proj63/stage3/callsites.tsv text eol=lf

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="495" viewBox="0 0 1200 495" role="img" aria-labelledby="title desc">
+<title id="title">一组调度对照包含五次独立启动</title><desc id="desc">先观察再冻结策略，三次轮换的目标测量结束后以独立客体核对保留和回退。</desc>
+<defs>
+<marker id="a435F72" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#435F72"/></marker>
+<marker id="a132F46" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#132F46"/></marker>
+<marker id="a225E9B" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#225E9B"/></marker>
+<marker id="a006E66" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#006E66"/></marker>
+<marker id="aA6441B" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#A6441B"/></marker>
+<marker id="a645196" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#645196"/></marker>
+</defs><g font-family="Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, PingFang SC, WenQuanYi Micro Hei, sans-serif">
+<rect x="1" y="1" width="1198" height="493" rx="13" fill="#FFFFFF" stroke="#C5D4DE" stroke-width="1.5"/>
+<rect x="30" y="28" width="6" height="32" rx="2" fill="#006E66" stroke="none" stroke-width="1.5"/>
+<text x="51" y="54" fill="#132F46" font-size="30" font-weight="700" text-anchor="start">一组调度对照包含五次独立启动</text>
+<text x="1166" y="52" fill="#435F72" font-size="19" font-weight="700" text-anchor="end">连续控制   /   12 月 20 日</text>
+<path d="M30 79L1170 79" fill="none" stroke="#C5D4DE" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="37" y="120" fill="#132F46" font-size="22" font-weight="700" text-anchor="start">启动 1</text>
+<text x="337" y="120" fill="#225E9B" font-size="22" font-weight="700" text-anchor="start">启动 2–4　·　区组间轮换顺序</text>
+<text x="924" y="120" fill="#006E66" font-size="22" font-weight="700" text-anchor="start">启动 5</text>
+<rect x="36" y="141" width="242" height="122" rx="9" fill="#F2F6F9" stroke="none" stroke-width="1.5"/>
+<text x="157.0" y="197.0" fill="#132F46" font-size="24" font-weight="700" text-anchor="middle">观察负载</text>
+<text x="157.0" y="228.0" fill="#435F72" font-size="20" font-weight="400" text-anchor="middle">仅记录依赖与开销</text>
+<path d="M281 202L326 202" fill="none" stroke="#435F72" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a435F72)"/>
+<rect x="332" y="141" width="166" height="122" rx="9" fill="#E8F1FC" stroke="none" stroke-width="1.5"/>
+<text x="415.0" y="197.0" fill="#225E9B" font-size="28" font-weight="700" text-anchor="middle">A</text>
+<text x="415.0" y="228.0" fill="#435F72" font-size="20" font-weight="400" text-anchor="middle">默认 PI</text>
+<rect x="513" y="141" width="166" height="122" rx="9" fill="#E8F1FC" stroke="none" stroke-width="1.5"/>
+<text x="596.0" y="197.0" fill="#225E9B" font-size="28" font-weight="700" text-anchor="middle">B</text>
+<text x="596.0" y="228.0" fill="#435F72" font-size="20" font-weight="400" text-anchor="middle">固定增强</text>
+<rect x="694" y="141" width="166" height="122" rx="9" fill="#E8F1FC" stroke="none" stroke-width="1.5"/>
+<text x="777.0" y="197.0" fill="#225E9B" font-size="28" font-weight="700" text-anchor="middle">C</text>
+<text x="777.0" y="228.0" fill="#435F72" font-size="20" font-weight="400" text-anchor="middle">自适应</text>
+<path d="M865 202L913 202" fill="none" stroke="#435F72" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a435F72)"/>
+<rect x="919" y="141" width="245" height="122" rx="9" fill="#E1F3EF" stroke="none" stroke-width="1.5"/>
+<text x="1041.5" y="197.0" fill="#006E66" font-size="24" font-weight="700" text-anchor="middle">独立确认</text>
+<text x="1041.5" y="228.0" fill="#435F72" font-size="20" font-weight="400" text-anchor="middle">核对实际生效配置</text>
+<text x="38" y="300" fill="#435F72" font-size="21" font-weight="400" text-anchor="start">观测后核对权限、预算与参数，封存 A、B、C 配置。测量结束后再判断是否回退。</text>
+<rect x="37" y="332" width="559.5" height="62" rx="2" fill="#132F46" stroke="none" stroke-width="1.5"/>
+<text x="318.25" y="372" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">直接保留默认   42 组</text>
+<rect x="599.5" y="332" width="318.42857142857144" height="62" rx="2" fill="#006E66" stroke="none" stroke-width="1.5"/>
+<text x="760.2142857142858" y="372" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">保留增强   24 组</text>
+<rect x="920.9285714285714" y="332" width="238.07142857142858" height="62" rx="2" fill="#A6441B" stroke="none" stroke-width="1.5"/>
+<text x="1041.4642857142858" y="372" fill="#FFFFFF" font-size="22" font-weight="700" text-anchor="middle">下次回退   18 组</text>
+<rect x="26" y="426" width="1148" height="51" rx="6" fill="#F2F6F9" stroke="none" stroke-width="1.5"/>
+<text x="44" y="459" fill="#435F72" font-size="21" font-weight="400" text-anchor="start">7 种负载 × 12 个正式区组。18 次回退中，12 次来自长读段，6 次来自双锁链。另有 14 个预检区组。</text>
+</g></svg>

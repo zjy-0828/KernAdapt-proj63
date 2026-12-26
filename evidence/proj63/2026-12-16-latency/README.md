@@ -91,7 +91,7 @@ stress 使用 `idle=poll`，extra 和 backend 使用默认空闲策略。六项�
 
 [独立程序](../../../tests/proj63/latency16/review/six.py)读取 126 次相关启动的原始记录，重建 252 个场景与启动组合，核对计时条件和分布等 5,454 项数据，差异为零。复算一致只说明计算可复验。每项对照是否具备计时资格，仍由上述检验独立决定。
 
-[仓库离线复算截图](acceptance/six-git.png) · [读取已生成统计表的截图](acceptance/six-terminal.png) · [独立核验结果](acceptance/verification.txt) · [三类锁逐次取证](../../../proj63-Linux锁优先级传递.md#sec13)
+[仓库离线复算截图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/six-git.png) · [读取已生成统计表的截图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/six-terminal.png) · [独立核验结果](acceptance/verification.txt) · [三类锁逐次取证](../../../proj63-Linux锁优先级传递.md#sec13)
 
 ## 5. 固定工作量下的对照与适用边界
 
@@ -99,7 +99,7 @@ stress 使用 `idle=poll`，extra 和 backend 使用默认空闲策略。六项�
 
 [固定负载对照](acceptance/primary.md)将每名持锁者的工作量统一为 480 万次递推，客体使用 `idle=poll`。两项 mutex 实验来自 [stress](stress/README.md)，四项读写锁实验来自 [accept](accept/README.md)。这四项读写锁实验均未加入中优先级干扰，用于观察持锁者可以正常运行时的等待与交接。两批复用相同的内核镜像。
 
-![相同持锁工作量下的原生锁与默认配置](acceptance/primary.png)
+![相同持锁工作量下的原生锁与默认配置](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/primary.png)
 
 无中优先级干扰时，四项读写锁对照的配对 P99 变化均在 1% 以内。写者等待两名读者时，rwsem 的 P99 延长 0.64%，线程态 rwlock 的 P99 缩短 0.88%。后者的 12 个区组中有 7 个改善。两列时延的中位数直接相除与配对变化方向不同，具体计算见[各区组的降幅与离散程度](acceptance/distribution.md)。
 
@@ -107,7 +107,7 @@ stress 使用 `idle=poll`，extra 和 backend 使用默认空闲策略。六项�
 
 ### 两名读者各自受干扰时，服务线程能改变什么
 
-![默认配置及独立启动辅助服务的双读者对照](acceptance/service.png)
+![默认配置及独立启动辅助服务的双读者对照](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/service.png)
 
 | 场景 | 默认配置 F 相对原生 P99 | 辅助服务 L 相对原生 P99 | L 相对 F 的 P99 | L 相对原生改善组数 |
 |---|---:|---:|---:|---:|
@@ -116,7 +116,7 @@ stress 使用 `idle=poll`，extra 和 backend 使用默认空闲策略。六项�
 
 原生非 RT `rwlock_t` 的读者在持锁期间禁止抢占。线程态锁允许同核中优先级任务打断读者。写者只沿一条等待链传递优先级时，两段读者工作可能先后执行。480 万次档的线程态 rwlock 中，F 的两名读者在 12,288 次请求中都没有工作区间交叠，L 有 12,198 次交叠。末名读者工作结束至 H 获锁的 P99 却从 F 的 8.19 µs 增至 L 的 16.76 µs。两段工作时间相交有利于缩短总等待，末端的汇合和交接仍有开销。
 
-在 12 次正式启动中，L 的 [rwsem](stress/readers-boots.csv) 和[线程态 rwlock](accept/readers-boots.csv)分别派发 30,720 和 30,421 次。计数包括两档工作量和各自的预热。服务需要在 CPU2 上运行额外的 FIFO50 线程。两项结果均与未实际派发服务任务的读写混合场景分开解释。
+在 12 次正式启动中，L 的 [rwsem](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/stress/readers-boots.csv) 和[线程态 rwlock](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/accept/readers-boots.csv)分别派发 30,720 和 30,421 次。计数包括两档工作量和各自的预热。服务需要在 CPU2 上运行额外的 FIFO50 线程。两项结果均与未实际派发服务任务的读写混合场景分开解释。
 
 ### 其他退化与未采用的方案
 
@@ -143,7 +143,7 @@ stress 使用 `idle=poll`，extra 和 backend 使用默认空闲策略。六项�
 
 | 验证项目 | 验证结果 | 可复核的记录 |
 |---|---|---|
-| 持锁、交接与取消 | mutex 和 rwsem 的取消用例均观察到 120 → 59 → 24 → 59 → 120，最高捐赠撤销后仍保留有效捐赠。写锁降级、匿名读者排他和跨锁优先级恢复通过 | [诊断记录](checks/README.md) · [跨锁快照](../../../log/mixed/docker-11/container-boot/snapshots.csv) |
+| 持锁、交接与取消 | mutex 和 rwsem 的取消用例均观察到 120 → 59 → 24 → 59 → 120，最高捐赠撤销后仍保留有效捐赠。写锁降级、匿名读者排他和跨锁优先级恢复通过 | [诊断记录](checks/README.md) · [跨锁快照](../../log/mixed/docker-11/container-boot/snapshots.csv) |
 | 读者退出与信号交叉 | 保护读者退出窗口的 32 轮检查通过。信号与待发唤醒按不同次序发生时分别返回 −4 和 0，后续排空、恢复与重用均通过 | [唤醒与取消](checks/notify-cancel.txt) |
 | 任务进展 | FAIR 6 项、TIERS 4 项均在两个观测窗内取得进展。结果限于指定的压力、持续时间和角色数 | [串口截图](checks/progress-summary.png) · [逐任务计数](checks/progress.png) |
 | 宏关闭兼容性 | 五项 PI 配置关闭后，28 个场景、52 个场景与负载组合、43,072 条正式请求通过。普通锁持有者的优先级保持不变，原生 rt_mutex 的继承和恢复仍有效 | [生效配置](checks/disabled.config) · [核验终端](checks/disabled.png) · [完整串口](checks/serial/release-off.log.gz) |

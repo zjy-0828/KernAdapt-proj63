@@ -11,7 +11,7 @@
 
 表中时间为高优先级任务 H 请求至获锁的 P99，单位为 µs。每次启动独立计算 P99，再取 12 次启动的中位数。降幅为 12 个完整配对变化的中位数。＊代表未通过至少一道计时门槛。所有启动记录均纳入统计。
 
-[各配置分位数](levels.csv) · [两档全部分位和极值](all.md) · [逐配对和最坏值](paired.csv) · [独立复算](review.txt) · 原始时戳 `results/dec16/backend12-stats/timestamps.csv.gz` · 各次启动的原始记录 `results/dec16/backend12/`
+[各配置分位数](levels.csv) · [两档全部分位和极值](all.md) · [逐配对和最坏值](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/backend/paired.csv) · [独立复算](review.txt) · 原始时戳 `results/dec16/backend12-stats/timestamps.csv.gz` · 各次启动的原始记录 `results/dec16/backend12/`
 
 实验中每个锁对象独立对齐。客体使用默认空闲策略。持锁者递推 32 万次或 160 万次，每名干扰者递推 400 万次。N 是原生非 RT rwlock_t。B 和 P 使用相同源码，仅切换 CONFIG_PROJ63_RWLOCK_READER_PI。B 保留 rwsem 进展控制和写门，线程态锁不登记读者。P 登记读者并顺序排空 guard。B 的普通 rwsem 仍开启读者 PI，因此普通 rwsem 的 B→P 不能当作后端对照。L 使用 F 的 24 片核心及 CPU2 协助服务。L 的内核实现与 P 不同。要单独考察服务开销，见 [F 和 L 的同核心对照](../final/)。用宿主机单调时钟核对启动次序，未与[早期失败批次](../v5/)合并。
 
@@ -24,4 +24,4 @@
 - 读写混合场景没有中优先级干扰。N、B、P 均由早到读者 X 先获锁，L 有 12,255/12,288 次由写者 H 先获锁。相对 N，L 中 H 的等待 P99 降低 41.87%，X 的等待 P99 增加 1.09%，从 H 请求至全部参与者完工的 P99 增加 13.83%。两名请求者均完成全部工作，详见[角色分解](role-pairs.csv)。L 在 CPU2 启用了 FIFO 50 辅助线程，但该场景 12 次启动均记录 `jobs=0`。41.87% 反映 L 的整体效果，不能归因于服务派发，也不能作为未启用服务的 F 的结果。
 - 相同负载下，rwsem 双读者加双干扰的等待 P99 在 L 中比 N 低 66.22%，该对照通过全部计时检查。
 
-![读者与干扰任务](service.png)
+![读者与干扰任务](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/backend/service.png)

@@ -1,6 +1,6 @@
 # 实验截图与原始输出
 
-[项目首页](../../../../README.md)　[实验报告](../../../../docs/proj63/kernadapt-cooperation/README.md)　[原始记录索引](../README.md)　[六项原生锁 P99](../../2026-12-16-latency/acceptance/six-git.png)
+[项目首页](../../../../README.md)　[实验报告](../../../../docs/proj63/kernadapt-cooperation/README.md)　[原始记录索引](../README.md)　[六项原生锁 P99](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/six-git.png)
 
 本页选用五张真实终端截图。第一张取诊断客体的一次双锁链。后四张从各自测量记录的统计表读取，包含未获益的配置。每张图都附同内容纯文本。复算以串口、内存导出的逐请求记录和控制面原始决策为准。
 

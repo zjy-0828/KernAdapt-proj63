@@ -22,7 +22,7 @@ def launch(a,out):
     common,env,version=qemu_command(a.qemu_lab.resolve(),"tcg")
     common[common.index("-smp")+1]="4,sockets=1,cores=4,threads=1"
     runs=[]
-    inputs={str(f.relative_to(HERE.parents[2])):sha(f) for f in (list(HERE.glob("*.c"))+list(HERE.glob("*.py"))+[HERE/"build.sh", HERE/"guest-init", HERE/"initramfs.list"]+list((HERE.parents[2]/"patches/proj63").rglob("*.patch")))}
+    inputs={str(f.relative_to(HERE.parents[2])):sha(f) for f in (list(HERE.glob("*.c"))+list(HERE.glob("*.py"))+[HERE/"build.sh", HERE/"guest-init", HERE/"initramfs.list"]+list((HERE.parents[2]/"kernel/patches/proj63").rglob("*.patch")))}
     manifest=dict(qemu=version,arch="x86_64",linux="6.18",modes=a.modes,pairs=a.pairs,fair=a.fair,order="alternating",lab=str(lab),inputs=inputs,boot_plan=[],images={},watchdog_s=a.timeout)
     for mode in a.modes:
         d=lab/("build-"+mode)

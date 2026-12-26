@@ -1,6 +1,6 @@
 # 普通 rwsem 写者快路径与读者准入
 
-本目录的构建器把同一份观察夹具编入 disposable Linux 6.18 客体。产品补丁位于 `patches/proj63/rwsem-writer-progress.patch`。它与读者快路径补丁按 `ordinary-rwsem-pi`、`rwsem-reader-pi`、`rwsem-reader-fast`、`rwsem-writer-progress` 顺序应用。原有构建命令可继续复现历史版本。
+本目录的构建器把同一份观察夹具编入 disposable Linux 6.18 客体。产品补丁位于 `kernel/patches/proj63/rwsem-writer-progress.patch`。它与读者快路径补丁按 `ordinary-rwsem-pi`、`rwsem-reader-pi`、`rwsem-reader-fast`、`rwsem-writer-progress` 顺序应用。原有构建命令可继续复现历史版本。
 
 ## 生效范围
 

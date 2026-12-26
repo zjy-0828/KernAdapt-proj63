@@ -9,10 +9,10 @@
 体验控制流程：
 
 ```bash
-python3 demo/run_demo.py --out results/demo
+python3 scripts/demo/run_demo.py --out scripts/demo/results/demo
 ```
 
-该命令在仓库根目录运行，使用合成输入，不需要加载调度器或配置模型 API。[输出说明](../../demo/README.md)
+该命令在仓库根目录运行，使用合成输入，不需要加载调度器或配置模型 API。[输出说明](../../scripts/demo/README.md)
 
 查看在线控制器参数：
 
@@ -50,4 +50,4 @@ python3 src/agent/run_kernadapt_online.py --help
 
 ## 研究与贡献
 
-[控制面测试](tests/) · [配置预测与决策结果](../../docs/benchmarks.md#kernadapt) · [专题报告](../../papers/E2-KernAdapt.pdf) · [贡献指南](../../CONTRIBUTING.md)
+[控制面测试](tests/) · [配置预测与决策结果](../../docs/benchmarks.md#kernadapt) · [专题报告](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/papers/E2-KernAdapt.pdf) · [贡献指南](../../docs/CONTRIBUTING.md)

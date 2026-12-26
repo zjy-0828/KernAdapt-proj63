@@ -9,7 +9,7 @@ import tempfile
 import time
 
 root = Path(__file__).resolve().parents[2]
-bench = root / "build/bin/owner_progress_bench"
+bench = root / "envr/build/bin/owner_progress_bench"
 for args in (["--critical-us", ""], ["--threads", "2147483647", "--hog-threads", "1"]):
     result = subprocess.run([bench, "--mode", "convoy", *args], capture_output=True)
     assert result.returncode == 2, result

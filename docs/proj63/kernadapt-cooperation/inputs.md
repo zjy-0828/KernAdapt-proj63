@@ -2,7 +2,7 @@
 
 [构建与实验环境](environment.md) · [三方来源总表](../../第三方来源与许可证.md) · [可复现实验](../../../tests/proj63/kernadapt-cooperation/README.md)
 
-此页覆盖新协同实验实际归档的三种内核与两版 initramfs。QEMU、SeaBIOS、编译器等宿主工具只记录路径、版本或指纹，未随这批客体归档。历史实验和原作的其他分发材料另查[版本归属](../../../ATTRIBUTION-PROJ63.md)。
+此页覆盖新协同实验实际归档的三种内核与两版 initramfs。QEMU、SeaBIOS、编译器等宿主工具只记录路径、版本或指纹，未随这批客体归档。历史实验和原作的其他分发材料另查[版本归属](../../ATTRIBUTION-PROJ63.md)。
 
 ## 内核与加载器
 

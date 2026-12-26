@@ -4,9 +4,9 @@
 
 ## H 取消后，X 仍然等待 A
 
-![双锁链从 PI 传递和撤销，到 L 得到有界服务、X 在 vCPU 1 首次运行和获锁](../../../img/architecture/chain.svg)
+![双锁链中从选核到首次运行的实测区间](../../img/design/fig-5-4.gif)
 
-**图 2　双锁链的一次诊断记录。** 取 `qa3/chain-K4` 的第 0 轮，以 L 获得 A 为零点。左列是相对微秒数，纵向间距按事件排序。红色箭头表示优先级传递与撤销请求，紫色虚线表示观测或调度动作。黄色竖条从 X 请求 A 画至其首次恢复运行，蓝色竖条从 L 获得 A 画至其进入解锁。两条都包含等待或被抢占的时间。原始事件见[时间线](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/witness/timeline.csv)，逐行核对可看[终端截图](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/screens/trace.png)与[纯文本](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/screens/trace.txt)。
+**图 2　双锁链的一次诊断记录。** 取 `qa3/chain-K4` 的第 0 轮，以 L 获得 A 为零点。从 X 入队到首次运行的间隔为 1,241.224 µs，首次运行后再过 3.597 µs 才获锁。X 已经入队时，后台 M 先执行了 1,213.591 µs。[完整事件序列](../../img/architecture/chain.svg)保留各任务的等待与优先级变化。原始事件见[时间线](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/witness/timeline.csv)，逐行核对可看[终端截图](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/screens/trace.png)与[纯文本](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/screens/trace.txt)。
 
 |核验对象|诊断记录|结论|
 |---|---|---|

@@ -1,0 +1,280 @@
+diff --git a/include/linux/proj63_spin_pi.h b/include/linux/proj63_spin_pi.h
+new file mode 100644
+--- /dev/null
++++ b/include/linux/proj63_spin_pi.h
+@@ -0,0 +1,35 @@
++// SPDX-License-Identifier: GPL-2.0
++/* KernAdapt stage 4. Non-RT task context only. No nesting or sleeping.
++ * Zero-initialize a distinct token and keep it live until unlock.
++ */
++#ifndef _LINUX_PROJ63_SPIN_H
++#define _LINUX_PROJ63_SPIN_H
++#include <linux/proj63_pi_source.h>
++#include <linux/spinlock.h>
++struct ka_token;
++
++struct ka_spin {
++	/* NULL, a published sole owner, or KA_SHARED for the state path. */
++	struct ka_token *solo;
++#ifdef CONFIG_DEBUG_LOCK_ALLOC
++	struct lockdep_map dep_map;
++#endif
++	raw_spinlock_t state;
++	struct list_head owners, queue;
++	unsigned long revision;
++	bool updating;
++};
++
++struct ka_token {
++	struct list_head link;
++	struct task_struct *task;
++	struct ka_spin *lock;
++	struct ka_source src;
++	int demand;
++	bool write;
++};
++
++void ka_spin_init(struct ka_spin *l);
++int ka_spin_take(struct ka_spin *l, struct ka_token *t, bool write, bool try_only);
++void ka_spin_drop(struct ka_spin *l, struct ka_token *t);
++#endif
+diff --git a/kernel/locking/proj63_spin_pi.c b/kernel/locking/proj63_spin_pi.c
+new file mode 100644
+--- /dev/null
++++ b/kernel/locking/proj63_spin_pi.c
+@@ -0,0 +1,210 @@
++// SPDX-License-Identifier: GPL-2.0
++/* KernAdapt stage 4. One outstanding operation per CPU. No callbacks
++ * from scheduler/IRQ code into these locks. Never walk a sleeping chain.
++ */
++#include <linux/proj63_spin_pi.h>
++#include <linux/interrupt.h>
++
++/* A token is naturally aligned. This sentinel is never dereferenced. */
++#define KA_SHARED ((struct ka_token *)1UL)
++
++void ka_spin_init(struct ka_spin *l)
++{
++#ifdef CONFIG_DEBUG_LOCK_ALLOC
++	static struct lock_class_key key;
++
++	lockdep_init_map(&l->dep_map, "ka_spin", &key, 0);
++#endif
++	l->solo = NULL;
++	raw_spin_lock_init(&l->state);
++	INIT_LIST_HEAD(&l->owners);
++	INIT_LIST_HEAD(&l->queue);
++	l->revision = 0;
++	l->updating = false;
++}
++
++static bool ka_enter(struct ka_spin *l)
++{
++	if (READ_ONCE(l->updating) || !raw_spin_trylock(&l->state))
++		return false;
++	if (!l->updating)
++		return true;
++	raw_spin_unlock(&l->state);
++	return false;
++}
++
++/* Only state holders touch the shared lists. Atomic exchange arbitrates
++ * promotion against release of the sole owner. The loser of a release
++ * race waits for state and cannot retire the token until promotion ends.
++ */
++static void ka_share(struct ka_spin *l)
++{
++	struct ka_token *t;
++
++	if (READ_ONCE(l->solo) == KA_SHARED)
++		return;
++	t = xchg(&l->solo, KA_SHARED);
++	if (t)
++		list_add_tail(&t->link, &l->owners);
++}
++
++static bool ka_compatible(struct ka_spin *l, bool write)
++{
++	struct ka_token *owner;
++
++	if (list_empty(&l->owners))
++		return true;
++	owner = list_first_entry(&l->owners, struct ka_token, link);
++	return !write && !owner->write;
++}
++
++/* Freeze membership until synchronous source updates finish. Drop state
++ * across pi_lock and rq operations. Other CPUs only retry ka_enter().
++ */
++static void ka_update(struct ka_spin *l)
++{
++	struct ka_token *t;
++	int all = MAX_RT_PRIO, writers = MAX_RT_PRIO;
++
++	WRITE_ONCE(l->updating, true);
++	raw_spin_unlock(&l->state);
++	list_for_each_entry(t, &l->queue, link) {
++		int prio = t->demand;
++
++		if (!rt_prio(prio))
++			continue;
++		all = min(all, prio);
++		if (t->write)
++			writers = min(writers, prio);
++	}
++	list_for_each_entry(t, &l->owners, link)
++		ka_set_source(t->task, &t->src, t->write ? all : writers, false);
++	raw_spin_lock(&l->state);
++	WRITE_ONCE(l->updating, false);
++}
++
++static bool ka_turn(struct ka_spin *l, struct ka_token *t)
++{
++	struct ka_token *w, *best = NULL;
++	int prio = MAX_PRIO;
++
++	list_for_each_entry(w, &l->queue, link) {
++		int p = w->demand;
++
++		if (p < prio) {
++			best = w;
++			prio = p;
++		}
++	}
++	return !best || best == t;
++}
++
++/* The queue, eligibility and membership change only under state. A
++ * waiter observes its own live priority too, so a rekey does not depend
++ * on unlocking. No cached pointer to another task crosses this boundary.
++ */
++static void ka_changed(struct ka_spin *l)
++{
++	WRITE_ONCE(l->revision, l->revision + 1);
++}
++
++int ka_spin_take(struct ka_spin *l, struct ka_token *t, bool write, bool try_only)
++{
++	bool queued = false;
++	unsigned long seen = 0;
++	bool parked = false;
++
++	if (!in_task() || !preemptible() || t->task)
++		return -EINVAL;
++	preempt_disable();
++	t->task = current;
++	t->write = write;
++	if (likely(!READ_ONCE(l->solo)) && !cmpxchg(&l->solo, NULL, t))
++		goto acquired;
++	for (;;) {
++		if (parked && seen == READ_ONCE(l->revision) &&
++		    t->demand == READ_ONCE(current->prio)) {
++			cpu_relax();
++			continue;
++		}
++		if (ka_enter(l)) {
++			ka_share(l);
++			if (queued && t->demand != READ_ONCE(current->prio)) {
++				t->demand = READ_ONCE(current->prio);
++				ka_update(l);
++				ka_changed(l);
++			}
++			if (ka_turn(l, t) && ka_compatible(l, write)) {
++				if (queued)
++					list_del(&t->link);
++				list_add_tail(&t->link, &l->owners);
++				if (!list_empty(&l->queue)) {
++					ka_update(l);
++					ka_changed(l);
++				}
++				raw_spin_unlock(&l->state);
++				goto acquired;
++			}
++			if (!try_only && !queued) {
++				t->demand = READ_ONCE(current->prio);
++				list_add_tail(&t->link, &l->queue);
++				queued = true;
++				ka_update(l);
++				ka_changed(l);
++				/* Retry immediately after insertion. A newly arrived
++				 * high priority waiter may now be first on a free lock.
++				 */
++			} else if (queued) {
++				seen = l->revision;
++				parked = true;
++			}
++			raw_spin_unlock(&l->state);
++		}
++		if (try_only) {
++			t->task = NULL;
++			t->write = false;
++			preempt_enable();
++			return -EBUSY;
++		}
++		cpu_relax();
++	}
++acquired:
++	t->lock = l;
++	if (write)
++		rwlock_acquire(&l->dep_map, 0, try_only, _RET_IP_);
++	else
++		rwlock_acquire_read(&l->dep_map, 0, try_only, _RET_IP_);
++	return 0;
++}
++
++void ka_spin_drop(struct ka_spin *l, struct ka_token *t)
++{
++	if (WARN_ON_ONCE(t->task != current || t->lock != l))
++		return;
++	rwlock_release(&l->dep_map, _RET_IP_);
++	if (likely(READ_ONCE(l->solo) == t) && cmpxchg(&l->solo, t, NULL) == t)
++		goto released;
++	while (!ka_enter(l))
++		cpu_relax();
++	list_del_init(&t->link);
++	/* A departing reader cannot change the conflict set of other
++	 * readers. A departing writer has no co-owners. Withdraw only self.
++	 */
++	if (t->src.key) {
++		WRITE_ONCE(l->updating, true);
++		raw_spin_unlock(&l->state);
++		ka_set_source(current, &t->src, MAX_RT_PRIO, false);
++		raw_spin_lock(&l->state);
++		WRITE_ONCE(l->updating, false);
++	}
++	if (!list_empty(&l->queue))
++		ka_changed(l);
++	else if (list_empty(&l->owners))
++		smp_store_release(&l->solo, NULL);
++	raw_spin_unlock(&l->state);
++released:
++	t->task = NULL;
++	t->lock = NULL;
++	t->write = false;
++	preempt_enable();
++}
+diff --git a/init/Kconfig b/init/Kconfig
+--- a/init/Kconfig
++++ b/init/Kconfig
+@@ -2220,4 +2220,13 @@
+ 	  say N.
+ 
++config PROJ63_SPIN_PI
++	bool "KernAdapt task-context non-sleeping read/write PI"
++	depends on SMP && RT_MUTEXES && !PREEMPT_RT && PREEMPT_COUNT
++	default n
++	help
++	  Explicit per-owner tokens. Enter only from preemptible task
++	  context. No nesting, interrupt handlers or sleeping while held.
++	  Leave disabled for the original native lock layout and APIs.
++
+ config PROJ63_SOURCE_PI
+-	def_bool PROJ63_GROUP_PI
++	def_bool PROJ63_GROUP_PI || PROJ63_SPIN_PI
+diff --git a/kernel/locking/Makefile b/kernel/locking/Makefile
+--- a/kernel/locking/Makefile
++++ b/kernel/locking/Makefile
+@@ -47,2 +47,3 @@
+ obj-$(CONFIG_PROJ63_SOURCE_PI) += proj63_pi_source.o
+ obj-$(CONFIG_PROJ63_GROUP_PI) += proj63_group.o
++obj-$(CONFIG_PROJ63_SPIN_PI) += proj63_spin_pi.o

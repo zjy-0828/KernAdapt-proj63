@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from statistics import median
 
-base = Path(__file__).resolve().parents[2] / "log/performance/warm256"
+base = Path(__file__).resolve().parents[2] / "evidence/log/performance/warm256"
 source = json.loads((base / "evidence-manifest.json").read_text())["source"]
 expected = {(i, arm) for i in range(1,7) for arm in ("e","u")}
 keys = [(item["pair"], item["arm"]) for item in source["serial_files"]]

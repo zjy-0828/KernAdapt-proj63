@@ -11,7 +11,7 @@ mkdir "$src" "$lab/patches"
 echo "9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b  $archive" | sha256sum -c
 tar -xf "$archive" -C "$src" --strip-components=1
 for n in ordinary-mutex-pi ordinary-rwsem-pi rwsem-reader-pi rwsem-reader-fast rwsem-writer-progress; do
- cp "$repo/patches/proj63/$n.patch" "$lab/patches/"
+ cp "$repo/kernel/patches/proj63/$n.patch" "$lab/patches/"
  if [[ $n == ordinary-rwsem-pi ]]; then
     # Both foundational patches add a fixture/config at EOF. Keep the mutex
     # additions aside until the ordinary rwsem patch has seen the base EOF.

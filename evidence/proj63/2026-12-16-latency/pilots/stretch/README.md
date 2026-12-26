@@ -14,4 +14,4 @@
 - 61 改善带干扰的短链，但同档没有 M 的多等待者 P99 增加 22.60%。带 M 长档多等待者四组都慢。62 令带 M 的短档多等待者 P99 四组均降，但短链 P50 增加 12.21%。两条路线均有不利场景，不能只据短链结果拓宽所有等待。
 - [独立诊断](exits.csv)按退出原因记录较早等待的 X。短链加 M 的 C 有 49 次达到循环上限、3 次达到时间上限，I 均为零。I 仍有 196/512 次在读到空树时离开，其中 89 次 X 与 H 都发生自愿切换。长档空树为 155/512，其中 87 次均切出。后续用 65 单独检查队列重排窗口。诊断数据只用于定位，[原件摘要](trace.sha256)包含所有插桩日志和行。
 
-[等待分位数与最大值](levels.csv) · [全部配对](paired.csv) · [角色等待与完成耗时](role-levels.csv) · [角色配对](role-pairs.csv) · [原件散列](source.sha256) · [独立复算](review.txt) · [参数与镜像](arms.csv)
+[等待分位数与最大值](levels.csv) · [全部配对](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/stretch/paired.csv) · [角色等待与完成耗时](role-levels.csv) · [角色配对](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/stretch/role-pairs.csv) · [原件散列](source.sha256) · [独立复算](review.txt) · [参数与镜像](arms.csv)

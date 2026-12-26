@@ -1,7 +1,0 @@
-boot,arm,mode,trials,ordinary_trials,waiters,registrations,restorations,records,fifo_edges,donated_fifo,positive_actions,wrong_backend,wrong_flags,stale_owner,skipped_matching,skipped_class
-01-native-off,native,off,8,4,24,,,,,,,,,,,
-02-mutex-only-off,mutex-only,off,8,4,24,,,,,,,,,,,
-03-mutex-only-on,mutex-only,on,8,4,24,8,8,,,,,,,,,
-04-native-on,native,on,8,4,24,0,0,,,,,,,,,
-05-native-trace,native,trace,8,4,24,0,0,144,8,0,13,0,35,0,0,0
-06-mutex-only-trace,mutex-only,trace,8,4,24,8,8,388,8,8,261,0,0,1,0,0

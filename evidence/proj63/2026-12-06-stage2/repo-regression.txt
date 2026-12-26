@@ -1,7 +1,0 @@
-make test-proj63 && make test && make demo: exit 0
-Python syntax: 281 source files passed
-PASS  argument validation, inherited CPU affinity and offline summary
-All 29 smoke tests passed.
-[历史实验核算] 140 个记录样本；256 线程 vs default = 4.87x
-[验证边界] 以上倍数来自归档 openEuler 实验，本次演示未重新执行内核性能实验
-DEMO PASS

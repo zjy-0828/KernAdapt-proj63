@@ -48,7 +48,7 @@
 ## 文件
 
 - [实际编译路径与机器码](path/README.md)及[候选、预试和 LOCK_STAT 编译记录](preflight/README.md)。
-- [完整运行清单](measurement/run.json)、[320 个启动级工作量](measurement/boots.csv)、[逐区组变化](measurement/pairs.csv)、[全部汇总](measurement/summary.csv)。
+- [完整运行清单](measurement/run.json)、[320 个启动级工作量](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-06-rwlock-opt/measurement/boots.csv)、[逐区组变化](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-06-rwlock-opt/measurement/pairs.csv)、[全部汇总](measurement/summary.csv)。
 - [算法与复现命令](../../../tests/proj63/rwlock-opt/README.md)。
 
 ```bash

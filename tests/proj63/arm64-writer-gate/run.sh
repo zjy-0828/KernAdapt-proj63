@@ -10,7 +10,7 @@ lab=$(realpath -m "${2:?new output directory}")
 export PATH="$prefix/usr/bin:$PATH"
 export LD_LIBRARY_PATH="$prefix/usr/lib/x86_64-linux-gnu:$stage/qemu/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export KBUILD_BUILD_USER=proj63 KBUILD_BUILD_HOST=guestlab KBUILD_BUILD_TIMESTAMP='2025-12-01 00:00:00 UTC' KBUILD_BUILD_VERSION=1
-patchfile="$repo/patches/proj63/rwlock-opt/writer-gate.patch"
+patchfile="$repo/kernel/patches/proj63/rwlock-opt/writer-gate.patch"
 expected=a063157812674eeaf31dd0257e6413089c11cc1a018aee9c58927ac1feee86a3
 oracle="$repo/evidence/proj63/2026-12-06-compat-fair-perf-recheck/arm64"
 km=(make -s --no-print-directory -C "$lab/source" O="$lab/out" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-)

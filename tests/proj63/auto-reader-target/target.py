@@ -72,9 +72,9 @@ def build(args):
     repo = HERE.parents[2]
     inputs = lab/"inputs"
     files = [SUITE/"prepare-source.sh", SUITE/"fixture.c", HERE/"edge.c",
-             repo/"patches/proj63/ordinary-rwsem-pi.patch", repo/"patches/proj63/rwsem-reader-pi.patch"]
+             repo/"kernel/patches/proj63/ordinary-rwsem-pi.patch", repo/"kernel/patches/proj63/rwsem-reader-pi.patch"]
     if args.optimized:
-        files.extend(repo/"patches/proj63"/name for name in ("rwsem-reader-fast.patch", "rwsem-writer-progress.patch"))
+        files.extend(repo/"kernel/patches/proj63"/name for name in ("rwsem-reader-fast.patch", "rwsem-writer-progress.patch"))
     with (lab/"inputs.sha256").open("x") as inventory:
         for source in files:
             dest = inputs/source.relative_to(repo)

@@ -21,7 +21,7 @@ KernAdapt separates resource-configuration decisions from per-task kernel schedu
 
 A workload profile and state record provide the inputs to policy selection. A decision identifies a scheduler or resource action, the evidence used, expected effects, and recovery conditions. The execution path checks the selected action against allowed capabilities and configuration constraints before invoking it. Outcome records support comparing the adjusted and baseline configurations and retaining or restoring the previous state.
 
-The [offline demo](../demo/run_demo.py) shows these interfaces with synthetic inputs. It includes accepted and rejected decisions and capability checks, without entering the kernel execution path.
+The [offline demo](../scripts/demo/run_demo.py) shows these interfaces with synthetic inputs. It includes accepted and rejected decisions and capability checks, without entering the kernel execution path.
 
 Model-backed policy is optional. The kernel data path does not perform model inference. The runtime uses local files and SQLite for persistence; service and worker interfaces build on this runtime rather than establishing a distributed consensus service.
 
@@ -35,7 +35,7 @@ LockCoop maintains relationships among a lock, its waiters, a confirmed holder w
 
 The [shared observation header](../src/lockcoop/src/sched_ext/include/scx/lock_observe.bpf.h) implements the common state. The [user synchronization interface](../src/lockcoop/src/sched_ext/include/scx/lockcoop_user_sync.h) exposes annotations for additional synchronization paths. Separate LockBoost and LockNest implementations support mechanism studies.
 
-[LockCoop report](../papers/E1-LockCoop.pdf) · [Module guide](../src/lockcoop/README.md)
+[LockCoop report](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/papers/E1-LockCoop.pdf) · [Module guide](../src/lockcoop/README.md)
 
 ## FlowCausal
 
@@ -45,10 +45,10 @@ The outer scheduler accounts for service across sessions. Within a session, conf
 
 The current runtime path is **V2**. The [dependency-change prototype](../src/flowcausal/experiments/prototypes/dependency-turn-20261003/) is a separate experiment and has separate ablation results.
 
-[FlowCausal report](../papers/E3-FlowCausal.pdf) · [Shared state definitions](../src/flowcausal/src/include/flowcausal_v2.h)
+[FlowCausal report](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/papers/E3-FlowCausal.pdf) · [Shared state definitions](../src/flowcausal/src/include/flowcausal_v2.h)
 
 ## Extending the project
 
 An extension should identify its input events, state lifetime, action scope, service budget, fallback behavior, and measurable objective. A new mechanism also needs a clear baseline and a way to distinguish its runtime identity from other schedulers. Configuration-policy changes should document their inputs and decisions separately from kernel timing behavior.
 
-Use the [contribution guide](../CONTRIBUTING.md) for review expectations and the [results guide](benchmarks.md) for reporting experimental comparisons.
+Use the [contribution guide](CONTRIBUTING.md) for review expectations and the [results guide](benchmarks.md) for reporting experimental comparisons.

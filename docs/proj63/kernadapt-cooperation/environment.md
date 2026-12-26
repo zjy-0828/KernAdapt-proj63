@@ -20,7 +20,7 @@
 
 ## 证据与判据
 
-[十次冷启动原件](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/environment/boots.tar.xz)含每次启动的命令、SHA-256、串口、QMP 和线程统计。[逐次启动核验](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/environment/gates.txt)可在新目录复查。
+[十次冷启动原件](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-18-kernadapt-cooperation/environment/boots.tar.xz)含每次启动的命令、SHA-256、串口、QMP 和线程统计。[逐次启动核验](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/environment/gates.txt)可在新目录复查。
 
 ~~~bash
 t=tests/proj63/kernadapt-cooperation

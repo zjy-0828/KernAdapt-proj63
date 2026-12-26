@@ -15,7 +15,9 @@ if readelf -l "$busybox" | grep 'Requesting program interpreter' >/dev/null; the
     echo 'a static BusyBox is required' >&2
     exit 2
 fi
-patchdir=$here/../../../patches/proj63
+patchdir=$here/../../../kernel/patches/proj63
+# The pinned Docker build context uses the original guest input layout.
+if [[ ! -d $patchdir ]]; then patchdir=$here/../../../patches/proj63; fi
 source=$lab/source
 mkdir -p "$source"
 tar -xf "$archive" -C "$source" --strip-components=1

@@ -1,8 +1,0 @@
-struct rw_semaphore {
-	struct rwbase_rt           rwbase;               /*     0    40 */
-	struct proj63_rwsem_progress * read_progress;    /*    40     8 */
-
-	/* size: 48, cachelines: 1, members: 2 */
-	/* last cacheline: 48 bytes */
-};
-

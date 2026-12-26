@@ -14,4 +14,4 @@
 
 两档带 M 的链式等待中，F 的 H 均有 2,048/2,048 次自愿切换。C 分别为 447 和 508 次，P50 相对 F 分别缩短 48.06% 和 3.19%。长档所有角色最后完成的 P99 相对 F 却增加了 2.31%。没有 M 的链式等待中，C 的 P99 相对原生分别增加 1.11% 和 0.19%。带 M 的短档多等待者，C 相对 F 的 P99 四组均增加，F 仅一次启动通过分辨率检查。不依据单个长档宣称通用改进。
 
-[实测绝对值](levels.csv) · [全部配对和不利区组](paired.csv) · [各角色计数](role-levels.csv) · [角色代价](role-pairs.csv) · [镜像及参数](arms.csv) · [独立复核](review.txt) · [原件摘要](source.sha256) · 先观察再恢复和真实停车两例 `results/dec16/raw/late-owner-diag/serial.log`
+[实测绝对值](levels.csv) · [全部配对和不利区组](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/owner/paired.csv) · [各角色计数](role-levels.csv) · [角色代价](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/owner/role-pairs.csv) · [镜像及参数](arms.csv) · [独立复核](review.txt) · [原件摘要](source.sha256) · 先观察再恢复和真实停车两例 `results/dec16/raw/late-owner-diag/serial.log`

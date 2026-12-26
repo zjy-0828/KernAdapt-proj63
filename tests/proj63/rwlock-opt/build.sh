@@ -8,8 +8,8 @@ lab=$(realpath -m "${2:?fresh output directory}")
 kind=${3:?perf or debug}
 [[ $# = 3 && ! -e $lab && ( $kind == perf || $kind == debug ) ]] || exit 2
 tree=$lab/inputs
-mkdir -p "$tree/tests/proj63" "$tree/patches/proj63"
-cp -r "$here/../../../patches/proj63/." "$tree/patches/proj63/"
+mkdir -p "$tree/tests/proj63" "$tree/kernel/patches/proj63"
+cp -r "$here/../../../kernel/patches/proj63/." "$tree/kernel/patches/proj63/"
 for suite in mutex-vm perf-vm rwlock-vm; do
     mkdir "$tree/tests/proj63/$suite"
     cp "$here/../$suite/"{build.sh,guest-init} "$tree/tests/proj63/$suite/"
@@ -18,7 +18,7 @@ cp "$here/../mutex-vm/guest.config" "$tree/tests/proj63/mutex-vm/"
 for suite in perf-vm rwlock-vm; do
     cp "$here/../$suite/fixture.c" "$tree/tests/proj63/$suite/"
 done
-patches=$tree/patches/proj63
+patches=$tree/kernel/patches/proj63
 cat "$patches/rwlock-opt/writer-gate.patch" >> "$patches/thread-rwlock-pi.patch"
 if [[ $kind == perf ]]; then
     builder=$tree/tests/proj63/perf-vm/build.sh

@@ -46,4 +46,4 @@ make -C src KERNEL_SRC=/path/to/linux-6.17 check-flowcausal-v2
 python3 experiments/test_flowcausal_v2_dependency_turn.py --help
 ```
 
-上述构建需要兼容的 sched_ext 内核工具树。运行入口为 V2；`src/controller/flowctl.py` 和无 V2 后缀的实现用于原型实验。[论文](../../papers/E3-FlowCausal.pdf)包含系统设计、工作流评测与机制消融。
+上述构建需要兼容的 sched_ext 内核工具树。运行入口为 V2；`src/controller/flowctl.py` 和无 V2 后缀的实现用于原型实验。[论文](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/papers/E3-FlowCausal.pdf)包含系统设计、工作流评测与机制消融。

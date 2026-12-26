@@ -5,4 +5,4 @@
 | rwsem | 双读者＋双干扰 | 14018.86 / 14700.49 | 7938.95 / 8315.53 | 4040.18 / 4265.39 | +71.00% / +71.15% | +49.70% / +48.69% |
 | rwlock | 双读者＋双干扰 | 4043.61 / 4318.40 | 8091.60 / 8445.33 | 4085.29 / 4554.65 | −1.39% / −5.28% | +49.44% / +45.95% |
 
-单位 µs，每格为 P50 / P99。服务使用额外的 FIFO50 任务。标注＊的对照只作描述。rwsem 来自 [stress](../stress/README.md)，线程态 rwlock 来自 [accept](../accept/README.md)。两名读者各执行 480 万次递推。各自同核的中优先级任务分别执行 1,200 万次递推。服务线程绑定 CPU2，按 12 个区组计算配对降幅的中位数。[对照图](service.png) · [分布、极值和最差区组](distribution.md)
+单位 µs，每格为 P50 / P99。服务使用额外的 FIFO50 任务。标注＊的对照只作描述。rwsem 来自 [stress](../stress/README.md)，线程态 rwlock 来自 [accept](../accept/README.md)。两名读者各执行 480 万次递推。各自同核的中优先级任务分别执行 1,200 万次递推。服务线程绑定 CPU2，按 12 个区组计算配对降幅的中位数。[对照图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/service.png) · [分布、极值和最差区组](distribution.md)

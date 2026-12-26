@@ -9,4 +9,4 @@
 | rwlock | 写等写 | 4032.71 / 4181.71 | 4055.31 / 4223.45 | +0.51% / −0.01% |
 | rwlock | 写等双读者 | 4071.62 / 4244.33 | 4086.19 / 4320.05 | −0.42% / +0.88% |
 
-单位 µs，每格为 P50 / P99。正值表示等待缩短，负值表示等待延长。标注＊的对照只作描述。两项 mutex 来自 [stress](../stress/README.md)，四项读写锁来自 [accept](../accept/README.md)。按 12 个区组计算配对降幅的中位数。[对照图](primary.png) · [分布、极值和最差区组](distribution.md) · [实验报告](../README.md)
+单位 µs，每格为 P50 / P99。正值表示等待缩短，负值表示等待延长。标注＊的对照只作描述。两项 mutex 来自 [stress](../stress/README.md)，四项读写锁来自 [accept](../accept/README.md)。按 12 个区组计算配对降幅的中位数。[对照图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/primary.png) · [分布、极值和最差区组](distribution.md) · [实验报告](../README.md)

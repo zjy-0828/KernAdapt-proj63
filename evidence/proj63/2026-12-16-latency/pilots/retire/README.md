@@ -15,4 +15,4 @@ J 是 [选择性协助加有界观察](../selection/README.md) 的实现。D 仅
 - 默认空闲 160 万次、线程锁双干扰，H 自愿切换比例从 28.1% 降至 1.4%，完整 P99 相对 N 四组均退化。取 02-D 第 254 顺位的单次请求（序号 107），总等待约 1,763.6 µs，最后完成工作的 L1 开始前约 25.6 µs，工作窗口约 1,704.3 µs，交接约 33.6 µs。02-N 相同顺位为 1,289.6 µs，工作窗口约 1,289.3 µs。因此仅靠最后唤醒不能消除本组差异。顺位样本分段用于说明时序，不能把各段自己的 P99 相加。
 - [单独插桩](join-exits.csv) 两次启动均未记录 8 µs 过渡到期，保留未运行的 57，不把它列为计时结果。probe-retire 的线程锁双干扰长档有 137 次识别到撤捐窗口，这些样本中 H 都未自愿切换。另有四次因最大循环次数结束观察，均有自愿切换。诊断内核和常规计时内核分开，[原件校验](probe.sha256) 覆盖二者中的诊断原件。
 
-[各次启动的等待分位数的汇总和最大值](levels.csv) · [所有配对与不利区组](paired.csv) · [角色和交接](role-levels.csv) · [角色代价](role-pairs.csv) · [镜像和参数](arms.csv) · [原件校验](source.sha256) · [独立复算](review.txt)
+[各次启动的等待分位数的汇总和最大值](levels.csv) · [所有配对与不利区组](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/retire/paired.csv) · [角色和交接](role-levels.csv) · [角色代价](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/retire/role-pairs.csv) · [镜像和参数](arms.csv) · [原件校验](source.sha256) · [独立复算](review.txt)

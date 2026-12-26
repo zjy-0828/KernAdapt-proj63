@@ -5,7 +5,7 @@ archive=$(realpath "${1:?Linux 6.18 archive}"); lab=$(realpath -m "${2:?new lab}
 [[ ! -e "$lab" ]]; mkdir -p "$lab/source"
 echo "9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b  $archive" | sha256sum -c
 tar -xf "$archive" -C "$lab/source" --strip-components=1
-p="$root/patches/proj63"
+p="$root/kernel/patches/proj63"
 for patchfile in "$p/ordinary-rwsem-pi.patch" "$p/thread-rwlock-pi.patch" "$p/rwlock-opt/writer-gate.patch" "$p/rwsem-reader-pi.patch" "$p/rwsem-reader-fast.patch" "$root/tests/proj63/auto-reader-compat/r3-writer-context.patch" "$p/rwsem-writer-progress.patch" "$p/thread-rwlock-observe.patch"; do
  sha256sum "$patchfile" >> "$lab/patches.sha256"
  patch --batch --fuzz=0 -p1 -d "$lab/source" < "$patchfile"

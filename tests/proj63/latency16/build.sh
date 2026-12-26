@@ -18,7 +18,7 @@ fi
 if [[ $a != N && ! -e $s/.p0 ]]; then
  while read -r h p; do
   f=kernel/patches/p0-1215/$p
-  test -f "$f" || f=patches/proj63/$p
+  test -f "$f" || f=kernel/patches/proj63/$p
   echo "$h  $f" | sha256sum -c -
   patch -d "$s" -p1 --batch --fuzz=0 <"$f"
  done <kernel/patches/p0-1215/patches.sha256

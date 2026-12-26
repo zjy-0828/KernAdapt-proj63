@@ -1,4 +1,4 @@
-> 版本说明　下文保留 12 月 12 日的首版复现步骤。12 月 13 日已用固定编译器从原包重建 Mixed 11，宿主与容器各启动一次。请优先使用[当前复现手册](../环境配置与复现.md)和[新增证据](../../log/mixed/docker-11/)。历史上下文及首版 Docker 命令仅供对照。
+> 版本说明　下文保留 12 月 12 日的首版复现步骤。12 月 13 日已用固定编译器从原包重建 Mixed 11，宿主与容器各启动一次。请优先使用[当前复现手册](../环境配置与复现.md)和[新增证据](../../evidence/log/mixed/docker-11/)。历史上下文及首版 Docker 命令仅供对照。
 
 # Mixed 11：复核记录与独立复建
 
@@ -18,7 +18,7 @@ Mixed 11 表示普通 mutex 和 rwsem 的 PI 宏同时开启。2026-12-12 实测
 
 ## 2. 从原始材料生成 arm 11（首版 Docker 配置）
 
-**已验证的是原 Linux 环境中的干净构建、产物校验和随后的一次冷启动。** 根目录旧 Dockerfile 只回放旧 rwsem 证据，不会生成这里的内核。以下为专用 [Dockerfile](../../docker/mixed11/Dockerfile) 和 [单组构建脚本](../../docker/mixed11/entry.sh)；编写本说明时没有可用 Docker 引擎，未声称容器已构建、启动或复现。镜像构建时需要 Ubuntu 包源；实际源码准备和编译命令禁用网络。不要用旧的四组批构建脚本代替本入口。
+**已验证的是原 Linux 环境中的干净构建、产物校验和随后的一次冷启动。** 参赛版在根目录运行 `make docker-build`，使用[固定工具链配方](../../envr/docker/Dockerfile)。[早期 rwsem 配方](../../envr/docker/rwsem-replay.Dockerfile)只用于对应历史回放。以下为专用 [Dockerfile](../../envr/docker/mixed11/Dockerfile) 和 [单组构建脚本](../../envr/docker/mixed11/entry.sh)；编写本说明时没有可用 Docker 引擎，未声称容器已构建、启动或复现。镜像构建时需要 Ubuntu 包源；实际源码准备和编译命令禁用网络。不要用旧的四组批构建脚本代替本入口。
 
 准备 Linux x86-64 Docker/BuildKit、Bash、可写的本地 Linux 文件系统，以及**自己有权取得**的两个外部原件。将 `LINUX`、`BUSYBOX` 设为以下文件的绝对路径；须为普通文件而非目录。仓库及镜像不附带这些原件，不会代为下载。以下示例在 Bash 中运行。
 
@@ -31,7 +31,7 @@ Mixed 11 表示普通 mutex 和 rwsem 的 PI 宏同时开启。2026-12-12 实测
 # 从仓库根目录启动；LINUX、BUSYBOX 是已设置的绝对路径。
 : "${LINUX:?set LINUX to the downloaded archive}" "${BUSYBOX:?set BUSYBOX to the matching static binary}"
 test -f "$LINUX" && test -f "$BUSYBOX"
-docker build --platform linux/amd64 -t kernadapt-mixed11:local -f docker/mixed11/Dockerfile .
+docker build --platform linux/amd64 -t kernadapt-mixed11:local -f envr/docker/mixed11/Dockerfile .
 docker run --rm --network none kernadapt-mixed11:local check-tools
 
 work=$(mktemp -d "$PWD/mixed11-work.XXXXXXXX")
@@ -44,7 +44,7 @@ run=(docker run --rm --network none --platform linux/amd64 --read-only --user "$
   --mount "type=bind,src=$work/job,dst=/job" kernadapt-mixed11:local build
 ```
 
-`prepare` 先验证归档，再依次应用仓库的 [mutex 补丁](../../patches/proj63/ordinary-mutex-pi.patch)、[rwsem 补丁](../../patches/proj63/ordinary-rwsem-pi.patch)，追加受控配置与 Makefile 条目，装入[夹具源码](../../tests/proj63/mixed-vm/fixture.c)。`build` 要求只读源码和全新输出目录，使用 `KCONFIG_ALLCONFIG=… allnoconfig`，再单独执行 `-j6 bzImage`。调用名保留 `CC=/usr/bin/gcc` 并检查其 GCC 11 终端字节；单有同版本横幅不够。需可执行外部 `mktemp`（RELR 检查）、`sha1sum`、`ls` 和 `/usr/bin/echo`（不仅是 shell 内建）。保留[已测构建脚本](../../tests/proj63/mixed-vm/build.sh)作为来源，不直接执行其四组循环。
+`prepare` 先验证归档，再依次应用仓库的 [mutex 补丁](../../kernel/patches/proj63/ordinary-mutex-pi.patch)、[rwsem 补丁](../../kernel/patches/proj63/ordinary-rwsem-pi.patch)，追加受控配置与 Makefile 条目，装入[夹具源码](../../tests/proj63/mixed-vm/fixture.c)。`build` 要求只读源码和全新输出目录，使用 `KCONFIG_ALLCONFIG=… allnoconfig`，再单独执行 `-j6 bzImage`。调用名保留 `CC=/usr/bin/gcc` 并检查其 GCC 11 终端字节；单有同版本横幅不够。需可执行外部 `mktemp`（RELR 检查）、`sha1sum`、`ls` 和 `/usr/bin/echo`（不仅是 shell 内建）。保留[已测构建脚本](../../tests/proj63/mixed-vm/build.sh)作为来源，不直接执行其四组循环。
 
 | 生成物（本地实测参照） | 字节数 | SHA-256 |
 |---|---:|---|

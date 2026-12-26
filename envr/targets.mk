@@ -7,6 +7,8 @@ export LC_ALL := C.UTF-8
         docker-build build-kernel docker-demo build-rwlock test-all review-export
 
 help:
+	@echo 'Competition snapshot | make review, make verify-results, make demo'
+	@echo 'Restore the full project before full archive and history targets (docs/精简版复核.md).'
 	@echo 'Offline review | verify-proj63 (PI, native latency and 8 LockCoop studies; excludes holdout)'
 	@echo 'By scope | verify-proj63-locks, verify-proj63-coop, test-proj63-judge'
 	@echo 'Offline with Git history | verify-coop-quick (qualification and pilots), verify-coop (full replay including split holdout)'
@@ -29,8 +31,8 @@ replay-mutex:
 	@bash tests/mutex/replay.sh
 replay-rwsem: replay-proj63-rwsem
 replay-rwlock: replay-proj63-thread-rwlock
-	@python3 -B tests/rwlock/replay_legacy.py log/rwlock
-	@python3 -B tests/rwlock/test_replay.py log/rwlock
+	@python3 -B tests/rwlock/replay_legacy.py evidence/log/rwlock
+	@python3 -B tests/rwlock/test_replay.py evidence/log/rwlock
 replay-mixed: replay-proj63-mixed11
 demo-mutex:
 	@bash tests/mutex/live.sh

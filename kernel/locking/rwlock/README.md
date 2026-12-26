@@ -20,10 +20,10 @@ for round in 1 2; do
   done
 done
 python3 tests/rwlock/replay.py /tmp/reader-log --manifest /tmp/reader-manifest.json
-python3 tests/rwlock/replay.py log/rwlock
+python3 tests/rwlock/replay.py evidence/log/rwlock
 ~~~
 
-若使用解包版 QEMU，可设置 QEMU_ROOT 指向解包后的 usr 目录。HOST_CPUS 可指定宿主 taskset CPU 列表。各次启动产生独立 UUID、串口记录、内外两层验证和镜像摘要。先核对主仓库 log/SHA256SUMS，再执行离线回放。
+若使用解包版 QEMU，可设置 QEMU_ROOT 指向解包后的 usr 目录。HOST_CPUS 可指定宿主 taskset CPU 列表。各次启动产生独立 UUID、串口记录、内外两层验证和镜像摘要。先核对主仓库 evidence/log/SHA256SUMS，再执行离线回放。
 
 ### 已有接口的争用回归
 
@@ -36,4 +36,4 @@ for fixture in typed-action rwsem-fifo; do
   done
 done
 ~~~
-仓库证据使用 kernel/locking/rwlock/validated-build.json 的固化摘要。回放争用回归可执行 python3 tests/rwlock/replay_legacy.py log/rwlock。对于自行构建的镜像，在启动前用 build_manifest.py 加上 --legacy-initrd /tmp/legacy-initrd.cpio 生成新清单，两种回放脚本均提供 --manifest 参数。请将该清单保存在受信任位置，须由实际镜像生成。
+仓库证据使用 kernel/locking/rwlock/validated-build.json 的固化摘要。回放争用回归可执行 python3 tests/rwlock/replay_legacy.py evidence/log/rwlock。对于自行构建的镜像，在启动前用 build_manifest.py 加上 --legacy-initrd /tmp/legacy-initrd.cpio 生成新清单，两种回放脚本均提供 --manifest 参数。请将该清单保存在受信任位置，须由实际镜像生成。

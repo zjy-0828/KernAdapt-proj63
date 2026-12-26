@@ -4,8 +4,8 @@
 
     python3 tests/cooperation/run-cancel.py /path/to/diagnostic/bzImage /tmp/cancel-sleep-01 --case 2
     python3 tests/cooperation/run-cancel.py /path/to/diagnostic/bzImage /tmp/cancel-running-01 --case 1
-    python3 tests/cooperation/validate-cancel-online.py log/cooperation/cancel-sleep-pass.serial
-    python3 tests/cooperation/cancel/audit.py log/cooperation/cancel-sleep-pass.serial --ext 1
+    python3 tests/cooperation/validate-cancel-online.py evidence/log/cooperation/cancel-sleep-pass.serial
+    python3 tests/cooperation/cancel/audit.py evidence/log/cooperation/cancel-sleep-pass.serial --ext 1
 
 两个登记读者持有同一把 rwsem，FIFO 写者在首个读者 guard 上调用 down_write_killable。休眠持有者场景中，在实际离开 CPU 的等待窗口向写者发 SIGKILL，BPF 记录同 guard/读者/写者的等待、捐赠 120→19、恢复 19→120 以及返回 -4。写者未进入临界区，撤销时两个读者仍持锁，gate 和 writer blocked edge 均清空；随后双方归还读锁并成功重取。LockCoop 保持在线，捐赠窗口内没有加片，正常注销。
 

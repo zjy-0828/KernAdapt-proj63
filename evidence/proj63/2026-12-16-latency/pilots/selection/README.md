@@ -13,7 +13,7 @@
 
 表中是同区组 N 原生到各候选的 P99 配对降幅，正号表示等待缩短。每行四个区组，每臂每次启动每档每场景 256 次，另有 64 次预热。默认空闲时各 M 执行 400 万次递推，poll 时执行 1,200 万次。四个独立先导共 64 次冷启动、262,144 条计时记录。1,024 个单元中 37 个未过分辨率检查，各行均属描述性先导。C 与 J 位于不同批次，不能用表中两行之差来估计 40 的增益。
 
-[全部臂和镜像](arms.csv) · [等待绝对值，单位 ns](levels.csv) · [逐区组变化及最差值](paired.csv) · [分段及角色](role-levels.csv) · [角色配对](role-pairs.csv) · [原始输入摘要](source.sha256) · [独立复核](review.txt)
+[全部臂和镜像](arms.csv) · [等待绝对值，单位 ns](levels.csv) · [逐区组变化及最差值](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/selection/paired.csv) · [分段及角色](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/selection/role-levels.csv) · [角色配对](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/selection/role-pairs.csv) · [原始输入摘要](source.sha256) · [独立复核](review.txt)
 
 N、V、C、Z 组成 select 两批。V 在 24 片 F 上增加 39、45，C 增加 48、39、45、55，Z 增加 39、45、52。N、T、J、K 组成 join 两批。T 在 F 上增加 39、40。J 在 C 上增加 40。K 在 F 上增加 48、39、45、52、40。所有服务均绑定 CPU2，FIFO50。读者工作时段交叠只表明时间重叠。由真实服务等待带来的并发推进不等于把 H 的优先级同时捐给两个读者。
 

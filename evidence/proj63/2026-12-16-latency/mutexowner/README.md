@@ -13,7 +13,7 @@
 
 多等待者场景中，X 在 12,288 次请求中都先于 H 提出请求。在原生 mutex 上，X 有 12,281 次先获锁。使用 F 时，H 在全部 12,288 次中都先获锁。两种实现都执行了 X 的全部工作。
 
-从 H 请求到 M0 结束的 P99 在两项实验中分别增加 35.10% 和 30.83%。从 H 请求到所有参与者结束的 P99 则分别降低 24.95% 和 28.10%。等待者更早获锁的同时，中优先级任务的完成时间也发生了变化。详见[各角色的时序](role-levels.csv)与[配对变化](role-pairs.csv)。
+从 H 请求到 M0 结束的 P99 在两项实验中分别增加 35.10% 和 30.83%。从 H 请求到所有参与者结束的 P99 则分别降低 24.95% 和 28.10%。等待者更早获锁的同时，中优先级任务的完成时间也发生了变化。详见[各角色的时序](role-levels.csv)与[配对变化](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/mutexowner/role-pairs.csv)。
 
 ## 延长对远端持锁者的观察
 
@@ -25,4 +25,4 @@
 
 预检启动 8 次，32 个场景与启动组合均通过结构检查，19 个通过读钟检验，16 对重复性检查中 14 对通过。正式实验共启动 48 次，得到 196,608 条争用记录，192 个场景与启动组合全部通过结构检查，135 个通过读钟检验。24 项对照中 4 项满足全部计时要求。所有预热、超限与退化记录均保留。
 
-[两档完整分布](all.md) · [预检](gaps.csv) · [计时判定](timing.csv) · [配对数据](paired.csv) · [独立复算](review.txt) · [各角色复算](role-review.txt) · [原始记录摘要](raw.sha256)
+[两档完整分布](all.md) · [预检](gaps.csv) · [计时判定](timing.csv) · [配对数据](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/mutexowner/paired.csv) · [独立复算](review.txt) · [各角色复算](role-review.txt) · [原始记录摘要](raw.sha256)

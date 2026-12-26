@@ -1,15 +1,12 @@
-[![新疆大学校徽与中英文校名 · Xinjiang University](img/xinjiang-university.png)](img/xinjiang-university.svg)
+[![KernAdapt-PI · Linux 多类型锁优先级继承与自适应调度协同。2026 年全国大学生计算机系统能力大赛操作系统设计赛西北区域赛，Proj63。新疆大学 -xju- 队，周璟逸、李睿林、程杨旭辉。](docs/img/design/kernadapt-masthead.jpg)](docs/img/design/kernadapt-cover.jpg)
 
-# KernAdapt-PI · Linux 锁优先级传递与调度协同
+# KernAdapt-PI 历史实验归档
 
-- **赛题**　2026 年操作系统设计赛西北区域赛 · Proj63《Linux 锁优先级传递》
-- **队名**　`-xju-`
-- **成员**　`周璟逸`、`李睿林`、`程杨旭辉`
-- **学校**　`新疆大学`
+[项目首页](README.md)　·　[作品文档 · 设计开发报告](docs/proj63/设计开发报告.md)　·　[技术参考](KernAdapt-PI-技术报告.md)　·　[评审速查](docs/proj63/JUDGE_QUICKSTART.zh.md)
 
-[正式版 v1.0.0](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-v1.0.0) · [离线复核包](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI-v1.0.0-review.zip) · [团队分工与 AI 使用说明](docs/AI辅助开发说明.md)
+本页保留各批次的锁实现、构建命令和测量记录。旧命令中的路径对应当时的工程，按[恢复指南](docs/精简版复核.md#恢复完整工程)准备原始目录。核对当前默认版本请看[写者预约 Q](docs/proj63/stage3/final.md)与[配置矩阵](evidence/proj63/2026-12-20-final/matrix.json)。
 
-**当前锁层**　[写者预约 Q](docs/proj63/stage3/final.md) · [构建与回退](kernel/patches/stage3/Q.md) · [配置矩阵](evidence/proj63/2026-12-20-final/matrix.json)
+---
 
 **实验范围**　[原生锁六项](docs/原生锁时延原表.md)衡量锁层等待。[连续控制](docs/proj63/kernadapt-cooperation/continuous-tables.md)比较三种调度策略。[Q 专项](evidence/proj63/2026-12-20-final/Q.md)检查写者进展。三批使用各自的镜像和对照。
 
@@ -17,23 +14,27 @@
 
 **跨架构功能验证**　在鲲鹏 ARM64 云服务器上原生编译 Linux 6.18，通过 QEMU TCG 验证三类锁和双 mutex 等待链。X 放开 A 后，仍有线程等 B 时保留 44，两名等待者都撤销后恢复为 79。[补充视频及章节](docs/演示/README.md#鲲鹏-arm64-补充片) · [三批记录与复核方法](evidence/proj63/arm64-kunpeng/README.md)
 
-[资料索引](docs/README.md) · [评审速查](docs/proj63/JUDGE_QUICKSTART.zh.md) · [来源与贡献](ATTRIBUTION-PROJ63.md)
+[资料索引](docs/README.md) · [评审速查](docs/proj63/JUDGE_QUICKSTART.zh.md) · [来源与贡献](docs/ATTRIBUTION-PROJ63.md)
 
 ## 1. 目录
 
 | 主题 | 章节 |
 | --- | --- |
-| 方案 | [02 目标](#sec02) &ensp; [03 背景](#sec03) &ensp; [04 架构](#sec04) &ensp; [05 进展](#sec05) |
+| 方案 | [02 目标](#sec02) &ensp; [03 背景](#sec03) &ensp; [04 架构](#sec04) &ensp; [05 计划与进展](#sec05) |
 | 实现 | [06 mutex](#sec06) &ensp; [07 rwlock](#sec07) &ensp; [08 rwsem](#sec08) |
 | 实验 | [09 方法](#sec09) &ensp; [10 配置](#sec10) &ensp; [11 关键创新](#sec11) &ensp; [12 结果](#sec12) |
 | 取证与协作 | [13 终端实测与复算](#sec13) &ensp; [14 问题](#sec14) &ensp; [15 分工](#sec15) &ensp; [16 来源](#sec16) |
-| 复核 | [17 结论](#sec17) &ensp; [18 文献](#sec18) &ensp; [19 附录](#sec19) |
+| 复核 | [17 结论与收获](#sec17) &ensp; [18 文献](#sec18) &ensp; [19 目录与复验](#sec19) |
 
 <a id="sec02"></a>
 
 ## 2. 目标描述与完成情况
 
 在 Mixed 11 正向用例中，H 请求互斥锁 A。L1 持有 A，正在等 L2 释放读写信号量 B。H 取消请求后，L1 对 B 的等待仍然有效，L2 继续继承 L1 的优先级。
+
+![H 取消后，L2 从 19 回到 59，交出 B 后恢复到 89](docs/img/design/fig-3-1.gif)
+
+*图 3-1　[串口第 249–259 行](evidence/log/mixed/docker-11/container-boot/01-11.serial.txt#L249-259)记录了这两次恢复。图号与[设计开发报告](docs/proj63/设计开发报告.md)一致。*
 
 [KernAdapt-PI](README.md) 通过内核锁的等待队列和持有关系实现优先级继承（PI）。等待关系跨越多把锁时，内核沿依赖链传递有效优先级。等待者退出或锁发生交接时，内核根据其余有效捐赠逐级恢复优先级。LockCoop 关联锁事件与调度事件，在调度权限和预算范围内执行协同策略。
 
@@ -56,9 +57,9 @@
 
 ### 2.2 关键实验观察
 
-1. **早期 Mixed 11 的正向取消。** [跨锁取消记录](log/mixed/docker-11/container-boot/01-11.serial.txt)显示，H 取消后，L2 的有效优先级由 19 调整为 59。内锁交接后，L2 才恢复到基础值 89。
-2. **登记读者与读计数。** [V5 读者实验 C 组](log/rwlock/round-1-C/guest.serial)中，写者先后向两名登记读者捐赠。在三读者用例中，两名登记读者退出后，第三名读者仍持有读权，写者继续等待。
-3. **调度动作的时序。** [早期 LockCoop 协同实验 C 组](log/cooperation/current-c-workload.json)中，首次增加的 500,000 ns 运行时间片发生在 PI 生效前。四个有效捐赠窗口内均未观测到重复增加时间片。
+1. **早期 Mixed 11 的正向取消。** [跨锁取消记录](evidence/log/mixed/docker-11/container-boot/01-11.serial.txt)显示，H 取消后，L2 的有效优先级由 19 调整为 59。内锁交接后，L2 才恢复到基础值 89。
+2. **登记读者与读计数。** [V5 读者实验 C 组](evidence/log/rwlock/round-1-C/guest.serial)中，写者先后向两名登记读者捐赠。在三读者用例中，两名登记读者退出后，第三名读者仍持有读权，写者继续等待。
+3. **调度动作的时序。** [早期 LockCoop 协同实验 C 组](evidence/log/cooperation/current-c-workload.json)中，首次增加的 500,000 ns 运行时间片发生在 PI 生效前。四个有效捐赠窗口内均未观测到重复增加时间片。
 4. **捐赠撤销后的交接。** 在[双锁链 K4 第 0 轮](docs/proj63/kernadapt-cooperation/qualification.md)中，H 取消对 B 的等待后，X 和 L 的有效优先级从 19 恢复到 120。X 仍在等待 A。L 获得 1.8 ms 可用片额。X 被放到 vCPU 1，等后台任务 M 结束才首次运行。
 
 <details>
@@ -111,7 +112,7 @@ Linux 6.18 的 `init/Kconfig` 定义了 `RT_MUTEXES`，未定义 `RT_MUTEX_FULL`
 
 ## 4. 方案设计与分析
 
-![KernAdapt-PI 总体架构，左为 Linux 等待链，右为受资格和预算约束的 LockCoop，上为宿主批次控制器](img/architecture/proj63.svg)
+![KernAdapt-PI 总体架构，左为 Linux 等待链，右为受资格和预算约束的 LockCoop，上为宿主批次控制器](docs/img/architecture/proj63.svg)
 
 **图 1　锁优先级继承与协同调度的分工。** Linux 管理真实等待关系、锁所有权和优先级。LockCoop 只在普通任务仍有调度资格时介入。宿主上的控制器根据上一批客体观测选择下一批配置。具体的同锁校验、递归撤销、读者协同和执行恢复见[第 11.5 节](#cooperation)及[架构说明](docs/proj63/kernadapt-cooperation/architecture.md)。
 
@@ -158,14 +159,20 @@ flowchart TB
 
 <a id="sec05"></a>
 
-## 5. 实现与验证进展
+## 5. 开发计划与重要进展
+
+### 5.1 开发计划
+
+开发按依赖关系分三步。先在单把锁上对照 PI 开关，要求持有者得到提升、等待者退出后捐赠可撤销。随后把两把锁串成等待链，加入读者并发和信号取消，逐步核对每次交接后的优先级。最后在相同负载下与 Linux 6.18 配对测试，再逐项开启调度扩展，同时记录前台等待和后台代价。
+
+### 5.2 重要进展
 
 | 阶段 | 主要工作 | 实验与构建依据 |
 |---|---|---|
-| 普通 mutex | 对照宏开关，验证双锁传递、取消及剩余捐赠 | [历史 20 对实验](evidence/proj63/2026-12-06-mutex-chain/)及[冷启动复验](log/mutex/cold-off-on/) |
-| 读写锁与跨锁传递 | 实现写者后端、读者登记和线程态读写锁，构造 Mixed 11 双向依赖 | [V5 配置](kernel/locking/rwlock/)及[混合锁原始记录](log/mixed/docker-11/) |
+| 普通 mutex | 对照宏开关，验证双锁传递、取消及剩余捐赠 | [历史 20 对实验](evidence/proj63/2026-12-06-mutex-chain/)及[冷启动复验](evidence/log/mutex/cold-off-on/) |
+| 读写锁与跨锁传递 | 实现写者后端、读者登记和线程态读写锁，构造 Mixed 11 双向依赖 | [V5 配置](kernel/locking/rwlock/)及[混合锁原始记录](evidence/log/mixed/docker-11/) |
 | 调度协同 | 适配严格调试内核的加载器，核对有效捐赠期间的时间片变化 | [在线调度实验](tests/cooperation/README.md) |
-| 性能与边界 | 固定工作量，复算应用实验，核查时钟源与 CPU 亲和性 | [应用实验](log/performance/README.md)及[异常样本](log/negative/README.md) |
+| 性能与边界 | 固定工作量，复算应用实验，核查时钟源与 CPU 亲和性 | [应用实验](evidence/log/performance/README.md)及[异常样本](evidence/log/negative/README.md) |
 | 构建与复现 | 分别提供数据回放、原环境重建与异机复现步骤，核验原件并导出独立目录 | [环境配置与复现](docs/环境配置与复现.md) |
 | 等待时延评估 | 以原生 Linux 6.18 为对照，分档测试同核干扰、双读者、链式传递和混合准入 | [版本选择依据](evidence/proj63/2026-12-16-latency/acceptance/freeze.md)及[验收记录](evidence/proj63/2026-12-16-latency/README.md) |
 | 同锁协同 | 核对真实等待、预算内加片与接锁任务的首次运行位置 | [八组消融](docs/proj63/kernadapt-cooperation/tables/README.md)与[早期分段决策](docs/proj63/kernadapt-cooperation/holdout.md) |
@@ -182,7 +189,7 @@ V5、Mixed 11 和信号取消原型各自使用独立构建。相应记录用于
 
 ### 6.1 接入和撤销
 
-[普通 mutex 补丁](patches/proj63/ordinary-mutex-pi.patch)在 `init/Kconfig` 中增加 PI 选项，并调整 `include/linux/mutex_types.h`、`include/linux/mutex.h` 和 `kernel/locking/rtmutex_api.c`。调用方仍使用 `struct mutex`。关闭该选项时沿用原生等待路径，开启时由 rtmutex 后端完成等待者排序、优先级传递和锁交接。
+[普通 mutex 补丁](kernel/patches/proj63/ordinary-mutex-pi.patch)在 `init/Kconfig` 中增加 PI 选项，并调整 `include/linux/mutex_types.h`、`include/linux/mutex.h` 和 `kernel/locking/rtmutex_api.c`。调用方仍使用 `struct mutex`。关闭该选项时沿用原生等待路径，开启时由 rtmutex 后端完成等待者排序、优先级传递和锁交接。
 
 下列流程区分正常交接与等待取消。实际的队列更新和并发保护由内核完成。
 
@@ -216,7 +223,7 @@ V5、Mixed 11 和信号取消原型各自使用独立构建。相应记录用于
 
 同一线程可以在取消后再次请求同一把锁。为区分两次等待，`chain_retry` 按调用次序核对第一次返回 `-EINTR`、旧等待关系撤销、第二次重新阻塞，以及最终获锁与释放。
 
-四模式功能回归使用历史普通 mutex 镜像和重新编译的加载器。每种模式冷启动一次，每次运行八个场景，合计 [32 个场景](log/cooperation-legacy-matrix/audit.json)。这些记录与 V5 读者实验分别统计。
+四模式功能回归使用历史普通 mutex 镜像和重新编译的加载器。每种模式冷启动一次，每次运行八个场景，合计 [32 个场景](evidence/log/cooperation-legacy-matrix/audit.json)。这些记录与 V5 读者实验分别统计。
 
 <a id="sec07"></a>
 
@@ -242,7 +249,7 @@ V5 三组共用源码与测试程序。每组启动两次，每次运行双读�
 
 ### 7.3 读者之间的捐赠转移
 
-[V5 首轮 C 组串口](log/rwlock/round-1-C/guest.serial)记录了两名读者和一名写者。线程 90、91 分别占用槽 0、1，写者为线程 92。两个槽的 guard 地址末尾分别为 `c820`、`c888`。下表用线程号标识读者，地址后缀仅用于定位该轮日志。
+[V5 首轮 C 组串口](evidence/log/rwlock/round-1-C/guest.serial)记录了两名读者和一名写者。线程 90、91 分别占用槽 0、1，写者为线程 92。两个槽的 guard 地址末尾分别为 `c820`、`c888`。下表用线程号标识读者，地址后缀仅用于定位该轮日志。
 
 | 写者正在等待 | 读者 90 | 读者 91 | 写者是否进入 |
 |---|---:|---:|---|
@@ -250,9 +257,9 @@ V5 三组共用源码与测试程序。每组启动两次，每次运行双读�
 | 槽 1 的 guard | 120，已释放 | 19 | 否 |
 | 两名读者均已退出 | 120 | 120 | 成功进入，随后能再次取锁 |
 
-[首轮 B 组串口](log/rwlock/round-1-B/guest.serial)中，对应读者的有效优先级保持为 120。C 组的三读者用例由线程 93、94、95 持读权，线程 96 请求写权。两名登记读者退出后，第三阶段仍记录 `left=1`、`backend_count=1`、`entered=0`。写者一直等到最后一名匿名读者退出。全部读者释放后，记录为 `restored=3`、`reacquire=1`。
+[首轮 B 组串口](evidence/log/rwlock/round-1-B/guest.serial)中，对应读者的有效优先级保持为 120。C 组的三读者用例由线程 93、94、95 持读权，线程 96 请求写权。两名登记读者退出后，第三阶段仍记录 `left=1`、`backend_count=1`、`entered=0`。写者一直等到最后一名匿名读者退出。全部读者释放后，记录为 `restored=3`、`reacquire=1`。
 
-软中断对照使用原生 `rwlock_t`，硬中断对照使用 `raw_spinlock_t`。[硬中断实验的失败记录](log/rwlock/historical-negative/)单独归档。这些实验不能证明原生读写锁在任意中断上下文中支持 PI。
+软中断对照使用原生 `rwlock_t`，硬中断对照使用 `raw_spinlock_t`。[硬中断实验的失败记录](evidence/log/rwlock/historical-negative/)单独归档。这些实验不能证明原生读写锁在任意中断上下文中支持 PI。
 
 <a id="sec08"></a>
 
@@ -260,7 +267,7 @@ V5 三组共用源码与测试程序。每组启动两次，每次运行双读�
 
 ### 8.1 写持有者与读者槽
 
-[写者 PI 补丁](patches/proj63/ordinary-rwsem-pi.patch)为独占写者建立可追踪的持有关系。共享模式下，同一信号量可能同时由多个读者持有。[读者扩展](patches/proj63/rwsem-reader-pi.patch)在实例初始化时绑定专用读者登记表（reader bank）。启用登记的实例仍通过 `down_read`、`up_read` 操作，调用方无须上报 TID。
+[写者 PI 补丁](kernel/patches/proj63/ordinary-rwsem-pi.patch)为独占写者建立可追踪的持有关系。共享模式下，同一信号量可能同时由多个读者持有。[读者扩展](kernel/patches/proj63/rwsem-reader-pi.patch)在实例初始化时绑定专用读者登记表（reader bank）。启用登记的实例仍通过 `down_read`、`up_read` 操作，调用方无须上报 TID。
 
 V5 中，`proj63_reader_acquired` 在取得读权后查找当前任务已有的槽，或尝试占用空槽。每个槽保存任务指针 `task`、深度 `depth` 和一把 `rt_mutex_base` 类型的保护锁（guard）。读者即使未取得槽，其读权仍计入后端读计数。
 
@@ -273,9 +280,9 @@ V5 中，`proj63_reader_acquired` 在取得读权后查找当前任务已有的�
 
 ### 8.3 信号取消与正常获锁对照
 
-在[取消诊断实验](log/cooperation/cancel/diagnostic/FINDINGS.md)中，持锁读者休眠时写者可以取消，读者持续运行时曾出现五秒超时。[v2 等待原型](tests/cooperation/cancel/opt-in-killable-guard.patch)只对显式启用的私有读者组和处于 `TASK_KILLABLE` 状态的写者生效。该原型保留 guard 和 PI 等待队列，允许竞争失败的写者离开 CPU。写者被唤醒后先尝试获取锁，再检查致命信号。
+在[取消诊断实验](evidence/log/cooperation/cancel/diagnostic/FINDINGS.md)中，持锁读者休眠时写者可以取消，读者持续运行时曾出现五秒超时。[v2 等待原型](tests/cooperation/cancel/opt-in-killable-guard.patch)只对显式启用的私有读者组和处于 `TASK_KILLABLE` 状态的写者生效。该原型保留 guard 和 PI 等待队列，允许竞争失败的写者离开 CPU。写者被唤醒后先尝试获取锁，再检查致命信号。
 
-[原型在线实验](log/cooperation-cancel-v2/README.md)覆盖两种读者运行状态。四次信号取消均返回 `-EINTR`（−4），写者未进入临界区，读者尚未解锁时等待关系已撤销。两次无信号对照中，写者均获锁并在释放后成功重取。该原型依赖 Linux 6.18 私有接口并改变槽布局，未纳入 V5 默认实现。信号与解锁竞争、同组槽反复复用的覆盖范围仍有限。
+[原型在线实验](evidence/log/cooperation-cancel-v2/README.md)覆盖两种读者运行状态。四次信号取消均返回 `-EINTR`（−4），写者未进入临界区，读者尚未解锁时等待关系已撤销。两次无信号对照中，写者均获锁并在释放后成功重取。该原型依赖 Linux 6.18 私有接口并改变槽布局，未纳入 V5 默认实现。信号与解锁竞争、同组槽反复复用的覆盖范围仍有限。
 
 <a id="sec09"></a>
 
@@ -361,7 +368,7 @@ Mixed 11 与 V5 是两套独立的历史构建。Mixed 11 同时启用普通 mut
 
 [Mixed 11 测试程序](tests/proj63/mixed-vm/fixture.c)的 `run_case` 通过交换内外锁类型验证两个传递方向。正向用例中，L1 持有 mutex，等待 L2 释放 rwsem 写权，H 请求同一把 mutex。逆向用例中，L1 持有 rwsem 写权，等待 L2 释放 mutex，H 请求该 rwsem 的读权。正向取消用例向执行 `mutex_lock_interruptible` 的 H 发送 `SIGUSR1`。
 
-![由 Mixed 11 取消案例的原始快照生成](img/mechanism/mixed-cancel.svg)
+![由 Mixed 11 取消案例的原始快照生成](docs/img/mechanism/mixed-cancel.svg)
 
 | 记录阶段 | L2 有效值 | L1 有效值 | 持有与等待关系 |
 |---|---:|---:|---|
@@ -371,7 +378,7 @@ Mixed 11 与 V5 是两套独立的历史构建。Mixed 11 同时启用普通 mut
 | cancelled | 59 | 59 | H 以 -EINTR 退出，L1 仍在等内锁 |
 | transfer | 89 | 59 | 内锁已交接给 L1，L2 不再承接这条链 |
 
-[客体快照](log/mixed/docker-11/container-boot/snapshots.csv)和[动作序列](log/mixed/docker-11/container-boot/actions.csv)中，L2、L1、H 的 TID 依次为 42、43、44。第 254 行记录 H 返回 `-EINTR`（−4），第 255 行仍可见 L1 等待内锁，第 259 行内锁所有者变为线程 43。由此可区分 H 的捐赠撤销与 L1 的捐赠撤销。若 H 取消时直接将 L2 恢复为 89，L1 的有效捐赠也会被提前清除。
+[客体快照](evidence/log/mixed/docker-11/container-boot/snapshots.csv)和[动作序列](evidence/log/mixed/docker-11/container-boot/actions.csv)中，L2、L1、H 的 TID 依次为 42、43、44。第 254 行记录 H 返回 `-EINTR`（−4），第 255 行仍可见 L1 等待内锁，第 259 行内锁所有者变为线程 43。由此可区分 H 的捐赠撤销与 L1 的捐赠撤销。若 H 取消时直接将 L2 恢复为 89，L1 的有效捐赠也会被提前清除。
 
 **后期 Q 联合调试核。** [联合夹具](tests/proj63/stage3/joint.c)检查 mutex → rwsem 写和 rwsem 写 → mutex 两条取消链，外锁分别使用 `mutex_lock_killable` 和 `down_write_killable`。末端任务先继承高优任务的 19，取消后保留中间任务的 59，交接后恢复为 89。[同一镜像的长稳记录](docs/proj63/stage3/final.md#功能与工程复核)为单次启动 1,801.010895 秒、153,063 轮。该轮数属于联合运行总计。上图和表格仍取自早期 Mixed 11。
 
@@ -395,7 +402,7 @@ Mixed 11 与 V5 是两套独立的历史构建。Mixed 11 同时启用普通 mut
 
 本小节引用早期单线程 TCG 的 C 组功能记录。第 11.5 至 11.7 节使用单独构建的六 vCPU KVM 客体，启动、配置和测量数据分开存放。
 
-LockCoop 按公开锁地址、内部 guard 和任务身份关联事件。[协同实验 C 组串口](log/cooperation/current-c-workload.serial)中，第一名读者为线程 181，等待者为线程 183。下列事件对应同一个 `sem` 和同一名持有者。
+LockCoop 按公开锁地址、内部 guard 和任务身份关联事件。[协同实验 C 组串口](evidence/log/cooperation/current-c-workload.serial)中，第一名读者为线程 181，等待者为线程 183。下列事件对应同一个 `sem` 和同一名持有者。
 
 | 时间戳 ns | 事件 | 判读 |
 |---:|---|---|
@@ -407,7 +414,7 @@ LockCoop 按公开锁地址、内部 guard 和任务身份关联事件。[协同
 
 协同实验以客体串口中的持有、等待和返回值为依据，按锁地址、读者 guard 和任务身份匹配 BPF 事件。只有确认调度器从启用到主动注销全程在线，并核对事件丢失计数，才能据此判断调度动作是否发生。
 
-一次实验中，QEMU 进程返回 0，客体[串口记录](log/cooperation/original-clean-c.serial)却显示 `Failed to attach skel`。该次运行未成功挂载 BPF 程序，因此未计入在线协同结果。
+一次实验中，QEMU 进程返回 0，客体[串口记录](evidence/log/cooperation/original-clean-c.serial)却显示 `Failed to attach skel`。该次运行未成功挂载 BPF 程序，因此未计入在线协同结果。
 
 <a id="cooperation"></a>
 
@@ -415,7 +422,7 @@ LockCoop 按公开锁地址、内部 guard 和任务身份关联事件。[协同
 
 X 持有 B，在请求 L 所持的 A 时阻塞。H 再请求 B，X 和 L 都实际进入 RT。H 取消后，Linux 撤销由这次高优先级请求带来的提升。此时 X 仍然持有 B，仍需等待 A。L 恢复 EXT 后，核实这条普通依赖就有了意义。
 
-![H 取消后，L 得到额外时间片，X 进入目标 CPU 队列，随后才实际取得 A](img/architecture/chain.svg)
+![H 取消后，L 得到额外时间片，X 进入目标 CPU 队列，随后才实际取得 A](docs/img/architecture/chain.svg)
 
 **图 2　两把真实内核 mutex 的一次交接。** 取六核 KVM 诊断记录 `chain-K4` 第 0 轮，左列为相对微秒数，按事件顺序排版。X、L 的有效优先级依次 120 → 19 → 120。在 188.206 µs，L 的可用时间片增加 1.8 ms。在 987.302 µs，LockNest 按允许集合 {1, 2} 将 X 送到 vCPU 1。后台 M 先运行，X 在 2228.526 µs 首跑，2232.123 µs 才取得 A。[诊断原表与终端输出](docs/proj63/kernadapt-cooperation/qualification.md)可逐条核查。
 
@@ -431,7 +438,7 @@ X 持有 B，在请求 L 所持的 A 时阻塞。H 再请求 B，X 和 L 都实�
 
 ### 11.6 第二名登记读者的服务条件
 
-![写者实际捐赠给第一名读者，第二名读者仍为 EXT，右侧为同一次实验的时间区间](img/architecture/readers.svg)
+![写者实际捐赠给第一名读者，第二名读者仍为 EXT，右侧为同一次实验的时间区间](docs/img/architecture/readers.svg)
 
 **图 3　一个真实 PI 节点和一次额外服务。** 写者 W 正在等 R0 的 guard。R1 也持有读锁，但仍由 EXT 调度。额外服务要同时核对读者身份、持锁状态、W 的实际等待、同核竞争以及预算。图中 R1 的额外片为 3.5 ms，其有效优先级仍为 120。匿名读者只能通过真实读计数阻止写者提前进入。详细的退出动作、负例、FIFO 干扰及独立对照见[共享读者设计](docs/proj63/kernadapt-cooperation/readers.md)。
 
@@ -441,7 +448,7 @@ X 持有 B，在请求 L 所持的 A 时阻塞。H 再请求 B，X 和 L 都实�
 
 ### 11.7 按负载选择调度配置
 
-![观察、策略选择、权限校验、三次目标执行、一次独立恢复确认](img/architecture/control.svg)
+![观察、策略选择、权限校验、三次目标执行、一次独立恢复确认](docs/img/architecture/control.svg)
 
 **图 4　控制器按批次选择。** 使用原作的画像构造、状态账本、策略卡、RuntimeGuard、执行器、Critic 和依赖图。A、B、C 分别表示默认 PI、固定增强和自适应策略。前置观测结束后先封存三份策略清单再执行目标测量。对照 A 评估 C 的收益、后台进展和资源代价，用全新客体确认保留或恢复。画像、检查和冷启动成本分别记录。参见[候选条件](docs/proj63/kernadapt-cooperation/policy.md)及[留出方案](tests/proj63/kernadapt-cooperation/control-protocol.md)。
 
@@ -508,7 +515,7 @@ X 持有 B，在请求 L 所持的 A 时阻塞。H 再请求 B，X 和 L 都实�
 
 [历史 20 对同源冷启动](evidence/proj63/2026-12-06-mutex-chain/summary.csv)中，关闭和开启 PI 都调用普通锁接口。两个配置各 20 次启动，40 次启动的 280 个功能场景均有效。下图按相同场景比较 H 的公开请求等待中位数，每行独立刻度。
 
-![普通 mutex 三个场景的宏关和宏开时延](img/experiment/mutex-wait.svg)
+![普通 mutex 三个场景的宏关和宏开时延](docs/img/experiment/mutex-wait.svg)
 
 | 场景 | 关闭 PI 中位数 | 开启 PI 中位数 | 关闭 PI 的 P95 | 开启 PI 的 P95 |
 |---|---:|---:|---:|---:|
@@ -516,7 +523,7 @@ X 持有 B，在请求 L 所持的 A 时阻塞。H 再请求 B，X 和 L 都实�
 | 多等待者 | 2.062 ms | 1.508 ms | 3.875 ms | 2.318 ms |
 | 无竞争对照 | 0.135 ms | 0.148 ms | 0.319 ms | 0.325 ms |
 
-反转场景中，等待时间缩短，符合使低优先级持有者先推进临界区的预期。无竞争用例中等待中位数上升。时间包含夹具路径，不能解释成一条加锁指令的成本。[对应的功能回归](log/mutex/cold-off-on/summary.csv)仅一对、14 个功能场景，不加入以上历史统计。
+反转场景中，等待时间缩短，符合使低优先级持有者先推进临界区的预期。无竞争用例中等待中位数上升。时间包含夹具路径，不能解释成一条加锁指令的成本。[对应的功能回归](evidence/log/mutex/cold-off-on/summary.csv)仅一对、14 个功能场景，不加入以上历史统计。
 
 ### 12.2 读写锁的边界与代价
 
@@ -530,9 +537,9 @@ X 持有 B，在请求 L 所持的 A 时阻塞。H 再请求 B，X 和 L 都实�
 
 ### 12.3 持锁任务依赖普通服务线程时的等待
 
-历史 256 KiB 暖文件试验比较原生 PI 组 E 与应用依赖辅助调度组 U。额外服务依赖由应用协议提供，区别于第 11 节的内核锁链。每组每次启动 128 个正例与 8 个负例，六对交替顺序，合计 1,632 个请求。原始输入、时钟和执行顺序见[预登记计划](log/performance/warm256/raw/plan.json)。
+历史 256 KiB 暖文件试验比较原生 PI 组 E 与应用依赖辅助调度组 U。额外服务依赖由应用协议提供，区别于第 11 节的内核锁链。每组每次启动 128 个正例与 8 个负例，六对交替顺序，合计 1,632 个请求。原始输入、时钟和执行顺序见[预登记计划](evidence/log/performance/warm256/raw/plan.json)。
 
-![历史暖文件六对等待时间与代价](img/experiment/warm256.svg)
+![历史暖文件六对等待时间与代价](docs/img/experiment/warm256.svg)
 
 | 指标 | U / E 配对中位数 | 解读 |
 |---|---:|---|
@@ -543,7 +550,7 @@ X 持有 B，在请求 L 所持的 A 时阻塞。H 再请求 B，X 和 L 都实�
 | 负例较慢后台线程速率 | 0.755412 | 六对均降低 |
 | BG1 原始最大进展间隔字段 | 7.141513 | 区间可能跨过负例窗口边界，不能解读成窗内停顿倍数 |
 
-[逐对结果](log/performance/warm256/paired-comparison.csv)中三次启动动作族计数不相等。该方案在本负载下有尾延迟收益，尚不能主张整体性能优于原生 PI。16 KiB 两批诊断均提前停止，有效配对为零，未计算 P99。历史 MariaDB 双开配置 TPS 下降 14.06%，P99 增加 16.66%。[失败与负面结果](log/negative/README.md)同时保留。
+[逐对结果](evidence/log/performance/warm256/paired-comparison.csv)中三次启动动作族计数不相等。该方案在本负载下有尾延迟收益，尚不能主张整体性能优于原生 PI。16 KiB 两批诊断均提前停止，有效配对为零，未计算 P99。历史 MariaDB 双开配置 TPS 下降 14.06%，P99 增加 16.66%。[失败与负面结果](evidence/log/negative/README.md)同时保留。
 
 <a id="sec13"></a>
 
@@ -600,14 +607,14 @@ python3 -B "$t/from_git.py" --case 18
 
 | 问题 | 定位与处理 | 复核依据 |
 |---|---|---|
-| 严格调试配置 C 下，BPF 程序挂载返回 `-ENOENT` | 该配置下无法按常规方式附着到 `mutex_lock`。加载器启用专用编译选项，在 `mutex_lock_nested` 上挂载 fentry/fexit，并按 `contention_begin` 的标志识别睡眠等待。运行环境同时挂载 tracefs 并补齐同步库 | [失败串口](log/cooperation/original-clean-c.serial) · [调度器生命周期](log/cooperation/current-c-lifecycle.json) · [负载事件](log/cooperation/current-c-workload.json) |
-| 负载已完成，观测记录中没有读者捐赠 | 仅跟踪原有线程态接口会遗漏读者接口内部的 rwsem 事件。观测程序增加后端对象与持有任务的身份匹配 | [零观测样本](log/cooperation/workload-typed-only.serial) · [事件匹配条件](tests/cooperation/validate-reader-workload.py) |
-| 多线程 TCG 运行期间出现内核 panic | 保留异常现场。该版 C 组成功记录仅覆盖单线程 TCG 上的六个客体 vCPU。后续 KVM 复验使用其他镜像 | [异常串口](log/cooperation/workload-rwsem-mttcg.serial) |
-| 写者取消实验出现五秒超时 | 写者已有待决信号，仍在 CPU 上运行，等待关系未解除。现象与持续检查运行中持有者的路径相符，因缺少逐指令采样，尚不能确定具体停留位置。另行构建允许写者睡眠的等待原型进行对照 | [诊断记录](log/cooperation/cancel/diagnostic/FINDINGS.md) · [原型复验范围](log/cooperation-cancel-v2/README.md) |
+| 严格调试配置 C 下，BPF 程序挂载返回 `-ENOENT` | 该配置下无法按常规方式附着到 `mutex_lock`。加载器启用专用编译选项，在 `mutex_lock_nested` 上挂载 fentry/fexit，并按 `contention_begin` 的标志识别睡眠等待。运行环境同时挂载 tracefs 并补齐同步库 | [失败串口](evidence/log/cooperation/original-clean-c.serial) · [调度器生命周期](evidence/log/cooperation/current-c-lifecycle.json) · [负载事件](evidence/log/cooperation/current-c-workload.json) |
+| 负载已完成，观测记录中没有读者捐赠 | 仅跟踪原有线程态接口会遗漏读者接口内部的 rwsem 事件。观测程序增加后端对象与持有任务的身份匹配 | [零观测样本](evidence/log/cooperation/workload-typed-only.serial) · [事件匹配条件](tests/cooperation/validate-reader-workload.py) |
+| 多线程 TCG 运行期间出现内核 panic | 保留异常现场。该版 C 组成功记录仅覆盖单线程 TCG 上的六个客体 vCPU。后续 KVM 复验使用其他镜像 | [异常串口](evidence/log/cooperation/workload-rwsem-mttcg.serial) |
+| 写者取消实验出现五秒超时 | 写者已有待决信号，仍在 CPU 上运行，等待关系未解除。现象与持续检查运行中持有者的路径相符，因缺少逐指令采样，尚不能确定具体停留位置。另行构建允许写者睡眠的等待原型进行对照 | [诊断记录](evidence/log/cooperation/cancel/diagnostic/FINDINGS.md) · [原型复验范围](evidence/log/cooperation-cancel-v2/README.md) |
 | 双读者用例只干扰第一侧，第二侧仍获得额外片额 | 原版仅检查本地队列积压，未检查竞争者身份。停止使用该版，增加对登记后台任务代际、亲和性和实际排队状态的校验。另行验证无干扰、单侧与双侧竞争 | [读者检查](docs/proj63/kernadapt-cooperation/readers.md#拒收及最终竞争证据) |
 | 热锁首轮第五次预检出现完整性错误 | 撤回整版。补充定位试验观察到暂写后等待依据失效，无法回推首次错误的唯一原因。改为写前与暂写后核对同一普通队首。失效则取消或恢复原时间片，不退还预算 | [停批记录](evidence/proj63/2026-12-18-kernadapt-cooperation/first-run/README.md) · [失效保护](docs/proj63/kernadapt-cooperation/same-lock.md#热锁预检与修订) · [拒收索引](docs/proj63/kernadapt-cooperation/failures.md) |
-| SQLite 实验将 `BG=2,3` 误判为 `BG=2` | 校验程序改为比较完整的 CPU 集合。按实际放置情况复核八次启动，另发现一组对照的时钟源不一致 | [放置校验](tests/proj63/pi-completion/rq-sqlite-audit.py) · [原始批次](log/negative/sqlite-affinity/) |
-| 编译器版本不一致，部分日志缺失 | V5 统一使用 GCC 11.4 Ubuntu .4 重编，Mixed 11 固定使用 .3。Phase 3 缺失的三份日志均以摘要与原清单一致的副本恢复 | [混合工具链记录](log/negative/reader-mixed-toolchain/) · [原始摘要清单](evidence/proj63/2026-12-07-phase3-four-mode/SHA256SUMS) |
+| SQLite 实验将 `BG=2,3` 误判为 `BG=2` | 校验程序改为比较完整的 CPU 集合。按实际放置情况复核八次启动，另发现一组对照的时钟源不一致 | [放置校验](tests/proj63/pi-completion/rq-sqlite-audit.py) · [原始批次](evidence/log/negative/sqlite-affinity/) |
+| 编译器版本不一致，部分日志缺失 | V5 统一使用 GCC 11.4 Ubuntu .4 重编，Mixed 11 固定使用 .3。Phase 3 缺失的三份日志均以摘要与原清单一致的副本恢复 | [混合工具链记录](evidence/log/negative/reader-mixed-toolchain/) · [原始摘要清单](evidence/proj63/2026-12-07-phase3-four-mode/SHA256SUMS) |
 
 <a id="sec15"></a>
 
@@ -615,7 +622,7 @@ python3 -B "$t/from_git.py" --case 18
 
 | 成员 | 职责 | 可核对的工程成果 |
 |---|---|---|
-| 周璟逸 | 负责总体架构与系统集成，衔接内核优先级传递和 LockCoop，集成跨锁依赖与撤销恢复用例，负责版本管理、竞赛演示和社区投稿。 | [架构](img/architecture/proj63.svg) · [容器配方](docker/mixed11/) · [跨锁快照](log/mixed/docker-11/container-boot/snapshots.csv) · [答辩 PPT 与演示视频](docs/演示/README.md) |
+| 周璟逸 | 负责总体架构与系统集成，衔接内核优先级传递和 LockCoop，集成跨锁依赖与撤销恢复用例，负责版本管理、竞赛演示和社区投稿。 | [架构](docs/img/architecture/proj63.svg) · [容器配方](envr/docker/mixed11/) · [跨锁快照](evidence/log/mixed/docker-11/container-boot/snapshots.csv) · [答辩 PPT 与演示视频](docs/演示/README.md) |
 | 李睿林 | 参与 KernAdapt 共同开发，负责三类锁内核实现复核，审查共享读者登记、保护锁、优先级传递与撤销恢复，核对同锁身份和调度动作。 | [读者登记](docs/proj63/kernadapt-cooperation/readers.md) · [联合夹具](tests/proj63/stage3/joint.c) · [取消与竞争](evidence/proj63/2026-12-20-final/race-summary.json) |
 | 程杨旭辉 | 负责 QEMU/KVM 与 Docker 环境复现、调度事件观测、性能评测和数据分析，核对等待时延、写者公平性、策略回退及后台任务开销。 | [复现手册](docs/proj63/MIXED11_REPRODUCE.md) · [调度事件](docs/proj63/kernadapt-cooperation/qualification.md) · [时延复算](tests/proj63/latency16/review/from_git.py) · [写者进展](evidence/proj63/2026-12-20-final/Q.md) |
 
@@ -625,15 +632,15 @@ python3 -B "$t/from_git.py" --case 18
 
 ## 16. 代码来源与贡献说明
 
-[代码与数据来源清单](ATTRIBUTION-PROJ63.md)记录各模块的版本、署名和许可。内核实现、调度协同和时延实验各有独立的源码与验证记录。
+[代码与数据来源清单](docs/ATTRIBUTION-PROJ63.md)记录各模块的版本、署名和许可。内核实现、调度协同和时延实验各有独立的源码与验证记录。
 
-- **既有工作。** LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[原作基线](https://gitcode.com/qq_51183872/KernAdapt)为 `c69ae749`，参赛工程从 `2f27f501` 派生。FlowCausal 保留原有工作流调度功能。[本届软件引用](CITATION.cff)同时列出原作和版本沿革，详见[署名说明](NOTICE.md)。
+- **既有工作。** LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[原作基线](https://gitcode.com/qq_51183872/KernAdapt)为 `c69ae749`，参赛工程从 `2f27f501` 派生。FlowCausal 保留原有工作流调度功能。[本届软件引用](docs/CITATION.cff)同时列出原作和版本沿革，详见[署名说明](docs/NOTICE.md)。
 - **本届增量。** 在 Linux 6.18 的 rtmutex、rwbase 与调度机制上增加普通锁接入、登记读者、跨锁取消、预约与观测。调度侧增加同锁身份核验、动作隔离、批次选择和回退。见[逐阶段来源](docs/原作与本届增量说明.md)及[第三方组件](docs/第三方来源与许可证.md)。
 - **AI 参与。** 设计、代码实现、实验执行、数据复算和材料编写的参与范围见[团队声明](docs/AI辅助开发说明.md#ai-辅助开发)。
 
 <a id="sec17"></a>
 
-## 17. 结论
+## 17. 结论与比赛收获
 
 1. **功能。** Linux 6.18 在 mutex、rwsem 和显式线程态 rwlock 上沿等待链传递与撤销优先级。指定实例逐个向最多两名登记读者传递优先级，匿名读者仍阻止提前写入。原生非 RT 自旋路径保持原语义。
 
@@ -643,23 +650,38 @@ python3 -B "$t/from_git.py" --case 18
 
 4. **投稿。** 团队另行提交的 [futex 自测试](docs/社区投稿.md)已公开归档，署名 Jingyi Zhou。Patchwork 补丁 15111998，系列 1249088。锁层实现尚未向 Linux 主线投递。
 
+### 比赛收获
+
+跨锁取消让我们学会逐条核对仍然有效的等待关系。一次撤销后，持有者可能仍应保留另一名等待者的捐赠。只比较加锁前和解锁后的两个数值，会漏掉中间的错误。我们因此把取消、交接和最后释放分别列为观察点。调度实验也让我们调整了评价方法。前台等待缩短时，同一轮后台任务可能得到更少的运行机会，所以表中同时列出两侧的变化，并保留退化样本。
+
 <a id="sec18"></a>
 
 ## 18. 参考资料
 
 1. [2026 年西北赛区功能挑战题目目录](https://os.educg.net/#/sList?TYPE=26OS_XB)，检索 proj63。
-2. [KernAdapt-PI 引用信息](CITATION.cff)及 [KernAdapt 原作](https://gitcode.com/qq_51183872/KernAdapt)。
+2. [KernAdapt-PI 引用信息](docs/CITATION.cff)及 [KernAdapt 原作](https://gitcode.com/qq_51183872/KernAdapt)。
 3. [Linux 6.18 源码包](https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.tar.xz)与 [rtmutex 设计说明](https://docs.kernel.org/locking/rt-mutex-design.html)。
 4. [Linux 锁类型与上下文约束](https://docs.kernel.org/locking/locktypes.html)。
 5. [PriChain 参考仓库](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/tree/74f8f597ff8665265832a959b5d7253a46af9684)，参考其[技术文档](https://github.com/oscomp/first-prize-osf2025-linux-rtmutex/blob/74f8f597ff8665265832a959b5d7253a46af9684/proj62-Linux%20%E9%94%81%E4%BC%98%E5%85%88%E7%BA%A7%E4%BC%A0%E9%80%92.md)分锁呈现实测和取证的组织方式。[公开值独立复算与负载差异](tests/proj63/latency16/prichain.md)单列。本届时序图和数据图取自本项目实测，系统架构与控制流程依据本项目代码绘制。
 
 <a id="sec19"></a>
 
-## 19. 附录 · 复验入口
+## 19. 提交仓库目录与复验入口
+
+| 要查的内容 | 参赛版路径 |
+| --- | --- |
+| 首页、作品文档、许可与命令 | [README.md](README.md)、[作品文档](docs/proj63/设计开发报告.md)、[docs/LICENSE](docs/LICENSE)、[Makefile](Makefile) |
+| 三类锁的实现与补丁 | [kernel/locking/](kernel/locking/)、[kernel/patches/](kernel/patches/) |
+| 策略选择与调度协同 | [src/](src/)、[调度模块说明](docs/scheduler/README.md) |
+| 构建环境、演示与复核 | [envr/](envr/)、[scripts/](scripts/)、[tests/](tests/) |
+| 实验记录与图示 | [evidence/proj63/](evidence/proj63/)、[evidence/log/](evidence/log/)、[docs/img/](docs/img/) |
+| 设计、署名与答辩材料 | [docs/](docs/README.md)、[原作沿革](docs/NOTICE.md)、[演示资料](docs/演示/README.md) |
+
+在参赛版根目录运行 `make review`，可离线核对锁功能、逐请求时延、消融表格、控制报告和鲲鹏记录。以下涉及 Git 历史或逐次启动原包的命令，请先按[恢复指南](docs/精简版复核.md)取得完整研究工程，再切换到该工程根目录。
 
 ### 独立复核同锁协同
 
-在完整 Git 检出中执行。`quick` 核验来源、历史时延、资格记录及先导。`all` 另解码完整的串口、请求、对照、异常和恢复记录。只有源码压缩包时用 `make verify-coop-data` 解码修订版数据，此模式不检查提交祖先与首轮历史解析器。现场 KVM 从源码重建的要求和入口见[实验手册](tests/proj63/kernadapt-cooperation/README.md)。
+在完整 Git 检出中执行。`quick` 核验来源、历史时延、资格记录及先导。`all` 另解码完整的串口、请求、对照、异常和恢复记录。持有含完整原始记录的研究版源码压缩包时用 `make verify-coop-data` 解码修订版数据，此模式不检查提交祖先与首轮历史解析器。现场 KVM 从源码重建的要求和入口见[实验手册](tests/proj63/kernadapt-cooperation/README.md)。
 
 ~~~bash
 make verify-coop-quick
@@ -700,7 +722,7 @@ bash tests/proj63/latency16/accept.sh
 
 ### 19.1 审查原始实验
 
-以下命令使用完整源码。清单中有 14 项通过符号链接指向原始记录，请在 Linux 文件系统中检出仓库。使用 WSL 时可将仓库克隆到主目录（如 `~/KernAdapt-PI`）。Windows 下可直接使用[主片与鲲鹏专项离线复核包](docs/复核入口与证据范围.md)。
+以下命令在恢复后的完整研究工程中执行。参赛版可单独运行 `sha256sum --quiet --strict -c evidence/log/SHA256SUMS`。清单中有 14 项通过符号链接指向原始记录，请在 Linux 文件系统中检出仓库。使用 WSL 时可将仓库克隆到主目录（如 `~/KernAdapt-PI`）。Windows 下可直接使用[主片与鲲鹏专项离线复核包](docs/复核入口与证据范围.md)。
 
 ~~~bash
 sha256sum --quiet --strict -c log/SHA256SUMS
@@ -726,6 +748,6 @@ make test-all
 
 [云端三次启动原件](evidence/proj63/2026-12-15-p0/guest/evidence/)用 `make replay-p0` 回放。[独立普通 rwsem 对照](evidence/proj63/2026-12-15-p0/abba/rwsem-abba-once/evidence/)用 `make replay-rwsem-abba` 检查。两批均未在本地重新开机。`make demo-p0` 仅接受明确指定的构建目录、输出目录与镜像摘要。以下五个旧入口仍各用自己的构建输入。
 
-从[环境配置与复现](docs/环境配置与复现.md)获得依赖、源码哈希和环境变量。运行 `make demo-mutex`、`make demo-rwsem`、`make demo-rwlock`、`make demo-mixed` 和 `make demo-cooperation`，每轮保存新目录。核对 [V5 内核](kernel/locking/rwlock/validated-build.json)与 [Mixed 11 产物](log/mixed/docker-11/artifacts.sha256)时须选对对应清单。
+从[环境配置与复现](docs/环境配置与复现.md)获得依赖、源码哈希和环境变量。运行 `make demo-mutex`、`make demo-rwsem`、`make demo-rwlock`、`make demo-mixed` 和 `make demo-cooperation`，每轮保存新目录。核对 [V5 内核](kernel/locking/rwlock/validated-build.json)与 [Mixed 11 产物](evidence/log/mixed/docker-11/artifacts.sha256)时须选对对应清单。
 
 [测试与验收说明](docs/测试与验收说明.md)列出各批输入和判据。[已知问题与适用范围](docs/已知问题与适用范围.md)说明平台、负载及计时限制。

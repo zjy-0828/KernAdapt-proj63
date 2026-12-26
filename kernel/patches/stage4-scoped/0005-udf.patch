@@ -1,0 +1,112 @@
+diff --git a/fs/udf/Kconfig b/fs/udf/Kconfig
+--- a/fs/udf/Kconfig
++++ b/fs/udf/Kconfig
+@@ -27,3 +27,7 @@
+ 	  Keep the sections short and free of nested lock acquisitions.
+ 	  PROJ63_RWLOCK_PI selects the sleeping backend. Otherwise the same
+ 	  interface uses the native spin backend. If unsure, say N.
++
++config PROJ63_GROUP_UDF
++	bool "KernAdapt registered UDF credentials (experimental)"
++	depends on UDF_FS=y && PROJ63_UDF_CRED_RWLOCK && PROJ63_GROUP_PI
+diff --git a/fs/udf/inode.c b/fs/udf/inode.c
+--- a/fs/udf/inode.c
++++ b/fs/udf/inode.c
+@@ -1344,6 +1344,9 @@
+ 
+ static int udf_read_inode(struct inode *inode, bool hidden_inode)
+ {
++#ifdef CONFIG_PROJ63_GROUP_UDF
++	struct ka_reader cred = {};
++#endif
+ 	struct buffer_head *bh = NULL;
+ 	struct fileEntry *fe;
+ 	struct extendedFileEntry *efe;
+@@ -1488,7 +1491,12 @@
+ 	}
+ 
+ 	ret = -EIO;
+-#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++#ifdef CONFIG_PROJ63_GROUP_UDF
++	ret = ka_thread_read(&sbi->s_cred_lock, &cred);
++	if (ret)
++		goto out;
++	ret = -EIO;
++#elif defined(CONFIG_PROJ63_UDF_CRED_RWLOCK)
+ 	proj63_thread_reader_read_lock(&sbi->s_cred_lock);
+ #else
+ 	read_lock(&sbi->s_cred_lock);
+@@ -1518,7 +1526,9 @@
+ 	inode->i_mode &= ~sbi->s_umask;
+ 	iinfo->i_extraPerms = le32_to_cpu(fe->permissions) & ~FE_MAPPED_PERMS;
+ 
+-#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++#ifdef CONFIG_PROJ63_GROUP_UDF
++	ka_thread_read_end(&sbi->s_cred_lock, &cred);
++#elif defined(CONFIG_PROJ63_UDF_CRED_RWLOCK)
+ 	proj63_thread_reader_read_unlock(&sbi->s_cred_lock);
+ #else
+ 	read_unlock(&sbi->s_cred_lock);
+diff --git a/fs/udf/super.c b/fs/udf/super.c
+--- a/fs/udf/super.c
++++ b/fs/udf/super.c
+@@ -660,7 +660,11 @@
+ 
+ 	sync_filesystem(sb);
+ 
+-#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++#ifdef CONFIG_PROJ63_GROUP_UDF
++	error = ka_thread_write(&sbi->s_cred_lock, false);
++	if (error)
++		return error;
++#elif defined(CONFIG_PROJ63_UDF_CRED_RWLOCK)
+ 	proj63_thread_reader_write_lock(&sbi->s_cred_lock);
+ #else
+ 	write_lock(&sbi->s_cred_lock);
+@@ -671,7 +675,9 @@
+ 	sbi->s_umask = uopt->umask;
+ 	sbi->s_fmode = uopt->fmode;
+ 	sbi->s_dmode = uopt->dmode;
+-#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++#ifdef CONFIG_PROJ63_GROUP_UDF
++	ka_thread_write_end(&sbi->s_cred_lock);
++#elif defined(CONFIG_PROJ63_UDF_CRED_RWLOCK)
+ 	proj63_thread_reader_write_unlock(&sbi->s_cred_lock);
+ #else
+ 	write_unlock(&sbi->s_cred_lock);
+@@ -2185,7 +2191,9 @@
+ 	sbi->s_dmode = uopt->dmode;
+ 	sbi->s_nls_map = uopt->nls_map;
+ 	uopt->nls_map = NULL;
+-#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++#ifdef CONFIG_PROJ63_GROUP_UDF
++	ka_thread_init(&sbi->s_cred_lock);
++#elif defined(CONFIG_PROJ63_UDF_CRED_RWLOCK)
+ 	proj63_thread_rwlock_reader_init(&sbi->s_cred_lock);
+ #else
+ 	rwlock_init(&sbi->s_cred_lock);
+diff --git a/fs/udf/udf_sb.h b/fs/udf/udf_sb.h
+--- a/fs/udf/udf_sb.h
++++ b/fs/udf/udf_sb.h
+@@ -5,7 +5,9 @@
+ #include <linux/mutex.h>
+ #include <linux/bitops.h>
+ #include <linux/magic.h>
+-#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++#ifdef CONFIG_PROJ63_GROUP_UDF
++#include <linux/proj63_group_thread_rwlock.h>
++#elif defined(CONFIG_PROJ63_UDF_CRED_RWLOCK)
+ #include <linux/proj63_thread_rwlock_reader.h>
+ #endif
+ 
+@@ -136,7 +138,9 @@
+ 	umode_t			s_fmode;
+ 	umode_t			s_dmode;
+ 	/* Lock protecting consistency of above permission settings */
+-#ifdef CONFIG_PROJ63_UDF_CRED_RWLOCK
++#ifdef CONFIG_PROJ63_GROUP_UDF
++	struct ka_thread_rwlock s_cred_lock;
++#elif defined(CONFIG_PROJ63_UDF_CRED_RWLOCK)
+ 	struct proj63_thread_rwlock_reader s_cred_lock;
+ #else
+ 	rwlock_t		s_cred_lock;

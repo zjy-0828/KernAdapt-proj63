@@ -42,4 +42,4 @@
 | 论文表格数据 | `../../tests/lockcoop/paper-data/` |
 | 实验记录 | `../../tests/lockcoop/records/` |
 
-[论文](../../papers/E1-LockCoop.pdf)及[补充附录](../../papers/E1-LockCoop-补充附录.pdf)说明实验环境、消融和适用边界。构建与运行命令见[项目构建说明](../../docs/构建与运行.md)。
+[论文](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/papers/E1-LockCoop.pdf)及[补充附录](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/papers/E1-LockCoop-%E8%A1%A5%E5%85%85%E9%99%84%E5%BD%95.pdf)说明实验环境、消融和适用边界。构建与运行命令见[项目构建说明](../../docs/构建与运行.md)。

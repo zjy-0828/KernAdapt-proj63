@@ -1,0 +1,13 @@
+# Preserve repository bytes, including logs, shell scripts and patch input.
+* -text
+/log/** -text
+/log/**/*.md text eol=lf
+/proj63/2026-12-16-kvm/index.json text eol=lf
+/proj63/2026-12-16-kvm/boots.zip binary
+/proj63/2026-12-18-kernadapt-cooperation/** -text
+/proj63/2026-12-18-kernadapt-cooperation/**/*.xz* binary
+/proj63/2026-12-18-kernadapt-cooperation/**/*.gz binary
+/proj63/2026-12-20-control/** -text
+/proj63/2026-12-20-stage3/** -text
+/proj63/2026-12-20-final/** -text
+/proj63/2026-12-06-route-review/build/wsl-lockcoop-source.diff -text whitespace=-blank-at-eol,-space-before-tab

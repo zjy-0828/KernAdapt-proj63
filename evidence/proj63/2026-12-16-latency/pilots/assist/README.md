@@ -19,7 +19,7 @@
 | peer-window | 480 万 | N→Y | +71.37% (4/4) | -1.64% (1/4) | +2.06% (3/4) | -44.58% (0/4) |
 | peer-window | 480 万 | N→Z | +69.27% (4/4) | +1.66% (2/4) | +4.28% (4/4) | -1.74% (2/4) |
 
-上表为高优先级写者从尝试到获得锁的 P99 配对降幅，括号内为改善区组。每档 4 个平衡冷启动区组，每臂每次启动 256 次争用，另有 64 次预热。＊表示该项还有读钟分辨率失败。未做正式的 12 区组同版预检，均限于方向判断。每批内共用相同角色、实际工作量、空闲方式和编译器。不同批次不拼接。完整计时与资格见 [全部时延](levels.csv)、[逐对降幅](paired.csv)、[角色](role-levels.csv)、[各参与者的代价](role-pairs.csv)、[镜像和负载](arms.csv)、[启动和原件散列](source.sha256)、[独立复算](review.txt)。
+上表为高优先级写者从尝试到获得锁的 P99 配对降幅，括号内为改善区组。每档 4 个平衡冷启动区组，每臂每次启动 256 次争用，另有 64 次预热。＊表示该项还有读钟分辨率失败。未做正式的 12 区组同版预检，均限于方向判断。每批内共用相同角色、实际工作量、空闲方式和编译器。不同批次不拼接。完整计时与资格见 [全部时延](levels.csv)、[逐对降幅](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/assist/paired.csv)、[角色](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/assist/role-levels.csv)、[各参与者的代价](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/assist/role-pairs.csv)、[镜像和负载](arms.csv)、[启动和原件散列](source.sha256)、[独立复算](review.txt)。
 
 N 是 Linux 6.18 原生锁，F 是已选出的 24 片。L 同一核心另开 CPU2 上的 FIFO50 内核服务，Q 加 39，T 在 Q 上加 40。V 在 Q 上加 45，D 和 W 在 V 上分别加 46 和 47，Y 在 D 上加 51，Z 在 V 上加 52。每次只有真实等待才会捐赠。显式协助有独立线程和实时预算的成本。H 的优先级沿服务链传递之前，第二名读者若只被服务阻塞，得到的是服务自身的优先级。
 

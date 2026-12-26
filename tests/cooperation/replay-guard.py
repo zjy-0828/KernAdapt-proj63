@@ -8,7 +8,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-LOG = ROOT / "log"
+LOG = ROOT / "evidence/log"
 V1 = LOG / "cooperation-cancel-prototype"
 V2 = LOG / "cooperation-cancel-v2"
 MODES = {1: "runnable", 2: "sleeping"}

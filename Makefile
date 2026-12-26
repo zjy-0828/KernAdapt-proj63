@@ -16,7 +16,11 @@ test-all:
 	./tests/run.sh
 
 demo:
-	./demo/run.sh
+	./scripts/demo/run.sh
+
+.PHONY: review
+review:
+	python3 -IB scripts/check_compact.py
 
 verify-results:
 	python3 tests/verify_results.py

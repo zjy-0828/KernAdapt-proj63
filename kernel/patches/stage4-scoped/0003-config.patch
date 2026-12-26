@@ -1,0 +1,30 @@
+diff --git a/init/Kconfig b/init/Kconfig
+--- a/init/Kconfig
++++ b/init/Kconfig
+@@ -2207,3 +2207,17 @@
+ # <asm/syscall_wrapper.h>.
+ config ARCH_HAS_SYSCALL_WRAPPER
+ 	def_bool n
++
++config PROJ63_GROUP_PI
++	bool "KernAdapt experimental registered reader PI (completion only)"
++	depends on SMP && PROJ63_RWSEM_PI && RT_MUTEXES && !PREEMPT_RT && IRQ_WORK
++	default n
++	help
++	  Enable the opt-in task-context registered-reader group lock and
++	  sleepable thread-lock wrapper. Reader tokens register independent
++	  demands, and writers wait via completions. This needs the existing
++	  Q rwsem PI backend. Native lock APIs are not replaced. If unsure,
++	  say N.
++
++config PROJ63_SOURCE_PI
++	def_bool PROJ63_GROUP_PI
+diff --git a/kernel/locking/Makefile b/kernel/locking/Makefile
+--- a/kernel/locking/Makefile
++++ b/kernel/locking/Makefile
+@@ -44,3 +44,5 @@
+ obj-$(CONFIG_PROJ63_LEGACY_VM_TESTS) += proj63_rwsem_fifo.o
+ obj-$(CONFIG_PROJ63_LEGACY_VM_TESTS) += proj63_rwlock_direct_perf.o
+ obj-$(CONFIG_PROJ63_LEGACY_VM_TESTS) += proj63_rwlock_typed_perf.o
++obj-$(CONFIG_PROJ63_SOURCE_PI) += proj63_pi_source.o
++obj-$(CONFIG_PROJ63_GROUP_PI) += proj63_group.o

@@ -2,7 +2,7 @@
 
 [480 万次](primary.md) · [160 万次](lower.md) · [链式和混合](other.md) · [显式服务](service.md) · [P50、P95、P99、全体最大值和配对表](all.md) · 逐次时戳 `results/dec16/stress12-stats/timestamps.csv.gz` · 各次启动的串口日志与原件 `results/dec16/stress12/`
 
-实验记录　[长临界区对照图](primary.png) · [各配置的分位数](levels.csv) · [完整配对统计](paired.csv)
+实验记录　[长临界区对照图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/stress/primary.png) · [各配置的分位数](levels.csv) · [完整配对统计](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/stress/paired.csv)
 
 KVM 客体使用 6 个 vCPU，空闲策略为 `idle=poll`。N 为 Linux 6.18 原生锁，P 为启用优先级继承的 `1ffef4f`，F 为 [24 片实现](../../../../kernel/patches/latency16/series)，L 在同一核心上另启用绑定 CPU2 的 FIFO50 服务。非 RT 原生 rwlock_t 仍然禁抢占。项目显式线程态锁只用于允许睡眠的调用点。持锁者分别完成 160 万和 480 万次递推，干扰者各自执行 1,200 万次。
 
@@ -16,7 +16,7 @@ KVM 客体使用 6 个 vCPU，空闲策略为 `idle=poll`。N 为 Linux 6.18 原
 - rwsem 写等写和双读者的 P99 配对变化接近零，均受 10-N 的读钟峰值影响。写等写加干扰的 P99 相对 N 降低 71.49%，双读者加双干扰降低 43.72%，启用 L 后双干扰场景相对 N 降低 71.15%。在双干扰场景中，L 相对 F 的等待 P50 缩短 49.70%，所有角色完工仅缩短 0.11%。混合竞争里，使用原生锁时，H 与早到读者 X 的获锁顺序会变化，H 等待能相差一个工作段。该场景中 F 的等待 P50 比 N 增加 96.24%，未通过预检。
 - 线程态 rwlock 写等写 P99 增加 1.86%，双读者降低 2.56%，有双干扰时增加 95.71%。开启 L 后，双干扰 P99 比 F 降低 44.13%，比原生仍高 9.33%，仅 1 个区组低于 N。F 的 12,288 条工作窗口无一次重叠，L 有 12,109 条重叠。只有第二名读者受干扰时，F 的两段工作仅 1,614 条重叠，P99 比 N 高 96.41%。L 增至 12,166 条重叠，但 P99 比 N 高 62.18%。仅第一名读者受干扰时，F 和 L 均为 12,288 条重叠。重叠表示时段相交，不能证明 CPU 同时执行。这组不对称结果促成对调度切出和 guard 访问次序的检查。
 
-![协助服务与干扰者的位置](service.png)
+![协助服务与干扰者的位置](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/stress/service.png)
 
 ## 电源和时钟异常
 
@@ -24,8 +24,8 @@ KVM 客体使用 6 个 vCPU，空闲策略为 `idle=poll`。N 为 Linux 6.18 原
 
 - 10-N 最后一次 CPU3 连续读钟最大间隔 49,569 ns，APIC 本地定时计数未变。本次启动中多个场景有样本未达到 100 倍条件。
 - 11-P 多等待者场景中，序号 632 的请求等待了 79,312,472 ns，持锁者工作窗口 75,570,600 ns，工作结束到 H 真正获取仅 1,594 ns。统计保留该极值。工作窗口内也可能有抢占或 vCPU 停顿。
-- [读钟与原始统计复核](host-verification.txt)、[报告与全量数据复核](report-verification.txt)、[各次启动的电源时间段](ac_boots.csv)、[分场景观测](ac_stages.csv)、[角色完工代价](role-pairs.csv)、[末次工作与交接](role-levels.csv)、[全量复算](review.txt)、[原件摘要](raw.sha256)。复核运行 `taskset -c 30 python3 -B tests/proj63/latency16/stress_recheck.py`，重新读取全部 56 次启动的二进制数据和串口记录，核对 136 组分位数与最大值、204 项计时判定和 816 项配对统计，并逐一验证[报告表格](all.md)中的 204 个数据单元格。
+- [读钟与原始统计复核](host-verification.txt)、[报告与全量数据复核](report-verification.txt)、[各次启动的电源时间段](ac_boots.csv)、[分场景观测](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/stress/ac_stages.csv)、[角色完工代价](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/stress/role-pairs.csv)、[末次工作与交接](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/stress/role-levels.csv)、[全量复算](review.txt)、[原件摘要](raw.sha256)。复核运行 `taskset -c 30 python3 -B tests/proj63/latency16/stress_recheck.py`，重新读取全部 56 次启动的二进制数据和串口记录，核对 136 组分位数与最大值、204 项计时判定和 816 项配对统计，并逐一验证[报告表格](all.md)中的 204 个数据单元格。
 
-[实验记录：终端中的原生对照](terminal.png)
+[实验记录：终端中的原生对照](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/stress/terminal.png)
 
-![一次真实请求的计算](sample.png)
+![一次真实请求的计算](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/stress/sample.png)

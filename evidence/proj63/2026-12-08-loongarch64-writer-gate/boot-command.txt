@@ -1,1 +1,0 @@
-timeout 50 "$q" -machine virt -accel tcg -cpu la464 -smp 4 -m 1G -nic none -display none -serial stdio -monitor none -no-reboot -bios "$d/QEMU_EFI_4M.fd" -kernel "$d/verified-build/arch/loongarch/boot/vmlinux.efi" -initrd "$d/initrd" -append 'console=ttyS0,115200 earlycon rdinit=/init loglevel=7 panic=1 oops=panic' > serial.txt 2>&1 </dev/null

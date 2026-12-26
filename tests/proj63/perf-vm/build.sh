@@ -11,7 +11,7 @@ printf '%s  %s\n' "$digest" "$archive" | sha256sum -c
 busybox=$(realpath "${BUSYBOX:-$(command -v busybox)}")
 if readelf -l "$busybox" | grep -q 'Requesting program interpreter'; then exit 2; fi
 src=$lab/source
-patchdir=$here/../../../patches/proj63
+patchdir=$here/../../../kernel/patches/proj63
 mkdir -p "$src"
 tar -xf "$archive" -C "$src" --strip-components=1
 patches=(ordinary-mutex-pi ordinary-rwsem-pi thread-rwlock-pi reader-group/reader-group)

@@ -1,0 +1,7 @@
+# Preserve repository bytes, including logs, shell scripts and patch input.
+* -text
+/locking/rwlock/** -text
+/patches/proj63/** -text
+/patches/latency16/** -text
+/patches/p0-1215/** -text
+/patches/stage3/** -text

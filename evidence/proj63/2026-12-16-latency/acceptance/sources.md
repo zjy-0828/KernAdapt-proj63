@@ -1,6 +1,6 @@
 # 原始数据与复算索引
 
-**从仓库检出后即可复算六项代表性成绩。** [复算数据](portable/README.md)包含 126 次启动的串口原文和 322,560 条请求记录，涵盖预检、预热和正式测量。可对照[复算终端截图](six-git.png)和[各场景的等待分布](showcase.md)检查计算结果。
+**从仓库检出后即可复算六项代表性成绩。** [复算数据](portable/README.md)包含 126 次启动的串口原文和 322,560 条请求记录，涵盖预检、预热和正式测量。可对照[复算终端截图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/six-git.png)和[各场景的等待分布](showcase.md)检查计算结果。
 
 [固定负载与退化样本](fixed/README.md)另附 112 份启动日志和 1,039,360 条请求。可从原始记录复核供电切换时期的读钟异常、独立复验的两档结果及两项退化。两套数据包含同一批次的部分相同请求，不能把记录数直接相加。[终端截图](fixed.png)与[完整核验输出](verification.txt)可供对照。
 
@@ -29,7 +29,7 @@
 
 1. 在[六项展示表](showcase.csv)或[固定负载表](key-cases.csv)中读取实验批次、场景编号、递推次数和配置代号。查该批的 boots.csv 确认 block。以 accept、ID 17、4,800,000、F、区组 01 为例，原始数据为 `accept12/01-F/rows.bin`，身份见 `accept12/01-F/identity.json`，时钟和边界见 `accept12/01-F/serial.log`。
 2. 在该批 timestamps.csv.gz 中匹配 boot、id、loops、seq。正式样本在每个场景内从序号 256 开始。二进制布局为 57 个小端 uint64，按[字段顺序](../../../../tests/proj63/latency16/stats.py)读取。单次等待是 got 减 attempt。二进制和串口共同解释一次启动，逐次时间戳写在数组里。
-3. 复核这次启动的 P50、P95、P99 和最大值。再查[六项配对表](six/six-paired.csv)或[固定负载配对表](key-effects.csv)的 each_pct，按第 01 至 12 区组排列。各场景各次启动的分位数、原始读钟间距、失败组号均随相应报告保留。[复现步骤](../reproduce.md)
+3. 复核这次启动的 P50、P95、P99 和最大值。再查[六项配对表](six/six-paired.csv)或[固定负载配对表](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/key-effects.csv)的 each_pct，按第 01 至 12 区组排列。各场景各次启动的分位数、原始读钟间距、失败组号均随相应报告保留。[复现步骤](../reproduce.md)
 
 ## 构建、正确性和诊断
 

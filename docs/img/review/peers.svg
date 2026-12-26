@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="532" viewBox="0 0 1200 532" role="img" aria-labelledby="title desc">
+<title id="title">同一把 rwsem 上，只有一名读者继承了优先级</title><desc id="desc">写者等待 R0 的保护锁，R1 仍为普通调度。R1 获得时间片，后台 M1 的开始时间也需要记录。</desc>
+<defs>
+<marker id="a435F72" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#435F72"/></marker>
+<marker id="a132F46" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#132F46"/></marker>
+<marker id="a225E9B" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#225E9B"/></marker>
+<marker id="a006E66" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#006E66"/></marker>
+<marker id="aA6441B" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#A6441B"/></marker>
+<marker id="a645196" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#645196"/></marker>
+</defs><g font-family="Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, PingFang SC, WenQuanYi Micro Hei, sans-serif">
+<rect x="1" y="1" width="1198" height="530" rx="13" fill="#FFFFFF" stroke="#C5D4DE" stroke-width="1.5"/>
+<rect x="30" y="28" width="6" height="32" rx="2" fill="#006E66" stroke="none" stroke-width="1.5"/>
+<text x="51" y="54" fill="#132F46" font-size="30" font-weight="700" text-anchor="start">同一把 rwsem 上，只有一名读者继承了优先级</text>
+<text x="1166" y="52" fill="#435F72" font-size="19" font-weight="700" text-anchor="end">r8-both-C   /   第 0 轮</text>
+<path d="M30 79L1170 79" fill="none" stroke="#C5D4DE" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="38" y="111" width="298" height="92" rx="9" fill="#F2F6F9" stroke="none" stroke-width="1.5"/>
+<text x="187.0" y="152.0" fill="#132F46" font-size="24" font-weight="700" text-anchor="middle">写者 W  ·  FIFO 80</text>
+<text x="187.0" y="183.0" fill="#435F72" font-size="20" font-weight="400" text-anchor="middle">请求写锁，等待 guard 0</text>
+<rect x="448" y="111" width="310" height="92" rx="9" fill="#E8F1FC" stroke="none" stroke-width="1.5"/>
+<text x="603.0" y="152.0" fill="#225E9B" font-size="24" font-weight="700" text-anchor="middle">R0  ·  线程 105</text>
+<text x="603.0" y="183.0" fill="#435F72" font-size="20" font-weight="400" text-anchor="middle">实际继承，内核优先级 19</text>
+<rect x="842" y="111" width="320" height="92" rx="9" fill="#E1F3EF" stroke="none" stroke-width="1.5"/>
+<text x="1002.0" y="152.0" fill="#006E66" font-size="24" font-weight="700" text-anchor="middle">R1  ·  线程 106</text>
+<text x="1002.0" y="183.0" fill="#435F72" font-size="20" font-weight="400" text-anchor="middle">EXT 调度，内核优先级 120</text>
+<path d="M337 157L444 157" fill="none" stroke="#225E9B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a225E9B)"/>
+<text x="391" y="144" fill="#225E9B" font-size="20" font-weight="700" text-anchor="middle">PI</text>
+<path d="M185 204V232H1002V206" fill="none" stroke="#435F72" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 7" marker-end="url(#a435F72)"/>
+<rect x="387" y="211" width="426" height="40" rx="9" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="600" y="239" fill="#435F72" font-size="20" font-weight="400" text-anchor="middle">R1 也须退出，W 才能获得写权</text>
+<path d="M189.0 275L189.0 405" fill="none" stroke="#C5D4DE" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="189.0" y="433" fill="#435F72" font-size="18" font-weight="400" text-anchor="middle">0</text>
+<path d="M338.5 275L338.5 405" fill="none" stroke="#C5D4DE" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="338.5" y="433" fill="#435F72" font-size="18" font-weight="400" text-anchor="middle">5</text>
+<path d="M488.0 275L488.0 405" fill="none" stroke="#C5D4DE" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="488.0" y="433" fill="#435F72" font-size="18" font-weight="400" text-anchor="middle">10</text>
+<path d="M637.5 275L637.5 405" fill="none" stroke="#C5D4DE" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="637.5" y="433" fill="#435F72" font-size="18" font-weight="400" text-anchor="middle">15</text>
+<path d="M787.0 275L787.0 405" fill="none" stroke="#C5D4DE" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="787.0" y="433" fill="#435F72" font-size="18" font-weight="400" text-anchor="middle">20</text>
+<path d="M936.5 275L936.5 405" fill="none" stroke="#C5D4DE" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="936.5" y="433" fill="#435F72" font-size="18" font-weight="400" text-anchor="middle">25</text>
+<text x="43" y="301" fill="#153146" font-size="21" font-weight="700" text-anchor="start">W 等待</text>
+<rect x="189.0" y="279" width="707.2895531" height="27" rx="3" fill="#132F46" stroke="none" stroke-width="1.5"/>
+<text x="1162" y="301" fill="#132F46" font-size="19" font-weight="700" text-anchor="end">23.655 ms</text>
+<text x="43" y="346" fill="#153146" font-size="21" font-weight="700" text-anchor="start">R1 读段</text>
+<rect x="189.4215302" y="324" width="661.7192322" height="27" rx="3" fill="#006E66" stroke="none" stroke-width="1.5"/>
+<text x="1162" y="346" fill="#006E66" font-size="19" font-weight="700" text-anchor="end">22.131 ms</text>
+<text x="43" y="391" fill="#153146" font-size="21" font-weight="700" text-anchor="start">M1 工作</text>
+<rect x="851.2695716" y="369" width="155.30454680000003" height="27" rx="3" fill="#A6441B" stroke="none" stroke-width="1.5"/>
+<text x="1162" y="391" fill="#A6441B" font-size="19" font-weight="700" text-anchor="end">5.194 ms</text>
+<path d="M656.1576 318L656.1576 383" fill="none" stroke="#645196" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="656.1576" cy="338" r="6" fill="#FFFFFF" stroke="#645196" stroke-width="3"/>
+<text x="644.1576" y="389" fill="#645196" font-size="20" font-weight="700" text-anchor="end">15.609–15.639 ms 内加片 3.5 ms</text>
+<text x="1164" y="433" fill="#435F72" font-size="18" font-weight="400" text-anchor="end">相对时间 / ms</text>
+<rect x="26" y="463" width="1148" height="51" rx="6" fill="#F2F6F9" stroke="none" stroke-width="1.5"/>
+<text x="44" y="496" fill="#435F72" font-size="21" font-weight="400" text-anchor="start">以 W 请求为零点。LockBoost 增加的是 R1 可用时间片。与 R1 同核的 M1 在 22.149 ms 才开始工作。</text>
+</g></svg>

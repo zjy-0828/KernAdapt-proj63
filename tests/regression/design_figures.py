@@ -32,7 +32,7 @@ def label(x, y, content, size=18, color=NAVY, weight=400, anchor="start"):
 
 
 def cancel():
-    rows = [r for r in table("log/mixed/docker-11/container-boot/snapshots.csv")
+    rows = [r for r in table("evidence/log/mixed/docker-11/container-boot/snapshots.csv")
             if r["case"] == "cancel"]
     phases = ["base", "middle", "chain", "cancelled", "transfer"]
     if [r["phase"] for r in rows[:5]] != phases or len(rows) != 8:
@@ -96,8 +96,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--write", action="store_true", help="regenerate after the underlying batches are validated")
     args = ap.parse_args()
-    for name, draw in [("img/mechanism/mixed-cancel.svg", cancel),
-                       ("img/experiment/mutex-wait.svg", inversion)]:
+    for name, draw in [("docs/img/mechanism/mixed-cancel.svg", cancel),
+                       ("docs/img/experiment/mutex-wait.svg", inversion)]:
         path = BASE / name
         picture = "\n".join(draw() + ["</g></svg>", ""])
         if args.write:

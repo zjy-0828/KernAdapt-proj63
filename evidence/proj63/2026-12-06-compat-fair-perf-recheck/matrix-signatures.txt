@@ -1,5 +1,0 @@
-native [    0.900333] P63COMPAT mutex=768 rwsem=384 thread_rwlock=384 rt=0 mpi=0 spi=0 tpi=0 gpi=0 prove=1 cpus=4 readers_per_test=2 PASS
-rt [    1.331429] P63COMPAT mutex=768 rwsem=384 thread_rwlock=0 rt=1 mpi=0 spi=0 tpi=0 gpi=0 prove=1 cpus=4 readers_per_test=2 PASS
-lean [    0.683069] P63COMPAT mutex=768 rwsem=384 thread_rwlock=384 rt=0 mpi=1 spi=1 tpi=1 gpi=1 prove=0 cpus=4 readers_per_test=2 PASS
-control [    1.011600] P63COMPAT mutex=768 rwsem=384 thread_rwlock=384 rt=0 mpi=1 spi=1 tpi=1 gpi=0 prove=1 cpus=4 readers_per_test=2 PASS
-debug [    0.970473] P63COMPAT mutex=768 rwsem=384 thread_rwlock=384 rt=0 mpi=1 spi=1 tpi=1 gpi=1 prove=1 cpus=4 readers_per_test=2 PASS

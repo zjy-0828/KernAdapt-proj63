@@ -1,8 +1,8 @@
 # 较短临界区的收益和退化
 
-[3.2 万次](primary.md) · [32 万次](middle.md) · [各场景、P95 和最大值](all.md) · [逐对失败原因](timing.csv) · [角色和交接](role-levels.csv)
+[3.2 万次](primary.md) · [32 万次](middle.md) · [各场景、P95 和最大值](all.md) · [逐对失败原因](timing.csv) · [角色和交接](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/brief/role-levels.csv)
 
-![短档结果](primary.png)
+![短档结果](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/brief/primary.png)
 
 本批 N、P、F、L 的镜像与[标准批次](../final/)一致。每名持有者做 3.2 万或 32 万次递推，中优先级干扰为 150 万次。预检 416/416 项结构通过，162/208 对的同镜像 P50 差异在 5% 内，200/416 项满足时钟分辨率要求。正式实验的 48 次冷启动全部完成，4,279,296 条测量，2,496/2,496 项结构通过，1,060 项通过分辨率要求。312 个完整配对均有至少一道计时门槛未过。以下是描述性结果，所有启动均计入统计。[独立复算](review.txt)与主表一致。
 
@@ -15,8 +15,8 @@
 - 显式线程态 rwlock 读者等待写者时，P99 比原生锁缩短 1.09%。写等单读者相对 N 增加 12.15%，12 组均未改善。写等双读者 P99 缩短 0.62%，P50 仍增加 1.89%。从末名读者完成工作至 H 取锁的 P99 在原生锁上为 0.84 µs，在 F 上为 2.39 µs。短临界区内，线程态锁的交接耗时仍高于原生自旋锁。
 - 线程锁双读者加双干扰时，N→F 的 P99 增加 121.87%。L 使 12,108/12,288 次出现两个读段工作区间交叠，F 为零。启用 L 后 P99 仍比 N 高 103.57%。调度、建立依赖和唤醒的开销相对于短工作段很大。相同的可抢占干扰在原生 rwsem 上能够直接打断低优先级读者，因而 rwsem 的方向不同。
 
-![中档结果](middle.png)
+![中档结果](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/brief/middle.png)
 
 32 万次递推下，rwsem 双读者等待 P99 比 N 缩短 51.53%。线程态 rwlock 双读者场景的 P99 相对 N 增加 7.86%。双干扰时 F、L 相对 N 分别增加 31.32%、6.23%。这些差异不能归结为统一的锁类加速比。
 
-![启用服务的最短档](service.png)
+![启用服务的最短档](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/brief/service.png)

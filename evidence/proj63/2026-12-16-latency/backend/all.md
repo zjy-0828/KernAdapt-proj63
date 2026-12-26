@@ -4,7 +4,7 @@
 
 同区组内以基准为分母，降幅为正表示等待缩短。每个箭头对应一项独立对照。＊表示至少一项门槛未通过，按全量描述，不筛选区组。
 
-[各次启动汇总](boots.csv) · [逐项复核](checked.csv) · [预检差异](gaps.csv) · [计时检验与未通过的区组](timing.csv) · [配对变化、四分位距、改善次数和最坏值](paired.csv) · [独立复核](review.txt)
+[各次启动汇总](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/backend/boots.csv) · [逐项复核](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/backend/checked.csv) · [预检差异](gaps.csv) · [计时检验与未通过的区组](timing.csv) · [配对变化、四分位距、改善次数和最坏值](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/backend/paired.csv) · [独立复核](review.txt)
 
 完整配置及全部配对结果保存在 CSV 中。以下路径指向原实验工作区。
 

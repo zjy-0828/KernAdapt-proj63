@@ -8,14 +8,14 @@ lab=$(realpath -m "${2:?new output directory}")
 repo=$here/../../..
 mkdir -p "$lab/build"
 cp -a --reflink=auto "$ref/source" "$lab/source"
-patches=("$repo/patches/proj63/rwsem-reader-pi.patch")
+patches=("$repo/kernel/patches/proj63/rwsem-reader-pi.patch")
 if [[ ${3:-} == --optimized ]]; then
     # The R3 private gate already has the empty-write cmpxchg and stale-reader
     # wake check. The common writer patch supplies both for ordinary and
     # private rwsems. Reconcile that overlap only in this combined tree.
-    patches+=("$repo/patches/proj63/rwsem-reader-fast.patch"
+    patches+=("$repo/kernel/patches/proj63/rwsem-reader-fast.patch"
               "$here/r3-writer-context.patch"
-              "$repo/patches/proj63/rwsem-writer-progress.patch")
+              "$repo/kernel/patches/proj63/rwsem-writer-progress.patch")
 fi
 for p in "${patches[@]}"; do
     sha256sum "$p" >> "$lab/inputs.sha256"

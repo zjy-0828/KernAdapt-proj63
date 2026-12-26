@@ -35,9 +35,9 @@
 
 ## 多等待者交接时的 PI 增量
 
-仅靠任务缓存的首版在 [九次后续排查](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/queue/cache-only.tar.xz) 中重新关联次数全部为零。Linux 6.18 `kernel/locking/rtmutex.c:try_to_take_rt_mutex` 在普通交接时可将剩余队首加入新 owner 的 pi_waiters，未在此处直接刷新 `pi_top_task`。不能把这个缓存当作完整等待树。`ka_head` 用 CO-RE 取得当前锁的 `waiters.rb_leftmost`，核对 tree、lock、task、反向 pi_blocked_on 及第二次读到的队首。`ka_recheck` 在公开普通获锁返回时，只关联仍有同一次 PI 等待记录、已经睡眠且不在运行队列的真实普通队首。沿用原 add_waiter 和 refresh_anchor，不修改冻结锁层。新持锁者不会继承旧 pressure 总数，K5 始终没有此增量。上述“只用任务缓存”说明由此处取代，最终生效门使用同锁实际队首。所有观察都可能错过瞬态，故一次未通过就放弃，严禁据此推测捐赠。
+仅靠任务缓存的首版在 [九次后续排查](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-18-kernadapt-cooperation/queue/cache-only.tar.xz) 中重新关联次数全部为零。Linux 6.18 `kernel/locking/rtmutex.c:try_to_take_rt_mutex` 在普通交接时可将剩余队首加入新 owner 的 pi_waiters，未在此处直接刷新 `pi_top_task`。不能把这个缓存当作完整等待树。`ka_head` 用 CO-RE 取得当前锁的 `waiters.rb_leftmost`，核对 tree、lock、task、反向 pi_blocked_on 及第二次读到的队首。`ka_recheck` 在公开普通获锁返回时，只关联仍有同一次 PI 等待记录、已经睡眠且不在运行队列的真实普通队首。沿用原 add_waiter 和 refresh_anchor，不修改冻结锁层。新持锁者不会继承旧 pressure 总数，K5 始终没有此增量。上述“只用任务缓存”说明由此处取代，最终生效门使用同锁实际队首。所有观察都可能错过瞬态，故一次未通过就放弃，严禁据此推测捐赠。
 
-[修正后六次诊断](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/queue/verified-head.tar.xz) 中 st4-1 有 27 次已核对原主与现主的重新关联，26 次写入，其中 5 次在临界区结束前迎来下一名 H。13 次 DSQ 后的首跑、获锁 CPU 均命中，12 次发生在 H 之后的紧邻普通交接。H 固定每 22 ms 请求，全部正常完成。可用 `python3 -B tests/proj63/kernadapt-cooperation/stream.py /解包目录/st4-*` 重查；其他五次只有启动总数和逐请求内核记录。此处只证实触发与时序，不能根据这些动作数推断进展或物理缓存受益。
+[修正后六次诊断](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-18-kernadapt-cooperation/queue/verified-head.tar.xz) 中 st4-1 有 27 次已核对原主与现主的重新关联，26 次写入，其中 5 次在临界区结束前迎来下一名 H。13 次 DSQ 后的首跑、获锁 CPU 均命中，12 次发生在 H 之后的紧邻普通交接。H 固定每 22 ms 请求，全部正常完成。可用 `python3 -B tests/proj63/kernadapt-cooperation/stream.py /解包目录/st4-*` 重查；其他五次只有启动总数和逐请求内核记录。此处只证实触发与时序，不能根据这些动作数推断进展或物理缓存受益。
 
 ## 扩大重复次数后的同步边界
 

@@ -2,7 +2,7 @@
 
 [六场景表](primary.md) · [额外竞争场景](special.md) · [全部时延与降幅](all.md) · [独立复算](review.txt) · [原始证据校验表](raw.sha256)
 
-![三类锁首轮对照](primary.png)
+![三类锁首轮对照](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/main/primary.png)
 
 N 为 Linux 6.18 原生锁。O 和 P 均应用 `1ffef4f` 的五个基础补丁，分别关闭和开启五项 PI 配置。C 在 P 的基础上启用补丁  01–05、08–14、16、17，未启用额外服务任务。四臂的夹具、内核通用配置、编译器和归一化编译命令相同。显式线程锁仅用于允许睡眠的任务。普通非 RT 原生 rwlock_t 不允许同核 M 在持锁时抢占。M 仍执行相同工作，完成后才能进入下一条。
 
@@ -17,7 +17,7 @@ N 为 Linux 6.18 原生锁。O 和 P 均应用 `1ffef4f` 的五个基础补丁�
 
 以上两项每位持有者做 160 万次递推，M 做 400 万次。两项对原生 P50 和 P99 分别为 0/12 和 12/12 次改善。链式场景 H 的主动切换计数出现非零的条数为 N 0，C 6,441，分母均为 12,288。该计数覆盖整个 H 操作。它提示进一步检查优先级链传播时队首的短暂变化，见后续 25。
 
-![额外场景](special.png)
+![额外场景](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/main/special.png)
 
 ## 交接顺序及代价
 

@@ -1,0 +1,194 @@
+diff --git a/include/linux/sched.h b/include/linux/sched.h
+--- a/include/linux/sched.h
++++ b/include/linux/sched.h
+@@ -1236,6 +1236,13 @@
+ 	struct rb_root_cached		pi_waiters;
+ 	/* Updated under owner's pi_lock and rq lock */
+ 	struct task_struct		*pi_top_task;
++#ifdef CONFIG_PROJ63_SOURCE_PI
++	/* Extra demands belong to the token that registered them. */
++	struct rb_root_cached		proj63_sources;
++#ifdef CONFIG_PROJ63_GROUP_PI
++	struct irq_work			*proj63_notify;
++#endif
++#endif
+ 	/* Deadlock detection and priority inheritance handling: */
+ 	struct rt_mutex_waiter		*pi_blocked_on;
+ #endif
+diff --git a/include/linux/sched/rt.h b/include/linux/sched/rt.h
+--- a/include/linux/sched/rt.h
++++ b/include/linux/sched/rt.h
+@@ -51,6 +51,15 @@
+ }
+ 
+ #ifdef CONFIG_RT_MUTEXES
++#ifdef CONFIG_PROJ63_SOURCE_PI
++int proj63_effective(struct task_struct *task, int native);
++#else
++static inline int proj63_effective(struct task_struct *task, int native)
++{
++	return native;
++}
++#endif
++
+ extern void rt_mutex_pre_schedule(void);
+ extern void rt_mutex_schedule(void);
+ extern void rt_mutex_post_schedule(void);
+diff --git a/include/linux/proj63_pi_source.h b/include/linux/proj63_pi_source.h
+new file mode 100644
+--- /dev/null
++++ b/include/linux/proj63_pi_source.h
+@@ -0,0 +1,17 @@
++// SPDX-License-Identifier: GPL-2.0
++/* KernAdapt stage 4. Private to the opt-in lock implementations. */
++#ifndef _LINUX_PROJ63_SOURCE_H
++#define _LINUX_PROJ63_SOURCE_H
++#include <linux/sched/rt.h>
++
++struct ka_source {
++	struct rb_node node;
++	unsigned int key; /* 0 when detached, RT priority + 1 otherwise */
++};
++
++/* Caller serializes this token and pins the task until synchronous unlink.
++ * A non-RT value withdraws this edge. Native pi_top_task remains untouched.
++ */
++void ka_set_source(struct task_struct *task, struct ka_source *s, int prio,
++		   bool chain);
++#endif
+diff --git a/kernel/locking/proj63_pi_source.c b/kernel/locking/proj63_pi_source.c
+new file mode 100644
+--- /dev/null
++++ b/kernel/locking/proj63_pi_source.c
+@@ -0,0 +1,62 @@
++// SPDX-License-Identifier: GPL-2.0
++/* One cached priority tree per task. The native waiter tree is independent. */
++#include <linux/rbtree.h>
++#include <linux/proj63_pi_source.h>
++
++static bool ka_before(struct rb_node *a, const struct rb_node *b)
++{
++	return rb_entry(a, struct ka_source, node)->key <
++	       rb_entry(b, struct ka_source, node)->key;
++}
++
++static int ka_first(struct task_struct *task)
++{
++	struct rb_node *first = rb_first_cached(&task->proj63_sources);
++
++	lockdep_assert_held(&task->pi_lock);
++	if (!first)
++		return MAX_RT_PRIO;
++	return rb_entry(first, struct ka_source, node)->key - 1;
++}
++
++int proj63_effective(struct task_struct *task, int native)
++{
++	int donated = ka_first(task);
++
++	return donated < MAX_RT_PRIO ? min(native, donated) : native;
++}
++
++/* The lock owning the token serializes its lifetime. Equal keys occupy
++ * distinct nodes. A change of key cannot expose an intermediate priority
++ * to the scheduler, even when this was the sole leftmost node.
++ */
++void ka_set_source(struct task_struct *task, struct ka_source *edge,
++		   int demand, bool chain)
++{
++	struct rb_root_cached *index = &task->proj63_sources;
++	unsigned int key = rt_prio(demand) ? demand + 1 : 0;
++	unsigned long flags;
++	int prev, top;
++
++	if (edge->key == key)
++		return;
++
++	raw_spin_lock_irqsave(&task->pi_lock, flags);
++	prev = task->prio;
++	top = ka_first(task);
++	if (edge->key)
++		rb_erase_cached(&edge->node, index);
++	edge->key = key;
++	if (key)
++		rb_add_cached(&edge->node, index, ka_before);
++	else
++		RB_CLEAR_NODE(&edge->node);
++
++	if (ka_first(task) != top)
++		rt_mutex_setprio(task, rt_mutex_get_top_task(task));
++	chain = chain && prev != task->prio;
++	raw_spin_unlock_irqrestore(&task->pi_lock, flags);
++
++	if (chain)
++		rt_mutex_adjust_pi(task);
++}
+diff --git a/kernel/fork.c b/kernel/fork.c
+--- a/kernel/fork.c
++++ b/kernel/fork.c
+@@ -1751,6 +1751,12 @@
+ #ifdef CONFIG_RT_MUTEXES
+ 	p->pi_waiters = RB_ROOT_CACHED;
+ 	p->pi_top_task = NULL;
++#ifdef CONFIG_PROJ63_SOURCE_PI
++	p->proj63_sources = RB_ROOT_CACHED;
++#ifdef CONFIG_PROJ63_GROUP_PI
++	p->proj63_notify = NULL;
++#endif
++#endif
+ 	p->pi_blocked_on = NULL;
+ #endif
+ }
+diff --git a/kernel/sched/core.c b/kernel/sched/core.c
+--- a/kernel/sched/core.c
++++ b/kernel/sched/core.c
+@@ -7333,7 +7333,7 @@
+ 	struct rq *rq;
+ 
+ 	/* XXX used to be waiter->prio, not waiter->task->prio */
+-	prio = __rt_effective_prio(pi_task, p->normal_prio);
++	prio = proj63_effective(p, __rt_effective_prio(pi_task, p->normal_prio));
+ 
+ 	/*
+ 	 * If nothing changed; bail early.
+@@ -7430,6 +7430,12 @@
+ 
+ 	p->sched_class = next_class;
+ 	p->prio = prio;
++#ifdef CONFIG_PROJ63_GROUP_PI
++	if (p->proj63_notify) {
++		irq_work_queue(p->proj63_notify);
++		p->proj63_notify = NULL; /* one delivery per arm */
++	}
++#endif
+ 
+ 	check_class_changing(rq, p, prev_class);
+ 
+diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
+--- a/kernel/sched/sched.h
++++ b/kernel/sched/sched.h
+@@ -3856,7 +3856,7 @@
+ {
+ 	struct task_struct *pi_task = rt_mutex_get_top_task(p);
+ 
+-	return __rt_effective_prio(pi_task, prio);
++	return proj63_effective(p, __rt_effective_prio(pi_task, prio));
+ }
+ 
+ #else /* !CONFIG_RT_MUTEXES: */
+diff --git a/kernel/sched/syscalls.c b/kernel/sched/syscalls.c
+--- a/kernel/sched/syscalls.c
++++ b/kernel/sched/syscalls.c
+@@ -709,6 +709,12 @@
+ 		__setscheduler_params(p, attr);
+ 		p->sched_class = next_class;
+ 		p->prio = newprio;
++#ifdef CONFIG_PROJ63_GROUP_PI
++		if (p->proj63_notify) {
++			irq_work_queue(p->proj63_notify);
++			p->proj63_notify = NULL; /* one delivery per arm */
++		}
++#endif
+ 	}
+ 	__setscheduler_uclamp(p, attr);
+ 	check_class_changing(rq, p, prev_class);

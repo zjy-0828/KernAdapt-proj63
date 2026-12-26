@@ -1,8 +1,0 @@
-wrong-donor: rejected (direct donor (0 matches))
-wrong-backend: rejected (owner at public return (0 matches))
-truncated: rejected (incomplete raw event: MUTEX_PI ns=2288847991 kind=2 site=0 lock=ffffffff8201fe20 backend=ffffffff8201fe20 owner=140 waiter=141 donor=141 before=120)
-wrong-owner: rejected (public wait (0 matches))
-missing-positive: rejected (no observed extra slice in designated positive-control trial)
-false-positive-backend: rejected (EXT waiter backend/flags (verified images have zero offset))
-duplicate-plan: rejected (unique plan)
-duplicate-serial: rejected (repeated serial)

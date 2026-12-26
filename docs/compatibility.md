@@ -7,7 +7,7 @@
 | 运行方式 | 基础要求 | 系统影响 |
 | --- | --- | --- |
 | 离线控制流程 | Python 3.10+，Python 标准库中的 SQLite 支持 | 在指定目录写入运行记录 |
-| 本地微基准构建 | Linux、Python 3.10+、Make、C 编译器和 pthread | 生成 `build/bin/` 下的程序 |
+| 本地微基准构建 | Linux、Python 3.10+、Make、C 编译器和 pthread | 生成 `envr/build/bin/` 下的程序 |
 | BPF 调度器构建 | 完整 Linux 源码及匹配的 sched_ext/BPF 工具链 | 向专用内核工具工作树复制源码并构建 |
 | BPF 调度器运行 | 提供 sched_ext、BPF、BTF 的运行内核与相应权限 | 在加载期间改变任务调度方式 |
 | 数据库性能实验 | MariaDB、Sysbench、数据设备及指定 CPU/NUMA 范围 | 运行数据库与并发负载 |

@@ -58,7 +58,7 @@ def audit(root=ROOT, kit=KIT):
     expect(len(series) == 5, "expected five patches")
     patches = {}
     for i, (name, h) in enumerate(series.items()):
-        parent = root / "patches/proj63" if i < 2 else kit
+        parent = root / "kernel/patches/proj63" if i < 2 else kit
         patches[name] = read_file(parent / name, h)
     v5 = (root / "kernel/locking/rwlock/linux-6.18-v5.patch").read_bytes()
     chunks = re.split(rb"(?m)(?=^diff -urN )", v5)

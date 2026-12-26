@@ -21,7 +21,7 @@ from typing import Any
 SCRIPT_DIR = Path(__file__).resolve().parent
 LOCKCOOP_DIR = SCRIPT_DIR.parents[1]
 REPO_ROOT = LOCKCOOP_DIR.parents[1]
-BENCH = REPO_ROOT / "build/bin/owner_progress_bench"
+BENCH = REPO_ROOT / "envr/build/bin/owner_progress_bench"
 OWNER_MONITOR = LOCKCOOP_DIR / "tools" / "owner-progress-monitor" / "owner_progress_monitor"
 SCX_BIN_DIR = Path(os.environ.get("KERNADAPT_SCX_BIN_DIR", REPO_ROOT / "lock-sched/tools/sched_ext/build/bin")).resolve()
 

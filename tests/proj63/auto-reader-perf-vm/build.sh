@@ -15,7 +15,7 @@ case ${3:-original} in
   *) exit 2 ;;
 esac
 patchfiles=()
-for p in "${patches[@]}"; do patchfiles+=("$repo/patches/proj63/$p.patch"); done
+for p in "${patches[@]}"; do patchfiles+=("$repo/kernel/patches/proj63/$p.patch"); done
 mkdir -p "$lab"
 [[ -z $(ls -A "$lab") ]] || { echo "fresh empty lab required" >&2; exit 1; }
 mkdir "$lab/patches"

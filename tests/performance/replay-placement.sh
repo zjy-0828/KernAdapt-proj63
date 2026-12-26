@@ -2,7 +2,7 @@
 set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)
 audit=${AUDIT:-$root/tests/proj63/pi-completion/rq-sqlite-audit.py}
-python3 - "$root/log/negative/sqlite-affinity" <<'CHECK'
+python3 - "$root/evidence/log/negative/sqlite-affinity" <<'CHECK'
 import json, sys
 from pathlib import Path
 base = Path(sys.argv[1])
@@ -17,7 +17,7 @@ for name, order in orders.items():
     if {d.name for d in folder.glob("*.serial")} != expected:
         raise ValueError("need exactly two serials in " + name)
 CHECK
-for block in "$root"/log/negative/sqlite-affinity/block-*; do
+for block in "$root"/evidence/log/negative/sqlite-affinity/block-*; do
     load=busy
     [[ $block == *spare* ]] && load=spare
     echo "${block##*/}"

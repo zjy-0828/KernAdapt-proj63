@@ -11,7 +11,7 @@
 | info | rwlock 优先级继承 | **显式线程态已验证，原生自旋路径保持原语义** | 读写调用点须允许睡眠并明确选用项目类型。普通非 RT `rwlock_t` 仍为原生自旋，禁抢占、IRQ/BH 状态已检查。没有给原生全上下文增加透明继承。[接口边界](../../../../kernel/patches/latency16/README.md)与[后端分解](../backend/README.md) |
 | info | 内核宏控制 | 已验证五项同开及同关 | [F 生效配置](../checks/selected-core.config)、[Z 生效配置](../checks/disabled.config)、[Z 兼容性](../checks/README.md)。两者采用相同冻结锁源码。没有遍历全部合法组合。 |
 | feature | 继承与传递 | 已验证指定关系 | 双锁链检查桥接任务和持有者。最高优先级取消后，仍存活的次高捐赠保留。两名读者同时接收捐赠需要额外服务，独立评价。[诊断摘录](../checks/selected-diag.txt) |
-| feature | 实时性 | 已测等待分布及观测窗口内的任务进展 | [实验报告](../README.md)、[分位数与最大值](latency.csv)、[全部降幅与资格](effects.csv)、[受压进展](../checks/README.md)。没有证明硬实时上界、任意竞争下无饥饿或全部场景加速。 |
+| feature | 实时性 | 已测等待分布及观测窗口内的任务进展 | [实验报告](../README.md)、[分位数与最大值](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/latency.csv)、[全部降幅与资格](effects.csv)、[受压进展](../checks/README.md)。没有证明硬实时上界、任意竞争下无饥饿或全部场景加速。 |
 
 五项配置均以 `CONFIG_PROJ63_` 为前缀，均要求非 PREEMPT_RT。MUTEX_PI 还要求关闭 SCHED_PROXY_EXEC。MUTEX_PI 和 RWSEM_PI 分别选择 RT_MUTEXES。RWSEM_READER_PI 依赖 RWSEM_PI。RWLOCK_PI 依赖 RWSEM_PI。RWLOCK_READER_PI 依赖 RWLOCK_PI 和 RWSEM_READER_PI。原生 rt_mutex 的优先级继承独立于项目开关。
 
@@ -31,6 +31,6 @@
 ## 适用范围与来源
 
 - 主要工作包括三类锁的[内核实现](../../../../kernel/patches/latency16/README.md)、[竞争场景与测量程序](../../../../tests/proj63/latency16/bench.c)和[独立复算](../../../../tests/proj63/latency16/review/six.py)。调度协同、工作流调度和资源管理作为扩展模块介绍，未计入原生锁的等待时延对照。
-- [技术文档第 16 节](../../../../proj63-Linux锁优先级传递.md#sec16)与[来源清单](../../../../ATTRIBUTION-PROJ63.md)分别说明 Linux 内核机制、KernAdapt 各模块、参赛工作和 AI 辅助范围。[往届作品的公开数据复算](../../../../tests/proj63/latency16/prichain.md)单独列出，未用作本项目实测值。
+- [技术文档第 16 节](../../../../proj63-Linux锁优先级传递.md#sec16)与[来源清单](../../../../docs/ATTRIBUTION-PROJ63.md)分别说明 Linux 内核机制、KernAdapt 各模块、参赛工作和 AI 辅助范围。[往届作品的公开数据复算](../../../../tests/proj63/latency16/prichain.md)单独列出，未用作本项目实测值。
 - 题面 license 字段列出 GPL-2.0。内核代码与其他模块按各自文件的许可及署名使用，详见[第三方来源与许可](../../../../docs/第三方来源与许可证.md)。题面 require 字段包含往届年份，参赛资格和材料要求仍应以本届章程为准。
 - 本表汇总项目技术验证。显式线程态读写锁的适用范围、比赛环境与最终验收由赛区认定。

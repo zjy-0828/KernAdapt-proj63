@@ -23,4 +23,4 @@ J 和 D 均使用 CPU2 上的 FIFO50 辅助线程。J 根据两名读者的运�
 
 预检 8 次，正式冷启动 48 次。正式实验共 576 个场景与启动组合、589,824 条计时记录，全部进入统计。480 万次档有 33/36 项对照通过计时检验，160 万次档为 8/36。后一档中原生 rwsem 无干扰和原生 rwlock 双干扰的预检差距分别为 5.39% 和 6.39%，部分启动还未通过读钟检验。
 
-[两档分布](all.md) · [未通过项及原因](timing.csv) · [配对明细](paired.csv) · [逐角色阶段](role-levels.csv) · [独立复算](review.txt) · [原件摘要](raw.sha256)
+[两档分布](all.md) · [未通过项及原因](timing.csv) · [配对明细](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/readerexit/paired.csv) · [逐角色阶段](role-levels.csv) · [独立复算](review.txt) · [原件摘要](raw.sha256)

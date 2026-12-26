@@ -29,27 +29,27 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。�
 
 ## 模块核签表
 
-以下 24 项均已由相应负责人确认，按上表分组。每项列出所负责的技术判断及可复查的代码或证据。参见[作品文档第 15 节](../proj63-Linux锁优先级传递.md#sec15)。
+以下 24 项均已由相应负责人确认，按上表分组。每项列出所负责的技术判断及可复查的代码或证据。参见[技术参考第 15 节](../KernAdapt-PI-技术报告.md#15-分工与协作)。
 
 ### 周璟逸 · 依赖传递与系统集成
 
 | 任务 | 代码与材料 | 技术责任及复核依据 |
 | --- | --- | --- |
-| 01　普通 mutex 接入 | [PI 接口](../patches/proj63/ordinary-mutex-pi.patch) · [慢路径](../patches/proj63/ordinary-mutex-typed-slowpath.patch) | 对照 `proj63_mutex_lock_slowpath` 与释放路径，区分默认配置和 PI 配置。核对[双锁传递与逐级恢复](../evidence/proj63/2026-12-15-p0/facts/history/README.md)。 |
-| 02　rwsem 写锁接入 | [普通写锁补丁](../patches/proj63/ordinary-rwsem-pi.patch) | 跟踪 `rwsem_note_writer` 和 `rwsem_pi_write_lock` 的写持有者身份。与李睿林负责的读者登记路径分开核对。[锁接口说明](../kernel/locking/rwsem/README.md) |
-| 03　线程态 rwlock 接口 | [线程态接入](../patches/proj63/thread-rwlock-pi.patch) · [观测接口](../patches/proj63/thread-rwlock-observe.patch) | 区分允许睡眠的显式接口与原生自旋接口。核对 [UDF 调用点](proj63/stage3/udf.md)，不把 IRQ、BH 和原子上下文纳入迁移范围。 |
-| 04　跨锁链与撤销次序 | [联合夹具](../tests/proj63/stage3/joint.c) · [早期跨锁验证](../log/mixed/docker-11/container-boot/snapshots.csv) | 对照 `edge`、`run_joint` 和两条取消链。说明高优等待退出后为何保留 59，交接后如何恢复 89。[Q 联合调试](proj63/stage3/final.md#功能与工程复核) |
-| 05　内核版本与补丁顺序 | [容器配方](../docker/mixed11/Dockerfile) · [构建入口](../kernel/patches/stage3/qplain.sh) | 对齐 `2f27f501` 的 Mixed 11 和[后期 Q 构建路线](../kernel/patches/stage3/Q.md)。区分基础补丁、Q 增量和诊断镜像。 |
-| 06　批次决策与执行边界 | [lock_batch.py](../src/agent/lock_batch.py) · [架构图](../img/architecture/proj63.svg) | 按 `select`、`decision`、`preflight` 核对画像、策略清单和执行前条件，明确控制器只改变下一次启动的策略。[连续控制](proj63/kernadapt-cooperation/continuous.md) |
-| 07　集成与竞赛展示 | [本届作品文档](../proj63-Linux锁优先级传递.md) · [演示稿](演示/KernAdapt-竞赛演示.pptx) | 统一三层架构、模块名称、受测版本及数据基线。区分原生锁六项、FIFO 调度实验和 Q 压力窗口。[组件来源](原作与本届增量说明.md) |
-| 08　版本发布与社区沟通 | [社区投稿](社区投稿.md) · [署名说明](../NOTICE.md) | 核对版本身份、变更范围和发布入口。Jingyi Zhou 署名提交的独立 futex 自测试已有公开邮件归档。投稿范围与锁层主线状态分列。 |
+| 01　普通 mutex 接入 | [PI 接口](../kernel/patches/proj63/ordinary-mutex-pi.patch) · [慢路径](../kernel/patches/proj63/ordinary-mutex-typed-slowpath.patch) | 对照 `proj63_mutex_lock_slowpath` 与释放路径，区分默认配置和 PI 配置。核对[双锁传递与逐级恢复](../evidence/proj63/2026-12-15-p0/facts/history/README.md)。 |
+| 02　rwsem 写锁接入 | [普通写锁补丁](../kernel/patches/proj63/ordinary-rwsem-pi.patch) | 跟踪 `rwsem_note_writer` 和 `rwsem_pi_write_lock` 的写持有者身份。与李睿林负责的读者登记路径分开核对。[锁接口说明](../kernel/locking/rwsem/README.md) |
+| 03　线程态 rwlock 接口 | [线程态接入](../kernel/patches/proj63/thread-rwlock-pi.patch) · [观测接口](../kernel/patches/proj63/thread-rwlock-observe.patch) | 区分允许睡眠的显式接口与原生自旋接口。核对 [UDF 调用点](proj63/stage3/udf.md)，不把 IRQ、BH 和原子上下文纳入迁移范围。 |
+| 04　跨锁链与撤销次序 | [联合夹具](../tests/proj63/stage3/joint.c) · [早期跨锁验证](../evidence/log/mixed/docker-11/container-boot/snapshots.csv) | 对照 `edge`、`run_joint` 和两条取消链。说明高优等待退出后为何保留 59，交接后如何恢复 89。[Q 联合调试](proj63/stage3/final.md#功能与工程复核) |
+| 05　内核版本与补丁顺序 | [容器配方](../envr/docker/mixed11/Dockerfile) · [构建入口](../kernel/patches/stage3/qplain.sh) | 对齐 `2f27f501` 的 Mixed 11 和[后期 Q 构建路线](../kernel/patches/stage3/Q.md)。区分基础补丁、Q 增量和诊断镜像。 |
+| 06　批次决策与执行边界 | [lock_batch.py](../src/agent/lock_batch.py) · [架构图](img/architecture/proj63.svg) | 按 `select`、`decision`、`preflight` 核对画像、策略清单和执行前条件，明确控制器只改变下一次启动的策略。[连续控制](proj63/kernadapt-cooperation/continuous.md) |
+| 07　集成与竞赛展示 | [本届技术报告](../KernAdapt-PI-技术报告.md) · [演示稿](演示/KernAdapt-竞赛演示.pptx) | 统一三层架构、模块名称、受测版本及数据基线。区分原生锁六项、FIFO 调度实验和 Q 压力窗口。[组件来源](原作与本届增量说明.md) |
+| 08　版本发布与社区沟通 | [社区投稿](社区投稿.md) · [署名说明](NOTICE.md) | 核对版本身份、变更范围和发布入口。Jingyi Zhou 署名提交的独立 futex 自测试已有公开邮件归档。投稿范围与锁层主线状态分列。 |
 
 ### 李睿林 · 锁层复核与调度协同
 
 | 任务 | 代码与材料 | 技术责任及复核依据 |
 | --- | --- | --- |
-| 09　读者登记与退出 | [读者 PI](../patches/proj63/rwsem-reader-pi.patch) · [快速路径](../patches/proj63/rwsem-reader-fast.patch) | 复核 `proj63_reader_acquired` 和 `proj63_reader_releasing` 的登记、嵌套深度及释放次序。区分[登记读者与匿名读者](proj63/kernadapt-cooperation/readers.md)。 |
-| 10　读者排空与写者进展 | [写者推进](../patches/proj63/rwsem-writer-progress.patch) · [Q 补丁](../kernel/patches/stage3/first4.patch) | 对照历史读者准入与 Q 冷提示预约。核对双槽写排他、等待取消和预约老化。4 ms 是触发期限。[算法与采用条件](proj63/stage3/final.md#算法与采用条件) |
+| 09　读者登记与退出 | [读者 PI](../kernel/patches/proj63/rwsem-reader-pi.patch) · [快速路径](../kernel/patches/proj63/rwsem-reader-fast.patch) | 复核 `proj63_reader_acquired` 和 `proj63_reader_releasing` 的登记、嵌套深度及释放次序。区分[登记读者与匿名读者](proj63/kernadapt-cooperation/readers.md)。 |
+| 10　读者排空与写者进展 | [写者推进](../kernel/patches/proj63/rwsem-writer-progress.patch) · [Q 补丁](../kernel/patches/stage3/first4.patch) | 对照历史读者准入与 Q 冷提示预约。核对双槽写排他、等待取消和预约老化。4 ms 是触发期限。[算法与采用条件](proj63/stage3/final.md#算法与采用条件) |
 | 11　三类锁事件映射 | [mutex](../src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi.bpf.h) · [rwsem](../src/lockcoop/src/sched_ext/include/scx/lockcoop_rwsem_pi.bpf.h) · [线程态 rwlock](../src/lockcoop/src/sched_ext/include/scx/lockcoop_thread_rwlock.bpf.h) | 复核加锁、阻塞、交接及解锁的事件匹配，区分内核 PI 与 eBPF 观测的作用。[观测依据](proj63/kernadapt-cooperation/qualification.md) |
 | 12　同锁身份与资格 | [同锁检查](../src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h) · [读者检查](../src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_reader.bpf.h) | 核对 `ka_live`、`ka_allow`、`ka_guard_live`，排除过期提示和已交接关系。对照[暂写后校验与恢复](proj63/kernadapt-cooperation/same-lock.md#热锁预检与修订)。 |
 | 13　调度回调与共享队列 | [调度器主体](../src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c) | 从 `SCX_OPS_DEFINE` 追踪初始化、选核、入队、派发、运行与停止回调，核对 `scx_bpf_create_dsq` 创建的共享队列。[机制分层](proj63/kernadapt-cooperation/architecture.md) |
@@ -69,3 +69,7 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。�
 | 22　低优写者服务与排空 | [原件校验](../tests/proj63/stage3-final/verify_q.py) · [逐窗导出](../scripts/export_q_windows.py) | 分别核对 39/128、0/128 两组零服务窗口，107 个截止未决窗口和 7.524 ms 最长完整等待。[逐窗数据](data/q-windows.csv) |
 | 23　性能代价与统计方向 | [发布复核](../scripts/review_release.py) · [反例测试](../tests/regression/test_review_release.py) | 统一等待、吞吐、后台完成和整体完成的比较方向。核对缺失配对、重复窗口及方向错误能否被拒绝。[四项对照](复核入口与证据范围.md#性能代价与使用范围) |
 | 24　归档、来源与复现入口 | [实验索引](README.md#按需获取实验材料) · [检出规则](../envr/review.sparse) · [来源清单](第三方来源与许可证.md#随包二进制与来源核对) | 区分 111 批证据中的历史批次、完整归档与轻量复核范围。核对包名、版本、对象摘要和上游声明，保留实验版本标识。 |
+
+## 第四阶段候选增量
+
+本节单独记录后续锁层集成。项目负责人周璟逸确定核心模块架构方向和验收要求，已完成并确认[候选交付的人工终审](proj63/stage4-hold.md#人工终审)。Q 继续作为默认稳定配置，第四阶段默认关闭并保留 HOLD。AI 辅助完成补丁适配、测试开发、构建启动、日志核对及文档整理。Git 署名不用于推定个人手写代码量或人工复核状态。具体范围见[第四阶段复核说明](proj63/stage4-scoped.md)。

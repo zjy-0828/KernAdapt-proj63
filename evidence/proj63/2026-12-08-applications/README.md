@@ -28,9 +28,9 @@
 bash tests/proj63/replay-applications.sh
 ```
 
-脚本从两份压缩包复算源码恢复 44 靴与 HTTP 12 靴的原始记录、拒绝项及门槛。Linux x86-64 上还逐文件检查实际二进制和重建最终 HTTP initramfs。源码输入可由 `git archive --format=tar 43dd7cb src` 原样重建。HTTP 的六批均在 [http-runs.tar.gz](http-runs.tar.gz)，包含起初超时、worker 创建失败以及串口中断，而源文件和原始判据见 [HTTP 实验协议](../../../tests/proj63/http-epoll/README.md) 与 [源码恢复协议](../../../tests/proj63/source-restore/README.md)。
+脚本从两份压缩包复算源码恢复 44 靴与 HTTP 12 靴的原始记录、拒绝项及门槛。Linux x86-64 上还逐文件检查实际二进制和重建最终 HTTP initramfs。源码输入可由 `git archive --format=tar 43dd7cb src` 原样重建。HTTP 的六批均在 [http-runs.tar.gz](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-08-applications/http-runs.tar.gz)，包含起初超时、worker 创建失败以及串口中断，而源文件和原始判据见 [HTTP 实验协议](../../../tests/proj63/http-epoll/README.md) 与 [源码恢复协议](../../../tests/proj63/source-restore/README.md)。
 
-首次小内核关闭了 MULTIUSER，发行版 Nginx worker 的 setgid 返回 ENOSYS。D 和 E 同源内核对称打开该选项后各自归档配置。一次初筛中 E 的时延文件受到串口时钟提示插入，原判据继续拒绝。后续批次在样本输出之后独立输出完整 dmesg，所有样本仍核对 SHA。选中的包、两份内核和 ELF 在 [frozen-inputs.tar.xz](frozen-inputs.tar.xz)，包来源与版权见 [http-package-notices](http-package-notices/)。实验均为 loopback，CPU 为客体 tick，包含样本导出，无外部网络、目标板或硬实时负载结论。
+首次小内核关闭了 MULTIUSER，发行版 Nginx worker 的 setgid 返回 ENOSYS。D 和 E 同源内核对称打开该选项后各自归档配置。一次初筛中 E 的时延文件受到串口时钟提示插入，原判据继续拒绝。后续批次在样本输出之后独立输出完整 dmesg，所有样本仍核对 SHA。选中的包、两份内核和 ELF 在 [frozen-inputs.tar.xz](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-08-applications/frozen-inputs.tar.xz)，包来源与版权见 [http-package-notices](http-package-notices/)。实验均为 loopback，CPU 为客体 tick，包含样本导出，无外部网络、目标板或硬实时负载结论。
 
 如需重新启动最后一组，在上面脚本打印的重放目录执行以下命令，其中 REPO 指向本工作树，REPLAY 指向该次输出目录。QEMU_LAB 指向本机已有 QEMU 运行时目录；安装了发行版 qemu-system-x86_64 时可用新空目录替代。运行者需能访问 /dev/kvm，宿主需具备指定 CPU。
 
@@ -54,4 +54,4 @@ git show 167782d:evidence/proj63/2026-12-08-long2-holdout/README.md
 
 ## 干净副本复验
 
-从 e89be84 全新本地克隆后，离线结果和最终 HTTP 镜像 SHA 均一致。只用重放目录解出的输入与本机 QEMU 重新启动关/开两靴，全部 32768 个响应通过。复验中开启过滤的 worker CPU/请求下降 19.03%，整机忙 CPU/请求下降 9.26%，吞吐下降 2.65%，P99.9 增加 8.38%。这两靴只验证交付入口，独立归档在 [clean-reproduction.tar.gz](clean-reproduction.tar.gz)，不加入原筛选或作留出检验。两次 CPU 方向一致，仍应保留吞吐与尾延迟的代价。
+从 e89be84 全新本地克隆后，离线结果和最终 HTTP 镜像 SHA 均一致。只用重放目录解出的输入与本机 QEMU 重新启动关/开两靴，全部 32768 个响应通过。复验中开启过滤的 worker CPU/请求下降 19.03%，整机忙 CPU/请求下降 9.26%，吞吐下降 2.65%，P99.9 增加 8.38%。这两靴只验证交付入口，独立归档在 [clean-reproduction.tar.gz](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-08-applications/clean-reproduction.tar.gz)，不加入原筛选或作留出检验。两次 CPU 方向一致，仍应保留吞吐与尾延迟的代价。

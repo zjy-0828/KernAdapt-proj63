@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib, json, re, subprocess, sys, tempfile
 
 root = Path(__file__).resolve().parents[2]
-log = root / "log/cooperation"
+log = root / "evidence/log/cooperation"
 tools = root / "tests/cooperation"
 kernel = json.loads((root / "kernel/locking/rwlock/validated-build.json").read_text())["profiles"]["C"]["kernel_sha256"]
 

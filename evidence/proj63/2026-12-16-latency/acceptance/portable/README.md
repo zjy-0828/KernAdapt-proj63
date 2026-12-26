@@ -13,7 +13,7 @@ python3 -B tests/proj63/latency16/review/from_git.py --case 18
 
 终端以 Linux 6.18 原生锁 **N** 为基准，前五项对照项目默认实现 **F**，第六项对照启用辅助服务的实现 **L**。F 与 L 使用相同的锁层代码。降幅为正表示项目实现缩短了等待。星号表示该对照未通过全部计时门槛，结果仅供描述。
 
-![从时间戳复算的六项原生与项目对照](../six-git.png)
+![从时间戳复算的六项原生与项目对照](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/six-git.png)
 
 | 编号 | 场景与复算截图 | 批次 | 每名持有者的递推次数 | 展示对照 |
 |---|---|---|---:|---|

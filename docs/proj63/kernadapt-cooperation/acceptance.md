@@ -1,6 +1,6 @@
 # 锁与调度协同专项验收清单
 
-[项目首页](../../../README.md) · [评审速查](../JUDGE_QUICKSTART.zh.md) · [技术文档](../../../proj63-Linux锁优先级传递.md) · [协同实验](README.md)
+[项目首页](../../../README.md) · [评审速查](../JUDGE_QUICKSTART.zh.md) · [技术文档](../../../KernAdapt-PI-技术报告.md) · [协同实验](README.md)
 
 开发基准为 `cd8fd1f21c1cbea006d4436ff505e80a8b135623`，继承基准为 `c69ae749f5a18ce993204f8be65c1d57e7a2da86`。题目要求及三类锁的对应证据单列于[赛题实现表](../../../evidence/proj63/2026-12-16-latency/acceptance/topic.md)。下表列出复核入口与判定依据，内部评定仅适用于本机实验。
 
@@ -24,7 +24,7 @@
 |12|[离线复算](replay.md)|完整 Git 检出运行 `make verify-coop`。解压后的源码可用 `make verify-coop-data`，此路径不核验历史提交和首轮历史解析器|
 |13|[重新测试](../../../tests/proj63/kernadapt-cooperation/README.md)|准备环境后运行 `make smoke-coop` 或 `make retest-coop`，另建目录。独立运行产生新的数值与摘要|
 |14|[物理机部署与恢复](physical.md)|列明 CPU、SMT、NUMA、工具、权限、重建与 PMU 约束。当前只完成 WSL2 上的隔离客体验证|
-|15|[技术图](../../../img/architecture/README.md)与[实验截图](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/screens/)|时序图来自指定诊断样本。数据图和终端文字可重新生成。截图供阅读，采信以原始记录为准|
+|15|[技术图](../../img/architecture/README.md)与[实验截图](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/screens/)|时序图来自指定诊断样本。数据图和终端文字可重新生成。截图供阅读，采信以原始记录为准|
 |16|本清单与[使用边界](../../已知问题与适用范围.md)|按目标分别判断前台、后台与计时资格，核对[AI 参与环节](../../AI辅助开发说明.md#ai-辅助开发)|
 
 ## 七个可复核的问题

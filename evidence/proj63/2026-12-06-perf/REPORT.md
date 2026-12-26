@@ -53,7 +53,7 @@
 
 ## 证据和复算
 
-- [每一次启动的指标](measurement/boots.csv)、[同区组配对](measurement/pairs.csv)、[描述性汇总](measurement/summary.csv)。
+- [每一次启动的指标](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-06-perf/measurement/boots.csv)、[同区组配对](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-06-perf/measurement/pairs.csv)、[描述性汇总](measurement/summary.csv)。
 - [运行清单](measurement/run.json) 给出源码与镜像标识、QEMU 版本、CPU 掩码和各臂配置。每次启动的命令、退出码、主机负载、原始串口和哈希均位于同目录。
 - [输入、编译器和 CPU 映射](provenance.txt) 与 [实验夹具及操作说明](../../../tests/proj63/perf-vm/README.md)。
 

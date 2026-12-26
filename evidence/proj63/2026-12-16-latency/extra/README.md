@@ -1,8 +1,8 @@
 # 同核干扰、早到请求者与链式传递
 
-[八场景主表](primary.md) · [两个负载的全部时延](all.md) · [按角色拆解](role-levels.csv) · [角色配对降幅](role-pairs.csv) · [各次启动的计时检查](timing.csv)
+[八场景主表](primary.md) · [两个负载的全部时延](all.md) · [按角色拆解](role-levels.csv) · [角色配对降幅](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/extra/role-pairs.csv) · [各次启动的计时检查](timing.csv)
 
-实验记录：[高优先级请求等待时间图](primary.png) · [各配置的分位数](levels.csv) · [完整配对统计](paired.csv)
+实验记录：[高优先级请求等待时间图](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/extra/primary.png) · [各配置的分位数](levels.csv) · [完整配对统计](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/extra/paired.csv)
 
 客体使用默认空闲策略。中优先级任务 M0 与持锁者 L0 共用客体 CPU1，X 在 CPU4 先请求，高优先级任务 H 在 CPU3 后请求。多等待者和混合竞争在同一把锁上进行。链式场景中，L0 持有 A，X 持有 B 并等待 A，H 等待 B。所有配置中 X 均完成全部工作。
 

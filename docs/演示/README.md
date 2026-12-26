@@ -9,7 +9,9 @@
 
 ## 主片与答辩稿
 
-[答辩 PPT（25 页）](KernAdapt-竞赛演示.pptx) · [作品文档](../../proj63-Linux锁优先级传递.md) · [主片备用下载](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI-demo.mp4)
+[答辩 PPT（25 页）](KernAdapt-竞赛演示.pptx) · [作品文档](../proj63/设计开发报告.md) · [PDF 版](../proj63/KernAdapt-PI-设计开发文档.pdf) · [主片备用下载](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/download/proj63-v1.0.0/KernAdapt-PI-demo.mp4)
+
+主片中的六项时延来自早期 F、L 构建，新增 GROUP 和 SPIN 默认关闭。各批次配置见[构建输入对照](../../KernAdapt-PI-技术报告.md#10-内核宏与构建输入)。
 
 主片前 3 分钟介绍系统，03:04 起在 VS Code 中演示。答辩稿含补充实验和复核材料，以下按视频主题列出对应页码。
 

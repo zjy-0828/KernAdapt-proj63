@@ -19,6 +19,6 @@
 - spin-handoff 的 43 只在已排队的远端等待者承诺在锁内重试时跳过重复唤醒。32,000 次档的链式竞争相对 F 增加 41.32%，四组都变慢。gate-poll 中 S 为 F 加 43，U 再加 50。写等写带干扰时，U 相对原生的长档 P99 在 rwsem 降低 70.87%，在线程锁升高 4.47%。50 单独贡献分别为 +1.40% 和 −1.78%。
 - guard-exit 的 53 避开已标记持有者的失败比较交换。54 在真实写门持有者等待 guard 的情况下先发布最后一个读计数。两者没有同时缩短两种锁的尾部等待。即使 rwsem 长档 P99 下降，工作结束到获锁段的 P99 相对 F 分别增加 35.41%、38.28%。没有将 41、42、43、50、53、54 列入下一轮候选。
 
-[全部镜像和参数](arms.csv) · [绝对时延，单位 ns](levels.csv) · [配对、最差和逐组变化](paired.csv) · [角色与交接](role-levels.csv) · [角色配对](role-pairs.csv) · [独立复核](review.txt) · [原始摘要](source.sha256) · [独立诊断摘要](diagnostics.sha256)
+[全部镜像和参数](arms.csv) · [绝对时延，单位 ns](levels.csv) · [配对、最差和逐组变化](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/handoff/paired.csv) · [角色与交接](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/handoff/role-levels.csv) · [角色配对](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/handoff/role-pairs.csv) · [独立复核](review.txt) · [原始摘要](source.sha256) · [独立诊断摘要](diagnostics.sha256)
 
 各先导的目录名与 study 列相同，位于 原始记录目录 `results/dec16/`。[分项执行脚本](../../../../../tests/proj63/latency16/handoff.sh) 在计时前分别要求取消、重新排队、优先级恢复、互斥和可重用检查通过。

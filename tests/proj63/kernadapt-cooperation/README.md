@@ -1,5 +1,7 @@
 # proj63 · 同锁协同实验
 
+> 下文全量命令适用于完整工程。使用参赛精简版时，请先看[离线复核与恢复指南](../../../docs/精简版复核.md)。
+
 只复核[控制面 98 组连续测量](../../../docs/proj63/kernadapt-cooperation/continuous.md)时，在仓库根目录运行 `make verify-control-continuous`。[复核及单独测量](../../../docs/proj63/kernadapt-cooperation/continuous-replay.md)不需要重跑八组消融。
 
 [设计与实测](../../../docs/proj63/kernadapt-cooperation/README.md) · [原始记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/README.md) · [正式协议](protocol.md) · [七种留出负载](control-protocol.md) · [物理机准备](../../../docs/proj63/kernadapt-cooperation/physical.md)

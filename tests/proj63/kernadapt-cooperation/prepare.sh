@@ -15,7 +15,7 @@ if ! test -f "$tree/.ka-f"; then
   tar -xJf "$archive" -C "$tree" --strip-components=1
   while read -r h p; do
     f=kernel/patches/p0-1215/$p
-    test -f "$f" || f=patches/proj63/$p
+    test -f "$f" || f=kernel/patches/proj63/$p
     echo "$h  $f" | sha256sum -c -
     patch -d "$tree" --forward -p1 --batch --fuzz=0 < "$f"
   done <kernel/patches/p0-1215/patches.sha256

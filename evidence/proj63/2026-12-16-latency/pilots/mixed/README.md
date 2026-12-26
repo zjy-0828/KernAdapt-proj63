@@ -19,4 +19,4 @@ F 使用原 24 片。R 增加 37，在写者撤销捐赠时保护待唤醒的读
 
 从仓库根执行 `python3 -B tests/proj63/latency16/review/mixed.py` 可复算[参与者表](participants.txt)。各列依次为矩阵、对照、场景、递推次数、H 等待、X 等待、从 X 请求至两人均已结束、从 H 请求至全员完成的配对 P99 降幅及 H 先行次数。
 
-[等待分位数与最大值](levels.csv) · [全部配对](paired.csv) · [角色等待与完成耗时](role-levels.csv) · [角色配对](role-pairs.csv) · [原件散列](source.sha256) · [独立复算](review.txt) · [参数与镜像](arms.csv)
+[等待分位数与最大值](levels.csv) · [全部配对](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/mixed/paired.csv) · [角色等待与完成耗时](role-levels.csv) · [角色配对](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/mixed/role-pairs.csv) · [原件散列](source.sha256) · [独立复算](review.txt) · [参数与镜像](arms.csv)

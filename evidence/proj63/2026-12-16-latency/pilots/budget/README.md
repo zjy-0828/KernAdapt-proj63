@@ -15,4 +15,4 @@ D 为带 56 的显式协助，Q 再加 63，把最大迭代由 32,768 增至 65,
 - poll 长档的 Q 相对原生，线程锁双干扰四组尾部都较快。Y 相对 Q 的同档 P99 增加 3.75%。仅比较 D 与 Y，两档均未复现默认空闲的显著降幅。rwsem 双干扰的 D→Y 在 poll 短档增加 4.20%，长档降低 2.51%。
 - 两次启动[诊断](exits.csv)在各档中都未命中新迭代上限或总期限。一次 8 µs 过渡结束时 H 发生了自愿切换。诊断量不足以把所有尾部差异归因于上限本身，需检查新冷启动区组。[诊断原件校验](trace.sha256)包含单独插桩的两次启动。
 
-[等待分位数与最大值](levels.csv) · [全部配对](paired.csv) · [角色等待与完成耗时](role-levels.csv) · [角色配对](role-pairs.csv) · [原件散列](source.sha256) · [独立复算](review.txt) · [参数与镜像](arms.csv)
+[等待分位数与最大值](levels.csv) · [全部配对](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/budget/paired.csv) · [角色等待与完成耗时](role-levels.csv) · [角色配对](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/budget/role-pairs.csv) · [原件散列](source.sha256) · [独立复算](review.txt) · [参数与镜像](arms.csv)

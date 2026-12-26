@@ -7,7 +7,7 @@
 | [official](official/) | 成功从 2026 西北赛区目录取回的 proj63 原始 JSON、请求体和端点。initial-mirror-request 为早期镜站尝试，实际成功地址在 request.json |
 | [tools](tools/) | 正式批方案、客体 PID1、普通 mutex 夹具、原版 pthread convoy、驱动与离线分析器 |
 | [build](build/) | 源码和工具指纹、两个配置的差异、原 ELF 的三处 6.18 helper 兼容差异、先导构建失败及续建记录。identity.json 中 cpio 属于先导版本，正式四组及动作消融分别用下列两个 manifest 的 initrd_sha |
-| [guest-images.tar.gz](guest-images.tar.gz) | 两种内核的 bzImage 与完整 .config、两个正式 initramfs；可在本机使用原 QEMU 环境复跑 |
+| [guest-images.tar.gz](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-06-route-review/guest-images.tar.gz) | 两种内核的 bzImage 与完整 .config、两个正式 initramfs；可在本机使用原 QEMU 环境复跑 |
 | [factorial](factorial/manifest.json) / [analysis](analysis/by-arm.csv) | 首批 16 次启动、128 轮 H/M/L、16 次原版 convoy。每次启动的 JSON 与原串口并存；paired.csv 是先按区组配对后取中位数 |
 | [recheck](recheck/factorial/manifest.json) / [第二批指标](recheck/analysis/by-arm.csv) | 从本目录的镜像包解压后重新冷启动 16 次、128 轮、16 次 convoy。原始输出在同级 factorial 目录 |
 | [sensor-pairs](sensor-pairs/manifest.json) / [sensor-analysis](sensor-analysis/comparison.csv) | PI 内核不变，原 LockCoop 在执行动作和 --sensor-only 之间切换，8 次启动、64 轮、8 次 convoy |

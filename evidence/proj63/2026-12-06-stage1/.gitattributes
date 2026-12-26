@@ -1,2 +1,0 @@
-# Preserve QEMU serial bytes, including CRLF and the kernel's padded PAT line.
-*.serial.txt -text whitespace=cr-at-eol,-blank-at-eol

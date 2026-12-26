@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 from show import VIEWS, DATA, get, render
 from summary_data import HERE, check, load_csv
 
-FIG=HERE.parents[2]/'img/architecture'
+FIG=HERE.parents[2]/'docs/img/architecture'
 
 
 def figure(name):

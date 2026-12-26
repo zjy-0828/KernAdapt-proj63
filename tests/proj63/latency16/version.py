@@ -45,7 +45,7 @@ def inputs():
     need(not git('ls-tree', REVS[0], P0), 'unexpected early P0')
     for i, (name, h) in enumerate(manifest('patches').items()):
         path = ('patches/proj63/' if i < 2 else P0) + name
-        data = (ROOT / path).read_bytes()
+        data = (ROOT / "kernel" / path if i < 2 else ROOT / path).read_bytes()
         for rev in REVS[0 if i < 2 else 1:]:
             need(data == blob(rev, path), rev + path)
         need(sha(data) == h, name)

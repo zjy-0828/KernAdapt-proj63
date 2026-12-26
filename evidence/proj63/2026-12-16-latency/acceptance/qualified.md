@@ -193,4 +193,4 @@
 | accept | 20 rwlock 双读者＋双干扰 | 1,600,000 | −101.64% | −96.49% | 0/12 | 通过 |
 | accept | 20 rwlock 双读者＋双干扰 | 4,800,000 | −99.54% | −95.91% | 0/12 | 通过 |
 
-[完整对照记录](effects.csv)中，bad_gap 表示未通过重复性检验的配置，bad_pre_clock 表示未通过预检读钟要求的配置，bad_run_clock 给出未通过正式读钟检验的区组编号。可通过各批次的 checked.csv 和 gaps.csv 核对每次启动。[完整分布](latency.csv) · [实验报告](../README.md)
+[完整对照记录](effects.csv)中，bad_gap 表示未通过重复性检验的配置，bad_pre_clock 表示未通过预检读钟要求的配置，bad_run_clock 给出未通过正式读钟检验的区组编号。可通过各批次的 checked.csv 和 gaps.csv 核对每次启动。[完整分布](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/latency.csv) · [实验报告](../README.md)

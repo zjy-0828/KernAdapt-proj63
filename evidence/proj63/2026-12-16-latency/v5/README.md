@@ -2,7 +2,7 @@
 
 **本批启动顺序核验失败，所有比较只作描述。** [原始失败](clock-failure.json) 中 03-N 在启动程序写结果与外层同步调用返回之间，WSL 的系统时间倒退了 616.269 ms，04-L 的启动记录比上一次启动的结束记录早 572.841 ms。原计划同步逐次运行，QEMU 关机、进程退出和下一个命令的标识均保留。原始系统时间无法独立证明无交叠。未重标时戳、补抽或删除样本。以下分位数均使用客体单调时钟原值。此后的新计划另录同一次 WSL 启动内的单调时戳，启动代次须相同。
 
-[原生和各臂完整分位数及最大值](levels.csv) · [逐区组配对差和四分位距](paired.csv) · [预检](gaps.csv) · [独立复核](review.txt) · [工作重叠与最后端点](readers-levels.csv) · [角色代价](role-pairs.csv) · [内核、配置与镜像](images.json) · [原始校验](raw.sha256)
+[原生和各臂完整分位数及最大值](levels.csv) · [逐区组配对差和四分位距](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/v5/paired.csv) · [预检](gaps.csv) · [独立复核](review.txt) · [工作重叠与最后端点](readers-levels.csv) · [角色代价](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/v5/role-pairs.csv) · [内核、配置与镜像](images.json) · [原始校验](raw.sha256)
 
 N 为 Linux 6.18。B 启用可睡眠后端和进展控制，关闭显式线程态读写锁的读者 PI。B 的普通 rwsem 仍然开启读者 PI。P 在相同源码上启用读者 PI。L 使用第一轮 17 组合，另在指定实例上启动 CPU2 的 FIFO50 任务。以下取长档 160 万次递推，干扰者各 400 万次。单位为 µs，每格依次为 P50 / P99。各臂每场有 12,288 条实测记录。
 

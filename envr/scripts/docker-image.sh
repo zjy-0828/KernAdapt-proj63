@@ -15,9 +15,12 @@ while read -r digest name; do
   fi
 done < envr/configs/jammy-gcc11.sha256
 (cd "$d/toolchain" && sha256sum --strict -c jammy-gcc11.sha256)
-cp Dockerfile .dockerignore "$d/"
+cp envr/docker/{Dockerfile,.dockerignore} "$d/"
 # Materialise the precise compatibility paths for both classic Docker and BuildKit.
-cp -Lr --parents docker/mixed11 patches/proj63/ordinary-{mutex,rwsem}-pi.patch \
+mkdir -p "$d/docker" "$d/patches/proj63"
+cp -Lr envr/docker/mixed11 "$d/docker/"
+cp -L kernel/patches/proj63/ordinary-{mutex,rwsem}-pi.patch "$d/patches/proj63/"
+cp -Lr --parents \
  tests/proj63/{mixed-vm,mutex-vm} evidence/proj63/2026-12-12-mixed11 "$d/"
 docker build --network="${BUILD_NETWORK:-default}" --build-arg "BASE_IMAGE=${BASE_IMAGE:-ubuntu:22.04}" \
   --platform linux/amd64 -t "${IMAGE:-kernadapt-mixed11:local}" "$d"

@@ -14,7 +14,7 @@ if [[ $variant != native ]]; then
   patches=(ordinary-rwsem-pi rwsem-reader-pi)
   if [[ $variant == optimized ]]; then patches+=(rwsem-reader-fast rwsem-writer-progress); fi
   for patchname in "${patches[@]}"; do
-    patch -d "$dest" --fuzz=0 --batch -p1 < "$repo/patches/proj63/$patchname.patch"
+    patch -d "$dest" --fuzz=0 --batch -p1 < "$repo/kernel/patches/proj63/$patchname.patch"
   done
 fi
 install -m644 "$here/fixture.c" "$dest/kernel/locking/proj63_auto_readers.c"

@@ -1,10 +1,10 @@
 # 从真实优先级继承到普通任务交接
 
-**项目定位为面向 Linux 锁优先级传递的依赖感知协同调度系统。** 只有 Linux 管理锁内的所有权、等待树、优先级传递与撤销。协同代码只在验证真实依赖后，对仍由 sched_ext 调度的普通任务提供有界服务或选核。测试夹具发布对象范围和参与线程身份，不能指定这一轮要给谁发放额度。
+Linux 内核维护锁的所有权和等待树。优先级撤销后，普通任务仍可能在等锁。LockCoop 先核实同一把锁上的阻塞关系，再为符合条件的普通任务追加时间片或选择 CPU。测试夹具发布对象范围和参与线程身份，不能指定这一轮要给谁发放额度。
 
-![Linux 锁层、LockCoop 与宿主控制面的信息流](../../../img/architecture/proj63.svg)
+![Linux 锁层、LockCoop 与宿主控制面的信息流](../../img/design/fig-3-2.png)
 
-**图 1　系统架构。** 实线表示调用、等待或动作，虚线表示观测和配置。以双 mutex 实验为例，持锁者 L 和接锁者 X 最初都属于普通任务，优先级以实际调度类和有效值判断。rwsem 与线程态 rwlock 的共享读者另用登记槽和 guard 证明身份。控制面在相邻客体批次之间执行。详见[锁事件时序](qualification.md)和[独立读者路径](readers.md)。
+**图 1　系统架构。** 阻塞与交接事件交给可选的调度协同模块，本批运行记录由宿主机在批次之间核验。以双 mutex 实验为例，持锁者 L 和接锁者 X 最初都属于普通任务，优先级以实际调度类和有效值判断。rwsem 与线程态 rwlock 的共享读者另用登记槽和 guard 证明身份。控制面在相邻客体批次之间执行。详见[锁事件时序](qualification.md)和[独立读者路径](readers.md)。
 
 ## 三层控制和现场证据
 
@@ -27,7 +27,7 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。
 |---|---|---|
 |Linux 6.18 社区|rtmutex 的 PI、等待树、真实调度类切换，sched_ext 的运行与派发，以及 BPF 跟踪基础设施|不向 Linux 原生所有权和优先级逻辑增加伪捐赠。测试生成树仅链接 [Kbuild](../../../tests/proj63/kernadapt-cooperation/Kbuild) 中的夹具|
 |团队原作 KernAdapt `c69ae749`|逐锁状态、LockBoost、LockNest、虚拟时间、各级预算、状态账本、策略卡、RuntimeGuard、执行器、评价和证据图|基线考证、原答辩页和原作实验见 [审计](audit.md)。未迁入工作流算法，未另写调度器|
-|本届已有工作至 `cd8fd1f`|三类锁及显式线程接口、两种登记读者、F 补丁和 L 辅助线程、已有 PI 适配器、KVM 计时与六项 P99|锁层、既有辅助服务和历史成绩原样保留。旧版对照、改动及历史证据见 [来源说明](../../../ATTRIBUTION-PROJ63.md)|
+|本届已有工作至 `cd8fd1f`|三类锁及显式线程接口、两种登记读者、F 补丁和 L 辅助线程、已有 PI 适配器、KVM 计时与六项 P99|锁层、既有辅助服务和历史成绩原样保留。旧版对照、改动及历史证据见 [来源说明](../../ATTRIBUTION-PROJ63.md)|
 |本轮调度器增量|在 [scx_lockcoop.bpf.c](../../../src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c)、[加载器](../../../src/lockcoop/src/sched_ext/scx_lockcoop.c) 与既有 [PI 探针](../../../src/lockcoop/src/sched_ext/include/scx/lockcoop_mutex_pi.bpf.h) 接入|新增 `lockcoop_ka.h`、`lockcoop_ka_config.bpf.h`、`lockcoop_ka_loader.h`、[普通依赖校验](../../../src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h)、[读者服务](../../../src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_reader.bpf.h)。原入口均保留|
 |本轮控制面增量|沿用 `profile_builder`、`runtime_guard`、`provenance`、`skill_curator` 接口和策略卡格式|[批次适配](../../../src/agent/lock_batch.py) 和 [候选卡](../../../src/skills/proj63_lock_cards.json) 为新增。`state_ledger.py` 加客体状态，`scx_executor.py` 加受限冷启动传输，`critic.py` 加显式选择的客体状态检查。原数据库调用路径不受默认参数影响|
 |本轮实验与交付|复用 latency16 时钟、QMP、接口回归及 history 脚本所调的原验收器|[独立目录](../../../tests/proj63/kernadapt-cooperation/) 提供 mutex / 持续工作 / reader 三个夹具、启动与分析、第二实现复算、原始事件视图及物理预检。文档与证据分层保留|

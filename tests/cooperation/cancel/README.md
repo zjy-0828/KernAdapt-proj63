@@ -7,12 +7,12 @@
 ~~~bash
 bash tests/cooperation/cancel/build.sh /tmp/reader-build/linux-6.18 /tmp/reader-build/build-C/.config /tmp/cancel-source /tmp/cancel-build
 bash tests/cooperation/cancel/run-plain.sh /tmp/cancel-build /usr/bin/busybox /tmp/cancel-plain
-python3 tests/cooperation/cancel/audit.py log/cooperation/cancel/plain.serial
+python3 tests/cooperation/cancel/audit.py evidence/log/cooperation/cancel/plain.serial
 ~~~
 
 使用 6 vCPU，上述启动脚本使用 TCG 单线程，输入的 BusyBox 必须静态链接。可用 QEMU_ROOT 指向解包的 QEMU usr 根。调度组在独立客体中挂载 LockCoop，保持 loader 在线，然后通过同一 sysfs 入口触发，另行核验调度器关联、加片抑制及注销。在线串口可以用 audit.py SERIAL --ext 1 单独复判内核夹具。此检查覆盖调度类在捐赠时转为 RT、取消恢复 ext；loader 和 BPF 全生命周期需查调度组的独立记录。
 
-取证文件见 log/cooperation/cancel。derived-build.json 绑定冻结镜像和派生镜像、配置、控制组串口和 initramfs。构建日志保留了冻结基线的旧夹具缩进警告。
+取证文件见 evidence/log/cooperation/cancel。derived-build.json 绑定冻结镜像和派生镜像、配置、控制组串口和 initramfs。构建日志保留了冻结基线的旧夹具缩进警告。
 
 ## 启用诊断的两种持锁读者
 
@@ -46,4 +46,4 @@ done
 make replay-cooperation
 ~~~
 
-[实测范围、镜像与失败记录](../../../log/cooperation-cancel-v2/README.md)。在线成功对照还会逐槽核对真实捐赠、恢复、写者返回和实际获得，拒绝捐赠期间出现额外加片。只覆盖常规成功、持续运行和休眠两种读者取消。信号与解锁同时发生的并发顺序未穷举。
+[实测范围、镜像与失败记录](../../../evidence/log/cooperation-cancel-v2/README.md)。在线成功对照还会逐槽核对真实捐赠、恢复、写者返回和实际获得，拒绝捐赠期间出现额外加片。只覆盖常规成功、持续运行和休眠两种读者取消。信号与解锁同时发生的并发顺序未穷举。

@@ -15,7 +15,7 @@ if readelf -l "$busybox" | grep 'Requesting program interpreter' >/dev/null; the
     echo 'a static BusyBox is required' >&2
     exit 2
 fi
-patchdir=$here/../../../patches/proj63
+patchdir=$here/../../../kernel/patches/proj63
 source=$lab/source
 mkdir -p "$source"
 tar -xf "$archive" -C "$source" --strip-components=1

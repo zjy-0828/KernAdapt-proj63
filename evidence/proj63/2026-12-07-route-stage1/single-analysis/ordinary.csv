@@ -1,9 +1,0 @@
-boot,arm,mode,trial,lock,owner,waited,max_sleep_oncpu,slice_changes
-05-native-trace,native,trace,0,0xffffffff81c366e0,172,6,6,2
-05-native-trace,native,trace,1,0xffffffff81c366e0,180,6,6,4
-05-native-trace,native,trace,2,0xffffffff81c366e0,187,6,6,3
-05-native-trace,native,trace,3,0xffffffff81c366e0,196,6,6,4
-06-mutex-only-trace,mutex-only,trace,0,0xffffffff82020100,175,6,5,65
-06-mutex-only-trace,mutex-only,trace,1,0xffffffff82020100,183,6,5,66
-06-mutex-only-trace,mutex-only,trace,2,0xffffffff82020100,191,6,5,65
-06-mutex-only-trace,mutex-only,trace,3,0xffffffff82020100,199,6,5,65

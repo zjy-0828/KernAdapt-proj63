@@ -4,9 +4,9 @@
 
 本组记录包含 4、8、16 个并发客户端，8 种调度器，每种组合 10 轮，共 240 条。工作负载为 MariaDB / Sysbench `oltp_read_write`。下列数值由原工作簿的逐轮记录计算；硬件与负载配置来自工作簿，内核与接入方式由适配手册补充。
 
-![数据库吞吐与事务尾延迟](../../../img/upstream/lockcoop-openharmony-rk3568.png)
+![数据库吞吐与事务尾延迟](../../../docs/img/upstream/lockcoop-openharmony-rk3568.png)
 
-[PPT 中的多平台对照图](../../../img/upstream/lockcoop-mariadb-platforms.png)将本组数据放在浅黄色列，保留各平台独立的并发档位与统计方式。
+[PPT 中的多平台对照图](../../../docs/img/upstream/lockcoop-mariadb-platforms.png)将本组数据放在浅黄色列，保留各平台独立的并发档位与统计方式。
 
 ## 文件
 

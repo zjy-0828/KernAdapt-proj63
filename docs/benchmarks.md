@@ -1,6 +1,6 @@
 # Results and reproduction
 
-[Project overview](README.en.md) · [中文首页](../README.md) · [Research reports](../papers/README.md)
+[Project overview](README.en.md) · [中文首页](../README.md) · [Research reports](papers/README.md)
 
 This page maps the headline results to source files, comparison units, and experiment batches. All numbers below describe archived experiments. Running the offline demo reads these records; it does not repeat their workload measurements.
 
@@ -77,7 +77,7 @@ Regret measures the utility lost by the selected configuration relative to the b
 
 Under `learned_live_final`, **600 decisions** include **147 adjustments** and **453 decisions to retain Linux**. Of the 147 adjustments, **114** have positive utility; **33** do not. Across all decisions, reported mean utility is **0.01398**, with a 95% interval of **[0.01094, 0.01694]**. The summary also records two SLO-violation events.
 
-The prediction and execution evaluations use separately fixed models or policies and answer different questions. Their counts and metrics should remain separate. See the [KernAdapt report](../papers/E2-KernAdapt.pdf) for the objective, candidate actions, split construction, and statistical method.
+The prediction and execution evaluations use separately fixed models or policies and answer different questions. Their counts and metrics should remain separate. See the [KernAdapt report](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/papers/E2-KernAdapt.pdf) for the objective, candidate actions, split construction, and statistical method.
 
 ## FlowCausal
 
@@ -90,10 +90,10 @@ The [workflow summary](../tests/flowcausal/dependency-turn-20261003/summary.json
 
 The `complete` profile is the separate dependency-change prototype: its mean completion time is 24.102995 s and makespan is 53.586987 s. It does not add a gain to the retained mechanism in this workflow experiment. The `formal` and `ablation` sections cover other controlled experiments and should not be merged with `hrb`.
 
-[Runtime plan](../tests/flowcausal/dependency-turn-20261003/hrb-corrected-plan.json) · [Replay implementation](../src/flowcausal/benchmarks/harness-replaybench/) · [FlowCausal report](../papers/E3-FlowCausal.pdf)
+[Runtime plan](../tests/flowcausal/dependency-turn-20261003/hrb-corrected-plan.json) · [Replay implementation](../src/flowcausal/benchmarks/harness-replaybench/) · [FlowCausal report](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/papers/E3-FlowCausal.pdf)
 
 The replay workload measures recorded tool-workflow behavior. Its timings do not represent complete interactive agent sessions with live model inference and remote API latency. When repeating it, preserve session count, CPU scope, command set, scheduler identity, and the definition of completion for background work.
 
 ## Sharing a reproduction
 
-Include the repository commit, environment, exact baseline, workload command and configuration, per-run results, and the calculation used for each metric. Report non-improving cases and colocated-service effects alongside improvements. Use the [contribution guide](../CONTRIBUTING.md).
+Include the repository commit, environment, exact baseline, workload command and configuration, per-run results, and the calculation used for each metric. Report non-improving cases and colocated-service effects alongside improvements. Use the [contribution guide](CONTRIBUTING.md).

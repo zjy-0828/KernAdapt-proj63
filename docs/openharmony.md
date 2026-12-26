@@ -1,8 +1,8 @@
-> 本页记录原作的 OpenHarmony 设计，历史资料署名 OSKernel。参赛实现见 [KernAdapt-PI](../proj63-Linux锁优先级传递.md)。
+> 本页记录原作的 OpenHarmony 设计，历史资料署名 OSKernel。参赛实现见 [KernAdapt-PI](../KernAdapt-PI-技术报告.md)。
 
 # OpenHarmony 系统接入设计
 
-[项目首页](../README.md) · [开发设计文档](upstream/开发设计文档.pdf) · [环境与兼容性](compatibility.md)
+[项目首页](../README.md) · [开发设计文档](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/docs/upstream/%E5%BC%80%E5%8F%91%E8%AE%BE%E8%AE%A1%E6%96%87%E6%A1%A3.pdf) · [环境与兼容性](compatibility.md)
 
 KernAdapt 面向混合负载下的系统资源管理：数据库事务需要及时释放锁，工具工作流需要关键子进程完成，后台任务需要持续获得服务。接入设计以采用 Linux 内核的 OpenHarmony 系统为对象，把应用目标、用户态资源决策与内核调度分开组织。
 
@@ -64,7 +64,7 @@ OpenHarmony musl 的[普通 mutex 快速路径](https://github.com/openharmony/t
 
 控制面先形成状态摘要和目标，再比较结构化配置。执行前检查动作参数、角色能力、作用范围与恢复条件；执行记录连接输入、选择、实际动作和观测结果。
 
-普通查询、策略选择与特权加载应具有明确职责。凭据不进入配置样例和仓库；运行时服务的访问范围由部署环境约束。若配置无法应用，或运行结果不符合约束，执行流程记录原因并按对应动作恢复。完整接口见[项目设计文档](upstream/开发设计文档.pdf)。
+普通查询、策略选择与特权加载应具有明确职责。凭据不进入配置样例和仓库；运行时服务的访问范围由部署环境约束。若配置无法应用，或运行结果不符合约束，执行流程记录原因并按对应动作恢复。完整接口见[项目设计文档](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/docs/upstream/%E5%BC%80%E5%8F%91%E8%AE%BE%E8%AE%A1%E6%96%87%E6%A1%A3.pdf)。
 
 sched_ext 自身的退出机制与控制面的恢复动作分开处理：加载器结束、调度器出错或任务长时间无法推进时，sched_ext 可恢复默认调度；控制面仍需恢复自身修改过的资源配置和运行记录。具体内核行为以相应版本的[官方说明](https://docs.kernel.org/6.12/scheduler/sched-ext.html)为准。
 
@@ -82,7 +82,7 @@ ARM64、x86 和 RISC-V 数字按对应 Linux 实验环境报告。架构名称�
 
 工作簿记录的环境为润和 HiHope HH-SCDAYU200（RK3568，4 核 Cortex-A55，2 GB 内存），OpenHarmony 6.0.0.1 Release 标准系统；适配说明补充内核为 Linux 6.17，通过内置 sched_ext 加载调度器。负载为 MariaDB / Sysbench `oltp_read_write`，每轮预热 10 s、测量 60 s。
 
-![多平台数据库性能，浅黄色列为 OpenHarmony DAYU200](../img/upstream/lockcoop-mariadb-platforms.png)
+![多平台数据库性能，浅黄色列为 OpenHarmony DAYU200](img/upstream/lockcoop-mariadb-platforms.png)
 
 浅黄色列为 DAYU200 的 4、8、16 客户端结果；其余平台保留各自的 64–256 线程实验。鸿蒙误差线为 10 轮样本标准差，其他平台吞吐误差线为 95% 置信区间，各平台分别比较自己的调度基线。
 
@@ -98,7 +98,7 @@ ARM64、x86 和 RISC-V 数字按对应 Linux 实验环境报告。架构名称�
 
 ## 7. 材料对应
 
-- [开发设计文档](upstream/开发设计文档.pdf)：总体结构、模块、流程、接口、UI 与 OpenHarmony 接入。
-- [作品说明书](upstream/作品说明书.pdf)：八章技术论证、机制、算法和实验。
+- [开发设计文档](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/docs/upstream/%E5%BC%80%E5%8F%91%E8%AE%BE%E8%AE%A1%E6%96%87%E6%A1%A3.pdf)：总体结构、模块、流程、接口、UI 与 OpenHarmony 接入。
+- [作品说明书](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/docs/upstream/%E4%BD%9C%E5%93%81%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf)：八章技术论证、机制、算法和实验。
 - [原作材料位置](原作与本届增量说明.md)。原作演示第 13、14 页记录开发板和多平台实验，第 34 页介绍同步支持和跨平台适配。
 - [部署信息记录表](部署信息记录表.md)：记录实际产品分支、板卡、内核与运行范围。

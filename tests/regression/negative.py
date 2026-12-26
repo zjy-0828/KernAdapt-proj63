@@ -16,8 +16,8 @@ def must_reject(argv, message):
 with tempfile.TemporaryDirectory() as d:
     tmp = Path(d)
     shutil.copytree(base/"tests/performance", tmp/"tests/performance")
-    archive = tmp/"log/performance/warm256"
-    shutil.copytree(base/"log/performance/warm256", archive)
+    archive = tmp/"evidence/log/performance/warm256"
+    shutil.copytree(base/"evidence/log/performance/warm256", archive)
     manifest = archive/"evidence-manifest.json"
     bad = json.loads(manifest.read_text())
     items = bad["source"]["serial_files"]
@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as d:
     items.extend(items[:2])
     manifest.write_text(json.dumps(bad))
     must_reject(test, "six complete")
-    src = base/"log/negative/sqlite-affinity"
+    src = base/"evidence/log/negative/sqlite-affinity"
     for block in sorted(src.glob("block-*"))[:3]:
-        shutil.copytree(block, tmp/"log/negative/sqlite-affinity"/block.name)
+        shutil.copytree(block, tmp/"evidence/log/negative/sqlite-affinity"/block.name)
     must_reject(["bash",str(tmp/"tests/performance/replay-placement.sh")],"four SQLite blocks")

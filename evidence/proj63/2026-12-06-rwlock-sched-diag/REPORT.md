@@ -24,7 +24,7 @@
 - 时间均来自客体 ktime_get_ns。切出至唤醒包括 H 等待资源就绪的时间，唤醒至换入是可运行等待的近似值。任务切换事件采在调度器选择发生时。挂起、唤醒和换入本身会引入探针开销，软件模拟 HPET 的额外读取也会扰动调度和自旋比例。以上数值描述这次专用观测，原先未插桩两批的 p99 不可据此重新拆分。
 - 每个窗口最多容纳 48 个事件，本次最多 5 个。采集器交叉验证 H 切换和锁事件所在 CPU、每轮编号、PI 自旋与原生路径、成对的睡眠/唤醒/换入、区间不超总延迟，以及全部四种锁的原始工作校验。两次试验区组足以展示机制，无法估计稳定分布。
 
-[768 个逐轮分解](measurement/rounds.csv)、[2,340 个原始事件](measurement/events.csv)、[逐次启动统计与 p99 对应轮次](measurement/boot-stats.csv)、[运行清单](measurement/run.json)和[可重建的探针](../../../tests/proj63/rwlock-sched-diag/)包含全部输入。
+[768 个逐轮分解](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-06-rwlock-sched-diag/measurement/rounds.csv)、[2,340 个原始事件](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-06-rwlock-sched-diag/measurement/events.csv)、[逐次启动统计与 p99 对应轮次](measurement/boot-stats.csv)、[运行清单](measurement/run.json)和[可重建的探针](../../../tests/proj63/rwlock-sched-diag/)包含全部输入。
 
 ```bash
 python3 tests/proj63/rwlock-sched-diag/run.py --replay \

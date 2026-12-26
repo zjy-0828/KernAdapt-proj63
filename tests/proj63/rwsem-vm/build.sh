@@ -12,7 +12,7 @@ if readelf -l "$busybox" | grep 'Requesting program interpreter' >/dev/null; the
     echo 'a static BusyBox is required' >&2
     exit 2
 fi
-patchfile=$here/../../../patches/proj63/ordinary-rwsem-pi.patch
+patchfile=$here/../../../kernel/patches/proj63/ordinary-rwsem-pi.patch
 mkdir -p "$lab/source"
 tar -xf "$archive" -C "$lab/source" --strip-components=1
 patch -d "$lab/source" -p1 --fuzz=0 <"$patchfile"

@@ -10,12 +10,12 @@ if [[ ! -d $lab/source ]]; then
   echo "9106a4605da9e31ff17659d958782b815f9591ab308d03b0ee21aad6c7dced4b  $archive" | sha256sum -c
   tar -xf "$archive" --strip-components=1 -C "$lab/source"
   for p in ordinary-mutex-pi ordinary-rwsem-pi thread-rwlock-pi; do
-    patch --fuzz=0 --batch -p1 -d "$lab/source" < "$repo/patches/proj63/$p.patch"
+    patch --fuzz=0 --batch -p1 -d "$lab/source" < "$repo/kernel/patches/proj63/$p.patch"
   done
   # Both extensions append to the same end of Kconfig.locks. Apply the reader
   # files unchanged against the exact common baseline, then append its single
   # Kconfig include after the already-applied thread-rwlock stanza.
-  p="$repo/patches/proj63/reader-group/reader-group.patch"
+  p="$repo/kernel/patches/proj63/reader-group/reader-group.patch"
   test "$(sed -n '8p' "$p")" = '+source "kernel/locking/Kconfig.proj63_readers"'
   sed -n '/^--- \/dev\/null/,$p' "$p" | patch --fuzz=0 --batch -p1 -d "$lab/source"
   printf '\nsource "kernel/locking/Kconfig.proj63_readers"\n' >> "$lab/source/kernel/Kconfig.locks"

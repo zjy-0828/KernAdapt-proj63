@@ -1,6 +1,6 @@
 # RUNS=5 MariaDB/Sysbench OLTP 测试结果清单
 
-本仓库保留原实验报告；下文 `<workspace>` 表示原实验机归档位置。随仓库提供的[逐轮 CSV](../openeuler_node0_runs.csv)、[汇总 JSON](../openeuler_node0_summary.json)和[技术论文](../../../papers/E1-LockCoop.pdf)可直接查阅。
+本仓库保留原实验报告；下文 `<workspace>` 表示原实验机归档位置。随仓库提供的[逐轮 CSV](../openeuler_node0_runs.csv)、[汇总 JSON](../openeuler_node0_summary.json)和[技术论文](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/papers/E1-LockCoop.pdf)可直接查阅。
 
 日期：2026-08-01  
 报告编号：`paper53_no_nest_runs5_20260801_045744`  

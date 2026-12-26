@@ -16,12 +16,12 @@ Choose the path that matches your goal:
 ```bash
 git clone https://github.com/zjy-0828/proj63-KernAdapt-PI.git kernadapt
 cd kernadapt
-python3 demo/run_demo.py --out results/demo
+python3 scripts/demo/run_demo.py --out scripts/demo/results/demo
 ```
 
 The demo uses the Python standard library and repository code. It passes synthetic decisions through policy and capability checks, writes persistent runtime state, and reconstructs a summary from archived experiment records. It does not load a scheduler or call a model API.
 
-A successful run prints `DEMO PASS`. Inspect `results/demo/summary.json`, `results/demo/guard_*.json`, and the files under `results/demo/runtime/`. The [archived demo log](../tests/results/demo-output.txt) is an example of the expected stages. Performance figures in that log come from previous measurements.
+A successful run prints `DEMO PASS`. Inspect `scripts/demo/results/demo/summary.json`, `scripts/demo/results/demo/guard_*.json`, and the files under `scripts/demo/results/demo/runtime/`. The [archived demo log](../tests/results/demo-output.txt) is an example of the expected stages. Performance figures in that log come from previous measurements.
 
 ## Local tools and logic checks
 
@@ -29,7 +29,7 @@ A successful run prints `DEMO PASS`. Inspect `results/demo/summary.json`, `resul
 make build
 ```
 
-This checks Python syntax and builds `build/bin/owner_progress_bench` and `build/bin/flowbench`. Kernel schedulers are built separately.
+This checks Python syntax and builds `envr/build/bin/owner_progress_bench` and `envr/build/bin/flowbench`. Kernel schedulers are built separately.
 
 ```bash
 make test-all

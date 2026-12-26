@@ -23,6 +23,6 @@ F 是 24 片实现，无辅助线程。G 增加 [48](../../../../../kernel/patch
 - H 的额外观察对 M1 的轮询 160 万和 480 万次档，相对 F 的 P99 分别下降 37.81% 与 49.94%。与 G 相比新增观察没有一致方向。优先把不增加观察循环的 G 送入 12 区组复测。
 - 长短两档都保留。默认、仅改空闲、另改工作量三批分别有 67/128、64/128、27/256 个场景与启动组合未过分辨率。前两批的短档全部未过，默认 04-H 的长档还有 17、26、27 未过。第一批末尾 shell 在分析完成后重新读取被修改的构建前检查行，出现语法错误。核对全部 16 次冷启动的身份、顺序、退出码、行摘要和分段后从第二批继续，无替换或补抽。原记录为 results/dec16/stage-a-order5.record 和 stage-a-order5-cont.record。
 
-[镜像与参数](arms.csv) · [四个时延统计量与门槛](levels.csv) · [全部区组降幅](paired.csv) · [角色与工作交集](role-levels.csv) · [各角色的代价](role-pairs.csv) · [原始散列](source.sha256) · [独立复算](review.txt)
+[镜像与参数](arms.csv) · [四个时延统计量与门槛](levels.csv) · [全部区组降幅](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/order/paired.csv) · [角色与工作交集](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/order/role-levels.csv) · [各角色的代价](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/order/role-pairs.csv) · [原始散列](source.sha256) · [独立复算](review.txt)
 
 原始冷启动目录为 默认 `results/dec16/ordinary-order5/`、仅改空闲 `results/dec16/only-idle-order5/` 和 轮询加长 `results/dec16/polling-order5/`。每次启动的 serial.log 为串口，rows.bin 为逐次时间戳。对应同级目录名加 -stats 后可读取 timestamps.csv.gz。重建执行等负载 [命令](../../reproduce.md)，汇总运行 python3 -B tests/proj63/latency16/pilots.py order。与 [编译器不一致的旧先导](../../toolchain/README.md) 分开。

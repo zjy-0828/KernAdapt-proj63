@@ -5,7 +5,7 @@ from runpy import run_path
 
 here = Path(__file__).resolve().parent
 audit = run_path(str(here / "validate-grant-online.py"))["audit"]
-text = (here.parents[1] / "log/cooperation-cancel-v2/grant-2.serial").read_text()
+text = (here.parents[1] / "evidence/log/cooperation-cancel-v2/grant-2.serial").read_text()
 good = audit(text)
 sem = good["sem"]
 owner = good["readers"][0]

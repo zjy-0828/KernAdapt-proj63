@@ -42,4 +42,4 @@
 | rwlock 双读者＋双干扰 | N→L | −1.39% | −2.30% | −5.28% | 0/12 | 49.20 | −94.68% | −5.47% |
 | rwlock 双读者＋双干扰 | F→L | +49.44% | +48.61% | +45.95% | 12/12 | 28.00 | +0.71% | +46.07% |
 
-[每个区组的变化与极值配对](key-effects.csv) · [原始精度（ns）](key-cases.csv) · [总报告](../README.md)
+[每个区组的变化与极值配对](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/acceptance/key-effects.csv) · [原始精度（ns）](key-cases.csv) · [总报告](../README.md)

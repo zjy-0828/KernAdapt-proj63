@@ -17,4 +17,4 @@ D 沿用[已撤捐读者退出的观察](../retire/README.md)。V 增加 59，�
 
 [分段原件与诊断校验](phases.sha256) · [通知诊断](notify.txt)
 
-[等待分位数与最大值](levels.csv) · [全部配对](paired.csv) · [角色等待与完成耗时](role-levels.csv) · [角色配对](role-pairs.csv) · [原件散列](source.sha256) · [独立复算](review.txt) · [参数与镜像](arms.csv)
+[等待分位数与最大值](levels.csv) · [全部配对](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/notify/paired.csv) · [角色等待与完成耗时](role-levels.csv) · [角色配对](https://github.com/zjy-0828/proj63-KernAdapt-PI/blob/4050469ad89c1dd1e6d22476fc345b208320c883/evidence/proj63/2026-12-16-latency/pilots/notify/role-pairs.csv) · [原件散列](source.sha256) · [独立复算](review.txt) · [参数与镜像](arms.csv)

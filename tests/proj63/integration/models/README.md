@@ -10,7 +10,7 @@
 
 ## 17｜状态与实现对应
 
-tests/rwlock/build.sh 只向原版 Linux 6.18 应用一次 kernel/locking/rwlock/linux-6.18-v5.patch（以下为该补丁行号），核对 postimage 和 A/B/C 配置。历史 patches/proj63/rwsem-reader-pi.patch、同名 fast 历史补丁、历史 v3 与冻结 V5 不是同一构建序列。
+tests/rwlock/build.sh 只向原版 Linux 6.18 应用一次 kernel/locking/rwlock/linux-6.18-v5.patch（以下为该补丁行号），核对 postimage 和 A/B/C 配置。历史 kernel/patches/proj63/rwsem-reader-pi.patch、同名 fast 历史补丁、历史 v3 与冻结 V5 不是同一构建序列。
 
 |模型动作|来源与约定|
 |---|---|
