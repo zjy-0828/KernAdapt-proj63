@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: GPL-2.0 */
+/* Host-side branch tests for the K6 add-on to KernAdapt (Codex-assisted). */
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#ifndef __always_inline
+#define __always_inline inline
+#endif
+typedef int s32;
+typedef uint64_t u64;
+struct task_struct { unsigned cpus_ptr; };
+static int depth, reads, claims, inserted, escape, misses, busy;
+static bool idle, ka_lab, ka_queue_escape;
+enum { KA_QUEUE_BUSY, KA_QUEUE_MISS, SCX_DSQ_LOCAL_ON=128 };
+#define stat_inc(...) ((void)0)
+#define diag_record_fallback(...) ((void)0)
+#define ka_count(key) ((key)==KA_QUEUE_BUSY ? busy++ : misses++)
+#define ka_place(...) (escape++)
+#define bpf_cpumask_test_cpu(cpu, mask) ((mask) & (1u << (cpu)))
+#define scx_bpf_test_and_clear_cpu_idle(cpu) (claims++,idle)
+#define scx_bpf_dsq_nr_queued(id) (reads++,depth)
+#define scx_bpf_dsq_insert(p, id, slice, flags) do { assert((id)==130); inserted++; } while (0)
+
+@HELPER@
+static int route(struct task_struct *p, int prev_cpu)
+{
+	struct { int anchor_cpu; } copy = {1};
+	int cpu;
+	@GATE@
+	return -1; /* the unmodified K4 path follows here */
+}
+
+int main(void)
+{
+	/* Alternative absent, same as anchor or different. Fully cross the
+	 * two switches, affinity, idle claim and signed depth (including error). */
+	for (int bits=0; bits<16; bits++)
+	for (int prev=-1; prev<=2; prev++)
+	for (depth=-1; depth<=2; depth++) {
+		struct task_struct task = { bits & 4 ? 6u : 2u };
+		ka_lab=bits&1; ka_queue_escape=bits&2; idle=bits&8;
+		reads=claims=inserted=escape=misses=busy=0;
+		bool probe=ka_lab && ka_queue_escape && prev>=0 && prev!=1;
+		bool try_idle=probe && depth>0 && prev==2 && (bits&4);
+		bool ok=try_idle && idle;
+		assert(route(&task,prev)==(ok ? 2 : -1));
+		assert(reads==probe && busy==(probe && depth>0));
+		assert(claims==try_idle && inserted==ok && escape==ok);
+		assert(busy==misses+escape);
+	}
+}

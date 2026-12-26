@@ -1,0 +1,132 @@
+diff --git a/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h b/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h
+index 7bb92ae..c5b9392 100644
+--- a/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h
++++ b/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.bpf.h
+@@ -415,8 +415,12 @@ static __always_inline void ka_place(struct task_struct *p, s32 anchor, s32 cpu,
+ 	struct ka_event e = { .anchor = anchor, .selected = cpu, .site = prev,
+ 		.waiter = tid, .wbirth = BPF_CORE_READ(p, start_boottime), .prio = p->prio,
+ 		.normal = p->normal_prio, .mask = BPF_CORE_READ(p, cpus_ptr, bits[0]) };
+-	if (what == KA_NEST_DSQ && (!x || p->prio < 100 || cpu < 0 ||
+-	     cpu >= 6 || cpu != anchor || !(e.mask & (1ULL << (cpu & 63)))))
++	/* A queue escape is also a direct DSQ insertion, but to the
++	 * previous CPU. Validate it independently of anchor hits. */
++	if ((what == KA_NEST_DSQ || what == KA_NEST_ESCAPE) &&
++	    (!x || p->prio < 100 || cpu < 0 || cpu >= 6 ||
++	     (what == KA_NEST_DSQ ? cpu != anchor : cpu != prev || cpu == anchor) ||
++	     !(e.mask & (1ULL << (cpu & 63)))))
+ 		ka_error(!x ? KA_PLACE_MISSING : p->prio < 100 ? KA_PLACE_PRIO : KA_PLACE_CPU);
+ 	ka_emit(&e, x, what);
+ }
+diff --git a/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.h b/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.h
+index 509ed9f..176ff82 100644
+--- a/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.h
++++ b/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka.h
+@@ -14,7 +14,8 @@ enum ka_id {
+ 	KA_NEST_MASK, KA_NEST_PLAN, KA_NEST_DSQ, KA_NEST_DEFAULT, KA_NEST_REJECT,
+ 	KA_URGENT, KA_VTIME, KA_KICK, KA_DISPATCH, KA_HELPER, KA_LONG, KA_NO_CAP,
+ 	KA_PROOF_ERR, KA_CHARGE, KA_MISSED, KA_DUP, KA_SLOW, KA_REBIND,
+-	KA_CANCEL, KA_RESTORE, KA_RETRY_RT, KA_FINAL,
++	KA_CANCEL, KA_RESTORE, KA_RETRY_RT,
++	KA_QUEUE_BUSY, KA_QUEUE_MISS, KA_NEST_ESCAPE, KA_FINAL,
+ };
+ struct ka_ticket {
+ 	unsigned long long lock, epoch, wbirth;
+diff --git a/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_config.bpf.h b/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_config.bpf.h
+index 1a25aee..9582c5d 100644
+--- a/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_config.bpf.h
++++ b/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_config.bpf.h
+@@ -4,6 +4,7 @@
+ #include <scx/lockcoop_ka.h>
+ #ifdef LOCKCOOP_KA_LAB
+ const volatile bool ka_lab, ka_do_slice, ka_do_nest, ka_bridge;
++const volatile bool ka_queue_escape;
+ const volatile bool ka_urgent, ka_vtime, ka_kick, ka_dispatch, ka_helper;
+ const volatile u32 ka_fault;
+ const volatile u64 ka_a, ka_b;
+diff --git a/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_loader.h b/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_loader.h
+index 17cf9ab..5ea7639 100644
+--- a/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_loader.h
++++ b/src/lockcoop/src/sched_ext/include/scx/lockcoop_ka_loader.h
+@@ -8,6 +8,7 @@ static const char *const ka_names[KA_FINAL] = {
+ 	"nest_mask", "nest_plan", "nest_dsq", "nest_default", "nest_reject",
+ 	"urgent", "vtime", "kick", "dispatch", "helper", "longcs", "no_cap",
+ 	"proof_err", "charge", "missed", "duplicate", "slow", "rebind", "cancel", "restore", "retry_rt",
++	"queue_busy", "queue_miss", "nest_escape",
+ };
+ static int ka_print_peer(const struct ka_peer_event *e)
+ {
+@@ -62,7 +63,7 @@ static void ka_configure(struct LOCKCOOP_SKEL *skel, bool hooks)
+ 	bpf_program__set_autoload(skel->progs.ka_reset, active);
+ 	if (!active)
+ 		return;
+-	if (!hooks || mode[0] != 'K' || mode[1] < '1' || mode[1] > '5' || mode[2] ||
++	if (!hooks || mode[0] != 'K' || mode[1] < '1' || mode[1] > '6' || mode[2] ||
+ 	    !r->boost_enabled || !r->nest_enabled || r->sensor_only_mode || r->fifo_sched ||
+ 	    !r->mutex_pi_enabled || r->pi_helper_enabled || r->pi_helper_v2 ||
+ 	    r->boost_profile != BOOST_PROFILE_BOUNDED || r->boost_allow_inf ||
+@@ -87,10 +88,20 @@ static void ka_configure(struct LOCKCOOP_SKEL *skel, bool hooks)
+ 	}
+ 	r->ka_fault = fault;
+ 	r->ka_lab = true;
+-	r->ka_do_slice = strchr("245", mode[1]) != NULL;
+-	r->ka_do_nest = strchr("345", mode[1]) != NULL;
++	r->ka_do_slice = strchr("2456", mode[1]) != NULL;
++	r->ka_do_nest = strchr("3456", mode[1]) != NULL;
+ 	r->ka_bridge = mode[1] != '5';
+-	/* The nominated matrix only changes the three factors above. */
++	/* K6 adds one conditional placement decision to unmodified K4. */
++	r->ka_queue_escape = mode[1] == '6';
++	if (r->ka_queue_escape && (r->nest_prefer_idle_prev || r->adaptive_nest ||
++				   r->weak_anchor_queue_limit != ~0U))
++		SCX_BUG("K6 requires the K4 placement defaults");
++	if (r->nest_prefer_idle_prev || r->adaptive_nest || r->weak_anchor_queue_limit != ~0U)
++		printf("KA_NEST_OPTIONS weak=%u adaptive=%u limit=%u prefer=%u\n",
++		       r->weak_anchor_queue_limit, r->adaptive_nest,
++		       r->adaptive_anchor_queue_limit, r->nest_prefer_idle_prev);
++	if (r->ka_queue_escape)
++		printf("KA_HANDOFF pressure=local_dsq min_queued=1 target=idle_prev\n");
+ 	r->ka_urgent = r->ka_vtime = r->ka_kick = r->ka_dispatch = r->ka_helper = false;
+ 	printf("KA_POLICY mode=%s slice=%u nest=%u bridge=%u urgent=%u vtime=%u kick=%u "
+ 	       "dispatch=%u helper=%u account=runtime trace=%u fault=%u a=%llx b=%llx "
+@@ -131,7 +142,9 @@ static void ka_report(struct LOCKCOOP_SKEL *skel)
+ 	for (int n = 0; n < KA_ERROR_SITES; n++)
+ 		printf(" %s=%llu", why[n], (unsigned long long)skel->bss->ka_integrity[n]);
+ 	printf("\nKA_ACTION");
+-	for (int n = 1; n < KA_FINAL; n++)
++	/* Keep earlier arms' exported field set unchanged. */
++	int stop = skel->rodata->ka_queue_escape ? KA_FINAL : KA_QUEUE_BUSY;
++	for (int n = 1; n < stop; n++)
+ 		printf(" %s=%llu", ka_names[n], (unsigned long long)skel->bss->ka_counts[n]);
+ 	printf(" total_ns=%llu debited_ns=%llu restored_ns=%llu lost=%llu\n",
+ 	       (unsigned long long)skel->bss->ka_total_ns,
+diff --git a/src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c b/src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c
+index 4c5320f..4f4e0e0 100644
+--- a/src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c
++++ b/src/lockcoop/src/sched_ext/scx_lockcoop.bpf.c
+@@ -4068,6 +4068,26 @@ s32 BPF_STRUCT_OPS(lockcoop_select_cpu, struct task_struct *p,
+ 		ka_place(p, copy.anchor_cpu, cpu, KA_NEST_DEFAULT, prev_cpu);
+ 		return cpu;
+ 	}
++#ifdef LOCKCOOP_KA_LAB
++	/* K6: after all K4 evidence and affinity gates, avoid queueing
++	 * behind another runnable task if the waiter's last CPU is idle.
++	 * The queue depth is advisory. Only the idle claim authorizes a
++	 * redirect. The helper checks affinity and inserts exactly once.
++	 * Empty queue, unavailable depth or failed claim keep K4 intact.
++	 */
++	if (ka_lab && ka_queue_escape && prev_cpu >= 0 && prev_cpu != copy.anchor_cpu &&
++	    scx_bpf_dsq_nr_queued(SCX_DSQ_LOCAL_ON | (u64)copy.anchor_cpu) > 0) {
++		ka_count(KA_QUEUE_BUSY);
++		cpu = dispatch_prev_cpu_if_idle(p, prev_cpu, true);
++		if (cpu >= 0) {
++			stat_inc(STAT_LOCALITY_FALLBACK);
++			diag_record_fallback(p, copy.anchor_cpu, cpu, DIAG_FALLBACK_PRESSURE);
++			ka_place(p, copy.anchor_cpu, cpu, KA_NEST_ESCAPE, prev_cpu);
++			return cpu;
++		}
++		ka_count(KA_QUEUE_MISS);
++	}
++#endif
+ 	if (nest_prefer_idle_prev && prev_cpu != copy.anchor_cpu) {
+ 		cpu = dispatch_prev_cpu_if_idle(p, prev_cpu, true);
+ 		if (cpu >= 0) {

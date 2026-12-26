@@ -1,0 +1,216 @@
+diff --git a/tests/proj63/kernadapt-cooperation/actions.py b/tests/proj63/kernadapt-cooperation/actions.py
+index 945fa40..c9f8a54 100644
+--- a/tests/proj63/kernadapt-cooperation/actions.py
++++ b/tests/proj63/kernadapt-cooperation/actions.py
+@@ -10,7 +10,7 @@ from raw import load, records, sample_check, single, require
+ 
+ UNUSED = 'urgent vtime kick dispatch helper proof_err missed lost'.split()
+ EVENTS = ('original bridge no_source bad_edge reset release off deny offer write reject '
+-          'nest_off nest_stale nest_mask nest_plan nest_dsq nest_default nest_reject rebind cancel restore').split()
++          'nest_off nest_stale nest_mask nest_plan nest_dsq nest_default nest_reject rebind cancel restore nest_escape').split()
+ 
+ 
+ def config(folder, raw, cfg):
+@@ -25,8 +25,17 @@ def config(folder, raw, cfg):
+         require('KA_POLICY ' not in raw and 'KA_ACTION ' not in raw, 'baseline actions')
+         return dict(mode='K0', trace=0, fault=0, slice=0, nest=0, bridge=0), Counter()
+     p = single(raw,'KA_POLICY',('a','b'))
+-    require(mode in ('K1','K2','K3','K4','K5') and p['mode']==mode and
+-            p['slice']==(mode in ('K2','K4','K5')) and p['nest']==(mode in ('K3','K4','K5'))
++    options = records(raw, 'KA_NEST_OPTIONS')
++    if mode in ('K4A','K4Q','K4P'):
++        unlimited = (1 << 32) - 1
++        require(options == [dict(weak=1 if mode=='K4Q' else unlimited,
++                                 adaptive=int(mode=='K4A'), limit=1 if mode=='K4A' else unlimited,
++                                 prefer=int(mode=='K4P'))], 'unconfirmed placement options')
++        mode = 'K4'  # same action switches, different existing CLI options
++    else:
++        require(not options, 'unexpected placement override')
++    require(mode in ('K1','K2','K3','K4','K5','K6') and p['mode']==mode and
++            p['slice']==(mode in ('K2','K4','K5','K6')) and p['nest']==(mode in ('K3','K4','K5','K6'))
+             and p['bridge']==(mode!='K5') and p['account']=='runtime', 'matrix')
+     require(p['trace']==params.get('trace',1) and p['fault']==params.get('fault',0) and
+             p['expiry']==params.get('expiry',2000)*1000000 and p['task_pct']==params.get('task_pct',20)
+@@ -39,6 +48,14 @@ def config(folder, raw, cfg):
+                               'write_edge write_rt write_delta place_missing place_prio place_cpu restore_err').split())
+             and not any(safety.values()), f'integrity errors {safety}')
+     a = single(raw,'KA_ACTION')
++    if mode == 'K6':
++        require(raw.count('KA_HANDOFF pressure=local_dsq min_queued=1 target=idle_prev') == 1
++                and a['queue_busy'] == a['queue_miss'] + a['nest_escape']
++                and 0 <= a['queue_miss'] <= a['nest_dsq'] and a['nest_escape'] >= 0,
++                'unbalanced queue decisions')
++    else:
++        require('KA_HANDOFF ' not in raw and not any(a.get(k) for k in
++                ('queue_busy', 'queue_miss', 'nest_escape')), 'unexpected queue decisions')
+     abort = a['cancel']+a['restore']
+     require(all(a[k] == 0 for k in UNUSED) and a['charge']>0 and a['nest_dsq']==a['nest_plan']
+             and a['offer']==a['deny']+a['write']+a['no_cap']+abort
+@@ -145,8 +162,9 @@ def witness(cfg, roles, locks, rows, p, a, obs, pi):
+                     inrange(restored,'d_signal' if k==4 else 'h_signal','d_return' if k==4 else 'h_return')
+         writes = [e for e in events if e['action']=='write']
+         moves = [e for e in events if e['action']=='nest_dsq']
++        escaped = any(e['action']=='nest_escape' for e in events)
+         if k==6:
+-            require(not (writes or moves), 'no dependency')
++            require(not (writes or moves or escaped), 'no dependency')
+             continue
+         edge = dict(lock=A,owner=t['L'],waiter=t['X'])
+         inrange(find(1,result=8,**edge),'x_try','x_block')
+@@ -161,7 +179,7 @@ def witness(cfg, roles, locks, rows, p, a, obs, pi):
+             pres = find(14,**edge)
+             require(x['anchor']==1 and x['ns']<=pres['before']<=pres['ns'], 'pressure provenance')
+         if not active or k==2:
+-            require(not (writes or moves or any(e['action'] in ('offer','deny','off') for e in events)),
++            require(not (writes or moves or escaped or any(e['action'] in ('offer','deny','off') for e in events)),
+                     'unproven or RT action')
+         for u in (e for e in events if e['action'] in ('cancel','restore')):
+             inrange(u,'l_allow','l_end')
+@@ -175,7 +193,7 @@ def witness(cfg, roles, locks, rows, p, a, obs, pi):
+             require(any(e['kind']==8 and w['ns']<=e['ns']<release['ns'] and
+                         all(e[key]==w[key] for key in ('lock','owner','site','before','after')) for e in legacy),
+                     'missing slice cross-check')
+-        move = [e for e in events if e['action'] in ('nest_dsq','nest_off','nest_stale','nest_mask','nest_default')]
++        move = [e for e in events if e['action'] in ('nest_dsq','nest_off','nest_stale','nest_mask','nest_default','nest_escape')]
+         require(len(move)==int(active and k!=2), f'placement count {len(move)}')
+         if move:
+             n=move[0]
+@@ -185,6 +203,11 @@ def witness(cfg, roles, locks, rows, p, a, obs, pi):
+                 q=find('nest_plan',**edge)
+                 require(q['ns']<=n['ns'] and n['selected']==q['selected']==n['anchor']==1 and
+                         n['prio']==120, 'plan vs DSQ')
++            if n['action']=='nest_escape':
++                require(p['mode']=='K6' and n['prio']==120 and n['anchor']==1 and
++                        n['selected']==n['site']==s['x_sleep_cpu'] and n['site']!=n['anchor'] and
++                        n['mask'] & (1<<n['anchor']) and not moves,
++                        'redirect must use the previous CPU, never the anchor')
+             if n['action']=='nest_mask':
+                 require(not n['mask'] & (1<<n['anchor']), 'mask rejection')
+             if n['action']=='nest_stale':
+diff --git a/tests/proj63/kernadapt-cooperation/guest.py b/tests/proj63/kernadapt-cooperation/guest.py
+index a26b833..1c67376 100644
+--- a/tests/proj63/kernadapt-cooperation/guest.py
++++ b/tests/proj63/kernadapt-cooperation/guest.py
+@@ -58,12 +58,17 @@ def command(out, flavor, mode, test, params):
+     return cmd, env, {str(f): digest(f) for f in files}
+ 
+ 
+-def execute(out, flavor, mode, test, params=(), timeout=120):
++def execute(out, flavor, mode, test, params=(), timeout=120, *, tcg=False):
+     out = out.resolve()
+     out.mkdir(parents=True, exist_ok=False)
+     result = dict(ok=False, start_ns=time.time_ns(), start_mono_ns=time.monotonic_ns())
+     try:
+         cmd, env, hashes = command(out, flavor, mode, test, params)
++        if tcg:
++            # Explicit opt-in for functional experiments. No automatic KVM fallback.
++            cmd[cmd.index('-machine')+1] = 'pc,accel=tcg'
++            cmd[cmd.index('-cpu')+1] = 'max'
++            cmd[-1] = cmd[-1].replace('clocksource=kvm-clock', 'clocksource=tsc')
+         save(out/'identity.json', dict(command=cmd, env=env, cwd=str(out), sha256=hashes, flavor=flavor,
+               mode=mode, test=test, params=params, timeout=timeout, host=list(os.uname()),
+               host_boot=digest(Path('/proc/sys/kernel/random/boot_id')), **result))
+@@ -72,7 +77,8 @@ def execute(out, flavor, mode, test, params=(), timeout=120):
+                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=err)
+             try:
+                 q = Monitor(vm, log, timeout)
+-                need(not q.call('query-status')['running'] and q.call('query-kvm')['enabled'], 'not paused KVM')
++                need(not q.call('query-status')['running'] and q.call('query-kvm')['enabled'] == (not tcg),
++                     'unexpected accelerator or initial VM state')
+                 cpus = tuple(map(int, os.environ.get('KA_CPUS', ','.join(map(str, CPUS))).split(',')))
+                 threads = {r['cpu-index']: r['thread-id'] for r in q.call('query-cpus-fast')}
+                 need(set(threads) == set(range(6)) and len(cpus) == 6 and len(set(cpus)) == 6, 'topology')
+diff --git a/tests/proj63/kernadapt-cooperation/init b/tests/proj63/kernadapt-cooperation/init
+index 6a95266..f3aa729 100644
+--- a/tests/proj63/kernadapt-cooperation/init
++++ b/tests/proj63/kernadapt-cooperation/init
+@@ -68,7 +68,7 @@ activate=0 deactivate=0
+ read -r launch < "$meter" || fail clock
+ case "$mode" in
+     K0) ;;
+-    K[1-5])
++    K[1-6]|K4Q|K4A|K4P)
+         read -r la lb rsem rtyped < /sys/kernel/ka_lab/objects || fail scope
+         export LOCKCOOP_REPORT_READY=1 LOCKCOOP_KA="$mode" LOCKCOOP_KA_A="$la" LOCKCOOP_KA_B="$lb" LOCKCOOP_KA_FAULT="$fault"
+         if [ "$testcase" = reader ]; then
+@@ -85,6 +85,12 @@ case "$mode" in
+             --pi-gate-urgent --boost-grant-us "$grant" --boost-cap-us 4000 -e "$expiry" \
+             --boost-task-budget-pct "$task_pct" --boost-lock-budget-pct 40 --boost-cgroup-budget-pct 40 \
+             --boost-window-ms 100 --boost-max-continuous-us 5000
++        # Distinct boot labels for the three existing placement controls.
++        case "$mode" in
++            K4Q) export LOCKCOOP_KA=K4; set -- "$@" -q 1;;
++            K4A) export LOCKCOOP_KA=K4; set -- "$@" -A -Q 1;;
++            K4P) export LOCKCOOP_KA=K4; set -- "$@" --nest-prefer-idle-prev;;
++        esac
+         if [ "$testcase" = reject ]; then
+             [ "$mode" = K4 ] || fail wrong-rejection-target
+             (ulimit -c 0 && ulimit -n 16 && exec "$@") >"$out" 2>"$err"
+diff --git a/tests/proj63/kernadapt-cooperation/pack.sh b/tests/proj63/kernadapt-cooperation/pack.sh
+index 4c244e1..c209d29 100644
+--- a/tests/proj63/kernadapt-cooperation/pack.sh
++++ b/tests/proj63/kernadapt-cooperation/pack.sh
+@@ -19,5 +19,5 @@ file -L "$bb" | grep -q 'statically linked' || { echo 'static BusyBox required';
+     echo "file $f $(realpath "$f") 0755 0 0"
+   done
+ } >"$lab/guest.list"
+-"$lab/diag/usr/gen_init_cpio" -t 0 "$lab/guest.list" > "$lab/guest.cpio"
++"$lab/${1:-diag}/usr/gen_init_cpio" -t 0 "$lab/guest.list" > "$lab/guest.cpio"
+ sha256sum "$lab/guest.cpio" "$loader"
+diff --git a/tests/proj63/kernadapt-cooperation/receipt.py b/tests/proj63/kernadapt-cooperation/receipt.py
+index 42a8fad..849842a 100644
+--- a/tests/proj63/kernadapt-cooperation/receipt.py
++++ b/tests/proj63/kernadapt-cooperation/receipt.py
+@@ -33,6 +33,16 @@ def fields(line):
+ 
+ 
+ def check(root):
++    """All original callers still require KVM, including for offline validation."""
++    return _check_boot(root, tcg=False)
++
++
++def check_emulated(root):
++    """Handoff experiment only. TCG receipts cannot enter the KVM tables."""
++    return _check_boot(root, tcg=True)
++
++
++def _check_boot(root, *, tcg):
+     root = Path(root)
+     ident, result = (read(root / f'{name}.json') for name in ('identity', 'result'))
+     expected = {p.name: sha(p) for p in root.iterdir() if p.name != 'result.json' and p.is_file()}
+@@ -42,7 +52,9 @@ def check(root):
+     require(result['start_mono_ns'] == ident['start_mono_ns'] < result['end_mono_ns'], 'bad host time')
+     mode, test = ident['mode'], ident['test']
+     cmd = ident['command']
+-    require('pc,accel=kvm' in cmd and '-S' in cmd and cmd[cmd.index('-smp')+1] == '6', 'KVM arguments')
++    machine = 'pc,accel=tcg' if tcg else 'pc,accel=kvm'
++    require(cmd[cmd.index('-machine')+1] == machine and '-S' in cmd and
++            cmd[cmd.index('-smp')+1] == '6', 'accelerator or CPU count')
+     hashes = ident['sha256']
+     for arg in ('-kernel', '-initrd', '-bios'):
+         require(cmd[cmd.index(arg)+1] in hashes, 'unbound '+arg)
+@@ -52,7 +64,10 @@ def check(root):
+     def answer(name):
+         key, = [k for k,v in requests.items() if v['execute'] == name]
+         return answers[key]
+-    require(answer('query-kvm') == {'enabled': True, 'present': True}, 'not KVM')
++    if tcg:
++        require(answer('query-kvm')['enabled'] is False, 'not TCG')
++    else:
++        require(answer('query-kvm') == {'enabled': True, 'present': True}, 'not KVM')
+     require([answers[k]['status'] for k,v in requests.items() if v['execute'] == 'query-status']
+             == ['prelaunch','paused'], 'QMP state')
+     require(answer('cont') == answer('stop') == {} and any(v['execute']=='quit' for v in requests.values()),
+@@ -69,8 +84,10 @@ def check(root):
+     busy = sum(int(v['schedstat'].split()[0]) - int(before[k]['schedstat'].split()[0])
+                for k,v in after.items())
+     raw = (root / 'serial.log').read_text(errors='strict')
+-    require('Linux version 6.18.0 ' in raw and 'Hypervisor detected: KVM' in raw and
+-            'Switched to clocksource kvm-clock' in raw, 'guest kernel/clock')
++    require('Linux version 6.18.0 ' in raw, 'guest kernel')
++    if not tcg:
++        require('Hypervisor detected: KVM' in raw and 'Switched to clocksource kvm-clock' in raw,
++                'guest kernel/clock')
+     reject = test=='reject'
+     if reject:
+         require(mode=='K4' and raw.count('libbpf:')==1 and

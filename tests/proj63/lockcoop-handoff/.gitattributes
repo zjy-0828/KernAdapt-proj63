@@ -1,0 +1,7 @@
+# Unified diff context uses a mandatory space before tabs and on empty lines.
+*.patch text eol=lf whitespace=-space-before-tab,-blank-at-eol
+*.py text eol=lf
+*.sh text eol=lf
+*.csv text eol=lf
+*.xz binary
+*.in text eol=lf
