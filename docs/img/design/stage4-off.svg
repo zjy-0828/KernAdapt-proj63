@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img"><title>关闭增强后，实测差异随负载与启动顺序变化</title><desc>Q-OFF 与 Q 各独立冷启动两次。每个顺序块内计算 100 × (Q-OFF / Q − 1)。等待越低越好，吞吐越高越好。</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="0" width="17" height="900" rx="0" fill="#09213E"/>
+<rect x="0" y="0" width="17" height="159" rx="0" fill="#C14B08"/>
+<text x="65" y="53.28" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="23" font-weight="700" fill="#C14B08">01</text>
+<line x1="112" y1="32" x2="112" y2="58" stroke="#CBD9E3" stroke-width="2"/>
+<text x="133" y="52.92" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#19568C">默认关闭  /  反序复核</text>
+<text x="1540" y="54.0" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="25" font-weight="700" fill="#09213E">KernAdapt-PI</text>
+<text x="62" y="117.48" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="43" font-weight="700" fill="#09213E">关闭增强后，实测差异随负载与启动顺序变化</text>
+<text x="65" y="162.92" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="400" fill="#465F76">Q-OFF 与 Q 各独立冷启动两次。每个顺序块内计算 100 × (Q-OFF / Q − 1)。等待越低越好，吞吐越高越好。</text>
+<line x1="65" y1="188" x2="1540" y2="188" stroke="#CBD9E3" stroke-width="2"/>
+<line x1="800" y1="218" x2="800" y2="742" stroke="#CBD9E3" stroke-width="2"/>
+<text x="66" y="238.36" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="26" font-weight="700" fill="#09213E">竞争等待 P99</text>
+<text x="287" y="236.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="400" fill="#465F76">负值较快</text>
+<text x="770" y="236.56" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="700" fill="#00736C">双方过筛 1/7</text>
+<text x="68" y="295.84" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#465F76">场景</text>
+<circle cx="554" cy="289" r="6" fill="#19568C"/>
+<text x="567" y="296.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#19568C">正序</text>
+<rect x="657" y="283" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="676" y="296.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#C14B08">反序</text>
+<text x="217" y="295.12" text-anchor="middle" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="17" font-weight="400" fill="#465F76">−25%</text>
+<text x="354" y="295.12" text-anchor="middle" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="17" font-weight="400" fill="#465F76">0%</text>
+<text x="491" y="295.12" text-anchor="middle" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="17" font-weight="400" fill="#465F76">25%</text>
+<rect x="60" y="317" width="716" height="56" rx="4" fill="#F0F5F9"/>
+<line x1="217" y1="315" x2="217" y2="375" stroke="#CBD9E3" stroke-width="1"/>
+<line x1="354" y1="315" x2="354" y2="375" stroke="#465F76" stroke-width="1.6"/>
+<line x1="491" y1="315" x2="491" y2="375" stroke="#CBD9E3" stroke-width="1"/>
+<text x="68" y="352.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">场景 1</text>
+<line x1="354" y1="337" x2="385.3168420735576" y2="337" stroke="#19568C" stroke-width="3"/>
+<circle cx="385.3168420735576" cy="337" r="6" fill="#19568C"/>
+<text x="618" y="351.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#19568C">+5.71%</text>
+<line x1="354" y1="353" x2="346.6245497668193" y2="353" stroke="#C14B08" stroke-width="3"/>
+<rect x="340.6245497668193" y="347" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="726" y="351.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#C14B08">−1.35%</text>
+<line x1="217" y1="376" x2="217" y2="436" stroke="#CBD9E3" stroke-width="1"/>
+<line x1="354" y1="376" x2="354" y2="436" stroke="#465F76" stroke-width="1.6"/>
+<line x1="491" y1="376" x2="491" y2="436" stroke="#CBD9E3" stroke-width="1"/>
+<text x="68" y="413.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">场景 2</text>
+<line x1="354" y1="398" x2="348.9086042075313" y2="398" stroke="#19568C" stroke-width="3"/>
+<circle cx="348.9086042075313" cy="398" r="6" fill="#19568C"/>
+<text x="618" y="412.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#19568C">−0.93%</text>
+<line x1="354" y1="414" x2="360.57119542563555" y2="414" stroke="#C14B08" stroke-width="3"/>
+<rect x="354.57119542563555" y="408" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="726" y="412.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#C14B08">+1.20%</text>
+<circle cx="764" cy="406" r="5" fill="#00736C"/>
+<rect x="60" y="439" width="716" height="56" rx="4" fill="#F0F5F9"/>
+<line x1="217" y1="437" x2="217" y2="497" stroke="#CBD9E3" stroke-width="1"/>
+<line x1="354" y1="437" x2="354" y2="497" stroke="#465F76" stroke-width="1.6"/>
+<line x1="491" y1="437" x2="491" y2="497" stroke="#CBD9E3" stroke-width="1"/>
+<text x="68" y="474.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">场景 3</text>
+<line x1="354" y1="459" x2="376.9046269729977" y2="459" stroke="#19568C" stroke-width="3"/>
+<circle cx="376.9046269729977" cy="459" r="6" fill="#19568C"/>
+<text x="618" y="473.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#19568C">+4.18%</text>
+<line x1="354" y1="475" x2="315.47736220527884" y2="475" stroke="#C14B08" stroke-width="3"/>
+<rect x="309.47736220527884" y="469" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="726" y="473.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#C14B08">−7.03%</text>
+<line x1="217" y1="498" x2="217" y2="558" stroke="#CBD9E3" stroke-width="1"/>
+<line x1="354" y1="498" x2="354" y2="558" stroke="#465F76" stroke-width="1.6"/>
+<line x1="491" y1="498" x2="491" y2="558" stroke="#CBD9E3" stroke-width="1"/>
+<text x="68" y="535.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">场景 11</text>
+<line x1="354" y1="520" x2="406.0143713071793" y2="520" stroke="#19568C" stroke-width="3"/>
+<circle cx="406.0143713071793" cy="520" r="6" fill="#19568C"/>
+<text x="618" y="534.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#19568C">+9.49%</text>
+<line x1="354" y1="536" x2="361.06949559655317" y2="536" stroke="#C14B08" stroke-width="3"/>
+<rect x="355.06949559655317" y="530" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="726" y="534.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#C14B08">+1.29%</text>
+<rect x="60" y="561" width="716" height="56" rx="4" fill="#F0F5F9"/>
+<line x1="217" y1="559" x2="217" y2="619" stroke="#CBD9E3" stroke-width="1"/>
+<line x1="354" y1="559" x2="354" y2="619" stroke="#465F76" stroke-width="1.6"/>
+<line x1="491" y1="559" x2="491" y2="619" stroke="#CBD9E3" stroke-width="1"/>
+<text x="68" y="596.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">场景 12</text>
+<line x1="354" y1="581" x2="332.86707651723043" y2="581" stroke="#19568C" stroke-width="3"/>
+<circle cx="332.86707651723043" cy="581" r="6" fill="#19568C"/>
+<text x="618" y="595.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#19568C">−3.86%</text>
+<line x1="354" y1="597" x2="362.3273720267837" y2="597" stroke="#C14B08" stroke-width="3"/>
+<rect x="356.3273720267837" y="591" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="726" y="595.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#C14B08">+1.52%</text>
+<line x1="217" y1="620" x2="217" y2="680" stroke="#CBD9E3" stroke-width="1"/>
+<line x1="354" y1="620" x2="354" y2="680" stroke="#465F76" stroke-width="1.6"/>
+<line x1="491" y1="620" x2="491" y2="680" stroke="#CBD9E3" stroke-width="1"/>
+<text x="68" y="657.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">场景 18</text>
+<line x1="354" y1="642" x2="391.54283008814303" y2="642" stroke="#19568C" stroke-width="3"/>
+<circle cx="391.54283008814303" cy="642" r="6" fill="#19568C"/>
+<text x="618" y="656.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#19568C">+6.85%</text>
+<line x1="354" y1="658" x2="344.6940194684976" y2="658" stroke="#C14B08" stroke-width="3"/>
+<rect x="338.6940194684976" y="652" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="726" y="656.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#C14B08">−1.70%</text>
+<rect x="60" y="683" width="716" height="56" rx="4" fill="#F0F5F9"/>
+<line x1="217" y1="681" x2="217" y2="741" stroke="#CBD9E3" stroke-width="1"/>
+<line x1="354" y1="681" x2="354" y2="741" stroke="#465F76" stroke-width="1.6"/>
+<line x1="491" y1="681" x2="491" y2="741" stroke="#CBD9E3" stroke-width="1"/>
+<text x="68" y="718.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">场景 20</text>
+<line x1="354" y1="703" x2="242.80782096604565" y2="703" stroke="#19568C" stroke-width="3"/>
+<circle cx="242.80782096604565" cy="703" r="6" fill="#19568C"/>
+<text x="618" y="717.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#19568C">−20.29%</text>
+<line x1="354" y1="719" x2="358.5345291809269" y2="719" stroke="#C14B08" stroke-width="3"/>
+<rect x="352.5345291809269" y="713" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="726" y="717.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#C14B08">+0.83%</text>
+<text x="831" y="238.36" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="26" font-weight="700" fill="#09213E">无竞争吞吐</text>
+<text x="1052" y="236.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="400" fill="#465F76">正值较快</text>
+<text x="1535" y="236.56" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="700" fill="#00736C">双方过筛 4/5</text>
+<text x="833" y="295.84" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#465F76">锁操作对</text>
+<circle cx="1319" cy="289" r="6" fill="#19568C"/>
+<text x="1332" y="296.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#19568C">正序</text>
+<rect x="1422" y="283" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="1441" y="296.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#C14B08">反序</text>
+<text x="982" y="295.12" text-anchor="middle" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="17" font-weight="400" fill="#465F76">−25%</text>
+<text x="1119" y="295.12" text-anchor="middle" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="17" font-weight="400" fill="#465F76">0%</text>
+<text x="1256" y="295.12" text-anchor="middle" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="17" font-weight="400" fill="#465F76">25%</text>
+<rect x="825" y="317" width="716" height="56" rx="4" fill="#F0F5F9"/>
+<line x1="982" y1="315" x2="982" y2="375" stroke="#CBD9E3" stroke-width="1"/>
+<line x1="1119" y1="315" x2="1119" y2="375" stroke="#465F76" stroke-width="1.6"/>
+<line x1="1256" y1="315" x2="1256" y2="375" stroke="#CBD9E3" stroke-width="1"/>
+<text x="833" y="352.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">mutex</text>
+<line x1="1119" y1="337" x2="1035.0563048623244" y2="337" stroke="#19568C" stroke-width="3"/>
+<circle cx="1035.0563048623244" cy="337" r="6" fill="#19568C"/>
+<text x="1383" y="351.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#19568C">−15.32%</text>
+<line x1="1119" y1="353" x2="1111.125877869258" y2="353" stroke="#C14B08" stroke-width="3"/>
+<rect x="1105.125877869258" y="347" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="1491" y="351.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#C14B08">−1.44%</text>
+<line x1="982" y1="376" x2="982" y2="436" stroke="#CBD9E3" stroke-width="1"/>
+<line x1="1119" y1="376" x2="1119" y2="436" stroke="#465F76" stroke-width="1.6"/>
+<line x1="1256" y1="376" x2="1256" y2="436" stroke="#CBD9E3" stroke-width="1"/>
+<text x="833" y="413.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">rwsem 写</text>
+<line x1="1119" y1="398" x2="1103.0619769818875" y2="398" stroke="#19568C" stroke-width="3"/>
+<circle cx="1103.0619769818875" cy="398" r="6" fill="#19568C"/>
+<text x="1383" y="412.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#19568C">−2.91%</text>
+<line x1="1119" y1="414" x2="1136.398152183387" y2="414" stroke="#C14B08" stroke-width="3"/>
+<rect x="1130.398152183387" y="408" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="1491" y="412.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#C14B08">+3.17%</text>
+<circle cx="1529" cy="406" r="5" fill="#00736C"/>
+<rect x="825" y="439" width="716" height="56" rx="4" fill="#F0F5F9"/>
+<line x1="982" y1="437" x2="982" y2="497" stroke="#CBD9E3" stroke-width="1"/>
+<line x1="1119" y1="437" x2="1119" y2="497" stroke="#465F76" stroke-width="1.6"/>
+<line x1="1256" y1="437" x2="1256" y2="497" stroke="#CBD9E3" stroke-width="1"/>
+<text x="833" y="474.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">rwsem 读</text>
+<line x1="1119" y1="459" x2="1128.9021999268434" y2="459" stroke="#19568C" stroke-width="3"/>
+<circle cx="1128.9021999268434" cy="459" r="6" fill="#19568C"/>
+<text x="1383" y="473.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#19568C">+1.81%</text>
+<line x1="1119" y1="475" x2="1125.2282446872373" y2="475" stroke="#C14B08" stroke-width="3"/>
+<rect x="1119.2282446872373" y="469" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="1491" y="473.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#C14B08">+1.14%</text>
+<circle cx="1529" cy="467" r="5" fill="#00736C"/>
+<line x1="982" y1="498" x2="982" y2="558" stroke="#CBD9E3" stroke-width="1"/>
+<line x1="1119" y1="498" x2="1119" y2="558" stroke="#465F76" stroke-width="1.6"/>
+<line x1="1256" y1="498" x2="1256" y2="558" stroke="#CBD9E3" stroke-width="1"/>
+<text x="833" y="535.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">任务 RW 写</text>
+<line x1="1119" y1="520" x2="1111.8319737797638" y2="520" stroke="#19568C" stroke-width="3"/>
+<circle cx="1111.8319737797638" cy="520" r="6" fill="#19568C"/>
+<text x="1383" y="534.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#19568C">−1.31%</text>
+<line x1="1119" y1="536" x2="1124.8755342752297" y2="536" stroke="#C14B08" stroke-width="3"/>
+<rect x="1118.8755342752297" y="530" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="1491" y="534.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#C14B08">+1.07%</text>
+<circle cx="1529" cy="528" r="5" fill="#00736C"/>
+<rect x="825" y="561" width="716" height="56" rx="4" fill="#F0F5F9"/>
+<line x1="982" y1="559" x2="982" y2="619" stroke="#CBD9E3" stroke-width="1"/>
+<line x1="1119" y1="559" x2="1119" y2="619" stroke="#465F76" stroke-width="1.6"/>
+<line x1="1256" y1="559" x2="1256" y2="619" stroke="#CBD9E3" stroke-width="1"/>
+<text x="833" y="596.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">任务 RW 读</text>
+<line x1="1119" y1="581" x2="1115.439407424508" y2="581" stroke="#19568C" stroke-width="3"/>
+<circle cx="1115.439407424508" cy="581" r="6" fill="#19568C"/>
+<text x="1383" y="595.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#19568C">−0.65%</text>
+<line x1="1119" y1="597" x2="1125.0868704467487" y2="597" stroke="#C14B08" stroke-width="3"/>
+<rect x="1119.0868704467487" y="591" width="12" height="12" rx="1" fill="#C14B08"/>
+<text x="1491" y="595.84" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="700" fill="#C14B08">+1.11%</text>
+<circle cx="1529" cy="589" r="5" fill="#00736C"/>
+<rect x="827" y="637" width="715" height="95" rx="9" fill="#FDF0E5"/>
+<text x="849" y="673.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#09213E">双侧均通过的单元用绿色圆点标识。</text>
+<text x="849" y="711.84" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="400" fill="#465F76">5% 约束同一构建跨启动的差异，图中绘制的是跨版本变化。</text>
+<rect x="17" y="792" width="1583" height="108" rx="0" fill="#F0F5F9"/>
+<rect x="65" y="817" width="5" height="55" rx="0" fill="#C14B08"/>
+<text x="89" y="834.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="700" fill="#09213E">补充观测  /  HOLD    两侧均满足原时钟和重复性条件的单元共 5/12。全表保留，不据此认定实测零开销。</text>
+<text x="89" y="870.48" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="400" fill="#465F76">每次启动每场景测量 1,024 次，吞吐取 3 批各 10 万对的速率中位数。场景 12、20 分别为双读者 rwsem、任务 RW。</text>
+</svg>

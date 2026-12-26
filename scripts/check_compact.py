@@ -73,6 +73,7 @@ def main():
     py('tests/regression/test_review_release.py')
     py('tests/proj63/latency16/review/from_git.py')
     py('evidence/proj63/arm64-kunpeng/verify.py','--all')
+    py('evidence/proj63/2026-12-26-stage4/verify.py')
     py('kernel/patches/stage3/prepare.py','--input','review')
     run(sys.executable,'-B','-S','tests/proj63/judge/pi.py')
     run('make','test-proj63-judge')

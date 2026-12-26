@@ -1,0 +1,1755 @@
+{
+  "schema": "proj63 stage4 summary 1",
+  "scope": "Frozen diagnostics, not a release benchmark. Timing cohorts are separate from RC1. Source digest keys are round/result filename.",
+  "archives": {
+    "1": {
+      "commit": "a5e093e37c0ab5737ed6ec8ec40ef289a4bbbb8b",
+      "evidence_zip_sha256": "26b260bf19a887746c4c01295795547221217f236a8ad591c0b53587a0b12bcd"
+    },
+    "2": {
+      "commit": "ec6dc833922fb958ccba74c5a57d168938ed8e9d",
+      "evidence_zip_sha256": "e851ccb43fe11c4775312602dc388c526736dacdc7957afe8dc7cc63efac45f1"
+    },
+    "3": {
+      "commit": "a51a10b4c03eccd47c815a43ff4c79ade41244fe",
+      "evidence_zip_sha256": "b6049b76738a725d3b416775e4a9cd81aaf2e54ea7e44167fb681bb5a0a663b5"
+    },
+    "4": {
+      "commit": "445446e12524357d9dff6db1cd99f7ae36c34773",
+      "evidence_zip_sha256": "ea05b2923b49ce38ed2b38282f3dac78aeb0b609773dba03c93015425b18fffc"
+    },
+    "5": {
+      "commit": "f01be621e4c3497282448d0a3098df0e087e2d3f",
+      "evidence_zip_sha256": "9af021c039f6ac9f9fa59705b9af4b7d257951d727b1fddd3bb2318c90deac46"
+    },
+    "6": {
+      "commit": "873f0dc7e6e64c249a653fa6f350fa695db789ef",
+      "evidence_zip_sha256": "f54a1c0d7b6fba00d70fe1c751fdb07ef34b9476b1b2699856b558945e35fa33"
+    },
+    "7": {
+      "commit": "e0df5f318816d5a3dac5b2f1adc95b35eb229496",
+      "evidence_zip_sha256": "da7ee8ceef1da7bb905772c690dd9d49623c291cc0bef27d8e2a936230dc8e02"
+    }
+  },
+  "formal": [
+    {
+      "freeze": "9e57df6a2a69280d6098858827a22af741262720",
+      "status": "HOLD",
+      "direct_pass_count": 12,
+      "throughput_pass_count": 8,
+      "direct": [
+        {
+          "arm": "N",
+          "id": 1,
+          "p50_gap_percent": 0.18640512007977683,
+          "p99_gap_percent": 5.756437154900658,
+          "passed": false
+        },
+        {
+          "arm": "N",
+          "id": 2,
+          "p50_gap_percent": 2.200230024569705,
+          "p99_gap_percent": 3.2129697597550195,
+          "passed": true
+        },
+        {
+          "arm": "N",
+          "id": 3,
+          "p50_gap_percent": 2.7846937830704683,
+          "p99_gap_percent": 8.80653548539316,
+          "passed": false
+        },
+        {
+          "arm": "N",
+          "id": 11,
+          "p50_gap_percent": 2.009697125193064,
+          "p99_gap_percent": 4.585203148989629,
+          "passed": true
+        },
+        {
+          "arm": "N",
+          "id": 12,
+          "p50_gap_percent": 0.4703175417629116,
+          "p99_gap_percent": 2.9407137439325353,
+          "passed": true
+        },
+        {
+          "arm": "N",
+          "id": 18,
+          "p50_gap_percent": 2.508112589606408,
+          "p99_gap_percent": 5.946677904322713,
+          "passed": false
+        },
+        {
+          "arm": "N",
+          "id": 20,
+          "p50_gap_percent": 2.855576887395574,
+          "p99_gap_percent": 14.289103421044421,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "id": 1,
+          "p50_gap_percent": 2.197652726604573,
+          "p99_gap_percent": 3.7600776133419207,
+          "passed": true
+        },
+        {
+          "arm": "Q",
+          "id": 2,
+          "p50_gap_percent": 1.886820672740574,
+          "p99_gap_percent": 3.575451286358878,
+          "passed": true
+        },
+        {
+          "arm": "Q",
+          "id": 3,
+          "p50_gap_percent": 6.04353758024876,
+          "p99_gap_percent": 18.36233990757128,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "id": 11,
+          "p50_gap_percent": 0.13818009489208566,
+          "p99_gap_percent": 1.7703784728134708,
+          "passed": true
+        },
+        {
+          "arm": "Q",
+          "id": 12,
+          "p50_gap_percent": 2.1811781713213922,
+          "p99_gap_percent": 6.34308532214013,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "id": 18,
+          "p50_gap_percent": 1.2799572380352404,
+          "p99_gap_percent": 13.598127359517603,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "id": 20,
+          "p50_gap_percent": 1.6697870606863192,
+          "p99_gap_percent": 10.554260839373104,
+          "passed": false
+        },
+        {
+          "arm": "G",
+          "id": 1,
+          "p50_gap_percent": 0.5789126628618204,
+          "p99_gap_percent": 3.7820865606516936,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "id": 2,
+          "p50_gap_percent": 0.3679033155387671,
+          "p99_gap_percent": 2.853809386776159,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "id": 3,
+          "p50_gap_percent": 3.9163292898973854,
+          "p99_gap_percent": 4.4800605129591275,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "id": 11,
+          "p50_gap_percent": 0.4057042416078679,
+          "p99_gap_percent": 0.2552309921404054,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "id": 12,
+          "p50_gap_percent": 4.102175125372385,
+          "p99_gap_percent": 2.6141050662599734,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "id": 18,
+          "p50_gap_percent": 1.626998961265977,
+          "p99_gap_percent": 0.8365470551739782,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "id": 20,
+          "p50_gap_percent": 1.1268846206314223,
+          "p99_gap_percent": 9.741732314771994,
+          "passed": false
+        }
+      ],
+      "throughput": [
+        {
+          "arm": "N",
+          "family": 0,
+          "read": 0,
+          "gap_percent": 0.4109481472433265,
+          "passed": true
+        },
+        {
+          "arm": "N",
+          "family": 1,
+          "read": 0,
+          "gap_percent": 6.80679934653773,
+          "passed": false
+        },
+        {
+          "arm": "N",
+          "family": 1,
+          "read": 1,
+          "gap_percent": 1.5987489966522346,
+          "passed": true
+        },
+        {
+          "arm": "N",
+          "family": 2,
+          "read": 0,
+          "gap_percent": 0.1832656538471151,
+          "passed": true
+        },
+        {
+          "arm": "N",
+          "family": 2,
+          "read": 1,
+          "gap_percent": 0.42934740599680943,
+          "passed": true
+        },
+        {
+          "arm": "Q",
+          "family": 0,
+          "read": 0,
+          "gap_percent": 13.736181323259814,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "family": 1,
+          "read": 0,
+          "gap_percent": 80.39825339869225,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "family": 1,
+          "read": 1,
+          "gap_percent": 87.00147224775615,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "family": 2,
+          "read": 0,
+          "gap_percent": 92.02681062453759,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "family": 2,
+          "read": 1,
+          "gap_percent": 73.64673552860461,
+          "passed": false
+        },
+        {
+          "arm": "G",
+          "family": 0,
+          "read": 0,
+          "gap_percent": 0.437108377165267,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "family": 1,
+          "read": 0,
+          "gap_percent": 0.11927037952262536,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "family": 1,
+          "read": 1,
+          "gap_percent": 0.5338606623671187,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "family": 2,
+          "read": 0,
+          "gap_percent": 0.558048488784141,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "family": 2,
+          "read": 1,
+          "gap_percent": 5.104597908041837,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "freeze": "ad979485827fb8922b9f18c64188a8c813ee15b6",
+      "status": "HOLD",
+      "direct_pass_count": 8,
+      "throughput_pass_count": 5,
+      "direct": [
+        {
+          "arm": "N",
+          "id": 1,
+          "p50_gap_percent": 0.27965732903525214,
+          "p99_gap_percent": 8.54602142412522,
+          "passed": false
+        },
+        {
+          "arm": "N",
+          "id": 2,
+          "p50_gap_percent": 1.891857642174355,
+          "p99_gap_percent": 2.2097461100806197,
+          "passed": true
+        },
+        {
+          "arm": "N",
+          "id": 3,
+          "p50_gap_percent": 0.3025457368895831,
+          "p99_gap_percent": 1.743125372389863,
+          "passed": true
+        },
+        {
+          "arm": "N",
+          "id": 11,
+          "p50_gap_percent": 0.6962774570967959,
+          "p99_gap_percent": 22.551699072842112,
+          "passed": false
+        },
+        {
+          "arm": "N",
+          "id": 12,
+          "p50_gap_percent": 0.3632720715260584,
+          "p99_gap_percent": 2.5124296727342186,
+          "passed": true
+        },
+        {
+          "arm": "N",
+          "id": 18,
+          "p50_gap_percent": 1.6514849451902167,
+          "p99_gap_percent": 16.743302061636218,
+          "passed": false
+        },
+        {
+          "arm": "N",
+          "id": 20,
+          "p50_gap_percent": 3.0015426419392313,
+          "p99_gap_percent": 96.00458708573333,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "id": 1,
+          "p50_gap_percent": 1.1400787063611495,
+          "p99_gap_percent": 13.028161185892559,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "id": 2,
+          "p50_gap_percent": 0.9816791439690309,
+          "p99_gap_percent": 13.407050708994761,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "id": 3,
+          "p50_gap_percent": 3.1322167264705896,
+          "p99_gap_percent": 16.16914856845032,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "id": 11,
+          "p50_gap_percent": 1.4814331133995562,
+          "p99_gap_percent": 7.476243342489308,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "id": 12,
+          "p50_gap_percent": 0.8369281697996744,
+          "p99_gap_percent": 28.91431941205682,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "id": 18,
+          "p50_gap_percent": 0.19451081980392596,
+          "p99_gap_percent": 6.111275677852699,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "id": 20,
+          "p50_gap_percent": 2.2846329354030193,
+          "p99_gap_percent": 3.619846142994764,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "id": 1,
+          "p50_gap_percent": 0.11846351859158027,
+          "p99_gap_percent": 3.2781860350453664,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "id": 2,
+          "p50_gap_percent": 0.01827527186073369,
+          "p99_gap_percent": 5.352172531206301,
+          "passed": false
+        },
+        {
+          "arm": "G",
+          "id": 3,
+          "p50_gap_percent": 1.675112864305282,
+          "p99_gap_percent": 7.496232403318912,
+          "passed": false
+        },
+        {
+          "arm": "G",
+          "id": 11,
+          "p50_gap_percent": 5.810571073363296,
+          "p99_gap_percent": 6.9795133226274935,
+          "passed": false
+        },
+        {
+          "arm": "G",
+          "id": 12,
+          "p50_gap_percent": 0.12601825903758848,
+          "p99_gap_percent": 2.0931138516959455,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "id": 18,
+          "p50_gap_percent": 2.035893856436661,
+          "p99_gap_percent": 1.920663892694022,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "id": 20,
+          "p50_gap_percent": 0.06208315146721074,
+          "p99_gap_percent": 3.077462556389875,
+          "passed": true
+        }
+      ],
+      "throughput": [
+        {
+          "arm": "N",
+          "family": 0,
+          "read": 0,
+          "gap_percent": 16.82686992697757,
+          "passed": false
+        },
+        {
+          "arm": "N",
+          "family": 1,
+          "read": 0,
+          "gap_percent": 19.602826345617505,
+          "passed": false
+        },
+        {
+          "arm": "N",
+          "family": 1,
+          "read": 1,
+          "gap_percent": 4.955222537239538,
+          "passed": true
+        },
+        {
+          "arm": "N",
+          "family": 2,
+          "read": 0,
+          "gap_percent": 6.603917213709351,
+          "passed": false
+        },
+        {
+          "arm": "N",
+          "family": 2,
+          "read": 1,
+          "gap_percent": 6.601212683385965,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "family": 0,
+          "read": 0,
+          "gap_percent": 8.514041696929976,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "family": 1,
+          "read": 0,
+          "gap_percent": 86.91774427822808,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "family": 1,
+          "read": 1,
+          "gap_percent": 92.13513918373584,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "family": 2,
+          "read": 0,
+          "gap_percent": 88.03949577725986,
+          "passed": false
+        },
+        {
+          "arm": "Q",
+          "family": 2,
+          "read": 1,
+          "gap_percent": 78.56083466223734,
+          "passed": false
+        },
+        {
+          "arm": "G",
+          "family": 0,
+          "read": 0,
+          "gap_percent": 8.125005301867098,
+          "passed": false
+        },
+        {
+          "arm": "G",
+          "family": 1,
+          "read": 0,
+          "gap_percent": 2.850155566259994,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "family": 1,
+          "read": 1,
+          "gap_percent": 4.639038101811558,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "family": 2,
+          "read": 0,
+          "gap_percent": 4.854464196019519,
+          "passed": true
+        },
+        {
+          "arm": "G",
+          "family": 2,
+          "read": 1,
+          "gap_percent": 4.765918490392538,
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "r4": {
+    "stay": {
+      "S": 6,
+      "F": 1
+    },
+    "back": {
+      "F": 10
+    },
+    "W_vs_B_pct": {
+      "p99": 0.389,
+      "cpu": -3.002
+    }
+  },
+  "r5": {
+    "dispatch_boundary": [
+      {
+        "remote": {
+          "FF": 87,
+          "SF": 1,
+          "SS": 2,
+          "FS": 2
+        },
+        "local": {
+          "FF": 77,
+          "SF": 2,
+          "SS": 5,
+          "FS": 2,
+          "F?": 1,
+          "??": 2
+        },
+        "return": {
+          "FF": 84,
+          "FS": 4,
+          "SF": 7
+        },
+        "occupied": {
+          "FF": 82,
+          "FS": 3,
+          "SF": 7
+        }
+      },
+      {
+        "remote": {
+          "FF": 83,
+          "F?": 1,
+          "FS": 4,
+          "SF": 2,
+          "SS": 2
+        },
+        "local": {
+          "FF": 79,
+          "FS": 2,
+          "SS": 6,
+          "F?": 1,
+          "SF": 1
+        },
+        "return": {
+          "FF": 82,
+          "SF": 11,
+          "S?": 1,
+          "FS": 1
+        },
+        "occupied": {
+          "FF": 76,
+          "?F": 1,
+          "SF": 11,
+          "FS": 3,
+          "SS": 1
+        }
+      }
+    ],
+    "W_equal_boot_tail_pct": {
+      "lead": 23.676,
+      "state": 22.654,
+      "retire": 9.31,
+      "post": 1.117,
+      "waking": 0.228,
+      "activation": 39.036,
+      "runnable": 1.65,
+      "resume": 0.7,
+      "finish": 1.63
+    },
+    "idle_probe": {
+      "mean_cpus": {
+        "default": 1.071662828364401,
+        "poll": 5.714563183568941
+      },
+      "remote_ns": {
+        "default": 5671.0,
+        "poll": 158.5
+      }
+    }
+  },
+  "r6": {
+    "P": {
+      "n": 1152,
+      "first_switches": 0,
+      "last_switches": 354,
+      "enrollment": {
+        "after_first_lock_return": {
+          "n": 740,
+          "switches": 0
+        },
+        "before_first_lock_return": {
+          "n": 7,
+          "switches": 7
+        },
+        "before_writer_selection": {
+          "n": 347,
+          "switches": 347
+        },
+        "not_enrolled": {
+          "n": 58,
+          "switches": 0
+        }
+      }
+    },
+    "E": {
+      "n": 1152,
+      "first_switches": 0,
+      "last_switches": 0,
+      "enrollment": {
+        "after_first_lock_return": {
+          "n": 1067,
+          "switches": 0
+        },
+        "not_enrolled": {
+          "n": 85,
+          "switches": 0
+        }
+      },
+      "helper": {
+        "enrolled": 126,
+        "state_switches": 0,
+        "retire_switches": 0
+      }
+    }
+  },
+  "r7": {
+    "calibration": {
+      "usable": true,
+      "calibrations": 384,
+      "frames": 29742
+    },
+    "first": [
+      {
+        "boot": 2,
+        "epoch": 11,
+        "cpu": 5,
+        "index": 69,
+        "pre": [
+          24984212.666666668,
+          6995282.0,
+          1414680.6666666667
+        ],
+        "post": [
+          24987801.0,
+          11697267.666666666,
+          2345119.0
+        ]
+      },
+      {
+        "boot": 4,
+        "epoch": 2,
+        "cpu": 0,
+        "index": 60,
+        "pre": [
+          24985911.333333332,
+          6737168.333333333,
+          1386267.0
+        ],
+        "post": [
+          24988954.666666668,
+          12412297.333333334,
+          2597783.0
+        ]
+      },
+      {
+        "boot": 4,
+        "epoch": 2,
+        "cpu": 5,
+        "index": 60,
+        "pre": [
+          24984448.666666668,
+          6723476.333333333,
+          1388307.3333333333
+        ],
+        "post": [
+          24988657.666666668,
+          11984343.333333334,
+          2510617.0
+        ]
+      },
+      {
+        "boot": 4,
+        "epoch": 12,
+        "cpu": 0,
+        "index": 78,
+        "pre": [
+          24983923.666666668,
+          6701204.0,
+          1374197.0
+        ],
+        "post": [
+          24990141.666666668,
+          12330689.333333334,
+          2592323.0
+        ]
+      },
+      {
+        "boot": 4,
+        "epoch": 22,
+        "cpu": 0,
+        "index": 76,
+        "pre": [
+          24984554.333333332,
+          6746381.666666667,
+          1347736.6666666667
+        ],
+        "post": [
+          24989857.666666668,
+          11390782.333333334,
+          2299265.6666666665
+        ]
+      },
+      {
+        "boot": 5,
+        "epoch": 7,
+        "cpu": 5,
+        "index": 58,
+        "pre": [
+          24983565.0,
+          6819557.0,
+          1419734.0
+        ],
+        "post": [
+          24988091.0,
+          11840695.0,
+          2470108.6666666665
+        ]
+      },
+      {
+        "boot": 6,
+        "epoch": 2,
+        "cpu": 5,
+        "index": 65,
+        "pre": [
+          24983401.666666668,
+          6738090.0,
+          1451376.3333333333
+        ],
+        "post": [
+          24989104.333333332,
+          11928111.0,
+          2630658.6666666665
+        ]
+      },
+      {
+        "boot": 6,
+        "epoch": 9,
+        "cpu": 5,
+        "index": 49,
+        "pre": [
+          24982775.0,
+          6683566.666666667,
+          1405262.6666666667
+        ],
+        "post": [
+          24987168.0,
+          11502884.666666666,
+          2500889.0
+        ]
+      },
+      {
+        "boot": 7,
+        "epoch": 11,
+        "cpu": 0,
+        "index": 4,
+        "pre": [
+          24986928.0,
+          8034465.666666667,
+          1727461.0
+        ],
+        "post": [
+          24989551.0,
+          11383330.0,
+          2425421.0
+        ]
+      },
+      {
+        "boot": 7,
+        "epoch": 20,
+        "cpu": 0,
+        "index": 26,
+        "pre": [
+          24986336.666666668,
+          8121886.666666667,
+          1692048.0
+        ],
+        "post": [
+          24989459.333333332,
+          11759842.666666666,
+          2446514.0
+        ]
+      },
+      {
+        "boot": 8,
+        "epoch": 19,
+        "cpu": 5,
+        "index": 39,
+        "pre": [
+          24981092.666666668,
+          6709731.0,
+          1417713.0
+        ],
+        "post": [
+          24986144.333333332,
+          11521969.0,
+          2456783.3333333335
+        ]
+      },
+      {
+        "boot": 8,
+        "epoch": 22,
+        "cpu": 0,
+        "index": 73,
+        "pre": [
+          24987476.0,
+          6757080.666666667,
+          1427658.3333333333
+        ],
+        "post": [
+          24987160.0,
+          10316620.666666666,
+          2220694.0
+        ]
+      }
+    ],
+    "stable": [
+      {
+        "boot": 2,
+        "epoch": 4,
+        "cpu": 5,
+        "index": 69,
+        "pre": [
+          24983208.0,
+          6739969.666666667,
+          1378665.6666666667
+        ],
+        "post": [
+          24983143.333333332,
+          6721243.666666667,
+          1374972.3333333333
+        ]
+      },
+      {
+        "boot": 4,
+        "epoch": 17,
+        "cpu": 0,
+        "index": 64,
+        "pre": [
+          24985656.0,
+          6730115.666666667,
+          1369174.6666666667
+        ],
+        "post": [
+          24983807.666666668,
+          6764178.666666667,
+          1369812.0
+        ]
+      },
+      {
+        "boot": 4,
+        "epoch": 15,
+        "cpu": 5,
+        "index": 44,
+        "pre": [
+          24983219.0,
+          6689927.0,
+          1377636.6666666667
+        ],
+        "post": [
+          24982840.333333332,
+          6719049.666666667,
+          1368954.0
+        ]
+      },
+      {
+        "boot": 4,
+        "epoch": 19,
+        "cpu": 0,
+        "index": 78,
+        "pre": [
+          24983425.333333332,
+          6758077.0,
+          1365471.0
+        ],
+        "post": [
+          24983405.333333332,
+          6754181.333333333,
+          1355705.3333333333
+        ]
+      },
+      {
+        "boot": 4,
+        "epoch": 7,
+        "cpu": 0,
+        "index": 76,
+        "pre": [
+          24984607.333333332,
+          6721260.333333333,
+          1389639.3333333333
+        ],
+        "post": [
+          24981283.0,
+          6724267.333333333,
+          1388598.0
+        ]
+      },
+      {
+        "boot": 5,
+        "epoch": 8,
+        "cpu": 5,
+        "index": 42,
+        "pre": [
+          24982833.333333332,
+          6724930.0,
+          1419643.0
+        ],
+        "post": [
+          24985562.0,
+          6705866.0,
+          1440418.6666666667
+        ]
+      },
+      {
+        "boot": 6,
+        "epoch": 23,
+        "cpu": 5,
+        "index": 69,
+        "pre": [
+          24983310.666666668,
+          6694922.333333333,
+          1394391.6666666667
+        ],
+        "post": [
+          24986089.333333332,
+          6705617.0,
+          1401312.0
+        ]
+      },
+      {
+        "boot": 6,
+        "epoch": 3,
+        "cpu": 5,
+        "index": 45,
+        "pre": [
+          24983550.666666668,
+          6779880.666666667,
+          1470930.3333333333
+        ],
+        "post": [
+          24983352.333333332,
+          6772333.666666667,
+          1464003.3333333333
+        ]
+      },
+      {
+        "boot": 7,
+        "epoch": 9,
+        "cpu": 0,
+        "index": 4,
+        "pre": [
+          24986416.0,
+          7996113.666666667,
+          1737143.3333333333
+        ],
+        "post": [
+          24986293.666666668,
+          7865121.666666667,
+          1692589.0
+        ]
+      },
+      {
+        "boot": 7,
+        "epoch": 18,
+        "cpu": 0,
+        "index": 26,
+        "pre": [
+          24985765.0,
+          7746718.0,
+          1604746.0
+        ],
+        "post": [
+          24986842.666666668,
+          7947344.0,
+          1670363.6666666667
+        ]
+      },
+      {
+        "boot": 8,
+        "epoch": 7,
+        "cpu": 5,
+        "index": 39,
+        "pre": [
+          24983087.333333332,
+          6722645.666666667,
+          1397818.6666666667
+        ],
+        "post": [
+          24983403.666666668,
+          6786485.666666667,
+          1438268.3333333333
+        ]
+      },
+      {
+        "boot": 8,
+        "epoch": 10,
+        "cpu": 0,
+        "index": 77,
+        "pre": [
+          24983786.333333332,
+          6687562.0,
+          1397177.3333333333
+        ],
+        "post": [
+          24984815.666666668,
+          6760467.333333333,
+          1417602.6666666667
+        ]
+      }
+    ],
+    "case_points": [
+      {
+        "boot": 4,
+        "epoch": 22,
+        "cpu": 0,
+        "index": 76,
+        "streams": [
+          {
+            "cpu": 0,
+            "epoch": 22,
+            "switches": 0,
+            "code": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFSSSSSS"
+          },
+          {
+            "cpu": 5,
+            "epoch": 22,
+            "switches": 1,
+            "code": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"
+          },
+          {
+            "cpu": 0,
+            "epoch": 23,
+            "switches": 0,
+            "code": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSS?FFFFFFFFFF?SSSSSSSSSSSSSS"
+          },
+          {
+            "cpu": 5,
+            "epoch": 23,
+            "switches": 0,
+            "code": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"
+          }
+        ],
+        "migration_bounds_300ms": {
+          "20": [
+            0,
+            0
+          ],
+          "21": [
+            0,
+            0
+          ],
+          "24": [
+            0,
+            0
+          ],
+          "25": [
+            0,
+            0
+          ]
+        }
+      }
+    ],
+    "changes": {
+      "first_cpi": 71.88114,
+      "first_cycles_per_ns": -1.23276,
+      "first_instructions": 0.01722,
+      "stable_cpi": 0.10333,
+      "stable_cycles_per_ns": 0.0549,
+      "stable_instructions": -0.00017
+    },
+    "first_vp": {
+      "1": {
+        "n": 11,
+        "case": {
+          "inside": 4,
+          "overlap_only": 1,
+          "none": 6
+        },
+        "control": {
+          "none": 10,
+          "overlap_only": 1
+        },
+        "preceding": {
+          "overlap_only": 4,
+          "inside": 1,
+          "none": 6
+        },
+        "fast_under_migration": 3
+      },
+      "2": {
+        "n": 15,
+        "case": {
+          "none": 3,
+          "inside": 12
+        },
+        "control": {
+          "none": 12,
+          "inside": 2,
+          "overlap_only": 1
+        },
+        "preceding": {
+          "none": 3,
+          "overlap_only": 6,
+          "inside": 6
+        },
+        "fast_under_migration": 5
+      },
+      "3": {
+        "n": 12,
+        "case": {
+          "none": 7,
+          "inside": 5
+        },
+        "control": {
+          "inside": 3,
+          "none": 8,
+          "overlap_only": 1
+        },
+        "preceding": {
+          "none": 7,
+          "overlap_only": 5
+        },
+        "fast_under_migration": 7
+      }
+    },
+    "P_writer": {
+      "n": 1152,
+      "submit_to_pending_ns": [
+        4644.0,
+        14039.5
+      ],
+      "tail_pct": 54.9199315160116,
+      "median_ns": {
+        "submit_to_writer": 4778.5,
+        "activate_to_selected": 421.0,
+        "unlock_to_got": 5837.0
+      },
+      "tail_by_boot": [
+        [
+          13451,
+          17834
+        ],
+        [
+          15705,
+          19948
+        ],
+        [
+          4569,
+          16111
+        ],
+        [
+          16761,
+          20919
+        ],
+        [
+          20559,
+          23785
+        ],
+        [
+          11192,
+          30989
+        ],
+        [
+          6212,
+          40325
+        ],
+        [
+          47129,
+          76925
+        ],
+        [
+          6924,
+          44664
+        ],
+        [
+          7313,
+          45987
+        ],
+        [
+          14628,
+          18967
+        ],
+        [
+          15921,
+          21451
+        ]
+      ]
+    },
+    "N_writer": {
+      "routes": {
+        "direct_n": 1150,
+        "async_on_cpu": 2
+      },
+      "median_ns": {
+        "match_to_activate": 340.0,
+        "activate_to_selected": 5069.5,
+        "unlock_to_got": 5881.0
+      },
+      "schedule_ns": {
+        "activate_to_schedule": 4844.5,
+        "schedule_to_locked": 40.0
+      },
+      "send_ns": 3682.5
+    },
+    "P_clock": {
+      "n": 1152,
+      "complete": 1152,
+      "full_chain": 1151,
+      "medians_ns": {
+        "cpu": 2936.5,
+        "before_switch": 1172.5,
+        "across_switches": 0.0,
+        "after_switch": 1703.5,
+        "remaining_task_clock": 1703.5,
+        "post_clock_residual": 0.0,
+        "wall_after_switch": 385.5,
+        "post_minus_wall": 1312.0,
+        "activate_to_preempt_done": 161.0,
+        "preempt_done_to_sched_lock": 400.0,
+        "activate_to_pick": 946.5,
+        "activate_to_finish": 1163.0,
+        "task_clock_change": 0.0,
+        "post_minus_wall_minus_age": 101.0
+      }
+    },
+    "N_clock": {
+      "n": 1152,
+      "complete": 1152,
+      "full_chain": 1152,
+      "medians_ns": {
+        "cpu": 6695.0,
+        "before_switch": 731.0,
+        "across_switches": 0.0,
+        "after_switch": 5938.5,
+        "remaining_task_clock": 5938.5,
+        "post_clock_residual": 0.0,
+        "wall_after_switch": 311.0,
+        "post_minus_wall": 5630.0,
+        "activate_to_preempt_done": 3987.0,
+        "preempt_done_to_sched_lock": 1112.0,
+        "activate_to_pick": 5315.5,
+        "activate_to_finish": 5501.0,
+        "task_clock_change": 0.0,
+        "post_minus_wall_minus_age": 101.0
+      }
+    },
+    "P_comparisons": {
+      "full": {
+        "P-N": {
+          "rounds_pct": {
+            "p99": [
+              -30.075,
+              -36.537,
+              119.919,
+              38.573,
+              -4.61,
+              13.249
+            ],
+            "cpu": [
+              97.924,
+              526.394,
+              149.383,
+              453.055,
+              430.929,
+              550.753
+            ]
+          },
+          "medians_pct": [
+            4.319,
+            441.992
+          ],
+          "both_lower": 0
+        },
+        "P-C": {
+          "rounds_pct": {
+            "p99": [
+              -43.828,
+              -56.306,
+              -37.48,
+              -44.052,
+              4.055,
+              78.888
+            ],
+            "cpu": [
+              -69.321,
+              -15.533,
+              -68.684,
+              -46.627,
+              -16.704,
+              379.516
+            ]
+          },
+          "medians_pct": [
+            -40.654,
+            -31.665
+          ],
+          "both_lower": 4
+        },
+        "P-X": {
+          "rounds_pct": {
+            "p99": [
+              414.837,
+              -65.493,
+              -17.594,
+              -43.883,
+              -7.266,
+              12.405
+            ],
+            "cpu": [
+              232.415,
+              465.298,
+              241.661,
+              378.22,
+              422.862,
+              597.524
+            ]
+          },
+          "medians_pct": [
+            -12.43,
+            400.541
+          ],
+          "both_lower": 0
+        }
+      },
+      "again": {
+        "P-N": {
+          "rounds_pct": {
+            "p99": [
+              -57.504,
+              -22.922,
+              13.074,
+              -2.098,
+              -40.804,
+              5.452
+            ],
+            "cpu": [
+              63.576,
+              28.212,
+              534.442,
+              538.765,
+              513.229,
+              469.179
+            ]
+          },
+          "medians_pct": [
+            -12.51,
+            491.204
+          ],
+          "both_lower": 0
+        },
+        "P-C": {
+          "rounds_pct": {
+            "p99": [
+              -58.399,
+              -23.88,
+              -2.306,
+              52.863,
+              153.641,
+              118.655
+            ],
+            "cpu": [
+              -72.134,
+              -77.869,
+              -5.728,
+              263.084,
+              364.927,
+              90.31
+            ]
+          },
+          "medians_pct": [
+            25.279,
+            42.291
+          ],
+          "both_lower": 3
+        },
+        "P-X": {
+          "rounds_pct": {
+            "p99": [
+              -9.705,
+              -23.289,
+              42.541,
+              -43.594,
+              7.239,
+              1.537
+            ],
+            "cpu": [
+              200.24,
+              48.674,
+              487.253,
+              527.559,
+              507.64,
+              529.07
+            ]
+          },
+          "medians_pct": [
+            -4.084,
+            497.447
+          ],
+          "both_lower": 0
+        }
+      },
+      "cell": {
+        "P-N": {
+          "rounds_pct": {
+            "p99": [
+              34.17,
+              27.661,
+              -10.831,
+              5.89,
+              15.326,
+              -25.768
+            ],
+            "cpu": [
+              283.449,
+              176.814,
+              564.323,
+              131.899,
+              137.619,
+              525.46
+            ]
+          },
+          "medians_pct": [
+            10.608,
+            230.131
+          ],
+          "both_lower": 0
+        },
+        "P-C": {
+          "rounds_pct": {
+            "p99": [
+              26.4,
+              60.609,
+              -5.185,
+              -2.99,
+              -2.943,
+              -11.331
+            ],
+            "cpu": [
+              -1.411,
+              -3.355,
+              2.393,
+              -5.674,
+              -1.135,
+              0.252
+            ]
+          },
+          "medians_pct": [
+            -2.967,
+            -1.273
+          ],
+          "both_lower": 2
+        },
+        "P-X": {
+          "rounds_pct": {
+            "p99": [
+              -2.011,
+              -13.365,
+              -15.298,
+              1.449,
+              -13.769,
+              -37.692
+            ],
+            "cpu": [
+              284.699,
+              173.143,
+              544.322,
+              130.14,
+              136.795,
+              516.841
+            ]
+          },
+          "medians_pct": [
+            -13.567,
+            228.921
+          ],
+          "both_lower": 0
+        }
+      },
+      "reverse": {
+        "P-N": {
+          "rounds_pct": {
+            "p99": [
+              9.064,
+              7.29,
+              -6.067,
+              18.867,
+              -5.35,
+              -16.713
+            ],
+            "cpu": [
+              560.341,
+              305.506,
+              193.446,
+              292.018,
+              182.358,
+              297.227
+            ]
+          },
+          "medians_pct": [
+            0.97,
+            294.622
+          ],
+          "both_lower": 0
+        },
+        "P-C": {
+          "rounds_pct": {
+            "p99": [
+              1.751,
+              11.55,
+              40.904,
+              25.049,
+              -6.925,
+              40.642
+            ],
+            "cpu": [
+              0.652,
+              0.724,
+              4.162,
+              -0.792,
+              -2.308,
+              7.629
+            ]
+          },
+          "medians_pct": [
+            18.3,
+            0.688
+          ],
+          "both_lower": 1
+        },
+        "P-X": {
+          "rounds_pct": {
+            "p99": [
+              36.018,
+              8.127,
+              -14.95,
+              6.275,
+              36.251,
+              3.102
+            ],
+            "cpu": [
+              541.554,
+              301.312,
+              186.044,
+              283.478,
+              184.003,
+              299.116
+            ]
+          },
+          "medians_pct": [
+            7.201,
+            291.297
+          ],
+          "both_lower": 0
+        }
+      }
+    }
+  },
+  "source_sha256": {
+    "4/recovery.json": "d4dd614104ec1972f9f02da8d4a25dc92fa19c5a75d97db1891e140b01ecc70f",
+    "4/cross-cost.json": "1b1f01d4a826b33765a29bdbd36580d2583c885a0efa6b5a19a0c88d8867f6fa",
+    "5/dispatch.json": "f01352b5029f7621ace29aea898ac92c2a72678ed33a8c28aa15b21413ba3eb4",
+    "5/dispatch-repeat.json": "2de60dda39896ebd0349489e786a52f97b67c4752873f432f03e56ae12ae64d7",
+    "5/timeline.json": "32e446d4bc302bcfd76931c0d2482c537c205ced921691f5458a8765af2c2fbb",
+    "5/idle.json": "a2470b5a4af6f007721fc166d5529b5654bbf3f3660675cdb2540918e25b31ec",
+    "6/exits.json": "5b819e084f5f4199b661502e8cff43e96f72acc98350e94dd2d978294fd5e84f",
+    "6/turnstats.json": "8e8725d84384b6f280c51dfcc335b23d9a277757c6a323eb02c5f860cf0c7fc0",
+    "7/cycles.json": "99378fbae42d03f808bd302c5a10ccec52df690c788e867e63cddf44c6219c96",
+    "7/interior.json": "5a28342d232a6f313be29798b3685105321c86c06030f26784208b7df85d3477",
+    "7/lag1.json": "cd2766756d2ffa27e94a3824f54584e7a8804e9f6b9e6e86933cf53b07d0bd2c",
+    "7/lag2.json": "204596b64a620d3802320356aaa9b002e90ec1901cf7845c86654e2e51c10738",
+    "7/lag3.json": "d300ad22bcbbacc90e87fce323867e6c47cae05479c0cfc1280c66ac89d5ce89",
+    "7/writer.json": "cb63ed6162294a6adc3e9f169efe768f2605a88bd6d14d2eff6461630c82c01b",
+    "7/direct.json": "03721b8fe997c5b34fc6f065b07744a929bb3f8cdbff4a1fdf198d77c1f3db19",
+    "7/chargeP.json": "ef0695efaa84808f8ce45c2bece6126b223ea73279c9f28de7f47b6e7fa1cd9d",
+    "7/chargeN.json": "4ef80f377d249b2457cde35d1c30d662f3e52ad9af63443e94f0bf6138dcdb25",
+    "7/outcomes.json": "47c073f8720d6474184ccaa6873d15d6b93aa6eb8ee430315b5377f4871372eb",
+    "7/historical-formal.json": "aafa0d5272e60522eccbbab0ffb8807ec70e357b6b20f6452f4d0f4d25ea555d",
+    "1/summary.json": "c10e30997626737349dae74c0bf37912a5bb221d61c61473c9f9b28343d6815b",
+    "3/diagnostic-ack.json": "731486e9729197e2d24fdbbc3c1995766d9cc6180671176efd4711e30ec48c77"
+  },
+  "r1": {
+    "B_vs_Q": {
+      "n": 384,
+      "pct_readers": -3.78,
+      "pct_w2": -13.59,
+      "pct_w0_p99": 10.4,
+      "pct_w0": -4.67
+    },
+    "by_scene": {
+      "2": {
+        "n": 24,
+        "pct_readers": -50.2,
+        "pct_w2": -18.27,
+        "pct_w0_p99": 171.62,
+        "pct_w0": -17.77
+      },
+      "3": {
+        "n": 24,
+        "pct_readers": -48.06,
+        "pct_w2": -16.51,
+        "pct_w0_p99": 111.66,
+        "pct_w0": -16.07
+      }
+    },
+    "handoff": {
+      "native": {
+        "n": 1536,
+        "high_first": 0,
+        "release_to_high_median_ns": 12310.25,
+        "release_to_high_p99_ns": 18142.0,
+        "release_to_all_median_ns": 18363.0,
+        "release_to_all_p99_ns": 27707.0,
+        "solo_ns": {
+          "read": 3.3565673828125,
+          "write": 4.59918212890625,
+          "try_read": 3.02972412109375,
+          "try_write": 5.199676513671875
+        }
+      },
+      "spin": {
+        "n": 1536,
+        "high_first": 1536,
+        "release_to_high_median_ns": 791.5,
+        "release_to_high_p99_ns": 3244.0,
+        "release_to_all_median_ns": 19342.0,
+        "release_to_all_p99_ns": 29353.0,
+        "solo_ns": {
+          "read": 5.007904052734375,
+          "write": 5.01190185546875,
+          "try_read": 5.01593017578125,
+          "try_write": 5.011016845703125
+        }
+      }
+    },
+    "2x512": {
+      "Q": {
+        "n": 1152,
+        "cpu_ns": 1400.9609375,
+        "p50_ns": 1167.0,
+        "p99_ns": 11922.5,
+        "zero_switch": 1148
+      },
+      "GROUP": {
+        "n": 1152,
+        "cpu_ns": 1078.234375,
+        "p50_ns": 6988.0,
+        "p99_ns": 22893.5,
+        "zero_switch": 0
+      }
+    }
+  },
+  "r3_ack_probe": {
+    "obs": [
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1
+    ],
+    "obslock": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

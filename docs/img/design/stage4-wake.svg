@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1444" height="426" viewBox="0 0 481.28 142" font-family="Arial, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" role="img" aria-labelledby="ttl">
+<title id="ttl">图 4　P 在目标处理通知前等待，N 把更多等待移到激活后</title>
+<rect x="0" y="0" width="481.28" height="142" rx="0" fill="#ffffff" stroke="none" stroke-width="0.6"/>
+<text x="3" y="13" text-anchor="start" font-size="10" fill="#101a31" font-weight="600">路径与测点</text>
+<text x="475" y="13" text-anchor="end" font-size="9.4" fill="#42546b" font-weight="400">单位为 µs，箭头只表示先后</text>
+<text x="17" y="47" text-anchor="middle" font-size="14" fill="#101a31" font-weight="600">P</text>
+<polyline points="36,42 472,42" stroke="#c6d1dd" stroke-width="0.7" fill="none"/>
+<rect x="37" y="28" width="273" height="29" rx="0" fill="#fcf0e8" stroke="none" stroke-width="0.6"/>
+<text x="173.5" y="46" text-anchor="middle" font-size="10.8" fill="#a94721" font-weight="600">提交至目标开始处理   4.644</text>
+<rect x="340" y="28" width="136" height="29" rx="0" fill="#E6EDF4" stroke="none" stroke-width="0.6"/>
+<text x="408.0" y="46" text-anchor="middle" font-size="10.8" fill="#184d7a" font-weight="600">激活至选中   0.421</text>
+<polyline points="312,42 337,42" stroke="#42546b" stroke-width="1" fill="none"/>
+<polygon points="332.70848198053216,43.91647412937998 337,42 332.70848198053216,40.08352587062002" stroke="#42546b" stroke-width="0.45" fill="#42546b"/>
+<text x="17" y="105" text-anchor="middle" font-size="14" fill="#101a31" font-weight="600">N</text>
+<polyline points="36,100 472,100" stroke="#c6d1dd" stroke-width="0.7" fill="none"/>
+<rect x="37" y="86" width="135" height="29" rx="0" fill="#E6EDF4" stroke="none" stroke-width="0.6"/>
+<text x="104.5" y="104" text-anchor="middle" font-size="10.8" fill="#184d7a" font-weight="600">匹配至激活   0.340</text>
+<rect x="201" y="86" width="275" height="29" rx="0" fill="#fcf0e8" stroke="none" stroke-width="0.6"/>
+<text x="338.5" y="104" text-anchor="middle" font-size="10.8" fill="#a94721" font-weight="600">激活至选中   5.070</text>
+<polyline points="174,100 198,100" stroke="#42546b" stroke-width="1" fill="none"/>
+<polygon points="193.70848198053216,101.91647412937998 198,100 193.70848198053216,98.08352587062002" stroke="#42546b" stroke-width="0.45" fill="#42546b"/>
+<text x="256" y="76" text-anchor="middle" font-size="9.8" fill="#42546b" font-weight="600">P 由目标端处理通知后激活，N 在通知端提前激活</text>
+<text x="37" y="133" text-anchor="start" font-size="9.2" fill="#42546b" font-weight="400">各段分别取中位数，省略的中间步骤和不同测点使分段不可直接相加。</text>
+</svg>

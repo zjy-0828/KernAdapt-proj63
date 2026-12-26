@@ -1,0 +1,57 @@
+--- a/include/linux/proj63_spin_pi.h
++++ b/include/linux/proj63_spin_pi.h
+@@ -18,6 +18,7 @@
+ 	struct list_head owners, queue;
+ 	unsigned long revision;
+ 	bool updating;
++	u8 bypasses; /* successful grants ahead of the oldest waiter */
+ };
+ 
+ struct ka_token {
+--- a/kernel/locking/proj63_spin_pi.c
++++ b/kernel/locking/proj63_spin_pi.c
+@@ -5,6 +5,12 @@
+ #include <linux/proj63_spin_pi.h>
+ #include <linux/interrupt.h>
+ 
++/* Only count actual admissions, never spin iterations or clock ticks.
++ * Preserve priority handoff for short bursts. After this many bypasses
++ * a queued head must go first. This does not bound elapsed wait time.
++ */
++#define KA_MAX_BYPASSES 16
++
+ /* A token is naturally aligned. This sentinel is never dereferenced. */
+ #define KA_SHARED ((struct ka_token *)1UL)
+ 
+@@ -20,6 +26,7 @@
+ 	INIT_LIST_HEAD(&l->owners);
+ 	INIT_LIST_HEAD(&l->queue);
+ 	l->revision = 0;
++	l->bypasses = 0;
+ 	l->updating = false;
+ }
+ 
+@@ -88,6 +95,8 @@
+ 	struct ka_token *w, *best = NULL;
+ 	int prio = MAX_PRIO;
+ 
++	if (l->bypasses >= KA_MAX_BYPASSES && !list_empty(&l->queue))
++		return t == list_first_entry(&l->queue, struct ka_token, link);
+ 	list_for_each_entry(w, &l->queue, link) {
+ 		int p = w->demand;
+ 
+@@ -135,8 +144,13 @@
+ 				ka_changed(l);
+ 			}
+ 			if (ka_turn(l, t) && ka_compatible(l, write)) {
+-				if (queued)
++				if (queued) {
++					if (list_is_first(&t->link, &l->queue))
++						l->bypasses = 0;
++					else
++						l->bypasses++;
+ 					list_del(&t->link);
++				}
+ 				list_add_tail(&t->link, &l->owners);
+ 				if (!list_empty(&l->queue)) {
+ 					ka_update(l);

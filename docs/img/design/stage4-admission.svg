@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1444" height="528" viewBox="0 0 481.28 176" font-family="Arial, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" role="img" aria-labelledby="ttl">
+<title id="ttl">图 2　竞争读者只在登记时持有门上的读引用，写者取得写门后仍需等待活动令牌退出</title>
+<rect x="0" y="0" width="481.28" height="176" rx="0" fill="#ffffff" stroke="none" stroke-width="0.6"/>
+<text x="2" y="12" text-anchor="start" font-size="10" fill="#184d7a" font-weight="600">竞争路径</text>
+<polyline points="74,9 477,9" stroke="#42546b" stroke-width="0.65" fill="none"/>
+<polygon points="472.70848198053216,10.91647412937998 477,9 472.70848198053216,7.08352587062002" stroke="#42546b" stroke-width="0.45" fill="#42546b"/>
+<text x="2" y="42" text-anchor="start" font-size="10.2" fill="#101a31" font-weight="600">读者 R</text>
+<text x="2" y="89" text-anchor="start" font-size="10.2" fill="#101a31" font-weight="600">写者 W</text>
+<text x="2" y="138" text-anchor="start" font-size="10.2" fill="#101a31" font-weight="600">读者 R</text>
+<polyline points="72,19 72,154" stroke="#c6d1dd" stroke-width="0.5" fill="none" stroke-dasharray="3 2"/>
+<polyline points="177,19 177,154" stroke="#c6d1dd" stroke-width="0.5" fill="none" stroke-dasharray="3 2"/>
+<polyline points="309,19 309,154" stroke="#c6d1dd" stroke-width="0.5" fill="none" stroke-dasharray="3 2"/>
+<polyline points="395,19 395,154" stroke="#c6d1dd" stroke-width="0.5" fill="none" stroke-dasharray="3 2"/>
+<rect x="72" y="26" width="102" height="25" rx="1.8" fill="#E6EDF4" stroke="#184d7a" stroke-width="0.65"/>
+<text x="123.0" y="42" text-anchor="middle" font-size="10" fill="#184d7a" font-weight="600">取得读门并登记</text>
+<rect x="181" y="26" width="210" height="25" rx="1.8" fill="#e5f4f1" stroke="#006b65" stroke-width="0.65"/>
+<text x="286.0" y="42" text-anchor="middle" font-size="10" fill="#006b65" font-weight="600">持读令牌覆盖整个读临界区</text>
+<polyline points="174,38 181,38" stroke="#184d7a" stroke-width="1" fill="none"/>
+<polygon points="176.70848198053216,39.91647412937998 181,38 176.70848198053216,36.08352587062002" stroke="#184d7a" stroke-width="0.45" fill="#184d7a"/>
+<text x="178" y="65" text-anchor="middle" font-size="8.5" fill="#184d7a" font-weight="400">归还读引用</text>
+<rect x="201" y="76" width="101" height="25" rx="1.8" fill="#E6EDF4" stroke="#184d7a" stroke-width="0.65"/>
+<text x="251.5" y="92" text-anchor="middle" font-size="10" fill="#184d7a" font-weight="600">取得写门</text>
+<rect x="311" y="76" width="81" height="25" rx="1.8" fill="#fcf0e8" stroke="#a94721" stroke-width="0.65"/>
+<text x="351.5" y="92" text-anchor="middle" font-size="10" fill="#a94721" font-weight="600">等待排空</text>
+<rect x="403" y="76" width="74" height="25" rx="1.8" fill="#E6EDF4" stroke="#184d7a" stroke-width="0.65"/>
+<text x="440.0" y="92" text-anchor="middle" font-size="10" fill="#184d7a" font-weight="600">执行写入</text>
+<polyline points="302,88.5 311,88.5" stroke="#184d7a" stroke-width="1" fill="none"/>
+<polygon points="306.70848198053216,90.41647412937998 311,88.5 306.70848198053216,86.58352587062002" stroke="#184d7a" stroke-width="0.45" fill="#184d7a"/>
+<polyline points="392,88.5 403,88.5" stroke="#184d7a" stroke-width="1" fill="none"/>
+<polygon points="398.70848198053216,90.41647412937998 403,88.5 398.70848198053216,86.58352587062002" stroke="#184d7a" stroke-width="0.45" fill="#184d7a"/>
+<polyline points="341,76 341,51" stroke="#006b65" stroke-width="1" fill="none" stroke-dasharray="3 2"/>
+<polygon points="342.91647412938,55.29151801946785 341,51 339.08352587062,55.29151801946785" stroke="#006b65" stroke-width="0.45" fill="#006b65"/>
+<text x="332" y="66" text-anchor="end" font-size="9" fill="#006b65" font-weight="600">优先级传递</text>
+<rect x="248" y="122" width="143" height="25" rx="1.8" fill="#e5f4f1" stroke="#006b65" stroke-width="0.65"/>
+<text x="319.5" y="138" text-anchor="middle" font-size="9.8" fill="#006b65" font-weight="600">撤销来源并摘除末令牌</text>
+<polyline points="391,134.5 440,134.5 440,101" stroke="#006b65" stroke-width="1" fill="none"/>
+<polygon points="441.91647412938,105.29151801946784 440,101 438.08352587062,105.29151801946784" stroke="#006b65" stroke-width="0.45" fill="#006b65"/>
+<text x="445" y="121" text-anchor="start" font-size="8.6" fill="#006b65" font-weight="600">唤醒</text>
+<text x="73" y="139" text-anchor="start" font-size="9.6" fill="#42546b" font-weight="400">退组只取状态锁，无需再取门</text>
+<text x="73" y="168" text-anchor="start" font-size="9.3" fill="#42546b" font-weight="400">门控制登记次序，令牌记录实际持有者。图中时长不按比例。</text>
+</svg>

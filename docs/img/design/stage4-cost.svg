@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img"><title>增强 GROUP 保住读者服务，间歇写入时吞吐损失最大</title><desc>增强版与同批 Q 均未出现读者零服务。下图以同批 Q 为基线，逐窗口计算相对变化，负值表示次数减少或等待缩短。</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="0" width="17" height="900" rx="0" fill="#09213E"/>
+<rect x="0" y="0" width="17" height="159" rx="0" fill="#C14B08"/>
+<text x="65" y="53.28" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="23" font-weight="700" fill="#C14B08">04</text>
+<line x1="112" y1="32" x2="112" y2="58" stroke="#CBD9E3" stroke-width="2"/>
+<text x="133" y="52.92" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#19568C">公平性  /  代价</text>
+<text x="1540" y="54.0" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="25" font-weight="700" fill="#09213E">KernAdapt-PI</text>
+<text x="62" y="117.48" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="43" font-weight="700" fill="#09213E">增强 GROUP 保住读者服务，间歇写入时吞吐损失最大</text>
+<text x="65" y="162.92" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="400" fill="#465F76">增强版与同批 Q 均未出现读者零服务。下图以同批 Q 为基线，逐窗口计算相对变化，负值表示次数减少或等待缩短。</text>
+<line x1="65" y1="188" x2="1540" y2="188" stroke="#CBD9E3" stroke-width="2"/>
+<text x="65" y="241.0" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="25" font-weight="700" fill="#09213E">全部 384 对窗口</text>
+<text x="816" y="241.0" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="25" font-weight="700" fill="#09213E">分负载查看</text>
+<line x1="779" y1="209" x2="779" y2="745" stroke="#CBD9E3" stroke-width="2"/>
+<line x1="291" y1="316" x2="291" y2="691" stroke="#CBD9E3" stroke-width="1"/>
+<text x="291" y="296.48" text-anchor="middle" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="400" fill="#465F76">−15%</text>
+<line x1="356" y1="316" x2="356" y2="691" stroke="#CBD9E3" stroke-width="1"/>
+<text x="356" y="296.48" text-anchor="middle" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="400" fill="#465F76">−10%</text>
+<line x1="421" y1="316" x2="421" y2="691" stroke="#CBD9E3" stroke-width="1"/>
+<text x="421" y="296.48" text-anchor="middle" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="400" fill="#465F76">−5%</text>
+<line x1="486" y1="316" x2="486" y2="691" stroke="#465F76" stroke-width="2"/>
+<text x="486" y="296.48" text-anchor="middle" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="400" fill="#465F76">0%</text>
+<line x1="551" y1="316" x2="551" y2="691" stroke="#CBD9E3" stroke-width="1"/>
+<text x="551" y="296.48" text-anchor="middle" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="400" fill="#465F76">5%</text>
+<line x1="616" y1="316" x2="616" y2="691" stroke="#CBD9E3" stroke-width="1"/>
+<text x="616" y="296.48" text-anchor="middle" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="400" fill="#465F76">10%</text>
+<text x="67" y="361.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="700" fill="#09213E">读者获锁</text>
+<rect x="436.8548" y="340" width="49.1452" height="28" rx="2" fill="#19568C"/>
+<text x="424.8548" y="361.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#19568C">−3.78%</text>
+<text x="67" y="435.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="700" fill="#09213E">写者获锁</text>
+<rect x="420.7127" y="414" width="65.2873" height="28" rx="2" fill="#19568C"/>
+<text x="408.7127" y="435.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#19568C">−5.02%</text>
+<text x="67" y="509.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="700" fill="#09213E">读写总获锁</text>
+<rect x="435.9409" y="488" width="50.0591" height="28" rx="2" fill="#19568C"/>
+<text x="423.9409" y="509.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#19568C">−3.85%</text>
+<text x="67" y="583.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="700" fill="#09213E">末位写者获锁</text>
+<rect x="309.8162" y="562" width="176.1838" height="28" rx="2" fill="#19568C"/>
+<text x="297.8162" y="583.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#19568C">−13.55%</text>
+<text x="67" y="657.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="700" fill="#09213E">W0 等待 P99</text>
+<rect x="486" y="636" width="135.26239999999999" height="28" rx="2" fill="#C14B08"/>
+<text x="633.2624" y="657.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#C14B08">+10.40%</text>
+<text x="66" y="735.84" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="400" fill="#465F76">末位写者取每窗三人中成功次数最少者。</text>
+<text x="816" y="297.2" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#465F76">负载</text>
+<text x="1107" y="297.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#465F76">窗口对</text>
+<text x="1293" y="297.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#19568C">读写总获锁</text>
+<text x="1528" y="297.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="700" fill="#C14B08">W0 等待 P99</text>
+<rect x="804" y="318" width="736" height="60" rx="4" fill="#F0F5F9"/>
+<text x="818" y="355.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="400" fill="#163653">双读 · 同级连续</text>
+<text x="1107" y="355.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="400" fill="#465F76">24</text>
+<text x="1293" y="355.92" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#19568C">−2.74%</text>
+<text x="1528" y="355.92" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#C14B08">+7.96%</text>
+<rect x="804" y="379" width="736" height="60" rx="4" fill="#FFFFFF"/>
+<text x="818" y="416.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="400" fill="#163653">双读 · 混合连续</text>
+<text x="1107" y="416.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="400" fill="#465F76">24</text>
+<text x="1293" y="416.92" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#19568C">−1.13%</text>
+<text x="1528" y="416.92" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#C14B08">+4.00%</text>
+<rect x="804" y="440" width="736" height="60" rx="4" fill="#FDF0E5"/>
+<text x="818" y="477.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="700" fill="#163653">双读 · 同级间歇</text>
+<text x="1107" y="477.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="400" fill="#465F76">24</text>
+<text x="1293" y="477.92" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#19568C">−49.77%</text>
+<text x="1528" y="477.92" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#C14B08">+171.62%</text>
+<rect x="804" y="501" width="736" height="60" rx="4" fill="#FDF0E5"/>
+<text x="818" y="538.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="700" fill="#163653">双读 · 混合间歇</text>
+<text x="1107" y="538.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="400" fill="#465F76">24</text>
+<text x="1293" y="538.92" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#19568C">−47.57%</text>
+<text x="1528" y="538.92" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#C14B08">+111.66%</text>
+<rect x="804" y="562" width="736" height="60" rx="4" fill="#F0F5F9"/>
+<text x="818" y="599.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="400" fill="#163653">八读 · R0 加长</text>
+<text x="1107" y="599.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="400" fill="#465F76">36</text>
+<text x="1293" y="599.92" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#19568C">+5.04%</text>
+<text x="1528" y="599.92" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#C14B08">+22.21%</text>
+<rect x="804" y="623" width="736" height="60" rx="4" fill="#FFFFFF"/>
+<text x="818" y="660.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="400" fill="#163653">八读 · R1 加长</text>
+<text x="1107" y="660.2" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="400" fill="#465F76">36</text>
+<text x="1293" y="660.92" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#19568C">+5.66%</text>
+<text x="1528" y="660.92" text-anchor="end" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="22" font-weight="700" fill="#C14B08">+23.61%</text>
+<text x="816" y="735.84" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="400" fill="#465F76">间歇写入每次至少间隔 200 μs。八读场景为混合连续写。</text>
+<rect x="17" y="792" width="1583" height="108" rx="0" fill="#F0F5F9"/>
+<rect x="65" y="817" width="5" height="55" rx="0" fill="#C14B08"/>
+<text x="89" y="834.56" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="21" font-weight="700" fill="#09213E">各列取 100 × (增强 GROUP / Q − 1) 的配对中位数。W0 在混合组优先级最高，同级组按编号记录。</text>
+<text x="89" y="870.48" text-anchor="start" font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="400" fill="#465F76">来源  GROUP 压力矩阵 B 批   /   左图汇总 12 个场景，右表列示两类双读写入模式与八读场景   /   仅作负载分析。</text>
+</svg>

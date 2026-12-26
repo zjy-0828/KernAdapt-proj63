@@ -1,0 +1,26 @@
+--- a/drivers/input/serio/libps2.c
++++ b/drivers/input/serio/libps2.c
+@@ -41,6 +41,14 @@
+ #define PS2_FLAG_NAK		BIT(4)	/* Last transmission was NAKed */
+ #define PS2_FLAG_PASS_NOACK	BIT(5)	/* Pass non-ACK byte to receive handler */
+ 
++/* Test the ACK state under the same lock as the receive callback. */
++static bool ps2_ack_pending(struct ps2dev *ps2dev)
++{
++	guard(serio_pause_rx)(ps2dev->serio);
++
++	return ps2dev->flags & PS2_FLAG_ACK;
++}
++
+ static int ps2_do_sendbyte(struct ps2dev *ps2dev, u8 byte,
+ 			   unsigned int timeout, unsigned int max_attempts)
+ 	__releases(&ps2dev->serio->lock) __acquires(&ps2dev->serio->lock)
+@@ -62,7 +70,7 @@
+ 				"failed to write %#02x: %d\n", byte, error);
+ 		else
+ 			wait_event_timeout(ps2dev->wait,
+-					   !(ps2dev->flags & PS2_FLAG_ACK),
++					   !ps2_ack_pending(ps2dev),
+ 					   msecs_to_jiffies(timeout));
+ 
+ 		serio_pause_rx(ps2dev->serio);

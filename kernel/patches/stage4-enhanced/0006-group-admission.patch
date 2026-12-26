@@ -1,0 +1,326 @@
+--- a/include/linux/proj63_group_rwsem.h
++++ b/include/linux/proj63_group_rwsem.h
+@@ -8,13 +8,10 @@
+ #include <linux/rtmutex.h>
+ #include <linux/rwsem.h>
+ 
+-struct rt_mutex_base *ka_reserve(struct proj63_rwsem_progress *p,
+-				 struct rt_mutex_base *gate);
+-void ka_unreserve(struct proj63_rwsem_progress *p, struct rt_mutex_base *slot);
+-
+-
+ struct ka_group {
+-	struct rt_mutex gate, state;
++	/* Read admission lasts only until the token is published. */
++	struct rw_semaphore gate;
++	struct rt_mutex state;
+ 	struct proj63_rwsem_progress progress;
+ 	struct list_head active;
+ 	/* Committed writers awaiting the gate. Protected by state. */
+--- a/kernel/locking/proj63_group.c
++++ b/kernel/locking/proj63_group.c
+@@ -1,7 +1,8 @@
+ // SPDX-License-Identifier: GPL-2.0
+-/* KernAdapt stage 4. gate serializes admission, state owns token lifetime.
+- * Lock order gate -> state -> pi_lock. Last reader only needs state.
+- * No queued grant credits. All source mutations finish before token retirement.
++/* The progress-only rwsem admits short read registrations and serializes
++ * writers. Tokens, not rwsem read references, cover the user read sections.
++ * Blocking order: gate -> state -> pi_lock. The reverse direction is try-only.
++ * A registered reader needs only state to leave, even while a writer drains.
+  */
+ #include <linux/completion.h>
+ #include <linux/irq_work.h>
+@@ -29,16 +30,7 @@
+ 
+ void ka_group_init(struct ka_group *g)
+ {
+-	struct proj63_rwsem_progress *p = &g->progress;
+-
+-	/* Only writer reservation fields are used. No speculative reader count. */
+-	rt_mutex_base_init(&p->writer_admission);
+-	rt_mutex_base_init(&p->writer_spare);
+-	atomic64_set(&p->writer_expires, 0);
+-	atomic64_set(&p->spare_expires, 0);
+-	atomic64_set(&p->writer_recent, 0);
+-	p->writer_admission_ready = true;
+-	rt_mutex_init(&g->gate);
++	proj63_init_rwsem_progress_only(&g->gate, &g->progress);
+ 	rt_mutex_init(&g->state);
+ 	INIT_LIST_HEAD(&g->active);
+ 	INIT_LIST_HEAD(&g->bids);
+@@ -47,34 +39,17 @@
+ 	g->writer = NULL;
+ }
+ 
+-/* Detect same-task recursion/upgrade before waiting on a gate which
+- * may already be draining us. Only this task can change its membership.
++/* Check before sleeping on the gate. A writer may be draining this very
++ * task, which is the only task allowed to retire its token.
+  */
+-static int ka_preflight(struct ka_group *g, bool try_only, struct ka_bid *bid)
++static bool ka_registered(struct ka_group *g)
+ {
+ 	struct ka_reader *it;
+-	int ret = 0;
+ 
+-	if (READ_ONCE(g->writer) == current)
+-		return -EDEADLK;
+-	if (try_only) {
+-		if (!rt_mutex_trylock(&g->state))
+-			return -EBUSY;
+-	} else {
+-		rt_mutex_lock(&g->state);
+-	}
+-	list_for_each_entry(it, &g->active, link) {
+-		if (it->task == current) {
+-			ret = -EDEADLK;
+-			break;
+-		}
+-	}
+-	if (!ret && bid) {
+-		bid->task = current;
+-		list_add_tail(&bid->link, &g->bids);
+-	}
+-	rt_mutex_unlock(&g->state);
+-	return ret;
++	list_for_each_entry(it, &g->active, link)
++		if (it->task == current)
++			return true;
++	return false;
+ }
+ 
+ static void ka_publish(struct ka_group *g, struct ka_reader *r)
+@@ -89,28 +64,45 @@
+ 
+ int ka_read(struct ka_group *g, struct ka_reader *r, bool try_only)
+ {
+-	int ret;
+-
+ 	if (r->task)
+ 		return -EINVAL;
+-	ret = ka_preflight(g, try_only, NULL);
+-	if (ret)
+-		return ret;
++	if (READ_ONCE(g->writer) == current)
++		return -EDEADLK;
+ 	if (try_only) {
+-		if (!rt_mutex_trylock(&g->gate))
+-			return -EBUSY;
+-		if (!rt_mutex_trylock(&g->state)) {
+-			rt_mutex_unlock(&g->gate);
++		if (!rt_mutex_trylock(&g->state))
+ 			return -EBUSY;
+-		}
+ 	} else {
+-		rt_mutex_lock(&g->gate);
++		rt_mutex_lock(&g->state);
++	}
++	if (ka_registered(g)) {
++		rt_mutex_unlock(&g->state);
++		return -EDEADLK;
++	}
++	/* Every writer either publishes its bid before sleeping or holds
++	 * state until it marks drain or writer. An open group therefore
++	 * needs no temporary read reference on the common path. Acquire
++	 * pairs with write_end even if up_write is still waking waiters.
++	 */
++	if (list_empty(&g->bids) && !g->drain && !smp_load_acquire(&g->writer)) {
++		ka_publish(g, r);
++		rt_mutex_unlock(&g->state);
++		return 0;
++	}
++	/* While state is held a writer cannot finish admission. Never
++	 * sleep on the gate here. A failed try joins Q's bounded FIFO
++	 * grants, including their expiry and priority inheritance.
++	 */
++	if (!down_read_trylock(&g->gate)) {
++		rt_mutex_unlock(&g->state);
++		if (try_only)
++			return -EBUSY;
++		down_read(&g->gate);
+ 		rt_mutex_lock(&g->state);
+ 	}
+ 	ka_publish(g, r);
++	up_read(&g->gate);
+ 	rt_mutex_unlock(&g->state);
+-	rt_mutex_unlock(&g->gate);
+-	return ret;
++	return 0;
+ }
+ 
+ void ka_read_end(struct ka_group *g, struct ka_reader *r)
+@@ -192,16 +184,27 @@
+ 
+ int ka_write(struct ka_group *g, bool killable)
+ {
+-	struct rt_mutex_base *slot = NULL;
+ 	struct ka_drain d;
+ 	struct ka_bid bid;
+ 	int ret = 0;
+ 
+-	ret = ka_preflight(g, false, &bid);
+-	if (ret)
+-		return ret;
++	if (READ_ONCE(g->writer) == current)
++		return -EDEADLK;
++	rt_mutex_lock(&g->state);
++	if (ka_registered(g)) {
++		rt_mutex_unlock(&g->state);
++		return -EDEADLK;
++	}
++	/* An uncontested gate needs no writer reservation. A reader
++	 * may still be active: run the identical drain and donation path.
++	 */
++	if (list_empty(&g->bids) && down_write_trylock(&g->gate))
++		goto admitted;
++	bid.task = current;
++	list_add_tail(&bid.link, &g->bids);
++	rt_mutex_unlock(&g->state);
+ 	if (killable) {
+-		ret = rt_mutex_lock_killable(&g->gate);
++		ret = down_write_killable(&g->gate);
+ 		if (ret) {
+ 			rt_mutex_lock(&g->state);
+ 			list_del(&bid.link);
+@@ -213,18 +216,17 @@
+ 			return ret;
+ 		}
+ 	} else {
+-		slot = ka_reserve(&g->progress, &g->gate.rtmutex);
+-		rt_mutex_lock(&g->gate);
++		down_write(&g->gate);
+ 	}
+ 	rt_mutex_lock(&g->state);
+ 	list_del(&bid.link);
++admitted:
+ 	/* Force a resample even for a non-RT successor. */
+ 	d.applied = rt_prio(g->bridge) ? -1 : MAX_RT_PRIO;
+ 	g->bridge = MAX_RT_PRIO;
+ 	if (list_empty(&g->active)) {
+ 		WRITE_ONCE(g->writer, current);
+ 		rt_mutex_unlock(&g->state);
+-		ka_unreserve(&g->progress, slot);
+ 		return 0;
+ 	}
+ 
+@@ -264,39 +266,36 @@
+ 	current->proj63_notify = NULL;
+ 	raw_spin_unlock_irq(&current->pi_lock);
+ 	g->drain = NULL;
++	if (!ret)
++		WRITE_ONCE(g->writer, current);
+ 	rt_mutex_unlock(&g->state);
+ 	irq_work_sync(&d.changed);
+ 	if (ret)
+-		rt_mutex_unlock(&g->gate);
+-	else
+-		WRITE_ONCE(g->writer, current);
+-	ka_unreserve(&g->progress, slot);
++		up_write(&g->gate);
+ 	return ret;
+ }
+ 
+ bool ka_try_write(struct ka_group *g)
+ {
+-	if (ka_preflight(g, true, NULL) || !rt_mutex_trylock(&g->gate))
+-		return false;
+-	if (rt_mutex_trylock(&g->state)) {
+-		bool empty = list_empty(&g->active);
++	bool taken = false;
+ 
+-		rt_mutex_unlock(&g->state);
+-		if (empty) {
+-			WRITE_ONCE(g->writer, current);
+-			return true;
+-		}
++	if (READ_ONCE(g->writer) == current || !rt_mutex_trylock(&g->state))
++		return false;
++	if (list_empty(&g->active) && list_empty(&g->bids) &&
++	    down_write_trylock(&g->gate)) {
++		WRITE_ONCE(g->writer, current);
++		taken = true;
+ 	}
+-	rt_mutex_unlock(&g->gate);
+-	return false;
++	rt_mutex_unlock(&g->state);
++	return taken;
+ }
+ 
+ void ka_write_end(struct ka_group *g)
+ {
+ 	if (WARN_ON_ONCE(READ_ONCE(g->writer) != current))
+ 		return;
+-	WRITE_ONCE(g->writer, NULL);
+-	rt_mutex_unlock(&g->gate);
++	smp_store_release(&g->writer, NULL);
++	up_write(&g->gate);
+ }
+ 
+ void ka_downgrade(struct ka_group *g, struct ka_reader *r)
+@@ -307,5 +306,5 @@
+ 	ka_publish(g, r);
+ 	WRITE_ONCE(g->writer, NULL);
+ 	rt_mutex_unlock(&g->state);
+-	rt_mutex_unlock(&g->gate);
++	up_write(&g->gate);
+ }
+--- a/kernel/locking/rwsem.c
++++ b/kernel/locking/rwsem.c
+@@ -2372,15 +2372,9 @@
+ 	return taken;
+ }
+ 
+-#ifdef CONFIG_PROJ63_GROUP_PI
+-static struct rt_mutex_base *proj63_reserve(struct proj63_rwsem_progress *p,
+-					    struct rt_mutex_base *gate)
+-{
+-#else
+ static struct rt_mutex_base *proj63_writer_enter(struct rw_semaphore *sem)
+ {
+ 	struct proj63_rwsem_progress *p = sem->read_progress;
+-#endif
+ 	struct rt_mutex_base *a, *b, *slot;
+ 	s64 first, second;
+ 	bool behind;
+@@ -2392,11 +2386,7 @@
+ 	b = &p->writer_spare;
+ 	prio = READ_ONCE(current->prio);
+ 	behind = proj63_recent_demand(p, prio) ||
+-#ifdef CONFIG_PROJ63_GROUP_PI
+-		 proj63_demand_ahead(gate, prio) ||
+-#else
+ 		 proj63_demand_ahead(&sem->rwbase.rtmutex, prio) ||
+-#endif
+ 		 proj63_demand_ahead(a, prio) || proj63_demand_ahead(b, prio);
+ 	first = atomic64_read_acquire(&p->writer_expires);
+ 	second = atomic64_read_acquire(&p->spare_expires);
+@@ -2430,28 +2420,6 @@
+ }
+ #endif
+ 
+-#ifdef CONFIG_PROJ63_GROUP_PI
+-#include <linux/proj63_group_rwsem.h>
+-static struct rt_mutex_base *proj63_writer_enter(struct rw_semaphore *sem)
+-{
+-	return proj63_reserve(sem->read_progress, &sem->rwbase.rtmutex);
+-}
+-
+-struct rt_mutex_base *ka_reserve(struct proj63_rwsem_progress *p,
+-				 struct rt_mutex_base *gate)
+-{
+-	return proj63_reserve(p, gate);
+-}
+-
+-void ka_unreserve(struct proj63_rwsem_progress *p, struct rt_mutex_base *slot)
+-{
+-	if (!slot)
+-		return;
+-	atomic64_set_release(proj63_expiry(p, slot), 0);
+-	__rt_mutex_unlock(slot);
+-}
+-#endif
+-
+ static inline void __sched __down_write(struct rw_semaphore *sem)
+ {
+ #ifdef CONFIG_PROJ63_RWSEM_PI

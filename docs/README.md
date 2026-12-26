@@ -4,7 +4,7 @@
 
 | 阅读目的 | 推荐材料 | 内容 |
 | :--- | :--- | :--- |
-| 了解作品 | **[作品文档 · 设计开发报告](proj63/设计开发报告.md)** · [PDF（52 页）](proj63/KernAdapt-PI-设计开发文档.pdf) | 赛题目标、实现原理与实验结论。网页版按 14 章组织，配有七段事件回放。原版 PDF 保留原有编排。 |
+| 了解作品 | **[作品文档 · 设计开发报告](proj63/设计开发报告.md)** · [PDF（56 页）](proj63/KernAdapt-PI-设计开发文档.pdf) | 赛题目标、实现原理与实验结论。网页版按 14 章组织，配有七段事件回放。原版 PDF 保留原有编排。 |
 | 核对结果 | [评审速查](proj63/JUDGE_QUICKSTART.zh.md) · [Windows 与 WSL](精简版复核.md#windows-与-wsl) | 在参赛版执行 `make review`，按实验查命令、预期结果与证据范围。 |
 | 追踪实现 | [技术参考](KernAdapt-PI-技术报告.md) · [源码索引](源码与文档对应关系.md) | 定位三类锁、调度模块、构建配置与各项复算步骤。 |
 | 查阅旧版 | [历史实验归档](archive/proj63-Linux锁优先级传递.md) · [工程恢复](精简版复核.md#恢复完整工程) | 追溯各批次的原始构建、测量和历史命令。 |
@@ -35,6 +35,8 @@ Q 的[构建与回退](../kernel/patches/stage3/Q.md)使用独立补丁顺序。
 发布附件　[x86-64 正式版 v1.0.0](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-v1.0.0) · [鲲鹏 ARM64 专项](https://github.com/zjy-0828/proj63-KernAdapt-PI/releases/tag/proj63-arm64-20261223)
 
 第四阶段候选（HOLD，默认关闭）　[proj63-v1.1.0-rc1 标签](https://gitlab.eduxiji.net/T2026107559913807/project3328627-428799/-/tags/proj63-v1.1.0-rc1) · [验收记录与限制](proj63/stage4-hold.md)
+
+第四阶段公平性增强（独立选用）　[专项报告](proj63/第四阶段专项研发报告.md) · [PDF](proj63/KernAdapt-PI-第四阶段专项研发报告.pdf) · [增强补丁](../kernel/patches/stage4-enhanced/README.md) · [测试](../tests/proj63/stage4-enhanced/README.md) · [逐项复核](../evidence/proj63/2026-12-26-stage4/README.md) · [关闭验证与补测](../evidence/proj63/2026-12-26-stage4/supplement/README.md)
 
 [按材料选择复核命令](复核入口与证据范围.md) · [已测平台与性能代价](复核入口与证据范围.md#性能代价与使用范围) · [二进制与来源清单](第三方来源与许可证.md#随包二进制与来源核对)
 

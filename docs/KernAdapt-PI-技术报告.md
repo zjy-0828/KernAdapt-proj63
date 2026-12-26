@@ -387,7 +387,7 @@ python3 -IB tests/proj63/latency16/review/from_git.py --case 12
 
 ### 10.3 在 Q 上启用扩展接口
 
-下列两项功能需在 Q 上按[增量补丁清单](../kernel/patches/stage4-scoped/series.sha256)另行构建。两个开关默认关闭，分别验证，不计入第 10.1 节的 48 项。
+RC1 的下列两项功能需在 Q 上按[增量补丁清单](../kernel/patches/stage4-scoped/series.sha256)另行构建。两个开关默认关闭，分别验证，不计入第 10.1 节的 48 项。
 
 **多读者同时继承。** `PROJ63_GROUP_PI` 需要 Q 的 rwsem PI、SMP、RT_MUTEXES、IRQ_WORK 和非 PREEMPT_RT。用 `ka_group_init` 初始化后，读者配对调用 `ka_read` 和 `ka_read_end`，写者配对调用 `ka_write` 和 `ka_write_end`。可睡眠的线程态接口 `ka_thread_*` 复用这套机制。若要在 UDF 凭据锁上使用，还需内建 UDF、启用 Q 的凭据锁适配和 `PROJ63_GROUP_UDF`。
 
@@ -396,6 +396,14 @@ python3 -IB tests/proj63/latency16/review/from_git.py --case 12
 派生开关 `PROJ63_SOURCE_PI` 管理额外的优先级来源，保留原生 PI 来源。每次读持有与非睡眠锁操作分别使用独立、清零的 `ka_reader` 和 `ka_token`，由同一任务持有至解锁。调用方须保证锁顺序无环，禁止递归、读转写和跨任务释放。
 
 [扩展接口、构建与回退](proj63/stage4-scoped.md) · [验收记录与限制](proj63/stage4-hold.md)
+
+#### 公平准入与有界交接
+
+[读者登记与写者准入](../kernel/patches/stage4-enhanced/0006-group-admission.patch#L96-L205)在 RC1 之外显式追加。读者无竞争时直接发布令牌，有竞争时借用进展控制门完成登记。门上的读引用在发布后释放，实际临界区一直由独立令牌覆盖。写者取得写门后仍需等待活动令牌退出。持有状态锁时向准入门反向取锁只用 trylock，阻塞前先释放状态锁。读者退出无需取得准入门。
+
+[非睡眠锁授予](../kernel/patches/stage4-enhanced/0007-spin-bypass.patch#L17-L57)保留短突发时的高优先级优先。只累计其他排队者实际获准的次数。连续越过队首 16 次后，下一次成功授予归队首，随后复位。该保证不涉及调度等待时长。
+
+[增强源码与回退](../kernel/patches/stage4-enhanced/README.md) · [组装测试与构建](../tests/proj63/stage4-enhanced/README.md) · [独立 Linux 修正](../kernel/patches/stage4-upstream/README.md)
 
 ## 11. 三类锁的关键创新与调度扩展
 
@@ -648,6 +656,20 @@ FIFO 干扰下，C 的写者等待 P99 **比 A 低 44.35%**，**比同样启用�
 
 [扩展构建与测试](proj63/stage4-scoped.md) · [逐次启动分位数](proj63/stage4-exploratory.csv) · [检测器告警与验收记录](proj63/stage4-hold.md)
 
+#### 关闭扩展后的构建一致性
+
+Q-OFF 在 Q 上依次应用原 RC1 五份补丁和两份增强补丁，保留 Q 的五项 PI 能力，关闭可选扩展。本轮未叠加两份 Linux 修正。Linux 6.18 x86-64 上，历史调试构建 43/43 条行为记录一致。历史无夹具及本轮同夹具发布构建各有 15/15 个目标文件反汇编一致，每组 12 个文件逐字节相同。本轮核对了 686 项生效配置、8 种关键结构大小和 5 个可执行节，4,543,064 字节执行代码的地址与内容均与 Q 一致。配置和非执行元数据仍有差异。
+
+正反序冷启动以同一顺序块内的 Q 为基线。Q 与 Q-OFF 同时满足原计时和 5% 重复性条件的等待场景为 1/7，无竞争吞吐为 4/5。mutex 吞吐分别下降 15.32% 和 1.44%，Q-OFF 自身跨启动差达 22.06%。这些结果不足以确认稳定的关闭回归，也不能证明实测零开销。[对照表与离线复核](../evidence/proj63/2026-12-26-stage4/supplement/README.md)
+
+#### 持续写入下的复核
+
+旧试验中 Q 与 GROUP 各 384 个窗口没有整窗零获锁的对象是**末位写者**。逐人复核原 RC1 GROUP（`342c4b3`）的 1,236 条读者记录发现 204 条零服务，涉及 84 个窗口。采用相同负载设计另测增强候选，读者零服务为 0/1,236，SPIN 参与者零服务从旧策略 `6b7b36f` 的 9/96 降至增强构建 `9e57df6` 的 0/96。另核对了 4,864 次授予顺序、1,536 次高优先级写者交接、12,000 轮取消与 2,560 条跨锁交接记录。观测上界不能作为硬实时承诺。
+
+在增强批次的 384 对窗口中，按场景和区组以同镜像 Q 为分母取变化中位数，读写总获锁次数下降 3.85%，每窗最少服务写者的获锁次数下降 13.55%，W0 等待 P99 上升 10.40%。双读者受扰时，场景 12、20 的补测 P99 均有下降，但短读区、间歇写入与无竞争读锁仍有代价。新增 32 次启动中 26 次在线通过，4 次宿主守护失败，2 次解析依赖缺失。后者离线复核保留原判定。
+
+[两项独立修正](../kernel/patches/stage4-upstream/README.md)同时应用后，在原非严格 KCSAN 配置下通过 30 次混合测试和 6 次退出对照。首轮和第二轮各一次失败均保留。后续两批正式计时的直接时延通过 12/21 和 8/21，吞吐通过 8/15 和 5/15。读者退出时的二次调度、跨核唤醒和宿主执行状态均会影响解释，现有结果不能确认双读者 P99 和写者 CPU 稳定同降。详见[专项报告](proj63/第四阶段专项研发报告.md)与[复算口径](../evidence/proj63/2026-12-26-stage4/README.md)。
+
 ### 12.6 从早期实验到测量方法的调整
 
 下列记录保留了实现演进过程中不同的接口、工作量和计时起点。它们各自对应当时的构建，未合入六项原生锁对照。
@@ -765,7 +787,9 @@ python3 -IB tests/proj63/latency16/review/from_git.py --case 18
 | 李睿林 | 参与 KernAdapt 共同开发，负责三类锁内核实现复核，审查共享读者登记、保护锁、优先级传递与撤销恢复，核对同锁身份和调度动作。 | [读者登记](proj63/kernadapt-cooperation/readers.md) · [联合夹具](../tests/proj63/stage3/joint.c) · [取消与竞争](../evidence/proj63/2026-12-20-final/race-summary.json) |
 | 程杨旭辉 | 负责 QEMU/KVM 与 Docker 环境复现、调度事件观测、性能评测和数据分析，核对等待时延、写者公平性、策略回退及后台任务开销。 | [复现手册](proj63/MIXED11_REPRODUCE.md) · [调度事件](proj63/kernadapt-cooperation/qualification.md) · [时延复算](../tests/proj63/latency16/review/from_git.py) · [写者进展](../evidence/proj63/2026-12-20-final/Q.md) |
 
-三名队员已确认各自分工和成果归属，队长周璟逸于 2026 年 12 月 23 日汇总确认。[团队确认页](AI辅助开发说明.md)列出署名和 AI 使用范围，[模块核签表](AI辅助开发说明.md#模块核签表)逐项关联 24 项职责与技术证据。提交 `2f27f501` 收录了 Mixed 11 的容器配方、复现手册和[跨锁快照](../evidence/proj63/2026-12-12-mixed11/snapshots.csv)。[独立 futex 自测试](社区投稿.md)的公开邮件署名为 Jingyi Zhou。
+项目负责人、队长周璟逸于 2026 年 12 月 23 日汇总三名队员对[24 项模块分工与成果归属](AI辅助开发说明.md#模块核签表)的确认。第四阶段，周璟逸参与多读者继承、公平准入、有界交接与撤销恢复的研发，负责技术决策、实验设计与组织、结论审查和系统集成。2026 年 12 月 26 日，周璟逸[确认最终交付范围](AI辅助开发说明.md#最终验收与交付确认)，扩展性能验收维持 HOLD。[研发分工与 AI 使用范围](AI辅助开发说明.md#第四阶段核心机制研发与实验验证)另列。
+
+提交 `2f27f501` 收录了 Mixed 11 的容器配方、复现手册和[跨锁快照](../evidence/proj63/2026-12-12-mixed11/snapshots.csv)。[独立 futex 自测试](社区投稿.md)的公开邮件署名为 Jingyi Zhou。
 
 **AI 辅助开发。** 设计、代码实现、实验执行、数据复算和材料编写中的使用范围见[团队说明](AI辅助开发说明.md#ai-辅助开发)。本次报告修订也使用 AI 辅助整理记录、核对数据和绘制技术图表。
 
@@ -792,7 +816,7 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。[
 
 调度实验中，持锁者先完成不一定让接锁者提前运行。双锁链上的 X 入队后又等了 1.24 ms。把选核、首次运行与获锁拆开记录，才看清这段时间由同核后台任务占用。控制器因此同时比较目标等待和后台进展，回退也要在新的启动中确认。
 
-下一步优先复测双读者受扰的场景 20。两轮组继承实验都比 Q 快，但与原生锁相比一慢一快。固定线程亲和性后，需要在同一工作量下补足配对，继续核对最后一名读者的退出时刻、写者获锁和后台任务完成时间。当前交付仍采用 Q。
+默认交付仍采用 Q。第四阶段增强的压力样本说明，读者进入登记队列的机会与持读后的继承覆盖应分别验证。继续复测双读者受扰的场景 20 时，需要同时报告后台任务开销和原性能重复性门槛的通过情况。
 
 ## 18. 参考资料
 
@@ -830,7 +854,7 @@ Compact review passed. Full raw replay and Git provenance require the full check
 
 ### 19.2 重建内核与回放完整工程
 
-[内核补丁](../kernel/patches/README.md)和[配置目录](../kernel/configs/README.md)给出构建输入。复现默认 Q 时按第 10.2 节选取两份补丁。复现扩展时还需 Linux 6.18 源码、静态 BusyBox、KVM 和 QEMU，设置 `LINUX_TAR` 与 `QEMU_ROOT`，按[补丁顺序](../kernel/patches/stage4-scoped/series.sha256)构建。
+[内核补丁](../kernel/patches/README.md)和[配置目录](../kernel/configs/README.md)给出构建输入。复现默认 Q 时按第 10.2 节选取两份补丁。复现 RC1 的 0001–0005 扩展时还需 Linux 6.18 源码、静态 BusyBox、KVM 和 QEMU，设置 `LINUX_TAR` 与 `QEMU_ROOT`，按[补丁顺序](../kernel/patches/stage4-scoped/series.sha256)构建。增强候选另在 RC1 后叠加 [0006 与 0007](../kernel/patches/stage4-enhanced/README.md)。
 
 需要逐次启动记录和 Git 历史时，先按[恢复指南](精简版复核.md)取得完整研究工程，再从恢复出的根目录执行以下命令，分别检查调度控制与原生锁六项归档。
 

@@ -1,5 +1,11 @@
 # KernAdapt-PI 更新日志
 
+## 2026-12-26　多读者与公平性增强
+
+- 保留默认 Q 和 RC1。增加[公平准入与有界交接](../kernel/patches/stage4-enhanced/README.md)、[独立测试](../tests/proj63/stage4-enhanced/README.md)和两份[单独选用的 Linux 修正](../kernel/patches/stage4-upstream/README.md)。
+- [专项报告](proj63/第四阶段专项研发报告.md)区分末位写者和逐读者进展，附[可复算记录](../evidence/proj63/2026-12-26-stage4/README.md)。性能验收仍为 HOLD。同步更新设计开发文档、技术报告和答辩稿，视频保留录制版本。
+- [补充实验](../evidence/proj63/2026-12-26-stage4/supplement/README.md)核对 Q 与关闭扩展的 Q-OFF，保留 32 次串行启动的 26 次在线通过与 6 次失败。发布构建 5 个可执行节相同，实测性能保持 HOLD。
+
 ## 2026-12-25　资料索引与终审记录
 
 补充候选标签入口，区分默认 Q 的两名登记读者与可选组锁的多读者验证范围。项目负责人已确认候选交付范围，第四阶段仍为 HOLD。详见[人工终审](proj63/stage4-hold.md#人工终审)。

@@ -1,0 +1,2 @@
+# Retain the original CSV record separators and byte-level evidence hashes.
+results/*.csv -text whitespace=cr-at-eol

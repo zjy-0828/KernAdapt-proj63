@@ -1,0 +1,271 @@
+--- a/boot.sh
++++ b/boot.sh
+@@ -11,7 +11,7 @@
+ case "$fixture" in none) [[ -z $mode ]];; off) [[ $mode == 1 ]];;
+  group) [[ $mode == 1 || $mode == 8 || $mode == 9 || $mode == 14 ]];;
+  spin|mixed) [[ $mode == 2 || $mode == 12 || $mode == 13 || ( $fixture == mixed && $mode =~ ^(1|7|8|9|14|15|16)$ ) ]];;
+- cost|handoff|scale|bridge|storm|reservation) [[ -z $mode ]];; *) exit 2;; esac
++ cost|handoff|scale|bridge|storm|reservation|exit-control|short_cost|spin_progress|bypass) [[ -z $mode ]];; *) exit 2;; esac
+ mkdir -p "$(dirname "$out")"; mkdir "$out"
+ lock="$HOME/.cache/kernadapt-proj63/host-heavy.lock"
+ mkdir -p "$(dirname "$lock")"
+@@ -32,6 +32,7 @@
+ : "${CPUS:=6}"; : "${BOOT_TIMEOUT:=180}"
+ if [[ $profile == kasan ]]; then : "${MEM_MB:=2048}"; else : "${MEM_MB:=1024}"; fi
+ params="console=ttyS0 panic=1 nokaslr loglevel=7 i8042.noaux"
++[[ $fixture != short_cost ]] || params="$params printk.time=0"
+ [[ -z "$mode" ]] || params="$params stage4=$mode"
+ cmd=(taskset -c "$CPU_MASK" timeout "$BOOT_TIMEOUT" "$qemu" -L "$q/usr/share/qemu" -bios "$bios" -nodefaults -display none -serial stdio -no-reboot -accel kvm -cpu host -m "$MEM_MB" -smp "$CPUS" -initrd "$out/ram.cpio" -kernel "$run/bzImage" -append "$params")
+ printf '%q ' "${cmd[@]}" > "$out/command.txt"; printf '\n' >> "$out/command.txt"
+@@ -50,7 +51,12 @@
+ if grep -E -i 'BUG:|WARNING:|Oops:|Kernel panic|possible circular locking|possible recursive locking|inconsistent lock state|scheduling while atomic|general protection fault|watchdog: BUG' "$out/serial.log"; then
+  echo 'Kernel diagnostics: FAIL' >&2; exit 1
+ fi
+-if [[ $fixture != none ]]; then
++if [[ $fixture == exit-control ]]; then
++ grep -q '^kcsan: enabled early' "$out/serial.log"
++ test "$(grep -c '^EXIT_CONTROL 12800[[:space:]]*$' "$out/serial.log")" = 1
++elif [[ $fixture == short_cost || $fixture == spin_progress || $fixture == bypass ]]; then
++ python3 -B "$j/$fixture.py" "$out/serial.log" > "$out/verify.json"
++elif [[ $fixture != none ]]; then
+  args=("$fixture" "$out/serial.log"); [[ -z "$mode" ]] || args+=(--mode "$mode")
+  python3 -B "$j/verify.py" "${args[@]}" | tee "$out/verify.log"
+ fi
+--- a/configcheck.py
++++ b/configcheck.py
+@@ -24,6 +24,7 @@
+ if arm in ('native','off','invalid'): want('PROJ63_UDF_CRED_RWLOCK','n')
+ for k in ('SMP','RT_MUTEXES','IRQ_WORK','PREEMPT','PREEMPT_COUNT','BUG','IKCONFIG','FUTEX_PI'): want(k,'y')
+ for k in ('PREEMPT_RT','SCHED_PROXY_EXEC'): want(k,'n')
++if profile=='release': want('DEBUG_WW_MUTEX_SLOWPATH','n')
+ for k in ('PROVE_LOCKING','LOCKDEP','DEBUG_LOCK_ALLOC','DEBUG_ATOMIC_SLEEP','DEBUG_RT_MUTEXES','DEBUG_RWSEMS'):
+     want(k,'n' if profile=='release' else 'y')
+ want('KASAN','y' if profile=='kasan' else 'n')
+--- a/guest.py
++++ b/guest.py
+@@ -6,7 +6,7 @@
+ ROOT = Path(__file__).resolve().parent
+ 
+ def generate(kind):
+-    if kind in ("cost", "handoff"):
++    if kind in ("cost", "handoff", "exit-control", "short_cost", "spin_progress", "bypass"):
+         yield (ROOT / (kind + ".c")).read_text()
+         return
+     if kind == "pressure":
+@@ -75,7 +75,7 @@
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument("fixture", choices=("off", "group", "scale", "bridge", "storm", "reservation", "spin", "mixed", "cost", "handoff", "pressure"))
++    parser.add_argument("fixture", choices=("off", "group", "scale", "bridge", "storm", "reservation", "spin", "mixed", "cost", "handoff", "pressure", "exit-control", "short_cost", "spin_progress", "bypass"))
+     args = parser.parse_args()
+     print("\n".join(generate(args.fixture)), end="\n")
+ 
+--- a/latency-run.py
++++ b/latency-run.py
+@@ -37,7 +37,7 @@
+ 
+ 
+ def git(*args):
+-    return subprocess.check_output(['git','-C',str(REPO),*args],env=dict(os.environ,GIT_OPTIONAL_LOCKS='0'),text=True).strip()
++    return subprocess.check_output(['git','-C',str(REPO/'origin'),*args],env=dict(os.environ,GIT_OPTIONAL_LOCKS='0'),text=True).strip()
+ 
+ 
+ def freeze(expected):
+@@ -110,9 +110,52 @@
+ 
+ 
+ def tids(pid):return {int(x.name) for x in Path(f'/proc/{pid}/task').iterdir()}
+-def affinity(pid,pins,ctl):
+-    actual=tids(pid);need(set(pins)<=actual,'lost vCPU thread')
+-    for t in actual:need(os.sched_getaffinity(t)=={pins.get(t,ctl)},('QEMU affinity changed',t))
++NX_WORKER = 'kvm-nx-lpage-re'  # Linux comm is truncated to 15 bytes
++SETUP_SECONDS = .002
++
++
++def affinity(pid, pins, ctl, receipt, phase='live'):
++    """Read only, including new helpers. Never repair a failed sample."""
++    actual = tids(pid)
++    need(set(pins) <= actual, 'lost vCPU thread')
++    sample = dict(phase=phase, monotonic_ns=time.monotonic_ns(), masks={})
++    receipt['affinity_samples'].append(sample)
++    for t in sorted(actual):
++        mask = sorted(os.sched_getaffinity(t))
++        sample['masks'][t] = mask
++        expected = [pins.get(t, ctl)]
++        need(mask == expected, ('QEMU affinity changed', phase, t, mask, expected))
++
++
++def prepare_affinity(pid, q, pins, ctl, log, receipt):
++    """Materialize lazy KVM workers before the kernel fixture can run.
++
++    Keep the original vCPU mapping from the first resume. Only newly
++    created NX workers may receive their first assignment at the second
++    pause. The time delay alone is not a barrier: require a stopped VM
++    and an empty serial log before any such assignment.
++    """
++    initial = tids(pid)
++    need(set(pins) <= initial, 'lost initial vCPU thread')
++    receipt.update(affinity_samples=[], setup_workers=[])
++    for t in sorted(initial):
++        os.sched_setaffinity(t, {pins.get(t, ctl)})
++    affinity(pid, pins, ctl, receipt, 'prelaunch')
++    q.cmd('cont')
++    time.sleep(SETUP_SECONDS)
++    q.cmd('stop')
++    status = q.cmd('query-status')
++    need(status['running'] is False and status['status'] == 'paused', 'setup pause missing')
++    receipt['setup_serial_bytes'] = os.fstat(log.fileno()).st_size
++    need(receipt['setup_serial_bytes'] == 0, 'serial output before affinity barrier')
++    for t in sorted(tids(pid) - initial):
++        name = Path(f'/proc/{pid}/task/{t}/comm').read_text().strip()
++        before = sorted(os.sched_getaffinity(t))
++        receipt['setup_workers'].append(dict(tid=t, name=name, before=before,
++                                            target=ctl, monotonic_ns=time.monotonic_ns()))
++        need(name == NX_WORKER, ('unexpected setup worker', t, name))
++        os.sched_setaffinity(t, {ctl})
++    affinity(pid, pins, ctl, receipt, 'paused-before-measurement')
+ 
+ 
+ def initrd(out,run):
+@@ -143,17 +186,23 @@
+                 q=QMP(p,sock,tr);need(q.cmd('query-status')['running'] is False and q.cmd('query-kvm')['enabled'] is True,'KVM/paused witness missing')
+                 rows=q.cmd('query-cpus-fast');need(sorted(x['cpu-index'] for x in rows)==list(range(6)),'six distinct guest CPUs required')
+                 pins={int(x['thread-id']):args.cpus[x['cpu-index']] for x in rows};need(len(pins)==6 and p.pid not in pins and set(pins)<=tids(p.pid),'unexpected vCPU IDs')
+-                for t in tids(p.pid):os.sched_setaffinity(t,{pins.get(t,args.control)})
+-                affinity(p.pid,pins,args.control);m['vcpus']=pins;m['control_cpu']=args.control
+-                guard(bootid,p.pid);q.cmd('cont')
++                m['vcpus']=pins;m['control_cpu']=args.control
++                guard(bootid,p.pid)
+                 deadline=time.monotonic()+min(args.timeout,rest)
++                prepare_affinity(p.pid,q,pins,args.control,log,m)
++                guard(bootid,p.pid)
++                need(time.monotonic()<deadline and time.time()<args.deadline,'VM setup timeout/deadline')
++                m['measurement_resume_ns']=time.monotonic_ns()
++                q.cmd('cont')
+                 while p.poll() is None:
+                     try:p.wait(timeout=min(1,max(.01,deadline-time.monotonic())))
+                     except subprocess.TimeoutExpired:
+                         if p.poll() is not None:break
+                         need(time.monotonic()<deadline and time.time()<args.deadline,'VM timeout/deadline')
+-                        guard(bootid,p.pid);m['guard_samples']+=1
+-                        try:affinity(p.pid,pins,args.control)
++                        guard(bootid,p.pid)
++                        try:
++                            affinity(p.pid,pins,args.control,m)
++                            m['guard_samples']+=1
+                         except (FileNotFoundError,ProcessLookupError):
+                             if p.poll() is None:raise
+                 m['rc']=p.wait();m['reaped']=True;need(m['rc']==0 and m['guard_samples']>0,('guest exit/guard',m['rc']))
+@@ -198,7 +247,7 @@
+         need(len({v['image'] for v in ids.values()})==3,'separate kernel image bytes')
+         for key in ('fixture','seed','comparable_config'):need(len({v[key] for v in ids.values()})==1,('unmatched build input',key))
+         out.mkdir(parents=True,exist_ok=False);ram=initrd(out,runs['N']);platform=platform_ids(ram)
+-        write(out/'plan.json',dict(freeze=a.freeze,order=check.ARMS,params=check.ARGS,identities=ids,platform=platform,boot_id=bootid,cpus=a.cpus,control=a.control,deadline=a.deadline_utc,start_utc=now(),logical_wsl_only=True))
++        write(out/'plan.json',dict(freeze=a.freeze,order=check.ARMS,params=check.ARGS,identities=ids,platform=platform,boot_id=bootid,cpus=a.cpus,control=a.control,deadline=a.deadline_utc,start_utc=now(),logical_wsl_only=True,setup_seconds=SETUP_SECONDS,setup_worker=NX_WORKER))
+         (out/'host.txt').write_text(subprocess.check_output(['lscpu'],text=True))
+         paths=[];receipts=[]
+         for i,k in enumerate(check.ARMS,1):
+--- a/prepare.sh
++++ b/prepare.sh
+@@ -8,27 +8,30 @@
+ run=$(realpath -m "${1:?new run directory}")
+ arm=${2:?native|reference|off|q|invalid|group|spin|both}
+ profile=${3:?release|debug|kasan|kcsan}
+-fixture=${4:?none|off|group|scale|bridge|storm|reservation|spin|mixed|cost|handoff|pressure|latency}
++fixture=${4:?none|off|group|scale|bridge|storm|reservation|spin|mixed|cost|handoff|pressure|latency|exit-control|short_cost|spin_progress|bypass}
+ seed=$(realpath "${5:-$j/q.config}")
+ archive=$(realpath "${LINUX_TAR:-$HOME/proj63-runtime/cache/linux-6.18.tar.xz}")
+ case "$arm" in native|reference|off|q|invalid|group|spin|both) ;; *) exit 2;; esac
+ case "$profile" in release|debug|kasan|kcsan) ;; *) exit 2;; esac
+ case "$fixture" in none) ;; off) [[ $arm == q || $arm == reference ]];;
+  group|scale|bridge|storm|reservation) [[ $arm == group || $arm == both ]];;
+- spin|handoff|cost) [[ $arm == spin || $arm == both ]];; mixed) [[ $arm == both ]];; pressure) [[ $arm == group || $arm == both ]];;
++ spin|handoff|cost|bypass) [[ $arm == spin || $arm == both ]];; mixed) [[ $arm == both ]];; pressure) [[ $arm == group || $arm == both ]];;
++ exit-control) [[ $profile == kcsan && ( $arm == native || $arm == both || $arm == reference ) ]];;
++ short_cost) [[ $profile == release && ( $arm == group || $arm == both ) ]];;
++ spin_progress) [[ $profile == release && ( $arm == spin || $arm == both ) ]];;
+  latency) [[ $arm == native || $arm == reference || $arm == q || $arm == group ]];; *) exit 2;; esac
+ [[ $arm != invalid || $fixture == none ]]
+-case "$run/" in "$root/"*) echo "Run directory must be outside repository" >&2; exit 2;; esac
++case "$run/" in "$root/"*|"$(realpath "$root/origin")/"*) echo "Run directory must be outside repository" >&2; exit 2;; esac
+ [[ ! -e $run ]]
+ mkdir -p "$(dirname "$run")"
+ mkdir "$run" "$run/linux" "$run/obj" "$run/receipt"
+ exec > >(tee "$run/receipt/prepare.log") 2>&1
+ r="$run/receipt"; s="$run/linux"; o="$run/obj"
+ q="$root/kernel/patches/stage3"; p="$root/kernel/patches/stage4-scoped"
+-git -C "$root" rev-parse HEAD > "$r/git-head"
++git -C "$root/origin" rev-parse HEAD > "$r/git-head"
+ if [[ -n ${FROZEN_SHA:-} ]]; then [[ $(cat "$r/git-head") == "$FROZEN_SHA" ]]; fi
+-git -C "$root" status --short > "$r/git-status"
+-git -C "$root" diff --no-ext-diff --binary HEAD > "$r/git-diff"
++git -C "$root/origin" status --short > "$r/git-status"
++git -C "$root/origin" diff --no-ext-diff --binary HEAD > "$r/git-diff"
+ printf '%s\n' "$arm" > "$r/arm"; printf '%s\n' "$profile" > "$r/profile"
+ printf '%s\n' "$fixture" > "$r/fixture"
+ date -Is > "$r/prepare-start"
+@@ -96,6 +99,9 @@
+ if [[ $arm == group || $arm == both || $arm == invalid ]]; then cfg -e PROJ63_GROUP_PI; else cfg -d PROJ63_GROUP_PI; fi
+ if [[ $arm == spin || $arm == both ]]; then cfg -e PROJ63_SPIN_PI; else cfg -d PROJ63_SPIN_PI; fi
+ cfg -d PROJ63_GROUP_UDF
++# The UDF debug seed selects DEBUG_LOCK_ALLOC (and thus LOCKDEP)
++# via DEBUG_WW_MUTEX_SLOWPATH. Clear the selector in release only.
++if [[ $profile == release ]]; then cfg -d DEBUG_WW_MUTEX_SLOWPATH; fi
+ cfg -d KASAN -d KCSAN
+ for flag in LOCKDEP PROVE_LOCKING LOCK_STAT DEBUG_LOCK_ALLOC DEBUG_ATOMIC_SLEEP DEBUG_RT_MUTEXES DEBUG_RWSEMS DEBUG_MUTEXES DEBUG_SPINLOCK DEBUG_PREEMPT; do
+  if [[ $profile == release ]]; then cfg -d "$flag"; else cfg -e "$flag"; fi
+--- a/probe-run.sh
++++ b/probe-run.sh
+@@ -11,7 +11,8 @@
+ flock -xn 9
+ case "$kind" in
+  exit) ram=$(realpath "$3"); bash "$j/prepare.sh" "$base" native kcsan none;;
+- udf) bash "$j/prepare.sh" "$base" group debug none "$j/udf.config";;
++ udf|udf-clean) bash "$j/prepare.sh" "$base" group debug none "$j/udf.config";;
++ udf-release) bash "$j/prepare.sh" "$base" group release none "$j/udf.config";;
+  *) exit 2;;
+ esac
+ cd "$base/linux"
+@@ -24,8 +25,15 @@
+  scripts/config --file "$o/.config" -e PROJ63_GROUP_UDF -e PROJ63_UDF_CRED_RWLOCK -e UDF_FS
+  make O="$o" olddefconfig
+  grep -x CONFIG_PROJ63_GROUP_UDF=y "$o/.config"
+- python3 -B "$j/udf-probe.py"
+- sha256sum fs/udf/inode.c >"$base/probe.sha256"
++ grep -x CONFIG_PROJ63_UDF_CRED_RWLOCK=y "$o/.config"
++ grep -x CONFIG_UDF_FS=y "$o/.config"
++ cp fs/udf/inode.c "$base/inode.original.c"
++ if [[ $kind == udf ]]; then
++  python3 -B "$j/udf-probe.py"
++  if cmp -s fs/udf/inode.c "$base/inode.original.c"; then exit 1; fi
++ fi
++ printf '%s\n' "$kind" >"$base/variant"
++ sha256sum fs/udf/inode.c "$base/inode.original.c" >"$base/probe.sha256"
+ fi
+ make O="$o" -j"${JOBS:-12}" bzImage
+ export IMAGE=$o/arch/x86/boot/bzImage
+@@ -50,8 +58,13 @@
+  bash "$j/udf-rw.sh" >"$base/rw.log"
+  grep 'KA_UDF_PASS id=r2 unmounts=2' "$base/ro.log"
+  grep 'RW_PASS writers=2 chunks=512 verified=512 remount=16 unmount=2' "$base/rw.log"
+- [[ $(grep -c 'UDF_PI lock=' "$base/ro.log") == 2 ]]
+- [[ $(grep -c 'UDF_PI lock=.* effective=49 restored=120' "$base/ro.log") == 2 ]]
+- [[ $(sed -n 's/.*UDF_PI lock=\([^ ]*\).*/\1/p' "$base/ro.log" | sort -u | wc -l) == 1 ]]
++ if [[ $kind == udf ]]; then
++  [[ $(grep -c 'UDF_PI lock=' "$base/ro.log") == 2 ]]
++  [[ $(grep -c 'UDF_PI lock=.* effective=49 restored=120' "$base/ro.log") == 2 ]]
++  [[ $(sed -n 's/.*UDF_PI lock=\([^ ]*\).*/\1/p' "$base/ro.log" | sort -u | wc -l) == 1 ]]
++ else
++  cmp fs/udf/inode.c "$base/inode.original.c"
++  if grep -F 'UDF_PI lock=' "$base"/{ro,rw}.log; then exit 1; fi
++ fi
+  if grep -E 'BUG:|WARNING:|Call Trace:|Kernel panic' "$base"/{ro,rw}.log; then exit 1; fi
+ fi
+--- a/window-run.sh
++++ b/window-run.sh
+@@ -45,3 +45,4 @@
+ for pid in "${pids[@]}";do wait "$pid" || rc=1;done
+ test "$rc" = 0
+ python3 -B "$j/windows.py" . >windows.csv
++python3 -B "$j/progress.py" . --details >progress.json
