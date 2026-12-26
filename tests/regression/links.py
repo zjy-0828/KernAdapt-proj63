@@ -28,7 +28,7 @@ required = [
         'docs/已知问题与适用范围.md', 'docs/环境配置与复现.md', 'docs/第三方依赖与工具说明.md',
     )],
 ]
-# Keep the README overview aligned with the distributed files, even outside Git.
+# The landing page lists top-level directories. Verify root files independently.
 readme = (base / 'README.md').read_text(encoding='utf-8')
 tree = readme.split('## 仓库目录', 1)[1].split('```text', 1)[1].split('```', 1)[0]
 listed = re.findall(r'^[├└]── (\S+)', tree, re.M)
@@ -36,7 +36,10 @@ manifest = base / 'docs/compact.sha256'
 expected = set()
 for line in manifest.read_text(encoding='utf-8').splitlines():
     first, sep, _ = line.split('  ', 1)[1].partition('/')
-    expected.add(first + sep)
+    if sep:
+        expected.add(first + sep)
+    elif not (base / first).is_file():
+        raise SystemExit(f'missing root file from snapshot: {first}')
 if len(listed) != len(expected) or set(listed) != expected:
     raise SystemExit('README directory overview differs from snapshot contents')
 if f']({report.name})' not in readme:
@@ -56,7 +59,11 @@ for folder in ('docs', 'kernel', 'envr', 'tests', 'scripts', 'evidence', 'src'):
     docset.update((base / folder).rglob('*.md'))
 docset = sorted(path for path in docset if path.is_file())
 attribution = 'LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。'
-for page in (design, report, team, base/'README.md', base/'docs/NOTICE.md', base/'docs/ATTRIBUTION-PROJ63.md',
+# The README links directly to the module history and notice instead of repeating them.
+for source_page in ('docs/原作与本届增量说明.md', 'docs/NOTICE.md'):
+    if not re.search(r'(?<!!)\[[^\]\n]+\]\(' + re.escape(source_page) + r'\)', readme):
+        raise SystemExit(f'missing README attribution link: {source_page}')
+for page in (design, report, team, base/'docs/NOTICE.md', base/'docs/ATTRIBUTION-PROJ63.md',
              base/'docs/原作与本届增量说明.md', base/'docs/scheduler/README.md',
              base/'docs/proj63/kernadapt-cooperation/architecture.md', base/'docs/CITATION.cff'):
     if page.read_text(encoding='utf-8').count(attribution) != 1:

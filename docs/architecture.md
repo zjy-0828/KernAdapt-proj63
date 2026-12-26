@@ -1,6 +1,6 @@
 # Architecture
 
-[Documentation](README.en.md) · [中文概览](../README.md#总体架构)
+[Documentation](README.en.md) · [中文概览](../README.md#总体架构与核心创新)
 
 KernAdapt separates resource-configuration decisions from per-task kernel scheduling. The control plane operates on workload state, goals, candidate configurations, and measured outcomes. Kernel mechanisms react to scheduling and synchronization events within bounded state and service budgets.
 
