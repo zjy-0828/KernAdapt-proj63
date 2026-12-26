@@ -41,7 +41,7 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。�
 | 04　跨锁链与撤销次序 | [联合夹具](../tests/proj63/stage3/joint.c) · [早期跨锁验证](../evidence/log/mixed/docker-11/container-boot/snapshots.csv) | 对照 `edge`、`run_joint` 和两条取消链。说明高优等待退出后为何保留 59，交接后如何恢复 89。[Q 联合调试](proj63/stage3/final.md#功能与工程复核) |
 | 05　内核版本与补丁顺序 | [容器配方](../envr/docker/mixed11/Dockerfile) · [构建入口](../kernel/patches/stage3/qplain.sh) | 对齐 `2f27f501` 的 Mixed 11 和[后期 Q 构建路线](../kernel/patches/stage3/Q.md)。区分基础补丁、Q 增量和诊断镜像。 |
 | 06　批次决策与执行边界 | [lock_batch.py](../src/agent/lock_batch.py) · [架构图](img/architecture/proj63.svg) | 按 `select`、`decision`、`preflight` 核对画像、策略清单和执行前条件，明确控制器只改变下一次启动的策略。[连续控制](proj63/kernadapt-cooperation/continuous.md) |
-| 07　集成与竞赛展示 | [本届技术报告](../KernAdapt-PI-技术报告.md) · [演示稿](演示/KernAdapt-竞赛演示.pptx) | 统一三层架构、模块名称、受测版本及数据基线。区分原生锁六项、FIFO 调度实验和 Q 压力窗口。[组件来源](原作与本届增量说明.md) |
+| 07　集成与竞赛展示 | [本届技术报告](../KernAdapt-PI-技术报告.md) · [演示稿](演示/KernAdapt-PI-答辩PPT.pptx) | 统一三层架构、模块名称、受测版本及数据基线。区分原生锁六项、FIFO 调度实验和 Q 压力窗口。[组件来源](原作与本届增量说明.md) |
 | 08　版本发布与社区沟通 | [社区投稿](社区投稿.md) · [署名说明](NOTICE.md) | 核对版本身份、变更范围和发布入口。Jingyi Zhou 署名提交的独立 futex 自测试已有公开邮件归档。投稿范围与锁层主线状态分列。 |
 
 ### 李睿林 · 锁层复核与调度协同

@@ -20,7 +20,7 @@
 | 作品材料 | 内容 | 直接访问 |
 | :--- | :--- | :--- |
 | **设计开发报告** | 三类锁、调度协同与实验分析 | [在线阅读](docs/proj63/设计开发报告.md) · [PDF · 52 页](docs/proj63/KernAdapt-PI-设计开发文档.pdf) |
-| **答辩 PPT** | **25 页** · 项目架构、核心创新与成果 | [下载 PPTX](docs/演示/KernAdapt-竞赛演示.pptx) |
+| **答辩 PPT** | **25 页** · 项目架构、核心创新与成果 | [下载 PPTX](docs/演示/KernAdapt-PI-答辩PPT.pptx) |
 | **主演示视频** | **15:16** · 源码演示、跨锁撤销与六项时延复算 | [观看主片](https://pan.baidu.com/s/1snOy2eGerAhRmFxEjxtOtw?pwd=8z27) |
 | **鲲鹏补充视频** | **10:44** · ARM64 适配、独立启动与反例验证 | [观看补充片](https://pan.baidu.com/s/1QEL0N7uBOPuEMbmi6RaCAg?pwd=wywq) |
 
