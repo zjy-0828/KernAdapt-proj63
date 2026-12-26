@@ -25,7 +25,7 @@ make review
 
 ## 在 UDF 中核对线程态读写锁
 
-[作品文档第 4 章](设计开发报告.md#4-读写锁与文件系统接入)的 4.6 节记录了 UDF 载入 inode 和重挂载时如何共用 `s_cred_lock`。先看[整把锁的迁移补丁](../../tests/proj63/stage3/udf.patch)，再核对[启动摘要](../../evidence/proj63/2026-12-20-final/udf.json)中的 `counts` 和 `strict_20_each`。自旋与双槽后端（`spin` 和 `reader`）各有 20 次冷启动，`strict_20_each` 为 `true`。
+[作品文档第 6.2 节](设计开发报告.md#62-udf-凭据锁的迁移与挂载验证)记录了 UDF 载入 inode 和重挂载时如何共用 `s_cred_lock`。先看[整把锁的迁移补丁](../../tests/proj63/stage3/udf.patch)，再核对[启动摘要](../../evidence/proj63/2026-12-20-final/udf.json)中的 `counts` 和 `strict_20_each`。自旋与双槽后端（`spin` 和 `reader`）各有 20 次冷启动，`strict_20_each` 为 `true`。
 
 在[写者等两名读者](stage3/udf.md#竞争判据)的双槽用例中，第一名读者退出后，第二名读者仍持有读权。写者必须等到第二名读者也退出才能进入。另见[无探针文件系统检查](stage3/final.md#功能与工程复核)。离线命令校验已保存的摘要，逐次重放还需原始串口日志。
 

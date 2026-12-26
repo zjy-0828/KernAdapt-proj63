@@ -6,7 +6,7 @@ LockCoop、LockBoost、LockNest 和控制面源自 KernAdapt-PI 团队原作。
 
 **Linux 的 PI 负责优先级，LockCoop 在普通任务仍需持锁或接锁时提供有限帮助。** 本专项用独立的 x86_64 六核 KVM 客体复用 Linux 6.18 的三类锁实现。与[原生锁六项 P99](../../../evidence/proj63/2026-12-16-latency/README.md)使用不同的调度配置，结果分开报告。
 
-[项目首页](../../../README.md) · [作品文档 · 调度协同](../设计开发报告.md#7-锁交接与调度协同) · [可复现实验](../../../tests/proj63/kernadapt-cooperation/README.md) · [原始记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/README.md)
+[项目首页](../../../README.md) · [作品文档 · 调度协同](../设计开发报告.md#09-lockcoop-调度协同) · [可复现实验](../../../tests/proj63/kernadapt-cooperation/README.md) · [原始记录](../../../evidence/proj63/2026-12-18-kernadapt-cooperation/README.md)
 
 ![KernAdapt 的控制面、内核锁层与 LockCoop 之间的关系](../../img/design/fig-3-2.png)
 
